@@ -1141,6 +1141,16 @@ bool BundleDataMgr::NotifyBundleStatus(const std::string &bundleName, const std:
     element.SetBundleName(bundleName);
     element.SetAbilityName(mainAbility);
     want.SetElement(element);
+    auto iter = bundleInfos_.find(bundleName);
+    if (iter != bundleInfos_.end()) {
+        auto infoWithIdItem = iter->second.find(Constants::CURRENT_DEVICE_ID);
+        if (infoWithIdItem != iter->second.end()) {
+            for (const auto &info : iter->second) {
+                want.SetParam(Constants::UID, info.second.GetUid());
+                APP_LOGI("want.SetParam uid %{public}d", info.second.GetUid());
+            }
+        }
+    }
     EventFwk::CommonEventData commonData{want};
     EventFwk::CommonEventManager::PublishCommonEvent(commonData);
     return true;

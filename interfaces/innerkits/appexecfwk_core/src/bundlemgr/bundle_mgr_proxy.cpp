@@ -1104,7 +1104,7 @@ bool BundleMgrProxy::RequestPermissionFromUser(
     }
 
     MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::CAN_REQUEST_PERMISSION, data, reply)) {
+    if (!SendTransactCmd(IBundleMgr::Message::REQUEST_PERMISSION_FROM_USER, data, reply)) {
         APP_LOGE("fail to RequestPermissionsFromUser from server");
         return false;
     }
