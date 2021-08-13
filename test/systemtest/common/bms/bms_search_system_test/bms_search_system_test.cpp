@@ -14,6 +14,7 @@
  */
 
 #include <fcntl.h>
+#include <fstream>
 #include <future>
 #include <gtest/gtest.h>
 
@@ -1233,7 +1234,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3300, Function | MediumTest | Level1)
     EXPECT_EQ(commonTool.VectorToStr(bundleInfo.modulePublicDirs),
         "/data/accounts/account_0/appdata/com.third.hiworld.example1/com.third.hiworld.example.h1");
     EXPECT_EQ(commonTool.VectorToStr(bundleInfo.hapModuleNames), "com.third.hiworld.example.h1");
-    EXPECT_EQ(commonTool.VectorToStr(bundleInfo.moduleNames), "bmsThirdBundle1");
+    EXPECT_EQ(commonTool.VectorToStr(bundleInfo.moduleNames), "testability");
     std::cout << "END BMS_Search_3300" << std::endl;
 }
 
@@ -1291,7 +1292,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3500, Function | MediumTest | Level1)
 
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
     EXPECT_EQ(hapModuleInfo.name, "com.third.hiworld.example.h1");
-    EXPECT_EQ(hapModuleInfo.moduleName, "bmsThirdBundle1");
+    EXPECT_EQ(hapModuleInfo.moduleName, "testability");
     EXPECT_TRUE(queryResult);
     std::cout << "END BMS_SEARCH_3500" << std::endl;
 }
@@ -1402,19 +1403,23 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3800, Function | MediumTest | Level1)
 
     std::string appName = BASE_BUNDLE_NAME + "1";
 
-    const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/name1.txt";
-    const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/name2.txt";
-    bool isSuccess = CreateFile(testCacheFileNamE1);
-    ASSERT_TRUE(isSuccess);
-    isSuccess = CreateFile(testCacheFileNamE2);
-    ASSERT_TRUE(isSuccess);
+    const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/name1.txt";
+    const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/name2.txt";
+    std::ofstream file1(testCacheFileNamE1);
+    std::ofstream file2(testCacheFileNamE2);
+    file1.close();
+    file2.close();
+    int name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
+    EXPECT_EQ(name1Exist, 0);
+    int name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
+    EXPECT_EQ(name2Exist, 0);
     sptr<CleanCacheCallBackImpl> bundleCleanCacheCallback = (new (std::nothrow) CleanCacheCallBackImpl());
     ASSERT_NE(bundleCleanCacheCallback, nullptr);
     bundleMgrProxy->CleanBundleCacheFiles(appName, bundleCleanCacheCallback);
     EXPECT_TRUE(bundleCleanCacheCallback->GetSucceededResult());
-    int name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
+    name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
     EXPECT_NE(name1Exist, 0) << "the cache test file1 exists.";
-    int name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
+    name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
     EXPECT_NE(name2Exist, 0) << "the cache test file2 exists.";
     std::cout << "END BMS_SEARCH_3800" << std::endl;
 }
@@ -1437,17 +1442,21 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3900, Function | MediumTest | Level1)
 
     std::string appName = BASE_BUNDLE_NAME + "1";
 
-    const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/files/name1.txt";
-    const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/files/name2.txt";
-    bool isSuccess = CreateFile(testCacheFileNamE1);
-    ASSERT_TRUE(isSuccess);
-    isSuccess = CreateFile(testCacheFileNamE2);
-    ASSERT_TRUE(isSuccess);
-    bundleMgrProxy->CleanBundleDataFiles(appName);
+    const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + appName + "/files/name1.txt";
+    const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + appName + "/files/name2.txt";
+    std::ofstream file1(testCacheFileNamE1);
+    std::ofstream file2(testCacheFileNamE2);
+    file1.close();
+    file2.close();
     int name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
-    ASSERT_NE(name1Exist, 0) << "the test file1 exists.";
+    EXPECT_EQ(name1Exist, 0) << "the test file1 exists.";
     int name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
-    ASSERT_NE(name2Exist, 0) << "the test file2 exists.";
+    EXPECT_EQ(name2Exist, 0) << "the test file2 exists.";
+    bundleMgrProxy->CleanBundleDataFiles(appName);
+    name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
+    EXPECT_NE(name1Exist, 0) << "the test file1 exists.";
+    name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
+    EXPECT_NE(name2Exist, 0) << "the test file2 exists.";
     std::cout << "END BMS_SEARCH_3900" << std::endl;
 }
 

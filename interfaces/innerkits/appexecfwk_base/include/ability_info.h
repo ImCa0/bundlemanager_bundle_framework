@@ -91,8 +91,10 @@ struct AbilityInfo : public Parcelable {
     bool isLauncherAbility = false;
     bool isNativeAbility = false;
     bool enabled = false;
+    bool supportPipMode = false;
     std::string readPermission;
     std::string writePermission;
+    std::vector<std::string> configChanges;
     std::vector<std::string> formEntity;
     int32_t minFormHeight = 0;
     int32_t defaultFormHeight = 0;
