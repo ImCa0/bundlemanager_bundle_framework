@@ -71,6 +71,7 @@ const AbilityType ABILITY_TYPE = AbilityType::PAGE;
 const DisplayOrientation ORIENTATION = DisplayOrientation::PORTRAIT;
 const LaunchMode LAUNCH_MODE = LaunchMode::SINGLETON;
 const std::vector<std::string> FORM_ENTITY = {"homeScreen","searchbox"};
+const std::vector<std::string> CONFIG_CHANGES = {"locale"};
 const int DEFAULT_FORM_HEIGHT = 100;
 const int DEFAULT_FORM_WIDTH = 200;
 const std::string META_DATA_DESCRIPTION = "description";
@@ -359,7 +360,8 @@ AbilityInfo BmsBundleKitServiceTest::MockAbilityInfo(
     abilityInfo.type = ABILITY_TYPE;
     abilityInfo.orientation = ORIENTATION;
     abilityInfo.launchMode = LAUNCH_MODE;
-    abilityInfo.formEntity = {"homeScreen","searchbox"},
+    abilityInfo.configChanges = {"locale"};
+    abilityInfo.formEntity = {"homeScreen","searchbox"};
     abilityInfo.defaultFormHeight = DEFAULT_FORM_HEIGHT;
     abilityInfo.defaultFormWidth = DEFAULT_FORM_WIDTH;
     abilityInfo.codePath = CODE_PATH;
@@ -367,6 +369,7 @@ AbilityInfo BmsBundleKitServiceTest::MockAbilityInfo(
     abilityInfo.libPath = LIB_PATH;
     abilityInfo.uri = URI;
     abilityInfo.enabled = true;
+    abilityInfo.supportPipMode = false;
     abilityInfo.targetAbility = TARGET_ABILITY;
     AppExecFwk::Parameters parameters{"description", "name", "type"};
     AppExecFwk::Results results{"description", "name", "type"};
@@ -446,7 +449,9 @@ void BmsBundleKitServiceTest::CheckAbilityInfo(
     EXPECT_EQ(ORIENTATION, abilityInfo.orientation);
     EXPECT_EQ(LAUNCH_MODE, abilityInfo.launchMode);
     EXPECT_EQ(URI, abilityInfo.uri);
+    EXPECT_EQ(false, abilityInfo.supportPipMode);
     EXPECT_EQ(TARGET_ABILITY, abilityInfo.targetAbility);
+    EXPECT_EQ(CONFIG_CHANGES, abilityInfo.configChanges);
     EXPECT_EQ(FORM_ENTITY, abilityInfo.formEntity);
     EXPECT_EQ(DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight);
     EXPECT_EQ(DEFAULT_FORM_WIDTH, abilityInfo.defaultFormWidth);

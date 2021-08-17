@@ -181,7 +181,7 @@ static void ConvertCustomizeData(napi_env env, napi_value objCustomizeData, cons
     HILOG_INFO("ConvertCustomizeData value=%{public}s.", customizeData.value.c_str());
     napi_value nExtra;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, customizeData.extra.c_str(), NAPI_AUTO_LENGTH, &nExtra));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objCustomizeData, "value", nExtra));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objCustomizeData, "extra", nExtra));
     HILOG_INFO("ConvertCustomizeData extra=%{public}s.", customizeData.extra.c_str());
 }
 

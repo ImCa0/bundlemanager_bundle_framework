@@ -184,6 +184,11 @@ public:
         return 0;
     }
 
+    int UpdateConfiguration(const GlobalConfiguration &config, std::string changeType) override
+    {
+        return 0;
+    }
+
     virtual sptr<AAFwk::IWantSender> GetWantSender(
         const WantSenderInfo &wantSenderInfo, const sptr<IRemoteObject> &callerToken) override
     {

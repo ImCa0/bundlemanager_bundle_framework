@@ -1873,8 +1873,10 @@ bool TransformToInfo(
     abilityInfo.applicationName = configJson.app.bundleName;
     abilityInfo.targetAbility = ability.targetAbility;
     abilityInfo.enabled = true;
+    abilityInfo.supportPipMode = ability.supportPipMode;    
     abilityInfo.readPermission = ability.readPermission;
     abilityInfo.writePermission = ability.writePermission;
+    abilityInfo.configChanges = ability.configChanges;
     abilityInfo.formEntity = ability.form.formEntity;
     abilityInfo.minFormHeight = ability.form.minHeight;
     abilityInfo.defaultFormHeight = ability.form.defaultHeight;
