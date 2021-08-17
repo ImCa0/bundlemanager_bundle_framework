@@ -14,6 +14,7 @@
  */
 
 #include <fcntl.h>
+#include <fstream>
 #include <future>
 #include <gtest/gtest.h>
 
@@ -31,6 +32,7 @@
 
 using OHOS::AAFwk::Want;
 using namespace testing::ext;
+using namespace std::chrono_literals;
 
 namespace {
 const std::string THIRD_BUNDLE_PATH = "/data/test/bms_bundle/";
@@ -404,7 +406,7 @@ void ActsBmsKitSystemTest::CheckBundleInfo(const uint32_t index, BundleInfo &bun
         EXPECT_EQ(iter->bundleName, BASE_BUNDLE_NAME + std::to_string(index));
         EXPECT_EQ(iter->description, "");
         EXPECT_EQ(iter->label, "bmsThirdBundle_A2 Ability");
-        EXPECT_EQ(iter->moduleName, "bmsThirdBundle1");
+        EXPECT_EQ(iter->moduleName, "testability");
         std::cout << "abilityInfo-moduleName:" << iter->moduleName << std::endl;
         EXPECT_EQ(iter->uri, "");
         EXPECT_EQ(iter->visible, true);
@@ -955,7 +957,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfos_0200, Function | MediumTest | Leve
                 break;
             }
         }
-        EXPECT_EQ(count, 3);
+        EXPECT_GE(count, 2);
 
         if (!getInfoResult) {
             APP_LOGI("GetBundleInfos_0200 failed - cycle count: %{public}d", i);
@@ -1055,7 +1057,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0200, Function | MediumTest | 
             appName, ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, appInfo);
         std::string permission = commonTool.VectorToStr(appInfo.permissions);
         EXPECT_TRUE(getInfoResult);
-        std::cout << permission << std::endl;
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -1159,9 +1160,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0400, Function | MediumTest | 
             bundleMgrProxy->GetApplicationInfo(appName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
         EXPECT_TRUE(getInfoResult);
         EXPECT_EQ(appInfo.name, appName);
-        std::cout << appInfo.description << std::endl;
-        std::cout << appInfo.iconPath << std::endl;
-        std::cout << appInfo.supportedModes << std::endl;
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -1415,7 +1413,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfos_0200, Function | MediumTest |
                 break;
             }
         }
-        EXPECT_EQ(count, 3);
+        EXPECT_GE(count, 2);
 
         if (!getInfoResult) {
             APP_LOGI("GetApplicationInfos_0200 failed - cycle count: %{public}d", i);
@@ -2452,10 +2450,10 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0100, Function | MediumTest | Le
         EXPECT_TRUE(queryResult);
 
         EXPECT_EQ(hapModuleInfo.name, "com.third.hiworld.example.h1");
-        EXPECT_EQ(hapModuleInfo.moduleName, "bmsThirdBundle1");
+        EXPECT_EQ(hapModuleInfo.moduleName, "testability");
         EXPECT_EQ(hapModuleInfo.description, "");
         EXPECT_EQ(hapModuleInfo.label, "bmsThirdBundle_A1 Ability");
-        std::cout << commonTool.VectorToStr(hapModuleInfo.deviceTypes) << std::endl;
+        EXPECT_EQ(commonTool.VectorToStr(hapModuleInfo.deviceTypes), "tvcar");
 
         resvec.clear();
         Uninstall(appName, resvec);
@@ -2509,9 +2507,9 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0200, Function | MediumTest | Le
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "com.third.hiworld.example.h1");
-        EXPECT_EQ(hapModuleInfo.moduleName, "bmsThirdBundle2");
+        EXPECT_EQ(hapModuleInfo.moduleName, "testability");
         EXPECT_EQ(hapModuleInfo.label, "bmsThirdBundle_A1 Ability");
-        std::cout << commonTool.VectorToStr(hapModuleInfo.deviceTypes) << std::endl;
+        EXPECT_EQ(commonTool.VectorToStr(hapModuleInfo.deviceTypes), "tvcar");
         bool isSubStrExist = false;
         for (int i = 1; i <= 2; i++) {
             std::string abilityName = "" + std::to_string(i);
@@ -2575,8 +2573,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0300, Function | MediumTest | Le
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "com.third.hiworld.example.h1");
-        EXPECT_EQ(hapModuleInfo.moduleName, "bmsThirdBundle3");
-        std::cout << commonTool.VectorToStr(hapModuleInfo.deviceTypes) << std::endl;
+        EXPECT_EQ(hapModuleInfo.moduleName, "testability");
         resvec.clear();
 
         Uninstall(appName, resvec);
@@ -2674,10 +2671,10 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0500, Function | MediumTest | Le
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "com.ohos.settings");
-        EXPECT_EQ(hapModuleInfo.moduleName, ".MyApplication");
+        EXPECT_EQ(hapModuleInfo.moduleName, "entry");
         EXPECT_EQ(hapModuleInfo.label, "$string:app_name");
         CommonTool commonTool;
-        std::cout << commonTool.VectorToStr(hapModuleInfo.deviceTypes) << std::endl;
+        EXPECT_EQ(commonTool.VectorToStr(hapModuleInfo.deviceTypes), "phone");
 
         if (!queryResult) {
             APP_LOGI("GetHapModuleInfo_0500 failed - cycle count: %{public}d", i);
@@ -3361,9 +3358,15 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0100, Function | MediumTest
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
         ASSERT_EQ(installResult, "Success") << "install fail!";
-
-        const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/name1.txt";
-        const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/name2.txt";
+        std::this_thread::sleep_for(5000ms);
+        system("aa start -a PageAbilityDemo -b com.third.hiworld.example1");
+        std::this_thread::sleep_for(1000ms);
+        const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/name1.txt";
+        const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/name2.txt";
+        int name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
+        EXPECT_EQ(name1Exist, 0);
+        int name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
+        EXPECT_EQ(name2Exist, 0);
 
         sptr<CleanCacheCallBackImpl> bundleCleanCacheCallback = (new (std::nothrow) CleanCacheCallBackImpl());
         ASSERT_NE(bundleCleanCacheCallback, nullptr);
@@ -3375,9 +3378,9 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0100, Function | MediumTest
         bundleMgrProxy->CleanBundleCacheFiles(appName, bundleCleanCacheCallback);
         bool cleanCacheResult = bundleCleanCacheCallback->GetSucceededResult();
         EXPECT_TRUE(cleanCacheResult);
-        int name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
+        name1Exist = access(testCacheFileNamE1.c_str(), F_OK);
         EXPECT_NE(name1Exist, 0) << "the cache test file1 exists.";
-        int name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
+        name2Exist = access(testCacheFileNamE2.c_str(), F_OK);
         EXPECT_NE(name2Exist, 0) << "the cache test file2 exists.";
 
         resvec.clear();
@@ -3420,10 +3423,15 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0200, Function | MediumTest
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
         ASSERT_EQ(installResult, "Success") << "install fail!";
-
-        const std::string testCacheDiR1 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/testDir1";
-        const std::string testCacheDiR2 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/testDir2";
-
+        std::this_thread::sleep_for(5000ms);
+        system("aa start -a PageAbilityDemo -b com.third.hiworld.example2");
+        std::this_thread::sleep_for(1000ms);
+        const std::string testCacheDiR1 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/testDir1";
+        const std::string testCacheDiR2 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/testDir2";
+        int name1Exist = access(testCacheDiR1.c_str(), F_OK);
+        EXPECT_EQ(name1Exist, 0);
+        int name2Exist = access(testCacheDiR2.c_str(), F_OK);
+        EXPECT_EQ(name2Exist, 0);
         sptr<CleanCacheCallBackImpl> bundleCleanCacheCallback = (new (std::nothrow) CleanCacheCallBackImpl());
         ASSERT_NE(bundleCleanCacheCallback, nullptr);
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -3434,9 +3442,9 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0200, Function | MediumTest
         bundleMgrProxy->CleanBundleCacheFiles(appName, bundleCleanCacheCallback);
         bool cleanCacheResult = bundleCleanCacheCallback->GetSucceededResult();
         EXPECT_TRUE(cleanCacheResult);
-        int name1Exist = access(testCacheDiR1.c_str(), F_OK);
+        name1Exist = access(testCacheDiR1.c_str(), F_OK);
         EXPECT_NE(name1Exist, 0) << "the cache test dir1 exists.";
-        int name2Exist = access(testCacheDiR2.c_str(), F_OK);
+        name2Exist = access(testCacheDiR2.c_str(), F_OK);
         EXPECT_NE(name2Exist, 0) << "the cache test dir2 exists.";
 
         resvec.clear();
@@ -3472,17 +3480,20 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0300, Function | MediumTest
     bool result = false;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         std::vector<std::string> resvec;
-        std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+        std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle44.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
 
         CommonTool commonTool;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
         ASSERT_EQ(installResult, "Success") << "install fail!";
-
-        const std::string testCacheFileName =
-            BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/dir1/dir2/dir3/dir4/dir5/dir6/name.txt";
-        const std::string testCacheDir = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/dir1";
+        std::this_thread::sleep_for(5000ms);
+        system("aa start -a PageAbilityDemo -b com.third.hiworld.example1");
+        std::this_thread::sleep_for(1000ms);
+        const std::string testCacheFileName = BUNDLE_DATA_ROOT_PATH + appName + "/cache/dir1/dir2/dir3/dir4/dir5/dir6";
+        const std::string testCacheDir = BUNDLE_DATA_ROOT_PATH + appName + "/cache/dir1";
+        int isExist = access(testCacheDir.c_str(), F_OK);
+        EXPECT_EQ(isExist, 0);
         sptr<CleanCacheCallBackImpl> bundleCleanCacheCallback = (new (std::nothrow) CleanCacheCallBackImpl());
         ASSERT_NE(bundleCleanCacheCallback, nullptr);
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -3493,7 +3504,7 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0300, Function | MediumTest
         bundleMgrProxy->CleanBundleCacheFiles(appName, bundleCleanCacheCallback);
         bool cleanCacheResult = bundleCleanCacheCallback->GetSucceededResult();
         EXPECT_TRUE(cleanCacheResult);
-        int isExist = access(testCacheDir.c_str(), F_OK);
+        isExist = access(testCacheDir.c_str(), F_OK);
         EXPECT_NE(isExist, 0) << "the cache test dir exists.";
 
         resvec.clear();
@@ -3529,19 +3540,24 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0400, Function | MediumTest
     bool result = false;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         std::vector<std::string> resvec;
-        std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle2.hap";
+        std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle45.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
 
         CommonTool commonTool;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
         ASSERT_EQ(installResult, "Success") << "install fail!";
-
-        const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/testDir1/name1.txt";
-        const std::string testCacheDir1 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/testDir1";
-        const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/testDir2/name2.txt";
-        const std::string testCacheDir2 = BUNDLE_DATA_ROOT_PATH + "/" + appName + "/cache/testDir2";
-
+        std::this_thread::sleep_for(5000ms);
+        system("aa start -a PageAbilityDemo -b com.third.hiworld.example1");
+        std::this_thread::sleep_for(1000ms);
+        const std::string testCacheFileNamE1 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/testDir1/name1.txt";
+        const std::string testCacheDir1 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/testDir1";
+        const std::string testCacheFileNamE2 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/testDir2/name2.txt";
+        const std::string testCacheDir2 = BUNDLE_DATA_ROOT_PATH + appName + "/cache/testDir2";
+        int name1Exist = access(testCacheDir1.c_str(), F_OK);
+        EXPECT_EQ(name1Exist, 0);
+        int name2Exist = access(testCacheDir2.c_str(), F_OK);
+        EXPECT_EQ(name2Exist, 0);
         sptr<CleanCacheCallBackImpl> bundleCleanCacheCallback = (new (std::nothrow) CleanCacheCallBackImpl());
         ASSERT_NE(bundleCleanCacheCallback, nullptr);
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -3552,9 +3568,9 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0400, Function | MediumTest
         bundleMgrProxy->CleanBundleCacheFiles(appName, bundleCleanCacheCallback);
         bool cleanCacheResult = bundleCleanCacheCallback->GetSucceededResult();
         EXPECT_TRUE(cleanCacheResult);
-        int name1Exist = access(testCacheDir1.c_str(), F_OK);
+        name1Exist = access(testCacheDir1.c_str(), F_OK);
         EXPECT_NE(name1Exist, 0) << "the cache test dir1 exists.";
-        int name2Exist = access(testCacheDir2.c_str(), F_OK);
+        name2Exist = access(testCacheDir2.c_str(), F_OK);
         EXPECT_NE(name2Exist, 0) << "the cache test dir2 exists.";
 
         resvec.clear();
@@ -4050,10 +4066,10 @@ HWTEST_F(ActsBmsKitSystemTest, AbilityDump_0100, Function | MediumTest | Level0)
         EXPECT_TRUE(queryResult);
 
         std::string path = "/data/test/abilityInfo.txt";
-        bool isSuccess = CreateFile(path);
-        ASSERT_TRUE(isSuccess);
+        std::ofstream file(path);
+        file.close();
         int fd = open(path.c_str(), O_WRONLY | O_CLOEXEC);
-        ASSERT_NE(fd, -1) << "open file error";
+        EXPECT_NE(fd, -1) << "open file error";
         std::string prefix = "[ability]";
         abilityInfo.Dump(prefix, fd);
         long length = lseek(fd, 0, SEEK_END);
@@ -4114,10 +4130,10 @@ HWTEST_F(ActsBmsKitSystemTest, ApplicationInfoDump_0100, Function | MediumTest |
         EXPECT_EQ(appInfo.name, appName);
 
         std::string path = "/data/test/appInfo.txt";
-        bool isSuccess = CreateFile(path);
-        ASSERT_TRUE(isSuccess);
+        std::ofstream file(path);
+        file.close();
         int fd = open(path.c_str(), O_WRONLY | O_CLOEXEC);
-        ASSERT_NE(fd, -1) << "open file error";
+        EXPECT_NE(fd, -1) << "open file error";
         std::string prefix = "[appInfo]";
         appInfo.Dump(prefix, fd);
         long length = lseek(fd, 0, SEEK_END);
@@ -4546,10 +4562,10 @@ HWTEST_F(ActsBmsKitSystemTest, ApplicationInfo_0100, Function | MediumTest | Lev
         EXPECT_EQ(appInfo.name, appName);
         ApplicationInfo *pAppInfo = &appInfo;
         std::string path = "/data/test/pAppInfo_01.txt";
-        bool isSuccess = CreateFile(path);
-        ASSERT_TRUE(isSuccess);
+        std::ofstream file(path);
+        file.close();
         int fd = open(path.c_str(), O_RDWR);
-        ASSERT_NE(fd, -1) << "open file error";
+        EXPECT_NE(fd, -1) << "open file error";
         std::string prefix = "[pAppInfo]";
         pAppInfo->Dump(prefix, fd);
         long length = lseek(fd, 0, SEEK_END);
@@ -4602,10 +4618,10 @@ HWTEST_F(ActsBmsKitSystemTest, ApplicationInfo_0200, Function | MediumTest | Lev
 
         ApplicationInfo *pAppInfo = &appInfo;
         std::string path = "/data/test/pAppInfo_02.txt";
-        bool isSuccess = CreateFile(path);
-        ASSERT_TRUE(isSuccess);
+        std::ofstream file(path);
+        file.close();
         int fd = open(path.c_str(), O_RDWR | O_CLOEXEC);
-        ASSERT_NE(fd, -1) << "open file error";
+        EXPECT_NE(fd, -1) << "open file error";
         std::string prefix = "[pAppInfo]";
         pAppInfo->Dump(prefix, fd);
         long length = lseek(fd, 0, SEEK_END);

@@ -71,32 +71,34 @@ protected:
                     "enabled": true,
                     "readPermission": "readPermission",
                     "writePermission": "writePermission",
-                    "form": {
-                        "formEntity": ["homeScreen", "searchbox"],
-                        "minHeight": 0,
-                        "defaultHeight": 100,
-                        "minWidth": 0,
-                        "defaultWidth": 200
-                    },
+                    "configChanges": [
+                        "locale"
+                    ],
+                    "formEntity": ["homeScreen", "searchbox"],
+                    "minFormHeight": 0,
+                    "defaultFormHeight": 100,
+                    "minFormWidth": 0,
+                    "defaultFormWidth": 200,
                     "metaData": {
                         "customizeData": [{
-                        ?    "name" : "string",
-                        ?    "value" : "string",
-                        ?    "extra" : "$string:customizeData_description"
+                            "name" : "string",
+                            "value" : "string",
+                            "extra" : "$string:customizeData_description"
                         }],
                         "parameters": [{
                             "name" : "string",
-                        ?    "type" : "Float",
-                        ?    "description" : "$string:parameters_description"
+                            "type" : "Float",
+                            "description" : "$string:parameters_description"
                         }],
                         "results": [{
-                        ?    "name" : "string",
-                        ?    "type" : "Float",
-                        ?    "description" : "$string:results_description"
+                            "name" : "string",
+                            "type" : "Float",
+                            "description" : "$string:results_description"
                         }]
                     },
                     "isLauncherAbility": true,
                     "isNativeAbility": false,
+                    "supportPipMode" : false,
                     "kind": "page",
                     "label": "Launcher",
                     "launchMode": 0,
@@ -291,6 +293,25 @@ protected:
                     }
                 ]
             },
+            "shortcutInfos": {
+                "com.example.myapplication1com.example.myapplication.h1id": {
+                    "bundleName": "com.example.myapplication1",
+                    "disableMessage": "",
+                    "hostAbility": "",
+                    "icon": "$string:mainability_description",
+                    "id": "id",
+                    "intents": [
+                        {
+                            "targetBundle": "com.example.myapplication1",
+                            "targetClass": "com.example.myapplication.MainAbility"
+                        }
+                    ],
+                    "isEnables": false,
+                    "isHomeShortcut": false,
+                    "isStatic": false,
+                    "label": "$string:mainability_description"
+                }
+            }, 
             "uid": 10000,
             "userId_": 0
         }

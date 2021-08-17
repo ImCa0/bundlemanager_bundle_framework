@@ -58,9 +58,11 @@ const std::string JSON_KEY_DEVICE_ID = "deviceId";
 const std::string JSON_KEY_IS_LAUNCHER_ABILITY = "isLauncherAbility";
 const std::string JSON_KEY_IS_NATIVE_ABILITY = "isNativeAbility";
 const std::string JSON_KEY_ENABLED = "enabled";
+const std::string JSON_KEY_SUPPORT_PIP_MODE = "supportPipMode";
 const std::string JSON_KEY_TARGET_ABILITY = "targetAbility";
 const std::string JSON_KEY_READ_PERMISSION = "readPermission";
 const std::string JSON_KEY_WRITE_PERMISSION = "writePermission";
+const std::string JSON_KEY_CONFIG_CHANGES = "configChanges";
 const std::string JSON_KEY_FORM = "form";
 const std::string JSON_KEY_FORM_ENTITY = "formEntity";
 const std::string JSON_KEY_MIN_FORM_HEIGHT = "minFormHeight";
@@ -101,7 +103,12 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     isLauncherAbility = parcel.ReadBool();
     isNativeAbility = parcel.ReadBool();
     enabled = parcel.ReadBool();
-
+    supportPipMode = parcel.ReadBool();
+    int32_t configChangesSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, configChangesSize);
+    for (int32_t i = 0; i < configChangesSize; i++) {
+        configChanges.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
     int32_t formEntitySize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, formEntitySize);
     for (int32_t i = 0; i < formEntitySize; i++) {
@@ -226,6 +233,11 @@ bool AbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isLauncherAbility);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isNativeAbility);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, enabled);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, supportPipMode);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, configChanges.size());
+    for (auto &configChange : configChanges) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(configChange));
+    }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, formEntity.size());
     for (auto &item : formEntity) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(item));
@@ -354,8 +366,10 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_IS_LAUNCHER_ABILITY, abilityInfo.isLauncherAbility},
         {JSON_KEY_IS_NATIVE_ABILITY, abilityInfo.isNativeAbility},
         {JSON_KEY_ENABLED, abilityInfo.enabled},
+        {JSON_KEY_SUPPORT_PIP_MODE, abilityInfo.supportPipMode},
         {JSON_KEY_READ_PERMISSION, abilityInfo.readPermission},
         {JSON_KEY_WRITE_PERMISSION, abilityInfo.writePermission},
+        {JSON_KEY_CONFIG_CHANGES, abilityInfo.configChanges},
         {JSON_KEY_FORM_ENTITY, abilityInfo.formEntity},
         {JSON_KEY_MIN_FORM_HEIGHT, abilityInfo.minFormHeight},
         {JSON_KEY_DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight},
@@ -422,8 +436,10 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
     abilityInfo.isLauncherAbility = jsonObject.at(JSON_KEY_IS_LAUNCHER_ABILITY).get<bool>();
     abilityInfo.isNativeAbility = jsonObject.at(JSON_KEY_IS_NATIVE_ABILITY).get<bool>();
     abilityInfo.enabled = jsonObject.at(JSON_KEY_ENABLED).get<bool>();
+    abilityInfo.supportPipMode = jsonObject.at(JSON_KEY_SUPPORT_PIP_MODE).get<bool>();
     abilityInfo.readPermission = jsonObject.at(JSON_KEY_READ_PERMISSION).get<std::string>();
     abilityInfo.writePermission = jsonObject.at(JSON_KEY_WRITE_PERMISSION).get<std::string>();
+    abilityInfo.configChanges = jsonObject.at(JSON_KEY_CONFIG_CHANGES).get<std::vector<std::string>>();
     abilityInfo.formEntity = jsonObject.at(JSON_KEY_FORM_ENTITY).get<std::vector<std::string>>();
     abilityInfo.minFormHeight = jsonObject.at(JSON_KEY_MIN_FORM_HEIGHT).get<int32_t>();
     abilityInfo.defaultFormHeight = jsonObject.at(JSON_KEY_DEFAULT_FORM_HEIGHT).get<int32_t>();
