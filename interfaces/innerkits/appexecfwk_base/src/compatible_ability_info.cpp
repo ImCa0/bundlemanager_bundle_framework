@@ -63,6 +63,51 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, launchModeData);
     launchMode = static_cast<LaunchMode>(launchModeData);
 
+    // int32_t permissionsSize;
+    // READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissionsSize);
+    // if (permissionsSize > Constants::MAX_LIMIT_SIZE) {
+    //     APP_LOGE("permissions size is overflow");
+    //     return false;
+    // }
+    // for (int32_t i = 0; i < permissionsSize; i++) {
+    //     std::string permission = Str16ToStr8(parcel.ReadString16());
+    //     if (permission.empty()) {
+    //         APP_LOGE("ReadParcelable<string> failed");
+    //         return false;
+    //     }
+    //     permissions.emplace_back(permission);
+    // }
+
+    // int32_t deviceTypeSize;
+    // READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, deviceTypeSize);
+    // if (deviceTypeSize > Constants::MAX_DEVICETYPE_SIZE) {
+    //     APP_LOGE("device type size is overflow");
+    //     return false;
+    // }
+    // for (auto i = 0; i < deviceTypeSize; i++) {
+    //     std::string deviceType = Str16ToStr8(parcel.ReadString16());
+    //     if (deviceType.empty()) {
+    //         APP_LOGE("ReadParcelable<string> failed");
+    //         return false;
+    //     }
+    //     deviceTypes.emplace_back(deviceType);
+    // }
+
+    // int32_t deviceCapabilitySize;
+    // READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, deviceCapabilitySize);
+    // if (deviceCapabilitySize > Constants::MAX_LIMIT_SIZE) {
+    //     APP_LOGE("device capability size is overflow");
+    //     return false;
+    // }
+    // for (auto i = 0; i < deviceCapabilitySize; i++) {
+    //     std::string deviceCapability = Str16ToStr8(parcel.ReadString16());
+    //     if (deviceCapability.empty()) {
+    //         APP_LOGE("ReadParcelable<string> failed");
+    //         return false;
+    //     }
+    //     deviceCapabilities.emplace_back(deviceCapability);
+    // }
+
     supportPipMode = parcel.ReadBool();
     grantPermission = parcel.ReadBool();
     readPermission = Str16ToStr8(parcel.ReadString16());
@@ -73,6 +118,12 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     bundleName = Str16ToStr8(parcel.ReadString16());
     className = Str16ToStr8(parcel.ReadString16());
     deviceId = Str16ToStr8(parcel.ReadString16());
+    // std::unique_ptr<CompatibleApplicationInfo> appInfo(parcel.ReadParcelable<CompatibleApplicationInfo>());
+    // if (!appInfo) {
+    //     APP_LOGE("ReadParcelable<CompatibleApplicationInfo> failed");
+    //     return false;
+    // }
+    // applicationInfo = *appInfo;
     formEntity = parcel.ReadInt32();
     minFormHeight = parcel.ReadInt32();
     defaultFormHeight = parcel.ReadInt32();
@@ -124,6 +175,27 @@ bool CompatibleAbilityInfo::Marshalling(Parcel& parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(orientation));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(launchMode));
 
+    // for compatible with JAVA.
+    // const auto permissionsSize = static_cast<int32_t>(permissions.size());
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissionsSize);
+    // for (auto i = 0; i < permissionsSize; i++) {
+    //     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(permissions[i]));
+    // }
+
+    // // for compatible with JAVA.
+    // const auto deviceTypeSize = static_cast<int32_t>(deviceTypes.size());
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, deviceTypeSize);
+    // for (auto i = 0; i < deviceTypeSize; i++) {
+    //     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceTypes[i]));
+    // }
+
+    // // for compatible with JAVA.
+    // const auto deviceCapabilitySize = static_cast<int32_t>(deviceCapabilities.size());
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, deviceCapabilitySize);
+    // for (auto i = 0; i < deviceCapabilitySize; i++) {
+    //     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceCapabilities[i]));
+    // }
+
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, supportPipMode);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, grantPermission);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(readPermission));
@@ -135,6 +207,9 @@ bool CompatibleAbilityInfo::Marshalling(Parcel& parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(className));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceId));
     APP_LOGE("CompatibleAbilityInfo::Marshalling start to write application info.");
+    // if (!parcel.WriteParcelable(&applicationInfo)) {
+    //     return false;
+    // }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, formEntity);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, minFormHeight);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, defaultFormHeight);
@@ -166,6 +241,7 @@ void CompatibleAbilityInfo::ConvertToAbilityInfo(AbilityInfo& abilityInfo) const
     abilityInfo.permissions = permissions;
     abilityInfo.deviceTypes = deviceTypes;
     abilityInfo.deviceCapabilities = deviceCapabilities;
+    abilityInfo.supportPipMode = supportPipMode;
     abilityInfo.readPermission = readPermission;
     abilityInfo.writePermission = writePermission;
     abilityInfo.bundleName = bundleName;
@@ -178,6 +254,9 @@ void CompatibleAbilityInfo::ConvertToAbilityInfo(AbilityInfo& abilityInfo) const
     abilityInfo.defaultFormHeight = defaultFormHeight;
     abilityInfo.minFormWidth = minFormWidth;
     abilityInfo.defaultFormWidth = defaultFormWidth;
+    abilityInfo.iconId = iconId;
+    abilityInfo.labelId = labelId;
+    abilityInfo.descriptionId = descriptionId;
     abilityInfo.enabled = enabled;
 }
 } // namespace AppExecFwk
