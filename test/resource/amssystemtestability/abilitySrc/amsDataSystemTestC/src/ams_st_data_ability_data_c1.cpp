@@ -141,17 +141,7 @@ std::vector<std::string> AmsStDataAbilityDataC1::GetFileTypes(const Uri &uri, co
 
 int AmsStDataAbilityDataC1::OpenFile(const Uri &uri, const std::string &mode)
 {
-    APP_LOGI("AmsStDataAbilityDataC1 <<<<OpenFile>>>>");
-
-    FILE *fd1 = fopen("/system/vendor/test.txt", "r");
-    if (fd1 == nullptr) {
-        APP_LOGI("-------------------------------AmsStDataAbilityDataC1 <<<<OpenFile>>>> fdr == nullptr");
-        return -1;
-    }
-    fd = fileno(fd1);
-    APP_LOGI("--------------------------------AmsStDataAbilityDataC1 fd: %{public}d", fd);
-    PublishEvent(abilityEventName, ABILITY_DATA_C1_CODE, "OpenFile");
-    return fd;
+    return 0;
 }
 
 static void GetResult(std::shared_ptr<STtools::StOperator> child, std::shared_ptr<DataAbilityHelper> helper,
@@ -227,15 +217,12 @@ void DataTestDataC1EventSubscriber::GetResultBySelf(
         }
     } else if (child->GetOperatorName() == OPERATOR_OPENFILE) {
         APP_LOGI("---------------------OpenFile--------------------");
-        int fd = mainAbility->OpenFile(dataAbilityUri, child->GetMessage());
-        if (fd < 0) {
-            return;
-        }
-        FILE *file = fdopen(fd, "r");
+        FILE *file = fopen("/system/vendor/test.txt", "r");
         if (file == nullptr) {
             return;
         }
-        result = std::to_string(fd);
+        mainAbility_->PublishEvent(abilityEventName, ABILITY_DATA_C1_CODE, "OpenFile");
+
         char str[5];
         if (!feof(file))
             fgets(str, 5, file);

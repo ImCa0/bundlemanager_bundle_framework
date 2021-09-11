@@ -700,7 +700,7 @@ void ProcessOptimizer::SetAppFreezingTime(int time)
 {
     APP_LOGE("%{public}s  input second time:[%{public}d]", __func__, time);
 
-    if (time < 0) {
+    if (time > APP_SUSPEND_TIMEOUT_MAX && time < 0) {
         APP_LOGE("%{public}s  input time error.", __func__);
         return;
     }
