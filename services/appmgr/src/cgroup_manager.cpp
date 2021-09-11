@@ -115,17 +115,8 @@ int WriteValue(int fd, int v, bool newLine = true)
 
 }  // namespace
 
-CgroupManager::CgroupManager() : memoryEventControlFd_(-1)
-{
-    for (int i = 0; i < SCHED_POLICY_MAX; ++i) {
-        cpusetTasksFds_[i] = -1;
-    }
-
-    for (int i = 0; i < LOW_MEMORY_LEVEL_MAX; ++i) {
-        memoryEventFds_[i] = -1;
-        memoryPressureFds_[i] = -1;
-    }
-}
+CgroupManager::CgroupManager()
+{}
 
 CgroupManager::~CgroupManager()
 {
@@ -145,7 +136,7 @@ CgroupManager::~CgroupManager()
         close(memoryEventControlFd_);
     }
 
-    for (int i = 0; i < SCHED_POLICY_MAX; ++i) {
+    for (int i = 0; i < SCHED_POLICY_CPU_MAX; ++i) {
         if (cpusetTasksFds_[i] >= 0) {
             close(cpusetTasksFds_[i]);
         }
@@ -166,12 +157,12 @@ bool CgroupManager::Init()
         return false;
     }
 
-    UniqueFd cpusetTasksFds[SCHED_POLICY_MAX];
+    UniqueFd cpusetTasksFds[SCHED_POLICY_CPU_MAX];
     if (!InitCpusetTasksFds(cpusetTasksFds)) {
         return false;
     }
 
-    UniqueFd cpuctlTasksFds[SCHED_POLICY_MAX];
+    UniqueFd cpuctlTasksFds[SCHED_POLICY_CPU_MAX];
     if (!InitCpuctlTasksFds(cpuctlTasksFds)) {
         return false;
     }

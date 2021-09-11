@@ -154,7 +154,7 @@ private:
     int32_t visibility_ = 0;
     int32_t perceptibility_ = 0;
     int32_t connectionState_ = 0;
-    int64_t eventId_;
+    int64_t eventId_ = 0;
     AbilityState state_ = AbilityState::ABILITY_STATE_BEGIN;
     std::shared_ptr<AbilityInfo> info_;
     sptr<IRemoteObject> token_;

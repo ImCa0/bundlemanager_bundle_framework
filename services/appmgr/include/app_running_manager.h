@@ -126,6 +126,8 @@ public:
     void TerminateAbility(const sptr<IRemoteObject> &token);
     bool GetPidsByBundleName(const std::string &bundleName, std::list<pid_t> &pids);
 
+    std::shared_ptr<AppRunningRecord> GetTerminatingAppRunningRecord(const sptr<IRemoteObject> &abilityToken);
+
 private:
     std::shared_ptr<AbilityRunningRecord> GetAbilityRunningRecord(const int64_t eventId);
 
