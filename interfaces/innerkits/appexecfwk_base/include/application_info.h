@@ -35,7 +35,7 @@ enum class ApplicationFlag {
 
 struct ApplicationInfo;
 
-struct CompatibleApplicationInfo : public Parcelable {
+struct CompatibleApplicationInfo : public Parcelable {    
     // items set when installing.
     std::string name; // application name.
     std::string icon; // application icon resource index.
