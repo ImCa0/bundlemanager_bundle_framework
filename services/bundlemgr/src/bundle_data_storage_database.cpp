@@ -34,6 +34,7 @@ BundleDataStorageDatabase::BundleDataStorageDatabase()
 {
     APP_LOGI("instance:%{private}p is created", this);
     TryTwice([this] { return GetKvStore(); });
+    RegisterKvStoreDeathListener();
 }
 
 BundleDataStorageDatabase::~BundleDataStorageDatabase()

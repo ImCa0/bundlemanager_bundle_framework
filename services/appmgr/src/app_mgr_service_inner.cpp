@@ -748,11 +748,13 @@ void AppMgrServiceInner::AbilityTerminated(const sptr<IRemoteObject> &token)
         APP_LOGE("token is null!");
         return;
     }
-    auto appRecord = GetAppRunningRecordByAbilityToken(token);
+
+    auto appRecord = appRunningManager_->GetTerminatingAppRunningRecord(token);
     if (!appRecord) {
         APP_LOGE("app is not exist!");
         return;
     }
+
     appRecord->AbilityTerminated(token);
     APP_LOGD("end");
 }
@@ -782,6 +784,7 @@ void AppMgrServiceInner::OnAppStateChanged(
             processData.processName = appRecord->GetProcessName();
             processData.pid = appRecord->GetPriorityObject()->GetPid();
             processData.appState = state;
+            processData.uid = appRecord->GetUid();
             callback->OnAppStateChanged(processData);
         }
     }
