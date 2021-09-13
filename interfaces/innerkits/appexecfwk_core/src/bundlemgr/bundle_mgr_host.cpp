@@ -1078,18 +1078,11 @@ ErrCode BundleMgrHost::HandleNotifyActivityLifeStatus(Parcel &data, Parcel &repl
     std::string bundleName = data.ReadString();
     std::string abilityName = data.ReadString();
     int64_t launchTime = data.ReadInt64();
-#if __WORDSIZE == 64
-    APP_LOGI("bundleName %{public}s, abilityName %{public}s, launchTime %{public}ld",
+    APP_LOGI("bundleName %{public}s, abilityName %{public}s, launchTime %{public}" PRId64,
         bundleName.c_str(),
         abilityName.c_str(),
         launchTime);
-#else
-    APP_LOGI("bundleName %{public}s, abilityName %{public}s, launchTime %{public}lld",
-        bundleName.c_str(),
-        abilityName.c_str(),
-        launchTime);
-#endif
-
+        
     bool ret = NotifyActivityLifeStatus(bundleName, abilityName, launchTime);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
