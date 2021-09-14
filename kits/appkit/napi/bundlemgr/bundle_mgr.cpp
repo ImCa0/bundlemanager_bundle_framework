@@ -314,8 +314,7 @@ static void ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, const Ab
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "icon", nIconPath));
 
     napi_value nsrcPath;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, abilityInfo.srcPath.c_str(), NAPI_AUTO_LENGTH, &nsrcPath));
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, abilityInfo.srcPath.c_str(), NAPI_AUTO_LENGTH, &nsrcPath));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "srcPath", nsrcPath));
 
     napi_value nLaunguage;
@@ -528,7 +527,7 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         ConvertAbilityInfo(env, objAbilityInfo, bundleInfo.abilityInfos[idx]);
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nAbilityInfos, idx, objAbilityInfo));
     }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "abilityInfos", nAbilityInfos));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "abilityInfo", nAbilityInfos));
 
     napi_value nReqPermissions;
     NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nReqPermissions));
@@ -1072,43 +1071,6 @@ static napi_value ParseWant(napi_env env, Want &want, napi_value args)
     return result;
 }
 
-static napi_value ParseQueryParameter(napi_env env, QueryParameter &queryParameter, napi_value args)
-{
-    napi_status status;
-    napi_valuetype valueType;
-    NAPI_CALL(env, napi_typeof(env, args, &valueType));
-    NAPI_ASSERT(env, valueType == napi_object, "param type mismatch!");
-    HILOG_INFO("-----ParseQueryParameter type-----");
-    napi_value queryProp = nullptr;
-    status = napi_get_named_property(env, args, "params", &queryProp);
-    NAPI_ASSERT(env, status == napi_ok, "property name incorrect!");
-    napi_typeof(env, queryProp, &valueType);
-    NAPI_ASSERT(env, valueType == napi_object, "property type mismatch!");
-    HILOG_INFO("-----ParseQueryParameter QueryParameter-----");
-
-    napi_value property = nullptr;
-    status = napi_get_named_property(env, queryProp, "flags", &property);
-    NAPI_ASSERT(env, status == napi_ok, "property flags incorrect!");
-    napi_typeof(env, property, &valueType);
-    NAPI_ASSERT(env, valueType == napi_number, "property type mismatch!");
-    int flags = 0;
-    NAPI_CALL(env, napi_get_value_int32(env, property, &flags));
-    queryParameter.flags = flags;
-    HILOG_INFO("ParseQueryParameter flags=%{public}d.", queryParameter.flags);
-
-    property = nullptr;
-    status = napi_get_named_property(env, queryProp, "userId", &property);
-    NAPI_CALL(env, napi_typeof(env, property, &valueType));
-    NAPI_ASSERT(env, valueType == napi_string, "Wrong argument type. String expected.");
-    queryParameter.userId = GetStringFromNAPI(env, property);
-    HILOG_INFO("ParseQueryParameter userId=%{public}s.", queryParameter.userId.c_str());
-    // create result code
-    napi_value result;
-    status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
-    NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
-    return result;
-}
-
 /**
  * Promise and async callback
  */
@@ -1116,8 +1078,8 @@ napi_value QueryAbilityInfo(napi_env env, napi_callback_info info)
 {
 
     HILOG_INFO("QueryAbilityInfo called");
-    size_t argc = ARGS_SIZE_THREE;
-    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    size_t argc = ARGS_SIZE_FOUR;
+    napi_value argv[ARGS_SIZE_FOUR] = {nullptr};
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     HILOG_INFO("argc = [%{public}zu]", argc);
     Want want;
@@ -1125,17 +1087,21 @@ napi_value QueryAbilityInfo(napi_env env, napi_callback_info info)
     HILOG_INFO("After ParseWant action=%{public}s.", want.GetAction().c_str());
     HILOG_INFO("After ParseWant bundleName=%{public}s.", want.GetElement().GetBundleName().c_str());
     HILOG_INFO("After ParseWant abilityName=%{public}s.", want.GetElement().GetAbilityName().c_str());
-    QueryParameter queryParameter;
-    ParseQueryParameter(env, queryParameter, argv[PARAM1]);
+    int bundleFlags;
+    int userId;
+    ParseInt(env, bundleFlags, argv[PARAM1]);
+    ParseInt(env, userId, argv[PARAM2]);
+
     AsyncAbilityInfoCallbackInfo *asyncCallbackInfo =
         new AsyncAbilityInfoCallbackInfo{.env = env, .asyncWork = nullptr, .deferred = nullptr, .want = want};
 
-    if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
+    if (argc > (ARGS_SIZE_FOUR - CALLBACK_SIZE)) {
         HILOG_INFO("QueryAbilityInfo asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
-        napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
+        napi_typeof(env, argv[ARGS_SIZE_THREE], &valuetype);
         NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        NAPI_CALL(
+            env, napi_create_reference(env, argv[ARGS_SIZE_THREE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
 
         napi_value resourceName;
         napi_create_string_latin1(env, "QueryAbilityInfo", NAPI_AUTO_LENGTH, &resourceName);
@@ -1283,7 +1249,8 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_THREE], &valuetype);
         NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_THREE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        NAPI_CALL(
+            env, napi_create_reference(env, argv[ARGS_SIZE_THREE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
 
         napi_value resourceName;
         napi_create_string_latin1(env, "NAPI_GetApplicationInfoCallBack", NAPI_AUTO_LENGTH, &resourceName);
@@ -2130,14 +2097,14 @@ static napi_value ParseInstallParam(napi_env env, InstallParam &installParam, na
     HILOG_INFO("ParseInstallParam userId=%{public}d.", installParam.userId);
 
     property = nullptr;
-    status = napi_get_named_property(env, installProp, "noCheckSignature", &property);
-    NAPI_ASSERT(env, status == napi_ok, "property noCheckSignature incorrect!");
+    status = napi_get_named_property(env, installProp, "installFlag", &property);
+    NAPI_ASSERT(env, status == napi_ok, "property installFlag incorrect!");
     napi_typeof(env, property, &valueType);
-    NAPI_ASSERT(env, valueType == napi_boolean, "property type mismatch!");
-    bool noCheckSignature = false;
-    NAPI_CALL(env, napi_get_value_bool(env, property, &noCheckSignature));
-    installParam.noCheckSignature = noCheckSignature;
-    HILOG_INFO("ParseInstallParam noCheckSignature=%{public}d.", installParam.noCheckSignature);
+    NAPI_ASSERT(env, valueType == napi_number, "property type mismatch!");
+    int installFlag = 0;
+    NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
+    installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
+    HILOG_INFO("ParseInstallParam installFlag=%{public}d.", installParam.installFlag);
 
     property = nullptr;
     status = napi_get_named_property(env, installProp, "isKeepData", &property);
