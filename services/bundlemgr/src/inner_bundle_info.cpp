@@ -58,6 +58,7 @@ const std::string MODULE_ABILITY_KEYS = "abilityKeys";
 const std::string MODULE_SKILL_KEYS = "skillKeys";
 const std::string MODULE_FORMS = "formInfos";
 const std::string MODULE_SHORTCUT = "shortcutInfos";
+const std::string MODULE_MAIN_ABILITY = "mainAbility";
 
 }  // namespace
 
@@ -132,7 +133,8 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_REQ_PERMS, info.reqPermissions},
         {MODULE_DEF_PERMS, info.defPermissions},
         {MODULE_ABILITY_KEYS, info.abilityKeys},
-        {MODULE_SKILL_KEYS, info.skillKeys}
+        {MODULE_SKILL_KEYS, info.skillKeys},
+        {MODULE_MAIN_ABILITY, info.mainAbility}
     };
 }
 
@@ -283,6 +285,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         MODULE_LABEL_ID,
         info.labelId,
         JsonType::NUMBER,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_MAIN_ABILITY,
+        info.mainAbility,
+        JsonType::STRING,
         false,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
@@ -742,6 +752,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.supportedModes = baseApplicationInfo_.supportedModes;
     hapInfo.reqCapabilities = it->second.reqCapabilities;
     hapInfo.colorMode = it->second.colorMode;
+    hapInfo.mainAbility = it->second.mainAbility;
     bool first = false;
     for (auto &ability : baseAbilityInfos_) {
         if (ability.first.find(modulePackage) != std::string::npos) {
