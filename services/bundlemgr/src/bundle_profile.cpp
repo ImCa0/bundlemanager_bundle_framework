@@ -29,7 +29,7 @@ namespace ProfileReader {
 
 thread_local int32_t parseResult;
 const std::map<std::string, AbilityType> ABILITY_TYPE_MAP = {
-    {"page", AbilityType::PAGE}, {"service", AbilityType::SERVICE}, {"data", AbilityType::DATA}};
+    {"page", AbilityType::PAGE}, {"service", AbilityType::SERVICE}, {"data", AbilityType::DATA}}, {"form", AbilityType::FORM};
 const std::map<std::string, DisplayOrientation> DISPLAY_ORIENTATION_MAP = {
     {"unspecified", DisplayOrientation::UNSPECIFIED},
     {"landscape", DisplayOrientation::LANDSCAPE},
@@ -1684,11 +1684,11 @@ bool CheckBundleNameIsValid(const std::string &bundleName)
         return false;
     }
     char head = bundleName.at(0);
-    if (head < 'A' || ('Z' < head && head < 'a') || head > 'z') {
+    if (head < 'A' || (head > 'Z' && head < 'a') || head > 'z') {
         return false;
     }
     for (const auto &c : bundleName) {
-        if (c < '.' || c == '/' || ('9' < c && c < 'A') || ('Z' < c && c < '_') || c == '`' || c > 'z') {
+        if (c < '.' || c == '/' || (c > '9' && c < 'A') || (c > 'Z' && c < '_') || c == '`' || c > 'z') {
             return false;
         }
     }
