@@ -27,11 +27,9 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-FormCastTempConnection::FormCastTempConnection(const int64_t formId, const std::string &bundleName,
-        const std::string &abilityName)
+FormCastTempConnection::FormCastTempConnection(const int64_t formId)
     :formId_(formId)
 {
-    SetProviderKey(bundleName, abilityName);
 }
 /**
  * @brief OnAbilityConnectDone, AbilityMs notify caller ability the result of connect.

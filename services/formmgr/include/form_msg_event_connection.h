@@ -29,8 +29,7 @@ using Want = OHOS::AAFwk::Want;
  */
 class FormMsgEventConnection : public FormAbilityConnection {
 public:
-    FormMsgEventConnection(const int64_t formId, const Want &want, 
-        const std::string &bundleName, const std::string &abilityName);
+    FormMsgEventConnection(const int64_t formId, const Want &want);
     virtual ~FormMsgEventConnection() = default;
 
     /**

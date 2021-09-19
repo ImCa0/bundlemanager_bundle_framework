@@ -12,8 +12,5 @@
 # limitations under the License.
 
 group("tools_target") {
-  deps = [
-    "bm:tools_bm",
-    "fm:tools_fm",
-  ]
+  deps = [ "bm:tools_bm" ]
 }
