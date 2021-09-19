@@ -25,10 +25,8 @@ namespace AppExecFwk {
  * @param callerToken Caller ability token.
  * @return Returns ERR_OK on success, others on failure.
  */
-int FormProviderProxy::AcquireProviderFormInfo(
-    const int64_t formId, 
-    const Want &want, 
-    const sptr<IRemoteObject> &callerToken)
+int FormProviderProxy::AcquireProviderFormInfo(const int64_t formId, const Want &want, 
+const sptr<IRemoteObject> &callerToken)
 {
     int error;
     MessageParcel data;
@@ -53,11 +51,8 @@ int FormProviderProxy::AcquireProviderFormInfo(
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_ACQUIRE_PROVIDER_FORM_INFO), 
-        data, 
-        reply, 
-        option);
+    error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_ACQUIRE_PROVIDER_FORM_INFO), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;
@@ -96,11 +91,8 @@ int FormProviderProxy::NotifyFormDelete(const int64_t formId, const Want &want, 
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORM_DELETE), 
-        data, 
-        reply, 
-        option);
+    error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORM_DELETE), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;
@@ -114,10 +106,8 @@ int FormProviderProxy::NotifyFormDelete(const int64_t formId, const Want &want, 
  * @param callerToken Caller ability token.
  * @return Returns ERR_OK on success, others on failure.
  */
-int FormProviderProxy::NotifyFormsDelete(
-    const std::vector<int64_t> &formIds, 
-    const Want &want, 
-    const sptr<IRemoteObject> &callerToken)
+int FormProviderProxy::NotifyFormsDelete(const std::vector<int64_t> &formIds, const Want &want, 
+const sptr<IRemoteObject> &callerToken)
 {
     int error;
     MessageParcel data;
@@ -141,11 +131,8 @@ int FormProviderProxy::NotifyFormsDelete(
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORMS_DELETE), 
-        data, 
-        reply, 
-        option);
+    error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORMS_DELETE), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;
@@ -186,11 +173,8 @@ int FormProviderProxy::NotifyFormUpdate(const int64_t formId, const Want &want, 
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORM_UPDATE), 
-        data, 
-        reply, 
-        option);
+    error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORM_UPDATE), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;
@@ -240,11 +224,8 @@ int FormProviderProxy::EventNotify(const std::vector<int64_t> &formIds, const in
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_EVENT_NOTIFY), 
-        data, 
-        reply, 
-        option);
+    error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_EVENT_NOTIFY), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;
@@ -259,10 +240,8 @@ int FormProviderProxy::EventNotify(const std::vector<int64_t> &formIds, const in
  * @param callerToken Caller ability token.
  * @return Returns ERR_OK on success, others on failure.
  */
-int FormProviderProxy::NotifyFormCastTempForm(
-    const int64_t formId, 
-    const Want &want, 
-    const sptr<IRemoteObject> &callerToken) 
+int FormProviderProxy::NotifyFormCastTempForm(const int64_t formId, const Want &want, 
+const sptr<IRemoteObject> &callerToken) 
 {
     int error;
     MessageParcel data;
@@ -274,7 +253,7 @@ int FormProviderProxy::NotifyFormCastTempForm(
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!data.WriteInt64(formId)) {
+    if (!data. WriteInt64(formId)) {
         APP_LOGE("%{public}s, failed to write formId", __func__);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -287,11 +266,8 @@ int FormProviderProxy::NotifyFormCastTempForm(
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_TEMP_FORM_CAST), 
-        data, 
-        reply, 
-        option);
+    error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_TEMP_FORM_CAST), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;
@@ -307,11 +283,8 @@ int FormProviderProxy::NotifyFormCastTempForm(
  * @param callerToken Form provider proxy object.
  * @return Returns ERR_OK on success, others on failure.
  */
-int FormProviderProxy::FireFormEvent(
-    const int64_t formId, 
-    const std::string &message, 
-    const Want &want, 
-    const sptr<IRemoteObject> &callerToken)
+int FormProviderProxy::FireFormEvent(const int64_t formId, const std::string &message, const Want &want, 
+const sptr<IRemoteObject> &callerToken)
 {
     MessageParcel data;
     if (!WriteInterfaceToken(data)) {
@@ -336,11 +309,8 @@ int FormProviderProxy::FireFormEvent(
     }
     MessageParcel reply;
     MessageOption option;
-    int error = Remote()->SendRequest(
-        static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORM_DELETE), 
-        data, 
-        reply, 
-        option);
+    int error = Remote()->SendRequest(static_cast<uint32_t>(IFormProvider::Message::FORM_PROVIDER_NOTIFY_FORM_DELETE), 
+    data, reply, option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
         return error;

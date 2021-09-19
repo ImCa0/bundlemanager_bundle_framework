@@ -23,14 +23,14 @@
     ],
     "distro": {
       "deliveryWithInstall": true,
-      "moduleName": "moduleName11",
+      "moduleName": "testability",
       "moduleType": "entry"
     },
     "abilities": [
       {
-        "name": "FormStServiceAbilityA",
+        "name": "FormStServiceAbilityA1",
         "icon": "$media:snowball",
-        "label": "FormStServiceAbilityA Ability",
+        "label": "FormStServiceAbilityA1 Ability",
         "launchType": "standard",
         "orientation": "unspecified",
         "type": "service",
@@ -48,33 +48,8 @@
             "landscapeLayouts": [""],
             "portraitLayouts": [""],
             "updateEnabled": true,
-            "scheduledUpateTime": "0:0",
-            "updateDuration": 1,
-            "deepLink": "",
-            "jsComponentName": "card",
-            "formVisibleNotify" : true,
-            "metaData": {
-              "customizeData": [
-                {
-                  "name": "originWidgetName",
-                  "value": "myTest"
-                }
-              ]
-            }
-          },
-          {
-            "name": "formName112",
-            "description": "form_description",
-            "isDefault": true,
-            "type": "JS",
-            "colorMode": "auto",
-            "supportDimensions":[ "1*2", "2*2" ],
-            "defaultDimension": "1*2",
-            "landscapeLayouts": [""],
-            "portraitLayouts": [""],
-            "updateEnabled": true,
             "scheduledUpateTime": "10:30",
-            "updateDuration": 0,
+            "updateDuration": 1,
             "deepLink": "",
             "jsComponentName": "card",
             "formVisibleNotify" : true,

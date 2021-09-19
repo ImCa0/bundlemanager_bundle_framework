@@ -20,13 +20,8 @@
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::EventFwk;
-namespace {
+
 const int SecondAbilityACode = 200;
-constexpr int index_f = 0;
-constexpr int index_s = 1;
-constexpr int index_t = 2;
-constexpr int numThree = 3;
-}
 
 void SecondAbility::Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
     const std::shared_ptr<OHOSApplication> &application, std::shared_ptr<AbilityHandler> &handler,
@@ -131,11 +126,11 @@ void SecondEventSubscriber::OnReceiveEvent(const CommonEventData &data)
     if (std::strcmp(eventName.c_str(), g_EVENT_REQU_SECOND.c_str()) == 0) {
         auto target = data.GetData();
         auto caseInfo = TestUtils::split(target, "_");
-        if (caseInfo.size() < numThree) {
+        if (caseInfo.size() < 3) {
             return;
         }
-        if (mapTestFunc_.find(caseInfo[index_f]) != mapTestFunc_.end()) {
-            mapTestFunc_[caseInfo[index_f]](std::stoi(caseInfo[index_s]), std::stoi(caseInfo[index_t]), data.GetCode());
+        if (mapTestFunc_.find(caseInfo[0]) != mapTestFunc_.end()) {
+            mapTestFunc_[caseInfo[0]](std::stoi(caseInfo[1]), std::stoi(caseInfo[2]), data.GetCode());
         } else {
             APP_LOGI("OnReceiveEvent: CommonEventData error(%{public}s)", target.c_str());
         }
@@ -157,8 +152,10 @@ void SecondAbility::GetApplicationInfoCase1(int code)
 void SecondAbility::GetApplicationInfoCase2(int code)
 {
     auto appInfo = AbilityContext::GetApplicationInfo();
+    string appInfoStr = "";
     string result = "";
     if (appInfo != nullptr) {
+        appInfoStr = TestUtils::ApplicationInfoToString(appInfo);
         result = appInfo->name;
     }
 
@@ -308,8 +305,10 @@ void SecondAbility::GetProcessInfoCase1(int code)
 void SecondAbility::GetProcessInfoCase2(int code)
 {
     auto processInfo = AbilityContext::GetProcessInfo();
+    string processInfoStr = "";
     string result = "";
     if (processInfo != nullptr) {
+        processInfoStr = TestUtils::ProcessInfoToString(processInfo);
         result = processInfo->GetProcessName();
     }
 
