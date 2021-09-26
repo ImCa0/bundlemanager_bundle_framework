@@ -1122,19 +1122,6 @@ void MainThread::LoadAbilityLibrary(const std::vector<std::string> &libraryPaths
 {
 #ifdef ABILITY_LIBRARY_LOADER
     APP_LOGI("MainThread::LoadAbilityLibrary called start");
-#ifdef ACEABILITY_LIBRARY_LOADER
-    std::string acelibdir("/system/lib/libace.z.so");
-    void *AceAbilityLib = nullptr;
-    APP_LOGI("MainThread::LoadAbilityLibrary. Start calling dlopen acelibdir.");
-    AceAbilityLib = dlopen(acelibdir.c_str(), RTLD_NOW | RTLD_GLOBAL);
-    if (AceAbilityLib == nullptr) {
-        APP_LOGE("Fail to dlopen %{public}s, [%{public}s]", acelibdir.c_str(), dlerror());
-    } else {
-        APP_LOGI("Success to dlopen %{public}s", acelibdir.c_str());
-        handleAbilityLib_.emplace_back(AceAbilityLib);
-    }
-    APP_LOGI("MainThread::LoadAbilityLibrary. End calling dlopen.");
-#endif  // ACEABILITY_LIBRARY_LOADER
     int size = libraryPaths.size();
     APP_LOGI("MainThread::LoadAbilityLibrary. size=%{public}d.", size);
     for (int index = 0; index < size; index++) {
