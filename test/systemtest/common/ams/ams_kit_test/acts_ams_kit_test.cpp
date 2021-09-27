@@ -111,7 +111,7 @@ Event ActsAmsKitTest::event = Event();
 Event ActsAmsKitTest::abilityEvent = Event();
 sptr<IAppMgr> ActsAmsKitTest::appMs = nullptr;
 sptr<IAbilityManager> ActsAmsKitTest::abilityMs = nullptr;
-StressTestLevel ActsAmsKitTest::stLevel_{};
+StressTestLevel ActsAmsKitTest::stLevel_ {};
 std::shared_ptr<ActsAmsKitTest::AppEventSubscriber> ActsAmsKitTest::subscriber_ = nullptr;
 
 void ActsAmsKitTest::AppEventSubscriber::OnReceiveEvent(const CommonEventData &data)
