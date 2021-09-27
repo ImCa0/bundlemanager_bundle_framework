@@ -36,7 +36,6 @@ using namespace OHOS::AppExecFwk;
 using namespace OHOS::MTUtil;
 using namespace OHOS::STABUtil;
 using namespace OHOS::EventFwk;
-namespace {
 typedef std::map<std::string, std::string> MAP_STR_STR;
 std::vector<std::string> bundleNameSuffix = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "M", "N", "O", "P"};
 std::vector<std::string> uninstallBundleNameSuffix = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "M", "N", "O"};
@@ -51,18 +50,6 @@ std::string abilityEventName = "resp_st_page_ability_callback";
 std::string pidEventName = "resp_st_page_ability_pid_callback";
 const int amsStAbilityO1Code = 10;
 const int amsStAbilityP1Code = 11;
-static const std::string DUMP_STACK_LIST = "--stack-list";
-static const std::string DUMP_STACK = "--stack";
-static const std::string DUMP_MISSION = "--mission";
-static const std::string DUMP_TOP = "--top";
-static const std::string DUMP_ALL = "-a";
-static const std::string lifecycleStateUninitialized =
-    std::to_string(AbilityLifecycleExecutor::LifecycleState::UNINITIALIZED);
-static const std::string lifecycleStateActive = std::to_string(AbilityLifecycleExecutor::LifecycleState::ACTIVE);
-static const std::string lifecycleStateBackground =
-    std::to_string(AbilityLifecycleExecutor::LifecycleState::BACKGROUND);
-static const std::string lifecycleStateInactive = std::to_string(AbilityLifecycleExecutor::LifecycleState::INACTIVE);
-static const std::string lifecycleStateInitial = std::to_string(AbilityLifecycleExecutor::LifecycleState::INITIAL);
 constexpr int WAIT_TIME = 3 * 1000;
 constexpr int WAIT_LAUNCHER_OK = 5 * 1000;
 enum AbilityState_Test {
@@ -77,6 +64,19 @@ enum AbilityState_Test {
     TERMINATING,
     ALLSUM,
 };
+namespace {
+static const std::string DUMP_STACK_LIST = "--stack-list";
+static const std::string DUMP_STACK = "--stack";
+static const std::string DUMP_MISSION = "--mission";
+static const std::string DUMP_TOP = "--top";
+static const std::string DUMP_ALL = "-a";
+static const std::string lifecycleStateUninitialized =
+    std::to_string(AbilityLifecycleExecutor::LifecycleState::UNINITIALIZED);
+static const std::string lifecycleStateActive = std::to_string(AbilityLifecycleExecutor::LifecycleState::ACTIVE);
+static const std::string lifecycleStateBackground =
+    std::to_string(AbilityLifecycleExecutor::LifecycleState::BACKGROUND);
+static const std::string lifecycleStateInactive = std::to_string(AbilityLifecycleExecutor::LifecycleState::INACTIVE);
+static const std::string lifecycleStateInitial = std::to_string(AbilityLifecycleExecutor::LifecycleState::INITIAL);
 static const std::vector<std::string> abilityStateVec = {
     "INITIAL",
     "INACTIVE",
