@@ -190,7 +190,7 @@ bool FormSysEventReceiver::ProviderFormUpdated(const int64_t formId,
 
         FormBmsHelper::GetInstance().NotifyModuleNotRemovable(formRecord.bundleName, formRecord.moduleName);
         FormTimerCfg timerCfg;
-        GetTimerCfg(updatedForm.updateEnabled, updatedForm.updateDuration, 
+        GetTimerCfg(updatedForm.updateEnabled, updatedForm.updateDuration,
             updatedForm.scheduledUpateTime, timerCfg);
         HandleTimerUpdate(formId, formRecord, timerCfg);
         FormDataMgr::GetInstance().SetVersionUpgrade(formId, true);
@@ -370,7 +370,7 @@ void FormSysEventReceiver::ReCreateForm(const int64_t formId)
     want.SetParam(Constants::RECREATE_FORM_KEY, true);
     FormProviderMgr::GetInstance().ConnectAmsForRefresh(formId, reCreateRecord, want, false);
 }
-void FormSysEventReceiver::GetTimerCfg(const bool updateEnabled, 
+void FormSysEventReceiver::GetTimerCfg(const bool updateEnabled,
     const int updateDuration, const std::string &configUpdateAt, FormTimerCfg& cfg)
 {
     APP_LOGI("%{public}s start", __func__);
@@ -399,22 +399,16 @@ void FormSysEventReceiver::GetTimerCfg(const bool updateEnabled,
         }
         APP_LOGI("%{public}s,update at timer updateAt:%{public}s", __func__, configUpdateAt.c_str());
 
-        std::vector<std::string> temp = FormUtil::StringSplit(configUpdateAt, Constants::TIME_DELIMETER);   
+        std::vector<std::string> temp = FormUtil::StringSplit(configUpdateAt, Constants::TIME_DELIMETER);
         if (temp.size() != Constants::UPDATE_AT_CONFIG_COUNT) {
             APP_LOGE("%{public}s, invalid config", __func__);
             return;
         }
         int hour = -1;
         int min = -1;
-        try {
-            hour = std::stoi(temp[0]);
-            min = std::stoi(temp[1]);
-        } catch (const std::exception& e) {
-            APP_LOGE("%{public}s, failed to stoi.", __func__);
-            return;
-        }    
-        
-        if (hour < Constants::MIN_TIME || hour > Constants::MAX_HOUR || min < Constants::MIN_TIME || min > 
+        hour = std::stoi(temp[0]);
+        min = std::stoi(temp[1]);
+        if (hour < Constants::MIN_TIME || hour > Constants::MAX_HOUR || min < Constants::MIN_TIME || min >
             Constants::MAX_MININUTE) {
             APP_LOGE("%{public}s, time is invalid", __func__);
             return;
@@ -450,7 +444,7 @@ void FormSysEventReceiver::HandleTimerUpdate(const int64_t formId,
             APP_LOGI("%{public}s, add interval timer:%{public}" PRId64 "", __func__, timerCfg.updateDuration);
             FormTimerMgr::GetInstance().AddFormTimer(formId, timerCfg.updateDuration);
         } else {
-            APP_LOGI("%{public}s, add at timer:%{public}d, %{public}d", __func__, 
+            APP_LOGI("%{public}s, add at timer:%{public}d, %{public}d", __func__,
                 timerCfg.updateAtHour, timerCfg.updateAtMin);
             FormTimerMgr::GetInstance().AddFormTimer(formId, timerCfg.updateAtHour, timerCfg.updateAtMin);
         }
