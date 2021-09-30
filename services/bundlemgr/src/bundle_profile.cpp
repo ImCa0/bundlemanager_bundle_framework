@@ -153,12 +153,19 @@ struct FormsMetaData {
     std::vector<FormsCustomizeData> customizeData;
 };
 
+struct Window {
+    int32_t designWidth = 750;
+    bool autoDesignWidth = false;
+};
+
 struct Forms {
     std::string name;
     std::string description;
     int32_t descriptionId = 0;
     bool isDefault = false;
     std::string type;
+    std::string jsLayout;
+    Window window;
     std::string colorMode = "auto";
     std::vector<std::string> supportDimensions;
     std::string defaultDimension;
@@ -240,11 +247,6 @@ struct Ability {
     bool supportPipMode = false;
     bool formsEnabled = false;
     std::vector<Forms> formses;
-};
-
-struct Window {
-    int32_t designWidth = 750;
-    bool autoDesignWidth = false;
 };
 
 struct Js {
@@ -876,6 +878,28 @@ void from_json(const nlohmann::json &jsonObject, FormsMetaData &formsMetaData)
         ArrayType::OBJECT);
 }
 
+void from_json(const nlohmann::json &jsonObject, Window &window)
+{
+    // these are not required fields.
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_DESIGN_WIDTH,
+        window.designWidth,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_AUTO_DESIGN_WIDTH,
+        window.autoDesignWidth,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
 void from_json(const nlohmann::json &jsonObject, Forms &forms)
 {
     // these are required fields.
@@ -902,6 +926,22 @@ void from_json(const nlohmann::json &jsonObject, Forms &forms)
         forms.type,
         JsonType::STRING,
         true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_FORMS_JS_LAYOUT,
+        forms.jsLayout,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Window>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_WINDOW,
+        forms.window,
+        JsonType::OBJECT,
+        false,
         parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
@@ -1342,28 +1382,6 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         false,
         parseResult,
         ArrayType::OBJECT);
-}
-
-void from_json(const nlohmann::json &jsonObject, Window &window)
-{
-    // these are not required fields.
-    const auto &jsonObjectEnd = jsonObject.end();
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_MODULE_PROFILE_KEY_DESIGN_WIDTH,
-        window.designWidth,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_MODULE_PROFILE_KEY_AUTO_DESIGN_WIDTH,
-        window.autoDesignWidth,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Js &js)
@@ -1822,6 +1840,9 @@ bool ConvertFormInfo(FormInfo &forminfos, const ProfileReader::Forms &form)
     }
     forminfos.landscapeLayouts = form.landscapeLayouts;
     forminfos.portraitLayouts = form.portraitLayouts;
+    forminfos.jsLayout = form.jsLayout;
+    forminfos.window.autoDesignWidth = form.window.autoDesignWidth;
+    forminfos.window.designWidth = form.window.designWidth;
     return true;
 }
 
