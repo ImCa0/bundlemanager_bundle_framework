@@ -12,5 +12,13 @@
 # limitations under the License.
 
 group("fms_system_test_app") {
-  deps = [ "formSystemTestServiceA:formSystemTestServiceA" ]
+  deps = [
+    "fmsSystemPerformance:fmsSystemPerformance",
+    "fmsSystemStress:fmsSystemStress",
+    "fmsSystemTestHostCommonA:fmsSystemTestHostCommonA",
+    "fmsSystemTestHostNoPerm:fmsSystemTestHostNoPerm",
+    "fmsSystemTestHostNormal:fmsSystemTestHostNormal",
+    "fmsSystemTestHostNormalB:fmsSystemTestHostNormalB",
+    "fmsSystemTestHostNotSys:fmsSystemTestHostNotSys",
+  ]
 }
