@@ -13,11 +13,11 @@
 import("//build/ohos.gni")
 import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
-config("fmsSystemPerformanceConfig") {
+config("selfStartingTestHostAConfig") {
   visibility = [ ":*" ]
   include_dirs = [
     "include",
-    "../tool/include",
+    "../../tool/include",
     "${appexecfwk_path}/test/systemtest/common/fms/common/include",
     "${aafwk_path}/interfaces/innerkits/ability_manager/include",
     "${aafwk_path}/interfaces/innerkits/want/include/ohos/aafwk/content",
@@ -36,16 +36,16 @@ config("fmsSystemPerformanceConfig") {
     "LOG_DOMAIN = 0xD002666",
   ]
 }
-ohos_shared_library("fmsSystemPerformance") {
+ohos_shared_library("selfStartingTestHostA") {
   sources = [
-    "../tool/src/form_test_utils.cpp",
-    "src/form_ability_performance.cpp",
+    "../../tool/src/form_test_utils.cpp",
+    "src/form_ability_self_starting_a.cpp",
   ]
   cflags = []
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  configs = [ ":fmsSystemPerformanceConfig" ]
+  configs = [ ":selfStartingTestHostAConfig" ]
   deps = [
     "${aafwk_path}/frameworks/kits/ability/native:abilitykit_native",
     "${aafwk_path}/interfaces/innerkits/base:base",

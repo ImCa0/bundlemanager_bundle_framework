@@ -34,37 +34,23 @@ public:
     void FMS_acquireForm_1500(std::string data);
     void FMS_acquireForm_1800_2(std::string data);
     void FMS_acquireForm_1800_3(std::string data);
-    void FMS_acquireForm_1900(std::string data);
-    void FMS_acquireForm_2100(std::string data);
-    void FMS_acquireForm_2200(std::string data);
-    void FMS_acquireForm_2300(std::string data);
-    void FMS_acquireForm_2400(std::string data);
-    void FMS_acquireForm_2600(std::string data);
-    void FMS_acquireForm_2700(std::string data);
-    void FMS_acquireForm_2800(std::string data);
-    void FMS_acquireForm_2900(std::string data);
-    void FMS_acquireForm_3000(std::string data);
-    void FMS_acquireForm_3100(std::string data);
-    void FMS_acquireForm_3200(std::string data);
-    void FMS_acquireForm_3300(std::string data);
-    void FMS_acquireForm_3400(std::string data);
-    void FMS_acquireForm_3500(std::string data);
+    void FMS_acquireForm_2400_1(std::string data);
 
     std::shared_ptr<FormEventSubscriber> subscriber_;
 
     class AcquireFormCallback : public FormCallback {     
-        public:   
-            AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
-            {
-            }
-            virtual ~AcquireFormCallback() = default;
-            void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnFormUninstall(const int64_t formId) const override;
+    public:
+        AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
+        {
+        }
+        virtual ~AcquireFormCallback() = default;
+        void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnFormUninstall(const int64_t formId) const override;
 
-            std::string caseName_ = "";
-            int code_ = 0;
-            FormAbilityB *ability_;
+        std::string caseName_ = "";
+        int code_ = 0;
+        FormAbilityB *ability_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,

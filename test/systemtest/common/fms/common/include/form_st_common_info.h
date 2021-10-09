@@ -40,7 +40,8 @@ const std::string FORM_PROVIDER_ABILITY_NAME2 = "com.form.formmodule001.FormAbil
 const std::string PARAM_FORM_NAME2 = "Form_Js001";
 
 
-//add Form
+// add Form
+const std::string FORM_EVENT_REQ_DELETE_FORM_COMMON = "fms_req_deleteForm_common";
 const std::string FORM_EVENT_RECV_DELETE_FORM_COMMON = "fms_recv_deleteForm_common";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_0100 = "fms_req_acquireForm_0100";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_0100 = "fms_recv_acquireForm_0100";
@@ -84,7 +85,8 @@ const std::string FORM_EVENT_RECV_ACQUIRE_FORM_1800_1 = "fms_recv_acquireForm_18
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_1800_2 = "fms_req_acquireForm_1800_2";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_1800_2 = "fms_recv_acquireForm_1800_2";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_1800_3 = "fms_req_acquireForm_1800_3";
-const std::string FORM_EVENT_RECV_ACQUIRE_FORM_1800_3 = "fms_recv_acquireForm_1800_3";const std::string FORM_EVENT_REQ_ACQUIRE_FORM_1900 = "fms_req_acquireForm_1900";
+const std::string FORM_EVENT_RECV_ACQUIRE_FORM_1800_3 = "fms_recv_acquireForm_1800_3";
+const std::string FORM_EVENT_REQ_ACQUIRE_FORM_1900 = "fms_req_acquireForm_1900";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_1900 = "fms_recv_acquireForm_1900";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2100 = "fms_req_acquireForm_2100";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2100 = "fms_recv_acquireForm_2100";
@@ -96,6 +98,8 @@ const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2300 = "fms_req_acquireForm_2300";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2300 = "fms_recv_acquireForm_2300";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2400 = "fms_req_acquireForm_2400";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2400 = "fms_recv_acquireForm_2400";
+const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2400_1 = "fms_req_acquireForm_2400_1";
+const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2400_1 = "fms_recv_acquireForm_2400_1";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2500 = "fms_req_acquireForm_2500";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2500 = "fms_recv_acquireForm_2500";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2600 = "fms_req_acquireForm_2600";
@@ -103,7 +107,7 @@ const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2600 = "fms_recv_acquireForm_2600
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2600_1 = "fms_req_acquireForm_2600_1";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2600_1 = "fms_recv_acquireForm_2600_1";
 
-//Delete Form
+// Delete Form
 const std::string FORM_EVENT_REQ_DELETE_FORM_0100 = "fms_req_deleteForm_0100";
 const std::string FORM_EVENT_RECV_DELETE_FORM_0100 = "fms_recv_deleteForm_0100";
 const std::string FORM_EVENT_REQ_DELETE_FORM_0200 = "fms_req_deleteForm_0200";
@@ -137,7 +141,7 @@ const std::string FORM_EVENT_RECV_DELETE_FORM_1600 = "fms_recv_deleteForm_1600";
 const std::string FORM_EVENT_REQ_DELETE_FORM_1700 = "fms_req_deleteForm_1700";
 const std::string FORM_EVENT_RECV_DELETE_FORM_1700 = "fms_recv_deleteForm_1700";
 
-//Release Form
+// Release Form
 const std::string FORM_EVENT_REQ_RELEASE_FORM_0100 = "fms_req_releaseForm_0100";
 const std::string FORM_EVENT_RECV_RELEASE_FORM_0100 = "fms_recv_releaseForm_0100";
 const std::string FORM_EVENT_REQ_RELEASE_FORM_0200 = "fms_req_releaseForm_0200";
@@ -167,7 +171,7 @@ const std::string FORM_EVENT_RECV_RELEASE_FORM_1300 = "fms_recv_releaseForm_1300
 const std::string FORM_EVENT_REQ_RELEASE_FORM_1400 = "fms_req_releaseForm_1400";
 const std::string FORM_EVENT_RECV_RELEASE_FORM_1400 = "fms_recv_releaseForm_1400";
 
-//Stress Test
+// Stress Test
 const std::string FORM_EVENT_REQ_STRESS_TEST_0100 = "fms_req_stressTest_0100";
 const std::string FORM_EVENT_RECV_STRESS_TEST_0100 = "fms_recv_stressTest_0100";
 const std::string FORM_EVENT_REQ_STRESS_TEST_0100_01 = "fms_req_stressTest_0100_01";
@@ -215,11 +219,11 @@ const std::string FORM_EVENT_RECV_STRESS_TEST_1700_02 = "fms_recv_stressTest_170
 const std::string FORM_EVENT_REQ_STRESS_TEST_1800 = "fms_req_stressTest_1800";
 const std::string FORM_EVENT_RECV_STRESS_TEST_1800 = "fms_recv_stressTest_1800";
 
-//CommonA(acquire one normal form)
+// CommonA(acquire one normal form)
 const std::string FORM_EVENT_REQ_ONE_NORMAL_FORM = "fms_req_one_normal_form";
 const std::string FORM_EVENT_RECV_ONE_NORMAL_FORM = "fms_recv_one_normal_form";
 
-//Performance Test
+// Performance Test
 const std::string FORM_EVENT_REQ_PERFORMANCE_TEST_0100 = "fms_req_performanceTest_0100";
 const std::string FORM_EVENT_RECV_PERFORMANCE_TEST_0100 = "fms_recv_performanceTest_0100";
 const std::string FORM_EVENT_REQ_PERFORMANCE_TEST_0200 = "fms_req_performanceTest_0200";
@@ -242,6 +246,64 @@ const std::string FORM_EVENT_REQ_PERFORMANCE_TEST_1500 = "fms_req_performanceTes
 const std::string FORM_EVENT_RECV_PERFORMANCE_TEST_1500 = "fms_recv_performanceTest_1500";
 const std::string FORM_EVENT_REQ_PERFORMANCE_TEST_1600 = "fms_req_performanceTest_1600";
 const std::string FORM_EVENT_RECV_PERFORMANCE_TEST_1600 = "fms_recv_performanceTest_1600";
+
+// Self-Starting Test
+const std::string FORM_EVENT_REQ_SELF_STARTING_TEST_0100 = "fms_req_selfStartingTest_0100";
+const std::string FORM_EVENT_RECV_SELF_STARTING_TEST_0100 = "fms_recv_selfStartingTest_0100";
+const std::string FORM_EVENT_REQ_SELF_STARTING_TEST_0200 = "fms_req_selfStartingTest_0200";
+const std::string FORM_EVENT_RECV_SELF_STARTING_TEST_0200 = "fms_recv_selfStartingTest_0200";
+const std::string FORM_EVENT_REQ_SELF_STARTING_TEST_0300 = "fms_req_selfStartingTest_0300";
+const std::string FORM_EVENT_RECV_SELF_STARTING_TEST_0300 = "fms_recv_selfStartingTest_0300";
+
+// common event data code
+const int EVENT_CODE_100 = 100;
+const int EVENT_CODE_110 = 110;
+const int EVENT_CODE_200 = 200;
+const int EVENT_CODE_300 = 300;
+const int EVENT_CODE_400 = 400;
+const int EVENT_CODE_500 = 500;
+const int EVENT_CODE_600 = 600;
+const int EVENT_CODE_700 = 700;
+const int EVENT_CODE_800 = 800;
+const int EVENT_CODE_900 = 900;
+const int EVENT_CODE_999 = 999;
+const int EVENT_CODE_1000 = 1000;
+const int EVENT_CODE_1100 = 1100;
+const int EVENT_CODE_1101 = 1101;
+const int EVENT_CODE_1200 = 1200;
+const int EVENT_CODE_1201 = 1201;
+const int EVENT_CODE_1234 = 1234;
+const int EVENT_CODE_1300 = 1300;
+const int EVENT_CODE_1400 = 1400;
+const int EVENT_CODE_1500 = 1500;
+const int EVENT_CODE_1510 = 1510;
+const int EVENT_CODE_1511 = 1511;
+const int EVENT_CODE_1600 = 1600;
+const int EVENT_CODE_1601 = 1601;
+const int EVENT_CODE_1610 = 1610;
+const int EVENT_CODE_1611 = 1611;
+const int EVENT_CODE_1700 = 1700;
+const int EVENT_CODE_1800 = 1800;
+const int EVENT_CODE_1801 = 1801;
+const int EVENT_CODE_1810 = 1810;
+const int EVENT_CODE_1811 = 1811;
+const int EVENT_CODE_1820 = 1820;
+const int EVENT_CODE_1821 = 1821;
+const int EVENT_CODE_1830 = 1830;
+const int EVENT_CODE_1831 = 1831;
+const int EVENT_CODE_1900 = 1900;
+const int EVENT_CODE_1901 = 1901;
+const int EVENT_CODE_2000 = 2000;
+const int EVENT_CODE_2100 = 2100;
+const int EVENT_CODE_2200 = 2200;
+const int EVENT_CODE_2300 = 2300;
+const int EVENT_CODE_2400 = 2400;
+const int EVENT_CODE_2401 = 2401;
+const int EVENT_CODE_2410 = 2410;
+const int EVENT_CODE_2500 = 2500;
+const int EVENT_CODE_2600 = 2600;
+const int EVENT_CODE_2610 = 2610;
+const int EVENT_CODE_2611 = 2611;
 
 }  // namespace AppExecFwk
 }  // namespace OHOS

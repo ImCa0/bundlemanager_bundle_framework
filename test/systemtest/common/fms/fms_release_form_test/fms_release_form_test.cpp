@@ -18,11 +18,11 @@
 #include <future>
 #include <gtest/gtest.h>
 
-#include "app_log_wrapper.h"
-#include "ability_info.h"
 #include "ability_handler.h"
+#include "ability_info.h"
 #include "ability_local_record.h"
 #include "ability_start_setting.h"
+#include "app_log_wrapper.h"
 #include "common_event.h"
 #include "common_event_manager.h"
 #include "context_deal.h"
@@ -55,7 +55,7 @@ std::vector<std::string> hapNameList = {
 
 namespace OHOS {
 namespace AppExecFwk {
-class FormReleaseFormTest : public testing::Test {
+class FmsReleaseFormTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -68,21 +68,20 @@ public:
     void StartAbilityKitTest(const std::string &abilityName, const std::string &bundleName);
     void TerminateAbility(const std::string &eventName, const std::string &abilityName);
   
-  class FormEventSubscriber : public CommonEventSubscriber {
+    class FormEventSubscriber : public CommonEventSubscriber {
     public:
         explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
         virtual void OnReceiveEvent(const CommonEventData &data) override;
         ~FormEventSubscriber() = default;
     };
 
-    static sptr<AAFwk::IAbilityManager> abilityMs;
+    static sptr<AAFwk::IAbilityManager> abilityManager;
     static FormEvent event;
-    // static FormEvent formEvent;
     static std::vector<std::string> eventList;
-    static std::shared_ptr<FormEventSubscriber> subscriber_;  
+    static std::shared_ptr<FormEventSubscriber> subscriber;
 };
 
-std::vector<std::string> FormReleaseFormTest::eventList = {
+std::vector<std::string> FmsReleaseFormTest::eventList = {
     FORM_EVENT_ABILITY_ONACTIVED,
     FORM_EVENT_RECV_RELEASE_FORM_0100,
     FORM_EVENT_RECV_RELEASE_FORM_0200,
@@ -101,24 +100,22 @@ std::vector<std::string> FormReleaseFormTest::eventList = {
     FORM_EVENT_RECV_ONE_NORMAL_FORM,
 };
 
-static std::string form_id = "";
-FormEvent FormReleaseFormTest::event = FormEvent();
-// FormEvent FormReleaseFormTest::formEvent = FormEvent();
-sptr<AAFwk::IAbilityManager> FormReleaseFormTest::abilityMs = nullptr;
-std::shared_ptr<FormReleaseFormTest::FormEventSubscriber> FormReleaseFormTest::subscriber_ = nullptr;
-void FormReleaseFormTest::FormEventSubscriber::OnReceiveEvent(const CommonEventData &data)
+FormEvent FmsReleaseFormTest::event = FormEvent();
+sptr<AAFwk::IAbilityManager> FmsReleaseFormTest::abilityManager = nullptr;
+std::shared_ptr<FmsReleaseFormTest::FormEventSubscriber> FmsReleaseFormTest::subscriber = nullptr;
+void FmsReleaseFormTest::FormEventSubscriber::OnReceiveEvent(const CommonEventData &data)
 {
     GTEST_LOG_(INFO) << "OnReceiveEvent: event=" << data.GetWant().GetAction();
     GTEST_LOG_(INFO) << "OnReceiveEvent: data=" << data.GetData();
     GTEST_LOG_(INFO) << "OnReceiveEvent: code=" << data.GetCode();
 
-    if (data.GetCode() == 110) {
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 110, data.GetData());
+    if (data.GetCode() == EVENT_CODE_110) {
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_110, data.GetData());
     }
     SystemTestFormUtil::Completed(event, data.GetWant().GetAction(), data.GetCode(), data.GetData());
 }
 
-void FormReleaseFormTest::SetUpTestCase()
+void FmsReleaseFormTest::SetUpTestCase()
 {
     std::cout << "START Install============" << std::endl;
     SystemTestFormUtil::InstallHaps(hapNameList);
@@ -127,23 +124,22 @@ void FormReleaseFormTest::SetUpTestCase()
     }
 }
 
-void FormReleaseFormTest::TearDownTestCase()
+void FmsReleaseFormTest::TearDownTestCase()
 {
     std::cout << "START Uninstall============" << std::endl;
     SystemTestFormUtil::UninstallBundle(bundleNameList);
-    CommonEventManager::UnSubscribeCommonEvent(subscriber_);
+    CommonEventManager::UnSubscribeCommonEvent(subscriber);
 }
 
-void FormReleaseFormTest::SetUp()
+void FmsReleaseFormTest::SetUp()
 {
 }
 
-void FormReleaseFormTest::TearDown()
+void FmsReleaseFormTest::TearDown()
 {
     SystemTestFormUtil::CleanMsg(event);
-    // SystemTestFormUtil::CleanMsg(formEvent);
 }
-bool FormReleaseFormTest::SubscribeEvent()
+bool FmsReleaseFormTest::SubscribeEvent()
 {
     std::vector<std::string> eventList = {
         FORM_EVENT_ABILITY_ONACTIVED,
@@ -169,25 +165,17 @@ bool FormReleaseFormTest::SubscribeEvent()
     }
     CommonEventSubscribeInfo subscribeInfo(matchingSkills);
     subscribeInfo.SetPriority(1);
-    subscriber_ = std::make_shared<FormEventSubscriber>(subscribeInfo);
-    return CommonEventManager::SubscribeCommonEvent(subscriber_);
+    subscriber = std::make_shared<FormEventSubscriber>(subscribeInfo);
+    return CommonEventManager::SubscribeCommonEvent(subscriber);
 }
 
 /**
  * @tc.number: FMS_releaseForm_0100
- * @tc.name: 卡片使用方不是系统应用时调用释放卡片接口
- * @tc.desc: 
- * 预置条件: 
- * 1.卡片使用方不是系统应用
- * 2.设置下面释放卡片参数：
- * ·formId：1
- * ·isReleaseCache：true
- * 测试步骤:
- *  1.调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果: 释放卡片接口返回失败。（错误原因：卡片使用方不是系统应用。）
+ * @tc.name: host is not a system app
+ * @tc.desc: 1.release the form that formID is 1
+ *           2.Verify the result is false
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0100, Function | MediumTest | Level0)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0100, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_releaseForm_0100" << std::endl;
 
@@ -195,13 +183,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0100, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityNotSys";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0100;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0100, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0100, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0100, 100);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0100, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0100, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0100, EVENT_CODE_100);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -213,20 +201,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0100, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0200
- * @tc.name: 卡片使用方没有卡片使用权限时调用释放卡片接口
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方没有卡片使用权限
- *  2.存在已创建的卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：已创建的卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果: 释放卡片接口返回失败。（错误原因：卡片使用方没有卡片权限。）
+ * @tc.name: host does not have permission
+ * @tc.desc: 1.release the form that formID is 1
+ *           2.Verify the result is false
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0200, Function | MediumTest | Level0)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0200, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_releaseForm_0200" << std::endl;
 
@@ -234,13 +213,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0200, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityNoPerm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0200;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0200, 200, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0200, 200));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0200, 200);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0200, EVENT_CODE_200, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -252,20 +231,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0200, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0300
- * @tc.name: 释放卡片接口中，卡片ID错误（formId < 0）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在已经创建的卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：-1
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果: 释放卡片接口返回失败。（错误原因：卡片ID错误）
+ * @tc.name: formID id is error(formID < 0)
+ * @tc.desc: 1.release the form
+ *           2.Verify the result is false
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Level0)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_releaseForm_0300" << std::endl;
 
@@ -273,13 +243,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0300;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0300, 300, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0300, 300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0300, 300);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0300, EVENT_CODE_300, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -291,20 +261,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0400
- * @tc.name: 释放卡片接口中，卡片ID错误（formId = 0）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在已经创建的卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：0
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果: 释放卡片接口返回失败。（错误原因：卡片ID错误）
+ * @tc.name: formID id is error(formID = 0)
+ * @tc.desc: 1.release the form
+ *           2.Verify the result is false
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Level0)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_releaseForm_0400" << std::endl;
 
@@ -312,13 +273,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0400;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0400, 400, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0400, 400));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0400, 400);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0400, EVENT_CODE_400, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -330,33 +291,25 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0500
- * @tc.name: 释放卡片接口中，卡片ID错误（formId非所属）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方A，B有卡片使用权限
- *  2.卡片使用方A创建1张卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：2创建的卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.卡片使用方B调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果: 释放卡片接口返回失败。。（错误原因：卡片ID错误）
+ * @tc.name: formID id is error because formId is not self
+ * @tc.desc: 1.host A create a formA
+ *           2.host B release the formA
+ *           2.Verify the result is false
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level0)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_releaseForm_0500" << std::endl;
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_releaseForm_0500,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -364,13 +317,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Leve
         std::string abilityName2 = "FormAbilityReleaseForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0500, 500, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0500, 500));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0500, 500);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0500, EVENT_CODE_500, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0500, EVENT_CODE_500));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0500, EVENT_CODE_500);
         bool result = data2 == "false";
         EXPECT_TRUE(result);
         if (!result) {
@@ -383,22 +336,12 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0600
- * @tc.name: 释放卡片接口中，卡片ID错误（formId不存在）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方创建1张卡片
- *  3.卡片使用方删除已创建卡片
- *  4.设置下面释放卡片参数：
- *  ·formId：3删除的卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果:
- *  1.释放卡片接口返回失败。（错误原因：卡片ID不存在）
+ * @tc.name: Form ID error (FormID does not exist)
+ * @tc.desc: 1.host create one normal card
+ *           2.host delete the form
+ *           3.host release the form and verify the result is false
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Level0)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_releaseForm_0600" << std::endl;
 
@@ -406,13 +349,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0600;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0600, 600, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0600, 600));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0600, 600);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0600, EVENT_CODE_600, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -425,27 +368,12 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0700
- * @tc.name: 释放卡片接口（删除卡片缓存标识为false）释放卡片后卡片引用不为0
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方A，B分别创建1张相同卡片ID的卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：已创建所属的卡片ID
- *  ·isReleaseCache：false
- * 测试步骤:
- *  1.卡片使用方A调用释放卡片接口。
- *  2.验证卡片宿主对象是否被删除。
- *  3.验证缓存信息是否被删除。
- *  4.验证卡片持久化数据是否被删除。
- *  5.验证释放卡片接口返回结果。
- * 预期结果:
- *  1.卡片宿主对象被删除。
- *  2.缓存信息没有被删除。
- *  3.卡片持久化数据没有被删除。
- *  4.释放卡片接口返回成功。
+ * @tc.name: form reference is not 0 after release form(isReleaseCache：false)
+ * @tc.desc: 1.host A create a normal formA
+ *           2.host B create a form with formA's ID
+ *           3.release formA(isReleaseCache is false), and verify the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_0700" << std::endl;
 
@@ -453,13 +381,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_releaseForm_0700,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -467,13 +395,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Leve
         std::string abilityName2 = "FormAbilityReleaseForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0700, 700, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0700, 700));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0700, 700);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0700, EVENT_CODE_700, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_700));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_700);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -487,27 +415,12 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0800
- * @tc.name: 释放卡片接口（删除卡片缓存标识为false）释放卡片后卡片引用为0且FMS中还有其他常态卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方A，B有卡片使用权限
- *  2.卡片使用方A，B各创建1张卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：卡片使用方A已创建的卡片ID
- *  ·isReleaseCache：false
- * 测试步骤:
- *  1.卡片使用方A调用释放卡片接口。
- *  2.验证卡片定时任务是否被停止。。
- *  3.验证缓存信息是否被删除。
- *  4.验证卡片持久化数据是否被删除。
- *  5.验证释放卡片接口返回结果。
- * 预期结果:
- *  1.停止卡片定时任务。
- *  2.缓存信息没有被删除。
- *  3.卡片持久化数据没有被删除。
- *  4.释放卡片接口返回成功。
+ * @tc.name: After releasing a normal form, the form reference is 0.(isReleaseCache：false)
+ *     there are still created normal forms in FMS.
+ * @tc.desc: 1.host A an host B create one normal card respectively
+ *           2.host A release the form and verify the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_0800" << std::endl;
 
@@ -515,13 +428,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_releaseForm_0800,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -529,13 +442,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Leve
         std::string abilityName2 = "FormAbilityReleaseForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0800, 800, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0800, 800));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0800, 800);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0800, EVENT_CODE_800, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -548,29 +461,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_0900
- * @tc.name: 释放卡片接口（删除卡片缓存标识为false）释放卡片后FMS中没有其他常态卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方创建1张常态卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：2中已创建的卡片ID
- *  ·isReleaseCache：false
- * 测试步骤:
- *  1.卡片使用方调用释放卡片接口。
- *  2.验证卡片宿主对象是否被删除。
- *  3.验证定时器是否被销毁。
- *  4.验证缓存信息是否被删除。
- *  5.验证卡片持久化数据是否被删除。
- *  6.验证释放卡片接口返回结果。
- * 预期结果:
- *  1.卡片宿主对象被删除。
- *  2.定时器被销毁
- *  3.缓存信息没有被删除。
- *  4.卡片持久化数据没有被删除。
- *  5.释放卡片接口返回成功。
+ * @tc.name: After releasing a normal form, there is no created normal form in FMS.(isReleaseCache：false)
+ * @tc.desc: 1.host create one normal card
+ *           2.host release the form and verify the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_0900" << std::endl;
 
@@ -578,13 +473,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0900;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0900, 900, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0900, 900));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0900, 900);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0900, EVENT_CODE_900, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900);
     bool result = data == "true";
     EXPECT_TRUE(result);
     if (!result) {
@@ -597,27 +492,12 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_1000
- * @tc.name: 释放卡片接口（删除卡片缓存标识为true）释放卡片后卡片引用不为0
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方A，B分别创建1张相同卡片ID的卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：已创建所属的卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.卡片使用方A调用释放卡片接口。
- *  2.验证卡片宿主对象是否被删除。
- *  3.验证缓存信息是否被删除。
- *  4.验证卡片持久化数据是否被删除。
- *  5.验证释放卡片接口返回结果。
- * 预期结果:
- *  1.卡片宿主对象被删除。
- *  2.缓存信息被删除。
- *  3.卡片持久化数据没有被删除。
- *  4.释放卡片接口返回成功。
+ * @tc.name: form reference is not 0 after release form(isReleaseCache：true)
+ * @tc.desc: 1.host A create a normal formA
+ *           2.host B create a form with formA's ID
+ *           3.release formA(isReleaseCache：true), and verify the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_1000" << std::endl;
 
@@ -625,13 +505,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_releaseForm_1000,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -639,13 +519,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Leve
         std::string abilityName2 = "FormAbilityReleaseForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1000, 1000, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1000, 1000));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1000, 1000);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1000, EVENT_CODE_1000, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -659,27 +539,12 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_1100
- * @tc.name: 释放卡片接口（删除卡片缓存标识为true）释放卡片后卡片引用为0且FMS中还有其他常态卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方A，B有卡片使用权限
- *  2.卡片使用方A，B各创建1张卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：卡片使用方A已创建的卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.卡片使用方A调用释放卡片接口。
- *  2.验证卡片定时任务是否被停止。。
- *  3.验证缓存信息是否被删除。
- *  4.验证卡片持久化数据是否被删除。
- *  5.验证释放卡片接口返回结果。
- * 预期结果:
- *  1.停止卡片定时任务。
- *  2.缓存信息被删除。
- *  3.卡片持久化数据没有被删除。
- *  4.释放卡片接口返回成功。
+ * @tc.name: After releasing a normal form, the form reference is 0.(isReleaseCache：true)
+ *     there are still created normal forms in FMS.
+ * @tc.desc: 1.host A an host B create one normal form respectively
+ *           2.host A release the form and verify the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_1100" << std::endl;
 
@@ -687,13 +552,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_releaseForm_1100,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -701,13 +566,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Leve
         std::string abilityName2 = "FormAbilityReleaseForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1100, 1100, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1100, 1100));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1100, 1100);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1100, EVENT_CODE_1100, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -721,29 +586,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_1200
- * @tc.name: 释放卡片接口（删除卡片缓存标识为true）释放卡片后FMS中没有其他常态卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方创建1张常态卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：2中已创建的卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.卡片使用方调用释放卡片接口。
- *  2.验证卡片宿主对象是否被删除。
- *  3.验证定时器是否被销毁。
- *  4.验证缓存信息是否被删除。
- *  5.验证卡片持久化数据是否被删除。
- *  6.验证释放卡片接口返回结果。
- * 预期结果:
- *  1.卡片宿主对象被删除。
- *  2.定时器被销毁
- *  3.缓存信息被删除。
- *  4.卡片持久化数据没有被删除。
- *  5.释放卡片接口返回成功。
+ * @tc.name: After releasing a normal form, there is no created normal form in FMS.(isReleaseCache：true)
+ * @tc.desc: 1.host create one normal card
+ *           2.host release the form and verify the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_1200" << std::endl;
     
@@ -751,13 +598,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_1200;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1200, 1200, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1200, 1200));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1200, 1200);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1200, EVENT_CODE_1200, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200);
     bool result = data == "true";
     EXPECT_TRUE(result);
     if (!result) {
@@ -770,17 +617,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_1300
- * @tc.name: 单使用方使用释放卡片接口连续释放卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在2张单使用方已创建的不同卡片
- * 测试步骤:
- *  1.单使用方连续调用释放卡片接口释放卡片。
- *  2.验证全部释放卡片接口返回结果。
- * 预期结果: 释放卡片接口返回成功。
+ * @tc.name: single host continuously release forms
+ * @tc.desc: 1.There are 2 forms created by the single host
+ *           2.single host release 2 forms successfully
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Level2)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_releaseForm_1300" << std::endl;
     
@@ -788,13 +629,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = "";
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, 1300, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, 1300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, 1300);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, EVENT_CODE_1300, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300);
     bool result = data != "";
     EXPECT_TRUE(result);
     if (!result) {
@@ -803,9 +644,9 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Leve
     GTEST_LOG_(INFO) << "FMS_releaseForm_1300,  data:[" << data << "]" << std::endl;
     if (data != "") {
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, 1300, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, 1300));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, 1300);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, EVENT_CODE_1300, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300);
         bool result2 = data2 == "true";
         EXPECT_TRUE(result2);
         if (!result2) {
@@ -819,20 +660,11 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Leve
 
 /**
  * @tc.number: FMS_releaseForm_1400
- * @tc.name: 释放卡片接口释放临时卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在卡片使用方已经创建的临时卡片
- *  3.设置下面释放卡片参数：
- *  ·formId：临时卡片ID
- *  ·isReleaseCache：true
- * 测试步骤:
- *  1.调用释放卡片接口。
- *  2.验证释放卡片返回结果。
- * 预期结果: 释放卡片接口返回成功。
+ * @tc.name: release temp form
+ * @tc.desc: 1.host create one temp form
+ *           2.release the form and judge the result is true
  */
-HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1400, Function | MediumTest | Level1)
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1400, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_releaseForm_1400" << std::endl;
 
@@ -840,13 +672,13 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1400, Function | MediumTest | Leve
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_1400;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1400, 1400, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1400, 1400));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1400, 1400);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1400, EVENT_CODE_1400, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400);
     bool result = data == "true";
     EXPECT_TRUE(result);
     if (!result) {
@@ -856,6 +688,5 @@ HWTEST_F(FormReleaseFormTest, FMS_releaseForm_1400, Function | MediumTest | Leve
 
     std::cout << "============END FMS_releaseForm_1400" << std::endl;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

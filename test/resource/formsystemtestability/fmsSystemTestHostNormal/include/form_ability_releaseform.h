@@ -43,17 +43,17 @@ public:
     std::shared_ptr<FormEventSubscriberForReleaseForm> subscriber_;
 
     class AcquireFormCallback : public FormCallback {     
-        public:   
-            AcquireFormCallback(std::string name, std::string id):caseName_(name), lastformId_(id)
-            {
-            }
-            virtual ~AcquireFormCallback() = default;
-            void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnFormUninstall(const int64_t formId) const override;
-            FormAbilityReleaseForm *ability_;
-            std::string caseName_;
-            std::string lastformId_;
+    public: 
+        AcquireFormCallback(std::string name, std::string id):caseName_(name), lastformId_(id)
+        {
+        }
+        virtual ~AcquireFormCallback() = default;
+        void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnFormUninstall(const int64_t formId) const override;
+        FormAbilityReleaseForm *ability_;
+        std::string caseName_;
+        std::string lastformId_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,

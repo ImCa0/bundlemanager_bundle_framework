@@ -181,7 +181,8 @@ ErrCode SystemTestFormUtil::DisconnectAbility(const sptr<IAbilityConnection> &co
     return result;
 }
 
-Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName, std::string bundleName, MAP_STR_STR params)
+Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName, std::string bundleName,
+MAP_STR_STR params)
 {
     ElementName element(deviceId, bundleName, abilityName);
     Want want;
@@ -192,7 +193,8 @@ Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName,
     return want;
 }
 
-Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName, std::string bundleName, vector_str params)
+Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName, std::string bundleName,
+vector_str params)
 {
     ElementName element(deviceId, bundleName, abilityName);
     Want want;
@@ -294,7 +296,8 @@ void SystemTestFormUtil::Completed(FormEvent &event, const std::string &eventNam
     return event.CompleteMessage(std::to_string(code) + eventName);
 }
 
-void SystemTestFormUtil::Completed(FormEvent &event, const std::string &eventName, const int code, const std::string &data)
+void SystemTestFormUtil::Completed(FormEvent &event, const std::string &eventName, const int code,
+const std::string &data)
 {
     HILOG_INFO("SystemTestFormUtil::Completed");
     return event.CompleteMessage(std::to_string(code) + eventName, data);
@@ -338,7 +341,8 @@ void SystemTestFormUtil::PushOperatorInVector(std::vector<std::string> &vectorOp
     }
 }
 
-void SystemTestFormUtil::PullOperatorFromVector(FormStOperator &ParentOperator, std::vector<std::string> &vectorOperator)
+void SystemTestFormUtil::PullOperatorFromVector(FormStOperator &ParentOperator,
+std::vector<std::string> &vectorOperator)
 {
     int childnum = std::stoi(vectorOperator.front());
     vectorOperator.erase(vectorOperator.begin());
@@ -675,7 +679,6 @@ int SystemTestFormUtil::SendTransactCmd(AppExecFwk::IFormMgr::Message code, Mess
  */
 sptr<IRemoteObject> SystemTestFormUtil::GetFmsService()
 {
-
     sptr<ISystemAbilityManager> systemManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (systemManager == nullptr) {
         std::cout << "SendTransactCmd, failed to get system ability manager." << std::endl;

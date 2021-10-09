@@ -34,16 +34,16 @@ public:
     std::shared_ptr<FormEventSubscriber> subscriber_;
 
     class AcquireFormCallback : public FormCallback {     
-        public:   
-            AcquireFormCallback(std::string name):caseName_(name)
-            {
-            }
-            virtual ~AcquireFormCallback() = default;
-            void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnFormUninstall(const int64_t formId) const override;
+    public:
+        AcquireFormCallback(std::string name):caseName_(name)
+        {
+        }
+        virtual ~AcquireFormCallback() = default;
+        void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnFormUninstall(const int64_t formId) const override;
 
-            std::string caseName_;
+        std::string caseName_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
@@ -59,7 +59,6 @@ private:
 
     using FormFunc = void (FormAbilityNotSys::*)();
     std::map<std::string, FormFunc> memberFuncMap_;
-
 };
 
 class FormEventSubscriber : public EventFwk::CommonEventSubscriber {

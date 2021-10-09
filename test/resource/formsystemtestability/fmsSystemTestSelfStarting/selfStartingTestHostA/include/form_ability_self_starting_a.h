@@ -13,54 +13,36 @@
  * limitations under the License.
  */
 
-#ifndef _FORM_ABILITY_PERFORMANCE_H_
-#define _FORM_ABILITY_PERFORMANCE_H_
+#ifndef _FORM_ABILITY_START_A_H_
+#define _FORM_ABILITY_START_A_H_
 #include "ability_loader.h"
 #include "common_event.h"
 #include "common_event_manager.h"
-#include <string>
-#include <unistd.h>
-#include <vector>
-
-using std::string;
 
 namespace OHOS {
 namespace AppExecFwk {
-
-typedef bool (*FunctionPtr)();
-
 class FormEventSubscriber;
-class FormAbilityPerformance : public Ability {
+class FormAbilitySelfStartingA : public Ability {
 public:
+    ~FormAbilitySelfStartingA();
     void SubscribeEvent();
     void handleEvent(std::string action, std::string data);
 
-    // Test case list
-    void FMS_performanceTest_0100(std::string data);
-    void FMS_performanceTest_0200(std::string data);
-    void FMS_performanceTest_0300(std::string data);
-    void FMS_performanceTest_0400(std::string data);
-    void FMS_performanceTest_0500(std::string data);
-    void FMS_performanceTest_0600(std::string data);
-    void FMS_performanceTest_0700(std::string data);
-    void FMS_performanceTest_1300(std::string data);
-    void FMS_performanceTest_1400(std::string data);
-    void FMS_performanceTest_1500(std::string data);
-    void FMS_performanceTest_1600(std::string data);
+    void FMS_Start_0300_01(std::string data);
 
     std::shared_ptr<FormEventSubscriber> subscriber_;
 
-    class PerformanceFormCallback : public FormCallback {     
-        public:   
-            PerformanceFormCallback(std::string name, int code):caseName_(name), code_(code) { }
-            virtual ~PerformanceFormCallback() = default;
-            void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnFormUninstall(const int64_t formId) const override;
+    class SelfStartingCallback : public FormCallback {     
+    public:   
+        SelfStartingCallback(std::string name, int code):caseName_(name), code_(code){}
+        virtual ~SelfStartingCallback() = default;
+        void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnFormUninstall(const int64_t formId) const override;
 
-            std::string caseName_ = "";
-            int code_ = 0;
-            FormAbilityPerformance *ability_;
+        std::string caseName_ = "";
+        int code_ = 0;
+        FormAbilitySelfStartingA *ability_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
@@ -74,11 +56,10 @@ protected:
 private:
     void Clear();
 
-    using FormFunc = void (FormAbilityPerformance::*)(std::string data);
+    using FormFunc = void (FormAbilitySelfStartingA::*)(std::string data);
     std::map<std::string, FormFunc> memberFuncMap_;
     std::map<std::string, int> calledFuncMap_;
-    std::shared_ptr<PerformanceFormCallback> callback_;
-
+    std::shared_ptr<SelfStartingCallback> callback_;
 };
 
 class FormEventSubscriber : public EventFwk::CommonEventSubscriber {
@@ -94,8 +75,8 @@ public:
     virtual void OnReceiveEvent(const EventFwk::CommonEventData &data) override;
     void KitTerminateAbility();
 
-    FormAbilityPerformance *ability_;
+    FormAbilitySelfStartingA *ability_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // _FORM_ABILITY_PERFORMANCE_H_
+#endif  // _FORM_ABILITY_START_A_H_

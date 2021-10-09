@@ -25,17 +25,6 @@ namespace STtools {
 using std::string;
 
 class FormStOperator {
-private:
-    std::vector<std::shared_ptr<FormStOperator>> g_childOperator;
-    std::shared_ptr<FormStOperator> g_parentOperator;
-    string g_abilityType;
-    string g_bundleName;
-    string g_abilityName;
-    string g_operatorName;  // data ability
-    string g_message;
-    /* data */
-    static int countChild;
-
 public:
     FormStOperator();
     FormStOperator(const string &type, const string &bundle, const string &ability, const string &operatorName = "",
@@ -54,6 +43,18 @@ public:
     FormStOperator &SetMessage(const string &message);
     FormStOperator &AddChildOperator(std::shared_ptr<FormStOperator> childOperator);
     std::vector<std::shared_ptr<FormStOperator>> GetChildOperator();
+
+private:
+    std::vector<std::shared_ptr<FormStOperator>> gChildOperator;
+    std::shared_ptr<FormStOperator> gParentOperator;
+    string gAbilityType;
+    string gBundleName;
+    string gAbilityName;
+    string gOperatorName;  // data ability
+    string gMessage;
+    /* data */
+    static int countChild;
+
 };
 }  // namespace STtools
 }  // namespace OHOS

@@ -18,11 +18,11 @@
 #include <future>
 #include <gtest/gtest.h>
 
-#include "app_log_wrapper.h"
-#include "ability_info.h"
 #include "ability_handler.h"
+#include "ability_info.h"
 #include "ability_local_record.h"
 #include "ability_start_setting.h"
+#include "app_log_wrapper.h"
 #include "common_event.h"
 #include "common_event_manager.h"
 #include "context_deal.h"
@@ -55,7 +55,7 @@ std::vector<std::string> hapNameList = {
 
 namespace OHOS {
 namespace AppExecFwk {
-class FormDeleteFormTest : public testing::Test {
+class FmsDeleteFormTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -68,21 +68,20 @@ public:
     void StartAbilityKitTest(const std::string &abilityName, const std::string &bundleName);
     void TerminateAbility(const std::string &eventName, const std::string &abilityName);
   
-  class FormEventSubscriber : public CommonEventSubscriber {
+    class FormEventSubscriber : public CommonEventSubscriber {
     public:
         explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
         virtual void OnReceiveEvent(const CommonEventData &data) override;
         ~FormEventSubscriber() = default;
     };
 
-    static sptr<AAFwk::IAbilityManager> abilityMs;
+    static sptr<AAFwk::IAbilityManager> abilityManager;
     static FormEvent event;
-    // static FormEvent formEvent;
     static std::vector<std::string> eventList;
-    static std::shared_ptr<FormEventSubscriber> subscriber_;  
+    static std::shared_ptr<FormEventSubscriber> subscriber;
 };
 
-std::vector<std::string> FormDeleteFormTest::eventList = {
+std::vector<std::string> FmsDeleteFormTest::eventList = {
     FORM_EVENT_ABILITY_ONACTIVED,
     FORM_EVENT_RECV_DELETE_FORM_0100,
     FORM_EVENT_RECV_DELETE_FORM_0200,
@@ -103,23 +102,21 @@ std::vector<std::string> FormDeleteFormTest::eventList = {
     FORM_EVENT_RECV_ONE_NORMAL_FORM,
 };
 
-static std::string form_id = "";
-FormEvent FormDeleteFormTest::event = FormEvent();
-// FormEvent FormDeleteFormTest::formEvent = FormEvent();
-sptr<AAFwk::IAbilityManager> FormDeleteFormTest::abilityMs = nullptr;
-std::shared_ptr<FormDeleteFormTest::FormEventSubscriber> FormDeleteFormTest::subscriber_ = nullptr;
-void FormDeleteFormTest::FormEventSubscriber::OnReceiveEvent(const CommonEventData &data)
+FormEvent FmsDeleteFormTest::event = FormEvent();
+sptr<AAFwk::IAbilityManager> FmsDeleteFormTest::abilityManager = nullptr;
+std::shared_ptr<FmsDeleteFormTest::FormEventSubscriber> FmsDeleteFormTest::subscriber = nullptr;
+void FmsDeleteFormTest::FormEventSubscriber::OnReceiveEvent(const CommonEventData &data)
 {
     GTEST_LOG_(INFO) << "OnReceiveEvent: event=" << data.GetWant().GetAction();
     GTEST_LOG_(INFO) << "OnReceiveEvent: data=" << data.GetData();
     GTEST_LOG_(INFO) << "OnReceiveEvent: code=" << data.GetCode();
-    if (data.GetCode() == 110) {
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 110, data.GetData());
+    if (data.GetCode() == EVENT_CODE_110) {
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_110, data.GetData());
     }
     SystemTestFormUtil::Completed(event, data.GetWant().GetAction(), data.GetCode(), data.GetData());
 }
 
-void FormDeleteFormTest::SetUpTestCase()
+void FmsDeleteFormTest::SetUpTestCase()
 {
     std::cout << "START Install============" << std::endl;
     SystemTestFormUtil::InstallHaps(hapNameList);
@@ -128,23 +125,22 @@ void FormDeleteFormTest::SetUpTestCase()
     }
 }
 
-void FormDeleteFormTest::TearDownTestCase()
+void FmsDeleteFormTest::TearDownTestCase()
 {
     std::cout << "START Uninstall============" << std::endl;
     SystemTestFormUtil::UninstallBundle(bundleNameList);
-    CommonEventManager::UnSubscribeCommonEvent(subscriber_);
+    CommonEventManager::UnSubscribeCommonEvent(subscriber);
 }
 
-void FormDeleteFormTest::SetUp()
+void FmsDeleteFormTest::SetUp()
 {
 }
 
-void FormDeleteFormTest::TearDown()
+void FmsDeleteFormTest::TearDown()
 {
     SystemTestFormUtil::CleanMsg(event);
-    // SystemTestFormUtil::CleanMsg(formEvent);
 }
-bool FormDeleteFormTest::SubscribeEvent()
+bool FmsDeleteFormTest::SubscribeEvent()
 {
     std::vector<std::string> eventList = {
         FORM_EVENT_ABILITY_ONACTIVED,
@@ -172,24 +168,17 @@ bool FormDeleteFormTest::SubscribeEvent()
     }
     CommonEventSubscribeInfo subscribeInfo(matchingSkills);
     subscribeInfo.SetPriority(1);
-    subscriber_ = std::make_shared<FormEventSubscriber>(subscribeInfo);
-    return CommonEventManager::SubscribeCommonEvent(subscriber_);
+    subscriber = std::make_shared<FormEventSubscriber>(subscribeInfo);
+    return CommonEventManager::SubscribeCommonEvent(subscriber);
 }
 
 /**
  * @tc.number: FMS_deleteForm_0100
- * @tc.name: 卡片使用方不是系统应用
- * @tc.desc: 
- * 预置条件: 
- *  1.卡片使用方不是系统应用
- *  2.设置下面删除卡片参数：
- *    ·formId：1
- * 测试步骤:
- *  1.调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回失败。（错误原因：卡片使用方不是系统应用。）
+ * @tc.name: host is not a system app
+ * @tc.desc: 1.delete the form that formID is 1
+ *           2.Verify the result is false
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0100, Function | MediumTest | Level0)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0100, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_deleteForm_0100" << std::endl;
 
@@ -197,13 +186,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0100, Function | MediumTest | Level0
     std::string abilityName = "FormAbilityNotSys";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_0100;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0100, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0100, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0100, 100);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0100, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0100, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0100, EVENT_CODE_100);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -215,18 +204,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0100, Function | MediumTest | Level0
 
 /**
  * @tc.number: FMS_deleteForm_0200
- * @tc.name: 卡片使用方没有卡片使用权限
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方没有卡片使用权限
- *  2.设置下面删除卡片参数：
- *    ·formId：1
- * 测试步骤:
- *  1.调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回失败。（错误原因：卡片使用方没有卡片权限。）
+ * @tc.name: host does not have permission
+ * @tc.desc: 1.delete the form that formID is 1
+ *           2.Verify the result is false
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0200, Function | MediumTest | Level0)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0200, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_deleteForm_0200" << std::endl;
 
@@ -234,13 +216,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0200, Function | MediumTest | Level0
     std::string abilityName = "FormAbilityNoPerm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_0200;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0200, 200, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0200, 200));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0200, 200);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0200, EVENT_CODE_200, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -252,19 +234,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0200, Function | MediumTest | Level0
 
 /**
  * @tc.number: FMS_deleteForm_0300
- * @tc.name: 卡片ID错误（formId < 0）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在使用方已经创建的卡片
- *  2.设置下面删除卡片参数：
- *    ·formId：-1
- * 测试步骤:
- *  1.调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回失败。（错误原因：卡片ID错误）
+ * @tc.name: formID id is error(formID < 0)
+ * @tc.desc: 1.delete the form
+ *           2.Verify the result is false
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0300, Function | MediumTest | Level0)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0300, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_deleteForm_0300" << std::endl;
 
@@ -272,13 +246,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0300, Function | MediumTest | Level0
     std::string abilityName = "FormAbilityDeleteForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_0300;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0300, 300, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0300, 300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0300, 300);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0300, EVENT_CODE_300, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_300));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_300);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -290,19 +264,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0300, Function | MediumTest | Level0
 
 /**
  * @tc.number: FMS_deleteForm_0400
- * @tc.name: 卡片ID错误（formId = 0）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在使用方已经创建的卡片
- *  2.设置下面删除卡片参数：
- *    ·formId：0
- * 测试步骤:
- *  1.调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回失败。（错误原因：卡片ID错误）
+ * @tc.name: formID id is error(formID = 0)
+ * @tc.desc: 1.delete the form
+ *           2.Verify the result is false
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0400, Function | MediumTest | Level0)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0400, Function | MediumTest | Level0)
 {
     std::cout << "============START FMS_deleteForm_0400" << std::endl;
 
@@ -310,13 +276,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0400, Function | MediumTest | Level0
     std::string abilityName = "FormAbilityDeleteForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_0400;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0400, 400, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0400, 400));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0400, 400);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0400, EVENT_CODE_400, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_400));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_400);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -328,19 +294,12 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0400, Function | MediumTest | Level0
 
 /**
  * @tc.number: FMS_deleteForm_0500
- * @tc.name: 卡片ID错误（formId非所属）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方A，B有卡片使用权限
- *  2.卡片使用方A创建1张常态卡片
- *  3.设置下面删除卡片参数：
- *  ·formId：2创建卡片ID
- * 测试步骤:
- *  1.卡片使用方B调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回失败。（错误原因：卡片ID错误）
+ * @tc.name: formID id is error because formId is not self
+ * @tc.desc: 1.host A create a formA
+ *           2.host B delete the formA
+ *           2.Verify the result is false
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_0500" << std::endl;
 
@@ -348,13 +307,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_deleteForm_0500,  data:[" << data << "]" << std::endl;
     bool result1 = data != "";
@@ -365,13 +324,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1
         std::string abilityName2 = "FormAbilityDeleteForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0500, 500, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0500, 500));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0500, 500);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0500, EVENT_CODE_500, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0500, EVENT_CODE_500));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0500, EVENT_CODE_500);
         bool result2 = data2 == "false";
         EXPECT_TRUE(result2);
         if (!result2) {
@@ -385,29 +344,12 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_0600
- * @tc.name: 删除常态卡片且删除后卡片引用不为0 
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方A创建常态卡片
- *  3.卡片使用方B用A的卡片ID创建常态卡片。
- *  4.设置下面删除卡片参数：
- *  ·formId：已创建的卡片ID
- * 测试步骤:
- *  1.卡片使用方A调用删除卡片接口。
- *  2.·验证卡片宿主对象是否被删除。
- *  3.验证卡片缓存数据是否被删除。
- *  4.验证卡片持久化数据是否被删除。
- *  5.验证卡片提供方是否收到卡片删除通知。
- *  6.验证删除卡片接口返回结果。
- * 预期结果:
- *  1.卡片宿主对象被删除。
- *  2.卡片缓存数据不被删除。
- *  3.卡片持久化数据不被删除。
- *  4.卡片提供方不能收到卡片删除通知。
- *  5.删除卡片接口返回成功。
+ * @tc.name: Delete a normal form and the form reference is not 0 after deletion
+ * @tc.desc: 1.host A create a normal formA
+ *           2.host B create a form with formA's ID
+ *           3.delete formA, and verify the result is true
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_0600" << std::endl;
 
@@ -415,13 +357,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_deleteForm_0600,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -429,13 +371,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1
         std::string abilityName2 = "FormAbilityDeleteForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0600, 600, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0600, 600));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0600, 600);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0600, EVENT_CODE_600, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0600, EVENT_CODE_600));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0600, EVENT_CODE_600);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -449,41 +391,25 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_0700
- * @tc.name: 删除常态卡片且删除后卡片引用为0，删除卡片后FMS中还有已创建的常态卡片。
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方A，B分别创建1张常态卡片
- *  3.设置下面删除卡片参数：
- *  ·formId：卡片使用方A已创建卡片ID
- * 测试步骤:
- *  1.卡片使用方A调用删除卡片接口。
- *  2.验证卡片定时服务是否被停止。
- *  3.验证卡片缓存数据是否被删除。
- *  4.验证卡片持久化数据是否被删除。
- *  5.验证卡片提供方能够收到卡片删除通知。
- *  6.验证删除卡片接口返回成功。
- * 预期结果:
- *  1.卡片定时服务被停止。
- *  2.卡片缓存数据被删除。
- *  3.卡片持久化数据被删除。
- *  4.卡片提供方能够收到卡片删除通知。
- *  5.删除卡片接口返回成功。
+ * @tc.name: After deleting a normal form, the form reference is 0.
+ *     After deleting a form, there are still created normal forms in FMS.
+ * @tc.desc: 1.host A an host B create one normal card respectively
+ *           2.host A delete the form and verify the result is true
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0700, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0700, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_0700" << std::endl;
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; //normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     
     GTEST_LOG_(INFO) << "FMS_deleteForm_0700,  data:[" << data << "]" << std::endl;
     if (data != "") {
@@ -491,13 +417,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0700, Function | MediumTest | Level1
         std::string abilityName2 = "FormAbilityDeleteForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0700, 700, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0700, 700));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0700, 700);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0700, EVENT_CODE_700, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_700));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_700);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -511,30 +437,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0700, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_0800
- * @tc.name: 删除常态卡片且删除卡片后FMS中没有已创建的常态卡片。
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方创建1张常态卡片
- *  3.设置下面删除卡片参数：
- *  ·formId：已创建卡片ID
- * 测试步骤:
- *  1.卡片使用方调用删除卡片接口。
- *  2.验证卡片定时服务是否被停止。
- *  3.验证定时器是否被销毁。
- *  4.验证卡片缓存数据是否被删除。
- *  5.验证卡片持久化数据是否被删除。
- *  6.验证卡片提供方能够收到卡片删除通知。
- *  7.验证删除卡片接口返回成功。
- * 预期结果:
- *  1.卡片定时服务被停止。
- *  2.定时器被销毁。
- *  3.卡片缓存数据被删除。
- *  4.卡片持久化数据被删除。
- *  5.卡片提供方能够收到卡片删除通知。
- *  6.删除卡片接口返回成功。
+ * @tc.name: After deleting a normal form, there is no created normal form in FMS.
+ * @tc.desc: 1.host create one normal card
+ *           2.host delete the form and verify the result is true
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_0800" << std::endl;
 
@@ -542,13 +449,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1
     std::string abilityName = "FormAbilityDeleteForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_0800;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0800, 800, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0800, 800));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0800, 800);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0800, EVENT_CODE_800, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_800));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_800);
     bool result = data == "true";
     EXPECT_TRUE(result);
     if (!result) {
@@ -561,19 +468,12 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_0900
- * @tc.name: 卡片ID错误（formId不存在）
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方A有卡片使用权限
- *  2.卡片使用方A创建1张常态卡片
- *  3.卡片使用方A删除已创建卡片
- *  4.设置下面删除卡片参数：
- * 测试步骤:
- *  1.卡片使用方A调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回失败。（错误原因：卡片ID不存在）
+ * @tc.name: Form ID error (FormID does not exist)
+ * @tc.desc: 1.host create one normal card
+ *           2.host delete the form
+ *           3.host delete the form again and verify the result is false
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0900, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0900, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_0900" << std::endl;
 
@@ -581,13 +481,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0900, Function | MediumTest | Level1
     std::string abilityName = "FormAbilityDeleteForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_0900;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0900, 900, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0900, 900));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0900, 900);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0900, EVENT_CODE_900, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900);
     bool result = data == "false";
     EXPECT_TRUE(result);
     if (!result) {
@@ -600,20 +500,12 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_0900, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_1000
- * @tc.name: 释放卡片后能够进行删除卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方A有卡片使用权限
- *  2.卡片使用方A创建1张常态卡片
- *  3.卡片使用方A释放已创建卡片
- *  4.设置下面删除卡片参数：
- *  ·formId：3释放的卡片ID
- * 测试步骤:
- *  1.卡片使用方A调用删除卡片接口。
- *  2.验证删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回成功。
+ * @tc.name: You can delete a card after releasing it
+ * @tc.desc: 1.host create one normal card
+ *           2.host release the form
+ *           3.host delete the form and verify the result is true
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1000, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1000, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_1000" << std::endl;
 
@@ -621,13 +513,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1000, Function | MediumTest | Level1
     std::string abilityName = "FormAbilityDeleteForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_DELETE_FORM_1000;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_1000, 1000, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_1000, 1000));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_1000, 1000);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_1000, EVENT_CODE_1000, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000);
     bool result = data == "true";
     EXPECT_TRUE(result);
     if (!result) {
@@ -640,24 +532,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1000, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_1100
- * @tc.name: 删除临时卡片时，卡片缓存数据被删除。
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.卡片使用方A，B分别创建1张临时卡片
- *  3.设置下面删除卡片参数：
- *  ·formId：卡片使用方A已创建卡片ID
- * 测试步骤:
- *  1.卡片使用方A调用删除卡片接口。
- *  2.验证卡片缓存数据是否被删除。
- *  3.验证卡片提供方是否收到卡片删除通知。
- *  4.验证删除卡片接口返回成功。
- * 预期结果:
- *  1.使用方A卡片缓存数据被删除，使用方B未被删除。
- *  2.卡片提供方能够收到卡片删除通知。
- *  3.删除卡片接口返回成功。
+ * @tc.name: When deleting a temporary form, cache data is deleted.
+ * @tc.desc: 1.host a and b create one temporary card respectively
+ *           2.host a delete the form and verify the result is true
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1)
 {
     std::cout << "============START FMS_deleteForm_1100" << std::endl;
 
@@ -665,10 +544,10 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "true"; //temp form
+    std::string eventData = "true"; // temp form
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, 100, eventData);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100));
     std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, 100);
@@ -679,13 +558,13 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1
         std::string abilityName2 = "FormAbilityDeleteForm";
         MAP_STR_STR params2;
         Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityMs);
+        SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
         std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_1100, 1100, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_1100, 1100));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_1100, 1100);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_1100, EVENT_CODE_1100, eventData2);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_1100, EVENT_CODE_1100));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_1100, EVENT_CODE_1100);
         bool result = data2 == "true";
         EXPECT_TRUE(result);
         if (!result) {
@@ -699,17 +578,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1
 
 /**
  * @tc.number: FMS_deleteForm_1200
- * @tc.name: 单使用方（使用单线程）连续删除多个常态和临时卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在单使用方已创建的常态卡片和临时卡片各5张
- * 测试步骤:
- *  1.单使用方（利用单线程）连续10次删除卡片接口，删除全部10张卡片。
- *  2.验证全部删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回成功。
+ * @tc.name: single host (using a single thread) continuously deletes multiple normal and temporary forms
+ * @tc.desc: 1.There are 5 normal forms and 5 temporary forms created by the single host
+ *           2.single host (using a single thread) deletes 10 deletes successfully
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1200, Function | MediumTest | Level2)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1200, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_deleteForm_1200" << std::endl;
     std::cout << "============END FMS_deleteForm_1200" << std::endl;
@@ -717,17 +590,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1200, Function | MediumTest | Level2
 
 /**
  * @tc.number: FMS_deleteForm_1400
- * @tc.name: 多使用方分别删除常态和临时卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.存在使用方A，B分别创建不同种类的常态卡片和临时卡片各5张。
- * 测试步骤:
- *  1.使用方A，B分别连续删除各自卡片。
- *  2.验证全部删除卡片接口返回结果。
- * 预期结果: 删除卡片接口返回成功。
+ * @tc.name: Multiple hosts delete normal and temporary forms respectively
+ * @tc.desc: 1.host A and B have 5 normal forms and 5 temporary forms respectively.
+ *           2.host A and B delete their forms successively.
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1400, Function | MediumTest | Level2)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1400, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_deleteForm_1400" << std::endl;
     std::cout << "============END FMS_deleteForm_1400" << std::endl;
@@ -735,21 +602,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1400, Function | MediumTest | Level2
 
 /**
  * @tc.number: FMS_deleteForm_1500
- * @tc.name: 临时卡片达到256张后可以进行删除卡片及创建卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.FMS中已创建256张临时卡片
- * 测试步骤:
- *  1.卡片使用方调用删除卡片接口，删除1张已创建的临时卡片。
- *  2.验证删除卡片接口返回结果。
- *  3.卡片使用方调用创建卡片接口，创建1张临时卡片。
- *  4.验证创建卡片接口返回结果。
- * 预期结果:
- *  1.删除卡片接口返回成功。
- *  2.创建卡片接口返回成功。
+ * @tc.name: create 256 temporary forms and delete one
+ * @tc.desc: 1.create 256 temporary forms and delete one
+ *           2.create one temporary form successfully .
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1500, Function | MediumTest | Level2)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1500, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_deleteForm_1500" << std::endl;
     std::cout << "============END FMS_deleteForm_1500" << std::endl;
@@ -757,21 +614,11 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1500, Function | MediumTest | Level2
 
 /**
  * @tc.number: FMS_deleteForm_1600
- * @tc.name: 单使用方常态卡片达到256张后可以进行删除卡片及创建卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.单使用方已创建256张常态卡片
- * 测试步骤:
- *  1.卡片使用方调用删除卡片接口，删除1张已创建常态卡片。
- *  2.验证删除卡片接口返回结果。
- *  3.卡片使用方调用创建卡片接口，创建1张常态卡片。
- *  4.验证创建卡片接口返回结果。
- * 预期结果:
- *  1.删除卡片接口返回成功。
- *  2.创建卡片接口返回成功。
+ * @tc.name: create 256 normal forms and delete one
+ * @tc.desc: 1.create 256 normal forms and delete one
+ *           2.create one normal form successfully .
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1600, Function | MediumTest | Level2)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1600, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_deleteForm_1600" << std::endl;
     std::cout << "============END FMS_deleteForm_1600" << std::endl;
@@ -779,25 +626,17 @@ HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1600, Function | MediumTest | Level2
 
 /**
  * @tc.number: FMS_deleteForm_1700
- * @tc.name: 多使用方常态卡片达到512张后可以进行删除卡片及创建卡片
- * @tc.desc:
- * 预置条件:
- *  1.卡片使用方有卡片使用权限
- *  2.多使用方常态卡片达到512张（卡片使用方A已创建200张。卡片使用方B已创建200张，卡片使用方C已创建112张）
- * 测试步骤:
- *  1.卡片使用方C调用删除卡片接口，删除1张已创建常态卡片。
- *  2.验证删除卡片接口返回结果。
- *  3.卡片使用方C调用创建卡片接口，创建1张常态卡片。
- *  4.验证创建卡片接口返回结果。
- * 预期结果:
- *  1.删除卡片接口返回成功。
- *  2.创建卡片接口返回成功。
+ * @tc.name: When the number of normal forms of multiple hosts reaches 512,
+ *     you can delete forms and create forms
+ * @tc.desc: 1.host A create 200 normal forms
+ *           2.host B create 200 normal forms
+ *           3.host C create 112 normal forms
+ *           4.host C delete one normal form and create one normal form successfully .
  */
-HWTEST_F(FormDeleteFormTest, FMS_deleteForm_1700, Function | MediumTest | Level2)
+HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1700, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_deleteForm_1700" << std::endl;
     std::cout << "============END FMS_deleteForm_1700" << std::endl;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

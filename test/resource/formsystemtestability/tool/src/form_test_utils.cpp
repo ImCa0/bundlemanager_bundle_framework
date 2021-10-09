@@ -12,11 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "form_test_utils.h"
 #include <iostream>
-#include <sstream>
-#include <regex>
 #include <numeric>
+#include <regex>
+#include <sstream>
+
+#include "form_test_utils.h"
 #include "common_event_data.h"
 #include "common_event_manager.h"
 namespace OHOS {

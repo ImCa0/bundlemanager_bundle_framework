@@ -28,7 +28,7 @@ public:
     void SubscribeEvent();
     void handleEvent(std::string action, std::string data);
 
-    void FMS_deleteFormCommon(int64_t formId);
+    void FMS_deleteFormCommon(std::string strFormId);
 
     void FMS_acquireForm_0300(std::string data);
     void FMS_acquireForm_0400(std::string data);
@@ -47,7 +47,7 @@ public:
     void FMS_acquireForm_2100(std::string data);
     void FMS_acquireForm_2200(std::string data);
     void FMS_acquireForm_2300(std::string data);
-    void FMS_acquireForm_2400(std::string data);
+    void FMS_acquireForm_2400(std::string data);    
     void FMS_acquireForm_2500(std::string data);
     void FMS_acquireForm_2600(std::string data);
     void FMS_acquireForm_2600_1(std::string data);
@@ -64,18 +64,18 @@ public:
     std::shared_ptr<FormEventSubscriber> subscriber_;
 
     class AcquireFormCallback : public FormCallback {     
-        public:   
-            AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
-            {
-            }
-            virtual ~AcquireFormCallback() = default;
-            void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnFormUninstall(const int64_t formId) const override;
+    public:
+        AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
+        {
+        }
+        virtual ~AcquireFormCallback() = default;
+        void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnFormUninstall(const int64_t formId) const override;
 
-            std::string caseName_ = "";
-            int code_ = 0;
-            FormAbilityA *ability_;
+        std::string caseName_ = "";
+        int code_ = 0;
+        FormAbilityA *ability_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,

@@ -21,29 +21,29 @@ using std::string;
 int FormStOperator::countChild = 0;
 
 FormStOperator::FormStOperator()
-    : g_parentOperator(nullptr), g_abilityType("0"), g_bundleName(""), 
-    g_abilityName(""), g_operatorName(""), g_message("")
+    : gParentOperator(nullptr), gAbilityType("0"), gBundleName(""), 
+    gAbilityName(""), gOperatorName(""), gMessage("")
 {
-    g_childOperator.clear();
+    gChildOperator.clear();
     FormStOperator::countChild++;
 }
 
 FormStOperator::FormStOperator(
     const string &type, const string &bundle, const string &ability, const string &operatorName, const string &message)
-    : g_parentOperator(nullptr),
-      g_abilityType(type),
-      g_bundleName(bundle),
-      g_abilityName(ability),
-      g_operatorName(operatorName),
-      g_message(message)
+    : gParentOperator(nullptr),
+      gAbilityType(type),
+      gBundleName(bundle),
+      gAbilityName(ability),
+      gOperatorName(operatorName),
+      gMessage(message)
 {
-    g_childOperator.clear();
+    gChildOperator.clear();
     FormStOperator::countChild++;
 }
 
 FormStOperator::~FormStOperator()
 {
-    g_childOperator.clear();
+    gChildOperator.clear();
     FormStOperator::countChild--;
 }
 
@@ -54,56 +54,56 @@ int FormStOperator::GetCountChild()
 
 string FormStOperator::GetAbilityType()
 {
-    return g_abilityType;
+    return gAbilityType;
 }
 
 FormStOperator &FormStOperator::SetAbilityType(const string &type)
 {
-    g_abilityType = type;
+    gAbilityType = type;
     return *this;
 }
 
 string FormStOperator::GetBundleName()
 {
-    return g_bundleName;
+    return gBundleName;
 }
 
 FormStOperator &FormStOperator::SetBundleName(const string &bundleName)
 {
-    g_bundleName = bundleName;
+    gBundleName = bundleName;
     return *this;
 }
 
 string FormStOperator::GetAbilityName()
 {
-    return g_abilityName;
+    return gAbilityName;
 }
 
 FormStOperator &FormStOperator::SetAbilityName(const string &abilityName)
 {
-    g_abilityName = abilityName;
+    gAbilityName = abilityName;
     return *this;
 }
 
 string FormStOperator::GetOperatorName()
 {
-    return g_operatorName;
+    return gOperatorName;
 }
 
 FormStOperator &FormStOperator::SetOperatorName(const string &operatorName)
 {
-    g_operatorName = operatorName;
+    gOperatorName = operatorName;
     return *this;
 }
 
 string FormStOperator::GetMessage()
 {
-    return g_message;
+    return gMessage;
 }
 
 FormStOperator &FormStOperator::SetMessage(const string &message)
 {
-    g_message = message;
+    gMessage = message;
     return *this;
 }
 
@@ -112,14 +112,14 @@ FormStOperator &FormStOperator::AddChildOperator(std::shared_ptr<FormStOperator>
     if (childOperator == nullptr) {
         return *this;
     }
-    childOperator->g_parentOperator = std::make_shared<FormStOperator>(*this);
-    g_childOperator.emplace_back(childOperator);
+    childOperator->gParentOperator = std::make_shared<FormStOperator>(*this);
+    gChildOperator.emplace_back(childOperator);
     return *this;
 }
 
 std::vector<std::shared_ptr<FormStOperator>> FormStOperator::GetChildOperator()
 {
-    return g_childOperator;
+    return gChildOperator;
 }
 }  // namespace STtools
 }  // namespace OHOS

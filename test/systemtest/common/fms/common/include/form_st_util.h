@@ -213,7 +213,8 @@ public:
      * @param  {string} data                  : The data of the event to wait for.
      * @Introduction: Compare the received events, if not, join the event queue.
      */
-    static void Completed(STtools::FormEvent &event, const std::string &eventName, const int code, const std::string &data);
+    static void Completed(STtools::FormEvent &event, const std::string &eventName, const int code,
+    const std::string &data);
 
     /**
      *
@@ -332,8 +333,8 @@ private:
     static sptr<AppExecFwk::IBundleInstaller> GetInstallerProxy();
     /**
      *
-     * @param  {vector<string>} vectorOperator                   : FormStOperator Class Object Info Save in vectorOperator
-     * @param  {FormStOperator} ParentOperator                   : FormStOperator Class Object
+     * @param  {vector<string>} vectorOperator                 : FormStOperator Class Object Info Save in vectorOperator
+     * @param  {FormStOperator} ParentOperator                 : FormStOperator Class Object
      * @Introduction: push FormStOperator Class Object In Vector
      */
     static void PushOperatorInVector(std::vector<std::string> &vectorOperator, STtools::FormStOperator &ParentOperator);
@@ -345,7 +346,8 @@ private:
      * @Introduction: Pull FormStOperator Class Object From Vector
      */
     SystemTestFormUtil() = default;
-    static void PullOperatorFromVector(STtools::FormStOperator &ParentOperator, std::vector<std::string> &vectorOperator);
+    static void PullOperatorFromVector(STtools::FormStOperator &ParentOperator,
+    std::vector<std::string> &vectorOperator);
 
     /**
      * @brief Get form manager service.

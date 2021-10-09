@@ -1,6 +1,6 @@
 {
     "app":{
-        "bundleName": "com.ohos.form.manager.performance",
+        "bundleName": "com.ohos.form.manager.selfStartingA",
         "vendor": "ix",
         "version": {
             "code": 1,
@@ -16,7 +16,7 @@
         }
     },
     "module": {
-        "package":"com.ohos.form.manager.performance.FormAbility",
+        "package":"com.ohos.form.manager.selfStartingA.FormAbility",
         "name":"FormAbility",
         "deviceType": [
             "phone"
@@ -27,10 +27,10 @@
             "moduleType": "entry"
         },
         "abilities": [{
-            "name": "FormAbilityPerformance",
+            "name": "FormAbilitySelfStartingA",
             "icon": "$media:snowball",
             "srcLanguage": "c++",
-            "label": "Form Ability Performance",
+            "label": "Form Ability Self Starting A",
             "launchType": "standard",
             "orientation": "unspecified",
             "type": "page",
@@ -58,7 +58,7 @@
         "reqPermissions": [
           {
             "name": "ohos.permission.REQUIRE_FORM",
-            "reason": "fmssystemperformance",
+            "reason": "fmsStressTest100",
             "usedScene": {
               "ability": [
                 ".MainAbility"

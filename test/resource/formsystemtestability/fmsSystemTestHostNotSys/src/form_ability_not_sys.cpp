@@ -12,13 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "app_log_wrapper.h"
-#include "form_ability_not_sys.h"
 #include <iostream>
 #include <numeric>
 #include <sstream>
-#include "form_test_utils.h"
+
+#include "form_ability_not_sys.h"
+#include "app_log_wrapper.h"
 #include "form_st_common_info.h"
+#include "form_test_utils.h"
 
 namespace {
 using namespace OHOS::AAFwk;
@@ -51,11 +52,11 @@ void FormAbilityNotSys::FMS_acquireForm_0100()
     want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
     // Set Want info end
     bool bResult = AcquireForm(0, want, callback);
-    if(bResult) {
+    if (bResult) {
         APP_LOGI("AcquireForm end");
     } else {
         APP_LOGE("AcquireForm error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_0100, 100, "false");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100, "false");
     }
 }
 
@@ -63,11 +64,11 @@ void FormAbilityNotSys::FMS_deleteForm_0100()
 {
     int64_t formId = 1;
     bool bResult = DeleteForm(formId);
-    if(bResult) {
+    if (bResult) {
         APP_LOGI("[FMS_deleteForm_0100] end");
     } else {
         APP_LOGE("[FMS_deleteForm_0100] error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0100, 100, "false");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0100, EVENT_CODE_100, "false");
     }
 }
 
@@ -76,11 +77,11 @@ void FormAbilityNotSys::FMS_releaseForm_0100()
     int64_t formId = 1;
     bool isReleaseCache = true;
     bool bResult = ReleaseForm(formId, isReleaseCache);
-    if(bResult) {
+    if (bResult) {
         APP_LOGI("[FMS_releaseForm_0100] end");
     } else {
         APP_LOGE("[FMS_releaseForm_0100] error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0100, 100, "false");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0100, EVENT_CODE_100, "false");
     }
 }
 

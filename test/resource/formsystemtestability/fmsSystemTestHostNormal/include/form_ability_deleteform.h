@@ -44,17 +44,17 @@ public:
 
     std::shared_ptr<FormEventSubscriberForDeleteForm> subscriber_;
     class AcquireFormCallback : public FormCallback {     
-        public:   
-            AcquireFormCallback(std::string name, std::string id):caseName_(name), lastformId_(id)
-            {
-            }
-            virtual ~AcquireFormCallback() = default;
-            void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
-            void OnFormUninstall(const int64_t formId) const override;
-            FormAbilityDeleteForm *ability_;
-            std::string caseName_;
-            std::string lastformId_;
+    public:
+        AcquireFormCallback(std::string name, std::string id):caseName_(name), lastformId_(id)
+        {
+        }
+        virtual ~AcquireFormCallback() = default;
+        void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
+        void OnFormUninstall(const int64_t formId) const override;
+        FormAbilityDeleteForm *ability_;
+        std::string caseName_;
+        std::string lastformId_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
@@ -85,7 +85,6 @@ private:
     using FormFunc = void (FormAbilityDeleteForm::*)(std::string data);
     std::map<std::string, FormFunc> memberFuncMap_;
     std::shared_ptr<AcquireFormCallback> callback_;
-
 };
 class FormEventSubscriberForDeleteForm : public EventFwk::CommonEventSubscriber {
 public:

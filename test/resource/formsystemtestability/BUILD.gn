@@ -13,12 +13,12 @@
 
 group("fms_system_test_app") {
   deps = [
-    "fmsSystemPerformance:fmsSystemPerformance",
-    "fmsSystemStress:fmsSystemStress",
     "fmsSystemTestHostCommonA:fmsSystemTestHostCommonA",
     "fmsSystemTestHostNoPerm:fmsSystemTestHostNoPerm",
     "fmsSystemTestHostNormal:fmsSystemTestHostNormal",
     "fmsSystemTestHostNormalB:fmsSystemTestHostNormalB",
     "fmsSystemTestHostNotSys:fmsSystemTestHostNotSys",
+    "fmsSystemTestSelfStarting/selfStartingTestHostA:selfStartingTestHostA",
+    "fmsSystemTestSelfStarting/selfStartingTestHostB:selfStartingTestHostB",
   ]
 }

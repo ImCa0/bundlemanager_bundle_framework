@@ -12,13 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "app_log_wrapper.h"
-#include "form_ability_no_perm.h"
 #include <iostream>
 #include <numeric>
 #include <sstream>
-#include "form_test_utils.h"
+
+#include "form_ability_no_perm.h"
+#include "app_log_wrapper.h"
 #include "form_st_common_info.h"
+#include "form_test_utils.h"
 
 namespace {
 using namespace OHOS::AAFwk;
@@ -34,7 +35,6 @@ void FormAbilityNoPerm::AcquireFormCallback::OnAcquired(const int32_t result, co
 void FormAbilityNoPerm::AcquireFormCallback::OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const
 {
     APP_LOGI("%{public}s called", __func__);
-
 }
 void FormAbilityNoPerm::AcquireFormCallback::OnFormUninstall(const int64_t formId) const
 {
@@ -53,11 +53,11 @@ void FormAbilityNoPerm::FMS_acquireForm_0200()
     want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
     // Set Want info end
     bool bResult = AcquireForm(0, want, callback);
-    if(bResult) {
+    if (bResult) {
         APP_LOGI("AcquireForm end");
     } else {
         APP_LOGE("AcquireForm error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_0200, 200, "false");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_0200, EVENT_CODE_200, "false");
     }
 }
 
@@ -65,11 +65,11 @@ void FormAbilityNoPerm::FMS_deleteForm_0200()
 {
     int64_t formId = 1;
     bool bResult = DeleteForm(formId);
-    if(bResult) {
+    if (bResult) {
         APP_LOGI("[FMS_deleteForm_0200] end");
     } else {
         APP_LOGE("[FMS_deleteForm_0200] error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0200, 200, "false");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200, "false");
     }
 }
 
@@ -78,11 +78,11 @@ void FormAbilityNoPerm::FMS_releaseForm_0200()
     int64_t formId = 1;
     bool isReleaseCache = true;
     bool bResult = ReleaseForm(formId, isReleaseCache);
-    if(bResult) {
+    if (bResult) {
         APP_LOGI("[FMS_releaseForm_0200] end");
     } else {
         APP_LOGE("[FMS_releaseForm_0200] error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0200, 200, "false");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200, "false");
     }
 }
 
