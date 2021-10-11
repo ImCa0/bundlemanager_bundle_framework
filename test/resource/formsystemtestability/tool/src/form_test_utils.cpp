@@ -12,14 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include <iostream>
-#include <numeric>
 #include <regex>
-#include <sstream>
-
 #include "form_test_utils.h"
 #include "common_event_data.h"
 #include "common_event_manager.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::EventFwk;

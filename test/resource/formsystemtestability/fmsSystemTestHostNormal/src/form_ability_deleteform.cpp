@@ -14,8 +14,6 @@
  */
 #include "form_ability_deleteform.h"
 #include <iostream>
-#include <numeric>
-#include <sstream>
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -30,7 +28,7 @@ namespace AppExecFwk {
 void FormAbilityDeleteForm::AcquireFormCallback::OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const
 {
     APP_LOGI("%{public}s called", __func__);
-    APP_LOGI("%{public}s receive formId:%{public}s", __func__, std::to_string(formJsInfo.formId).c_str());    
+    APP_LOGI("%{public}s receive formId:%{public}s", __func__, std::to_string(formJsInfo.formId).c_str());
     if (this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0600) {
         ability_->FMS_deleteForm_common(atoll(this->lastformId_.c_str()), this->caseName_, this->lastformId_);
     }
@@ -38,7 +36,7 @@ void FormAbilityDeleteForm::AcquireFormCallback::OnAcquired(const int32_t result
 void FormAbilityDeleteForm::AcquireFormCallback::OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const
 {
     APP_LOGI("%{public}s called", __func__);
-    APP_LOGI("%{public}s receive formData:%{public}s", __func__, formJsInfo.formData.c_str());    
+    APP_LOGI("%{public}s receive formData:%{public}s", __func__, formJsInfo.formData.c_str());
     if (this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0300 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0400
         || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0800
         || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0900 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1000
@@ -121,9 +119,9 @@ void FormAbilityDeleteForm::FMS_deleteForm_0400(std::string data)
 }
 
 void FormAbilityDeleteForm::FMS_deleteForm_0500(std::string data)
-{ 
+{
     APP_LOGI("[FMS_deleteForm_0500] start[%{public}s]", data.c_str());
-    bool bResult = DeleteForm(atoll(data.c_str())); 
+    bool bResult = DeleteForm(atoll(data.c_str()));
     // Clear
     FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, data);
     if (bResult) {
@@ -286,7 +284,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1700(std::string data)
 void FormAbilityDeleteForm::DeleteForm_0300(int64_t form_id)
 {
     bool bResult = DeleteForm(-1);
-    Clear("FMS_deleteForm_0300", form_id); 
+    Clear("FMS_deleteForm_0300", form_id);
     if (bResult) {
         APP_LOGI("[FMS_deleteForm_0300] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_300, "true");
@@ -298,8 +296,8 @@ void FormAbilityDeleteForm::DeleteForm_0300(int64_t form_id)
 
 void FormAbilityDeleteForm::DeleteForm_0400(int64_t form_id)
 {
-    bool bResult = DeleteForm(0); 
-    Clear("FMS_deleteForm_0400", form_id); 
+    bool bResult = DeleteForm(0);
+    Clear("FMS_deleteForm_0400", form_id);
     if (bResult) {
         APP_LOGI("[FMS_deleteForm_0400] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_400, "true");
@@ -340,7 +338,7 @@ void FormAbilityDeleteForm::DeleteForm_0700(int64_t form_id, std::string lastFor
 
 void FormAbilityDeleteForm::DeleteForm_0800(int64_t form_id)
 {
-    bool bResult = DeleteForm(form_id); 
+    bool bResult = DeleteForm(form_id);
     if (bResult) {
         APP_LOGI("[FMS_deleteForm_0800] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_800, "true");
@@ -352,7 +350,7 @@ void FormAbilityDeleteForm::DeleteForm_0800(int64_t form_id)
 
 void FormAbilityDeleteForm::DeleteForm_0900(int64_t form_id)
 {
-    bool bResult = DeleteForm(form_id); 
+    bool bResult = DeleteForm(form_id);
     if (bResult) {
         bool realResult = DeleteForm(form_id); 
         if (realResult) {
@@ -365,14 +363,14 @@ void FormAbilityDeleteForm::DeleteForm_0900(int64_t form_id)
     } else {
         APP_LOGE("[FMS_deleteForm_0900] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900, "");
-    } 
+    }
 }
 
 void FormAbilityDeleteForm::DeleteForm_1000(int64_t form_id)
 {
-    bool bResult = ReleaseForm(form_id); 
+    bool bResult = ReleaseForm(form_id);
     if (bResult) {
-        bool realResult = DeleteForm(form_id); 
+        bool realResult = DeleteForm(form_id);
         if (realResult) {
             APP_LOGI("[FMS_deleteForm_1000] end");
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "true");
@@ -383,7 +381,7 @@ void FormAbilityDeleteForm::DeleteForm_1000(int64_t form_id)
     } else {
         APP_LOGE("[FMS_deleteForm_1000] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "");
-    } 
+    }
 }
 void FormAbilityDeleteForm::DeleteForm_1100(int64_t form_id, std::string lastFormId)
 {

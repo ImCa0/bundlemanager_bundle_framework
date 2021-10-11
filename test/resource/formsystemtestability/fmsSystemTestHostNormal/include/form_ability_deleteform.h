@@ -43,7 +43,7 @@ public:
     void FMS_deleteForm_1700(std::string data);
 
     std::shared_ptr<FormEventSubscriberForDeleteForm> subscriber_;
-    class AcquireFormCallback : public FormCallback {     
+    class AcquireFormCallback : public FormCallback {
     public:
         AcquireFormCallback(std::string name, std::string id):caseName_(name), lastformId_(id)
         {
@@ -89,7 +89,7 @@ private:
 class FormEventSubscriberForDeleteForm : public EventFwk::CommonEventSubscriber {
 public:
     FormEventSubscriberForDeleteForm(const EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp)
-    { 
+    {
         ability_ = nullptr;
     }
     ~FormEventSubscriberForDeleteForm()

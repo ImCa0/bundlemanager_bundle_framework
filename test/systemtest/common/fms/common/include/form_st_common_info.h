@@ -304,7 +304,6 @@ const int EVENT_CODE_2500 = 2500;
 const int EVENT_CODE_2600 = 2600;
 const int EVENT_CODE_2610 = 2610;
 const int EVENT_CODE_2611 = 2611;
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FORM_ST_COMMON_INFO_H

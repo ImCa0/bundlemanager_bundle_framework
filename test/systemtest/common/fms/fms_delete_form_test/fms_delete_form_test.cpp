@@ -70,7 +70,7 @@ public:
   
     class FormEventSubscriber : public CommonEventSubscriber {
     public:
-        explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
+        explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp) {};
         virtual void OnReceiveEvent(const CommonEventData &data) override;
         ~FormEventSubscriber() = default;
     };

@@ -12,11 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+#include "form_ability_self_starting_a.h"
 #include <iostream>
 #include <numeric>
 #include <sstream>
-
-#include "form_ability_self_starting_a.h"
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -29,7 +29,7 @@ using namespace OHOS::EventFwk;
 namespace OHOS {
 namespace AppExecFwk {
 std::vector<std::string> eventList = {
-    FORM_EVENT_REQ_SELF_STARTING_TEST_0100,  
+    FORM_EVENT_REQ_SELF_STARTING_TEST_0100,
 };
 void FormAbilitySelfStartingA::SelfStartingCallback::OnAcquired(const int32_t result,
     const FormJsInfo &formJsInfo) const
@@ -52,7 +52,7 @@ void FormAbilitySelfStartingA::SelfStartingCallback::OnFormUninstall(const int64
 void FormAbilitySelfStartingA::FMS_Start_0300_01(std::string data)
 {
     APP_LOGI("%{public}s called", __func__);
-    std::shared_ptr<SelfStartingCallback> callback = 
+    std::shared_ptr<SelfStartingCallback> callback =
         std::make_shared<SelfStartingCallback>(FORM_EVENT_RECV_SELF_STARTING_TEST_0100, EVENT_CODE_100);
     // Set Want info begin
     Want want;
@@ -79,7 +79,7 @@ FormAbilitySelfStartingA::~FormAbilitySelfStartingA()
 void FormAbilitySelfStartingA::OnStart(const Want &want)
 {
     APP_LOGI("FormAbilitySelfStartingA::onStart");
-    Ability::OnStart(want);    
+    Ability::OnStart(want);
 }
 void FormAbilitySelfStartingA::OnActive()
 {

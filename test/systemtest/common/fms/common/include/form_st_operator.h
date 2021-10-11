@@ -17,8 +17,6 @@
 
 #include <cstring>
 #include <string>
-#include <memory>
-#include <vector>
 
 namespace OHOS {
 namespace STtools {
@@ -54,7 +52,6 @@ private:
     string gMessage;
     /* data */
     static int countChild;
-
 };
 }  // namespace STtools
 }  // namespace OHOS

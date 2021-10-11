@@ -12,11 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "form_ability_self_starting_b.h"
 #include <iostream>
 #include <numeric>
 #include <sstream>
-
-#include "form_ability_self_starting_b.h"
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -28,7 +27,7 @@ using namespace OHOS::EventFwk;
 
 namespace OHOS {
 namespace AppExecFwk {
-std::vector<std::string> eventList = { 
+std::vector<std::string> eventList = {
     FORM_EVENT_REQ_SELF_STARTING_TEST_0200, FORM_EVENT_REQ_SELF_STARTING_TEST_0300,
 };
 void FormAbilitySelfStartingB::SelfStartingCallback::OnAcquired(const int32_t result,
@@ -38,7 +37,7 @@ void FormAbilitySelfStartingB::SelfStartingCallback::OnAcquired(const int32_t re
 }
 void FormAbilitySelfStartingB::SelfStartingCallback::OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const
 {
-    APP_LOGI("%{public}s called", __func__); 
+    APP_LOGI("%{public}s called", __func__);
     APP_LOGI("%{public}s called, caseName_: %{public}s, code_: %{public}d", __func__, this->caseName_.c_str(),
         this->code_);
     FormTestUtils::PublishEvent(this->caseName_, this->code_, "true");
@@ -50,9 +49,9 @@ void FormAbilitySelfStartingB::SelfStartingCallback::OnFormUninstall(const int64
 }
 
 void FormAbilitySelfStartingB::FMS_Start_0300_02(std::string data)
-{  
+{
     APP_LOGI("%{public}s called", __func__);
-    std::shared_ptr<SelfStartingCallback> callback = 
+    std::shared_ptr<SelfStartingCallback> callback =
         std::make_shared<SelfStartingCallback>(FORM_EVENT_RECV_SELF_STARTING_TEST_0200, EVENT_CODE_200);
     // Set Want info begin
     Want want;
@@ -74,7 +73,7 @@ void FormAbilitySelfStartingB::FMS_Start_0300_02(std::string data)
 void FormAbilitySelfStartingB::FMS_Start_0300_03(std::string data)
 {
     APP_LOGI("%{public}s called", __func__);
-    std::shared_ptr<SelfStartingCallback> callback = 
+    std::shared_ptr<SelfStartingCallback> callback =
         std::make_shared<SelfStartingCallback>(FORM_EVENT_RECV_SELF_STARTING_TEST_0300, EVENT_CODE_300);
     // Set Want info begin
     Want want;
@@ -100,7 +99,7 @@ FormAbilitySelfStartingB::~FormAbilitySelfStartingB()
 void FormAbilitySelfStartingB::OnStart(const Want &want)
 {
     APP_LOGI("FormAbilitySelfStartingB::onStart");
-    Ability::OnStart(want);    
+    Ability::OnStart(want);
 }
 void FormAbilitySelfStartingB::OnActive()
 {

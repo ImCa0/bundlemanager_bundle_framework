@@ -47,7 +47,7 @@ public:
     void FMS_acquireForm_2100(std::string data);
     void FMS_acquireForm_2200(std::string data);
     void FMS_acquireForm_2300(std::string data);
-    void FMS_acquireForm_2400(std::string data);    
+    void FMS_acquireForm_2400(std::string data);
     void FMS_acquireForm_2500(std::string data);
     void FMS_acquireForm_2600(std::string data);
     void FMS_acquireForm_2600_1(std::string data);
@@ -63,7 +63,7 @@ public:
 
     std::shared_ptr<FormEventSubscriber> subscriber_;
 
-    class AcquireFormCallback : public FormCallback {     
+    class AcquireFormCallback : public FormCallback {
     public:
         AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
         {
@@ -98,7 +98,7 @@ private:
 class FormEventSubscriber : public EventFwk::CommonEventSubscriber {
 public:
     FormEventSubscriber(const EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp)
-    { 
+    {
         ability_ = nullptr;
     }
     ~FormEventSubscriber()

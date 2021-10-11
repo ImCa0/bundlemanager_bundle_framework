@@ -32,9 +32,9 @@ public:
 
     std::shared_ptr<FormEventSubscriber> subscriber_;
 
-    class SelfStartingCallback : public FormCallback {     
-    public:   
-        SelfStartingCallback(std::string name, int code):caseName_(name), code_(code){}
+    class SelfStartingCallback : public FormCallback {
+    public:
+        SelfStartingCallback(std::string name, int code):caseName_(name), code_(code) {}
         virtual ~SelfStartingCallback() = default;
         void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
         void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
@@ -65,7 +65,7 @@ private:
 class FormEventSubscriber : public EventFwk::CommonEventSubscriber {
 public:
     FormEventSubscriber(const EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp)
-    { 
+    {
         ability_ = nullptr;
     }
     ~FormEventSubscriber()

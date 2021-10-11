@@ -44,8 +44,8 @@ std::vector<std::string> bundleNameList = {
     "com.ohos.form.manager.nopermission",
 };
 std::vector<std::string> hapNameList = {
-    "fmsSystemTestHostNoPerm-signed",
     "fmsSystemTestHostNotSys-signed",
+    "fmsSystemTestHostNoPerm-signed",
 };
 
 std::string catchFormId; // FormId when creating a cached form
@@ -68,7 +68,7 @@ public:
   
     class FormEventSubscriber : public CommonEventSubscriber {
     public:
-        explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
+        explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp) {};
         virtual void OnReceiveEvent(const CommonEventData &data) override;
         ~FormEventSubscriber() = default;
     };
@@ -96,7 +96,7 @@ std::vector<std::string> FmsAcquireFormTest::eventList = {
     FORM_EVENT_RECV_ACQUIRE_FORM_0600, FORM_EVENT_RECV_ACQUIRE_FORM_0700, FORM_EVENT_RECV_ACQUIRE_FORM_1000,
     FORM_EVENT_RECV_ACQUIRE_FORM_1100, FORM_EVENT_RECV_ACQUIRE_FORM_1200, FORM_EVENT_RECV_ACQUIRE_FORM_1400,
     FORM_EVENT_RECV_ACQUIRE_FORM_1500, FORM_EVENT_RECV_ACQUIRE_FORM_1600, FORM_EVENT_RECV_ACQUIRE_FORM_1600_1,
-    FORM_EVENT_RECV_ACQUIRE_FORM_1800, FORM_EVENT_RECV_ACQUIRE_FORM_1800_1, FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, 
+    FORM_EVENT_RECV_ACQUIRE_FORM_1800, FORM_EVENT_RECV_ACQUIRE_FORM_1800_1, FORM_EVENT_RECV_ACQUIRE_FORM_1800_2,
     FORM_EVENT_RECV_ACQUIRE_FORM_1800_3, FORM_EVENT_RECV_ACQUIRE_FORM_1900, FORM_EVENT_RECV_ACQUIRE_FORM_2100,
     FORM_EVENT_RECV_ACQUIRE_FORM_2200, FORM_EVENT_RECV_ACQUIRE_FORM_2300, FORM_EVENT_RECV_ACQUIRE_FORM_2500,
     FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, FORM_EVENT_RECV_ACQUIRE_FORM_2600, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1,
@@ -116,7 +116,7 @@ void FmsAcquireFormTest::FormEventSubscriber::OnReceiveEvent(const CommonEventDa
 }
 
 void FmsAcquireFormTest::SetUpTestCase()
-{    
+{
     SystemTestFormUtil::InstallHaps(hapNameList);
     if (!SubscribeEvent()) {
         GTEST_LOG_(INFO) << "SubscribeEvent error";
@@ -407,7 +407,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1100, Function | MediumTest | Level
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1100, EVENT_CODE_1101));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1100, EVENT_CODE_1101);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1100,  result:" << result2;
@@ -449,7 +449,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1200, Function | MediumTest | Level
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1200, EVENT_CODE_1201));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1200, EVENT_CODE_1201);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1200,  result:" << result2;
@@ -461,7 +461,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1200, Function | MediumTest | Level
     std::string cachedData = SystemTestFormUtil::QueryFormInfoByFormId(formId);
     GTEST_LOG_(INFO) << "FMS_acquireForm_1200,  cachedData:" << cachedData;
 
-    // wait delete form    
+    // wait delete form
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999));
     std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999);
     bool result3 = data3 == "true";
@@ -532,7 +532,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level
     
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  result:" << result2;
@@ -591,9 +591,9 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1600, Function | MediumTest | Level
         normalCount++;
         std::cout << "END FMS_acquireForm_1600, normal form end, count:"  << normalCount << std::endl;
         sleep(1);
-        FmsAcquireForm1600A();     
+        FmsAcquireForm1600A();
         tempCount++;
-        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;   
+        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;
     }
 }
 
@@ -643,7 +643,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1900, Function | MediumTest | Level
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  result:" << result2;
@@ -784,7 +784,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2500, Function | MediumTest | Level
 
 /**
  * @tc.number: FMS_acquireForm_2600
- * @tc.name: When the normal form does not reach the maximum value created by the form 
+ * @tc.name: When the normal form does not reach the maximum value created by the form
  *           (the single user is 256 and the FMS is 512), the temporary form changes to the normal form.
  * @tc.desc: Verify that when the normal form does not reach the maximum value created by the form.
  *           (the single user is 256 and the FMS is 512), the temporary form can be successfully
@@ -814,7 +814,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result2;
@@ -868,7 +868,7 @@ void FmsAcquireFormTest::FmsAcquireForm1600()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600, EVENT_CODE_1601));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600, EVENT_CODE_1601);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1600,  result:" << result2;
@@ -883,7 +883,7 @@ void FmsAcquireFormTest::FmsAcquireForm1600()
     EXPECT_TRUE(result3);
     if (!result3) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1600,  delete form, result:" << result3;
-    }    
+    }
 }
 
 void FmsAcquireFormTest::FmsAcquireForm1600A()
@@ -911,7 +911,7 @@ void FmsAcquireFormTest::FmsAcquireForm1600A()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600_1, EVENT_CODE_1611));
     std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600_1, EVENT_CODE_1611);
-    bool result5 = !data4.empty();    
+    bool result5 = !data4.empty();
     EXPECT_TRUE(result5);
     if (!result5) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1600_1,  result:" << result5;
@@ -926,7 +926,7 @@ void FmsAcquireFormTest::FmsAcquireForm1600A()
     EXPECT_TRUE(result6);
     if (!result6) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1600_1,  delete form, result:" << result6;
-    }    
+    }
 }
 void FmsAcquireFormTest::FmsAcquireForm1800()
 {
@@ -955,7 +955,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800, EVENT_CODE_1801));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800, EVENT_CODE_1801);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800,  result:" << result2;
@@ -1002,7 +1002,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800A()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_1, EVENT_CODE_1811));
     std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_1, EVENT_CODE_1811);
-    bool result5 = !data4.empty();    
+    bool result5 = !data4.empty();
     EXPECT_TRUE(result5);
     if (!result5) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800_1,  result:" << result5;
@@ -1048,7 +1048,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800B()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1821));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1821);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800_2,  result:" << result2;
@@ -1095,7 +1095,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800C()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_3, EVENT_CODE_1831));
     std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_3, EVENT_CODE_1831);
-    bool result5 = !data4.empty();    
+    bool result5 = !data4.empty();
     EXPECT_TRUE(result5);
     if (!result5) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800_3,  result:" << result5;
@@ -1142,7 +1142,7 @@ std::string FmsAcquireFormTest::FmsAcquireForm2400()
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2400, EVENT_CODE_2401));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2400, EVENT_CODE_2401);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_2400,  result:" << result2;
@@ -1198,10 +1198,8 @@ void FmsAcquireFormTest::FmsAcquireFormDeleteA(std::string strFormId)
     EXPECT_TRUE(result);
     if (!result) {
         GTEST_LOG_(INFO) << "FmsAcquireFormDeleteA,  delete form, result:" << result;
-
     }
     std::cout << "END FmsAcquireFormDeleteA end" << std::endl;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

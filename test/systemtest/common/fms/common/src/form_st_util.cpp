@@ -182,7 +182,7 @@ ErrCode SystemTestFormUtil::DisconnectAbility(const sptr<IAbilityConnection> &co
 }
 
 Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName, std::string bundleName,
-MAP_STR_STR params)
+    MAP_STR_STR params)
 {
     ElementName element(deviceId, bundleName, abilityName);
     Want want;
@@ -194,7 +194,7 @@ MAP_STR_STR params)
 }
 
 Want SystemTestFormUtil::MakeWant(std::string deviceId, std::string abilityName, std::string bundleName,
-vector_str params)
+    vector_str params)
 {
     ElementName element(deviceId, bundleName, abilityName);
     Want want;
@@ -297,7 +297,7 @@ void SystemTestFormUtil::Completed(FormEvent &event, const std::string &eventNam
 }
 
 void SystemTestFormUtil::Completed(FormEvent &event, const std::string &eventName, const int code,
-const std::string &data)
+    const std::string &data)
 {
     HILOG_INFO("SystemTestFormUtil::Completed");
     return event.CompleteMessage(std::to_string(code) + eventName, data);
@@ -342,7 +342,7 @@ void SystemTestFormUtil::PushOperatorInVector(std::vector<std::string> &vectorOp
 }
 
 void SystemTestFormUtil::PullOperatorFromVector(FormStOperator &ParentOperator,
-std::vector<std::string> &vectorOperator)
+    std::vector<std::string> &vectorOperator)
 {
     int childnum = std::stoi(vectorOperator.front());
     vectorOperator.erase(vectorOperator.begin());
@@ -669,7 +669,7 @@ int SystemTestFormUtil::SendTransactCmd(AppExecFwk::IFormMgr::Message code, Mess
     int32_t result = remoteObject->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != ERR_OK) {
         std::cout << "SendTransactCmd, failed to SendRequest." << std::endl;
-        return result; 
+        return result;
     }
     return ERR_OK;
 }

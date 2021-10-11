@@ -51,7 +51,7 @@ std::vector<std::string> hapNameList = {
 
 namespace OHOS {
 namespace AppExecFwk {
-class FormSelfStartingTest : public testing::Test {
+class FmsSelfStartingTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -66,7 +66,7 @@ public:
   
     class FormEventSubscriber : public CommonEventSubscriber {
     public:
-        explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
+        explicit FormEventSubscriber(const CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp) {};
         virtual void OnReceiveEvent(const CommonEventData &data) override;
         ~FormEventSubscriber() = default;
     };
@@ -77,15 +77,15 @@ public:
     static std::shared_ptr<FormEventSubscriber> subscriber_;
 };
 
-std::vector<std::string> FormSelfStartingTest::eventList = {
+std::vector<std::string> FmsSelfStartingTest::eventList = {
     FORM_EVENT_ABILITY_ONACTIVED, FORM_EVENT_RECV_SELF_STARTING_TEST_0100, FORM_EVENT_RECV_SELF_STARTING_TEST_0200,
     FORM_EVENT_RECV_SELF_STARTING_TEST_0300
 };
 
-FormEvent FormSelfStartingTest::event = FormEvent();
-sptr<AAFwk::IAbilityManager> FormSelfStartingTest::abilityMs = nullptr;
-std::shared_ptr<FormSelfStartingTest::FormEventSubscriber> FormSelfStartingTest::subscriber_ = nullptr;
-void FormSelfStartingTest::FormEventSubscriber::OnReceiveEvent(const CommonEventData &data)
+FormEvent FmsSelfStartingTest::event = FormEvent();
+sptr<AAFwk::IAbilityManager> FmsSelfStartingTest::abilityMs = nullptr;
+std::shared_ptr<FmsSelfStartingTest::FormEventSubscriber> FmsSelfStartingTest::subscriber_ = nullptr;
+void FmsSelfStartingTest::FormEventSubscriber::OnReceiveEvent(const CommonEventData &data)
 {
     GTEST_LOG_(INFO) << "OnReceiveEvent: event=" << data.GetWant().GetAction();
     GTEST_LOG_(INFO) << "OnReceiveEvent: data=" << data.GetData();
@@ -93,31 +93,31 @@ void FormSelfStartingTest::FormEventSubscriber::OnReceiveEvent(const CommonEvent
     SystemTestFormUtil::Completed(event, data.GetWant().GetAction(), data.GetCode(), data.GetData());
 }
 
-void FormSelfStartingTest::SetUpTestCase()
-{    
+void FmsSelfStartingTest::SetUpTestCase()
+{
     SystemTestFormUtil::InstallHaps(hapNameList);
     if (!SubscribeEvent()) {
         GTEST_LOG_(INFO) << "SubscribeEvent error";
     }
 }
 
-void FormSelfStartingTest::TearDownTestCase()
+void FmsSelfStartingTest::TearDownTestCase()
 {
     GTEST_LOG_(INFO) << "UnSubscribeCommonEvent calld";
     SystemTestFormUtil::UninstallBundle(bundleNameList);
     CommonEventManager::UnSubscribeCommonEvent(subscriber_);
 }
 
-void FormSelfStartingTest::SetUp()
+void FmsSelfStartingTest::SetUp()
 {
 }
 
-void FormSelfStartingTest::TearDown()
+void FmsSelfStartingTest::TearDown()
 {
     GTEST_LOG_(INFO) << "CleanMsg calld";
     SystemTestFormUtil::CleanMsg(event);
 }
-bool FormSelfStartingTest::SubscribeEvent()
+bool FmsSelfStartingTest::SubscribeEvent()
 {
     GTEST_LOG_(INFO) << "SubscribeEvent calld";
     MatchingSkills matchingSkills;
@@ -133,9 +133,9 @@ bool FormSelfStartingTest::SubscribeEvent()
 /**
  * @tc.number: FMS_Start_0300_01
  * @tc.name: Host A add one form
- * @tc.desc: 
+ * @tc.desc:
  */
-HWTEST_F(FormSelfStartingTest, FMS_Start_0300_01, Function | MediumTest | Level1)
+HWTEST_F(FmsSelfStartingTest, FMS_Start_0300_01, Function | MediumTest | Level1)
 {
     std::cout << "START FMS_Start_0300_01" << std::endl;
 
@@ -161,9 +161,9 @@ HWTEST_F(FormSelfStartingTest, FMS_Start_0300_01, Function | MediumTest | Level1
 /**
  * @tc.number: FMS_Start_0300_02
  * @tc.name: Host B add form one
- * @tc.desc: 
+ * @tc.desc:
  */
-HWTEST_F(FormSelfStartingTest, FMS_Start_0300_02, Function | MediumTest | Level1)
+HWTEST_F(FmsSelfStartingTest, FMS_Start_0300_02, Function | MediumTest | Level1)
 {
     std::cout << "START FMS_Start_0300_02" << std::endl;
     std::string bundleName = "com.ohos.form.manager.selfStartingB";
@@ -174,7 +174,7 @@ HWTEST_F(FormSelfStartingTest, FMS_Start_0300_02, Function | MediumTest | Level1
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_SELF_STARTING_TEST_0200;
-     GTEST_LOG_(INFO) << "FMS_Start_0300_02,  eventData:" << eventData;
+    GTEST_LOG_(INFO) << "FMS_Start_0300_02,  eventData:" << eventData;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_SELF_STARTING_TEST_0200, EVENT_CODE_200, eventData);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_SELF_STARTING_TEST_0200, EVENT_CODE_200));
     std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_SELF_STARTING_TEST_0200, EVENT_CODE_200);
@@ -190,9 +190,9 @@ HWTEST_F(FormSelfStartingTest, FMS_Start_0300_02, Function | MediumTest | Level1
 /**
  * @tc.number: FMS_Start_0300_03
  * @tc.name: Host B add form two
- * @tc.desc: 
+ * @tc.desc:
  */
-HWTEST_F(FormSelfStartingTest, FMS_Start_0300_03, Function | MediumTest | Level1)
+HWTEST_F(FmsSelfStartingTest, FMS_Start_0300_03, Function | MediumTest | Level1)
 {
     std::cout << "START FMS_Start_0300_03" << std::endl;
     std::string bundleName = "com.ohos.form.manager.selfStartingB";
@@ -203,7 +203,7 @@ HWTEST_F(FormSelfStartingTest, FMS_Start_0300_03, Function | MediumTest | Level1
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
     std::string eventData = FORM_EVENT_REQ_SELF_STARTING_TEST_0300;
-     GTEST_LOG_(INFO) << "FMS_Start_0300_03,  eventData:" << eventData;
+    GTEST_LOG_(INFO) << "FMS_Start_0300_03,  eventData:" << eventData;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_SELF_STARTING_TEST_0300, EVENT_CODE_300, eventData);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_SELF_STARTING_TEST_0300, EVENT_CODE_300));
     std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_SELF_STARTING_TEST_0300, EVENT_CODE_300);

@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 #include "form_ability_commona.h"
-#include <iostream>
-#include <numeric>
-#include <sstream>
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -49,7 +46,7 @@ void FormAbilityCommonA::AcquireFormCallback::OnFormUninstall(const int64_t form
 void FormAbilityCommonA::FMS_acquireForm(std::string data)
 {
     APP_LOGI("%{public}s called, data: %{public}s", __func__, data.c_str());
-    std::shared_ptr<AcquireFormCallback> callback = 
+    std::shared_ptr<AcquireFormCallback> callback =
         std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     // Set Want info begin
     Want want;
@@ -80,7 +77,7 @@ FormAbilityCommonA::~FormAbilityCommonA()
 void FormAbilityCommonA::OnStart(const Want &want)
 {
     APP_LOGI("FormAbilityCommonA::onStart");
-    Ability::OnStart(want);    
+    Ability::OnStart(want);
 }
 void FormAbilityCommonA::OnActive()
 {

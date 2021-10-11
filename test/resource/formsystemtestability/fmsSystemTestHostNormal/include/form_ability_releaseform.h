@@ -42,8 +42,8 @@ public:
 
     std::shared_ptr<FormEventSubscriberForReleaseForm> subscriber_;
 
-    class AcquireFormCallback : public FormCallback {     
-    public: 
+    class AcquireFormCallback : public FormCallback {
+    public:
         AcquireFormCallback(std::string name, std::string id):caseName_(name), lastformId_(id)
         {
         }
@@ -86,7 +86,7 @@ private:
 class FormEventSubscriberForReleaseForm : public EventFwk::CommonEventSubscriber {
 public:
     FormEventSubscriberForReleaseForm(const EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp)
-    { 
+    {
         ability_ = nullptr;
     }
     ~FormEventSubscriberForReleaseForm()

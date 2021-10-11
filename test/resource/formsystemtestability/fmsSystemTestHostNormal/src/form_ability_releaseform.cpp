@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 #include "form_ability_releaseform.h"
-#include <iostream>
-#include <numeric>
-#include <sstream>
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -130,7 +127,7 @@ void FormAbilityReleaseForm::FMS_releaseForm_0400(std::string data)
 void FormAbilityReleaseForm::FMS_releaseForm_0500(std::string data)
 {
     APP_LOGI("[FMS_releaseForm_0500] start[%{public}s]", data.c_str());
-    bool bResult = ReleaseForm(atoll(data.c_str()), true); 
+    bool bResult = ReleaseForm(atoll(data.c_str()), true);
     // Clear
     FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, data);
     if (bResult) {
@@ -343,8 +340,8 @@ void FormAbilityReleaseForm::ReleaseForm_0300(int64_t form_id)
 {
     int64_t formId = -1;
     bool isReleaseCache = true;
-    bool bResult = ReleaseForm(formId, isReleaseCache); 
-    Clear("FMS_releaseForm_0300", form_id); 
+    bool bResult = ReleaseForm(formId, isReleaseCache);
+    Clear("FMS_releaseForm_0300", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0300] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300, "true");
@@ -359,7 +356,7 @@ void FormAbilityReleaseForm::ReleaseForm_0400(int64_t form_id)
     int64_t formId = 0;
     bool isReleaseCache = true;
     bool bResult = ReleaseForm(formId, isReleaseCache); 
-    Clear("FMS_releaseForm_0400", form_id); 
+    Clear("FMS_releaseForm_0400", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0400] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400, "true");
@@ -374,10 +371,10 @@ void FormAbilityReleaseForm::ReleaseForm_0500(int64_t form_id)
 
 void FormAbilityReleaseForm::ReleaseForm_0600(int64_t form_id)
 {
-    bool bResult = DeleteForm(form_id); 
+    bool bResult = DeleteForm(form_id);
     if (bResult) {
         bool isReleaseCache = true;
-        bool realResult = ReleaseForm(form_id, isReleaseCache); 
+        bool realResult = ReleaseForm(form_id, isReleaseCache);
         if (realResult) {
             APP_LOGI("[FMS_releaseForm_0600] end");
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600, "true");
@@ -397,7 +394,7 @@ void FormAbilityReleaseForm::ReleaseForm_0700(int64_t form_id, std::string lastF
     bool bResult = ReleaseForm(form_id, isReleaseCache);
     // Clear
     FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, lastFormId);
-    Clear("FMS_releaseForm_0700", form_id); 
+    Clear("FMS_releaseForm_0700", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0700] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_700, "true");
@@ -412,7 +409,7 @@ void FormAbilityReleaseForm::ReleaseForm_0800(int64_t form_id, std::string lastF
     bool bResult = ReleaseForm(form_id, isReleaseCache);
     // Clear
     FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, lastFormId);
-    Clear("FMS_releaseForm_0800", form_id); 
+    Clear("FMS_releaseForm_0800", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0800] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800, "true");
@@ -424,8 +421,8 @@ void FormAbilityReleaseForm::ReleaseForm_0800(int64_t form_id, std::string lastF
 void FormAbilityReleaseForm::ReleaseForm_0900(int64_t form_id)
 {
     bool isReleaseCache = false;
-    bool bResult = ReleaseForm(form_id, isReleaseCache); 
-    Clear("FMS_releaseForm_0900", form_id); 
+    bool bResult = ReleaseForm(form_id, isReleaseCache);
+    Clear("FMS_releaseForm_0900", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0900] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900, "true");
@@ -440,7 +437,7 @@ void FormAbilityReleaseForm::ReleaseForm_1000(int64_t form_id, std::string lastF
     bool bResult = ReleaseForm(form_id, isReleaseCache);
     // Clear
     FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, lastFormId);
-    Clear("FMS_releaseForm_1000", form_id); 
+    Clear("FMS_releaseForm_1000", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_1000] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000, "true");
@@ -455,20 +452,20 @@ void FormAbilityReleaseForm::ReleaseForm_1100(int64_t form_id, std::string lastF
     bool bResult = ReleaseForm(form_id, isReleaseCache);
     // Clear
     FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, lastFormId);
-    Clear("FMS_releaseForm_1100", form_id); 
+    Clear("FMS_releaseForm_1100", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_1100] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100, "true");
     } else {
         APP_LOGE("[FMS_releaseForm_1100] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100, "false");
-    }   
+    }
 }
 void FormAbilityReleaseForm::ReleaseForm_1200(int64_t form_id)
 {
     bool isReleaseCache = true;
-    bool bResult = ReleaseForm(form_id, isReleaseCache); 
-    Clear("FMS_releaseForm_1200", form_id); 
+    bool bResult = ReleaseForm(form_id, isReleaseCache);
+    Clear("FMS_releaseForm_1200", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_1200] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200, "true");
@@ -480,13 +477,13 @@ void FormAbilityReleaseForm::ReleaseForm_1200(int64_t form_id)
 void FormAbilityReleaseForm::ReleaseForm_1300(int64_t form_id, std::string lastFormId)
 {
     if (lastFormId == "") {
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, std::to_string(form_id)); 
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, std::to_string(form_id));
     } else {
         bool isReleaseCache = true;
         bool bResult1 = ReleaseForm(form_id, isReleaseCache);
         bool bResult2 = ReleaseForm(atoll(lastFormId.c_str()), isReleaseCache);
         Clear("FMS_releaseForm_1300", form_id);
-        Clear("FMS_releaseForm_1300", atoll(lastFormId.c_str())); 
+        Clear("FMS_releaseForm_1300", atoll(lastFormId.c_str()));
         if (bResult1 && bResult2) {
             APP_LOGI("[FMS_releaseForm_1300] end");
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, "true");
@@ -500,7 +497,7 @@ void FormAbilityReleaseForm::ReleaseForm_1400(int64_t form_id)
 {
     bool isReleaseCache = true;
     bool bResult = ReleaseForm(form_id, isReleaseCache); 
-    Clear("FMS_releaseForm_1400", form_id); 
+    Clear("FMS_releaseForm_1400", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_1400] end");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400, "true");
@@ -622,7 +619,7 @@ void FormEventSubscriberForReleaseForm::OnReceiveEvent(const CommonEventData &da
     if (data.GetCode() == EVENT_CODE_1300 && data.GetData() == "") {
         return;
     } else {
-        CommonEventManager::UnSubscribeCommonEvent(ability_->subscriber_); 
+        CommonEventManager::UnSubscribeCommonEvent(ability_->subscriber_);
     }
 }
 

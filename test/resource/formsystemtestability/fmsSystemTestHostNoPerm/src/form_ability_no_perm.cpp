@@ -12,11 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "form_ability_no_perm.h"
 #include <iostream>
 #include <numeric>
 #include <sstream>
-
-#include "form_ability_no_perm.h"
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -146,7 +145,7 @@ void FormAbilityNoPerm::Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
     APP_LOGI("FormAbilityNoPerm::Init");
     Ability::Init(abilityInfo, application, handler, token);
 
-    memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_0200] = &FormAbilityNoPerm::FMS_acquireForm_0200; 
+    memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_0200] = &FormAbilityNoPerm::FMS_acquireForm_0200;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0200] = &FormAbilityNoPerm::FMS_deleteForm_0200;
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_0200] = &FormAbilityNoPerm::FMS_releaseForm_0200;
 }

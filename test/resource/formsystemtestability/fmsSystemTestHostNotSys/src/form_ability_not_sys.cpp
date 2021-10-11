@@ -12,11 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "form_ability_not_sys.h"
 #include <iostream>
 #include <numeric>
 #include <sstream>
-
-#include "form_ability_not_sys.h"
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"

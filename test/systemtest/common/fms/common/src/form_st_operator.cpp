@@ -21,7 +21,7 @@ using std::string;
 int FormStOperator::countChild = 0;
 
 FormStOperator::FormStOperator()
-    : gParentOperator(nullptr), gAbilityType("0"), gBundleName(""), 
+    : gParentOperator(nullptr), gAbilityType("0"), gBundleName(""),
     gAbilityName(""), gOperatorName(""), gMessage("")
 {
     gChildOperator.clear();

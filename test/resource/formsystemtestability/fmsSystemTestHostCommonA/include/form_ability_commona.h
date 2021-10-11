@@ -32,7 +32,7 @@ public:
     void Clear(std::string data);
     std::shared_ptr<FormEventSubscriberForCommonA> subscriber_;
 
-    class AcquireFormCallback : public FormCallback {     
+    class AcquireFormCallback : public FormCallback {
     public:
         AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
         {
@@ -64,7 +64,7 @@ protected:
 class FormEventSubscriberForCommonA : public EventFwk::CommonEventSubscriber {
 public:
     FormEventSubscriberForCommonA(const EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp)
-    { 
+    {
         ability_ = nullptr;
     }
     ~FormEventSubscriberForCommonA()
