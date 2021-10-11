@@ -12,9 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "form_st_util.h"
+#include "system_test_form_util.h"
 #include "iservice_registry.h"
 #include "status_receiver_host.h"
+#include "install_tool_status_receiver.h"
 
 namespace OHOS {
 namespace STtools {
@@ -328,55 +329,6 @@ int SystemTestFormUtil::RemoveStack(
     int result = abilityMs->RemoveStack(id);
     std::this_thread::sleep_for(std::chrono::milliseconds(removeDelay));
     return result;
-}
-
-class InstallToolStatusReceiver : public StatusReceiverHost {
-public:
-    InstallToolStatusReceiver();
-    virtual ~InstallToolStatusReceiver() override;
-    virtual void OnStatusNotify(const int progress) override;
-    virtual void OnFinished(const int32_t resultCode, const std::string &resultMsg) override;
-    static int TestWaitCompleted(FormEvent &event, const std::string eventName, const int code, const int timeout = 10);
-    static void TestCompleted(FormEvent &event, const std::string &eventName, const int code);
-    FormEvent event_ = STtools::FormEvent();
-
-private:
-    int iProgress_ = 0;
-    DISALLOW_COPY_AND_MOVE(InstallToolStatusReceiver);
-};
-InstallToolStatusReceiver::InstallToolStatusReceiver()
-{
-    std::cout << "create status receiver instance" << std::endl;
-}
-
-InstallToolStatusReceiver::~InstallToolStatusReceiver()
-{
-    std::cout << "destroy status receiver instance" << std::endl;
-}
-
-void InstallToolStatusReceiver::OnStatusNotify(const int progress)
-{
-    iProgress_ = progress;
-    std::cout << "destroy status receiver instance" << progress << std::endl;
-}
-
-void InstallToolStatusReceiver::OnFinished(const int32_t resultCode, const std::string &resultMsg)
-{
-    std::cout << "on finished result is " << resultCode << " " << resultMsg << std::endl;
-    TestCompleted(event_, resultMsg, resultCode);
-}
-
-int InstallToolStatusReceiver::TestWaitCompleted(
-    FormEvent &event, const std::string eventName, const int code, const int timeout)
-{
-    std::cout << "TestWaitCompleted " << eventName << std::endl;
-    return SystemTestFormUtil::WaitCompleted(event, eventName, code, timeout);
-}
-void InstallToolStatusReceiver::TestCompleted(FormEvent &event, const std::string &eventName, const int code)
-{
-    std::cout << "TestCompleted " << eventName << std::endl;
-    SystemTestFormUtil::Completed(event, eventName, code);
-    return;
 }
 
 const std::string MSG_SUCCESS = "[SUCCESS]";

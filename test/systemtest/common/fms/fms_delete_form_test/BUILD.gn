@@ -27,9 +27,7 @@ ohos_systemtest("FormDeleteFormTest") {
 
   sources = [
     "${appexecfwk_path}/test/systemtest/common/fms/common/src/form_event.cpp",
-    "${appexecfwk_path}/test/systemtest/common/fms/common/src/form_st_dump_util.cpp",
-    "${appexecfwk_path}/test/systemtest/common/fms/common/src/form_st_operator.cpp",
-    "${appexecfwk_path}/test/systemtest/common/fms/common/src/form_st_util.cpp",
+    "${appexecfwk_path}/test/systemtest/common/fms/common/src/system_test_form_util.cpp",
     "fms_delete_form_test.cpp",
   ]
 

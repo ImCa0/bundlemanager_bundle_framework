@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef OHOS_SYSTEM_TEST_FORM_UTIL_H
-#define OHOS_SYSTEM_TEST_FORM_UTIL_H
+#ifndef SYSTEM_TEST_FORM_UTIL_H
+#define SYSTEM_TEST_FORM_UTIL_H
 
 #include <memory>
 #include <cstdio>
@@ -30,8 +30,6 @@
 #include "common_event_manager.h"
 #include "form_event.h"
 #include "form_mgr_interface.h"
-#include "form_st_operator.h"
-#include "form_st_dump_util.h"
 #include "hilog_wrapper.h"
 #include "iremote_proxy.h"
 #include "sa_mgr_client.h"
@@ -331,4 +329,4 @@ private:
 };
 }  // namespace STtools
 }  // namespace OHOS
-#endif  // OHOS_SYSTEM_TEST_FORM_UTIL_H
+#endif  // SYSTEM_TEST_FORM_UTIL_H

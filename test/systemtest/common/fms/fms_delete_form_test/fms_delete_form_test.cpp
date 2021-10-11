@@ -28,7 +28,7 @@
 #include "context_deal.h"
 #include "form_event.h"
 #include "form_st_common_info.h"
-#include "form_st_util.h"
+#include "system_test_form_util.h"
 #include "iservice_registry.h"
 #include "nlohmann/json.hpp"
 #include "system_ability_definition.h"
@@ -41,15 +41,9 @@ using namespace OHOS::STtools;
 namespace {
 std::vector<std::string> bundleNameList = {
     "com.ohos.form.manager.notsystemapp",
-    "com.ohos.form.manager.nopermission",
-    "com.ohos.form.manager.normal",
-    "com.ohos.form.manager.commona"
 };
 std::vector<std::string> hapNameList = {
     "fmsSystemTestHostNotSys-signed",
-    "fmsSystemTestHostNoPerm-signed",
-    "fmsSystemTestHostNormal-signed",
-    "fmsSystemTestHostCommonA-signed"
 };
 }  // namespace
 
@@ -180,6 +174,7 @@ bool FmsDeleteFormTest::SubscribeEvent()
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0100, Function | MediumTest | Level0)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0100" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.notsystemapp";
@@ -210,6 +205,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0100, Function | MediumTest | Level0)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0200, Function | MediumTest | Level0)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0200" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.nopermission";
@@ -240,6 +236,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0200, Function | MediumTest | Level0)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0300, Function | MediumTest | Level0)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0300" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -270,6 +267,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0300, Function | MediumTest | Level0)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0400, Function | MediumTest | Level0)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0400" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -301,6 +299,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0400, Function | MediumTest | Level0)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0500" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.commona";
@@ -351,6 +350,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0500, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0600" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.commona";
@@ -398,6 +398,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0600, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0700, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0700" << std::endl;
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
@@ -443,6 +444,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0700, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0800" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -475,6 +477,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0900, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_0900" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -507,6 +510,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0900, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1000, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1000" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -538,6 +542,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1000, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1100" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.commona";
@@ -584,6 +589,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1100, Function | MediumTest | Level1)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1200, Function | MediumTest | Level2)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1200" << std::endl;
     std::cout << "============END FMS_deleteForm_1200" << std::endl;
 }
@@ -596,6 +602,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1200, Function | MediumTest | Level2)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1400, Function | MediumTest | Level2)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1400" << std::endl;
     std::cout << "============END FMS_deleteForm_1400" << std::endl;
 }
@@ -608,6 +615,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1400, Function | MediumTest | Level2)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1500, Function | MediumTest | Level2)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1500" << std::endl;
     std::cout << "============END FMS_deleteForm_1500" << std::endl;
 }
@@ -620,6 +628,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1500, Function | MediumTest | Level2)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1600, Function | MediumTest | Level2)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1600" << std::endl;
     std::cout << "============END FMS_deleteForm_1600" << std::endl;
 }
@@ -635,6 +644,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1600, Function | MediumTest | Level2)
  */
 HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1700, Function | MediumTest | Level2)
 {
+    sleep(1);
     std::cout << "============START FMS_deleteForm_1700" << std::endl;
     std::cout << "============END FMS_deleteForm_1700" << std::endl;
 }
