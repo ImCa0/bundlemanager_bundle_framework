@@ -23,7 +23,6 @@ using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
 using namespace OHOS::EventFwk;
 
-std::mutex SystemTestFormUtil::mutex_;
 std::shared_ptr<SystemTestFormUtil> SystemTestFormUtil::instance_ = nullptr;
 
 bool SystemTestFormUtil::PublishEvent(const std::string &eventName, const int &code, const std::string &data)
@@ -313,62 +312,6 @@ void SystemTestFormUtil::CleanMsg(FormEvent &event)
 {
     HILOG_INFO("CleanMsg");
     return event.Clean();
-}
-
-std::vector<std::string> SystemTestFormUtil::SerializationStOperatorToVector(FormStOperator &ParentOperator)
-{
-    std::vector<std::string> vectorOperator;
-    PushOperatorInVector(vectorOperator, ParentOperator);
-    return vectorOperator;
-}
-
-void SystemTestFormUtil::DeserializationStOperatorFromVector(
-    FormStOperator &ParentOperator, std::vector<std::string> &vectorOperator)
-{
-    PullOperatorFromVector(ParentOperator, vectorOperator);
-}
-
-void SystemTestFormUtil::PushOperatorInVector(std::vector<std::string> &vectorOperator, FormStOperator &ParentOperator)
-{
-    vectorOperator.emplace_back(std::to_string(ParentOperator.GetChildOperator().size()));
-    vectorOperator.emplace_back(ParentOperator.GetAbilityType());
-    vectorOperator.emplace_back(ParentOperator.GetBundleName());
-    vectorOperator.emplace_back(ParentOperator.GetAbilityName());
-    vectorOperator.emplace_back(ParentOperator.GetOperatorName());
-    vectorOperator.emplace_back(ParentOperator.GetMessage());
-    for (auto child : ParentOperator.GetChildOperator()) {
-        PushOperatorInVector(vectorOperator, *child);
-    }
-}
-
-void SystemTestFormUtil::PullOperatorFromVector(FormStOperator &ParentOperator,
-    std::vector<std::string> &vectorOperator)
-{
-    int childnum = std::stoi(vectorOperator.front());
-    vectorOperator.erase(vectorOperator.begin());
-    std::string abilityType = vectorOperator.front();
-    vectorOperator.erase(vectorOperator.begin());
-    std::string bundleName = vectorOperator.front();
-    vectorOperator.erase(vectorOperator.begin());
-    std::string abilityName = vectorOperator.front();
-    vectorOperator.erase(vectorOperator.begin());
-    std::string operatorName = vectorOperator.front();
-    vectorOperator.erase(vectorOperator.begin());
-    std::string message = vectorOperator.front();
-    vectorOperator.erase(vectorOperator.begin());
-    ParentOperator.SetAbilityType(abilityType)
-        .SetBundleName(bundleName)
-        .SetAbilityName(abilityName)
-        .SetOperatorName(operatorName)
-        .SetMessage(message);
-    for (int i = 0; i < childnum; i++) {
-        auto child = std::make_shared<FormStOperator>();
-        if (child == nullptr) {
-            return;
-        }
-        ParentOperator.AddChildOperator(child);
-        PullOperatorFromVector(*(child.get()), vectorOperator);
-    }
 }
 
 int SystemTestFormUtil::RemoveStack(

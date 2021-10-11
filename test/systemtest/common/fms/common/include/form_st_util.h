@@ -17,7 +17,6 @@
 #define OHOS_SYSTEM_TEST_FORM_UTIL_H
 
 #include <memory>
-#include <mutex>
 #include <cstdio>
 #include <thread>
 #include <chrono>
@@ -46,9 +45,11 @@ using MAP_STR_STR = std::map<std::string, std::string>;
 }  // namespace
 class SystemTestFormUtil {
 public:
+    SystemTestFormUtil() = default;
+    ~SystemTestFormUtil() = default;
+
     static std::shared_ptr<SystemTestFormUtil> GetInstance();
     static void DestroyInstance();
-    ~SystemTestFormUtil() = default;
 
     /**
      *
@@ -234,22 +235,6 @@ public:
 
     /**
      *
-     * @param  {FormStOperator} ParentOperator                   : FormStOperator Class Object
-     * @Introduction:  Serialization FormStOperator Class Object To Vector
-     */
-    static std::vector<std::string> SerializationStOperatorToVector(STtools::FormStOperator &ParentOperator);
-
-    /**
-     *
-     * @param  {FormStOperator} ParentOperator                   : FormStOperator Class Object
-     * @param  {vector<string>} vectorOperator                   : Data Source Resolved Into FormStOperator Class Object
-     * @Introduction: Deserialization FormStOperator Class Object From Vector
-     */
-    static void DeserializationStOperatorFromVector(
-        STtools::FormStOperator &ParentOperator, std::vector<std::string> &vectorOperator);
-
-    /**
-     *
      * @param  {Want} want                  : The want of the ability to start.
      * @param  {sptr<IAbilityConnection>} connect                  : Callback
      * @param  {time_t} delay                  : Waiting time for ability to start (milliseconds)
@@ -331,23 +316,6 @@ private:
      * @Introduction: get bundleInstaller object
      */
     static sptr<AppExecFwk::IBundleInstaller> GetInstallerProxy();
-    /**
-     *
-     * @param  {vector<string>} vectorOperator                 : FormStOperator Class Object Info Save in vectorOperator
-     * @param  {FormStOperator} ParentOperator                 : FormStOperator Class Object
-     * @Introduction: push FormStOperator Class Object In Vector
-     */
-    static void PushOperatorInVector(std::vector<std::string> &vectorOperator, STtools::FormStOperator &ParentOperator);
-
-    /**
-     *
-     * @param  {FormStOperator} ParentOperator                   : FormStOperator Class Object
-     * @param  {vector<string>} vectorOperator                   : Data Source Resolved Into FormStOperator Class Object
-     * @Introduction: Pull FormStOperator Class Object From Vector
-     */
-    SystemTestFormUtil() = default;
-    static void PullOperatorFromVector(STtools::FormStOperator &ParentOperator,
-    std::vector<std::string> &vectorOperator);
 
     /**
      * @brief Get form manager service.
@@ -360,7 +328,6 @@ private:
     static int SendTransactCmd(AppExecFwk::IFormMgr::Message code, MessageParcel &data, MessageParcel &reply);
 
     static std::shared_ptr<SystemTestFormUtil> instance_;
-    static std::mutex mutex_;
 };
 }  // namespace STtools
 }  // namespace OHOS

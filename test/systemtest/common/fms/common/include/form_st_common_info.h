@@ -41,6 +41,8 @@ const std::string PARAM_FORM_NAME2 = "Form_Js001";
 
 
 // add Form
+const std::string FORM_EVENT_REQ_ACQUIRE_FORM_TEMP = "fms_req_acquireForm_temp";
+const std::string FORM_EVENT_RECV_ACQUIRE_FORM_TEMP = "fms_recv_acquireForm_temp";
 const std::string FORM_EVENT_REQ_DELETE_FORM_COMMON = "fms_req_deleteForm_common";
 const std::string FORM_EVENT_RECV_DELETE_FORM_COMMON = "fms_recv_deleteForm_common";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_0100 = "fms_req_acquireForm_0100";
@@ -106,6 +108,8 @@ const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2600 = "fms_req_acquireForm_2600";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2600 = "fms_recv_acquireForm_2600";
 const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2600_1 = "fms_req_acquireForm_2600_1";
 const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2600_1 = "fms_recv_acquireForm_2600_1";
+const std::string FORM_EVENT_REQ_ACQUIRE_FORM_2700 = "fms_req_acquireForm_2700";
+const std::string FORM_EVENT_RECV_ACQUIRE_FORM_2700 = "fms_recv_acquireForm_2700";
 
 // Delete Form
 const std::string FORM_EVENT_REQ_DELETE_FORM_0100 = "fms_req_deleteForm_0100";
@@ -304,6 +308,9 @@ const int EVENT_CODE_2500 = 2500;
 const int EVENT_CODE_2600 = 2600;
 const int EVENT_CODE_2610 = 2610;
 const int EVENT_CODE_2611 = 2611;
+const int EVENT_CODE_2700 = 2700;
+const int EVENT_CODE_TEMP = 9900;
+const int EVENT_CODE_TEMP_1 = 9901;
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FORM_ST_COMMON_INFO_H

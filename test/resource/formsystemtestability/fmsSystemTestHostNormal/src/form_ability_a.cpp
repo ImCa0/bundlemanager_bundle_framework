@@ -33,6 +33,7 @@ std::vector<std::string> eventList = {
     FORM_EVENT_REQ_ACQUIRE_FORM_1800_1, FORM_EVENT_REQ_ACQUIRE_FORM_1900, FORM_EVENT_REQ_ACQUIRE_FORM_2400,
     FORM_EVENT_REQ_ACQUIRE_FORM_2100, FORM_EVENT_REQ_ACQUIRE_FORM_2200, FORM_EVENT_REQ_ACQUIRE_FORM_2300,
     FORM_EVENT_REQ_ACQUIRE_FORM_2500, FORM_EVENT_REQ_ACQUIRE_FORM_2600, FORM_EVENT_REQ_ACQUIRE_FORM_2600_1,
+    FORM_EVENT_REQ_ACQUIRE_FORM_2700, FORM_EVENT_REQ_ACQUIRE_FORM_TEMP,
 };
 void FormAbilityA::AcquireFormCallback::OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const
 {
@@ -468,6 +469,7 @@ void FormAbilityA::FMS_acquireForm_2500(std::string data)
     bool bResult = CastTempForm(EVENT_CODE_1234);
     if (bResult) {
         APP_LOGI("CastTempForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_2500, EVENT_CODE_2500, "true");
     } else {
         APP_LOGE("CastTempForm error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_2500, EVENT_CODE_2500, "false");
@@ -515,8 +517,25 @@ void FormAbilityA::FMS_acquireForm_2600(std::string data)
 
     FMS_deleteFormCommon(data);
 }
+
 void FormAbilityA::FMS_acquireForm_2700(std::string data)
 {
+    APP_LOGI("%{public}s called", __func__);
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ACQUIRE_FORM_2700, EVENT_CODE_2700);
+
+    // Set Want info end
+    int64_t formId = std::stoll(data);
+    bool bResult = CastTempForm(formId);
+    if (bResult) {
+        APP_LOGI("CastTempForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_2700, EVENT_CODE_2700, "true");
+    } else {
+        APP_LOGE("CastTempForm error");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_2700, EVENT_CODE_2700, "false");
+    }
+
+    FMS_deleteFormCommon(data);
 }
 void FormAbilityA::FMS_acquireForm_2800(std::string data)
 {
@@ -541,6 +560,29 @@ void FormAbilityA::FMS_acquireForm_3400(std::string data)
 }
 void FormAbilityA::FMS_acquireForm_3500(std::string data)
 {
+}
+
+void FormAbilityA::FMS_acquireForm_tempForm(std::string data)
+{
+    APP_LOGI("%{public}s called", __func__);
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ACQUIRE_FORM_TEMP, EVENT_CODE_TEMP);
+
+    Want want;
+    want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
+    want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+
+    // Set Want info end
+    bool bResult = AcquireForm(0, want, callback);
+    if (bResult) {
+        APP_LOGI("AcquireForm end");
+    } else {
+        APP_LOGE("AcquireForm error");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_TEMP, EVENT_CODE_TEMP, "");
+    }
 }
 
 FormAbilityA::~FormAbilityA()
@@ -620,7 +662,9 @@ void FormAbilityA::Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
     memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_2500] = &FormAbilityA::FMS_acquireForm_2500;
     memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_2600] = &FormAbilityA::FMS_acquireForm_2600;
     memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_2600_1] = &FormAbilityA::FMS_acquireForm_2600_1;
+    memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_2700] = &FormAbilityA::FMS_acquireForm_2700;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_COMMON] = &FormAbilityA::FMS_deleteFormCommon;
+    memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_TEMP] = &FormAbilityA::FMS_acquireForm_tempForm;
     SubscribeEvent();
 }
 

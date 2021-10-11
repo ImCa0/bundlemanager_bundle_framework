@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 #include "form_test_utils.h"
-#include <regex>
 #include "common_event_data.h"
 #include "common_event_manager.h"
 
@@ -41,15 +40,6 @@ Want FormTestUtils::MakeWant(
         want.SetParam(param.first, param.second);
     }
     return want;
-}
-
-std::vector<std::string> FormTestUtils::split(const std::string &in, const std::string &delim)
-{
-    std::regex reg(delim);
-    std::vector<std::string> res = {
-        std::sregex_token_iterator(in.begin(), in.end(), reg, -1), std::sregex_token_iterator()
-    };
-    return res;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

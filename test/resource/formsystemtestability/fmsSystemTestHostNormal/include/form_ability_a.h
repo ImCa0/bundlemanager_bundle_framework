@@ -60,6 +60,7 @@ public:
     void FMS_acquireForm_3300(std::string data);
     void FMS_acquireForm_3400(std::string data);
     void FMS_acquireForm_3500(std::string data);
+    void FMS_acquireForm_tempForm(std::string data);
 
     std::shared_ptr<FormEventSubscriber> subscriber_;
 

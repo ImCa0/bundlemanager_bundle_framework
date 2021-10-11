@@ -34,7 +34,6 @@ public:
     static bool PublishEvent(const std::string &eventName, const int &code, const std::string &data);
     static Want MakeWant(std::string deviceId, std::string abilityName, std::string bundleName,
         std::map<std::string, std::string> params);
-    static std::vector<std::string> split(const std::string &in, const std::string &delim);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -127,7 +127,6 @@ void FmsAcquireFormTest::SetUpTestCase()
 void FmsAcquireFormTest::TearDownTestCase()
 {
     GTEST_LOG_(INFO) << "UnSubscribeCommonEvent calld";
-    SystemTestFormUtil::UninstallBundle(bundleNameList);
     CommonEventManager::UnSubscribeCommonEvent(subscriber);
 }
 
@@ -276,7 +275,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level
         GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  result:" << result;
     } else {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  formId:" << strFormId;
-    }    
+    }
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511);
     bool result2 = !data2.empty();
@@ -311,9 +310,9 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1600, Function | MediumTest | Level
         normalCount++;
         std::cout << "END FMS_acquireForm_1600, normal form end, count:"  << normalCount << std::endl;
         sleep(1);
-        FmsAcquireForm1600A();     
+        FmsAcquireForm1600A();
         tempCount++;
-        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;   
+        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;
     }
 }
 
@@ -364,7 +363,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1900, Function | MediumTest | Level
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  result:" << result2;
@@ -401,7 +400,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2400, Function | MediumTest | Level
 
 /**
  * @tc.number: FMS_acquireForm_2600
- * @tc.name: When the normal form does not reach the maximum value created by the form 
+ * @tc.name: When the normal form does not reach the maximum value created by the form
  *           (the single user is 256 and the FMS is 512), the temporary form changes to the normal form.
  * @tc.desc: Verify that when the normal form does not reach the maximum value created by the form.
  *           (the single user is 256 and the FMS is 512), the temporary form can be successfully
@@ -430,7 +429,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level
     }
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611);
-    bool result2 = !data2.empty();    
+    bool result2 = !data2.empty();
     EXPECT_TRUE(result2);
     if (!result2) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result2;
@@ -462,6 +461,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0100, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "START FMS_acquireForm_0100" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.notsystemapp";
