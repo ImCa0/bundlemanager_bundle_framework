@@ -43,7 +43,7 @@ void FormAbilityB::AcquireFormCallback::OnUpdate(const int32_t result, const For
     APP_LOGI("%{public}s called", __func__);
     FormTestUtils::PublishEvent(this->caseName_, this->code_ + 1, formJsInfo.formData);
     if (this->caseName_ == FORM_EVENT_RECV_ACQUIRE_FORM_1800_2 ||
-    this->caseName_ == FORM_EVENT_RECV_ACQUIRE_FORM_1800_3) {
+        this->caseName_ == FORM_EVENT_RECV_ACQUIRE_FORM_1800_3) {
         APP_LOGI("%{public}s, delete form", __func__);
         ability_->FMS_deleteFormCommon(formJsInfo.formId);
     }
