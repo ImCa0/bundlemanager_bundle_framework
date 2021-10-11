@@ -36,6 +36,5 @@ group("systemtest") {
     "fms_delete_form_test:systemtest",
     "fms_release_form_test:systemtest",
     "fms_self_starting_test:systemtest",
-    "fms_acquire_form_test_max:systemtest",
   ]
 }
