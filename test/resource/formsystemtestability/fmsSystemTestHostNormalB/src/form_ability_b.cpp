@@ -55,6 +55,7 @@ void FormAbilityB::AcquireFormCallback::OnFormUninstall(const int64_t formId) co
 }
 void FormAbilityB::FMS_deleteFormCommon(int64_t formId)
 {
+    sleep(1);
     APP_LOGI("%{public}s called, formId: %{public}lld", __func__, formId);
     bool bResult = DeleteForm(formId);
     sleep(1);

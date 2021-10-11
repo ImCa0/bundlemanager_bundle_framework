@@ -78,6 +78,7 @@ public:
     static std::vector<std::string> eventList;
     static std::shared_ptr<FormEventSubscriber> subscriber;
 
+    void FmsAcquireFormCatched1500(std::string strFormId);
     void FmsAcquireForm1600();
     void FmsAcquireForm1600A();
     void FmsAcquireForm1800();
@@ -153,236 +154,13 @@ bool FmsAcquireFormTest::SubscribeEvent()
 }
 
 /**
- * @tc.number: FMS_acquireForm_0100
- * @tc.name: Form user is not a system application
- * @tc.desc: Failed to create form when verifying that the form user is not a system application.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0100, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0100" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.notsystemapp";
-    std::string abilityName = "FormAbilityNotSys";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0100;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0100, EVENT_CODE_100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0100,  result:" << result;
-    }
-
-    std::cout << "END FMS_acquireForm_0100" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_0200
- * @tc.name: The form user does not have permission to use the form
- * @tc.desc: Failed to create a form when verifying that the form user does not have form permission.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0200, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0200" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.nopermission";
-    std::string abilityName = "FormAbilityNoPerm";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0200;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0200, EVENT_CODE_200, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0200, EVENT_CODE_200));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0200, EVENT_CODE_200);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0200,  result:" << result;
-    }
-
-    std::cout << "END FMS_acquireForm_0200" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_0300
- * @tc.name: Failed to add form when parameter formId is wrong.
- * @tc.desc: Failed to create form when verifying that the parameter (formId) of creating form is wrong.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0300, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0300" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0300;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0300, EVENT_CODE_300, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0300, EVENT_CODE_300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0300, EVENT_CODE_300);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0300,  result:" << result;
-    }
-    std::cout << "END FMS_acquireForm_0300" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_0400
- * @tc.name: Failed to add form when parameter bundlename is wrong.
- * @tc.desc: Form creation failed when verifying the wrong parameter (bundlename) of form creation.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0400, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0400" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0400;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0400, EVENT_CODE_400, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0400, EVENT_CODE_400));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0400, EVENT_CODE_400);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0400,  result:" << result;
-    }
-    std::cout << "END FMS_acquireForm_0400" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_0500
- * @tc.name: Failed to add form when parameter moduleName is wrong.
- * @tc.desc: Form creation failed when verifying the wrong parameter (moduleName) of form creation.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0500, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0500" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0500;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0500, EVENT_CODE_500, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0500, EVENT_CODE_500));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0500, EVENT_CODE_500);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0500,  result:" << result;
-    }
-    std::cout << "END FMS_acquireForm_0500" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_0600
- * @tc.name: Failed to add form when parameter formName is wrong.
- * @tc.desc: Form creation failed when verifying the wrong parameter (formName) of form creation.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0600, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0600" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0600;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0600, EVENT_CODE_600, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0600, EVENT_CODE_600));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0600, EVENT_CODE_600);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0600,  result:" << result;
-    }
-    std::cout << "END FMS_acquireForm_0600" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_0700
- * @tc.name: Failed to add form when parameter abilityName is wrong.
- * @tc.desc: Form creation failed when verifying the wrong parameter (abilityName) of form creation.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0700, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_0700" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0700;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0700, EVENT_CODE_700, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0700, EVENT_CODE_700));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0700, EVENT_CODE_700);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_0700,  result:" << result;
-    }
-    std::cout << "END FMS_acquireForm_0700" << std::endl;
-}
-/**
- * @tc.number: FMS_acquireForm_1000
- * @tc.name: Failed to add form when parameter form dimension is wrong.
- * @tc.desc: Form creation failed when verifying the wrong parameter (form dimension) of form creation.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1000, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_1000" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_1000;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_1000, EVENT_CODE_1000, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1000, EVENT_CODE_1000));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1000, EVENT_CODE_1000);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1000,  result:" << result;
-    }
-    std::cout << "END FMS_acquireForm_1000" << std::endl;
-}
-/**
  * @tc.number: FMS_acquireForm_1100
  * @tc.name: When the formId is set to 0, a non cached form is added.
  * @tc.desc: Verify that the non cache form can be successfully created.
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1100, Function | MediumTest | Level1)
 {
+    sleep(5);
     std::cout << "START FMS_acquireForm_1100" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -427,6 +205,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1100, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1200, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "START FMS_acquireForm_1200" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -474,12 +253,463 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1200, Function | MediumTest | Level
 }
 
 /**
+ * @tc.number: FMS_acquireForm_1500
+ * @tc.name: Add a cached form.
+ * @tc.desc: Verify that the cached form can be successfully created.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_1500" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+    GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  add no catch form start";
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_1500_1;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_1500_1, EVENT_CODE_1510, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1510));
+    std::string strFormId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1510);
+    bool result = !strFormId.empty();
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  result:" << result;
+    } else {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  formId:" << strFormId;
+    }    
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511);
+    bool result2 = !data2.empty();
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  result:" << result2;
+    } else {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  formData:" << data2;
+    }
+    GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  add no catch form end";
+
+    sleep(1);
+    FmsAcquireFormCatched1500(strFormId);
+    
+    std::cout << "END FMS_acquireForm_1500" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_1600
+ * @tc.name: A single form user (using a single thread) continuously creates 2 normal and 2 temporary forms.
+ * @tc.desc: Verify that a single user (using a single thread) can successfully create multiple normal
+ *           and temporary forms continuously.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1600, Function | MediumTest | Level1)
+{
+    sleep(1);
+    int normalCount = 0;
+    int tempCount = 0;
+    for (int iCount = 0; iCount < 2; iCount++) {
+        sleep(1);
+        FmsAcquireForm1600();
+        normalCount++;
+        std::cout << "END FMS_acquireForm_1600, normal form end, count:"  << normalCount << std::endl;
+        sleep(1);
+        FmsAcquireForm1600A();     
+        tempCount++;
+        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;   
+    }
+}
+
+/**
+ * @tc.number: FMS_acquireForm_1800
+ * @tc.name: Multiple form users create one normal form and one temporary form respectively.
+ * @tc.desc: Verify that multiple users can successfully create multiple normal and temporary forms respectively.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1800, Function | MediumTest | Level1)
+{
+    sleep(1);
+    FmsAcquireForm1800();
+    sleep(1);
+    FmsAcquireForm1800A();
+    sleep(1);
+    FmsAcquireForm1800B();
+    sleep(1);
+    FmsAcquireForm1800C();
+}
+
+/**
+ * @tc.number: FMS_acquireForm_1900
+ * @tc.name: Add a temporary form when the formId is set to 0.
+ * @tc.desc: When the verification formId is set to 0, the temporary form is created successfully.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1900, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_1900" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_1900;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_1900, EVENT_CODE_1900, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1900));
+    std::string strFormId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1900);
+    bool result = !strFormId.empty();
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  result:" << result;
+    } else {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1900, normal, formId:" << strFormId;
+    }
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901);
+    bool result2 = !data2.empty();    
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  result:" << result2;
+    } else {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  normal, formData:" << data2;
+    }
+
+    // wait delete form
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999));
+    std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999);
+    bool result3 = data3 == "true";
+    EXPECT_TRUE(result3);
+    if (!result3) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  delete form, result:" << result3;
+    }
+
+    std::cout << "END FMS_acquireForm_1900" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_2400
+ * @tc.name: FormId does not match other parameters when adding a cached form.
+ * @tc.desc: Failed to create a cached form when verifying that FormId does not match other parameters.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2400, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::string strFormId = FmsAcquireForm2400();
+    sleep(1);
+    FmsAcquireForm2400_1(strFormId);
+    sleep(1);
+    FmsAcquireFormDeleteA(strFormId);
+}
+
+/**
+ * @tc.number: FMS_acquireForm_2600
+ * @tc.name: When the normal form does not reach the maximum value created by the form 
+ *           (the single user is 256 and the FMS is 512), the temporary form changes to the normal form.
+ * @tc.desc: Verify that when the normal form does not reach the maximum value created by the form.
+ *           (the single user is 256 and the FMS is 512), the temporary form can be successfully
+ *           casted to the normal form.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_2600" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2600_1;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2600_1, EVENT_CODE_2610, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2610));
+    std::string strFormId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2610);
+    bool result = !strFormId.empty();
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result;
+    } else {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  formId:" << strFormId;
+    }
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611);
+    bool result2 = !data2.empty();    
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result2;
+    } else {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  formData:" << data2;
+    }
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+    std::string eventData1 = strFormId;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2600, EVENT_CODE_2600, eventData1);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600, EVENT_CODE_2600));
+    std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600, EVENT_CODE_2600);
+    bool result3 = data3 == "true";
+    EXPECT_TRUE(result3);
+    GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result3;
+    // wait delete form
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999));
+    std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999);
+    bool result4 = data4 == "true";
+    EXPECT_TRUE(result4);
+    if (!result4) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  delete form, result:" << result4;
+    }
+    std::cout << "END FMS_acquireForm_2600" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0100
+ * @tc.name: Form user is not a system application
+ * @tc.desc: Failed to create form when verifying that the form user is not a system application.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START FMS_acquireForm_0100" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.notsystemapp";
+    std::string abilityName = "FormAbilityNotSys";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0100;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0100, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0100,  result:" << result;
+    }
+
+    std::cout << "END FMS_acquireForm_0100" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0200
+ * @tc.name: The form user does not have permission to use the form
+ * @tc.desc: Failed to create a form when verifying that the form user does not have form permission.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0200, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_0200" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.nopermission";
+    std::string abilityName = "FormAbilityNoPerm";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0200;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0200, EVENT_CODE_200, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0200, EVENT_CODE_200));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0200, EVENT_CODE_200);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0200,  result:" << result;
+    }
+
+    std::cout << "END FMS_acquireForm_0200" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0300
+ * @tc.name: Failed to add form when parameter formId is wrong.
+ * @tc.desc: Failed to create form when verifying that the parameter (formId) of creating form is wrong.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0300, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_0300" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0300;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0300, EVENT_CODE_300, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0300, EVENT_CODE_300));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0300, EVENT_CODE_300);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0300,  result:" << result;
+    }
+    std::cout << "END FMS_acquireForm_0300" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0400
+ * @tc.name: Failed to add form when parameter bundlename is wrong.
+ * @tc.desc: Form creation failed when verifying the wrong parameter (bundlename) of form creation.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0400, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_0400" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0400;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0400, EVENT_CODE_400, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0400, EVENT_CODE_400));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0400, EVENT_CODE_400);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0400,  result:" << result;
+    }
+    std::cout << "END FMS_acquireForm_0400" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0500
+ * @tc.name: Failed to add form when parameter moduleName is wrong.
+ * @tc.desc: Form creation failed when verifying the wrong parameter (moduleName) of form creation.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0500, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_0500" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0500;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0500, EVENT_CODE_500, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0500, EVENT_CODE_500));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0500, EVENT_CODE_500);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0500,  result:" << result;
+    }
+    std::cout << "END FMS_acquireForm_0500" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0600
+ * @tc.name: Failed to add form when parameter formName is wrong.
+ * @tc.desc: Form creation failed when verifying the wrong parameter (formName) of form creation.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0600, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_0600" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0600;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0600, EVENT_CODE_600, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0600, EVENT_CODE_600));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0600, EVENT_CODE_600);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0600,  result:" << result;
+
+    int normalCount = 0;
+    int tempCount = 0;
+    for (int iCount = 0; iCount < 2; iCount++) {
+        sleep(1);
+        FmsAcquireForm1600();
+        normalCount++;
+        std::cout << "END FMS_acquireForm_1600, normal form end, count:"  << normalCount << std::endl;
+        sleep(1);
+        FmsAcquireForm1600A();
+        tempCount++;
+        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;
+    }
+    std::cout << "END FMS_acquireForm_0600" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_0700
+ * @tc.name: Failed to add form when parameter abilityName is wrong.
+ * @tc.desc: Form creation failed when verifying the wrong parameter (abilityName) of form creation.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0700, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_0700" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_0700;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_0700, EVENT_CODE_700, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_0700, EVENT_CODE_700));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_0700, EVENT_CODE_700);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_0700,  result:" << result;
+    }
+    std::cout << "END FMS_acquireForm_0700" << std::endl;
+}
+/**
+ * @tc.number: FMS_acquireForm_1000
+ * @tc.name: Failed to add form when parameter form dimension is wrong.
+ * @tc.desc: Form creation failed when verifying the wrong parameter (form dimension) of form creation.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1000, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_1000" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_1000;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_1000, EVENT_CODE_1000, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1000, EVENT_CODE_1000));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1000, EVENT_CODE_1000);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    if (!result) {
+        GTEST_LOG_(INFO) << "FMS_acquireForm_1000,  result:" << result;
+    }
+    std::cout << "END FMS_acquireForm_1000" << std::endl;
+}
+/**
  * @tc.number: FMS_acquireForm_1400
  * @tc.name: FormId does not match other parameters when adding a cached form.
  * @tc.desc: Failed to create a cached form when verifying that FormId does not match other parameters.
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1400, Function | MediumTest | Level1)
 {
+    sleep(1);
     std::cout << "START FMS_acquireForm_1400" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normalb";
     std::string abilityName = "FormAbilityB";
@@ -503,13 +733,14 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1400, Function | MediumTest | Level
 }
 
 /**
- * @tc.number: FMS_acquireForm_1500
- * @tc.name: Add a cached form.
- * @tc.desc: Verify that the cached form can be successfully created.
+ * @tc.number: FMS_acquireForm_2100
+ * @tc.name: When creating a temporary form, the formId is specified as the created normal formId.
+ * @tc.desc: Failed to create a temporary form when verifying that the formId is set to create a normal formId.
  */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level1)
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2100, Function | MediumTest | Level1)
 {
-    std::cout << "START FMS_acquireForm_1500" << std::endl;
+    sleep(1);
+    std::cout << "START FMS_acquireForm_2100" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
     MAP_STR_STR params;
@@ -517,30 +748,102 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level
     SystemTestFormUtil::StartAbility(want, abilityMs);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  add no catch form start";
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_1500_1;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_1500_1, EVENT_CODE_1510, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1510));
-    std::string strFormId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1510);
-    bool result = !strFormId.empty();
+    std::string eventData = catchFormId;
+    GTEST_LOG_(INFO) << "FMS_acquireForm_2100,  formId:" << eventData;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2100, EVENT_CODE_2100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2100, EVENT_CODE_2100));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2100, EVENT_CODE_2100);
+    bool result = data == "false";
     EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  result:" << result;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  formId:" << strFormId;
-    }
-    
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511));
-    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1500_1, EVENT_CODE_1511);
-    bool result2 = !data2.empty();
-    EXPECT_TRUE(result2);
-    if (!result2) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  result:" << result2;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  formData:" << data2;
-    }
-    GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  add no catch form end";
+    GTEST_LOG_(INFO) << "FMS_acquireForm_2100,  result:" << result;
+    sleep(1);
+    FmsAcquireFormDeleteA(catchFormId);
+    std::cout << "END FMS_acquireForm_2100" << std::endl;
+}
 
+/**
+ * @tc.number: FMS_acquireForm_2200
+ * @tc.name: Cast to normal form when the temporary formId is set to negative.
+ * @tc.desc: Failed to Cast to normal form when the temporary formId is set to negative
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2200, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_2200" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2200;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2200, EVENT_CODE_2200, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2200, EVENT_CODE_2200));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2200, EVENT_CODE_2200);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    GTEST_LOG_(INFO) << "FMS_acquireForm_2200,  result:" << result;
+
+    std::cout << "END FMS_acquireForm_2200" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_2300
+ * @tc.name: Cast to normal form when the temporary formIdis set to 0.
+ * @tc.desc: Failed to convert to normal form when verifying that the temporary formIdis set to 0
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2300, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_2300" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2300;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2300, EVENT_CODE_2300, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2300, EVENT_CODE_2300));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2300, EVENT_CODE_2300);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    GTEST_LOG_(INFO) << "FMS_acquireForm_2300,  result:" << result;
+
+    std::cout << "END FMS_acquireForm_2300" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_2500
+ * @tc.name: cast non-existent temporary formId to normal form.
+ * @tc.desc: Failed to verify that the temporary formId that does not exist is casted to normal form.
+ */
+HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2500, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_2500" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2500;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2500, EVENT_CODE_2500, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2500, EVENT_CODE_2500));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2500, EVENT_CODE_2500);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    GTEST_LOG_(INFO) << "FMS_acquireForm_2500,  result:" << result;
+
+    std::cout << "END FMS_acquireForm_2500" << std::endl;
+}
+
+void FmsAcquireFormTest::FmsAcquireFormCatched1500(std::string strFormId)
+{
     std::string bundleName1 = "com.ohos.form.manager.normalb";
     std::string abilityName1 = "FormAbilityB";
     MAP_STR_STR params1;
@@ -571,277 +874,6 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level
     if (!result5) {
         GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  delete form, result:" << result5;
     }
-    
-    std::cout << "END FMS_acquireForm_1500" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_1600
- * @tc.name: A single form user (using a single thread) continuously creates 2 normal and 2 temporary forms.
- * @tc.desc: Verify that a single user (using a single thread) can successfully create multiple normal
- *           and temporary forms continuously.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1600, Function | MediumTest | Level1)
-{
-    int normalCount = 0;
-    int tempCount = 0;
-    for (int iCount = 0; iCount < 2; iCount++) {
-        sleep(1);
-        FmsAcquireForm1600();
-        normalCount++;
-        std::cout << "END FMS_acquireForm_1600, normal form end, count:"  << normalCount << std::endl;
-        sleep(1);
-        FmsAcquireForm1600A();
-        tempCount++;
-        std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;
-    }
-}
-
-/**
- * @tc.number: FMS_acquireForm_1800
- * @tc.name: Multiple form users create one normal form and one temporary form respectively.
- * @tc.desc: Verify that multiple users can successfully create multiple normal and temporary forms respectively.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1800, Function | MediumTest | Level1)
-{
-    sleep(1);
-    FmsAcquireForm1800();
-    sleep(1);
-    FmsAcquireForm1800A();
-    sleep(1);
-    FmsAcquireForm1800B();
-    sleep(1);
-    FmsAcquireForm1800C();
-}
-
-/**
- * @tc.number: FMS_acquireForm_1900
- * @tc.name: Add a temporary form when the formId is set to 0.
- * @tc.desc: When the verification formId is set to 0, the temporary form is created successfully.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1900, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_1900" << std::endl;
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_1900;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_1900, EVENT_CODE_1900, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1900));
-    std::string strFormId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1900);
-    bool result = !strFormId.empty();
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  result:" << result;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1900, normal, formId:" << strFormId;
-    }
-
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901));
-    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1900, EVENT_CODE_1901);
-    bool result2 = !data2.empty();
-    EXPECT_TRUE(result2);
-    if (!result2) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  result:" << result2;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  normal, formData:" << data2;
-    }
-
-    // wait delete form
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999));
-    std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999);
-    bool result3 = data3 == "true";
-    EXPECT_TRUE(result3);
-    if (!result3) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1900,  delete form, result:" << result3;
-    }
-
-    std::cout << "END FMS_acquireForm_1900" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_2100
- * @tc.name: When creating a temporary form, the formId is specified as the created normal formId.
- * @tc.desc: Failed to create a temporary form when verifying that the formId is set to create a normal formId.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2100, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_2100" << std::endl;
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = catchFormId;
-    GTEST_LOG_(INFO) << "FMS_acquireForm_2100,  formId:" << eventData;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2100, EVENT_CODE_2100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2100, EVENT_CODE_2100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2100, EVENT_CODE_2100);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    GTEST_LOG_(INFO) << "FMS_acquireForm_2100,  result:" << result;
-    sleep(1);
-    FmsAcquireFormDeleteA(catchFormId);
-    std::cout << "END FMS_acquireForm_2100" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_2200
- * @tc.name: Cast to normal form when the temporary formId is set to negative.
- * @tc.desc: Failed to Cast to normal form when the temporary formId is set to negative
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2200, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_2200" << std::endl;
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2200;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2200, EVENT_CODE_2200, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2200, EVENT_CODE_2200));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2200, EVENT_CODE_2200);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    GTEST_LOG_(INFO) << "FMS_acquireForm_2200,  result:" << result;
-
-    std::cout << "END FMS_acquireForm_2200" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_2300
- * @tc.name: Cast to normal form when the temporary formIdis set to 0.
- * @tc.desc: Failed to convert to normal form when verifying that the temporary formIdis set to 0
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2300, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_2300" << std::endl;
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2300;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2300, EVENT_CODE_2300, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2300, EVENT_CODE_2300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2300, EVENT_CODE_2300);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    GTEST_LOG_(INFO) << "FMS_acquireForm_2300,  result:" << result;
-
-    std::cout << "END FMS_acquireForm_2300" << std::endl;
-}
-/**
- * @tc.number: FMS_acquireForm_2400
- * @tc.name: FormId does not match other parameters when adding a cached form.
- * @tc.desc: Failed to create a cached form when verifying that FormId does not match other parameters.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2400, Function | MediumTest | Level1)
-{
-    sleep(1);
-    std::string strFormId = FmsAcquireForm2400();
-    sleep(1);
-    FmsAcquireForm2400_1(strFormId);
-    sleep(1);
-    FmsAcquireFormDeleteA(strFormId);
-}
-/**
- * @tc.number: FMS_acquireForm_2500
- * @tc.name: cast non-existent temporary formId to normal form.
- * @tc.desc: Failed to verify that the temporary formId that does not exist is casted to normal form.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2500, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_2500" << std::endl;
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2500;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2500, EVENT_CODE_2500, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2500, EVENT_CODE_2500));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2500, EVENT_CODE_2500);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    GTEST_LOG_(INFO) << "FMS_acquireForm_2500,  result:" << result;
-
-    std::cout << "END FMS_acquireForm_2500" << std::endl;
-}
-
-/**
- * @tc.number: FMS_acquireForm_2600
- * @tc.name: When the normal form does not reach the maximum value created by the form
- *           (the single user is 256 and the FMS is 512), the temporary form changes to the normal form.
- * @tc.desc: Verify that when the normal form does not reach the maximum value created by the form.
- *           (the single user is 256 and the FMS is 512), the temporary form can be successfully
- *           casted to the normal form.
- */
-HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level1)
-{
-    std::cout << "START FMS_acquireForm_2600" << std::endl;
-    std::string bundleName = "com.ohos.form.manager.normal";
-    std::string abilityName = "FormAbilityA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_2600_1;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2600_1, EVENT_CODE_2610, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2610));
-    std::string strFormId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2610);
-    bool result = !strFormId.empty();
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  formId:" << strFormId;
-    }
-
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611));
-    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600_1, EVENT_CODE_2611);
-    bool result2 = !data2.empty();
-    EXPECT_TRUE(result2);
-    if (!result2) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result2;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  formData:" << data2;
-    }
-
-    SystemTestFormUtil::StartAbility(want, abilityMs);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-    std::string eventData1 = strFormId;
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_2600, EVENT_CODE_2600, eventData1);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600, EVENT_CODE_2600));
-    std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2600, EVENT_CODE_2600);
-    bool result3 = data3 == "true";
-    EXPECT_TRUE(result3);
-    GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  result:" << result3;
-
-    // wait delete form
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999));
-    std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999);
-    bool result4 = data4 == "true";
-    EXPECT_TRUE(result4);
-    if (!result4) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_2600,  delete form, result:" << result4;
-    }
-
-    std::cout << "END FMS_acquireForm_2600" << std::endl;
 }
 
 void FmsAcquireFormTest::FmsAcquireForm1600()

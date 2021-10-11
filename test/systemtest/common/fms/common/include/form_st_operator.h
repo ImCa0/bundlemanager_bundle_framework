@@ -17,6 +17,8 @@
 
 #include <cstring>
 #include <string>
+#include <memory>
+#include <vector>
 
 namespace OHOS {
 namespace STtools {

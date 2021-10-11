@@ -64,6 +64,7 @@ void FormAbilityA::FMS_deleteFormCommon(std::string strFormId)
 {
     APP_LOGI("%{public}s called, formId: %{public}s", __func__, strFormId.c_str());
     int64_t formId = std::stoll(strFormId);
+    sleep(1);
     bool bResult = DeleteForm(formId);
     sleep(1);
     if (bResult) {

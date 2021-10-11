@@ -16,11 +16,13 @@
 #ifndef OHOS_FORM_ST_DUMP_UTIL_H
 #define OHOS_FORM_ST_DUMP_UTIL_H
 
+#include <mutex>
+#include <vector>
+#include <string>
+#include <regex>
+#include <unordered_map>
 #include <algorithm>
 #include <iterator>
-#include <regex>
-#include <string>
-#include <vector>
 
 namespace OHOS {
 namespace STtools {
