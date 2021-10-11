@@ -355,7 +355,7 @@ void FormAbilityReleaseForm::ReleaseForm_0400(int64_t form_id)
 {
     int64_t formId = 0;
     bool isReleaseCache = true;
-    bool bResult = ReleaseForm(formId, isReleaseCache); 
+    bool bResult = ReleaseForm(formId, isReleaseCache);
     Clear("FMS_releaseForm_0400", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0400] end");
@@ -496,7 +496,7 @@ void FormAbilityReleaseForm::ReleaseForm_1300(int64_t form_id, std::string lastF
 void FormAbilityReleaseForm::ReleaseForm_1400(int64_t form_id)
 {
     bool isReleaseCache = true;
-    bool bResult = ReleaseForm(form_id, isReleaseCache); 
+    bool bResult = ReleaseForm(form_id, isReleaseCache);
     Clear("FMS_releaseForm_1400", form_id);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_1400] end");

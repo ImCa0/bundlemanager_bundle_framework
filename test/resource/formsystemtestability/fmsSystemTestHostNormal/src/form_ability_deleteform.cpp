@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 #include "form_ability_deleteform.h"
-#include <iostream>
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
@@ -352,7 +351,7 @@ void FormAbilityDeleteForm::DeleteForm_0900(int64_t form_id)
 {
     bool bResult = DeleteForm(form_id);
     if (bResult) {
-        bool realResult = DeleteForm(form_id); 
+        bool realResult = DeleteForm(form_id);
         if (realResult) {
             APP_LOGI("[FMS_deleteForm_0900] end");
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900, "true");

@@ -14,9 +14,6 @@
  */
 
 #include "form_ability_self_starting_a.h"
-#include <iostream>
-#include <numeric>
-#include <sstream>
 #include "app_log_wrapper.h"
 #include "form_st_common_info.h"
 #include "form_test_utils.h"
