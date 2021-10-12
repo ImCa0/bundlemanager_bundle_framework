@@ -23,6 +23,14 @@
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 
+#ifndef _LARGEFILE64_SOURCE
+#define _LARGEFILE64_SOURCE
+#endif
+
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64
+#endif
+
 namespace OHOS {
 namespace AppExecFwk {
 
@@ -83,8 +91,8 @@ bool BundleUtil::CheckFileName(const std::string &fileName)
 
 bool BundleUtil::CheckFileSize(const std::string &bundlePath, const int32_t fileSize)
 {
-    struct stat fileInfo = { 0 };
-    if (stat(bundlePath.c_str(), &fileInfo) != 0) {
+    struct stat64 fileInfo = {0};
+    if (stat64(bundlePath.c_str(), &fileInfo) != 0) {
         APP_LOGE("call stat error");
         return false;
     }
