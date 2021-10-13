@@ -83,7 +83,7 @@ bool BundleUtil::CheckFileName(const std::string &fileName)
 
 bool BundleUtil::CheckFileSize(const std::string &bundlePath, const int32_t fileSize)
 {
-    struct stat fileInfo = { 0 };
+    struct stat fileInfo = {0};
     if (stat(bundlePath.c_str(), &fileInfo) != 0) {
         APP_LOGE("call stat error");
         return false;
