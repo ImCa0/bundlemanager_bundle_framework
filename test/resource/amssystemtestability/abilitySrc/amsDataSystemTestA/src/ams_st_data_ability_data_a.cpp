@@ -175,6 +175,7 @@ int AmsStDataAbilityDataA::OpenFile(const Uri &uri, const std::string &mode)
     fd = fileno(fd1);
     APP_LOGI("--------------------------------AmsStDataAbilityDataA fd: %{public}d", fd);
     PublishEvent(abilityEventName, ABILITY_DATA_A_CODE, "OpenFile");
+    fclose(fd1);
     return fd;
 }
 
