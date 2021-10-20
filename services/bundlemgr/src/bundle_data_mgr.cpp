@@ -1420,6 +1420,9 @@ bool BundleDataMgr::GetFormsInfoByModule(
         return false;
     }
     innerBundleInfo->second.GetFormsInfoByModule(moduleName, formInfos);
+    if (formInfos.empty()) {
+        return false;
+    }
     APP_LOGE("module forminfo find success");
     return true;
 }
