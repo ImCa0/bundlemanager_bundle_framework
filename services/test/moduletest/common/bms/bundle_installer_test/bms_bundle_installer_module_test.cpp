@@ -393,6 +393,11 @@ protected:
                         "supportDimensions": [
                             1
                         ],
+                        "layout": "pages/card/index",
+                        "window": {
+                            "designWidth": 720,
+                            "autoDesignWidth": true
+                        },
                         "landscapeLayouts": [],
                         "portraitLayouts": [],
                         "customizeData": [
