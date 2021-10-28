@@ -115,7 +115,7 @@ const std::string STORE_ID = "installed_bundle_datas";
 const std::string ABILITY_USAGE_STORE_ID = "ability_usage_datas";
 
 // single max hap size
-constexpr int32_t MAX_HAP_SIZE = 50 * 1024 * 1024;
+constexpr int32_t MAX_HAP_SIZE = 2000 * 1024 * 1024;  // 2000M
 
 const std::string UID = "uid";
 const int32_t MAX_LIMIT_SIZE = 4;
