@@ -31,6 +31,7 @@
             {
                 "name": "LifecycleCallbacksAbility",
                 "icon": "$media:snowball",
+                "srcLanguage": "c++",
                 "label": "Lifecycle Callbacks Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",
@@ -40,6 +41,7 @@
             {
                 "name": "AbilityContextAbility",
                 "icon": "$media:snowball",
+                "srcLanguage": "c++",
                 "label": "Lifecycle Callbacks Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",
@@ -49,6 +51,7 @@
             {
                 "name": "AbilityAbility",
                 "icon": "$media:snowball",
+                "srcLanguage": "c++",
                 "label": "Lifecycle Callbacks Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",
@@ -58,6 +61,7 @@
             {
                 "name": "AbilityLifeCycleAbility",
                 "icon": "$media:snowball",
+                "srcLanguage": "c++",
                 "label": "Lifecycle Callbacks Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",
@@ -67,6 +71,7 @@
             {
                 "name": "LifeCycleObserverAbility",
                 "icon": "$media:snowball",
+                "srcLanguage": "c++",
                 "label": "Lifecycle Callbacks Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",
@@ -76,6 +81,7 @@
             {
                 "name": "AbilityConnectionAbility",
                 "icon": "$media:snowball",
+                "srcLanguage": "c++",
                 "label": "Lifecycle Callbacks Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",

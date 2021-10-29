@@ -30,6 +30,7 @@
         "abilities": [{
             "name": "MainAbility",
             "icon": "$media:snowball",
+            "srcLanguage": "c++",
             "label": "Main Ability",
             "launchType": "standard",
             "orientation": "unspecified",
@@ -41,6 +42,7 @@
         {
             "name": "SecondAbility",
             "icon": "$media:snowflakes",
+            "srcLanguage": "c++",
             "label": "Second Ability",
             "launchType": "standard",
             "orientation": "unspecified",
