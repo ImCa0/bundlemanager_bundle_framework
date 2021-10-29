@@ -30,6 +30,7 @@
         "abilities": [{
             "name": "MainAbility",
             "icon": "$media:snowball",
+            "srcLanguage": "c++",
             "label": "Main Ability",
             "launchType": "standard",
             "orientation": "unspecified",
@@ -59,6 +60,7 @@
         {
             "name": "ThirdAbility",
             "icon": "$media:snowflakes",
+            "srcLanguage": "c++",
             "label": "Third Ability",
             "launchType": "singletop",
             "orientation": "unspecified",
@@ -68,6 +70,7 @@
         {
             "name": "FourthAbility",
             "icon": "$media:snowflakes",
+            "srcLanguage": "c++",
             "label": "Fourth Ability",
             "launchType": "singletop",
             "orientation": "unspecified",
@@ -77,6 +80,7 @@
         {
             "name": "SixthAbility",
             "icon": "$media:snowflakes",
+            "srcLanguage": "c++",
             "label": "Sixth Ability",
             "launchType": "singletop",
             "orientation": "unspecified",
@@ -86,6 +90,7 @@
         {
             "name": "KitTestAbilityManager",
             "icon": "$media:snowflakes",
+            "srcLanguage": "c++",
             "label": "Kittest Ability",
             "launchType": "singletop",
             "orientation": "unspecified",
@@ -95,6 +100,7 @@
         {
             "name": "FifthAbility",
             "icon": "$media:snowflakes",
+            "srcLanguage": "c++",
             "label": "Fifth Ability",
             "launchType": "singletop",
             "orientation": "unspecified",

@@ -30,6 +30,7 @@
         "abilities": [{
             "name": "AmsStAbilityF1",
             "icon": "$media:snowball",
+            "srcLanguage": "c++",
             "label": "AbilityF1 Ability",
             "launchType": "standard",
             "orientation": "unspecified",
@@ -39,6 +40,7 @@
         {
             "name": "AmsStAbilityF2",
             "icon": "$media:snowball",
+            "srcLanguage": "c++",
             "label": "AbilityF2 Ability",
             "launchType": "standard",
             "orientation": "unspecified",
@@ -48,6 +50,7 @@
         {
             "name": "AmsStAbilityF3",
             "icon": "$media:snowball",
+            "srcLanguage": "c++",
             "label": "AbilityF3 Ability",
             "launchType": "singleton",
             "orientation": "unspecified",

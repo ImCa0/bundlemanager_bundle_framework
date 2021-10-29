@@ -124,6 +124,8 @@ const std::string FORM_PORTRAIT_LAYOUTS1 = "port1";
 const std::string FORM_PORTRAIT_LAYOUTS2 = "port2";
 const std::string FORM_LANDSCAPE_LAYOUTS1 = "land1";
 const std::string FORM_LANDSCAPE_LAYOUTS2 = "land2";
+const std::string FORM_LAYOUT = "page/card/index";
+constexpr int32_t FORM_JS_WINDOW_DESIGNWIDTH = 720;
 const std::string SHORTCUT_TEST_ID = "shortcutTestId";
 const std::string SHORTCUT_DEMO_ID = "shortcutDemoId";
 const std::string SHORTCUT_HOST_ABILITY = "hostAbility";
@@ -163,6 +165,8 @@ public:
         const std::string &bundleName, const uint32_t permissionSize, const ApplicationInfo &appInfo) const;
     void CheckAbilityInfo(
         const std::string &bundleName, const std::string &abilityName, const AbilityInfo &appInfo) const;
+    void CheckAbilityInfos(
+        const std::string &bundleName, const std::string &abilityName, const std::vector<AbilityInfo> &appInfo) const;
     void CheckCompatibleApplicationInfo(
         const std::string &bundleName, const uint32_t permissionSize, const CompatibleApplicationInfo &appInfo) const;
     void CheckCompatibleAbilityInfo(
@@ -247,23 +251,23 @@ void BmsBundleKitServiceTest::MockInstallBundle(
     moduleInfo.colorMode = COLOR_MODE;
 
     AppExecFwk::Parameters parameters {
-        "description", 
-        "name", 
+        "description",
+        "name",
         "type"
     };
     AppExecFwk::Results results {
-        "description", 
-        "name", 
+        "description",
+        "name",
         "type"
     };
     AppExecFwk::CustomizeData customizeData {
-        "name", 
-        "value", 
+        "name",
+        "value",
         "extra"
     };
     MetaData metaData {
-        {parameters}, 
-        {results}, 
+        {parameters},
+        {results},
         {customizeData}
     };
     moduleInfo.metaData = metaData;
@@ -279,12 +283,12 @@ void BmsBundleKitServiceTest::MockInstallBundle(
     // for launch ability
     if (bundleName == BUNDLE_NAME_TEST) {
         AppExecFwk::SkillUri uri {
-            URI_SCHEME, 
+            URI_SCHEME,
             URI_HOST
         };
         Skill skill {
-            {ACTION}, 
-            {ENTITY}, 
+            {ACTION},
+            {ENTITY},
             {uri}
         };
         std::vector<Skill> skills;
@@ -340,6 +344,9 @@ FormInfo BmsBundleKitServiceTest::MockFormInfo(
     formInfo.scheduledUpateTime = FORM_SCHEDULED_UPDATE_TIME;
     formInfo.updateEnabled = true;
     formInfo.jsComponentName = FORM_JS_COMPONENT_NAME;
+    formInfo.layout = FORM_LAYOUT;
+    formInfo.window.autoDesignWidth = true;
+    formInfo.window.designWidth = FORM_JS_WINDOW_DESIGNWIDTH;
     for (auto &info : formInfo.customizeDatas) {
         info.name = FORM_CUSTOMIZE_DATAS_NAME;
         info.value = FORM_CUSTOMIZE_DATAS_VALUE;
@@ -408,23 +415,23 @@ AbilityInfo BmsBundleKitServiceTest::MockAbilityInfo(
     abilityInfo.supportPipMode = false;
     abilityInfo.targetAbility = TARGET_ABILITY;
     AppExecFwk::Parameters parameters {
-        "description", 
-        "name", 
+        "description",
+        "name",
         "type"
     };
     AppExecFwk::Results results {
-        "description", 
-        "name", 
+        "description",
+        "name",
         "type"
     };
     AppExecFwk::CustomizeData customizeData {
-        "name", 
-        "value", 
+        "name",
+        "value",
         "extra"
     };
     MetaData metaData {
-        {parameters}, 
-        {results}, 
+        {parameters},
+        {results},
         {customizeData}
     };
     abilityInfo.metaData = metaData;
@@ -540,6 +547,45 @@ void BmsBundleKitServiceTest::CheckAbilityInfo(
         EXPECT_EQ(info.description, META_DATA_DESCRIPTION);
         EXPECT_EQ(info.name, META_DATA_NAME);
         EXPECT_EQ(info.type, META_DATA_TYPE);
+    }
+}
+
+void BmsBundleKitServiceTest::CheckAbilityInfos(
+    const std::string &bundleName, const std::string &abilityName, const std::vector<AbilityInfo> &abilityInfos) const
+{
+    for (auto abilityInfo : abilityInfos) {
+        EXPECT_EQ(abilityName, abilityInfo.name);
+        EXPECT_EQ(bundleName, abilityInfo.bundleName);
+        EXPECT_EQ(LABEL, abilityInfo.label);
+        EXPECT_EQ(DESCRIPTION, abilityInfo.description);
+        EXPECT_EQ(DEVICE_ID, abilityInfo.deviceId);
+        EXPECT_EQ(THEME, abilityInfo.theme);
+        EXPECT_EQ(ICON_PATH, abilityInfo.iconPath);
+        EXPECT_EQ(CODE_PATH, abilityInfo.codePath);
+        EXPECT_EQ(ORIENTATION, abilityInfo.orientation);
+        EXPECT_EQ(LAUNCH_MODE, abilityInfo.launchMode);
+        EXPECT_EQ(URI, abilityInfo.uri);
+        EXPECT_EQ(false, abilityInfo.supportPipMode);
+        EXPECT_EQ(TARGET_ABILITY, abilityInfo.targetAbility);
+        EXPECT_EQ(CONFIG_CHANGES, abilityInfo.configChanges);
+        EXPECT_EQ(FORM_ENTITY, abilityInfo.formEntity);
+        EXPECT_EQ(DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight);
+        EXPECT_EQ(DEFAULT_FORM_WIDTH, abilityInfo.defaultFormWidth);
+        for (auto &info : abilityInfo.metaData.customizeData) {
+            EXPECT_EQ(info.name, META_DATA_NAME);
+            EXPECT_EQ(info.value, META_DATA_VALUE);
+            EXPECT_EQ(info.extra, META_DATA_EXTRA);
+        }
+        for (auto &info : abilityInfo.metaData.parameters) {
+            EXPECT_EQ(info.description, META_DATA_DESCRIPTION);
+            EXPECT_EQ(info.name, META_DATA_NAME);
+            EXPECT_EQ(info.type, META_DATA_TYPE);
+        }
+        for (auto &info : abilityInfo.metaData.results) {
+            EXPECT_EQ(info.description, META_DATA_DESCRIPTION);
+            EXPECT_EQ(info.name, META_DATA_NAME);
+            EXPECT_EQ(info.type, META_DATA_TYPE);
+        }
     }
 }
 
@@ -719,6 +765,9 @@ void BmsBundleKitServiceTest::CheckFormInfoTest(const std::vector<FormInfo> &for
             EXPECT_EQ(info.name, FORM_CUSTOMIZE_DATAS_NAME);
             EXPECT_EQ(info.value, FORM_CUSTOMIZE_DATAS_VALUE);
         }
+        EXPECT_EQ(formInfo.layout, FORM_LAYOUT);
+        EXPECT_EQ(formInfo.window.designWidth, FORM_JS_WINDOW_DESIGNWIDTH);
+        EXPECT_EQ(formInfo.window.autoDesignWidth, true);
     }
 }
 
@@ -745,6 +794,8 @@ void BmsBundleKitServiceTest::CheckFormInfoDemo(const std::vector<FormInfo> &for
         EXPECT_EQ(formInfo.scheduledUpateTime, FORM_SCHEDULED_UPDATE_TIME);
         EXPECT_EQ(formInfo.jsComponentName, FORM_JS_COMPONENT_NAME);
         EXPECT_EQ(formInfo.updateEnabled, true);
+        EXPECT_EQ(formInfo.layout, FORM_LAYOUT);
+        EXPECT_EQ(formInfo.window.designWidth, FORM_JS_WINDOW_DESIGNWIDTH);
         for (auto &info : formInfo.customizeDatas) {
             EXPECT_EQ(info.name, FORM_CUSTOMIZE_DATAS_NAME);
             EXPECT_EQ(info.value, FORM_CUSTOMIZE_DATAS_VALUE);
@@ -929,19 +980,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfos_0200, Function | SmallTest | Le
 }
 
 /**
- * @tc.number: GetBundleInfos_0300
- * @tc.name: test can not get the installed bundles's bundle info with no bundle
- * @tc.desc: 1.system run normally
- *           2.get all installed bundle info failed
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleInfos_0300, Function | SmallTest | Level1)
-{
-    std::vector<BundleInfo> bundleInfos;
-    bool ret = GetBundleDataMgr()->GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos);
-    EXPECT_FALSE(ret);
-}
-
-/**
  * @tc.number: GetApplicationInfo_0100
  * @tc.name: test can get the appName's application info
  * @tc.desc: 1.system run normally
@@ -1089,20 +1127,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0200, Function | SmallTest
 }
 
 /**
- * @tc.number: GetApplicationInfos_0300
- * @tc.name: test can not get the installed bundles's bundle info with no bundle
- * @tc.desc: 1.system run normally
- *           2.get all installed bundle info failed
- */
-HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0300, Function | SmallTest | Level1)
-{
-    std::vector<ApplicationInfo> appInfos;
-    bool ret = GetBundleDataMgr()->GetApplicationInfos(
-        ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, DEFAULT_USER_ID_TEST, appInfos);
-    EXPECT_FALSE(ret);
-}
-
-/**
  * @tc.number: GetAbilityLabel_0100
  * @tc.name: test can get the ability's label by bundleName and abilityName
  * @tc.desc: 1.system run normally
@@ -1220,6 +1244,116 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0300, Function | SmallTest | 
 }
 
 /**
+ * @tc.number: QueryAbilityInfos_0100
+ * @tc.name: test can get the ability info of list by want
+ * @tc.desc: 1.system run normally
+ *           2.get ability info successfully
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    Want want;
+    want.SetElementName(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> result;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfos(want, result);
+    EXPECT_EQ(true, testRet);
+    CheckAbilityInfos(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, result);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: QueryAbilityInfos_0200
+ * @tc.name: test can not get the ability info by want in which bundle name is wrong
+ * @tc.desc: 1.system run normally
+ *           2.get ability info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0200, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    Want want;
+    want.SetElementName(BUNDLE_NAME_DEMO, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> result;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfos(want, result);
+    EXPECT_EQ(false, testRet);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: QueryAbilityInfos_0300
+ * @tc.name: test can not get the ability info by want which bundle doesn't exist
+ * @tc.desc: 1.system run normally
+ *           2.get ability info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0300, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> result;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfos(want, result);
+    EXPECT_EQ(false, testRet);
+}
+
+/**
+ * @tc.number: QueryAbilityInfosForClone_0100
+ * @tc.name: test can get the ability info of list by want
+ * @tc.desc: 1.system run normally
+ *           2.get ability info successfully
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosForClone_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    Want want;
+    want.SetElementName(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> result;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfosForClone(want, result);
+    EXPECT_EQ(true, testRet);
+    CheckAbilityInfos(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, result);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: QueryAbilityInfosForClone_0200
+ * @tc.name: test can not get the ability info by want in which element name is wrong
+ * @tc.desc: 1.system run normally
+ *           2.get ability info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosForClone_0200, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    Want want;
+    want.SetElementName(BUNDLE_NAME_DEMO, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> result;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfosForClone(want, result);
+    EXPECT_EQ(false, testRet);
+
+    want.SetElementName(BUNDLE_NAME_TEST, ABILITY_NAME_DEMO);
+    testRet = GetBundleDataMgr()->QueryAbilityInfosForClone(want, result);
+    EXPECT_EQ(false, testRet);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: QueryAbilityInfosForClone_0300
+ * @tc.name: test can not get the ability info by want which bundle doesn't exist
+ * @tc.desc: 1.system run normally
+ *           2.get ability info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosForClone_0300, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> result;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfosForClone(want, result);
+    EXPECT_EQ(false, testRet);
+}
+
+/**
  * @tc.number: GetLaunchWantForBundle_0100
  * @tc.name: test can get the launch want of a bundle
  * @tc.desc: 1.system run normally
@@ -1315,19 +1449,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleList_0100, Function | SmallTest | Lev
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
     MockUninstallBundle(BUNDLE_NAME_DEMO);
-}
-
-/**
- * @tc.number: GetBundleList_0200
- * @tc.name: test can get the no bundle names with no bundle installed
- * @tc.desc: 1.system run normally
- *           2.get installed bundle names failed
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleList_0200, Function | SmallTest | Level1)
-{
-    std::vector<std::string> testResult;
-    bool testRet = GetBundleDataMgr()->GetBundleList(testResult);
-    EXPECT_FALSE(testRet);
 }
 
 /**
@@ -1536,31 +1657,6 @@ HWTEST_F(BmsBundleKitServiceTest, DUMP_0300, Function | SmallTest | Level1)
 }
 
 /**
- * @tc.number: DUMP_0400
- * @tc.name: Dump with no bundle in system
- * @tc.desc: 1.system run normally
- *           2.dump empty message with the dump command
- */
-HWTEST_F(BmsBundleKitServiceTest, DUMP_0400, Function | SmallTest | Level0)
-{
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::string allBundleInfos;
-    bool infoRet = hostImpl->DumpInfos(DumpFlag::DUMP_ALL_BUNDLE_INFO, EMPTY_STRING, allBundleInfos);
-    EXPECT_FALSE(infoRet);
-    EXPECT_EQ(std::string::npos, allBundleInfos.find(BUNDLE_NAME_TEST));
-
-    std::string bundleInfo;
-    bool infoRet1 = hostImpl->DumpInfos(DumpFlag::DUMP_BUNDLE_INFO, BUNDLE_NAME_TEST, bundleInfo);
-    EXPECT_FALSE(infoRet1);
-    EXPECT_EQ(EMPTY_STRING, bundleInfo);
-
-    std::string emptyInfo;
-    bool emptyRet = hostImpl->DumpInfos(DumpFlag::DUMP_BUNDLE_INFO, EMPTY_STRING, emptyInfo);
-    EXPECT_FALSE(emptyRet);
-    EXPECT_EQ(EMPTY_STRING, emptyInfo);
-}
-
-/**
  * @tc.number: QueryAbilityInfoByUri_0100
  * @tc.name: test can get the ability info by uri
  * @tc.desc: 1.system run normally
@@ -1682,25 +1778,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryKeepAliveBundleInfos_0200, Function | Sma
 }
 
 /**
- * @tc.number: GetBundleArchiveInfo_0100
- * @tc.name: test can get the bundle archive info
- * @tc.desc: 1.system run normally
- *           2.get the bundle archive info successfully
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0100, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    BundleInfo testResult;
-    bool listRet = hostImpl->GetBundleArchiveInfo(HAP_FILE_PATH, BundleFlag::GET_BUNDLE_DEFAULT, testResult);
-    EXPECT_TRUE(listRet);
-    CheckBundleArchiveInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_SIZE_ZERO, testResult);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
  * @tc.number: GetBundleArchiveInfo_0200
  * @tc.name: test can not get the bundle archive info by empty hap file path
  * @tc.desc: 1.system run normally
@@ -1732,25 +1809,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0300, Function | SmallTes
     BundleInfo testResult;
     bool listRet = hostImpl->GetBundleArchiveInfo(ERROR_HAP_FILE_PATH, BundleFlag::GET_BUNDLE_DEFAULT, testResult);
     EXPECT_FALSE(listRet);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: GetBundleArchiveInfo_0400
- * @tc.name: test can get the bundle archive info
- * @tc.desc: 1.system run normally
- *           2.get the bundle archive info successfully for GET_BUNDLE_WITH_ABILITIES
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0400, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    BundleInfo testResult;
-    bool listRet = hostImpl->GetBundleArchiveInfo(HAP_FILE_PATH, BundleFlag::GET_BUNDLE_WITH_ABILITIES, testResult);
-    EXPECT_TRUE(listRet);
-    CheckBundleArchiveInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_SIZE_ONE, testResult);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -2887,45 +2945,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0100, Function | SmallTest | L
 }
 
 /**
- * @tc.number: GetUsageRecords_0200
- * @tc.name: test can get usage records by notify activity life status
- * @tc.desc: 1.no other ability have been activitied
- *           2.can get two bundle usage records
- */
-HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0200, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
-    int64_t time =
-        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time);
-    auto ret1 = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time);
-    EXPECT_TRUE(ret);
-    EXPECT_TRUE(ret1);
-    std::vector<ModuleUsageRecord> records;
-    auto result = GetBundleDataMgr()->GetUsageRecords(100, records);
-    EXPECT_TRUE(result);
-    size_t size = 2;
-    EXPECT_EQ(records.size(), size);
-    auto iter = std::find_if(records.begin(), records.end(), [](const auto &item) {
-        return (item.bundleName == BUNDLE_NAME_TEST && item.name == MODULE_NAME_TEST &&
-                item.abilityName == ABILITY_NAME_TEST);
-    });
-    EXPECT_NE(iter, records.end());
-    uint32_t count = 1;
-    EXPECT_EQ(iter->launchedCount, count);
-    InnerBundleInfo innerBundleInfo1;
-    InnerBundleInfo innerBundleInfo2;
-    MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, innerBundleInfo1);
-    MockInnerBundleInfo(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, ABILITY_NAME_DEMO, innerBundleInfo2);
-    ModuleUsageRecordStorage moduleUsageRecordStorage;
-    moduleUsageRecordStorage.DeleteUsageRecord(innerBundleInfo1, 0);
-    moduleUsageRecordStorage.DeleteUsageRecord(innerBundleInfo2, 0);
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-    MockUninstallBundle(BUNDLE_NAME_DEMO);
-}
-
-/**
  * @tc.number: GetUsageRecords_0300
  * @tc.name: test can get usage records by notify activity life status
  * @tc.desc: 1.can get usage records called two notify activity
@@ -2949,6 +2968,52 @@ HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0300, Function | SmallTest | L
     EXPECT_NE(iter, records.end());
     uint32_t count = 2;
     EXPECT_EQ(iter->launchedCount, count);
+    InnerBundleInfo innerBundleInfo1;
+    MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, innerBundleInfo1);
+    ModuleUsageRecordStorage moduleUsageRecordStorage;
+    moduleUsageRecordStorage.DeleteUsageRecord(innerBundleInfo1, 0);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetUsageRecords_0400
+ * @tc.name: test can't get usage records if maxNum is Less than 0.
+ * @tc.desc: 1.can't get usage records.
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0400, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    int64_t time =
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time);
+    EXPECT_TRUE(ret);
+    std::vector<ModuleUsageRecord> records;
+    auto result = GetBundleDataMgr()->GetUsageRecords(-1, records);
+    EXPECT_FALSE(result);
+    EXPECT_EQ(records.size(), 0);
+    InnerBundleInfo innerBundleInfo1;
+    MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, innerBundleInfo1);
+    ModuleUsageRecordStorage moduleUsageRecordStorage;
+    moduleUsageRecordStorage.DeleteUsageRecord(innerBundleInfo1, 0);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetUsageRecords_0500
+ * @tc.name: test can't get usage records if maxNum is more than 1000.
+ * @tc.desc: 1.can't get usage records.
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0500, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    int64_t time =
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time);
+    EXPECT_TRUE(ret);
+    std::vector<ModuleUsageRecord> records;
+    auto result = GetBundleDataMgr()->GetUsageRecords(1001, records);
+    EXPECT_FALSE(result);
+    EXPECT_EQ(records.size(), 0);
     InnerBundleInfo innerBundleInfo1;
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, innerBundleInfo1);
     ModuleUsageRecordStorage moduleUsageRecordStorage;
