@@ -283,7 +283,7 @@ void BmsLauncherServiceSystemTest::TearDown()
 class TestBundleStatusCallback : public IBundleStatusCallback {
 public:
     TestBundleStatusCallback() = default;
-    TestBundleStatusCallback(std::string code) : testCode_(code)
+    explicit TestBundleStatusCallback(std::string code) : testCode_(code)
     {}
     ~TestBundleStatusCallback() = default;
     virtual void OnBundleStateChanged(const uint8_t installType, const int32_t resultCode, const std::string &resultMsg,
