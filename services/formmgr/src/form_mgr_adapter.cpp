@@ -78,7 +78,9 @@ int FormMgrAdapter::AddForm(const int64_t formId, const Want &want,
         }
         checkCode = FormDataMgr::GetInstance().CheckTempEnoughForm();
     } else {
-        checkCode = FormDataMgr::GetInstance().CheckEnoughForm(callingUid);
+        if (formId == 0) {
+            checkCode = FormDataMgr::GetInstance().CheckEnoughForm(callingUid);
+        }
     }
     if (checkCode != 0) {
         APP_LOGE("%{public}s fail, too much forms in system", __func__);
@@ -388,12 +390,6 @@ int FormMgrAdapter::UpdateForm(const int64_t formId,
     FormRecord formRecord;
     if (!FormDataMgr::GetInstance().GetFormRecord(matchedFormId, formRecord)) {
         APP_LOGE("%{public}s error, not exist such form:%{public}" PRId64 ".", __func__, matchedFormId);
-        return ERR_APPEXECFWK_FORM_NOT_EXIST_ID;
-    }
-
-    // check then form under current user
-    if (!FormDataMgr::GetInstance().IsCallingUidValid(formRecord.formUserUids)) {
-        APP_LOGE("%{public}s error, not under current user, formId:%{public}" PRId64 ".", __func__, matchedFormId);
         return ERR_APPEXECFWK_FORM_NOT_EXIST_ID;
     }
 

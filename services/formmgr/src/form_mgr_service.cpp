@@ -136,10 +136,6 @@ int FormMgrService::ReleaseForm(const int64_t formId, const sptr<IRemoteObject> 
 int FormMgrService::UpdateForm(const int64_t formId, 
     const std::string &bundleName, const FormProviderData &formBindingData)
 {
-    if (!CheckFormPermission()) {
-        APP_LOGE("%{public}s fail, update form permission denied", __func__);
-        return ERR_APPEXECFWK_FORM_PERMISSION_DENY;
-    }
     return FormMgrAdapter::GetInstance().UpdateForm(formId, bundleName, formBindingData);
 }
 

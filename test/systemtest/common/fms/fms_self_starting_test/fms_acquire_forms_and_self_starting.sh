@@ -13,16 +13,32 @@
  
 sleepSeconds=20
 
-echo "acquire forms"
-./FmsSelfStartingTest
+rm -rf /data/formmgr
+mkdir /data/formmgr
 
-if [ $? -eq 0 ]; then
-    sleep 10
-    echo "acquire forms succeed"
-else
-    echo "acquire forms failed"
-    exit
-fi
+chown system /data/formmgr
+chgrp system /data/formmgr
+
+for  i in $(seq 1 256)
+do
+    echo {\"${i}\":{\"abilityName\":\"FormStServiceAbilityA\",\"bundleName\":\"com.form.formsystemtestservicea\",\"formId\":${i},\"formName\":\"Form_Js001\",\"formUserUids\":[2116],\"moduleName\":\"formmodule001\"}} > "/data/formmgr/${i}.json";
+    chown system /data/formmgr/${i}.json
+    chgrp system /data/formmgr/${i}.json
+done
+
+for  i in $(seq 257 512)
+do
+    echo {\"${i}\":{\"abilityName\":\"FormStServiceAbilityA\",\"bundleName\":\"com.form.formsystemtestservicea\",\"formId\":${i},\"formName\":\"Form_Js001\",\"formUserUids\":[2117],\"moduleName\":\"formmodule001\"}} > "/data/formmgr/${i}.json";
+    chown system /data/formmgr/${i}.json
+    chgrp system /data/formmgr/${i}.json
+done
+
+sleep 2
+echo "kill foundation"
+pgrep foundation | xargs kill -9
+
+echo "sleep ${sleepSeconds} seconds"
+sleep ${sleepSeconds}
 
 formStorage=`fm query -s`
 echo "get form storage:"
@@ -40,9 +56,11 @@ echo "get form storage after FMS restart:"
 echo "${newFormStorage}"
 
 if [ "${formStorage}" == "${newFormStorage}" ]; then
-    echo "same form storage"
+    echo "form storage verify OK"
 else
-    echo "not same form storage"
+    echo "form storage verify NG"
 fi
+
+rm -rf /data/formmgr
 
 exit

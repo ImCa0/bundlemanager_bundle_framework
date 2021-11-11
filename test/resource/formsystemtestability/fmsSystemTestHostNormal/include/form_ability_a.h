@@ -31,6 +31,7 @@ public:
     void FMS_deleteFormCommon(std::string strFormId);
 
     void FMS_acquireForm_0300(std::string data);
+    void FMS_acquireForm_0300_1(std::string data);
     void FMS_acquireForm_0400(std::string data);
     void FMS_acquireForm_0500(std::string data);
     void FMS_acquireForm_0600(std::string data);
@@ -60,6 +61,9 @@ public:
     void FMS_acquireForm_3300(std::string data);
     void FMS_acquireForm_3400(std::string data);
     void FMS_acquireForm_3500(std::string data);
+    void FMS_acquireForm_3700(std::string data);
+    void FMS_acquireForm_3800(std::string data);
+    void FMS_acquireForm_3800_1(std::string data);
     void FMS_acquireForm_tempForm(std::string data);
     void FMS_acquireFormBatch(std::string data);
     void FMS_acquireFormBatchB(std::string data);

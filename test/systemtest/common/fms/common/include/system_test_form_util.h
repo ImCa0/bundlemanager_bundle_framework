@@ -320,6 +320,11 @@ public:
     * @return Returns forms count to delete.
     */
     static int ClearFormRecords();
+        /**
+     * @brief Get form manager service.
+     * @return Returns form manager servic remoteObject.
+     */
+    static sptr<IRemoteObject> GetFmsService();
 private:
     /**
      *
@@ -332,12 +337,6 @@ private:
      * @Introduction: get bundleInstaller object
      */
     static sptr<AppExecFwk::IBundleInstaller> GetInstallerProxy();
-
-    /**
-     * @brief Get form manager service.
-     * @return Returns form manager servic remoteObject.
-     */
-    static sptr<IRemoteObject> GetFmsService();
 
     static bool WriteInterfaceToken(MessageParcel &data);
     static int GetStringInfo(AppExecFwk::IFormMgr::Message code, MessageParcel &data, std::string &stringInfo);
