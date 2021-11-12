@@ -44,7 +44,6 @@ group("unittest") {
   deps = [
     "unittest/fms_form_cache_mgr_test:unittest",
     "unittest/fms_form_db_record_test:unittest",
-    "unittest/fms_form_host_record_test:unittest",
     "unittest/fms_form_provider_data_test:unittest",
   ]
 }
