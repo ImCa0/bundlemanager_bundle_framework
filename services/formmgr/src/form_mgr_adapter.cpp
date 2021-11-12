@@ -70,7 +70,7 @@ int FormMgrAdapter::AddForm(const int64_t formId, const Want &want,
     // check form count limit    
     bool tempFormFlag = want.GetBoolParam(Constants::PARAM_FORM_TEMPORARY_KEY, false);
     int callingUid = IPCSkeleton::GetCallingUid();
-    int checkCode;
+    int checkCode = 0;
     if (tempFormFlag) {
         if (formId > 0) {
             APP_LOGE("%{public}s fail, temp form id is invalid, formId:%{public}" PRId64 "", __func__, formId);

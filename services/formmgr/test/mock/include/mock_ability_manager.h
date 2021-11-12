@@ -75,7 +75,7 @@ public:
     {
         return 0;
     }
-    virtual int AbilityTransitionDone(const sptr<IRemoteObject> &token, int state)
+    virtual int AbilityTransitionDone(const sptr<IRemoteObject> &token, int state, const PacMap &saveData)
     {
         return 0;
     }
@@ -326,7 +326,7 @@ public:
     {
         return 0;
     }
-    virtual int AbilityTransitionDone(const sptr<IRemoteObject> &token, int state)
+    virtual int AbilityTransitionDone(const sptr<IRemoteObject> &token, int state, const PacMap &saveData)
     {
         return 0;
     }
@@ -487,7 +487,7 @@ public:
     {
         return 0;
     }
-    int MoveMissionToSplitScreenStack(const MissionOption &missionOption)
+    int MoveMissionToSplitScreenStack(const MissionOption &primary, const MissionOption &secondary)
     {
         return 0;
     }
