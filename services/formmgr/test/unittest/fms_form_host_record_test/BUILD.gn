@@ -67,6 +67,7 @@ ohos_unittest("FmsFormHostRecordTest") {
     "//foundation/distributedschedule/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy",
     "//third_party/googletest:gmock_main",
     "//utils/native/base:utils",
+    "//foundation/distributedschedule/dmsfwk/services/dtbschedmgr:distributedschedsvr",
   ]
 
   external_deps = [
