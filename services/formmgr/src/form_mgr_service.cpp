@@ -136,10 +136,6 @@ int FormMgrService::ReleaseForm(const int64_t formId, const sptr<IRemoteObject> 
 int FormMgrService::UpdateForm(const int64_t formId, 
     const std::string &bundleName, const FormProviderData &formBindingData)
 {
-    if (!CheckFormPermission()) {
-        APP_LOGE("%{public}s fail, update form permission denied", __func__);
-        return ERR_APPEXECFWK_FORM_PERMISSION_DENY;
-    }
     return FormMgrAdapter::GetInstance().UpdateForm(formId, bundleName, formBindingData);
 }
 
@@ -429,6 +425,28 @@ bool FormMgrService::CheckFormPermission(const std::string &bundleName) const
             Constants::PERMISSION_REQUIRE_FORM.c_str(), bundleName.c_str(), result);
     }
     return result == PermissionState::PERMISSION_GRANTED;
+}
+
+/**
+ * @brief  Add forms to storage for st .
+ * @param Want The Want of the form to add.
+ * @return Returns ERR_OK on success, others on failure.
+ */
+int FormMgrService::DistributedDataAddForm(const Want &want)
+{
+    APP_LOGI("%{public}s called.", __func__);
+    return FormMgrAdapter::GetInstance().DistributedDataAddForm(want);
+}
+
+/**
+ * @brief  Delete form form storage for st.
+ * @param formId The formId of the form to delete.
+ * @return Returns ERR_OK on success, others on failure.
+ */
+int FormMgrService::DistributedDataDeleteForm(const std::string &formId)
+{
+    APP_LOGI("%{public}s called.", __func__);
+    return FormMgrAdapter::GetInstance().DistributedDataDeleteForm(formId);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

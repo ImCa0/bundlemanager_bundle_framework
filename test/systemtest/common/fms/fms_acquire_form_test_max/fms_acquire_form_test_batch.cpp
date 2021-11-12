@@ -96,7 +96,7 @@ public:
     std::string FmsAcquireForm3100(const std::string &bundleName, const std::string &abilityName);
     void FmsAcquireForm2800(std::string strFormId);
     void FmsAcquireForm3200();
-
+    void FmsAcquireForm3700();
     void FmsAcquireFormDeleteA(const std::string &strFormId);
     void FmsAcquireFormDeleteB(const std::string &strFormId);
     void FmsAcquireFormDeleteC(const std::string &strFormId);
@@ -114,7 +114,7 @@ std::vector<std::string> FmsAcquireFormTestBatch::eventList = {
     FORM_EVENT_RECV_ACQUIRE_FORM_2700, FORM_EVENT_RECV_ACQUIRE_FORM_2800, FORM_EVENT_RECV_ACQUIRE_FORM_2900,
     FORM_EVENT_RECV_ACQUIRE_FORM_2900_1, FORM_EVENT_RECV_ACQUIRE_FORM_3000, FORM_EVENT_RECV_ACQUIRE_FORM_3100,
     FORM_EVENT_RECV_ACQUIRE_FORM_3200, FORM_EVENT_RECV_ACQUIRE_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_FORM_BATCH_B,
-    FORM_EVENT_RECV_CLEAR_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_TEMP_FORM_BATCH,
+    FORM_EVENT_RECV_CLEAR_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_TEMP_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_FORM_3700, 
 };
 
 
@@ -223,8 +223,9 @@ HWTEST_F(FmsAcquireFormTestBatch, FMS_acquireForm_2700, Function | MediumTest | 
     std::cout << "END FMS_acquireForm_2700" << std::endl;
 
     std::cout << "the host A, delete form start" << std::endl;
-    if (normalFormsMaxA.size() > 0) {
-        for (int count = 0; count < normalFormsMaxA.size(); count++) {
+
+    if(normalFormsMaxA.size() > 0) {
+        for (unsigned int count = 0; count < normalFormsMaxA.size(); count++) {
             FmsAcquireFormDeleteA(normalFormsMaxA[count]);
         }
     }
@@ -443,6 +444,105 @@ HWTEST_F(FmsAcquireFormTestBatch, FMS_acquireForm_3500, Function | MediumTest | 
     std::cout << "END FMS_acquireForm_3500" << std::endl;
 }
 
+/**
+ * @tc.number: FMS_acquireForm_3600
+ * @tc.name: Multiple hosts create 512 forms respectively.
+ * @tc.desc: Verify that multiple hosts can create 512 forms.
+ */
+HWTEST_F(FmsAcquireFormTestBatch, FMS_acquireForm_3600, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_3600" << std::endl;
+    std::string bundleNameA = "com.ohos.form.manager.normal";
+    std::string abilityNameA = "FormAbilityA";
+    std::cout << "bundleName: " << bundleNameA << std::endl;
+    std::cout << "abilityName: " << abilityNameA << std::endl;
+    FMS_acquireFormBatchA(bundleNameA, abilityNameA, FORM_COUNT_200);
+    std::cout << "FMS_acquireForm_3600, normal form size:" << FORM_COUNT_200 << std::endl;
+    sleep(1);
+    std::string bundleNameB = "com.ohos.form.manager.normalb";
+    std::string abilityNameB = "FormAbilityB";
+    std::cout << "bundleName: " << bundleNameB << std::endl;
+    std::cout << "abilityName: " << abilityNameB << std::endl;
+    FMS_acquireFormBatchA(bundleNameB, abilityNameB, FORM_COUNT_200);
+    std::cout << "FMS_acquireForm_3600, normal form size:" << FORM_COUNT_200 << std::endl;
+    sleep(1);
+    std::string bundleNameC = "com.ohos.form.manager.normalc";
+    std::string abilityNameC = "FormAbilityC";
+    std::cout << "bundleName: " << bundleNameC << std::endl;
+    std::cout << "abilityName: " << abilityNameC << std::endl;
+    FMS_acquireFormBatchA(bundleNameC, abilityNameC, FORM_COUNT_111);
+    std::cout << "FMS_acquireForm_3600, normal form size:" << FORM_COUNT_111 << std::endl;
+    sleep(1);
+    std::cout << "bundleName: " << bundleNameA << std::endl;
+    std::cout << "abilityName: " << abilityNameA << std::endl;
+    FMS_acquireTempFormBatch(bundleNameA, abilityNameA, TEMP_FORM_COUNT_128);
+    std::cout << "FMS_acquireForm_3600, temp form size:" << TEMP_FORM_COUNT_128 << std::endl;
+    sleep(1);
+    std::cout << "bundleName: " << bundleNameB << std::endl;
+    std::cout << "abilityName: " << abilityNameB << std::endl;
+    FMS_acquireTempFormBatch(bundleNameB, abilityNameB, TEMP_FORM_COUNT_128);
+    std::cout << "FMS_acquireForm_3600, temp form size:" << TEMP_FORM_COUNT_128 << std::endl;
+    sleep(1);
+    bool result = FmsAcquireFormTempForFailed(bundleNameA, abilityNameA);
+    EXPECT_TRUE(result);
+    if (result) {
+        std::cout << "END add temp form to the host B, Failed to create the 257th temporary form." << std::endl;
+    }
+    sleep(1);
+    std::cout << "FMS_acquireForm_3600, dlete temp form start" << std::endl;
+    FMS_deleteFormBatch();
+    std::cout << "FMS_acquireForm_3600, dlete temp form end" << std::endl;
+    std::cout << "END FMS_acquireForm_3600" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_acquireForm_3700
+ * @tc.name: Multiple hosts create 512 forms respectively.
+ * @tc.desc: Verify that multiple hosts can create 512 forms.
+ */
+HWTEST_F(FmsAcquireFormTestBatch, FMS_acquireForm_3700, Function | MediumTest | Level1)
+{
+    sleep(1);
+    std::cout << "START FMS_acquireForm_3700" << std::endl;
+    std::string bundleNameA = "com.ohos.form.manager.normal";
+    std::string abilityNameA = "FormAbilityA";
+    std::cout << "bundleName: " << bundleNameA << std::endl;
+    std::cout << "abilityName: " << abilityNameA << std::endl;
+    FMS_acquireFormBatchA(bundleNameA, abilityNameA, FORM_COUNT_200);
+    std::cout << "FMS_acquireForm_3700, normal form size:" << FORM_COUNT_200 << std::endl;
+    sleep(1);
+    std::string bundleNameB = "com.ohos.form.manager.normalb";
+    std::string abilityNameB = "FormAbilityB";
+    std::cout << "bundleName: " << bundleNameB << std::endl;
+    std::cout << "abilityName: " << abilityNameB << std::endl;
+    FMS_acquireFormBatchA(bundleNameB, abilityNameB, FORM_COUNT_200);
+    std::cout << "FMS_acquireForm_3700, normal form size:" << FORM_COUNT_200 << std::endl;
+    sleep(1);
+    std::string bundleNameC = "com.ohos.form.manager.normalc";
+    std::string abilityNameC = "FormAbilityC";
+    std::cout << "bundleName: " << bundleNameC << std::endl;
+    std::cout << "abilityName: " << abilityNameC << std::endl;
+    FMS_acquireFormBatchA(bundleNameC, abilityNameC, FORM_COUNT_112);
+    std::cout << "FMS_acquireForm_3700, normal form size:" << FORM_COUNT_112 << std::endl;
+    sleep(1);
+    std::cout << "bundleName: " << bundleNameA << std::endl;
+    std::cout << "abilityName: " << abilityNameA << std::endl;
+    FMS_acquireTempFormBatch(bundleNameA, abilityNameA, TEMP_FORM_COUNT_128);
+    std::cout << "FMS_acquireForm_3700, temp form size:" << TEMP_FORM_COUNT_128 << std::endl;
+    sleep(1);
+    std::cout << "bundleName: " << bundleNameB << std::endl;
+    std::cout << "abilityName: " << abilityNameB << std::endl;
+    FMS_acquireTempFormBatch(bundleNameB, abilityNameB, TEMP_FORM_COUNT_128);
+    std::cout << "FMS_acquireForm_3700, temp form size:" << TEMP_FORM_COUNT_128 << std::endl;
+    sleep(1);
+    FmsAcquireForm3700();
+    sleep(1);
+    std::cout << "FMS_acquireForm_3700, dlete temp form start" << std::endl;
+    FMS_deleteFormBatch();
+    std::cout << "FMS_acquireForm_3700, dlete temp form end" << std::endl;
+    std::cout << "END FMS_acquireForm_3700" << std::endl;
+}
 std::string FmsAcquireFormTestBatch::FmsAcquireForm3100(const std::string &bundleName, const std::string &abilityName)
 {
     MAP_STR_STR params;
@@ -594,6 +694,28 @@ void FmsAcquireFormTestBatch::FmsAcquireForm3000()
     GTEST_LOG_(INFO) << "FmsAcquireForm3000,  result:" << result;
 
     std::cout << "END FmsAcquireForm3000" << std::endl;
+}
+
+void FmsAcquireFormTestBatch::FmsAcquireForm3700()
+{
+    std::cout << "START FmsAcquireForm3700" << std::endl;
+
+    std::string bundleName = "com.ohos.form.manager.normal";
+    std::string abilityName = "FormAbilityA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityMs);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_3700;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_3700, EVENT_CODE_3700, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_3700, EVENT_CODE_3700));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_3700, EVENT_CODE_3700);
+    bool result = data == "false";
+    EXPECT_TRUE(result);
+    GTEST_LOG_(INFO) << "FmsAcquireForm3700,  result:" << result;
+
+    std::cout << "END FmsAcquireForm3700" << std::endl;
 }
 
 void FmsAcquireFormTestBatch::FMS_acquireFormBatchA(const std::string &bundleName, const std::string &abilityName,

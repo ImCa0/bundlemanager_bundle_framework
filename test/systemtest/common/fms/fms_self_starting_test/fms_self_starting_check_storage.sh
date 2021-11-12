@@ -10,19 +10,30 @@
 #  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #  See the License for the specific language governing permissions and
 #  limitations under the License.
- 
-sleepSeconds=20
+testfile="/data/formmgr/fms_self_starting_test_config.json"
+sleepSeconds=10
 
+rm -rf /data/formmgr
+mkdir /data/formmgr
+
+chown system /data/formmgr
+chgrp system /data/formmgr
+
+touch ${testfile}
+echo {\"AddForm\":true,\"DeleteForm\":false} > ${testfile};
+chown system ${testfile}
+chgrp system ${testfile}
+
+sleep 2
 echo "acquire forms"
 ./FmsSelfStartingTest
 
-if [ $? -eq 0 ]; then
-    sleep 10
-    echo "acquire forms succeed"
-else
-    echo "acquire forms failed"
-    exit
-fi
+sleep 2
+echo "kill foundation"
+pgrep foundation | xargs kill -9
+
+echo "sleep ${sleepSeconds} seconds"
+sleep ${sleepSeconds}
 
 formStorage=`fm query -s`
 echo "get form storage:"
@@ -40,9 +51,16 @@ echo "get form storage after FMS restart:"
 echo "${newFormStorage}"
 
 if [ "${formStorage}" == "${newFormStorage}" ]; then
-    echo "same form storage"
+    echo "form storage verify OK"
 else
-    echo "not same form storage"
+    echo "form storage verify NG"
 fi
+
+echo {\"AddForm\":false,\"DeleteForm\":true} > ${testfile};
+sleep 2
+echo "acquire forms"
+./FmsSelfStartingTest
+
+rm -rf /data/formmgr
 
 exit

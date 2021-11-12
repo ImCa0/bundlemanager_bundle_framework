@@ -310,6 +310,8 @@ ErrCode FormProviderMgr::UpdateForm(const int64_t formId,
     if (jsonData.size() <= Constants::MAX_FORM_DATA_SIZE) {
         APP_LOGI("%{public}s, updateJsForm, data is less than 1k, cache data.", __func__);        
         FormCacheMgr::GetInstance().AddData(formId, jsonData);
+    } else {
+        FormCacheMgr::GetInstance().DeleteData(formId);
     }
 
     // the update form is successfully
