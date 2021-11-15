@@ -26,6 +26,7 @@ using namespace OHOS::EventFwk;
 
 namespace OHOS {
 namespace AppExecFwk {
+const int TWO = 2;
 std::vector<std::string> eventList = {
     FORM_EVENT_REQ_DELETE_FORM_COMMON, FORM_EVENT_REQ_ACQUIRE_FORM_TEMP, FORM_EVENT_REQ_ACQUIRE_FORM_0300,
     FORM_EVENT_REQ_ACQUIRE_FORM_0300_1, FORM_EVENT_REQ_ACQUIRE_FORM_0400, FORM_EVENT_REQ_ACQUIRE_FORM_0500,
@@ -740,8 +741,8 @@ void FormAbilityA::FMS_acquireForm_3800(std::string data)
 
 void FormAbilityA::FMS_acquireForm_3800_1(std::string data)
 {
-    if(FormHostClient::GetInstance()->ContainsForm(std::stoll(data))){
-      FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3800, EVENT_CODE_3800 + 2, "true");
+    if (FormHostClient::GetInstance()->ContainsForm(std::stoll(data))) {
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3800, EVENT_CODE_3800 + TWO, "true");
     }
     APP_LOGI("%{public}s called, formId: %{public}s", __func__, data.c_str());
     std::shared_ptr<AcquireFormCallback> callback =

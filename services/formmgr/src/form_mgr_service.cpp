@@ -83,7 +83,7 @@ bool FormMgrService::IsReady() const
  * @param formInfo Form info.
  * @return Returns ERR_OK on success, others on failure.
  */
-int FormMgrService::AddForm(const int64_t formId, const Want &want, 
+int FormMgrService::AddForm(const int64_t formId, const Want &want,
     const sptr<IRemoteObject> &callerToken, FormJsInfo &formInfo)
 {
     if (!CheckFormPermission()) {

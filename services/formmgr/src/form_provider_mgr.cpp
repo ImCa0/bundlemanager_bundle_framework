@@ -222,7 +222,7 @@ ErrCode FormProviderMgr::NotifyProviderFormDelete(const int64_t formId, const Fo
  * @param formIds form id list.
  * @return Returns ERR_OK on success, others on failure.
  */
-ErrCode FormProviderMgr::NotifyProviderFormsBatchDelete(const std::string &bundleName, 
+ErrCode FormProviderMgr::NotifyProviderFormsBatchDelete(const std::string &bundleName,
     const std::string &abilityName, const std::set<int64_t> &formIds)
 {
     if (abilityName.empty()) {

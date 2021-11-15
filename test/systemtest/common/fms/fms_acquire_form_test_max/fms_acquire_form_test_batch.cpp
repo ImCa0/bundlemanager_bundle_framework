@@ -114,7 +114,7 @@ std::vector<std::string> FmsAcquireFormTestBatch::eventList = {
     FORM_EVENT_RECV_ACQUIRE_FORM_2700, FORM_EVENT_RECV_ACQUIRE_FORM_2800, FORM_EVENT_RECV_ACQUIRE_FORM_2900,
     FORM_EVENT_RECV_ACQUIRE_FORM_2900_1, FORM_EVENT_RECV_ACQUIRE_FORM_3000, FORM_EVENT_RECV_ACQUIRE_FORM_3100,
     FORM_EVENT_RECV_ACQUIRE_FORM_3200, FORM_EVENT_RECV_ACQUIRE_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_FORM_BATCH_B,
-    FORM_EVENT_RECV_CLEAR_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_TEMP_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_FORM_3700, 
+    FORM_EVENT_RECV_CLEAR_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_TEMP_FORM_BATCH, FORM_EVENT_RECV_ACQUIRE_FORM_3700,
 };
 
 
@@ -224,7 +224,7 @@ HWTEST_F(FmsAcquireFormTestBatch, FMS_acquireForm_2700, Function | MediumTest | 
 
     std::cout << "the host A, delete form start" << std::endl;
 
-    if(normalFormsMaxA.size() > 0) {
+    if (normalFormsMaxA.size() > 0) {
         for (unsigned int count = 0; count < normalFormsMaxA.size(); count++) {
             FmsAcquireFormDeleteA(normalFormsMaxA[count]);
         }

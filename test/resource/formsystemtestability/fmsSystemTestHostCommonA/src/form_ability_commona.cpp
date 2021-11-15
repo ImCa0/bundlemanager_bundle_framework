@@ -52,7 +52,8 @@ void FormAbilityCommonA::AcquireFormCallback::OnFormUninstall(const int64_t form
 void FormAbilityCommonA::FMS_acquireForm(std::string data)
 {
     APP_LOGI("%{public}s called, data: %{public}s", __func__, data.c_str());
-    std::shared_ptr<AcquireFormCallback> callback = std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     // Set Want info begin
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
@@ -89,7 +90,8 @@ void FormAbilityCommonA::FMS_deleteForm(std::string data)
 void FormAbilityCommonA::FMS_acquireForm_001(std::string data)
 {
     APP_LOGI("%{public}s called, data: %{public}s", __func__, data.c_str());
-    std::shared_ptr<AcquireFormCallback> callback = std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM_001, EVENT_CODE_100);
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM_001, EVENT_CODE_100);
     // Set Want info begin
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);

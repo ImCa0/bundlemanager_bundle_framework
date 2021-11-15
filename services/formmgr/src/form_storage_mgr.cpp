@@ -78,7 +78,7 @@ void FormStorageMgr::SaveEntries(
             continue;
         }
 
-        if (std::find(innerFormInfos.begin(),innerFormInfos.end(),innerFormInfo) == innerFormInfos.end()) {
+        if (std::find(innerFormInfos.begin(),innerFormInfos.end(), innerFormInfo) == innerFormInfos.end()) {
             APP_LOGD("emplace FormInfos: %{public}s", formId.c_str());
             std::map<std::string, InnerFormInfo> allDevicesInfos;
             allDevicesInfos.emplace(formId, innerFormInfo);
@@ -144,10 +144,10 @@ ErrCode FormStorageMgr::GetStorageFormInfoById(const std::string &formId, InnerF
         APP_LOGE("get entries error: %{public}d", status);
         ret = ERR_APPEXECFWK_FORM_COMMON_CODE;
     } else {
-        if(allEntries.empty()){
+        if (allEntries.empty()) {
             APP_LOGE("%{public}s not match any FormInfo", formId.c_str());
             ret = ERR_APPEXECFWK_FORM_COMMON_CODE;
-        }else{
+        } else {
             nlohmann::json jsonObject = nlohmann::json::parse(allEntries.front().value.ToString(), nullptr, false);
             if (jsonObject.is_discarded()) {
                 APP_LOGE("error key: %{private}s", allEntries.front().key.ToString().c_str());
@@ -212,7 +212,7 @@ ErrCode FormStorageMgr::ModifyStorageFormInfo(const InnerFormInfo &innerFormInfo
     ErrCode ret = ERR_OK;
     std::string formId = std::to_string(innerFormInfo.GetFormId());
     ret = DeleteStorageFormInfo(formId);
-    if(ret == ERR_OK){
+    if (ret == ERR_OK) {
         SaveStorageFormInfo(innerFormInfo);
     }
     
@@ -287,14 +287,15 @@ DistributedKv::Status FormStorageMgr::GetKvStore()
 {
     DistributedKv::Status status;
     DistributedKv::Options options = {
-        .createIfMissing = true, 
-        .encrypt = false, 
-        .autoSync = true, 
+        .createIfMissing = true,
+        .encrypt = false,
+        .autoSync = true,
         .kvStoreType = DistributedKv::KvStoreType::SINGLE_VERSION
         };
 
     dataManager_.GetSingleKvStore(
-        options, appId_, storeId_, [this, &status](DistributedKv::Status paramStatus, std::unique_ptr<DistributedKv::SingleKvStore> singleKvStore) {
+        options, appId_, storeId_, [this, &status](DistributedKv::Status paramStatus,
+            std::unique_ptr<DistributedKv::SingleKvStore> singleKvStore) {
             status = paramStatus;
             if (status != DistributedKv::Status::SUCCESS) {
                 APP_LOGE("return error: %{public}d", status);
