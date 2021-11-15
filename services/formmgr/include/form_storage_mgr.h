@@ -82,7 +82,7 @@ private:
     DistributedKv::Status GetKvStore();
 
 private:
-    const DistributedKv::AppId appId_ {"form_manager_service"};
+    const DistributedKv::AppId appId_ {"form_storage"};
     const DistributedKv::StoreId storeId_ {"installed_form_datas"};
     DistributedKv::DistributedKvDataManager dataManager_;
     std::unique_ptr<DistributedKv::SingleKvStore> kvStorePtr_;

@@ -163,7 +163,7 @@ bool FmsAcquireFormTest::SubscribeEvent()
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1100, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_1100" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -208,7 +208,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1100, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1200, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_1200" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -260,7 +260,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1200, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_1500" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -307,15 +307,15 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1500, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1600, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     int normalCount = 0;
     int tempCount = 0;
     for (int iCount = 0; iCount < 5; iCount++) {
-        sleep(1);
+        sleep(3);
         FmsAcquireForm1600();
         normalCount++;
         std::cout << "END FMS_acquireForm_1600, normal form end, count:"  << normalCount << std::endl;
-        sleep(1);
+        sleep(3);
         FmsAcquireForm1600A();
         tempCount++;
         std::cout << "END FMS_acquireForm_1600_1, temp form end, count:"  << tempCount << std::endl;
@@ -329,13 +329,13 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1600, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1800, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     FmsAcquireForm1800();
-    sleep(1);
+    sleep(3);
     FmsAcquireForm1800A();
-    sleep(1);
+    sleep(3);
     FmsAcquireForm1800B();
-    sleep(1);
+    sleep(3);
     FmsAcquireForm1800C();
 }
 
@@ -346,7 +346,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1800, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1900, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_1900" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -396,11 +396,11 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1900, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2400, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::string strFormId = FmsAcquireForm2400();
-    sleep(1);
+    sleep(3);
     FmsAcquireForm2400_1(strFormId);
-    sleep(1);
+    sleep(3);
     FmsAcquireFormDeleteA(strFormId);
 }
 
@@ -414,7 +414,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2400, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_2600" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -467,7 +467,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2600, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0100, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0100" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.notsystemapp";
@@ -495,7 +495,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0100, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0200, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0200" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.nopermission";
@@ -523,7 +523,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0200, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0300, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0300" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -550,7 +550,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0300, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0300_1, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0300_1" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -578,7 +578,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0300_1, Function | MediumTest | Lev
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0400, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0400" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -605,7 +605,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0400, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0500, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0500" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -632,7 +632,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0500, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0600, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0600" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -660,7 +660,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0600, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0700, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_0700" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -688,7 +688,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_0700, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1000, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_1000" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -715,7 +715,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1000, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1400, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_1400" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normalb";
     std::string abilityName = "FormAbilityB";
@@ -743,7 +743,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1400, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2100, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_2100" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -760,7 +760,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2100, Function | MediumTest | Level
     bool result = data == "false";
     EXPECT_TRUE(result);
     GTEST_LOG_(INFO) << "FMS_acquireForm_2100,  result:" << result;
-    sleep(1);
+    sleep(3);
     FmsAcquireFormDeleteA(catchFormId);
     std::cout << "END FMS_acquireForm_2100" << std::endl;
 }
@@ -772,7 +772,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2100, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2200, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_2200" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -799,7 +799,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2200, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2300, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_2300" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -826,7 +826,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2300, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2500, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_2500" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -853,7 +853,7 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_2500, Function | MediumTest | Level
  */
 HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_3800, Function | MediumTest | Level1)
 {
-    sleep(1);
+    sleep(3);
     std::cout << "START FMS_acquireForm_3800" << std::endl;
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityA";
@@ -947,6 +947,7 @@ void FmsAcquireFormTest::FmsAcquireForm1600()
         GTEST_LOG_(INFO) << "FMS_acquireForm_1600, formId:" << strFormId;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600, EVENT_CODE_1601));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600, EVENT_CODE_1601);
     bool result2 = !data2.empty();
@@ -988,6 +989,7 @@ void FmsAcquireFormTest::FmsAcquireForm1600A()
         GTEST_LOG_(INFO) << "FMS_acquireForm_1600_1 formId:" << strFormId1;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600_1, EVENT_CODE_1611));
     std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1600_1, EVENT_CODE_1611);
     bool result5 = !data4.empty();
@@ -1030,6 +1032,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800()
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800, formId:" << strFormId;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800, EVENT_CODE_1801));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800, EVENT_CODE_1801);
     bool result2 = !data2.empty();
@@ -1076,6 +1079,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800A()
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800_1 formId:" << strFormId1;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_1, EVENT_CODE_1811));
     std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_1, EVENT_CODE_1811);
     bool result5 = !data4.empty();
@@ -1121,6 +1125,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800B()
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800_2, formId:" << strFormId;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1821));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1821);
     bool result2 = !data2.empty();
@@ -1167,6 +1172,7 @@ void FmsAcquireFormTest::FmsAcquireForm1800C()
         GTEST_LOG_(INFO) << "FMS_acquireForm_1800_3 formId:" << strFormId1;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_3, EVENT_CODE_1831));
     std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1800_3, EVENT_CODE_1831);
     bool result5 = !data4.empty();
@@ -1213,6 +1219,7 @@ std::string FmsAcquireFormTest::FmsAcquireForm2400()
         GTEST_LOG_(INFO) << "FMS_acquireForm_2400, formId:" << strFormId;
     }
 
+    sleep(3);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_2400, EVENT_CODE_2401));
     std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_2400, EVENT_CODE_2401);
     bool result2 = !data2.empty();

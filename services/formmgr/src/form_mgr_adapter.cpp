@@ -45,6 +45,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+const int HUNDRED = 100;
 FormMgrAdapter::FormMgrAdapter()
 {
 };
@@ -1614,7 +1615,7 @@ int FormMgrAdapter::DistributedDataAddForm(const Want &want)
     formDBInfo.bundleName = elementName.GetBundleName();
     formDBInfo.moduleName = elementName.GetAbilityName();
     formDBInfo.abilityName = elementName.GetAbilityName();
-    formDBInfo.formUserUids.push_back(100);
+    formDBInfo.formUserUids.push_back(HUNDRED);
     return FormDbCache::GetInstance().SaveFormInfo(formDBInfo);
 }
 

@@ -78,7 +78,7 @@ void FormStorageMgr::SaveEntries(
             continue;
         }
 
-        if (std::find(innerFormInfos.begin(),innerFormInfos.end(), innerFormInfo) == innerFormInfos.end()) {
+        if (std::find(innerFormInfos.begin(), innerFormInfos.end(), innerFormInfo) == innerFormInfos.end()) {
             APP_LOGD("emplace FormInfos: %{public}s", formId.c_str());
             std::map<std::string, InnerFormInfo> allDevicesInfos;
             allDevicesInfos.emplace(formId, innerFormInfo);
@@ -260,7 +260,7 @@ ErrCode FormStorageMgr::DeleteStorageFormInfo(const std::string &formId)
 void FormStorageMgr::RegisterKvStoreDeathListener()
 {
     APP_LOGI("register kvStore death listener");
-    std::shared_ptr<DistributedKv::KvStoreDeathRecipient> callback = 
+    std::shared_ptr<DistributedKv::KvStoreDeathRecipient> callback =
     std::make_shared<KvStoreDeathRecipientCallback>();
     dataManager_.RegisterKvStoreServiceDeathRecipient(callback);
 }

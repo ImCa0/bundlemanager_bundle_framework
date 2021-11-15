@@ -46,9 +46,7 @@ using namespace OHOS::STtools;
 namespace OHOS {
 namespace AppExecFwk {
 static SelfStartingTestInfo selfStarting;
-//static OHOS::AppExecFwk::FormStorageMgr dataStorage;
 const int ADD_FORM_A_NUMBER = 10;
-//const int ADD_FORM_LENGTH = 512;
 class FmsSelfStartingTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -98,7 +96,8 @@ void FmsSelfStartingTest::SetUpTestCase()
     SelfStartingTestConfigParser selfStartingTcp;
     selfStartingTcp.ParseForSelfStartingTest(FMS_TEST_CONFIG_FILE_PATH, selfStarting);
     std::cout << "self starting test status : "
-        << "addFormStatus : " << selfStarting.addFormStatus << ", deleteFormStatus:" << selfStarting.deleteFormStatus << std::endl;
+        << "addFormStatus : " << selfStarting.addFormStatus <<
+            ", deleteFormStatus:" << selfStarting.deleteFormStatus << std::endl;
 }
 
 void FmsSelfStartingTest::TearDownTestCase()

@@ -661,10 +661,9 @@ int FormMgrProxy::DistributedDataAddForm(const Want &want)
     MessageParcel reply;
     MessageOption option;
     int error = Remote()->SendRequest(
-        static_cast<uint32_t>(
-            IFormMgr::Message::FORM_MGR_DISTRIBUTED_DATA_ADD_FORM__ST), 
-            data, 
-            reply, 
+        static_cast<uint32_t>(IFormMgr::Message::FORM_MGR_DISTRIBUTED_DATA_ADD_FORM__ST),
+            data,
+            reply,
             option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);
@@ -693,10 +692,9 @@ int FormMgrProxy::DistributedDataDeleteForm(const std::string &formId)
     MessageParcel reply;
     MessageOption option;
     int error = Remote()->SendRequest(
-        static_cast<uint32_t>(
-            IFormMgr::Message::FORM_MGR_DISTRIBUTED_DATA_DELETE_FORM__ST), 
-            data, 
-            reply, 
+        static_cast<uint32_t>(IFormMgr::Message::FORM_MGR_DISTRIBUTED_DATA_DELETE_FORM__ST),
+            data,
+            reply,
             option);
     if (error != ERR_OK) {
         APP_LOGE("%{public}s, failed to SendRequest: %{public}d", __func__, error);

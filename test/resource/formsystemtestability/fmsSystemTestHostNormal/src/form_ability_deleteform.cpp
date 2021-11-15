@@ -37,7 +37,8 @@ void FormAbilityDeleteForm::AcquireFormCallback::OnUpdate(const int32_t result, 
 {
     APP_LOGI("%{public}s called", __func__);
     APP_LOGI("%{public}s receive formData:%{public}s", __func__, formJsInfo.formData.c_str());
-    if (this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_1 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_2) {
+    if (this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_1 ||
+        this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_2) {
         FormTestUtils::PublishEvent(this->caseName_, this->code_, std::to_string(formJsInfo.formId).c_str());
     }
 
