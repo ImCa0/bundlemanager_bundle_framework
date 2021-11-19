@@ -133,11 +133,11 @@ bool BundlePermissionMgr::CheckPermissionAuthorization(
             APP_LOGI("provisionId is same");
             return true;
         }
-    } else if (appFeature == Constants::HOS_SYSTEM_APP) {
+    } else if (appFeature == Constants::HOS_SYSTEM_APP || appFeature == Constants::OHOS_SYSTEM_APP) {
         std::string oldAppFeature;
         bool result = dataMgr->GetAppFeature(permissionDef.bundleName, oldAppFeature);
         APP_LOGI("oldAppFeature %{public}s", oldAppFeature.c_str());
-        if (result && (oldAppFeature == Constants::HOS_SYSTEM_APP)) {
+        if (result && (oldAppFeature == Constants::HOS_SYSTEM_APP || oldAppFeature == Constants::OHOS_SYSTEM_APP)) {
             APP_LOGI("appFeature is same");
             return true;
         }
