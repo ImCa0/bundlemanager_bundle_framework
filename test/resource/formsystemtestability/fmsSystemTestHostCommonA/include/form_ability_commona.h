@@ -29,19 +29,24 @@ public:
     void handleEvent(std::string action, std::string data);
     void FMS_acquireForm(std::string data);
     void FMS_deleteForm(std::string data);
+    void FMS_acquireForm_001(std::string data);
+    void FMS_deleteForm_001(std::string data);
     void FMS_acquireForm_batch(std::string data);
     void FMS_deleteFormBatch(std::string data);
     std::shared_ptr<FormEventSubscriberForCommonA> subscriber_;
 
     class AcquireFormCallback : public FormCallback {
     public:
-        AcquireFormCallback()
+        AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
         {
         }
         virtual ~AcquireFormCallback() = default;
         void OnAcquired(const int32_t result, const FormJsInfo &formJsInfo) const override;
         void OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const override;
         void OnFormUninstall(const int64_t formId) const override;
+        std::string caseName_ = "";
+        int code_ = 0;
+        FormAbilityCommonA *ability_;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
@@ -52,9 +57,11 @@ protected:
     virtual void OnActive() override;
     virtual void OnInactive() override;
     virtual void OnBackground() override;
-
+private:
+    void Clear();
     using FormFunc = void (FormAbilityCommonA::*)(std::string data);
     std::map<std::string, FormFunc> memberFuncMap_;
+    std::map<std::string, int> calledFuncMap_;
     std::shared_ptr<AcquireFormCallback> callback_;
 };
 
