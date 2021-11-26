@@ -21,6 +21,9 @@
 #include "nocopyable.h"
 #include "status_receiver_host.h"
 
+namespace OHOS {
+namespace AppExecFwk {
+
 class InstallerCallback : public OHOS::AppExecFwk::StatusReceiverHost {
 public:
     InstallerCallback() = default;
@@ -37,4 +40,6 @@ private:
     DISALLOW_COPY_AND_MOVE(InstallerCallback);
 };
 
+}  // namespace AppExecFwk
+}  // namespace OHOS
 #endif  // INSTALLER_CALLBACK_H
