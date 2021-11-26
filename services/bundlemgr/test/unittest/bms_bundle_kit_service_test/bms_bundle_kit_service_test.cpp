@@ -479,7 +479,7 @@ void BmsBundleKitServiceTest::CheckBundleInfo(const std::string &bundleName, con
     EXPECT_EQ(bundleName, bundleInfo.applicationInfo.bundleName);
     EXPECT_EQ(abilitySize, static_cast<uint32_t>(bundleInfo.abilityInfos.size()));
     EXPECT_EQ(true, bundleInfo.isDifferentName);
-    EXPECT_EQ(BUNDLE_JOINT_USERID, bundleInfo.jointUserId);    
+    EXPECT_EQ(BUNDLE_JOINT_USERID, bundleInfo.jointUserId);
     EXPECT_FALSE(bundleInfo.unremovable);
     EXPECT_TRUE(bundleInfo.isKeepAlive);
     EXPECT_TRUE(bundleInfo.singleUser);
