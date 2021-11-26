@@ -83,7 +83,6 @@ struct App {
     std::string vendor;
     Version version;
     ApiVersion apiVersion;
-    bool debug = false;
 };
 
 struct ReqVersion {
@@ -124,6 +123,7 @@ struct Device {
     bool supportBackup = false;
     bool compressNativeLibs = true;
     Network network;
+    bool debug = false;
 };
 // config.json  deviceConfig
 struct DeviceConfig {
@@ -407,14 +407,6 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_DEBUG,
-        app.debug,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ReqVersion &reqVersion)
@@ -590,6 +582,14 @@ void from_json(const nlohmann::json &jsonObject, Device &device)
         jsonObjectEnd,
         BUNDLE_DEVICE_CONFIG_PROFILE_KEY_SUPPORT_BACKUP,
         device.supportBackup,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DEBUG,
+        device.debug,
         JsonType::BOOLEAN,
         false,
         parseResult,
@@ -1870,7 +1870,7 @@ bool TransformToInfo(const ProfileReader::ConfigJson &configJson, ApplicationInf
         applicationInfo.supportedModes = 0;
     }
     applicationInfo.process = configJson.deveicConfig.defaultDevice.process;
-    applicationInfo.debug = configJson.app.debug;
+    applicationInfo.debug = configJson.deveicConfig.defaultDevice.debug;
     applicationInfo.enabled = true;
     return true;
 }
