@@ -168,7 +168,9 @@ HWTEST_F(AmsAbilityStateTest, FWK_SaveAbilityState_0200, Function | MediumTest |
 {
     StartAbility(firstAbilityName, bundleName);
     std::string data;
-    DummyConfiguration configuration {"orientation#"};
+    Configuration configuration;
+    std::string val = "ZH-HANS";
+    configuration.AddItem( OHOS::AAFwk::GlobalConfigurationKey::SYSTEM_LANGUAGE, val);
     bool result = false;
 
     for (int i = 0; i < stLevel_.AMSLevel; i++) {
