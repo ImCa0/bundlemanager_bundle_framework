@@ -226,6 +226,8 @@ void BmsBundleKitServiceTest::MockInstallBundle(
     appInfo.cacheDir = CACHE_DIR;
     appInfo.flags = APPLICATION_INFO_FLAGS;
     appInfo.enabled = true;
+    appInfo.unremovable = false;
+    appInfo.singleUser = true;
 
     BundleInfo bundleInfo;
     bundleInfo.name = bundleName;
@@ -240,6 +242,8 @@ void BmsBundleKitServiceTest::MockInstallBundle(
     bundleInfo.isKeepAlive = true;
     bundleInfo.isDifferentName = true;
     bundleInfo.jointUserId = BUNDLE_JOINT_USERID;
+    bundleInfo.unremovable = false;
+    bundleInfo.singleUser = true;
 
     InnerModuleInfo moduleInfo;
     ReqPermission reqPermission1 = {.name = "permission1"};
@@ -473,7 +477,10 @@ void BmsBundleKitServiceTest::CheckBundleInfo(const std::string &bundleName, con
     EXPECT_EQ(bundleName, bundleInfo.applicationInfo.bundleName);
     EXPECT_EQ(abilitySize, static_cast<uint32_t>(bundleInfo.abilityInfos.size()));
     EXPECT_EQ(true, bundleInfo.isDifferentName);
-    EXPECT_EQ(BUNDLE_JOINT_USERID, bundleInfo.jointUserId);
+    EXPECT_EQ(BUNDLE_JOINT_USERID, bundleInfo.jointUserId);    
+    EXPECT_FALSE(bundleInfo.unremovable);
+    EXPECT_TRUE(bundleInfo.isKeepAlive);
+    EXPECT_TRUE(bundleInfo.singleUser);
 }
 
 void BmsBundleKitServiceTest::CheckBundleArchiveInfo(const std::string &bundleName, const std::string &moduleName,
@@ -511,6 +518,8 @@ void BmsBundleKitServiceTest::CheckApplicationInfo(
     EXPECT_EQ(CODE_PATH, appInfo.codePath);
     EXPECT_EQ(permissionSize, static_cast<uint32_t>(appInfo.permissions.size()));
     EXPECT_EQ(APPLICATION_INFO_FLAGS, appInfo.flags);
+    EXPECT_TRUE(appInfo.singleUser);
+    EXPECT_FALSE(appInfo.unremovable);
 }
 
 void BmsBundleKitServiceTest::CheckAbilityInfo(

@@ -46,6 +46,8 @@ const nlohmann::json CONFIG_JSON = R"(
     {
         "app": {
             "bundleName": "com.example.hiworld.himusic",
+            "unremovable": true,
+            "singleUser": true,
             "vendor": "example",
             "version": {
                 "code": 2,
@@ -59,6 +61,7 @@ const nlohmann::json CONFIG_JSON = R"(
         },
         "deviceConfig": {
             "default": {
+                "keepAlive":true,
             }
         },
         "module": {
