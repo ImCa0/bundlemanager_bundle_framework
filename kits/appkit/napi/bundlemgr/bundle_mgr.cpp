@@ -25,6 +25,9 @@
 #include "ipc_skeleton.h"
 #include "bundle_constants.h"
 
+namespace OHOS {
+namespace AppExecFwk {
+
 using namespace OHOS;
 using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
@@ -3182,7 +3185,8 @@ napi_value GetShortcutInfos(napi_env env, napi_callback_info info)
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     AsyncShortcutInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow)
-        AsyncShortcutInfosCallbackInfo {.env = env, .asyncWork = nullptr, .deferred = nullptr, .bundleName = bundleName};
+        AsyncShortcutInfosCallbackInfo {.env = env, .asyncWork = nullptr, .deferred = nullptr,
+            .bundleName = bundleName};
     if (asyncCallbackInfo == nullptr) {
         return nullptr;
     }
@@ -4190,3 +4194,6 @@ void CreateInstallErrorCodeObject(napi_env env, napi_value value)
         napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR), &nBmsServiceError));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_BMS_SERVICE_ERROR", nBmsServiceError));
 }
+
+}  // namespace AppExecFwk
+}  // namespace OHOS
