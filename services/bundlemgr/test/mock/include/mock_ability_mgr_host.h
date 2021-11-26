@@ -196,7 +196,7 @@ public:
         return 0;
     }
 
-    int UpdateConfiguration(const DummyConfiguration &config) override
+    int UpdateConfiguration(const Configuration &config) override
     {
         return 0;
     }

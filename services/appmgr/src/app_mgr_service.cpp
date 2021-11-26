@@ -306,9 +306,8 @@ void AppMgrService::GetSystemMemoryAttr(SystemMemoryAttr &memoryInfo, std::strin
 
     memoryInfo.availSysMem_ = systemMemInfo.GetMemFree();
     memoryInfo.totalSysMem_ = systemMemInfo.GetMemTotal();
-    memoryInfo.threshold_ = memThreshold;
-    memoryInfo.isSysInlowMem_ =
-        memoryInfo.availSysMem_ < static_cast<int64_t>((memoryInfo.totalSysMem_ * memoryInfo.threshold_ / percentage));
+    memoryInfo.threshold_ = static_cast<int64_t>(memoryInfo.totalSysMem_ * memThreshold / percentage);
+    memoryInfo.isSysInlowMem_ = memoryInfo.availSysMem_ < memoryInfo.threshold_;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

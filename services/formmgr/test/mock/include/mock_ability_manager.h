@@ -31,7 +31,7 @@ public:
     {}
 
     virtual ~MockAbilityMgrProxy() = default;
-    virtual int UpdateConfiguration(const AAFwk::DummyConfiguration &config) override
+    virtual int UpdateConfiguration(const Configuration &config) override
     {
         return 0;
     }
@@ -281,7 +281,7 @@ public:
         sem_.Post();
     }
 
-    virtual int UpdateConfiguration(const AAFwk::DummyConfiguration &config) override
+    virtual int UpdateConfiguration(const Configuration &config) override
     {
         return 0;
     }
