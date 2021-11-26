@@ -76,6 +76,7 @@ const AbilityType ABILITY_TYPE = AbilityType::PAGE;
 const DisplayOrientation ORIENTATION = DisplayOrientation::PORTRAIT;
 const LaunchMode LAUNCH_MODE = LaunchMode::SINGLETON;
 const uint32_t FORM_ENTITY = 1;
+const uint32_t BACKGROUND_MODES = 1;
 const std::vector<std::string> CONFIG_CHANGES = {"locale"};
 const int DEFAULT_FORM_HEIGHT = 100;
 const int DEFAULT_FORM_WIDTH = 200;
@@ -408,6 +409,7 @@ AbilityInfo BmsBundleKitServiceTest::MockAbilityInfo(
     abilityInfo.orientation = ORIENTATION;
     abilityInfo.launchMode = LAUNCH_MODE;
     abilityInfo.configChanges = {"locale"};
+    abilityInfo.backgroundModes = 1;
     abilityInfo.formEntity = 1;
     abilityInfo.defaultFormHeight = DEFAULT_FORM_HEIGHT;
     abilityInfo.defaultFormWidth = DEFAULT_FORM_WIDTH;
@@ -539,6 +541,7 @@ void BmsBundleKitServiceTest::CheckAbilityInfo(
     EXPECT_EQ(false, abilityInfo.supportPipMode);
     EXPECT_EQ(TARGET_ABILITY, abilityInfo.targetAbility);
     EXPECT_EQ(CONFIG_CHANGES, abilityInfo.configChanges);
+    EXPECT_EQ(BACKGROUND_MODES, abilityInfo.backgroundModes);
     EXPECT_EQ(FORM_ENTITY, abilityInfo.formEntity);
     EXPECT_EQ(DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight);
     EXPECT_EQ(DEFAULT_FORM_WIDTH, abilityInfo.defaultFormWidth);
@@ -577,6 +580,7 @@ void BmsBundleKitServiceTest::CheckAbilityInfos(
         EXPECT_EQ(false, abilityInfo.supportPipMode);
         EXPECT_EQ(TARGET_ABILITY, abilityInfo.targetAbility);
         EXPECT_EQ(CONFIG_CHANGES, abilityInfo.configChanges);
+        EXPECT_EQ(BACKGROUND_MODES, abilityInfo.backgroundModes);
         EXPECT_EQ(FORM_ENTITY, abilityInfo.formEntity);
         EXPECT_EQ(DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight);
         EXPECT_EQ(DEFAULT_FORM_WIDTH, abilityInfo.defaultFormWidth);

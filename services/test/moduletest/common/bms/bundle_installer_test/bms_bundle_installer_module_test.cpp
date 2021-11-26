@@ -134,6 +134,7 @@ protected:
                     "configChanges": [
                         "locale"
                     ],
+                    "backgroundModes": 1,
                     "formEnabled": true,
                     "formEntity": 1,
                     "minFormHeight": 0,

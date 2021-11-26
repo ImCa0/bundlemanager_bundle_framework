@@ -97,6 +97,7 @@ protected:
                             "description" : "$string:results_description"
                         }]
                     },
+                    "backgroundModes": 1,
                     "isLauncherAbility": true,
                     "isNativeAbility": false,
                     "supportPipMode" : false,

@@ -65,6 +65,17 @@ const std::map<std::string, FormsColorMode> formColorModeMap = {
     {"dark", FormsColorMode::DARK_MODE},
     {"light", FormsColorMode::LIGHT_MODE}
 };
+std::map<std::string, uint32_t> backgroundModeMap = {
+    {KEY_DATA_TRANSFER, VALUE_DATA_TRANSFER},
+    {KEY_AUDIO_PLAYBACK, VALUE_AUDIO_PLAYBACK},
+    {KEY_AUDIO_RECORDING, VALUE_AUDIO_RECORDING},
+    {KEY_LOCATION, VALUE_LOCATION},
+    {KEY_BLUETOOTH_INTERACTION, VALUE_BLUETOOTH_INTERACTION},
+    {KEY_MULTI_DEVICE_CONNECTION, VALUE_MULTI_DEVICE_CONNECTION},
+    {KEY_WIFI_INTERACTION, VALUE_WIFI_INTERACTION},
+    {KEY_VOIP, VALUE_VOIP},
+    {KEY_TASK_KEEPING, VALUE_TASK_KEEPING}
+};
 
 struct Version {
     int32_t code = 0;
@@ -1950,6 +1961,17 @@ void GetMetaData(MetaData &metaData, const ProfileReader::MetaData &profileMetaD
     }
 }
 
+uint32_t GetBackgroundModes(const std::vector<std::string>& backgroundModes)
+{
+    uint32_t backgroundMode = 0;
+    for (const auto& item : backgroundModes) {
+        if (ProfileReader::backgroundModeMap.find(item) != ProfileReader::backgroundModeMap.end()) {
+            backgroundMode |= ProfileReader::backgroundModeMap[item];
+        }
+    }
+    return backgroundMode;
+}
+
 bool TransformToInfo(const ProfileReader::ConfigJson &configJson, InnerModuleInfo &innerModuleInfo)
 {
     innerModuleInfo.modulePackage = configJson.module.package;
@@ -2046,6 +2068,7 @@ bool TransformToInfo(
     abilityInfo.defaultFormWidth = ability.form.defaultWidth;
     GetMetaData(abilityInfo.metaData, ability.metaData);
     abilityInfo.formEnabled = ability.formsEnabled;
+    abilityInfo.backgroundModes = GetBackgroundModes(ability.backgroundModes);
     return true;
 }
 
