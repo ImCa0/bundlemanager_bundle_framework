@@ -39,11 +39,10 @@ std::string FwkAbilityState_Event_Resp_B = "resp_com_ohos_amsst_FwkAbilityStateB
 std::string FwkAbilityState_Event_Requ_B = "requ_com_ohos_amsst_FwkAbilityStateB";
 constexpr int onActive = 1;
 constexpr int onBackground = 2;
-// constexpr int onStop = 3;
 constexpr int WAIT_TIME = 500;
 constexpr int DELAY = 10;
 }  // namespace
-class AmsAbilityStateTest : public testing::Test {
+class AmsAbilityStateAgeManualTest : public testing::Test {
 public:
     static void SetUpTestCase(void);
     static void TearDownTestCase(void);
@@ -53,7 +52,7 @@ public:
     static bool SubscribeEvent();
     class AppEventSubscriber : public OHOS::EventFwk::CommonEventSubscriber {
     public:
-        explicit AppEventSubscriber(const OHOS::EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
+        explicit AppEventSubscriber(const OHOS::EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp) {};
         virtual void OnReceiveEvent(const OHOS::EventFwk::CommonEventData &data) override;
         ~AppEventSubscriber() = default;
     };
@@ -65,12 +64,12 @@ public:
     static std::shared_ptr<AppEventSubscriber> subscriber_;
 };
 
-Event AmsAbilityStateTest::event = OHOS::STtools::Event();
-sptr<IAbilityManager> AmsAbilityStateTest::abilityMs = nullptr;
-StressTestLevel AmsAbilityStateTest::stLevel_{};
-std::shared_ptr<AmsAbilityStateTest::AppEventSubscriber> AmsAbilityStateTest::subscriber_ = nullptr;
+Event AmsAbilityStateAgeManualTest::event = OHOS::STtools::Event();
+sptr<IAbilityManager> AmsAbilityStateAgeManualTest::abilityMs = nullptr;
+StressTestLevel AmsAbilityStateAgeManualTest::stLevel_ {};
+std::shared_ptr<AmsAbilityStateAgeManualTest::AppEventSubscriber> AmsAbilityStateAgeManualTest::subscriber_ = nullptr;
 
-void AmsAbilityStateTest::SetUpTestCase(void)
+void AmsAbilityStateAgeManualTest::SetUpTestCase(void)
 {
     if (!SubscribeEvent()) {
         GTEST_LOG_(INFO) << "SubscribeEvent error";
@@ -83,18 +82,18 @@ void AmsAbilityStateTest::SetUpTestCase(void)
               << "CES : " << stLevel_.CESLevel << std::endl;
     stLevel_.AMSLevel = 1;
 }
-void AmsAbilityStateTest::TearDownTestCase(void)
+void AmsAbilityStateAgeManualTest::TearDownTestCase(void)
 {
     CommonEventManager::UnSubscribeCommonEvent(subscriber_);
 }
 
-void AmsAbilityStateTest::SetUp()
+void AmsAbilityStateAgeManualTest::SetUp()
 {
     std::vector<std::string> hapNameList = {"fwkAbilityState"};
     STAbilityUtil::InstallHaps(hapNameList);
 }
 
-void AmsAbilityStateTest::TearDown()
+void AmsAbilityStateAgeManualTest::TearDown()
 {
     std::vector<std::string> bundleNameList = {
         bundleName,
@@ -105,7 +104,7 @@ void AmsAbilityStateTest::TearDown()
     STAbilityUtil::CleanMsg(event);
 }
 
-void AmsAbilityStateTest::AppEventSubscriber::OnReceiveEvent(const CommonEventData &data)
+void AmsAbilityStateAgeManualTest::AppEventSubscriber::OnReceiveEvent(const CommonEventData &data)
 {
     GTEST_LOG_(INFO) << "OnReceiveEvent: event=" << data.GetWant().GetAction();
     GTEST_LOG_(INFO) << "OnReceiveEvent: data=" << data.GetData();
@@ -113,7 +112,7 @@ void AmsAbilityStateTest::AppEventSubscriber::OnReceiveEvent(const CommonEventDa
     STAbilityUtil::Completed(event, data.GetWant().GetAction(), data.GetCode(), data.GetData());
 }
 
-bool AmsAbilityStateTest::SubscribeEvent()
+bool AmsAbilityStateAgeManualTest::SubscribeEvent()
 {
     std::vector<std::string> eventList = {
         FwkAbilityState_Event_Resp_A,
@@ -129,12 +128,12 @@ bool AmsAbilityStateTest::SubscribeEvent()
     return CommonEventManager::SubscribeCommonEvent(subscriber);
 }
 
-void AmsAbilityStateTest::StartAbility(const std::string &abilityName, const std::string &bundleName)
+void AmsAbilityStateAgeManualTest::StartAbility(const std::string &abilityName, const std::string &bundleName)
 {
     std::map<std::string, std::string> params;
     Want want = STAbilityUtil::MakeWant("device", abilityName, bundleName, params);
     ErrCode result = STAbilityUtil::StartAbility(want, abilityMs, WAIT_TIME);
-    GTEST_LOG_(INFO) << "AmsAbilityStateTest::StartAbility : " << result;
+    GTEST_LOG_(INFO) << "AmsAbilityStateAgeManualTest::StartAbility : " << result;
     EXPECT_EQ(0, STAbilityUtil::WaitCompleted(event, FwkAbilityState_Event_Resp_A, onActive, DELAY));
 }
 
@@ -143,7 +142,7 @@ void AmsAbilityStateTest::StartAbility(const std::string &abilityName, const std
  * @tc.name      : RestoreAbilityState aged
  * @tc.desc      : RestoreAbilityState not called when aging time expired
  */
-HWTEST_F(AmsAbilityStateTest, FWK_RestoreAbilityStateAged_0100, Function | MediumTest | Level1)
+HWTEST_F(AmsAbilityStateAgeManualTest, FWK_RestoreAbilityStateAged_0100, Function | MediumTest | Level1)
 {
     std::string data;
     Want wantEntity;

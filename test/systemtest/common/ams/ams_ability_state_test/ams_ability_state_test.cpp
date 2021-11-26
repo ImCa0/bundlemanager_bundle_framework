@@ -52,7 +52,7 @@ public:
     static bool SubscribeEvent();
     class AppEventSubscriber : public OHOS::EventFwk::CommonEventSubscriber {
     public:
-        explicit AppEventSubscriber(const OHOS::EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp){};
+        explicit AppEventSubscriber(const OHOS::EventFwk::CommonEventSubscribeInfo &sp) : CommonEventSubscriber(sp) {};
         virtual void OnReceiveEvent(const OHOS::EventFwk::CommonEventData &data) override;
         ~AppEventSubscriber() = default;
     };
@@ -67,7 +67,7 @@ public:
 
 Event AmsAbilityStateTest::event = OHOS::STtools::Event();
 sptr<IAbilityManager> AmsAbilityStateTest::abilityMs = nullptr;
-StressTestLevel AmsAbilityStateTest::stLevel_{};
+StressTestLevel AmsAbilityStateTest::stLevel_ {};
 std::shared_ptr<AmsAbilityStateTest::AppEventSubscriber> AmsAbilityStateTest::subscriber_ = nullptr;
 
 void AmsAbilityStateTest::SetUpTestCase(void)
@@ -149,7 +149,7 @@ void AmsAbilityStateTest::CheckBackGroundState(const std::string &abilityName, b
     EXPECT_NE(pos, result.end());
     MTDumpUtil::GetInstance()->GetAll("State", dumpInfo, result);
     EXPECT_TRUE(pos < result.end());
-    if (true == bIsBackGround) {
+    if (bIsBackGround) {
         EXPECT_EQ(*pos, "BACKGROUND");
     } else {
         EXPECT_NE(*pos, "BACKGROUND");
