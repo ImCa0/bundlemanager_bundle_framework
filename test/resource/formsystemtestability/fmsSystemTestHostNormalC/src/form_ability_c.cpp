@@ -105,6 +105,7 @@ void FormAbilityC::FMS_acquireForm_3200(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3200, EVENT_CODE_3200, "true");
     } else {
         APP_LOGE("AcquireForm error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3200, EVENT_CODE_3200, "false");

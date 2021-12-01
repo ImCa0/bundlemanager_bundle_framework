@@ -50,6 +50,7 @@ void FormAbilityNotSys::FMS_acquireForm_0100()
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100, "true");
     } else {
         APP_LOGE("AcquireForm error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_0100, EVENT_CODE_100, "false");
@@ -62,6 +63,7 @@ void FormAbilityNotSys::FMS_deleteForm_0100()
     bool bResult = DeleteForm(formId);
     if (bResult) {
         APP_LOGI("[FMS_deleteForm_0100] end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0100, EVENT_CODE_100, "true");
     } else {
         APP_LOGE("[FMS_deleteForm_0100] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0100, EVENT_CODE_100, "false");
@@ -75,6 +77,7 @@ void FormAbilityNotSys::FMS_releaseForm_0100()
     bool bResult = ReleaseForm(formId, isReleaseCache);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0100] end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0100, EVENT_CODE_100, "true");
     } else {
         APP_LOGE("[FMS_releaseForm_0100] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0100, EVENT_CODE_100, "false");

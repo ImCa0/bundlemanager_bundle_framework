@@ -97,9 +97,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_0300(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_310, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_310, "false");
     }
 }
 void FormAbilityReleaseForm::FMS_releaseForm_0400(std::string data)
@@ -118,9 +119,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_0400(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_410, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_410, "false");
     }
 }
 
@@ -153,9 +155,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_0600(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_610, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_610, "false");
     }
 }
 
@@ -175,9 +178,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_0700(std::string data)
     bool bResult = AcquireForm(atoll(data.c_str()), want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_710, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_700, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_710, "false");
     }
 }
 
@@ -197,9 +201,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_0800(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_810, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_810, "false");
     }
 }
 void FormAbilityReleaseForm::FMS_releaseForm_0900(std::string data)
@@ -218,9 +223,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_0900(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_910, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_910, "false");
     }
 }
 
@@ -240,9 +246,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_1000(std::string data)
     bool bResult = AcquireForm(atoll(data.c_str()), want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1010, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1010, "false");
     }
 }
 
@@ -262,9 +269,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_1100(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1110, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1110, "false");
     }
 }
 
@@ -284,9 +292,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_1200(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1210, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1210, "false");
     }
 }
 
@@ -306,9 +315,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_1300(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1310, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1310, "false");
     }
 }
 
@@ -328,9 +338,10 @@ void FormAbilityReleaseForm::FMS_releaseForm_1400(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1410, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1410, "false");
     }
 }
 void FormAbilityReleaseForm::FMS_releaseForm_common_del(std::string data)
@@ -476,16 +487,21 @@ void FormAbilityReleaseForm::ReleaseForm_1300(int64_t form_id, std::string lastF
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, std::to_string(form_id));
     } else {
         bool isReleaseCache = true;
-        bool bResult1 = ReleaseForm(form_id, isReleaseCache);
         bool bResult2 = ReleaseForm(atoll(lastFormId.c_str()), isReleaseCache);
-        Clear("FMS_releaseForm_1300", form_id);
-        Clear("FMS_releaseForm_1300", atoll(lastFormId.c_str()));
-        if (bResult1 && bResult2) {
+        if (bResult2) {
             APP_LOGI("%{public}s ReleaseForm end", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, "true");
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, std::to_string(atoll(lastFormId.c_str())));
         } else {
             APP_LOGE("%{public}s ReleaseForm error", __func__);
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, "false");
+        }
+        bool bResult1 = ReleaseForm(form_id, isReleaseCache);
+        if (bResult1) {
+            APP_LOGI("%{public}s ReleaseForm end", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1301, std::to_string(form_id));
+        } else {
+            APP_LOGE("%{public}s ReleaseForm error", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1301, "false");
         }
     }
 }
@@ -493,10 +509,9 @@ void FormAbilityReleaseForm::ReleaseForm_1400(int64_t form_id)
 {
     bool isReleaseCache = true;
     bool bResult = ReleaseForm(form_id, isReleaseCache);
-    Clear("FMS_releaseForm_1400", form_id);
     if (bResult) {
         APP_LOGI("%{public}s ReleaseForm end", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400, "true");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400, std::to_string(form_id));
     } else {
         APP_LOGE("%{public}s ReleaseForm error", __func__);
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400, "false");
@@ -617,7 +632,8 @@ void FormEventSubscriberForReleaseForm::OnReceiveEvent(const CommonEventData &da
     if ((data.GetCode() == EVENT_CODE_1300 && data.GetData() == "") ||
         eventName == FORM_EVENT_REQ_RELEASE_FORM_0700 || eventName == FORM_EVENT_REQ_RELEASE_FORM_0800 ||
         eventName == FORM_EVENT_REQ_RELEASE_FORM_0900 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1000 ||
-        eventName == FORM_EVENT_REQ_RELEASE_FORM_1100 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1200) {
+        eventName == FORM_EVENT_REQ_RELEASE_FORM_1100 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1200 ||
+        eventName == FORM_EVENT_REQ_RELEASE_FORM_1300 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1400) {
         return;
     } else {
         CommonEventManager::UnSubscribeCommonEvent(ability_->subscriber_);

@@ -96,6 +96,7 @@ void FormAbilityB::FMS_acquireForm_1400(std::string data)
     bool bResult = AcquireForm(formId, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1400, EVENT_CODE_1400, "true");
     } else {
         APP_LOGE("AcquireForm error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1400, EVENT_CODE_1400, "false");
@@ -119,9 +120,10 @@ void FormAbilityB::FMS_acquireForm_1500(std::string data)
     bool bResult = AcquireForm(formId, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1500, EVENT_CODE_1501, "true");
     } else {
         APP_LOGE("AcquireForm error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1500, EVENT_CODE_1500, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1500, EVENT_CODE_1501, "");
     }
 }
 
@@ -142,9 +144,10 @@ void FormAbilityB::FMS_acquireForm_1800_2(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1822, "true");
     } else {
         APP_LOGE("AcquireForm error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1820, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_1800_2, EVENT_CODE_1822, "");
     }
 }
 void FormAbilityB::FMS_acquireForm_1800_3(std::string data)
@@ -181,6 +184,7 @@ void FormAbilityB::FMS_acquireForm_2400_1(std::string data)
     bool bResult = CastTempForm(formId);
     if (bResult) {
         APP_LOGI("CastTempForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_2400_1, EVENT_CODE_2410, "true");
     } else {
         APP_LOGE("CastTempForm error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_2400_1, EVENT_CODE_2410, "false");

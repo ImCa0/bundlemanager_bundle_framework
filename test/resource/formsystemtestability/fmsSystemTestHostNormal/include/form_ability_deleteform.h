@@ -32,6 +32,8 @@ public:
     void FMS_deleteForm_0500(std::string data);
     void FMS_deleteForm_0600(std::string data);
     void FMS_deleteForm_0700(std::string data);
+    void FMS_deleteForm_0700_1(std::string data);
+    void FMS_deleteForm_0700_2(std::string data);
     void FMS_deleteForm_0800(std::string data);
     void FMS_deleteForm_0900(std::string data);
     void FMS_deleteForm_1000(std::string data);
@@ -52,11 +54,11 @@ public:
     void FMS_acquire_tempForm_batch(std::string data);
     void FMS_acquireForm_batch(std::string data);
     void FMS_deleteFormBatch(std::string data);
-
+    void FMS_deleteFormCommon(std::string data);
     std::shared_ptr<FormEventSubscriberForDeleteForm> subscriber_;
     class AcquireFormCallback : public FormCallback {
     public:
-        AcquireFormCallback(std::string name):caseName_(name)
+        AcquireFormCallback(std::string name, int code):caseName_(name), code_(code)
         {
         }
         virtual ~AcquireFormCallback() = default;
@@ -65,6 +67,7 @@ public:
         void OnFormUninstall(const int64_t formId) const override;
         FormAbilityDeleteForm *ability_;
         std::string caseName_;
+        int code_ = 0;
     };
 protected:
     virtual void Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
@@ -82,6 +85,8 @@ private:
     void DeleteForm_0500(int64_t form_id);
     void DeleteForm_0600(int64_t form_id);
     void DeleteForm_0700(int64_t form_id);
+    void DeleteForm_0700_1(int64_t form_id);
+    void DeleteForm_0700_2(int64_t form_id);
     void DeleteForm_0800(int64_t form_id);
     void DeleteForm_0900(int64_t form_id);
     void DeleteForm_1000(int64_t form_id);

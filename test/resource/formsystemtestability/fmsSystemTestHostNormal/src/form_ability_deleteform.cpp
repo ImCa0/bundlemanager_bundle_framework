@@ -37,14 +37,19 @@ void FormAbilityDeleteForm::AcquireFormCallback::OnUpdate(const int32_t result, 
 {
     APP_LOGI("%{public}s called", __func__);
     APP_LOGI("%{public}s receive formData:%{public}s", __func__, formJsInfo.formData.c_str());
+    if (this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_1 ||
+        this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_2) {
+        FormTestUtils::PublishEvent(this->caseName_, this->code_, std::to_string(formJsInfo.formId).c_str());
+    }
+
     if (this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0300 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0400
-        || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0800
+        || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1701
+        || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0700_2 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0800
         || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_0900 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1000
         || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1100 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1200
         || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1400 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1500
         || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1501 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1600
-        || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1601 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1700
-        || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1701) {
+        || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1601 || this->caseName_ == FORM_EVENT_RECV_DELETE_FORM_1700) {
         ability_->FMS_deleteForm_common(formJsInfo.formId, this->caseName_);
     }
 }
@@ -66,6 +71,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_common(int64_t formId, std::string ca
         DeleteForm_0600(formId);
     } else if (caseName == FORM_EVENT_RECV_DELETE_FORM_0700) {
         DeleteForm_0700(formId);
+    } else if (caseName == FORM_EVENT_RECV_DELETE_FORM_0700_1) {
+        DeleteForm_0700_1(formId);
+    } else if (caseName == FORM_EVENT_RECV_DELETE_FORM_0700_2) {
+        DeleteForm_0700_2(formId);
     } else if (caseName == FORM_EVENT_RECV_DELETE_FORM_0800) {
         DeleteForm_0800(formId);
     } else if (caseName == FORM_EVENT_RECV_DELETE_FORM_0900) {
@@ -98,7 +107,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_common(int64_t formId, std::string ca
 void FormAbilityDeleteForm::FMS_deleteForm_0300(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0300);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_300);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -111,15 +120,16 @@ void FormAbilityDeleteForm::FMS_deleteForm_0300(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_310, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_300, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0300, EVENT_CODE_310, "false");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_0400(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0400);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_400);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -132,9 +142,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_0400(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_410, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_400, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0400, EVENT_CODE_410, "false");
     }
 }
 
@@ -155,7 +166,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_0600(std::string data)
 {
     APP_LOGI("%{public}s start[%{public}s]", __func__, data.c_str());
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0600);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0600, EVENT_CODE_600);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -168,16 +179,17 @@ void FormAbilityDeleteForm::FMS_deleteForm_0600(std::string data)
     bool bResult = AcquireForm(atoll(data.c_str()), want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0600, EVENT_CODE_610, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0600, EVENT_CODE_600, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0600, EVENT_CODE_610, "false");
     }
 }
 
 void FormAbilityDeleteForm::FMS_deleteForm_0700(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0700);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_700);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -190,16 +202,62 @@ void FormAbilityDeleteForm::FMS_deleteForm_0700(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_710, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_700, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_710, "false");
     }
 }
-
+void FormAbilityDeleteForm::FMS_deleteForm_0700_1(std::string data)
+{
+    APP_LOGI("%{public}s start.", __func__);
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0700_1, EVENT_CODE_700_1);
+    callback->ability_ = this;
+    // Set Want info begin
+    Want want;
+    want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
+    want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME2, FORM_PROVIDER_ABILITY_NAME2);
+    // Set Want info end
+    bool bResult = AcquireForm(0, want, callback);
+    if (bResult) {
+        APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_1, EVENT_CODE_710_1, "true");
+    } else {
+        APP_LOGE("%{public}s AcquireForm error.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_1, EVENT_CODE_710_1, "false");
+    }
+}
+void FormAbilityDeleteForm::FMS_deleteForm_0700_2(std::string data)
+{
+    APP_LOGI("%{public}s start.", __func__);
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_700_2);
+    callback->ability_ = this;
+    // Set Want info begin
+    Want want;
+    want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
+    want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME2, FORM_PROVIDER_ABILITY_NAME2);
+    // Set Want info end
+    bool bResult = AcquireForm(0, want, callback);
+    if (bResult) {
+        APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_710_2, "true");
+    } else {
+        APP_LOGE("%{public}s AcquireForm error.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_710_2, "false");
+    }
+}
 void FormAbilityDeleteForm::FMS_deleteForm_0800(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0800);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_800);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -212,15 +270,16 @@ void FormAbilityDeleteForm::FMS_deleteForm_0800(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_810, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_800, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0800, EVENT_CODE_810, "false");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_0900(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0900);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -233,16 +292,17 @@ void FormAbilityDeleteForm::FMS_deleteForm_0900(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_910, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_910, "false");
     }
 }
 
 void FormAbilityDeleteForm::FMS_deleteForm_1000(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1000);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -255,16 +315,17 @@ void FormAbilityDeleteForm::FMS_deleteForm_1000(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1010, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1010, "false");
     }
 }
 
 void FormAbilityDeleteForm::FMS_deleteForm_1100(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1100);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1100, EVENT_CODE_1100);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -277,16 +338,17 @@ void FormAbilityDeleteForm::FMS_deleteForm_1100(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1100, EVENT_CODE_1110, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1100, EVENT_CODE_1100, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1100, EVENT_CODE_1110, "false");
     }
 }
 
 void FormAbilityDeleteForm::FMS_deleteForm_1200(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1200);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1200, EVENT_CODE_1200);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -303,9 +365,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_1200(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1200, EVENT_CODE_1210, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1200, EVENT_CODE_1200, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1200, EVENT_CODE_1210, "false");
     }
 }
 
@@ -315,7 +378,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1201(std::string data)
     bool bResult = DeleteForm(atoll(data.c_str()));
     if (bResult) {
         APP_LOGI("%{public}s DeleteForm end", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1201, EVENT_CODE_1201, "true");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1201, EVENT_CODE_1201, data.c_str());
     } else {
         APP_LOGE("%{public}s DeleteForm error", __func__);
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1201, EVENT_CODE_1201, "false");
@@ -325,7 +388,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1201(std::string data)
 void FormAbilityDeleteForm::FMS_deleteForm_1400(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1400);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1400, EVENT_CODE_1400);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -342,9 +405,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_1400(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1400, EVENT_CODE_1410, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1400, EVENT_CODE_1400, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1400, EVENT_CODE_1410, "false");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_1401(std::string data)
@@ -363,7 +427,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1401(std::string data)
 void FormAbilityDeleteForm::FMS_deleteForm_1500(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1500);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1500, EVENT_CODE_1500);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -376,9 +440,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_1500(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1500, EVENT_CODE_1500_1, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1500, EVENT_CODE_1500, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1500, EVENT_CODE_1500_1, "false");
     }
 }
 
@@ -389,7 +454,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1501(std::string data)
     if (bResult) {
         APP_LOGI("%{public}s DeleteForm end", __func__);
         std::shared_ptr<AcquireFormCallback> callback =
-            std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1501);
+            std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1501, EVENT_CODE_1510);
         callback->ability_ = this;
         // Set Want info begin
         Want want;
@@ -402,13 +467,14 @@ void FormAbilityDeleteForm::FMS_deleteForm_1501(std::string data)
         bool bResult = AcquireForm(0, want, callback);
         if (bResult) {
             APP_LOGI("%{public}s AcquireForm ok.", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1501, EVENT_CODE_1510_1, "acquireSuccess");
         } else {
             APP_LOGE("%{public}s AcquireForm error.", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1501, EVENT_CODE_1510, "acquireError");
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1501, EVENT_CODE_1510_1, "acquireError");
         }
     } else {
         APP_LOGE("%{public}s DeleteForm error", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1501, EVENT_CODE_1510, "deleteError");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1501, EVENT_CODE_1510_1, "deleteError");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_1502(std::string data)
@@ -426,7 +492,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1502(std::string data)
 void FormAbilityDeleteForm::FMS_deleteForm_1600(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1600);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1600, EVENT_CODE_1600);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -439,9 +505,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_1600(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1600, EVENT_CODE_1600_1, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1600, EVENT_CODE_1600, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1600, EVENT_CODE_1600_1, "false");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_1601(std::string data)
@@ -451,7 +518,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1601(std::string data)
     if (bResult) {
         APP_LOGI("%{public}s DeleteForm end", __func__);
         std::shared_ptr<AcquireFormCallback> callback =
-            std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1601);
+            std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1601, EVENT_CODE_1610);
         callback->ability_ = this;
         // Set Want info begin
         Want want;
@@ -464,13 +531,14 @@ void FormAbilityDeleteForm::FMS_deleteForm_1601(std::string data)
         bool bResult = AcquireForm(0, want, callback);
         if (bResult) {
             APP_LOGI("%{public}s AcquireForm ok.", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1601, EVENT_CODE_1610_1, "acquireSuccess");
         } else {
             APP_LOGE("%{public}s AcquireForm error.", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1601, EVENT_CODE_1610, "acquireError");
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1601, EVENT_CODE_1610_1, "acquireError");
         }
     } else {
         APP_LOGE("%{public}s DeleteForm error", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1601, EVENT_CODE_1610, "deleteError");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1601, EVENT_CODE_1610_1, "deleteError");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_1602(std::string data)
@@ -489,7 +557,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1602(std::string data)
 void FormAbilityDeleteForm::FMS_deleteForm_1700(std::string data)
 {
     std::shared_ptr<AcquireFormCallback> callback =
-        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1700);
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1700, EVENT_CODE_1700);
     callback->ability_ = this;
     // Set Want info begin
     Want want;
@@ -502,9 +570,10 @@ void FormAbilityDeleteForm::FMS_deleteForm_1700(std::string data)
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("%{public}s AcquireForm ok.", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1700, EVENT_CODE_1710, "true");
     } else {
         APP_LOGE("%{public}s AcquireForm error.", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1700, EVENT_CODE_1700, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1700, EVENT_CODE_1710, "false");
     }
 }
 
@@ -515,7 +584,7 @@ void FormAbilityDeleteForm::FMS_deleteForm_1701(std::string data)
     if (bResult) {
         APP_LOGI("%{public}s DeleteForm end", __func__);
         std::shared_ptr<AcquireFormCallback> callback =
-            std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1701);
+            std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_DELETE_FORM_1701, EVENT_CODE_1701);
         callback->ability_ = this;
         // Set Want info begin
         Want want;
@@ -528,13 +597,14 @@ void FormAbilityDeleteForm::FMS_deleteForm_1701(std::string data)
         bool bResult = AcquireForm(0, want, callback);
         if (bResult) {
             APP_LOGI("%{public}s AcquireForm ok.", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1701, EVENT_CODE_1711, "acquireSuccess");
         } else {
             APP_LOGE("%{public}s AcquireForm error.", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1701, EVENT_CODE_1701, "acquireError");
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1701, EVENT_CODE_1711, "acquireError");
         }
     } else {
         APP_LOGE("%{public}s DeleteForm error", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1701, EVENT_CODE_1701, "deleteError");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1701, EVENT_CODE_1711, "deleteError");
     }
 }
 void FormAbilityDeleteForm::FMS_deleteForm_1702(std::string data)
@@ -549,6 +619,28 @@ void FormAbilityDeleteForm::FMS_deleteForm_1702(std::string data)
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1702, EVENT_CODE_1702, "false");
     }
 }
+
+void FormAbilityDeleteForm::FMS_deleteFormCommon(std::string strFormId)
+{
+    APP_LOGI("%{public}s called, formId: %{public}s", __func__, strFormId.c_str());
+    if (strFormId.empty()) {
+        APP_LOGE("DeleteForm error, formId is 0");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999, "false");
+        return;
+    }
+    int64_t formId = std::stoll(strFormId);
+    sleep(1);
+    bool bResult = DeleteForm(formId);
+    sleep(1);
+    if (bResult) {
+        APP_LOGI("DeleteForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999, "true");
+    } else {
+        APP_LOGE("DeleteForm error");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999, "false");
+    }
+}
+
 void FormAbilityDeleteForm::FMS_acquire_tempForm_batch(std::string data)
 {
     APP_LOGI("%{public}s called", __func__);
@@ -662,7 +754,28 @@ void FormAbilityDeleteForm::DeleteForm_0700(int64_t form_id)
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700, EVENT_CODE_700, "false");
     }
 }
-
+void FormAbilityDeleteForm::DeleteForm_0700_1(int64_t form_id)
+{
+    bool bResult = DeleteForm(form_id);
+    if (bResult) {
+        APP_LOGI("%{public}s DeleteForm end", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_1, EVENT_CODE_700_1, std::to_string(form_id));
+    } else {
+        APP_LOGE("%{public}s DeleteForm error", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_1, EVENT_CODE_700_1, "false");
+    }
+}
+void FormAbilityDeleteForm::DeleteForm_0700_2(int64_t form_id)
+{
+    bool bResult = DeleteForm(form_id);
+    if (bResult) {
+        APP_LOGI("%{public}s DeleteForm end", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_700_2, std::to_string(form_id));
+    } else {
+        APP_LOGE("%{public}s DeleteForm error", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_700_2, "false");
+    }
+}
 void FormAbilityDeleteForm::DeleteForm_0800(int64_t form_id)
 {
     bool bResult = DeleteForm(form_id);
@@ -690,7 +803,7 @@ void FormAbilityDeleteForm::DeleteForm_0900(int64_t form_id)
         }
     } else {
         APP_LOGE("%{public}s DeleteForm1 error", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0900, EVENT_CODE_900, "false");
     }
 }
 
@@ -702,14 +815,14 @@ void FormAbilityDeleteForm::DeleteForm_1000(int64_t form_id)
         bool realResult = DeleteForm(form_id);
         if (realResult) {
             APP_LOGI("%{public}s DeleteForm end", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "true");
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, std::to_string(form_id));
         } else {
             APP_LOGE("%{public}s DeleteForm error", __func__);
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "false");
         }
     } else {
         APP_LOGE("%{public}s ReleaseForm error", __func__);
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_1000, EVENT_CODE_1000, "false");
     }
 }
 void FormAbilityDeleteForm::DeleteForm_1100(int64_t form_id)
@@ -766,6 +879,8 @@ void FormAbilityDeleteForm::OnStart(const Want &want)
         FORM_EVENT_REQ_DELETE_FORM_0500,
         FORM_EVENT_REQ_DELETE_FORM_0600,
         FORM_EVENT_REQ_DELETE_FORM_0700,
+        FORM_EVENT_REQ_DELETE_FORM_0700_1,
+        FORM_EVENT_REQ_DELETE_FORM_0700_2,
         FORM_EVENT_REQ_DELETE_FORM_0800,
         FORM_EVENT_REQ_DELETE_FORM_0900,
         FORM_EVENT_REQ_DELETE_FORM_1000,
@@ -785,7 +900,8 @@ void FormAbilityDeleteForm::OnStart(const Want &want)
         FORM_EVENT_REQ_DELETE_FORM_1702,
         FORM_EVENT_REQ_ACQUIRE_FORM_BATCH,
         FORM_EVENT_REQ_ACQUIRE_TEMP_FORM_BATCH,
-        FORM_EVENT_REQ_CLEAR_FORM_BATCH
+        FORM_EVENT_REQ_CLEAR_FORM_BATCH,
+        FORM_EVENT_REQ_DELETE_FORM_COMMON
     };
     SubscribeEvent(eventList);
 }
@@ -840,6 +956,8 @@ void FormAbilityDeleteForm::Init(const std::shared_ptr<AbilityInfo> &abilityInfo
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0500] = &FormAbilityDeleteForm::FMS_deleteForm_0500;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0600] = &FormAbilityDeleteForm::FMS_deleteForm_0600;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0700] = &FormAbilityDeleteForm::FMS_deleteForm_0700;
+    memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0700_1] = &FormAbilityDeleteForm::FMS_deleteForm_0700_1;
+    memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0700_2] = &FormAbilityDeleteForm::FMS_deleteForm_0700_2;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0800] = &FormAbilityDeleteForm::FMS_deleteForm_0800;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_0900] = &FormAbilityDeleteForm::FMS_deleteForm_0900;
     memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_1000] = &FormAbilityDeleteForm::FMS_deleteForm_1000;
@@ -860,6 +978,7 @@ void FormAbilityDeleteForm::Init(const std::shared_ptr<AbilityInfo> &abilityInfo
     memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_BATCH] = &FormAbilityDeleteForm::FMS_acquireForm_batch;
     memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_TEMP_FORM_BATCH] = &FormAbilityDeleteForm::FMS_acquire_tempForm_batch;
     memberFuncMap_[FORM_EVENT_REQ_CLEAR_FORM_BATCH] = &FormAbilityDeleteForm::FMS_deleteFormBatch;
+    memberFuncMap_[FORM_EVENT_REQ_DELETE_FORM_COMMON] = &FormAbilityDeleteForm::FMS_deleteFormCommon;
 }
 
 void FormAbilityDeleteForm::handleEvent(std::string action, std::string data)

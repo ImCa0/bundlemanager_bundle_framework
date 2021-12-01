@@ -63,6 +63,7 @@ void FormAbilityNoPerm::FMS_deleteForm_0200()
     bool bResult = DeleteForm(formId);
     if (bResult) {
         APP_LOGI("[FMS_deleteForm_0200] end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200, "true");
     } else {
         APP_LOGE("[FMS_deleteForm_0200] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200, "false");
@@ -76,6 +77,7 @@ void FormAbilityNoPerm::FMS_releaseForm_0200()
     bool bResult = ReleaseForm(formId, isReleaseCache);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0200] end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200, "true");
     } else {
         APP_LOGE("[FMS_releaseForm_0200] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200, "false");

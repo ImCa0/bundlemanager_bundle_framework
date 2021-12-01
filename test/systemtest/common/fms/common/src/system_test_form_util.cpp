@@ -682,5 +682,78 @@ sptr<IRemoteObject> SystemTestFormUtil::GetFmsService()
     std::cout << "SendTransactCmd end." << std::endl;
     return remoteObject;
 }
+
+/**
+* @brief Add forms to storage for st .
+* @return Returns add result.
+*/
+int SystemTestFormUtil::DistributedDataAddForm(const AAFwk::Want &want)
+{
+    sptr<IRemoteObject> remoteObject = GetFmsService();
+    if (!remoteObject) {
+        std::cout << "SendTransactCmd, failed to get remote object." << std::endl;
+        return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
+    }
+
+    MessageParcel data;
+    if (!WriteInterfaceToken(data)) {
+        std::cout << "DistributedDataAddForm, failed to write interface token." << std::endl;
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteParcelable(&want)) {
+        std::cout << "DistributedDataAddForm, failed to write want." << std::endl;
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    MessageOption option;
+    int error = remoteObject->SendRequest(
+        static_cast<uint32_t>(IFormMgr::Message::FORM_MGR_DISTRIBUTED_DATA_ADD_FORM__ST),
+        data,
+        reply,
+        option);
+    if (error != ERR_OK) {
+        std::cout << "DistributedDataAddForm, failed to SendRequest." << std::endl;
+        return ERR_APPEXECFWK_FORM_SEND_FMS_MSG;
+    }
+    return reply.ReadInt32();
+}
+
+/**
+* @brief Delete form form storage for st.
+* @return Returns delete result.
+*/
+int SystemTestFormUtil::DistributedDataDeleteForm(const std::string formId)
+{
+    sptr<IRemoteObject> remoteObject = GetFmsService();
+    if (!remoteObject) {
+        std::cout << "SendTransactCmd, failed to get remote object." << std::endl;
+        return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
+    }
+
+    MessageParcel data;
+    if (!WriteInterfaceToken(data)) {
+        std::cout << "DistributedDataAddForm, failed to write interface token." << std::endl;
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(formId)) {
+        std::cout << "DistributedDataAddForm, failed to write formId." << std::endl;
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    MessageOption option;
+    int error = remoteObject->SendRequest(
+        static_cast<uint32_t>(IFormMgr::Message::FORM_MGR_DISTRIBUTED_DATA_DELETE_FORM__ST),
+        data,
+        reply,
+        option);
+    if (error != ERR_OK) {
+        std::cout << "DistributedDataAddForm, failed to SendRequest." << std::endl;
+        return ERR_APPEXECFWK_FORM_SEND_FMS_MSG;
+    }
+    return reply.ReadInt32();
+}
+
 }  // namespace STtools
 }  // namespace OHOS

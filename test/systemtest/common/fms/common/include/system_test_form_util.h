@@ -320,6 +320,21 @@ public:
     * @return Returns forms count to delete.
     */
     static int ClearFormRecords();
+    /**
+    * @brief Add forms to storage for st .
+    * @return Returns add result.
+    */
+    static int DistributedDataAddForm(const AAFwk::Want &want);
+    /**
+    * @brief Delete form form storage for st.
+    * @return Returns delete result.
+    */
+    static int DistributedDataDeleteForm(const std::string formId);
+        /**
+     * @brief Get form manager service.
+     * @return Returns form manager servic remoteObject.
+     */
+    static sptr<IRemoteObject> GetFmsService();
 private:
     /**
      *
