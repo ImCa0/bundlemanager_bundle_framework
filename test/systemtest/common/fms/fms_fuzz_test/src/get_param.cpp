@@ -29,9 +29,8 @@ namespace OHOS {
 namespace AppExecFwk {
 const int zero = 0;
 const int two = 2;
-const int CHAR_MIN = -128;
-const int CHAR_MAX = 127;
-const int STRING_MAX = 256;
+const int MINCHAR = -128;
+const int MAXCHAR = 127;
 bool GetBoolParam()
 {
     bool param;
@@ -197,7 +196,7 @@ float GetFloatParam()
 char GetCharParam()
 {
     std::random_device rd;
-    static uniform_int_distribution<> u(CHAR_MIN, CHAR_MAX);
+    static uniform_int_distribution<> u(MINCHAR, MAXCHAR);
     static default_random_engine e(rd());
     char param = u(e);
     return param;
