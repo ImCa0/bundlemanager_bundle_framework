@@ -65,7 +65,7 @@ HWTEST_F(FmsFuzzTest, FMS_fuzztest_0100, Function | MediumTest | Level1)
 {
     std::cout << "Begin FMS_fuzztest_0100" << std::endl;
 
-    FormManagerFuzzTest::GetInstance()->StartFuzzTest();
+    FuzzTestManager::GetInstance()->StartFuzzTest();
 
     std::cout << "End FMS_fuzztest_0100" << std::endl;
 }

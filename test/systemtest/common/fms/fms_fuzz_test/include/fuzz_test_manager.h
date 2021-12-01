@@ -16,7 +16,6 @@
 #define FormManagerFuzzTest_H
 
 #include <map>
-#include <memory>
 #include <string>
 #include <unordered_map>
 
@@ -25,13 +24,13 @@ namespace OHOS {
 namespace AppExecFwk {
 class FuzzTestManager {
 public:
-    using std::shared_ptr<FuzzTestManager> Ptr;
+    typedef std::shared_ptr<FuzzTestManager> Ptr;
     ~FuzzTestManager()
     {}
     static Ptr GetInstance()
     {
         if (fuzzTestInstance == nullptr) {
-            fuzzTestInstance = std::shared_ptr<FuzzTestManager>(std::make_shared FuzzTestManager);
+            fuzzTestInstance = std::shared_ptr<FuzzTestManager>(new FuzzTestManager);
         }
         return fuzzTestInstance;
     }
@@ -39,6 +38,9 @@ public:
     void StartFuzzTest();
 
 private:
+    void RegisterFormManagerAbilityA();
+    void RegisterFormManagerAbilityB();
+    void RegisterFormManagerAbilityC();
     void SetJsonFunction(std::string);
     void SetExecutionTimes(uint16_t executionTimes);
     FuzzTestManager();
