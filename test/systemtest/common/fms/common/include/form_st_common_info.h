@@ -241,6 +241,8 @@ const std::string FORM_EVENT_REQ_RELEASE_FORM_1400 = "fms_req_releaseForm_1400";
 const std::string FORM_EVENT_RECV_RELEASE_FORM_1400 = "fms_recv_releaseForm_1400";
 const std::string FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL = "fms_req_releaseForm_common_del";
 const std::string FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL = "fms_recv_releaseForm_common_del";
+const std::string FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001 = "fms_req_releaseForm_common_del_001";
+const std::string FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001 = "fms_recv_releaseForm_common_del_001";
 
 // Stress Test
 const std::string FORM_EVENT_REQ_STRESS_TEST_0100 = "fms_req_stressTest_0100";

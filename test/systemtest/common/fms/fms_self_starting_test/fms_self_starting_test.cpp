@@ -159,6 +159,9 @@ bool FmsSelfStartingTest::CompareA()
             return compare;
         }
         char *token = strtok(formInfos.data(), LINE_SEPARATOR.data());
+        if (token == nullptr) {
+            return false;
+        }
         std::string formInfo;
         while (token != nullptr) {
             formInfo = token;
@@ -168,6 +171,9 @@ bool FmsSelfStartingTest::CompareA()
                 break;
             }
             token = strtok(nullptr, LINE_SEPARATOR.data());
+            if (token == nullptr) {
+                return false;
+            }
         }
 
         if (compare) {
@@ -208,6 +214,9 @@ bool FmsSelfStartingTest::CompareB()
             return compare;
         }
         char *token = strtok(formInfos.data(), LINE_SEPARATOR.data());
+        if (token == nullptr) {
+            return false;
+        }
         std::string formInfo;
         while (token != nullptr) {
             formInfo = token;
@@ -217,6 +226,9 @@ bool FmsSelfStartingTest::CompareB()
                 break;
             }
             token = strtok(nullptr, LINE_SEPARATOR.data());
+            if (token == nullptr) {
+                return false;
+            }
         }
 
         if (compare) {

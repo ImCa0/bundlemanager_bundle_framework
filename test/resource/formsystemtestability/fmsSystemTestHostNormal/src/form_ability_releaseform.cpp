@@ -356,6 +356,18 @@ void FormAbilityReleaseForm::FMS_releaseForm_common_del(std::string data)
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, "false");
     }
 }
+void FormAbilityReleaseForm::FMS_releaseForm_common_del_001(std::string data)
+{
+    APP_LOGI("%{public}s formId: %{public}s", __func__, data.c_str());
+    bool bResult = DeleteForm(atoll(data.c_str()));
+    if (bResult) {
+        APP_LOGI("%{public}s DeleteForm end", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001, EVENT_CODE_101, "true");
+    } else {
+        APP_LOGE("%{public}s DeleteForm error", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001, EVENT_CODE_101, "false");
+    }
+}
 
 void FormAbilityReleaseForm::ReleaseForm_0300(int64_t form_id)
 {
@@ -487,15 +499,6 @@ void FormAbilityReleaseForm::ReleaseForm_1300(int64_t form_id, std::string lastF
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, std::to_string(form_id));
     } else {
         bool isReleaseCache = true;
-        bool bResult2 = ReleaseForm(atoll(lastFormId.c_str()), isReleaseCache);
-        if (bResult2) {
-            APP_LOGI("%{public}s ReleaseForm end", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300,
-                std::to_string(atoll(lastFormId.c_str())));
-        } else {
-            APP_LOGE("%{public}s ReleaseForm error", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, "false");
-        }
         bool bResult1 = ReleaseForm(form_id, isReleaseCache);
         if (bResult1) {
             APP_LOGI("%{public}s ReleaseForm end", __func__);
@@ -503,6 +506,14 @@ void FormAbilityReleaseForm::ReleaseForm_1300(int64_t form_id, std::string lastF
         } else {
             APP_LOGE("%{public}s ReleaseForm error", __func__);
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1301, "false");
+        }
+        bool bResult2 = ReleaseForm(atoll(lastFormId.c_str()), isReleaseCache);
+        if (bResult2) {
+            APP_LOGI("%{public}s ReleaseForm end", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1302, "true");
+        } else {
+            APP_LOGE("%{public}s ReleaseForm error", __func__);
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1302, "false");
         }
     }
 }
@@ -537,7 +548,8 @@ void FormAbilityReleaseForm::OnStart(const Want &want)
         FORM_EVENT_REQ_RELEASE_FORM_1200,
         FORM_EVENT_REQ_RELEASE_FORM_1300,
         FORM_EVENT_REQ_RELEASE_FORM_1400,
-        FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL
+        FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL,
+        FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001
     };
     SubscribeEvent(eventList);
 }
@@ -600,6 +612,7 @@ void FormAbilityReleaseForm::Init(const std::shared_ptr<AbilityInfo> &abilityInf
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_1300] = &FormAbilityReleaseForm::FMS_releaseForm_1300;
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_1400] = &FormAbilityReleaseForm::FMS_releaseForm_1400;
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL] = &FormAbilityReleaseForm::FMS_releaseForm_common_del;
+    memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001] = &FormAbilityReleaseForm::FMS_releaseForm_common_del_001;
 }
 
 void FormAbilityReleaseForm::handleEvent(std::string action, std::string data)
@@ -634,7 +647,8 @@ void FormEventSubscriberForReleaseForm::OnReceiveEvent(const CommonEventData &da
         eventName == FORM_EVENT_REQ_RELEASE_FORM_0700 || eventName == FORM_EVENT_REQ_RELEASE_FORM_0800 ||
         eventName == FORM_EVENT_REQ_RELEASE_FORM_0900 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1000 ||
         eventName == FORM_EVENT_REQ_RELEASE_FORM_1100 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1200 ||
-        eventName == FORM_EVENT_REQ_RELEASE_FORM_1300 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1400) {
+        eventName == FORM_EVENT_REQ_RELEASE_FORM_1300 || eventName == FORM_EVENT_REQ_RELEASE_FORM_1400 ||
+        eventName == FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001) {
         return;
     } else {
         CommonEventManager::UnSubscribeCommonEvent(ability_->subscriber_);

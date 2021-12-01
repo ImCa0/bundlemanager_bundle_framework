@@ -1453,7 +1453,10 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
             GTEST_LOG_(INFO) << "Compare updateAtMin error.";
             break;
         }
-        pos = formInfo.find(" hapSourceDirs [    hapSourceDir [/data/accounts/account_0/applications/com.form.formsystemtestservicea/com.form.formsystemtestservicea]]");
+        std::string hapDirHeader = " hapSourceDirs [    hapSourceDir [";
+        Std::string hapDirPath = "/data/accounts/account_0/applications/" +
+            "com.form.formsystemtestservicea/com.form.formsystemtestservicea]]";
+        pos = formInfo.find(hapDirHeader + hapDirPath);
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare hapSourceDirs error.";
             break;

@@ -655,7 +655,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0700_1, Function | MediumTest | Level
         EXPECT_FALSE(storageRes);
         EXPECT_FALSE(timerResA);
         EXPECT_TRUE(timerResB);
-        FMS_deleteFormDeleteA(formTwo);    
+        FMS_deleteFormDeleteA(formTwo);
     }
     SystemTestFormUtil::CleanMsg(event);
     std::cout << "============END FMS_deleteForm_0700_1" << std::endl;
@@ -712,7 +712,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0700_2, Function | MediumTest | Level
         if (!result) {
             GTEST_LOG_(INFO) << "FMS_deleteForm_0700_2,  result:" << result;
         }
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0700_2,EVENT_CODE_700_2));
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_700_2));
         std::string onDeleteData = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0700_2,
             EVENT_CODE_700_2);
         EXPECT_TRUE(onDeleteData == formTwo);
@@ -794,7 +794,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0800, Function | MediumTest | Level1)
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101));
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, COMMON_EVENT_ON_DELETE,
             FORM_EVENT_TRIGGER_RESULT::FORM_EVENT_TRIGGER_RESULT_OK));
-        bool cacheResA = FmsGetCacheInfoByFormId(atoll(formOne.c_str()));  
+        bool cacheResA = FmsGetCacheInfoByFormId(atoll(formOne.c_str()));
         bool storageResA = FmsGetStorageFormInfos(atoll(formOne.c_str()));
         bool cacheResB = FmsGetCacheInfoByFormId(atoll(data.c_str()));
         bool storageResB = FmsGetStorageFormInfos(atoll(data.c_str()));
