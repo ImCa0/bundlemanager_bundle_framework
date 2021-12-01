@@ -30,7 +30,7 @@ public:
     static Ptr GetInstance()
     {
         if (fuzzTestInstance == nullptr) {
-            fuzzTestInstance = std::shared_ptr<FuzzTestManager>(new FuzzTestManager);
+            fuzzTestInstance = std::make_shared<FuzzTestManager>();
         }
         return fuzzTestInstance;
     }
