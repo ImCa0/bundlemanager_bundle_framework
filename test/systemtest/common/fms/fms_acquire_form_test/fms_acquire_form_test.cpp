@@ -56,9 +56,9 @@ std::string catchFormId; // FormId when creating a cached form
 
 namespace OHOS {
 namespace AppExecFwk {
-class FmsAcquireFormTest : public testing::Test {
 const int THREE = 3;
 const int SEVEN = 7;
+class FmsAcquireFormTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();

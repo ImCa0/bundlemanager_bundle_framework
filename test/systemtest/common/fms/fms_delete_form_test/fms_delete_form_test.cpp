@@ -53,9 +53,9 @@ std::vector<std::string> hapNameList = {
 
 namespace OHOS {
 namespace AppExecFwk {
-class FmsDeleteFormTest : public testing::Test {
 const int SEVEN = 7;
 const int THREE = 3;
+class FmsDeleteFormTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
