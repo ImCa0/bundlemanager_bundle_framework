@@ -612,7 +612,8 @@ void FormAbilityReleaseForm::Init(const std::shared_ptr<AbilityInfo> &abilityInf
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_1300] = &FormAbilityReleaseForm::FMS_releaseForm_1300;
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_1400] = &FormAbilityReleaseForm::FMS_releaseForm_1400;
     memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL] = &FormAbilityReleaseForm::FMS_releaseForm_common_del;
-    memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001] = &FormAbilityReleaseForm::FMS_releaseForm_common_del_001;
+    memberFuncMap_[FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001] =
+        &FormAbilityReleaseForm::FMS_releaseForm_common_del_001;
 }
 
 void FormAbilityReleaseForm::handleEvent(std::string action, std::string data)

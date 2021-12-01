@@ -840,7 +840,8 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Level
         EXPECT_TRUE(storageRes2);
         
         SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001, EVENT_CODE_101, formTwo);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001, EVENT_CODE_101));
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001,
+            EVENT_CODE_101));
 
         sleep(7);
         GTEST_LOG_(INFO) << "FMS_releaseForm_1300 after sleep";

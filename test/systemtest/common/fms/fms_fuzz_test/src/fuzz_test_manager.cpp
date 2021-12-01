@@ -32,6 +32,15 @@ namespace AppExecFwk {
 std::shared_ptr<FuzzTestManager> FuzzTestManager::fuzzTestInstance = nullptr;
 const std::string formManagerAbilityKitName = "FormManagerAbility";
 
+FuzzTestManager::FuzzTestManager()
+{
+    APP_LOGI("create fuzz test manager instance");
+}
+FuzzTestManager::~FuzzTestManager()
+{
+    APP_LOGI("destroy fuzz test manager instance");
+}
+
 // RegisterFormManagerAbility
 void FuzzTestManager::RegisterFormManagerAbility()
 {
