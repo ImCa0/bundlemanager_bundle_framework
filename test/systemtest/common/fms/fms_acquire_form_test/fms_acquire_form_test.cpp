@@ -898,8 +898,8 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_3800, Function | MediumTest | Level
     std::string eventData = FORM_EVENT_REQ_ACQUIRE_FORM_3800;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ACQUIRE_FORM_3800, EVENT_CODE_3800, eventData);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_3800, EVENT_CODE_3802));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_3800, EVENT_CODE_3802);
-    bool result1 = data == "true";
+    std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_3800, EVENT_CODE_3802);
+    bool result1 = data3 == "true";
     EXPECT_TRUE(result1);
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_3800, EVENT_CODE_3800 + 1));
