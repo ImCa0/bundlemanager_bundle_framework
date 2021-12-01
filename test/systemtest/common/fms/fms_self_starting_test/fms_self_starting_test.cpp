@@ -154,40 +154,40 @@ bool FmsSelfStartingTest::CompareA()
         compare = false;
         int64_t formId = iCount + 1;
         std::string formInfos = STtools::SystemTestFormUtil::QueryStorageFormInfos();
-        if(formInfos.length() == 0){
+        if (formInfos.length() == 0) {
             GTEST_LOG_(INFO) << "get formInfos failed";
             return compare;
         }
         char *token = strtok(formInfos.data(), LINE_SEPARATOR.data());
         std::string formInfo;
-        while(token!=NULL){
+        while (token != nullptr) {
             formInfo = token;
             size_t pos = formInfo.find("  FormId #" + std::to_string(formId) + " ");
-            if(pos != std::string::npos){
+            if (pos != std::string::npos) {
                 compare = true;
                 break;
             }
-            token = strtok(NULL, LINE_SEPARATOR.data());
+            token = strtok(nullptr, LINE_SEPARATOR.data());
         }
 
-        if(compare){
+        if (compare) {
             size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME1 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
             pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME1 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
             pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME1 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
             pos = formInfo.find(" formName [" + PARAM_FORM_NAME1 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
@@ -203,40 +203,40 @@ bool FmsSelfStartingTest::CompareB()
         compare = false;
         int64_t formId = iCount + 1;
         std::string formInfos = STtools::SystemTestFormUtil::QueryStorageFormInfos();
-        if(formInfos.length() == 0){
+        if (formInfos.length() == 0) {
             GTEST_LOG_(INFO) << "get formInfos failed";
             return compare;
         }
         char *token = strtok(formInfos.data(), LINE_SEPARATOR.data());
         std::string formInfo;
-        while(token!=NULL){
+        while (token != nullptr) {
             formInfo = token;
             size_t pos = formInfo.find("  FormId #" + std::to_string(formId) + " ");
-            if(pos != std::string::npos){
+            if (pos != std::string::npos) {
                 compare = true;
                 break;
             }
-            token = strtok(NULL, LINE_SEPARATOR.data());
+            token = strtok(nullptr, LINE_SEPARATOR.data());
         }
 
-        if(compare){
+        if (compare) {
             size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME2 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
             pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME2 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
             pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME2 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
             pos = formInfo.find(" formName [" + PARAM_FORM_NAME2 + "]");
-            if(pos == std::string::npos){
+            if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
@@ -302,15 +302,15 @@ HWTEST_F(FmsSelfStartingTest, FMS_Start_0300_03, Function | MediumTest | Level1)
 {
     std::cout << "START FMS_Start_0300_03" << std::endl;
 
-    if(selfStarting.compareStatus){
+    if (selfStarting.compareStatus) {
         std::ifstream opbefore("/data/formmgr/beforeKill.txt");
         std::ifstream opafter("/data/formmgr/afterKill.txt");
         std::string beforeKill;
         std::string afterKill;
-        while(!opbefore.eof()){
+        while (!opbefore.eof()) {
             beforeKill += opbefore.get();
         }
-        while(!opafter.eof()){
+        while (!opafter.eof()) {
             afterKill += opafter.get();
         }
         opbefore.close();
@@ -323,6 +323,5 @@ HWTEST_F(FmsSelfStartingTest, FMS_Start_0300_03, Function | MediumTest | Level1)
     }
     std::cout << "END FMS_Start_0300_03" << std::endl;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

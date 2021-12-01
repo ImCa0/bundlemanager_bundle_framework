@@ -490,7 +490,8 @@ void FormAbilityReleaseForm::ReleaseForm_1300(int64_t form_id, std::string lastF
         bool bResult2 = ReleaseForm(atoll(lastFormId.c_str()), isReleaseCache);
         if (bResult2) {
             APP_LOGI("%{public}s ReleaseForm end", __func__);
-            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, std::to_string(atoll(lastFormId.c_str())));
+            FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300,
+                std::to_string(atoll(lastFormId.c_str())));
         } else {
             APP_LOGE("%{public}s ReleaseForm error", __func__);
             FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300, "false");

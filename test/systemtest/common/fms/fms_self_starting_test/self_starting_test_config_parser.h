@@ -156,8 +156,6 @@ public:
     const int32_t MAX_TIMES = 600;              // 1min
     const int32_t SLEEP_INTERVAL = 100 * 1000;  // 100ms
 };
-
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 

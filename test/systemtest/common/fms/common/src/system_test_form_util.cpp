@@ -754,6 +754,5 @@ int SystemTestFormUtil::DistributedDataDeleteForm(const std::string formId)
     }
     return reply.ReadInt32();
 }
-
 }  // namespace STtools
 }  // namespace OHOS
