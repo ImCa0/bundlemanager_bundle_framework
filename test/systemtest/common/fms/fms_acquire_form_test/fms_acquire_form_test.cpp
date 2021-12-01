@@ -95,7 +95,7 @@ public:
     void FmsAcquireForm2400_1(std::string strFormId);
     void FmsAcquireFormDeleteA(std::string strFormId);
     void FMS_deleteFormBatch();
-    bool CompareForm(std::string formInfo);
+    bool CompareCacheFormData(std::string formInfo);
 };
 
 std::vector<std::string> FmsAcquireFormTest::eventList = {
@@ -196,19 +196,14 @@ HWTEST_F(FmsAcquireFormTest, FMS_acquireForm_1100, Function | MediumTest | Level
     catchFormId = strFormId;
 
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ACQUIRE_FORM_1100, EVENT_CODE_1101));
-    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1100, EVENT_CODE_1101);
-    bool result2 = !data2.empty();
-    EXPECT_TRUE(result2);
-    if (!result2) {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1100,  result:" << result2;
-    } else {
-        GTEST_LOG_(INFO) << "FMS_acquireForm_1100,  formData:" << data2;
-    }
+    std::string formData = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ACQUIRE_FORM_1100, EVENT_CODE_1101);
+    GTEST_LOG_(INFO) << "FMS_acquireForm_1100,  formData:" << formData;
+    EXPECT_EQ("{\"city\":\"beijingA\"}", formData);
+
     int64_t formId = std::stoll(strFormId);
     std::string cachedData = SystemTestFormUtil::QueryFormInfoByFormId(formId);
     GTEST_LOG_(INFO) << "FMS_acquireForm_1100,  cachedData:" << cachedData;
-
-    EXPECT_TRUE(CompareForm(cachedData));
+    EXPECT_TRUE(CompareCacheFormData(cachedData));
 
     int errorCode = STtools::SystemTestFormUtil::DistributedDataDeleteForm(std::to_string(formId));
     if (errorCode != 0) {
@@ -965,9 +960,13 @@ void FmsAcquireFormTest::FmsAcquireFormCatched1500(std::string strFormId)
 
     int64_t formId = std::stoll(strFormId2);
     std::string cachedData = SystemTestFormUtil::QueryFormInfoByFormId(formId);
-    GTEST_LOG_(INFO) << "FMS_acquireForm_1100,  cachedData:" << cachedData;
+    GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  cachedData:" << cachedData;
 
-    EXPECT_TRUE(CompareForm(cachedData));
+    EXPECT_TRUE(CompareCacheFormData(cachedData));
+
+    std::string storageData = SystemTestFormUtil::QueryStorageFormInfos();
+    GTEST_LOG_(INFO) << "FMS_acquireForm_1500,  storageData:" << storageData;
+    EXPECT_TRUE(!storageData.empty());
 
     // wait delete form
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_COMMON, EVENT_CODE_999));
@@ -1414,27 +1413,59 @@ void FmsAcquireFormTest::FMS_deleteFormBatch()
 
     std::cout << "END FMS_deleteFormBatch, delete form cache" << std::endl;
 }
-bool FmsAcquireFormTest::CompareForm(std::string formInfo)
-{
-    bool compare = true;
 
-    size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME1 + "]");
-    if (pos == std::string::npos) {
-        compare = false;
-    }
-    pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME1 + "]");
-    if (pos == std::string::npos) {
-        compare = false;
-    }
-    pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME1 + "]");
-    if (pos == std::string::npos) {
-        compare = false;
-    }
-    pos = formInfo.find(" formName [" + PARAM_FORM_NAME1 + "]");
-    if (pos == std::string::npos) {
-        compare = false;
-    }
-    return compare;
+bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
+{
+    bool result = false;
+    do {
+        size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME1 + "]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare moduleName error.";
+            break;
+        }
+        pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME1 + "]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare bundleName error.";
+            break;
+        }
+        pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME1 + "]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare abilityName error.";
+            break;
+        }
+        pos = formInfo.find(" formName [" + PARAM_FORM_NAME1 + "]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare formName error.";
+            break;
+        }
+        pos = formInfo.find(" isInited [1]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare isInited error.";
+            break;
+        }
+        pos = formInfo.find(" updateAtHour [10]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare updateAtHour error.";
+            break;
+        }
+        pos = formInfo.find(" updateAtMin [30]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare updateAtMin error.";
+            break;
+        }
+        pos = formInfo.find(" hapSourceDirs [    hapSourceDir [/data/accounts/account_0/applications/com.form.formsystemtestservicea/com.form.formsystemtestservicea]]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare hapSourceDirs error.";
+            break;
+        }
+        pos = formInfo.find(" formCacheData [{\"city\":\"beijingA\"}]");
+        if (pos == std::string::npos) {
+            GTEST_LOG_(INFO) << "Compare formCacheData error.";
+            break;
+        }
+        result = true;
+    } while (false);
+    return result;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

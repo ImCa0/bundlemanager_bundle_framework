@@ -64,6 +64,8 @@ std::vector<std::string> tempFormsMaxB;
 
 namespace OHOS {
 namespace AppExecFwk {
+const int THREE = 3;
+const int SEVEN = 7;
 class FmsAcquireFormTestBatch : public testing::Test {
 public:
     static void SetUpTestCase();
