@@ -16,18 +16,24 @@
 #define FormManagerFuzzTest_H
 
 #include <map>
-#include <singleton.h>
 #include <string>
 #include <unordered_map>
 
 #include "nlohmann/json.hpp"
 namespace OHOS {
 namespace AppExecFwk {
-class FuzzTestManager final : public DelayedRefSingleton<FuzzTestManager>  {
-    DECLARE_DELAYED_REF_SINGLETON(FuzzTestManager)
+class FuzzTestManager {
 public:
-    
-    DISALLOW_COPY_AND_MOVE(FuzzTestManager);
+    typedef std::shared_ptr<FuzzTestManager> Ptr;
+    ~FuzzTestManager()
+    {}
+    static Ptr GetInstance()
+    {
+        if (fuzzTestInstance == nullptr) {
+            fuzzTestInstance = std::shared_ptr<FuzzTestManager>(new FuzzTestManager);
+        }
+        return fuzzTestInstance;
+    }
 
     void StartFuzzTest();
 

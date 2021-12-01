@@ -1454,7 +1454,7 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
             break;
         }
         std::string hapDirHeader = " hapSourceDirs [    hapSourceDir [";
-        Std::string hapDirPath = "/data/accounts/account_0/applications/" +
+        std::string hapDirPath = "/data/accounts/account_0/applications/" +
             "com.form.formsystemtestservicea/com.form.formsystemtestservicea]]";
         pos = formInfo.find(hapDirHeader + hapDirPath);
         if (pos == std::string::npos) {

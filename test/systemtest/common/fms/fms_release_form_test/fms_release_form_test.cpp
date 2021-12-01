@@ -461,8 +461,8 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level
             GTEST_LOG_(INFO) << "FMS_releaseForm_0700,  result:" << result;
         }
 
-        EXPECT_TRUE(FmsGetCacheInfoByFormId(atoll(formOne.c_str())););
-        EXPECT_FALSE(FmsGetHostInfoByFormId(atoll(formOne.c_str()), "com.ohos.form.manager.normal"););
+        EXPECT_TRUE(FmsGetCacheInfoByFormId(atoll(formOne.c_str())));
+        EXPECT_FALSE(FmsGetHostInfoByFormId(atoll(formOne.c_str()), "com.ohos.form.manager.normal"));
         EXPECT_TRUE(FmsGetStorageFormInfos(atoll(formOne.c_str())));
         SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, formOne);
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101));
