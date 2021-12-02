@@ -40,7 +40,6 @@ public:
             std::cout << __FUNCTION__ << " invalid file path, check!" << std::endl;
             return;
         }
-
         nlohmann::json jsonObj;
         std::ifstream(path) >> jsonObj;
         std::cout << path;
@@ -49,23 +48,29 @@ public:
                 ftd.mainLoopFlag = it.value();
                 continue;
             }
+            CreateFuzzTestData(path, it.key(), ftd);
+        }
+    }
 
-            auto className = it.key();
-            if (it->is_structured()) {
-                for (auto itm = it->begin(); itm != it->end(); ++itm) {
-                    auto methodName = itm.key();
-                    if (!(it->is_structured() && (it->size() != 0))) {
-                        ftd.methodVec.push_back(className + methodName);
-                        continue;
-                    }
+private:
+    void CreateFuzzTestData(const std::string &path, const std::string className, FuzzTestData &ftd) {
+        nlohmann::json jsonObj;
+        std::ifstream(path) >> jsonObj;
+        auto it = jsonObj.find(className);
 
-                    std::string param {};
-                    for (auto itp = itm->begin(); itp != itm->end(); ++itp) {
-                        auto tp = itp.value();
-                        param += tp;
-                    }
-                    ftd.methodVec.push_back(className + methodName + param);
+        if (it->is_structured()) {
+            for (auto itm = it->begin(); itm != it->end(); ++itm) {
+                auto methodName = itm.key();
+                if (!(it->is_structured() && (it->size() != 0))) {
+                    ftd.methodVec.push_back(className + methodName);
+                    continue;
                 }
+                std::string param {};
+                for (auto itp = itm->begin(); itp != itm->end(); ++itp) {
+                    auto tp = itp.value();
+                    param += tp;
+                }
+                ftd.methodVec.push_back(className + methodName + param);
             }
         }
     }

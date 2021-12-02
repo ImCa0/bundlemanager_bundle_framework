@@ -29,8 +29,16 @@
 using namespace OHOS::AppExecFwk;
 namespace OHOS {
 namespace AppExecFwk {
-std::shared_ptr<FuzzTestManager> FuzzTestManager::fuzzTestInstance = nullptr;
 const std::string formManagerAbilityKitName = "FormManagerAbility";
+
+FuzzTestManager::FuzzTestManager()
+{
+    RegisterFormManagerAbility();
+}
+
+FuzzTestManager::~FuzzTestManager()
+{
+}
 
 // RegisterFormManagerAbility
 void FuzzTestManager::RegisterFormManagerAbility()
@@ -152,11 +160,6 @@ void FuzzTestManager::RegisterFormManagerAbilityC()
         std::shared_ptr<AppExecFwk::Ability> formManagerAbility = GetParamAbility();
         formManagerAbility->OnTriggerEvent(GetS64Param(), GetStringParam());
     };
-}
-
-FuzzTestManager::FuzzTestManager()
-{
-    RegisterFormManagerAbility();
 }
 
 void FuzzTestManager::SetJsonFunction(std::string functionName)
