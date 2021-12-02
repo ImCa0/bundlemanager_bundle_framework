@@ -110,11 +110,11 @@ void FmsSelfStartingTest::SetUpTestCase()
         for (int iCount = 0; iCount < ADD_FORM_A_NUMBER; iCount++) {
             Want want;
             want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
-            want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+            want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME_A);
+            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME_A);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-            want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+            want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME_A, FORM_PROVIDER_ABILITY_NAME_A);
             APP_LOGI("%{public}s, formCount: %{public}d", __func__, iCount + 1);
             want.SetParam(Constants::PARAM_FORM_ADD_COUNT, iCount + 1);
             // Set Want info end
@@ -130,11 +130,11 @@ void FmsSelfStartingTest::SetUpTestCase()
         for (int iCount = ADD_FORM_A_NUMBER; iCount < ADD_FORM_LENGTH; iCount++) {
             Want want;
             want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
-            want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME2);
-            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME2);
+            want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME_B);
+            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME_B);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
-            want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME2, FORM_PROVIDER_ABILITY_NAME2);
+            want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME_B, FORM_PROVIDER_ABILITY_NAME_B);
             APP_LOGI("%{public}s, formCount: %{public}d", __func__, iCount + 1);
             want.SetParam(Constants::PARAM_FORM_ADD_COUNT, iCount + 1);
             // Set Want info end
@@ -177,22 +177,22 @@ bool FmsSelfStartingTest::CompareA()
         }
 
         if (compare) {
-            size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME1 + "]");
+            size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME_A + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
-            pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME1 + "]");
+            pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME_A + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
-            pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME1 + "]");
+            pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME_A + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
-            pos = formInfo.find(" formName [" + PARAM_FORM_NAME1 + "]");
+            pos = formInfo.find(" formName [" + PARAM_FORM_NAME_A + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
@@ -232,22 +232,22 @@ bool FmsSelfStartingTest::CompareB()
         }
 
         if (compare) {
-            size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME2 + "]");
+            size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME_B + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
-            pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME2 + "]");
+            pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME_B + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
-            pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME2 + "]");
+            pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME_B + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;
             }
-            pos = formInfo.find(" formName [" + PARAM_FORM_NAME2 + "]");
+            pos = formInfo.find(" formName [" + PARAM_FORM_NAME_B + "]");
             if (pos == std::string::npos) {
                 compare = false;
                 break;

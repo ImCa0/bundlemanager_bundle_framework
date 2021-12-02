@@ -1418,22 +1418,22 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
 {
     bool result = false;
     do {
-        size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME1 + "]");
+        size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME_A + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare moduleName error.";
             break;
         }
-        pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME1 + "]");
+        pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME_A + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare bundleName error.";
             break;
         }
-        pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME1 + "]");
+        pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME_A + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare abilityName error.";
             break;
         }
-        pos = formInfo.find(" formName [" + PARAM_FORM_NAME1 + "]");
+        pos = formInfo.find(" formName [" + PARAM_FORM_NAME_A + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare formName error.";
             break;
