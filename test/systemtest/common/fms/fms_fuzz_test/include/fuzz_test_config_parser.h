@@ -53,11 +53,11 @@ public:
     }
 
 private:
-    void CreateFuzzTestData(const std::string &path, const std::string className, FuzzTestData &ftd) {
+    void CreateFuzzTestData(const std::string &path, const std::string className, FuzzTestData &ftd)
+    {
         nlohmann::json jsonObj;
         std::ifstream(path) >> jsonObj;
         auto it = jsonObj.find(className);
-
         if (it->is_structured()) {
             for (auto itm = it->begin(); itm != it->end(); ++itm) {
                 auto methodName = itm.key();
