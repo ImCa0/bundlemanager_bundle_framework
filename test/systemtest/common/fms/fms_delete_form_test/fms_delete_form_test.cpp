@@ -647,7 +647,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_0700_2, Function | MediumTest | Level
         FMS_deleteForm__0700_2_Create(formOne, formTwo_A);
 
         // can receive onDelete
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0700_2,EVENT_CODE_700_2));
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_DELETE_FORM_0700_2, EVENT_CODE_700_2));
         std::string onDeleteData = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_DELETE_FORM_0700_2,
             EVENT_CODE_700_2);
         EXPECT_TRUE(onDeleteData == formTwo);
@@ -910,7 +910,7 @@ HWTEST_F(FmsDeleteFormTest, FMS_deleteForm_1200, Function | MediumTest | Level2)
         GTEST_LOG_(INFO) << "========FMS_deleteForm_1200 [#Delete#]formId:[" << formIds[i] << "]======>>index:" << i;
         bool result2 = (data2 != "false" && data2 != "");
         EXPECT_TRUE(result2);
-        bool cacheRes = FmsGetCacheInfoByFormId(atoll(data2.c_str()));  
+        bool cacheRes = FmsGetCacheInfoByFormId(atoll(data2.c_str()));
         bool storageRes = FmsGetStorageFormInfos(atoll(data2.c_str()));
         EXPECT_FALSE(cacheRes);
         EXPECT_FALSE(storageRes);
@@ -1103,7 +1103,7 @@ void FmsDeleteFormTest::FMS_deleteForm_0700_Create(std::string formOne, std::str
     SystemTestFormUtil::StartAbility(want2, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    sleep(7);
+    sleep(SEVEN);
     std::string eventData2 = formOne;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0700, EVENT_CODE_700, eventData2);
 
@@ -1127,7 +1127,7 @@ void FmsDeleteFormTest::FMS_deleteForm__0700_1_Create(std::string formOne, std::
     Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
     SystemTestFormUtil::StartAbility(want2, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-    sleep(3);
+    sleep(THREE);
     std::string eventData2 = formOne;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0700_1, EVENT_CODE_700_1, eventData2);
     
@@ -1151,7 +1151,7 @@ void FmsDeleteFormTest::FMS_deleteForm__0700_2_Create(std::string formOne, std::
     Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
     SystemTestFormUtil::StartAbility(want2, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-    sleep(3);
+    sleep(THREE);
     std::string eventData2 = formOne;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_DELETE_FORM_0700_2, EVENT_CODE_700_2, eventData2);
     

@@ -1468,7 +1468,7 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
     } while (false);
     return result;
 }
-std::string getHapSourceDirs()
+std::string FmsAcquireFormTest::getHapSourceDirs()
 {
     std::string hapSourceDirsPre = " hapSourceDirs [    hapSourceDir ";
     std::string hapSourceDirs = "[/data/accounts/account_0/applications";

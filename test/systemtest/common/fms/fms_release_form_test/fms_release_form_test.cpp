@@ -913,7 +913,7 @@ void FmsReleaseFormTest::FMS_releaseForm_0800_Create(std::string formOne, std::s
 
 void FmsReleaseFormTest::FMS_releaseForm_1000_Create(std::string formOne)
 {
-     std::string bundleName2 = "com.ohos.form.manager.normal";
+    std::string bundleName2 = "com.ohos.form.manager.normal";
     std::string abilityName2 = "FormAbilityReleaseForm";
     MAP_STR_STR params2;
     Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);

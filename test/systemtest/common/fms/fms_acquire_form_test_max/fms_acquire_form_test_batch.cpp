@@ -167,7 +167,7 @@ bool FmsAcquireFormTestBatch::SubscribeEvent()
 
 /**
  * @tc.number: FMS_acquireForm_2900
- * @tc.name: A single host creates 256 different provider forms.
+ * @tc.name: A single host creates 256 different pv forms.
  * @tc.desc: The single host can successfully create 256 different provider forms.
  */
 HWTEST_F(FmsAcquireFormTestBatch, FMS_acquireForm_2900, Function | MediumTest | Level1)
