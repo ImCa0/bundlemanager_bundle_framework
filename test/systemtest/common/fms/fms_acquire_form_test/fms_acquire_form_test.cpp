@@ -96,6 +96,7 @@ public:
     void FmsAcquireFormDeleteA(std::string strFormId);
     void FMS_deleteFormBatch();
     bool CompareCacheFormData(std::string formInfo);
+    std::string getHapSourceDirs();
 };
 
 std::vector<std::string> FmsAcquireFormTest::eventList = {
@@ -1418,17 +1419,17 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
 {
     bool result = false;
     do {
-        size_t pos = formInfo.find(" moduleName [" + PARAM_PROVIDER_MODULE_NAME1 + "]");
+        size_t pos = formInfo.find(" moduleName [" + PARAM_PV_MODULE_NAME1 + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare moduleName error.";
             break;
         }
-        pos = formInfo.find(" bundleName [" + FORM_PROVIDER_BUNDLE_NAME1 + "]");
+        pos = formInfo.find(" bundleName [" + FORM_PV_BUNDLE_NAME1 + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare bundleName error.";
             break;
         }
-        pos = formInfo.find(" abilityName [" + FORM_PROVIDER_ABILITY_NAME1 + "]");
+        pos = formInfo.find(" abilityName [" + FORM_PV_ABILITY_NAME1 + "]");
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare abilityName error.";
             break;
@@ -1453,10 +1454,7 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
             GTEST_LOG_(INFO) << "Compare updateAtMin error.";
             break;
         }
-        std::string hapSourceDirsPre = " hapSourceDirs [    hapSourceDir ";
-        std::string hapSourceDirs = "[/data/accounts/account_0/applications";
-        std::string hapSourceDirsSuf = "/com.form.formsystemtestservicea/com.form.formsystemtestservicea]]";
-        pos = formInfo.find(hapSourceDirsPre + hapSourceDirs + hapSourceDirsSuf);
+        pos = formInfo.find(getHapSourceDirs());
         if (pos == std::string::npos) {
             GTEST_LOG_(INFO) << "Compare hapSourceDirs error.";
             break;
@@ -1469,6 +1467,13 @@ bool FmsAcquireFormTest::CompareCacheFormData(std::string formInfo)
         result = true;
     } while (false);
     return result;
+}
+std::string getHapSourceDirs()
+{
+    std::string hapSourceDirsPre = " hapSourceDirs [    hapSourceDir ";
+    std::string hapSourceDirs = "[/data/accounts/account_0/applications";
+    std::string hapSourceDirsSuf = "/com.form.formsystemtestservicea/com.form.formsystemtestservicea]]";
+    return hapSourceDirsPre + hapSourceDirs + hapSourceDirsSuf;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
