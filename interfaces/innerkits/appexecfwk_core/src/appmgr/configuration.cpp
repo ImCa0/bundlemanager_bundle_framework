@@ -22,7 +22,7 @@ namespace ConfigurationInner {
     const std::string EMPTY_STRING {""};
 
     /*
-     * This must be synchronized with the value in GlobalConfigurationKey 
+     * This must be synchronized with the value in GlobalConfigurationKey
      */
     const std::vector<std::string> SystemConfigurationKeyStore {
         OHOS::AAFwk::GlobalConfigurationKey::SYSTEM_LANGUAGE,
