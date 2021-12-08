@@ -18,7 +18,10 @@ module_output_path = "appexecfwk_standard/bundlemgrsst"
 ohos_systemtest("BmsCloneSystemTest") {
   module_out_path = module_output_path
 
-  include_dirs = [ "//foundation/aafwk/standard/interfaces/innerkits/want/include/ohos/aafwk/content/" ]
+  include_dirs = [
+    "//foundation/aafwk/standard/services/abilitymgr/include",
+    "//foundation/aafwk/standard/interfaces/innerkits/want/include/ohos/aafwk/content/",
+  ]
 
   sources = [ "bms_clone_system_test.cpp" ]
   cflags = []
@@ -32,6 +35,7 @@ ohos_systemtest("BmsCloneSystemTest") {
     "${services_path}/test/moduletest/utils:tool_common",
     "//foundation/aafwk/standard/interfaces/innerkits/base:base",
     "//foundation/aafwk/standard/interfaces/innerkits/want:want",
+    "//foundation/aafwk/standard/services/abilitymgr:abilityms",
     "//foundation/distributedschedule/safwk/interfaces/innerkits/safwk:system_ability_fwk",
     "//foundation/distributedschedule/samgr/interfaces/innerkits/samgr_proxy:samgr_proxy",
     "//third_party/googletest:gtest_main",
