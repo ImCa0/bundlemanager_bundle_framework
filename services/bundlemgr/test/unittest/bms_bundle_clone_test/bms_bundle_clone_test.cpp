@@ -64,7 +64,7 @@ namespace {
     const std::string OBTAIN_BUNDLE_DIR = "/data/bmsDemoBundle.hap";
     const std::string TEST_ABILITY_NAME = "com.example.third1.MainAbility";
     const std::string DARA_ABILITY = "dataability:///com.ohos.amsst.appAbilityVisibleServiceB";
-    const std::string ABILITY_VISIBLE_TEST_DATA= ".AmsAbilityVisibleTestData";
+    const std::string ABILITY_VISIBLE_TEST_DATA = ".AmsAbilityVisibleTestData";
 }
 
 class BmsBundleCloneTest : public testing::Test {

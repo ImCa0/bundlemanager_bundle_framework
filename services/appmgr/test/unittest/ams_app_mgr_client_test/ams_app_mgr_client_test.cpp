@@ -29,14 +29,14 @@
 #include "mock_ams_mgr_scheduler.h"
 
 using namespace testing::ext;
-using namespace OHOS;
-using namespace OHOS::AppExecFwk;
 using testing::_;
 using testing::Invoke;
 using testing::InvokeWithoutArgs;
 using testing::Return;
 using testing::SetArgReferee;
 
+namespace OHOS {
+namespace AppExecFwk {
 class AmsAppMgrClientTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -362,3 +362,5 @@ HWTEST_F(AmsAppMgrClientTest, AppMgrClient_013, TestSize.Level1)
     EXPECT_EQ(AppMgrResultCode::ERROR_SERVICE_NOT_CONNECTED, client_->KillProcessByAbilityToken(token));
     APP_LOGI("ams_app_mgr_client_test_013 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS

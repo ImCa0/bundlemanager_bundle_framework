@@ -22,9 +22,10 @@
 #include <gtest/gtest.h>
 #include "app_log_wrapper.h"
 
+using namespace testing;
 using namespace testing::ext;
-using namespace OHOS::AppExecFwk;
-
+namespace OHOS {
+namespace AppExecFwk {
 class AppMgrServiceInnerMock : public AppMgrServiceInner {
 public:
     virtual int32_t OpenAppSpawnConnection() override
@@ -32,7 +33,6 @@ public:
         return 0;
     }
 };
-
 class AmsServiceStartupTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -168,3 +168,5 @@ HWTEST_F(AmsServiceStartupTest, Startup_005, TestSize.Level1)
     EXPECT_EQ(ServiceRunningState::STATE_NOT_START, appMgrService->QueryServiceState().serviceRunningState);
     APP_LOGI("ams_service_startup_005 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS

@@ -20,8 +20,6 @@
 #include "app_spawn_msg_wrapper.h"
 
 using namespace testing::ext;
-using namespace OHOS;
-using namespace OHOS::AppExecFwk;
 
 // this function is only used to mock sleep method so ut can run without delay.
 int MockSleep([[maybe_unused]] uint32_t seconds)
@@ -29,6 +27,8 @@ int MockSleep([[maybe_unused]] uint32_t seconds)
     return 0;
 }
 
+namespace OHOS {
+namespace AppExecFwk {
 class AmsServiceAppSpawnMsgWrapperTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -344,3 +344,5 @@ HWTEST(AmsServiceAppSpawnMsgWrapperTest, AppSpawnMsgWrapper_010, TestSize.Level1
 
     APP_LOGI("ams_service_app_spawn_msg_wrapper_010 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS

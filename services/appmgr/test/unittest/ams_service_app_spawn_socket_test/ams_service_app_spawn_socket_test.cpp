@@ -21,7 +21,6 @@
 
 using namespace testing::ext;
 using namespace OHOS;
-using namespace OHOS::AppExecFwk;
 using testing::_;
 using testing::AtLeast;
 using testing::InSequence;
@@ -34,6 +33,8 @@ int MockSleep([[maybe_unused]] uint32_t seconds)
     return 0;
 }
 
+namespace OHOS {
+namespace AppExecFwk {
 class AmsServiceAppSpawnSocketTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -367,3 +368,5 @@ HWTEST(AmsServiceAppSpawnSocketTest, AppSpawnSocket_013, TestSize.Level1)
 
     APP_LOGI("ams_service_app_spawn_socket_013 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS

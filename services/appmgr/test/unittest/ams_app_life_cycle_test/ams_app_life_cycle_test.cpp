@@ -176,7 +176,8 @@ TestApplicationPreRecord AmsAppLifeCycleTest::CreateTestApplicationRecord(
     auto appInfo = GetApplication();
     sptr<IRemoteObject> token = GetMockToken();
 
-    auto appRecord = serviceInner_->GetOrCreateAppRunningRecord(token, appInfo, abilityInfo, "com.ohos.test.helloworld", 0, result);
+    auto appRecord = serviceInner_->GetOrCreateAppRunningRecord(token, appInfo, abilityInfo,
+        "com.ohos.test.helloworld", 0, result);
     appRecord->SetEventHandler(handler_);
     EXPECT_NE(appRecord, nullptr);
     auto abilityRecord = appRecord->GetAbilityRunningRecordByToken(GetMockToken());
@@ -1792,7 +1793,7 @@ HWTEST_F(AmsAppLifeCycleTest, ClearUpApplicationData_001, TestSize.Level1)
 
     EXPECT_CALL(*mockBundleMgr, GetUidByBundleName(_, _)).Times(2).WillOnce(Return(101));
     EXPECT_CALL(*mockBundleMgr, CheckPermissionByUid(_, _, _)).Times(1);
-    EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_,_)).Times(1).WillOnce(Return(1));
+    EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_, _)).Times(1).WillOnce(Return(1));
 
     sptr<MockAppScheduler> mockAppScheduler = new MockAppScheduler();
     sptr<IAppScheduler> client = iface_cast<IAppScheduler>(mockAppScheduler.GetRefPtr());
@@ -1821,7 +1822,7 @@ HWTEST_F(AmsAppLifeCycleTest, ClearUpApplicationData_002, TestSize.Level1)
 
         EXPECT_CALL(*mockBundleMgr, GetUidByBundleName(_, _)).Times(2).WillOnce(Return(101));
         EXPECT_CALL(*mockBundleMgr, CheckPermissionByUid(_, _, _)).Times(1);
-        EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_,_)).Times(1).WillOnce(Return(true));
+        EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_, _)).Times(1).WillOnce(Return(true));
 
         appRecord->SetUid(101);
         sptr<MockAppScheduler> mockAppScheduler = new MockAppScheduler();

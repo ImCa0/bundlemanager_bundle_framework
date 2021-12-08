@@ -21,13 +21,13 @@
 #include "mock_application.h"
 
 using namespace testing::ext;
-using namespace OHOS::AppExecFwk;
 using OHOS::iface_cast;
 using OHOS::sptr;
 using testing::_;
 using testing::Invoke;
 using testing::InvokeWithoutArgs;
-
+namespace OHOS {
+namespace AppExecFwk {
 class AmsIpcAppSchedulerInterfaceTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -285,3 +285,5 @@ HWTEST_F(AmsIpcAppSchedulerInterfaceTest, Interface_009, TestSize.Level1)
     EXPECT_EQ(true, isEqual);
     APP_LOGD("AppSchedulerInterfaceTest_009 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS

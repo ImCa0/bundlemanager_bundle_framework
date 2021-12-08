@@ -14,12 +14,8 @@
  */
 #include "bundle_clone_mgr.h"
 
-#include <string>
 #include <iostream>
-#include <cinttypes>
-#include <chrono>
 #include <fstream>
-#include <sstream>
 
 #include "installd_client.h"
 #include "bundle_mgr_service.h"

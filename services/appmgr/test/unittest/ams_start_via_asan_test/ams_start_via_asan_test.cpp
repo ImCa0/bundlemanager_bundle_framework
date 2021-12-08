@@ -19,9 +19,8 @@
 #include "app_log_wrapper.h"
 
 using namespace testing::ext;
-using namespace OHOS;
-using namespace OHOS::AppExecFwk;
-
+namespace OHOS {
+namespace AppExecFwk {
 class AmsStartViaAsanTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -77,3 +76,5 @@ HWTEST_F(AmsStartViaAsanTest, GetAsanStartMsg_001, TestSize.Level1)
     EXPECT_EQ(startMsg.arg, "wrap." + appName);
     APP_LOGD("GetAsanStartMsg_001 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS

@@ -353,7 +353,7 @@ void AppMgrServiceInner::ClearUpApplicationDataByUserId(const std::string &bundl
         APP_LOGE("No permission to clear application data");
         return;
     }
-    if(bundleMgr_->CheckIsSystemAppByUid(callerUid) || callerUid == clearUid) {
+    if (bundleMgr_->CheckIsSystemAppByUid(callerUid) || callerUid == clearUid) {
         // request to clear user information permission.
         result = Permission::PermissionKit::RemoveUserGrantedReqPermissions(bundleName, userId);
         if (result) {

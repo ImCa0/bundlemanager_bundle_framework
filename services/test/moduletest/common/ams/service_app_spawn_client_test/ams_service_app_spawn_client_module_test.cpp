@@ -50,7 +50,8 @@ int MockSleep([[maybe_unused]] uint32_t seconds)
 {
     return 0;
 }
-
+namespace OHOS {
+namespace AppExecFwk {
 class MockedAppSpawnSocket : public AppSpawnSocket {
 public:
     MockedAppSpawnSocket()
@@ -699,3 +700,5 @@ HWTEST_F(AmsServiceAppSpawnClientModuleTest, ReconnectAppSpawnDaemon_006, TestSi
     EXPECT_EQ(SpawnConnectionState::STATE_NOT_CONNECT, appSpawnClient->QueryConnectionState());
     APP_LOGI("ReconnectAppSpawnDaemon_006 end");
 }
+}  // namespace AppExecFwk
+}  // namespace OHOS
