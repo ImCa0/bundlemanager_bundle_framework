@@ -1223,11 +1223,11 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleInfo &info)
     std::lock_guard<std::mutex> lock(uidMapMutex_);
     int userId = info.GetUserId();
     if (!info.GetisCloned()) {
-        userId = userId * Constants::USERID_AND_VALUE;
+        userId = userId * Constants::U_VALUE;
     }
     if (info.GetisCloned()) {
-        userId = Constants::CLONE_UESRID * Constants::USERID_AND_VALUE;
-        info.SetUserId(Constants::CLONE_UESRID);
+        userId = Constants::C_UESRID * Constants::U_VALUE;
+        info.SetUserId(Constants::C_UESRID);
     }
     
     APP_LOGI("the userId is %{public}d", userId);
@@ -1279,16 +1279,13 @@ bool BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
         std::map<int, std::string> &innerMap = [&]() -> decltype(auto) {
             switch (info.GetAppType()) {
                 case Constants::AppType::SYSTEM_APP:
-                    key = info.GetUid() -
-                        Constants::CLONE_UESRID * Constants::USERID_AND_VALUE - Constants::BASE_SYS_UID;
+                    key = info.GetUid() - Constants::C_UESRID * Constants::U_VALUE - Constants::BASE_SYS_UID;
                     return (sysUidMap_);
                 case Constants::AppType::THIRD_SYSTEM_APP:
-                    key = info.GetUid() -
-                        Constants::CLONE_UESRID * Constants::USERID_AND_VALUE - Constants::BASE_SYS_VEN_UID;
+                    key = info.GetUid() - Constants::C_UESRID * Constants::U_VALUE - Constants::BASE_SYS_VEN_UID;
                     return (sysVendorUidMap_);
                 case Constants::AppType::THIRD_PARTY_APP:
-                    key = info.GetUid() -
-                        Constants::CLONE_UESRID * Constants::USERID_AND_VALUE - Constants::BASE_APP_UID;
+                    key = info.GetUid() - Constants::C_UESRID * Constants::U_VALUE- Constants::BASE_APP_UID;
                     return (appUidMap_);
                 default:
                     return (appUidMap_);
@@ -1698,7 +1695,7 @@ bool BundleDataMgr::NotifyActivityLifeStatus(
         return false;
     }
     if (ability->applicationInfo.isCloned == true) {
-        userId = Constants::CLONE_UESRID;
+        userId = Constants::C_UESRID;
     }
     if (ability->type != AbilityType::PAGE) {
         return false;

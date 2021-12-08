@@ -64,7 +64,7 @@ namespace {
     const std::string OBTAIN_BUNDLE_DIR = "/data/bmsDemoBundle.hap";
     const std::string TEST_ABILITY_NAME = "com.example.third1.MainAbility";
     const std::string DARA_ABILITY = "dataability:///com.ohos.amsst.appAbilityVisibleServiceB";
-    const std::string AMS_ABILITY_VISIBLE_TEST_DATA= ".AmsAbilityVisibleTestData";
+    const std::string ABILITY_VISIBLE_TEST_DATA= ".AmsAbilityVisibleTestData";
 }
 
 class BmsBundleCloneTest : public testing::Test {
@@ -510,7 +510,7 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfosByUri_0100, Function | SmallTest |
     auto type = abilityInfo.type;
     EXPECT_TRUE(result);
     std::vector<AbilityInfo> abilityInfos;
-    auto ret = GetBundleDataMgr()->QueryAbilityInfosByUri(DARA_ABILITY + AMS_ABILITY_VISIBLE_TEST_DATA, abilityInfos);
+    auto ret = GetBundleDataMgr()->QueryAbilityInfosByUri(DARA_ABILITY + ABILITY_VISIBLE_TEST_DATA, abilityInfos);
     EXPECT_TRUE(ret);
     EXPECT_TRUE(abilityInfos.size() > 0);
     for (auto &info : abilityInfos) {

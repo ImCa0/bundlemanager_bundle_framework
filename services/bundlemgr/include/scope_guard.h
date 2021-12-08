@@ -16,11 +16,9 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_SCOPE_GUARD
 
 #include <string>
-#include <functional> 
 
 namespace OHOS {
 namespace AppExecFwk {
-
 class ScopeGuard final {
 public:
     using Function = std::function<void()>;
@@ -43,7 +41,6 @@ private:
     Function fn_;
     bool dismissed_;
 };
-
 }
 }
 #endif // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_SCOPE_GUARD

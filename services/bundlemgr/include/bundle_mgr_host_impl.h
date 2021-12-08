@@ -332,7 +332,7 @@ public:
      * @param permission Indicates the permission to check.
      * @param userId Indicates the user id.
      * @return Returns true if the current application does not have the permission and the user does not turn off
-     * further requests; 
+     * further requests;
      * returns false if the current application already has the permission, the permission is rejected
      * by the system, or the permission is denied by the user and the user has turned off further requests.
      */

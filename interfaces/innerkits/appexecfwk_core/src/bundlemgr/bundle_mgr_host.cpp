@@ -242,7 +242,7 @@ int BundleMgrHost::GetUidByBundleName(const std::string &bundleName, const int u
     bool ret = GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos);
     if (ret) {
         for (auto bundleInfo : bundleInfos) {
-            if (userId == Constants::CLONE_UESRID) {
+            if (userId == Constants::C_UESRID) {
                 if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == true) {
                     uid = bundleInfo.uid;
                     break;

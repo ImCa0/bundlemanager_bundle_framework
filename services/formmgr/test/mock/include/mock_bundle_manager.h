@@ -426,7 +426,8 @@ public:
     {
         return true;
     }
-    virtual int CheckPermissionByUid(const std::string &bundleName, const std::string &permission, const int userId) override
+    virtual int CheckPermissionByUid(
+        const std::string &bundleName, const std::string &permission, const int userId) override
     {
         return true;
     }

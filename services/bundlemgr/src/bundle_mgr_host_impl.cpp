@@ -352,7 +352,7 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
     }
     bool result = false;
     for (auto applicationInfo : appInfos) {
-        if (userId == Constants::CLONE_UESRID) {
+        if (userId == Constants::C_UESRID) {
             if (applicationInfo.bundleName == bundleName && applicationInfo.isCloned == true) {
                 result = true;
                 if (InstalldClient::GetInstance()->CleanBundleDataDir(applicationInfo.dataDir) != ERR_OK) {

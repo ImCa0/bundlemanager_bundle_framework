@@ -1253,7 +1253,7 @@ int AppMgrServiceInner::CompelVerifyPermission(const std::string &permission, in
     }
     auto bundleName = appRecord->GetBundleName();
     if (appRecord->GetCloneInfo()) {
-        userId = Constants::CLONE_UESRID;
+        userId = Constants::C_UESRID;
     }
     auto bundleMgr = remoteClientManager_->GetBundleManager();
     if (bundleMgr == nullptr) {
