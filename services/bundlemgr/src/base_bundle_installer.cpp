@@ -34,6 +34,7 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_verify_mgr.h"
 #include "bundle_clone_mgr.h"
+#include "scope_guard.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -54,29 +55,6 @@ bool UninstallApplicationProcesses(const std::string &bundleName, const int uid)
     }
     return true;
 }
-
-class ScopeGuard final {
-public:
-    using Function = std::function<void()>;
-    explicit ScopeGuard(Function fn) : fn_(fn), dismissed_(false)
-    {}
-
-    ~ScopeGuard()
-    {
-        if (!dismissed_) {
-            fn_();
-        }
-    }
-
-    void Dismiss()
-    {
-        dismissed_ = true;
-    }
-
-private:
-    Function fn_;
-    bool dismissed_;
-};
 
 }  // namespace
 
@@ -114,7 +92,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
 
 ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, const InstallParam &installParam)
 {
-    APP_LOGD("begin to process %{public}s bundle uninstall", bundleName.c_str());
+    APP_LOGI("begin to process %{public}s bundle uninstall", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
@@ -125,14 +103,14 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     }
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
-    APP_LOGD("finish to process %{public}s bundle uninstall", bundleName.c_str());
+    APP_LOGI("finish to process %{public}s bundle uninstall", bundleName.c_str());
     return result;
 }
 
 ErrCode BaseBundleInstaller::UninstallBundle(
     const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
 {
-    APP_LOGD("begin to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+    APP_LOGI("begin to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
@@ -143,7 +121,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
     }
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
-    APP_LOGD("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+    APP_LOGI("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
     return result;
 }
 
@@ -153,10 +131,9 @@ void BaseBundleInstaller::UpdateInstallerState(const InstallerState state)
     SetInstallerState(state);
 }
 
-ErrCode BaseBundleInstaller:: ProcessBundleInstall(
+ErrCode BaseBundleInstaller::ProcessBundleInstall(
     const std::string &inBundlePath, const InstallParam &installParam, const Constants::AppType appType, int32_t &uid)
 {
-    APP_LOGI("ProcessBundleInstall bundlePath %{public}s", inBundlePath.c_str());
     if (installParam.userId == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
@@ -169,7 +146,6 @@ ErrCode BaseBundleInstaller:: ProcessBundleInstall(
     UpdateInstallerState(InstallerState::INSTALL_BUNDLE_CHECKED);
     Security::Verify::HapVerifyResult hapVerifyResult;
     if (!BundleVerifyMgr::HapVerify(bundlePath, hapVerifyResult) && installParam.noCheckSignature == false) {
-        APP_LOGE("hap file verify failed");
         return ERR_APPEXECFWK_INSTALL_NO_SIGNATURE_INFO;
     }
     // parse the single bundle info to get the bundle name.
@@ -182,7 +158,7 @@ ErrCode BaseBundleInstaller:: ProcessBundleInstall(
     auto provisionInfo = hapVerifyResult.GetProvisionInfo();
     newInfo.SetProvisionId(provisionInfo.appId);
     newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
-    APP_LOGD("provisionInfo appFeature is %{public}s", provisionInfo.bundleInfo.appFeature.c_str());
+    APP_LOGI("provisionInfo appFeature is %{public}s", provisionInfo.bundleInfo.appFeature.c_str());
     if (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
         provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) {
         newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
@@ -264,7 +240,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     uid = oldInfo.GetUid();
     std::string cloneName;
     if (dataMgr_->GetClonedBundleName(bundleName, cloneName)) {
-        APP_LOGD("GetClonedBundleName new name %{public}s ", cloneName.c_str());
+        APP_LOGI("GetClonedBundleName new name %{public}s ", cloneName.c_str());
         cloneMgr_->RemoveClonedBundle(bundleName, cloneName);
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_START)) {
@@ -285,7 +261,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGE("remove whole bundle failed");
         return result;
     }
-    APP_LOGD("finish to process %{public}s bundle uninstall", bundleName.c_str());
     return ERR_OK;
 }
 
@@ -345,7 +320,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGI("%{public}s is only module", modulePackage.c_str());
         std::string cloneName;
         if (dataMgr_->GetClonedBundleName(bundleName, cloneName)) {
-            APP_LOGD("GetClonedBundleName new name %{public}s ", cloneName.c_str());
+            APP_LOGI("GetClonedBundleName new name %{public}s ", cloneName.c_str());
             cloneMgr_->RemoveClonedBundle(bundleName, cloneName);
         }
         enableGuard.Dismiss();

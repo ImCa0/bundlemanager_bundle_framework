@@ -51,7 +51,8 @@ public:
     {
         return 0;
     }
-    virtual int StartAbility(const Want &want, const sptr<IRemoteObject> &callerToken, int requestCode, int requestUid) override
+    virtual int StartAbility(
+        const Want &want, const sptr<IRemoteObject> &callerToken, int requestCode, int requestUid) override
     {
         return 0;
     }

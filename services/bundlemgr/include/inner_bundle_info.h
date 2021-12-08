@@ -880,13 +880,13 @@ public:
     void SetNewBundleName(std::string bundlename)
     {
         std::string strUid = std::to_string(uid_);
-        newBundleName_ = bundlename + '#' + strUid; 
+        newBundleName_ = bundlename + '#' + strUid;
         APP_LOGI("set clone newBundleName_ %{public}s", newBundleName_.c_str());
     }
     
     std::string GetDBKeyBundleName() const
     {
-        if(baseApplicationInfo_.isCloned != true) {
+        if (baseApplicationInfo_.isCloned != true) {
             return baseApplicationInfo_.bundleName;
         }
         return newBundleName_;

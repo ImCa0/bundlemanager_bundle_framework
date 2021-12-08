@@ -45,9 +45,7 @@ using namespace testing::ext;
 using namespace std::chrono_literals;
 using namespace OHOS;
 using namespace OHOS::AppExecFwk;
-
 namespace {
-
     const std::string TEST_BUNDLE = "com.example.third1";
     const std::string DEMO_BUNDLE = "com.example.third2";
     const std::string ILLEGAL_BUNDLE = "com.example.third3";
@@ -65,6 +63,8 @@ namespace {
     const std::string MULTIPLE_HAP_DIR = "/data/bmsThirdBundleTest4.hap";
     const std::string OBTAIN_BUNDLE_DIR = "/data/bmsDemoBundle.hap";
     const std::string TEST_ABILITY_NAME = "com.example.third1.MainAbility";
+    const std::string DARA_ABILITY = "dataability:///com.ohos.amsst.appAbilityVisibleServiceB";
+    const std::string AMS_ABILITY_VISIBLE_TEST_DATA= ".AmsAbilityVisibleTestData";
 }
 
 class BmsBundleCloneTest : public testing::Test {
@@ -230,7 +230,7 @@ ErrCode BmsBundleCloneTest::InstallBundle(const std::string &filePath) const
  * @tc.desc: 1.the bundle name is right.
  *           2.the bundle can be cloned success and can get bundle info success.
  */
-HWTEST_F(BmsBundleCloneTest, BundleClone_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, BundleClone_0100, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
@@ -247,7 +247,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0100, Function | SmallTest | Level1)
  * @tc.desc: 1.the bundle name is right.
  *           2.the bundle can be cloned success and can get bundle info success.
  */
-HWTEST_F(BmsBundleCloneTest, BundleClone_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, BundleClone_0200, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     InstallBundle(DEMO_BUNDLE_DIR);
@@ -271,7 +271,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0200, Function | SmallTest | Level1)
  * @tc.desc: 1.the bundle name is error.
  *           2.the bundle can't be cloned success.
  */
-HWTEST_F(BmsBundleCloneTest, BundleClone_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, BundleClone_0300, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
@@ -280,7 +280,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0300, Function | SmallTest | Level1)
     GetBundleDataMgr()->GetClonedBundleName(ERROR_BUNDLE, cloneName);
     std::cout<<cloneName<<std::endl;
     EXPECT_EQ(cloneName, NULL_STR);
-    if(cloneName.empty()){
+    if (cloneName.empty()) {
         cloneName = cloneName + ERROR_BUNDLE;
     }
     CheckDataDirFileNonExist(cloneName, BUNDLE_DATA_DIR);
@@ -293,7 +293,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0300, Function | SmallTest | Level1)
  * @tc.desc: 1.the bundle name is error.
  *           2.the bundle can't be cloned success.
  */
-HWTEST_F(BmsBundleCloneTest, BundleClone_0400, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, BundleClone_0400, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     auto result = GetBundleCloneMgr()->BundleClone(NULL_STR);
@@ -301,7 +301,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0400, Function | SmallTest | Level1)
     std::string cloneName;
     GetBundleDataMgr()->GetClonedBundleName(TEST_BUNDLE, cloneName);
     EXPECT_EQ(cloneName, NULL_STR);
-    if(cloneName.empty()){
+    if (cloneName.empty()) {
         cloneName = cloneName + ERROR_BUNDLE;
     }
     CheckDataDirFileNonExist(cloneName, BUNDLE_DATA_DIR);
@@ -314,7 +314,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0400, Function | SmallTest | Level1)
  * @tc.desc: 1.the bundle name is not in the whitelist.
  *           2.the bundle can't be cloned success.
  */
-HWTEST_F(BmsBundleCloneTest, BundleClone_0500, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, BundleClone_0500, Function | SmallTest | Level0)
 {
     InstallBundle(ILLEGAL_BUNDLE_DIR);
     auto result = GetBundleCloneMgr()->BundleClone(ILLEGAL_BUNDLE);
@@ -322,7 +322,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0500, Function | SmallTest | Level1)
     std::string cloneName;
     GetBundleDataMgr()->GetClonedBundleName(ILLEGAL_BUNDLE, cloneName);
     EXPECT_EQ(cloneName, NULL_STR);
-    if(cloneName.empty()){
+    if (cloneName.empty()) {
         cloneName = cloneName + ERROR_BUNDLE;
     }
     CheckDataDirFileNonExist(cloneName, BUNDLE_DATA_DIR);
@@ -335,7 +335,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0500, Function | SmallTest | Level1)
  * @tc.desc: 1.the bundle cloned twice.
  *           2.the bundle can't be cloned success.
  */
-HWTEST_F(BmsBundleCloneTest, BundleClone_0600, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, BundleClone_0600, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
@@ -354,7 +354,7 @@ HWTEST_F(BmsBundleCloneTest, BundleClone_0600, Function | SmallTest | Level1)
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the cloned bundle can be removed successfully.
  */
-HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0100, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
@@ -363,7 +363,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0100, Function | SmallTest | Lev
     GetBundleDataMgr()->GetClonedBundleName(TEST_BUNDLE, cloneName);
     CheckFileExist(cloneName, BUNDLE_DATA_DIR);
     auto ret = GetBundleCloneMgr()->RemoveClonedBundle(TEST_BUNDLE, cloneName);
-    EXPECT_TRUE(ret); 
+    EXPECT_TRUE(ret);
     std::string cloneName1;
     GetBundleDataMgr()->GetClonedBundleName(TEST_BUNDLE, cloneName1);
     CheckDataDirFileNonExist(cloneName, BUNDLE_DATA_DIR);
@@ -376,7 +376,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0100, Function | SmallTest | Lev
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the cloned bundle can be removed when the successfully.
  */
-HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0200, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
@@ -388,8 +388,8 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0200, Function | SmallTest | Lev
     std::string cloneName1;
     GetBundleDataMgr()->GetClonedBundleName(TEST_BUNDLE, cloneName1);
     EXPECT_EQ(cloneName1, NULL_STR);
-    if(cloneName1.empty()){
-         cloneName1 = cloneName1 + ERROR_BUNDLE;
+    if (cloneName1.empty()) {
+        cloneName1 = cloneName1 + ERROR_BUNDLE;
     }
     CheckDataDirFileNonExist(cloneName1, BUNDLE_DATA_DIR);
 }
@@ -400,7 +400,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0200, Function | SmallTest | Lev
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the cloned bundle can be removed when the successfully.
  */
-HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0300, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     InstallBundle(DEMO_BUNDLE_DIR);
@@ -419,8 +419,8 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0300, Function | SmallTest | Lev
     std::string testClonedName;
     GetBundleDataMgr()->GetClonedBundleName(TEST_BUNDLE, testClonedName);
     EXPECT_EQ(testClonedName, NULL_STR);
-    if(testClonedName.empty()){
-         testClonedName = testClonedName + ERROR_BUNDLE;
+    if (testClonedName.empty()) {
+        testClonedName = testClonedName + ERROR_BUNDLE;
     }
     CheckDataDirFileNonExist(testClonedName, BUNDLE_DATA_DIR);
     std::string demoClonedName;
@@ -436,7 +436,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0300, Function | SmallTest | Lev
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the cloned bundle can't be removed successfully.
  */
-HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0400, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0400, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     InstallBundle(MULTIPLE_HAP_DIR);
@@ -446,7 +446,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0400, Function | SmallTest | Lev
     GetBundleDataMgr()->GetClonedBundleName(TEST_BUNDLE, cloneName);
     CheckFileExist(cloneName, BUNDLE_DATA_DIR);
     UnInstallBundle(TEST_BUNDLE, FEATURE_MODULE_PACKAGE);
-    CheckFileExist(cloneName, BUNDLE_DATA_DIR); 
+    CheckFileExist(cloneName, BUNDLE_DATA_DIR);
     UnInstallBundle(TEST_BUNDLE);
 }
 
@@ -456,7 +456,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0400, Function | SmallTest | Lev
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the cloned bundle can be removed successfully.
  */
-HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0500, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0500, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     InstallBundle(MULTIPLE_HAP_DIR);
@@ -478,7 +478,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0500, Function | SmallTest | Lev
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the cloned bundle can't be removed successfully.
  */
-HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0600, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0600, Function | SmallTest | Level0)
 {
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
@@ -500,7 +500,7 @@ HWTEST_F(BmsBundleCloneTest, RemoveClonedBundle_0600, Function | SmallTest | Lev
  * @tc.desc: 1. the bundle is already cloned.
  *           2. the test can get ability infos by uri.
  */
-HWTEST_F(BmsBundleCloneTest, QueryAbilityInfosByUri_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCloneTest, QueryAbilityInfosByUri_0100, Function | SmallTest | Level0)
 {
     InstallBundle(OBTAIN_BUNDLE_DIR);
     std::string cloneName;
@@ -510,10 +510,10 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfosByUri_0100, Function | SmallTest |
     auto type = abilityInfo.type;
     EXPECT_TRUE(result);
     std::vector<AbilityInfo> abilityInfos;
-    auto ret = GetBundleDataMgr()->QueryAbilityInfosByUri("dataability:///com.ohos.amsst.appAbilityVisibleServiceB.AmsAbilityVisibleTestData", abilityInfos);
+    auto ret = GetBundleDataMgr()->QueryAbilityInfosByUri(DARA_ABILITY + AMS_ABILITY_VISIBLE_TEST_DATA, abilityInfos);
     EXPECT_TRUE(ret);
     EXPECT_TRUE(abilityInfos.size() > 0);
-    for(auto &info : abilityInfos) {
+    for (auto &info : abilityInfos) {
         EXPECT_TRUE(info.name.size() > 0);
         EXPECT_NE(info.type, type);
     }
@@ -578,7 +578,7 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfosByUri_0400, Function | SmallTest |
  *           2. the test can get ability infos by cloned bundle.
  */
 HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0100, Function | SmallTest | Level1)
-{    
+{
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
     auto result = GetBundleCloneMgr()->BundleClone(TEST_BUNDLE);
@@ -592,7 +592,7 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0100, Function | SmallTest
     auto ret = GetBundleDataMgr()->QueryAbilityInfosForClone(want, abilityInfos);
     EXPECT_TRUE(ret);
     EXPECT_TRUE(abilityInfos.size() > 0);
-    for(auto &info : abilityInfos) {
+    for (auto &info : abilityInfos) {
         EXPECT_TRUE(info.name.size() > 0);
         EXPECT_NE(info.type, type);
     }
@@ -606,7 +606,7 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0100, Function | SmallTest
  *           2. the test can't get ability infos when the want is error.
  */
 HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0200, Function | SmallTest | Level1)
-{    
+{
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
     auto result = GetBundleCloneMgr()->BundleClone(TEST_BUNDLE);
@@ -627,7 +627,7 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0200, Function | SmallTest
  *           2. the test can't get ability infos when the want is null.
  */
 HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0300, Function | SmallTest | Level1)
-{    
+{
     InstallBundle(TEST_BUNDLE_DIR);
     std::string cloneName;
     auto result = GetBundleCloneMgr()->BundleClone(TEST_BUNDLE);
@@ -647,7 +647,7 @@ HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0300, Function | SmallTest
  *           2. the test can't get ability infos when the bundle isn't install already.
  */
 HWTEST_F(BmsBundleCloneTest, QueryAbilityInfoForClone_0400, Function | SmallTest | Level1)
-{    
+{
     std::vector<AbilityInfo> abilityInfos;
     Want want;
     auto ret = GetBundleDataMgr()->QueryAbilityInfosForClone(want, abilityInfos);

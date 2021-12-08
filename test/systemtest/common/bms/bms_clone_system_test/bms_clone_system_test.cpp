@@ -71,7 +71,6 @@ const std::string START_BUNDLE_PATH = "/data/test/bms_bundle/bmsStartAbility.hap
 
 namespace OHOS {
 namespace AppExecFwk {
-
 class StatusReceiverImpl : public StatusReceiverHost {
 public:
     StatusReceiverImpl();
@@ -99,7 +98,7 @@ StatusReceiverImpl::~StatusReceiverImpl()
 
 void StatusReceiverImpl::OnFinished(const int32_t resultCode, const std::string &resultMsg)
 {
-    APP_LOGD("on finished result is %{public}d, %{public}s", resultCode, resultMsg.c_str());
+    APP_LOGI("on finished result is %{public}d, %{public}s", resultCode, resultMsg.c_str());
     resultMsgSignal_.set_value(resultMsg);
 }
 void StatusReceiverImpl::OnStatusNotify(const int progress)
@@ -146,6 +145,8 @@ public:
     }
     static void CheckCloneInfo(std::vector<CloneInfo> &cloneInfo);
     static void CheckAbilityInfo(AbilityInfo &originInfo, AbilityInfo &cloneInfo);
+    static void GetCloneInfo(
+        const std::vector<BundleInfo> &bundleInfos, const std::string &bundleName, std::vector<CloneInfo> &cloneInfos);
 
 private:
     static std::mutex mutex_;
@@ -350,6 +351,19 @@ void BmsCloneSystemTest::CheckAbilityInfo(AbilityInfo &originInfo, AbilityInfo &
     EXPECT_EQ(originInfo.labelId, cloneInfo.labelId);
 }
 
+void BmsCloneSystemTest::GetCloneInfo(
+    const std::vector<BundleInfo> &bundleInfos, const std::string &bundleName, std::vector<CloneInfo> &cloneInfos)
+{
+    for (auto bundleInfo : bundleInfos) {
+        if (bundleInfo.name == bundleName) {
+            CloneInfo info;
+            info.uid = bundleInfo.uid;
+            info.isCloned = bundleInfo.applicationInfo.isCloned;
+            cloneInfos.emplace_back(info);
+        }
+    }
+}
+
 /**
  * @tc.number: BMS_BundleClone_0100
  * @tc.name: test the BundleClone interface
@@ -375,12 +389,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_BundleClone_0100, Function | MediumTest | Level
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         CheckCloneInfo(cloneInfos);
@@ -513,12 +522,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_BundleClone_0600, Function | MediumTest | Level
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         CheckCloneInfo(cloneInfos);
@@ -576,20 +580,18 @@ HWTEST_F(BmsCloneSystemTest, BMS_BundleClone_0700, Function | MediumTest | Level
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         CheckCloneInfo(cloneInfos);
         EXPECT_EQ(CheckFileExist(BUNDLE_DATA_ROOT_PATH + bundleName + "#" + std::to_string(cloneInfos[1].uid)), 0);
-        EXPECT_NE(CheckFileExist(BUNDLE_DATA_ROOT_PATH + bundleName + "#" + std::to_string(cloneInfos[1].uid)+ "/" + 
-            entryModule), 0);
-        EXPECT_NE(CheckFileExist(BUNDLE_DATA_ROOT_PATH + bundleName + "#" + std::to_string(cloneInfos[1].uid) + "/" +
-            featureModule), 0);
+        int isExist = 0;
+        isExist = CheckFileExist(
+            BUNDLE_DATA_ROOT_PATH + bundleName + "#" + std::to_string(cloneInfos[1].uid) + "/" + entryModule);
+        EXPECT_NE(isExist, 0);
+        isExist = CheckFileExist(
+            BUNDLE_DATA_ROOT_PATH + bundleName + "#" + std::to_string(cloneInfos[1].uid) + "/" + featureModule);
+        EXPECT_NE(isExist, 0);
     }
     std::string uninstallResult;
     UninstallBundle(bundleName, uninstallResult);
@@ -621,12 +623,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0100, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         CheckCloneInfo(cloneInfos);
@@ -668,12 +665,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0200, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     std::string cloneDataPath = BUNDLE_DATA_ROOT_PATH + bundleName + "#";
     std::string cloneCodePath = BUNDLE_CODE_ROOT_PATH + bundleName + "#";
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
@@ -717,12 +709,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0300, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     std::string cloneDataPath = BUNDLE_DATA_ROOT_PATH + bundleName + "#";
     std::string cloneCodePath = BUNDLE_CODE_ROOT_PATH + bundleName + "#";
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
@@ -817,12 +804,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0600, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         CheckCloneInfo(cloneInfos);
@@ -858,12 +840,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0700, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         CheckCloneInfo(cloneInfos);
@@ -900,12 +877,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0800, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
         EXPECT_TRUE(bundleMgrProxy->RemoveClonedBundle(bundleName, cloneInfos[1].uid));
@@ -947,12 +919,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_0900, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     std::string cloneUid;
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);
     if (cloneInfos.size() == CLONEINFO_SIZE) {
@@ -993,12 +960,7 @@ HWTEST_F(BmsCloneSystemTest, BMS_RemoveClonedBundle_1000, Function | MediumTest 
     std::vector<BundleInfo> bundleInfos;
     std::vector<CloneInfo> cloneInfos;
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos));
-    for (auto bundleInfo : bundleInfos) {
-        if (bundleInfo.name == bundleName) {
-            CloneInfo t{.uid = bundleInfo.uid, .isCloned = bundleInfo.applicationInfo.isCloned};
-            cloneInfos.emplace_back(t);
-        }
-    }
+    GetCloneInfo(bundleInfos, bundleName, cloneInfos);
     std::string cloneDataPath = BUNDLE_DATA_ROOT_PATH + bundleName + "#";
     std::string cloneCodePath = BUNDLE_CODE_ROOT_PATH + bundleName + "#";
     uint32_t cloneUid = 0;
@@ -1046,8 +1008,10 @@ HWTEST_F(BmsCloneSystemTest, BMS_CloneGetApplicationInfos_0100, Function | Mediu
     EXPECT_TRUE(bundleMgrProxy->GetApplicationInfos(ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, appInfos));
     for (auto appInfo : appInfos) {
         if (appInfo.name == bundleName) {
-            CloneInfo t{.uid = appInfo.uid, .isCloned = appInfo.isCloned};
-            cloneInfos.emplace_back(t);
+            CloneInfo info;
+            info.uid = appInfo.uid;
+            info.isCloned = appInfo.isCloned;
+            cloneInfos.emplace_back(info);
         }
     }
     EXPECT_EQ(cloneInfos.size(), CLONEINFO_SIZE);

@@ -26,7 +26,8 @@ class MockAbilityMgrService : public AbilityManagerStub {
 public:
     MOCK_METHOD2(StartAbility, int(const Want &want, int requestCode));
     MOCK_METHOD3(StartAbility, int(const Want &want, const sptr<IRemoteObject> &callerToken, int requestCode));
-    MOCK_METHOD4(StartAbility, int(const Want &want, const sptr<IRemoteObject> &callerToken, int requestCode,int requestUid));
+    MOCK_METHOD4(StartAbility, 
+        int(const Want &want, const sptr<IRemoteObject> &callerToken, int requestCode, int requestUid));
     MOCK_METHOD3(TerminateAbility, int(const sptr<IRemoteObject> &token, int resultCode, const Want *resultWant));
     MOCK_METHOD3(ConnectAbility,
         int(const Want &want, const sptr<IAbilityConnection> &connect, const sptr<IRemoteObject> &callerToken));

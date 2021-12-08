@@ -15,8 +15,8 @@
 
 #include <gtest/gtest.h>
 #include <fstream>
-#include "ability_manager_client.h"
 #include <chrono>
+#include "ability_manager_client.h"
 #include "directory_ex.h"
 #include "bundle_data_mgr.h"
 #include "bundle_clone_mgr.h"

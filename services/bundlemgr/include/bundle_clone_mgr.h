@@ -16,9 +16,7 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_CLONE_MGR_H
 
 #include <string>
-
 #include "nocopyable.h"
-
 #include "appexecfwk_errors.h"
 #include "inner_bundle_info.h"
 #include "install_param.h"
@@ -26,13 +24,12 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 class BundleCloneMgr {
 public:
     BundleCloneMgr();
     ~BundleCloneMgr();
     /**
-     * @brief Remove cloned bundle. 
+     * @brief Remove cloned bundle.
      * @param oldName Indicates the ontology application bundle name.
      * @param bundleName Indicates the bundle name of remove cloned bundle.
      * @return Returns true if this function is successfully called; returns false otherwise.
@@ -48,7 +45,7 @@ public:
      * @brief Set clone name into CloneAppName.json.
      * @param bundleName Indicates the cloned name to be set.
      * @return Returns true if this function is successfully called; returns false otherwise.
-     */   
+     */
     bool SetCloneAppName(const std::string &bundleName);
     /**
      * @brief Delete cloned bundle's name from CloneAppName.json.
@@ -128,7 +125,6 @@ private:
     std::string mainAbility_;
     InnerBundleInfo cloneInfo_;
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_CLONE_MGR_H

@@ -144,7 +144,8 @@ public:
      * @param abilityInfos Indicates the obtained AbilityInfos object.
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
-    virtual bool QueryAbilityInfosByUri(const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos) override;
+    virtual bool QueryAbilityInfosByUri(
+        const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos) override;
     /**
      * @brief Obtains the BundleInfo of all keep-alive applications in the system.
      * @param bundleInfos Indicates all of the obtained BundleInfo objects.
@@ -204,7 +205,8 @@ public:
      * @param userId Indicates the user id.
      * @return Returns 0 if the bundle has the permission; returns -1 otherwise.
      */
-    virtual int CheckPermissionByUid(const std::string &bundleName, const std::string &permission, const int userId) override;
+    virtual int CheckPermissionByUid(const std::string &bundleName,
+        const std::string &permission, const int userId) override;
     /**
      * @brief Obtains detailed information about a specified permission.
      * @param permissionName Indicates the name of the ohos permission.
@@ -330,7 +332,8 @@ public:
      * @param permission Indicates the permission to check.
      * @param userId Indicates the user id.
      * @return Returns true if the current application does not have the permission and the user does not turn off
-     * further requests; returns false if the current application already has the permission, the permission is rejected
+     * further requests; 
+     * returns false if the current application already has the permission, the permission is rejected
      * by the system, or the permission is denied by the user and the user has turned off further requests.
      */
     virtual bool CanRequestPermission(
@@ -410,7 +413,8 @@ public:
      * @param moduleUsageRecords List of ModuleUsageRecord objects if obtained.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    virtual bool GetModuleUsageRecords(const int32_t number, std::vector<ModuleUsageRecord> &moduleUsageRecords) override;
+    virtual bool GetModuleUsageRecords(const int32_t number,
+        std::vector<ModuleUsageRecord> &moduleUsageRecords) override;
     /**
      * @brief Notify a specified ability for activity.
      * @param bundleName Indicates the bundle name of the ability to activity.
@@ -419,10 +423,10 @@ public:
      * @param uid Indicates the uid.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    virtual bool NotifyActivityLifeStatus(
-        const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) override;
+    virtual bool NotifyActivityLifeStatus(const std::string &bundleName,
+        const std::string &abilityName, const int64_t launchTime, const int uid) override;
     /**
-     * @brief Remove cloned bundle. 
+     * @brief Remove cloned bundle.
      * @param bundleName Indicates the bundle name of remove cloned bundle.
      * @param uid Indicates the uid of remove cloned bundle.
      * @return Returns true if this function is successfully called; returns false otherwise.

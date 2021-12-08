@@ -233,7 +233,8 @@ public:
      * @param userId Indicates the user id.
      * @return Returns 0 if the bundle has the permission; returns -1 otherwise.
      */
-    virtual int CheckPermissionByUid(const std::string &bundleName, const std::string &permission, const int userId) override;
+    virtual int CheckPermissionByUid(
+        const std::string &bundleName, const std::string &permission, const int userId) override;
     /**
      * @brief Obtains detailed information about a specified permission through the proxy object.
      * @param permissionName Indicates the name of the ohos permission.
@@ -439,7 +440,8 @@ public:
      * @param moduleUsageRecords List of ModuleUsageRecord objects if obtained.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    virtual bool GetModuleUsageRecords(const int32_t number, std::vector<ModuleUsageRecord> &moduleUsageRecords) override;
+    virtual bool GetModuleUsageRecords(
+        const int32_t number, std::vector<ModuleUsageRecord> &moduleUsageRecords) override;
     /**
      * @brief  Notify a specified ability for activity.
      * @param bundleName Indicates the bundle name of the ability to activity.
@@ -448,10 +450,10 @@ public:
      * @param uid Indicates the uid.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    virtual bool NotifyActivityLifeStatus(
-        const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) override;
+    virtual bool NotifyActivityLifeStatus(const std::string &bundleName,
+        const std::string &abilityName, const int64_t launchTime, const int uid) override;
     /**
-     * @brief Remove cloned bundle. 
+     * @brief Remove cloned bundle.
      * @param bundleName Indicates the bundle name of remove cloned bundle.
      * @param uid Indicates the uid of remove cloned bundle.
      * @return Returns true if this function is successfully called; returns false otherwise.

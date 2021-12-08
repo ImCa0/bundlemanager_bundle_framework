@@ -25,7 +25,6 @@
 #include "installd_client.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_clone_mgr.h"
-#include <string>
 
 namespace OHOS {
 namespace AppExecFwk {

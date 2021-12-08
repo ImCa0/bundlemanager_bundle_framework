@@ -244,7 +244,8 @@ public:
      * @param userId Indicates the user id.
      * @return Returns 0 if the bundle has the permission; returns -1 otherwise.
      */
-    virtual int CheckPermissionByUid(const std::string &bundleName, const std::string &permission, const int userId) = 0;
+    virtual int CheckPermissionByUid(
+        const std::string &bundleName, const std::string &permission, const int userId) = 0;
     /**
      * @brief Obtains detailed information about a specified permission.
      * @param permissionName Indicates the name of the ohos permission.
@@ -461,7 +462,7 @@ public:
     virtual bool NotifyActivityLifeStatus(
         const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) = 0;
     /**
-     * @brief Remove cloned bundle. 
+     * @brief Remove cloned bundle.
      * @param bundleName Indicates the bundle name of remove cloned bundle.
      * @param uid Indicates the uid of remove cloned bundle.
      * @return Returns true if this function is successfully called; returns false otherwise.

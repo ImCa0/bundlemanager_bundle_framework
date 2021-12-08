@@ -54,10 +54,10 @@ const std::string HELP_MSG_DUMP = "usage: bm dump <options>\n"
                                   "  -i, --bundle-info                    list all bundles info in system\n"
                                   "  -n, --bundle-name <bundle-name>      list the bundle info by a bundle name\n";
 
-const std::string HELP_MSG_BUNDLECLONE = "usage: bm clone <options>\n"
-                                         "options list:\n"
-                                         "  help         list available commands\n"
-                                         "  -n, --bundle-name <bundle-name>      list the bundle info by a bundle name\n";
+const std::string HELP_MSG_CLONE = "usage: bm clone <options>\n"
+                                   "options list:\n"
+                                   "  help         list available commands\n"
+                                   "  -n, --bundle-name <bundle-name>      list the bundle info by a bundle name\n";
 
 const std::string HELP_MSG_NO_BUNDLE_PATH_OPTION =
     "error: you must specify a bundle path with '-p' or '--bundle-path'.";

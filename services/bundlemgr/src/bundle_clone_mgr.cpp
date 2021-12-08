@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include "bundle_clone_mgr.h"
+
 #include <string>
 #include <iostream>
 #include <cinttypes>
@@ -20,41 +22,17 @@
 #include <sstream>
 
 #include "installd_client.h"
-#include "bundle_clone_mgr.h"
 #include "bundle_mgr_service.h"
 #include "ability_manager_interface.h"
 #include "system_ability_helper.h"
 #include "system_ability_definition.h"
 #include "nlohmann/json.hpp"
 #include "ipc_skeleton.h"
+#include "scope_guard.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-
-class ScopeGuard final {
-public:
-    using Function = std::function<void()>;
-    explicit ScopeGuard(Function fn) : fn_(fn), dismissed_(false)
-    {}
-
-    ~ScopeGuard()
-    {
-        if (!dismissed_) {
-            fn_();
-        }
-    }
-
-    void Dismiss()
-    {
-        dismissed_ = true;
-    }
-
-private:
-    Function fn_;
-    bool dismissed_;
-};
-
 bool UninstallApplicationProcesses(const std::string &bundleName, const int uid)
 {
     APP_LOGI("remove cloned bundle kill running processes, app name is %{public}s", bundleName.c_str());
@@ -70,7 +48,6 @@ bool UninstallApplicationProcesses(const std::string &bundleName, const int uid)
     }
     return true;
 }
-
 }
 
 BundleCloneMgr::BundleCloneMgr()
@@ -87,19 +64,19 @@ bool BundleCloneMgr::BundleClone(const std::string &bundleName)
 {
     APP_LOGE("BundleClone start");
     auto result = CheckBundleNameInAllowList(bundleName);
-    if (result != true){
+    if (result != true) {
         APP_LOGE("The APP is not on the AllowList");
         APP_LOGE("BundleClone fail");
         return false;
     }
     result = SetCloneAppName(bundleName);
-    if (result != true){
+    if (result != true) {
         APP_LOGE("BundleClone fail because the APP clone file already exists");
         APP_LOGE("BundleClone fail");
         return false;
     }
     result = CreateCloneBundleInfo(bundleName);
-    if (result != true){
+    if (result != true) {
         DeleteCloneAppName(bundleName);
         APP_LOGE("CreateCloneBundleInfo fail");
         APP_LOGE("BundleClone fail");
@@ -170,7 +147,7 @@ bool BundleCloneMgr::DeleteCloneAppName(const std::string &bundleName)
             i >> jParse;
             APP_LOGE("find name in the clone file");
             if (jParse.find(bundleName) != jParse.end()) {
-                jParse.erase(bundleName);         
+                jParse.erase(bundleName);
                 APP_LOGE("clone file fstream delete success");
             } else {
                 APP_LOGE("not find appName = %{public}s", bundleName.c_str());
@@ -199,13 +176,12 @@ bool BundleCloneMgr::CreateCloneBundleInfo(const std::string &bundleName)
 {
     APP_LOGE("CreateCloneBundleInfo start");
     dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (dataMgr_ == nullptr)
-    {
+    if (dataMgr_ == nullptr) {
         APP_LOGE("datamgr is nullptr");
         return false;
     }
     auto result = dataMgr_->GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, cloneInfo_);
-    if(!result){
+    if (!result) {
         APP_LOGE("Clone AppName BundleInfo fail");
         return false;
     }
@@ -229,7 +205,7 @@ ErrCode BundleCloneMgr::ProcessCloneInstall(const std::string &bundleName)
     modulePackage_ = cloneInfo_.GetCurrentModulePackage();
     mainAbility_ = cloneInfo_.GetMainAbilityName();
     
-    //Create clone Uid
+    // Create clone Uid
     result = CreateBundleAndDataDir(cloneInfo_);
     if (result != ERR_OK) {
         APP_LOGE("clone create bundle and data dir failed");
@@ -314,8 +290,8 @@ bool BundleCloneMgr::UpdateBundlePaths(InnerBundleInfo &info, const std::string 
 
 bool BundleCloneMgr::RemoveClonedBundle(const std::string &oldName, const std::string &bundleName)
 {
-    APP_LOGD("begin to process remove %{public}s cloned bundle", bundleName.c_str());
-    if(bundleName.empty()) {
+    APP_LOGI("begin to process remove %{public}s cloned bundle", bundleName.c_str());
+    if (bundleName.empty()) {
         APP_LOGE("bundle name empty");
         return false;
     }
@@ -354,26 +330,26 @@ bool BundleCloneMgr::RemoveClonedBundle(const std::string &oldName, const std::s
         APP_LOGE("fail to DeleteCloneAppNameDeleteCloneAppName");
         return false;
     }
-    APP_LOGD("finish to process cloned %{public}s bundle remove", bundleName.c_str());
+    APP_LOGI("finish to process cloned %{public}s bundle remove", bundleName.c_str());
     return true;
 }
 
-bool BundleCloneMgr::CheckBundleNameInAllowList(const std::string &bundleName) {
+bool BundleCloneMgr::CheckBundleNameInAllowList(const std::string &bundleName)
+{
     nlohmann::json jsonObject = nullptr;
-	std::ifstream ifs("/data/clonefile/BundleNameAllowList.json", std::ifstream::in);
-	if (ifs.is_open()) {
-		jsonObject=nlohmann::json::parse(ifs);
-		if (jsonObject.empty()) {
+    std::ifstream ifs("/data/clonefile/BundleNameAllowList.json", std::ifstream::in);
+    if (ifs.is_open()) {
+        jsonObject=nlohmann::json::parse(ifs);
+        if (jsonObject.empty()) {
             return false;
         }
-		for (auto item : jsonObject)
-		{
-            if(item["bundlename"] == bundleName) 
-            return true;
-		}			
-	}
+        for (auto item : jsonObject) {
+            if (item ["bundlename"] == bundleName) {
+                return true;
+            }
+        }
+    }
     return false;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

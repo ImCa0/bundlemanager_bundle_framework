@@ -764,8 +764,7 @@ ErrCode BundleManagerShellCommand::RunAsBundleCloneCommand()
             bool cloneResult = bundleMgrProxy_->BundleClone(optarg);
             if (!cloneResult) {
                 dumpResults += STRING_CLONE_BUNDLE_NG;
-            }
-            else {
+            } else {
                 dumpResults += STRING_CLONE_BUNDLE_OK;
             }
             break;
@@ -819,15 +818,13 @@ ErrCode BundleManagerShellCommand::RunAsBundleCloneCommand()
                 result = OHOS::ERR_INVALID_VALUE;
             }
             break;
-        }  
+        }
     }
 
     if (result != OHOS::ERR_OK) {
-        resultReceiver_.append(HELP_MSG_BUNDLECLONE);
-    } 
-    else {
+        resultReceiver_.append(HELP_MSG_CLONE);
+    } else {
         APP_LOGI("dumpResults: %{public}s", dumpResults.c_str());
-
         resultReceiver_.append(dumpResults + "\n");
     }
 

@@ -500,13 +500,13 @@ public:
     bool UpdateUsageRecordOnModuleRemoved(
         bool keepUsage, const int userId, const std::string &bundleName, const std::string &moduleName) const;
     /**
-     * @brief Remove cloned bundle info. 
+     * @brief Remove cloned bundle info.
      * @param bundleName Indicates the bundle name of remove cloned bundle.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool RemoveClonedBundleInfo(const std::string &bundleName);
     /**
-     * @brief Get cloned bundle's name. 
+     * @brief Get cloned bundle's name.
      * @param bundleName Indicates the bundle name of the ontology bundle name.
      * @param newName Indicates the cloned name to be return.
      * @return Returns true if this function is successfully called; returns false otherwise.

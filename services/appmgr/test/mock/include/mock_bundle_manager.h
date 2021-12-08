@@ -191,13 +191,14 @@ public:
     {
         return true;
     }
-    virtual bool NotifyActivityLifeStatus(
-        const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) override
+    virtual bool NotifyActivityLifeStatus(const std::string &bundleName,
+        const std::string &abilityName, const int64_t launchTime, const int uid) override
     {
         return true;
     }
 
-    virtual int CheckPermissionByUid(const std::string &bundleName, const std::string &permission, const int userId) override
+    virtual int CheckPermissionByUid(
+        const std::string &bundleName, const std::string &permission, const int userId) override
     {
         return 0;
     }
@@ -216,8 +217,8 @@ public:
     MOCK_METHOD2(GetAppIdByBundleName, std::string(const std::string &bundleName, const int userId));
     MOCK_METHOD2(CheckPermission, int(const std::string &bundleName, const std::string &permission));
     MOCK_METHOD2(CleanBundleDataFiles, bool(const std::string &bundleName, const int userId));
-    MOCK_METHOD3(
-        CanRequestPermission, bool(const std::string &bundleName, const std::string &permissionName, const int userId));
+    MOCK_METHOD3(CanRequestPermission,
+        bool(const std::string &bundleName, const std::string &permissionName, const int userId));
     MOCK_METHOD3(RequestPermissionFromUser,
         bool(const std::string &bundleName, const std::string &permission, const int userId));
     MOCK_METHOD2(GetNameForUid, bool(const int uid, std::string &name));
@@ -233,7 +234,8 @@ public:
     MOCK_METHOD2(RemoveClonedBundle, bool(const std::string &bundleName, const int32_t uid));
     MOCK_METHOD1(BundleClone, bool(const std::string &bundleName));
     MOCK_METHOD1(CheckBundleNameInAllowList, bool(const std::string &bundleName));
-    MOCK_METHOD3(CheckPermissionByUid, int(const std::string &bundleName, const std::string &permission, const int userId));
+    MOCK_METHOD3(CheckPermissionByUid,
+        int(const std::string &bundleName, const std::string &permission, const int userId));
     bool QueryAbilityInfo(const AAFwk::Want &want, AbilityInfo &abilityInfo) override;
     bool QueryAbilityInfoByUri(const std::string &uri, AbilityInfo &abilityInfo) override;
 

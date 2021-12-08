@@ -92,8 +92,8 @@ enum class AppType {
     THIRD_PARTY_APP,
 };
 
-const std::string INTENT_ACTION_HOME = "action.system.home";
-const std::string INTENT_ENTITY_HOME = "entity.system.home";
+const std::string ACTION_HOME = "action.system.home";
+const std::string ENTITY_HOME = "entity.system.home";
 const std::string FLAG_HOME_INTENT_FROM_SYSTEM = "flag.home.intent.from.system";
 
 // the ability file folder name.

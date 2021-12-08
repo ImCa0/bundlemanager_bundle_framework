@@ -1515,7 +1515,7 @@ bool BundleMgrProxy::NotifyActivityLifeStatus(
 
 bool BundleMgrProxy::CheckBundleNameInAllowList(const std::string &bundleName)
 {
-    APP_LOGD("begin to Check BundleName In AllowList");
+    APP_LOGI("begin to Check BundleName In AllowList");
     if (bundleName.empty()) {
         APP_LOGE("fail to Check BundleName In AllowList due to params empty");
         return false;
@@ -1539,7 +1539,7 @@ bool BundleMgrProxy::CheckBundleNameInAllowList(const std::string &bundleName)
 
 bool BundleMgrProxy::BundleClone(const std::string &bundleName)
 {
-    APP_LOGD("begin to bundle clone");
+    APP_LOGI("begin to bundle clone");
     if (bundleName.empty()) {
         APP_LOGE("fail to bundle clone due to params empty");
         return false;
@@ -1563,7 +1563,7 @@ bool BundleMgrProxy::BundleClone(const std::string &bundleName)
 
 bool BundleMgrProxy::RemoveClonedBundle(const std::string &bundleName, const int32_t uid)
 {
-    APP_LOGD("begin to remove cloned bundle");
+    APP_LOGI("begin to remove cloned bundle");
     if (bundleName.empty()) {
         APP_LOGE("fail to remove cloned bundle due to params empty");
         return false;
@@ -1608,7 +1608,6 @@ bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &
         return false;
     }
     parcelableInfo = *info;
-    APP_LOGD("get parcelable info success");
     return true;
 }
 
@@ -1634,7 +1633,6 @@ bool BundleMgrProxy::GetParcelableInfos(IBundleMgr::Message code, MessageParcel 
         }
         parcelableInfos.emplace_back(*info);
     }
-    APP_LOGD("get parcelable infos success");
     return true;
 }
 

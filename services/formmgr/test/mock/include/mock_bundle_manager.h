@@ -34,8 +34,8 @@ public:
     {}
     virtual ~BundleMgrProxy()
     {}
-    MOCK_METHOD3(
-        CanRequestPermission, bool(const std::string &bundleName, const std::string &permissionName, const int userId));
+    MOCK_METHOD3(CanRequestPermission,
+        bool(const std::string &bundleName, const std::string &permissionName, const int userId));
     MOCK_METHOD3(RequestPermissionFromUser,
         bool(const std::string &bundleName, const std::string &permission, const int userId));
     MOCK_METHOD2(GetNameForUid, bool(const int uid, std::string &name));
@@ -193,7 +193,8 @@ public:
     {
         return true;
     }
-    virtual int CheckPermissionByUid(const std::string &bundleName, const std::string &permission, const int userId) override
+    virtual int CheckPermissionByUid(
+        const std::string &bundleName, const std::string &permission, const int userId) override
     {
         return true;
     }
