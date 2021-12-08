@@ -287,7 +287,7 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0300, Function | SmallTest | Leve
 HWTEST_F(BmsBundleInstallerTest, SystemInstall_0400, Function | SmallTest | Level0)
 {
     std::string wrongBundleName = RESOURCE_ROOT_PATH + WRONG_BUNDLE_NAME;
-    bool result = InstallSystemBundle(wrongBundleName);
+    bool result = InstallSystemBundle(wrongBundleName); 
     EXPECT_FALSE(result) << "the wrong bundle file install success";
     CheckFileNonExist();
 }

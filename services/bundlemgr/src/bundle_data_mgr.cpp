@@ -17,9 +17,11 @@
 
 #include <cinttypes>
 #include <chrono>
+#include <fstream>
 
 #include "nlohmann/json.hpp"
 #include "app_log_wrapper.h"
+#include "ipc_skeleton.h"
 #include "permission/permission_kit.h"
 #include "bundle_constants.h"
 #include "bundle_data_storage_database.h"
@@ -140,6 +142,37 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
             return true;
         }
     }
+    return false;
+}
+
+bool BundleDataMgr::SaveNewInfoToDB(const std::string &bundleName, InnerBundleInfo &info)
+{
+    APP_LOGE("SaveNewInfoToDB start");
+    std::string Newbundlename = info.GetDBKeyBundleName();
+    APP_LOGI("to save clone newinfo to DB info:%{public}s", Newbundlename.c_str());
+    if (bundleName.empty()) {
+        APP_LOGW("clone newinfo save info fail, empty bundle name");
+        return false;
+    }
+
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(Newbundlename);
+    if (infoItem != bundleInfos_.end()) {
+        APP_LOGE("clone newinfo bundle info already exist");
+        return false;
+    }
+    int64_t time =
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    APP_LOGI("the clone newinfo bundle install time is %{public}" PRId64, time);
+    info.SetBundleInstallTime(time);
+    if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info)) {
+        APP_LOGI("clone newinfo write storage success bundle:%{public}s", Newbundlename.c_str());
+        std::map<std::string, InnerBundleInfo> infoWithId;
+        infoWithId.emplace(Constants::CURRENT_DEVICE_ID, info);
+        bundleInfos_.emplace(Newbundlename, infoWithId);
+        return true;
+    }
+    APP_LOGE("SaveNewInfoToDB finish");
     return false;
 }
 
@@ -353,13 +386,15 @@ bool BundleDataMgr::QueryAbilityInfos(const Want &want, std::vector<AbilityInfo>
     return true;
 }
 
-bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<AbilityInfo> &abilityInfo) const
+bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<AbilityInfo> &abilityInfo)
 {
     ElementName element = want.GetElement();
     std::string abilityName = element.GetAbilityName();
     std::string bundleName = element.GetBundleName();
     APP_LOGI("bundle name:%{public}s, ability name:%{public}s", bundleName.c_str(), abilityName.c_str());
-
+    if (bundleName.empty()) {
+        return false;
+    }
     std::string keyName = bundleName + abilityName;
     APP_LOGI("ability, name:%{public}s", keyName.c_str());
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -367,32 +402,48 @@ bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<Abil
         APP_LOGI("bundleInfos_ is empty");
         return false;
     }
+    std::string cloneBundleName = bundleName;
+    std::string name = bundleName + "#";
+    for (auto it = bundleInfos_.begin(); it != bundleInfos_.end();) {
+        if (it->first.find(name) != std::string::npos) {
+            cloneBundleName = it->first;
+            APP_LOGI("new name is %{public}s", cloneBundleName.c_str());
+            APP_LOGE("get cloneBundleName successs");
+            break;
+        } else {
+            ++it;
+        }
+    }
+    APP_LOGI("QueryAbilityInfosForClone cloneBundleName is %{public}s", cloneBundleName.c_str());
+    if (cloneBundleName != bundleName) {
+        APP_LOGI("QueryAbilityInfosForClone Clone APP start");
+        auto itemClone = bundleInfos_.find(cloneBundleName);
+        if (itemClone == bundleInfos_.end()) {
+            APP_LOGI("bundle:%{public}s not find", bundleName.c_str());
+            return false;
+        }
+        auto infoWithIdItemClone = itemClone->second.find(Constants::CURRENT_DEVICE_ID);
+        if (infoWithIdItemClone == itemClone->second.end()) {
+            APP_LOGI("bundle:%{public}s device id not find", bundleName.c_str());
+            return false;
+        }
+        if (infoWithIdItemClone->second.IsDisabled()) {
+            APP_LOGI("app %{public}s is disabled", infoWithIdItemClone->second.GetBundleName().c_str());
+            return false;
+        }
+        infoWithIdItemClone->second.FindAbilityInfosForClone(bundleName, abilityName, abilityInfo);
+    }
     auto item = bundleInfos_.find(bundleName);
     if (item == bundleInfos_.end()) {
         APP_LOGI("bundle:%{public}s not find", bundleName.c_str());
         return false;
     }
-
     auto infoWithIdItem = item->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == item->second.end()) {
-        APP_LOGI("bundle:%{public}s device id not find", bundleName.c_str());
+    infoWithIdItem->second.FindAbilityInfosForClone(bundleName, abilityName, abilityInfo);
+    if (abilityInfo.size() == 0) {
+        APP_LOGE("QueryAbilityInfosForClone fail because abilityInfo is empty");
         return false;
     }
-    if (infoWithIdItem->second.IsDisabled()) {
-        APP_LOGI("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
-        return false;
-    }
-    auto ability = infoWithIdItem->second.FindAbilityInfosForClone(bundleName, abilityName);
-    if (!ability) {
-        APP_LOGE("ability:%{public}s not find", keyName.c_str());
-        return false;
-    }
-    abilityInfo = (*ability);
-    for (auto &ability : abilityInfo) {
-        infoWithIdItem->second.GetApplicationInfo(
-            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, 0, ability.applicationInfo);
-    }
-
     return true;
 }
 
@@ -444,9 +495,63 @@ bool BundleDataMgr::QueryAbilityInfoByUri(const std::string &abilityUri, Ability
         abilityInfo = (*ability);
         infoWithIdItem->second.GetApplicationInfo(
             ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, 0, abilityInfo.applicationInfo);
+
+        if (abilityInfo.applicationInfo.isCloned == true) {
+            continue;
+        }
         return true;
     }
     return false;
+}
+
+bool BundleDataMgr::QueryAbilityInfosByUri(const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos)
+{
+    APP_LOGI("abilityUri is %{public}s", abilityUri.c_str());
+    if (abilityUri.empty()) {
+        return false;
+    }
+    if (abilityUri.find(Constants::DATA_ABILITY_URI_PREFIX) == std::string::npos) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGI("bundleInfos_ data is empty");
+        return false;
+    }
+    std::string noPpefixUri = abilityUri.substr(Constants::DATA_ABILITY_URI_PREFIX.size());
+    auto posFirstSeparator = noPpefixUri.find(Constants::DATA_ABILITY_URI_SEPARATOR);
+    if (posFirstSeparator == std::string::npos) {
+        return false;
+    }
+    auto posSecondSeparator = noPpefixUri.find(Constants::DATA_ABILITY_URI_SEPARATOR, posFirstSeparator + 1);
+    std::string uri;
+    if (posSecondSeparator == std::string::npos) {
+        uri = noPpefixUri.substr(posFirstSeparator + 1, noPpefixUri.size() - posFirstSeparator - 1);
+    } else {
+        uri = noPpefixUri.substr(posFirstSeparator + 1, posSecondSeparator - posFirstSeparator - 1);
+    }
+
+    std::string deviceId = noPpefixUri.substr(0, posFirstSeparator);
+    if (deviceId.empty()) {
+        deviceId = Constants::CURRENT_DEVICE_ID;
+    }
+    for (auto &item : bundleInfos_) {
+        auto infoWithIdItem = item.second.find(deviceId);
+        if (infoWithIdItem == item.second.end()) {
+            APP_LOGI("bundle device id:%{public}s not find", deviceId.c_str());
+            return false;
+        }
+        if (infoWithIdItem->second.IsDisabled()) {
+            APP_LOGI("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
+            continue;
+        }
+        infoWithIdItem->second.FindAbilityInfosByUri(uri, abilityInfos);
+    }
+    if (abilityInfos.size() == 0) {
+        return false;
+    }
+
+    return true;
 }
 
 bool BundleDataMgr::GetApplicationInfo(
@@ -462,9 +567,13 @@ bool BundleDataMgr::GetApplicationInfo(
         return false;
     }
     APP_LOGI("GetApplicationInfo %{public}s", appName.c_str());
-    auto infoItem = bundleInfos_.find(appName);
+    int callingUid = IPCSkeleton::GetCallingUid();
+    auto infoItem = bundleInfos_.find(appName + "#" + std::to_string(callingUid));
     if (infoItem == bundleInfos_.end()) {
-        return false;
+        infoItem = bundleInfos_.find(appName);
+        if (infoItem == bundleInfos_.end()) {
+            return false;
+        }
     }
     APP_LOGI("GetApplicationInfo %{public}s", infoItem->first.c_str());
     auto bundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
@@ -517,9 +626,13 @@ bool BundleDataMgr::GetBundleInfo(const std::string &bundleName, const BundleFla
         return false;
     }
     APP_LOGI("GetBundleInfo %{public}s", bundleName.c_str());
-    auto infoItem = bundleInfos_.find(bundleName);
+    int callingUid = IPCSkeleton::GetCallingUid();
+    auto infoItem = bundleInfos_.find(bundleName + "#" + std::to_string(callingUid));
     if (infoItem == bundleInfos_.end()) {
-        return false;
+        infoItem = bundleInfos_.find(bundleName);
+        if (infoItem == bundleInfos_.end()) {
+            return false;
+        }
     }
     APP_LOGI("GetBundleInfo %{public}s", infoItem->first.c_str());
     auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
@@ -672,6 +785,11 @@ bool BundleDataMgr::GetBundleGids(const std::string &bundleName, std::vector<int
     return true;
 }
 
+bool BundleDataMgr::GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids) const
+{
+    return true;
+}
+
 bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInfos) const
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -794,8 +912,8 @@ bool BundleDataMgr::GetLaunchWantForBundle(const std::string &bundleName, Want &
 
 bool BundleDataMgr::CheckIsSystemAppByUid(const int uid) const
 {
-    int maxSysUid {Constants::MAX_SYS_UID};
-    int baseSysUid {Constants::ROOT_UID};
+    int maxSysUid{Constants::MAX_SYS_UID};
+    int baseSysUid{Constants::ROOT_UID};
     if (uid >= baseSysUid && uid <= maxSysUid) {
         return true;
     }
@@ -1115,11 +1233,21 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleInfo &info)
         }
     }();
     std::lock_guard<std::mutex> lock(uidMapMutex_);
+    int userId = info.GetUserId();
+    if (!info.GetisCloned()){
+        userId = userId * Constants::USERID_AND_VALUE;
+    }
+    if (info.GetisCloned()){
+        userId = Constants::CLONE_UESRID * Constants::USERID_AND_VALUE;
+        info.SetUserId(Constants::CLONE_UESRID);
+    }
+    
+    APP_LOGI("the userId is %{public}d", userId);
     if (innerMap.empty()) {
         APP_LOGI("first app install");
         innerMap.emplace(0, info.GetBundleName());
-        info.SetUid(baseUid);
-        info.SetGid(baseUid);
+        info.SetUid(baseUid + userId);
+        info.SetGid(baseUid + userId);
         return true;
     }
     int uid = 0;
@@ -1127,7 +1255,7 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleInfo &info)
         if (innerMap.find(i) == innerMap.end()) {
             APP_LOGI("the %{public}d app install", i);
             innerMap.emplace(i, info.GetBundleName());
-            uid = i + baseUid;
+            uid = i + baseUid + userId;
             APP_LOGI("the uid is %{public}d", uid);
             info.SetUid(uid);
             info.SetGid(uid);
@@ -1143,35 +1271,75 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleInfo &info)
     }
 
     innerMap.emplace((innerMap.rbegin()->first + 1), info.GetBundleName());
-    uid = innerMap.rbegin()->first + baseUid;
+    uid = innerMap.rbegin()->first + baseUid + userId;
     APP_LOGI("the uid is %{public}d", uid);
     info.SetUid(uid);
     info.SetGid(uid);
     return true;
 }
 
+bool BundleDataMgr::GenerateCloneUid(InnerBundleInfo &info)
+{
+    auto result = GenerateUidAndGid(info);
+    return result;
+}
+
 bool BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
 {
+    int key;
+    if(info.GetisCloned()) {
+        std::map<int, std::string> &innerMap = [&]() -> decltype(auto) {
+            switch (info.GetAppType()) {
+                case Constants::AppType::SYSTEM_APP:
+                    key = info.GetUid() - Constants::CLONE_UESRID * Constants::USERID_AND_VALUE - Constants::BASE_SYS_UID;
+                    return (sysUidMap_);
+                case Constants::AppType::THIRD_SYSTEM_APP:
+                    key = info.GetUid() - Constants::CLONE_UESRID * Constants::USERID_AND_VALUE - Constants::BASE_SYS_VEN_UID;
+                    return (sysVendorUidMap_);
+                case Constants::AppType::THIRD_PARTY_APP:
+                    key = info.GetUid() - Constants::CLONE_UESRID * Constants::USERID_AND_VALUE - Constants::BASE_APP_UID;
+                    return (appUidMap_);
+                default:
+                    APP_LOGE("app type error");
+                    return (appUidMap_);
+            }
+            return (appUidMap_);
+        }();
+        APP_LOGI("the recycle uid is %{public}d", key);
+
+        std::lock_guard<std::mutex> lock(uidMapMutex_);
+        auto iter = innerMap.find(key);
+        if (iter != std::end(innerMap)) {
+            innerMap.erase(iter);
+        } else {
+            return false;
+        }
+        return true;
+    }
     std::map<int, std::string> &innerMap = [&]() -> decltype(auto) {
         switch (info.GetAppType()) {
             case Constants::AppType::SYSTEM_APP:
+                key = info.GetUid() - Constants::BASE_SYS_UID;
                 return (sysUidMap_);
             case Constants::AppType::THIRD_SYSTEM_APP:
+                key = info.GetUid() - Constants::BASE_SYS_VEN_UID;
                 return (sysVendorUidMap_);
             case Constants::AppType::THIRD_PARTY_APP:
+                key = info.GetUid() - Constants::BASE_APP_UID;
                 return (appUidMap_);
             default:
                 APP_LOGE("app type error");
                 return (appUidMap_);
         }
     }();
+    APP_LOGI("the recycle uid is %{public}d", key);
+
     std::lock_guard<std::mutex> lock(uidMapMutex_);
-    for (auto &kv : innerMap) {
-        if (kv.second == info.GetBundleName()) {
-            APP_LOGI("the recycle uid is %{public}d", kv.first);
-            innerMap.erase(kv.first);
-            return true;
-        }
+    auto iter = innerMap.find(key);
+    if (iter != std::end(innerMap)) {
+        innerMap.erase(iter);
+    } else {
+        return false;
     }
     return true;
 }
@@ -1314,7 +1482,7 @@ bool BundleDataMgr::NotifyBundleStatus(const std::string &bundleName, const std:
     want.SetElement(element);
     want.SetParam(Constants::UID, uid);
     APP_LOGI("want.SetParam uid %{public}d", uid);
-    EventFwk::CommonEventData commonData {want};
+    EventFwk::CommonEventData commonData{want};
     EventFwk::CommonEventManager::PublishCommonEvent(commonData);
     return true;
 }
@@ -1325,7 +1493,7 @@ std::mutex &BundleDataMgr::GetBundleMutex(const std::string &bundleName)
     auto it = bundleMutexMap_.find(bundleName);
     if (it == bundleMutexMap_.end()) {
         bundleMutex_.unlock_shared();
-        std::unique_lock lock {bundleMutex_};
+        std::unique_lock lock{bundleMutex_};
         return bundleMutexMap_[bundleName];
     }
     bundleMutex_.unlock_shared();
@@ -1503,7 +1671,7 @@ bool BundleDataMgr::GetFormsInfoByApp(const std::string &bundleName, std::vector
 }
 
 bool BundleDataMgr::NotifyActivityLifeStatus(
-    const std::string &bundleName, const std::string &abilityName, const int64_t launchTime) const
+    const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) const
 {
     APP_LOGI("NotifyActivityLifeStatus %{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
     if (bundleName.empty() || abilityName.empty()) {
@@ -1514,7 +1682,22 @@ bool BundleDataMgr::NotifyActivityLifeStatus(
         APP_LOGI("bundleInfos_ data is empty");
         return false;
     }
-    auto infoItem = bundleInfos_.find(bundleName);
+
+    int userId = Constants::DEFAULT_USERID;
+    std::string cloneBundleName = bundleName;
+    for (auto it = bundleInfos_.begin(); it != bundleInfos_.end();) {
+        if (it->first.find(cloneBundleName) != std::string::npos) {
+            auto bundleInfo = it->second.find(Constants::CURRENT_DEVICE_ID);
+            if (bundleInfo != it->second.end() && bundleInfo->second.GetUid() == uid) {
+                cloneBundleName = it->first;
+                break;
+            }
+            ++it;
+        } else {
+            ++it;
+        }
+    }
+    auto infoItem = bundleInfos_.find(cloneBundleName);
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
@@ -1532,6 +1715,9 @@ bool BundleDataMgr::NotifyActivityLifeStatus(
         APP_LOGE("ability:%{public}s not find", abilityName.c_str());
         return false;
     }
+    if (ability->applicationInfo.isCloned == true) {
+        userId = Constants::CLONE_UESRID;
+    }
     if (ability->type != AbilityType::PAGE) {
         APP_LOGE("ability:%{public}s type is not PAGE", abilityName.c_str());
         return false;
@@ -1542,7 +1728,7 @@ bool BundleDataMgr::NotifyActivityLifeStatus(
     moduleUsageRecord.abilityName = abilityName;
     moduleUsageRecord.lastLaunchTime = launchTime;
     moduleUsageRecord.launchedCount = 1;
-    return usageRecordStorage_->AddOrUpdateRecord(moduleUsageRecord, Constants::CURRENT_DEVICE_ID, 0);
+    return usageRecordStorage_->AddOrUpdateRecord(moduleUsageRecord, Constants::CURRENT_DEVICE_ID, userId);
 }
 
 bool BundleDataMgr::UpdateUsageRecordOnBundleRemoved(
@@ -1788,6 +1974,46 @@ bool BundleDataMgr::NotifyPermissionsChanged(int32_t uid)
         }
     }
     return true;
+}
+
+bool BundleDataMgr::RemoveClonedBundleInfo(const std::string &bundleName)
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem != bundleInfos_.end()) {
+        APP_LOGI("del bundle name:%{public}s", bundleName.c_str());
+        const InnerBundleInfo &innerBundleInfo = infoItem->second[Constants::CURRENT_DEVICE_ID];
+        RecycleUidAndGid(innerBundleInfo);
+        bool ret = dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo);
+        if (!ret) {
+            APP_LOGW("delete storage error name:%{public}s", bundleName.c_str());
+            return false;
+        }
+        // only delete self-device bundle
+        infoItem->second.erase(Constants::CURRENT_DEVICE_ID);
+        if (infoItem->second.empty()) {
+            APP_LOGD("now only store current device cloned info, delete all");
+            bundleInfos_.erase(bundleName);
+        }
+    }
+    return true;
+}
+
+bool BundleDataMgr::GetClonedBundleName(const std::string &bundleName, std::string &newName)
+{
+    APP_LOGD("GetCloneBundleName start");
+    std::string name = bundleName + "#";
+    for (auto it = bundleInfos_.begin(); it != bundleInfos_.end();) {
+        if (it->first.find(name) != std::string::npos) {
+            newName = it->first;
+            APP_LOGD("new name is %{public}s", newName.c_str());
+            return true;
+        } else {
+            ++it;
+        }
+    }
+    return false;
+    APP_LOGD("GetCloneBundleName finish");
 }
 
 }  // namespace AppExecFwk

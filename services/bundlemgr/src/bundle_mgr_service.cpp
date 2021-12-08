@@ -51,6 +51,9 @@ BundleMgrService::~BundleMgrService()
     if (dataMgr_) {
         dataMgr_.reset();
     }
+    if (cloneMgr_) {
+        cloneMgr_.reset();
+    }
     if (perChangeSub_) {
         perChangeSub_.reset();
     }
@@ -149,6 +152,11 @@ bool BundleMgrService::Init()
         handler_->SendEvent(BMSEventHandler::BUNDLE_SCAN_START);
         needToScan_ = true;
     }
+    if (!cloneMgr_) {
+        APP_LOGI("Create BundleCloneMgr");
+        cloneMgr_ = std::make_shared<BundleCloneMgr>();
+    }
+    APP_LOGD("create BundleCloneMgr success");
     if (!perChangeSub_) {
         EventFwk::MatchingSkills matchingSkills;
         matchingSkills.AddEvent("PERMISSIONS_CHANGED_EVENT");
@@ -169,6 +177,11 @@ sptr<IBundleInstaller> BundleMgrService::GetBundleInstaller() const
 const std::shared_ptr<BundleDataMgr> BundleMgrService::GetDataMgr() const
 {
     return dataMgr_;
+}
+
+const std::shared_ptr<BundleCloneMgr> BundleMgrService::GetCloneMgr() const
+{
+    return cloneMgr_;
 }
 
 void BundleMgrService::SelfClean()
