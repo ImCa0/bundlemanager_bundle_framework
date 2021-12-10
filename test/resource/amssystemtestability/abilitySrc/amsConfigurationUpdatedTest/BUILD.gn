@@ -42,6 +42,7 @@ config("amsConfigurationUpdatedTestConfig") {
 ohos_shared_library("amsConfigurationUpdatedTest") {
   sources = [
     "${SUBDEMOSYSTEM_DIR}/src/main_ability.cpp",
+    "${SUBDEMOSYSTEM_DIR}/src/second_ability.cpp",
     "${SUBDEMOSYSTEM_DIR}/src/test_utils.cpp",
   ]
   configs = [ ":amsConfigurationUpdatedTestConfig" ]

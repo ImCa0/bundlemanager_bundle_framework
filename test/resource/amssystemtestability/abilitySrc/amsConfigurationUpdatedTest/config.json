@@ -39,6 +39,19 @@
             "visible": true,
             "skills": [
             ]
+        },
+        {
+            "name": "SecondAbility",
+            "icon": "$media:snowball",
+            "srcLanguage": "c++",
+            "label": "SecondAbility label",
+            "launchType": "standard",
+            "configChanges": ["orientation"],
+            "orientation": "unspecified",
+            "type": "page",
+            "visible": true,
+            "skills": [
+            ] 
         }]
     }
 }
