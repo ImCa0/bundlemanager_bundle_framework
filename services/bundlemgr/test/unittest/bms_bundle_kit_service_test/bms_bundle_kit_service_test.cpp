@@ -246,7 +246,6 @@ void BmsBundleKitServiceTest::MockInstallBundle(
     appInfo.flags = APPLICATION_INFO_FLAGS;
     appInfo.enabled = true;
     appInfo.isCloned = false;
-    appInfo.singleUser = true;
 
     BundleInfo bundleInfo;
     bundleInfo.name = bundleName;
@@ -553,7 +552,6 @@ void BmsBundleKitServiceTest::CheckApplicationInfo(
     EXPECT_EQ(CODE_PATH, appInfo.codePath);
     EXPECT_EQ(permissionSize, static_cast<uint32_t>(appInfo.permissions.size()));
     EXPECT_EQ(APPLICATION_INFO_FLAGS, appInfo.flags);
-    EXPECT_TRUE(appInfo.singleUser);
 }
 
 void BmsBundleKitServiceTest::CheckAbilityInfo(

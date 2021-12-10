@@ -1870,7 +1870,6 @@ bool TransformToInfo(const ProfileReader::ConfigJson &configJson, ApplicationInf
     }
     applicationInfo.process = configJson.deveicConfig.defaultDevice.process;
     applicationInfo.debug = configJson.app.debug;
-    applicationInfo.singleUser = configJson.app.singleUser;
     applicationInfo.enabled = true;
     return true;
 }
@@ -2053,10 +2052,14 @@ bool TransformToInfo(ProfileReader::ConfigJson &configJson, InnerBundleInfo &inn
     }
     ApplicationInfo applicationInfo;
     TransformToInfo(configJson, applicationInfo);
-    applicationInfo.isSystemApp = (innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP) ? true : false;
 
     BundleInfo bundleInfo;
     TransformToInfo(configJson, bundleInfo);
+    if (innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP) {
+        applicationInfo.isSystemApp = true;
+    } else {
+        bundleInfo.singleUser = false;
+    }
 
     InnerModuleInfo innerModuleInfo;
     TransformToInfo(configJson, innerModuleInfo);
