@@ -99,7 +99,7 @@ void MainAbility::OnForeground(const Want &want)
 void MainAbility::SubscribeEvent()
 {
     std::vector<std::string> eventList = {
-        // g_EVENT_REQU_MAIN,
+        g_EVENT_REQU_MAIN,
     };
     MatchingSkills matchingSkills;
     for (const auto &e : eventList) {
@@ -118,16 +118,25 @@ void MainAbilityEventSubscriber::OnReceiveEvent(const CommonEventData &data)
     APP_LOGI("MainAbilityEventSubscriber::OnReceiveEvent:data=%{public}s", data.GetData().c_str());
     APP_LOGI("MainAbilityEventSubscriber::OnReceiveEvent:code=%{public}d", data.GetCode());
     auto eventName = data.GetWant().GetAction();
-}
-
-void MainAbility::TestAbility(int apiIndex, int caseIndex, int code)
-{
-    APP_LOGI("MainAbility::TestAbility");
-    if (mapCase_.find(apiIndex) != mapCase_.end()) {
-        if (caseIndex < (int)mapCase_[apiIndex].size()) {
-            mapCase_[apiIndex][caseIndex](code);
+    if (strcmp(eventName.c_str(), g_EVENT_REQU_MAIN.c_str()) == 0) {
+        auto target = data.GetData();
+        if (mapTestFunc_.find(target) != mapTestFunc_.end()) {
+            mapTestFunc_[target](target, data.GetCode());
+        } else {
+            APP_LOGI("OnReceiveEvent: CommonEventData error(%{public}s)", target.c_str());
         }
     }
+}
+
+void MainAbility::StartNext(std::string action, int code)
+{
+    std::string targetBundle = "com.ohos.amsst.ConfigurationUpdated";
+    std::string targetAbility = "SecondAbility";
+    Want want;
+
+    APP_LOGI("MainAbility::StartNext");
+    want.SetElementName(targetBundle, targetAbility);
+    StartAbility(want);
 }
 
 REGISTER_AA(MainAbility)
