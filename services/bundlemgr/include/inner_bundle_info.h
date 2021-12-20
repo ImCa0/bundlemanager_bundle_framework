@@ -871,7 +871,7 @@ public:
         baseApplicationInfo_.isCloned = isClone;
     }
 
-    bool GetisCloned() const
+    bool GetIsCloned() const
     {
         return baseApplicationInfo_.isCloned;
     }
@@ -1022,6 +1022,18 @@ public:
         }
         return false;
     }
+
+    bool SetCloneEnabled(bool enableClone)
+    {
+        cloneEnabled_ = enableClone;
+        return true;
+    }
+
+    bool GetCloneEnabled() const
+    {
+        return cloneEnabled_;
+    }
+
     /**
      * @brief Insert formInfo.
      * @param keyName Indicates object as key.
@@ -1130,6 +1142,7 @@ private:
     std::string currentPackage_;
     std::string mainAbilityName_;
     std::string newBundleName_;
+    bool cloneEnabled_ = true;
 
     std::map<std::string, std::vector<FormInfo>> formInfos_;
     std::map<std::string, CommonEventInfo> commonEvents_;

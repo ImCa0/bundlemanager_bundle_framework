@@ -3372,6 +3372,7 @@ HWTEST_F(BmsBundleKitServiceTest, RemoveClonedBundle_0100, Function | SmallTest 
     std::string cloneName;
     GetBundleDataMgr()->GetClonedBundleName(BUNDLE_NAME_TEST, cloneName);
     auto result = GetBundleCloneMgr()->RemoveClonedBundle(BUNDLE_NAME_TEST, cloneName);
+    GetBundleDataMgr()->GetClonedBundleName(BUNDLE_NAME_TEST, cloneName);
     EXPECT_TRUE(result);
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -3384,10 +3385,10 @@ HWTEST_F(BmsBundleKitServiceTest, RemoveClonedBundle_0100, Function | SmallTest 
  */
 HWTEST_F(BmsBundleKitServiceTest, RemoveClonedBundle_0200, Function | SmallTest | Level1)
 {
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string cloneName;
-    GetBundleDataMgr()->GetClonedBundleName(BUNDLE_NAME_TEST, cloneName);
-    auto result = GetBundleCloneMgr()->RemoveClonedBundle(BUNDLE_NAME_TEST, cloneName);
+    GetBundleDataMgr()->GetClonedBundleName(BUNDLE_NAME_DEMO, cloneName);
+    auto result = GetBundleCloneMgr()->RemoveClonedBundle(BUNDLE_NAME_DEMO, cloneName);
     EXPECT_FALSE(result);
-    MockUninstallBundle(BUNDLE_NAME_TEST);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
 }
