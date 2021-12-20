@@ -61,6 +61,7 @@ const std::string MODULE_SHORTCUT = "shortcutInfos";
 const std::string MODULE_COMMON_EVENT = "commonEvents";
 const std::string MODULE_MAIN_ABILITY = "mainAbility";
 const std::string NEW_BUNDLE_NAME = "newBundleName";
+const std::string CLONE_ENABLED = "cloneEnabled";
 
 }  // namespace
 
@@ -183,6 +184,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[NEW_BUNDLE_NAME] = newBundleName_;
     jsonObject[MODULE_COMMON_EVENT] = commonEvents_;
     jsonObject[CAN_UNINSTALL] = canUninstall_;
+    jsonObject[CLONE_ENABLED] = cloneEnabled_; 
 }
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
@@ -748,6 +750,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         true,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        CLONE_ENABLED,
+        cloneEnabled_,
+        JsonType::BOOLEAN,
+        true,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     int32_t ret = ProfileReader::parseResult;
     // need recover parse result to ERR_OK
     ProfileReader::parseResult = ERR_OK;
@@ -1015,6 +1025,7 @@ std::string InnerBundleInfo::ToString() const
     j[NEW_BUNDLE_NAME] = newBundleName_;
     j[MODULE_COMMON_EVENT] = commonEvents_;
     j[CAN_UNINSTALL] = canUninstall_;
+    j[CLONE_ENABLED] = cloneEnabled_;
     return j.dump();
 }
 

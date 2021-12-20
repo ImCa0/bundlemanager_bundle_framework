@@ -60,7 +60,6 @@
     <depend resource="bundle_kit/." pushpath="/data/test/" findpath="res" presetcmd=""/>
     <depend resource="clone_file/." pushpath="/data/clonefile" findpath="res" presetcmd=""/>
     <preparer>
-   	<option name="push" value="clone_file/CloneAppName.json-> /data/clonefile" src="res" />
     <option name="push" value="clone_file/BundleNameAllowList.json -> /data/clonefile" src="res" />
 	  <option name="push" value="bundle_kit/test.hap -> /data/test/resource/bms/bundle_kit/" src="res" />
 	</preparer>
@@ -77,7 +76,6 @@
     <depend resource="bundle_clone/." pushpath="/data/" findpath="res" presetcmd=""/>
  	<preparer>
    	 <option name="push" value="clone_file/BundleNameAllowList.json -> /data/clonefile" src="res" />
-   	 <option name="push" value="clone_file/CloneAppName.json-> /data/clonefile" src="res" />
    	 <option name="push" value="bundle_clone/bmsDemoBundle.hap -> /data/" src="res" />
    	 <option name="push" value="bundle_clone/bmsThirdBundleTest1.hap -> /data/" src="res" />
    	 <option name="push" value="bundle_clone/bmsThirdBundleTest2.hap -> /data/" src="res" />
