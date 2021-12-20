@@ -354,7 +354,8 @@ protected:
             "uid": 10000,
             "userId_": 0,
             "canUninstall": true,
-            "newBundleName": "com.example.myapplication1#20010001"
+            "newBundleName": "com.example.myapplication1#20010001",
+            "cloneEnabled": true
         }
     )"_json;
 
