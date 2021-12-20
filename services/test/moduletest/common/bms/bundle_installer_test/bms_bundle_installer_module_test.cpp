@@ -420,7 +420,8 @@ protected:
             "uid": 2103,
             "userId_": 0,
             "canUninstall": true,
-            "newBundleName": "com.example.myapplication1#20010001"
+            "newBundleName": "com.example.myapplication1#20010001",
+            "cloneEnabled": true
         }
         )"_json;
     std::string deviceId_{};
@@ -473,8 +474,8 @@ void BmsBundleInstallerModuleTest::DeleteBundleDataToStorage()
     GTEST_LOG_(INFO) << "begin";
     DistributedKvDataManager dataManager;
 
-    AppId appId{Constants::APP_ID};
-    StoreId storeId{Constants::STORE_ID};
+    AppId appId { Constants::APP_ID };
+    StoreId storeId { Constants::STORE_ID };
     auto status = dataManager.DeleteKvStore(appId, storeId);
     if (status != Status::SUCCESS) {
         GTEST_LOG_(INFO) << static_cast<int32_t>(status);
@@ -489,8 +490,8 @@ std::shared_ptr<SingleKvStore> BmsBundleInstallerModuleTest::GetKvStorePtr(Distr
     options.encrypt = false;
     options.autoSync = true;
     options.kvStoreType = KvStoreType::SINGLE_VERSION;
-    AppId appId{Constants::APP_ID};
-    StoreId storeId{Constants::STORE_ID};
+    AppId appId { Constants::APP_ID };
+    StoreId storeId { Constants::STORE_ID };
     std::shared_ptr<SingleKvStore> kvStorePtr = nullptr;
     Status status = dataManager.GetSingleKvStore(options, appId, storeId, kvStorePtr);
     if (status != Status::SUCCESS) {
@@ -1526,7 +1527,7 @@ HWTEST_F(BmsBundleInstallerModuleTest, BundleDataStorage003, TestSize.Level3)
         }
         DeleteBundleDataToStorage(kvStorePtr, bundleNames[i], deviceId);
     }
-    AppId appId{Constants::APP_ID};
-    StoreId storeId{Constants::STORE_ID};
+    AppId appId { Constants::APP_ID };
+    StoreId storeId { Constants::STORE_ID };
     dataManager.CloseKvStore(appId, storeId);
 }
