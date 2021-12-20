@@ -1185,8 +1185,8 @@ bool BundleDataMgr::ClearBundleStatusCallback(const sptr<IBundleStatusCallback> 
     APP_LOGI("ClearBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
     std::lock_guard<std::mutex> lock(callbackMutex_);
     callbackList_.erase(std::remove_if(callbackList_.begin(),
-        callbackList_.end(),
-        [&](const sptr<IBundleStatusCallback> &callback) {
+                            callbackList_.end(),
+                            [&](const sptr<IBundleStatusCallback> &callback) {
                                 return callback->AsObject() == bundleStatusCallback->AsObject();
                             }),
         callbackList_.end());
@@ -1222,10 +1222,10 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleInfo &info)
     }();
     std::lock_guard<std::mutex> lock(uidMapMutex_);
     int userId = info.GetUserId();
-    if (!info.GetisCloned()) {
+    if (!info.GetIsCloned()) {
         userId = userId * Constants::U_VALUE;
     }
-    if (info.GetisCloned()) {
+    if (info.GetIsCloned()) {
         userId = Constants::C_UESRID * Constants::U_VALUE;
         info.SetUserId(Constants::C_UESRID);
     }
@@ -1275,7 +1275,7 @@ bool BundleDataMgr::GenerateCloneUid(InnerBundleInfo &info)
 bool BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
 {
     int key;
-    if (info.GetisCloned()) {
+    if (info.GetIsCloned()) {
         std::map<int, std::string> &innerMap = [&]() -> decltype(auto) {
             switch (info.GetAppType()) {
                 case Constants::AppType::SYSTEM_APP:
@@ -1994,5 +1994,44 @@ bool BundleDataMgr::GetClonedBundleName(const std::string &bundleName, std::stri
     APP_LOGI("GetCloneBundleName finish");
 }
 
+bool BundleDataMgr::SetCloneEnabled(const std::string &bundleName, bool enableClone)
+{
+    APP_LOGI("SetCloneEnabled %{public}s", bundleName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGI("bundleInfos_ data is empty");
+        return false;
+    }
+    APP_LOGI("SetCloneEnabled %{public}s", bundleName.c_str());
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        return false;
+    }
+    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
+    if (innerBundleInfo == infoItem->second.end()) {
+        return false;
+    }
+    return innerBundleInfo->second.SetCloneEnabled(enableClone);
+}
+
+bool BundleDataMgr::GetCloneEnabled(const std::string &bundleName)
+{
+    APP_LOGI("GetCloneEnabled %{public}s", bundleName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGI("bundleInfos_ data is empty");
+        return false;
+    }
+    APP_LOGI("GetCloneEnabled %{public}s", bundleName.c_str());
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        return false;
+    }
+    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
+    if (innerBundleInfo == infoItem->second.end()) {
+        return false;
+    }
+    return innerBundleInfo->second.GetCloneEnabled();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
