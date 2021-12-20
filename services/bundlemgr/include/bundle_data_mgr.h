@@ -511,7 +511,19 @@ public:
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool GetClonedBundleName(const std::string &bundleName, std::string &newName);
-
+    /**
+     * @brief Set Can Clone.
+     * @param bundleName Indicates the bundle Names.
+     * @param canCloned Indicates the can cloned.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool SetCloneEnabled(const std::string &bundleName, bool enableClone);
+    /**
+     * @brief Get Can Clone.
+     * @param bundleName Indicates the bundle Names.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool GetCloneEnabled(const std::string &bundleName);
 private:
     /**
      * @brief Init transferStates.
@@ -545,12 +557,12 @@ private:
      */
     bool IsAppOrAbilityInstalled(const std::string &bundleName) const;
     /**
-     * @brief Restore uid and gid .
+     * @brief Restore uid and gid.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool RestoreUidAndGid();
     /**
-     * @brief Recycle uid and gid .
+     * @brief Recycle uid and gid.
      * @param info Indicates the InnerBundleInfo object.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
