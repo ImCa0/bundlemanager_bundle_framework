@@ -61,7 +61,6 @@ const std::string MODULE_SHORTCUT = "shortcutInfos";
 const std::string MODULE_COMMON_EVENT = "commonEvents";
 const std::string MODULE_MAIN_ABILITY = "mainAbility";
 const std::string NEW_BUNDLE_NAME = "newBundleName";
-
 }  // namespace
 
 InnerBundleInfo::InnerBundleInfo()
@@ -1149,6 +1148,5 @@ void InnerBundleInfo::GetModuleNames(std::vector<std::string> &moduleNames) cons
         moduleNames.emplace_back(innerModuleInfo.second.moduleName);
     }
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
