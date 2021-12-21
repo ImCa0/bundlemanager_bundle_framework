@@ -1003,7 +1003,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0100, Function | MediumTes
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
     EXPECT_EQ(bundleInfo.name, bundleName);
     EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_ONE);
-    if(bundleInfo.hapModuleInfos.size() == MODULE_ONE){
+    if (bundleInfo.hapModuleInfos.size() == MODULE_ONE) {
         EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::LIGHT);
     }
     ApplicationInfo appInfo;
@@ -1040,7 +1040,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0200, Function | MediumTes
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
     EXPECT_EQ(bundleInfo.name, bundleName);
     EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_ONE);
-    if(bundleInfo.hapModuleInfos.size() == MODULE_ONE){
+    if (bundleInfo.hapModuleInfos.size() == MODULE_ONE) {
         EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::AUTO);
     }
     ApplicationInfo appInfo;
@@ -1080,7 +1080,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0300, Function | MediumTes
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
     EXPECT_EQ(bundleInfo.name, bundleName);
     EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_TWO);
-    if(bundleInfo.hapModuleInfos.size() == MODULE_TWO){
+    if (bundleInfo.hapModuleInfos.size() == MODULE_TWO) {
         EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::LIGHT);
         EXPECT_EQ(bundleInfo.hapModuleInfos[1].colorMode, ModuleColorMode::DARK);
     }
@@ -1122,7 +1122,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0400, Function | MediumTes
     EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
     EXPECT_EQ(bundleInfo.name, bundleName);
     EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_ONE);
-    if(bundleInfo.hapModuleInfos.size() == MODULE_ONE){
+    if (bundleInfo.hapModuleInfos.size() == MODULE_ONE) {
         EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::AUTO);
     }
     ApplicationInfo appInfo;
