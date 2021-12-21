@@ -33,7 +33,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -1993,6 +1992,5 @@ bool BundleDataMgr::GetClonedBundleName(const std::string &bundleName, std::stri
     return false;
     APP_LOGI("GetCloneBundleName finish");
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

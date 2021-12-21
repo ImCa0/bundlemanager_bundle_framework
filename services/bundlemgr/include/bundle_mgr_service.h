@@ -50,13 +50,14 @@ public:
      */
     bool IsServiceReady() const;
     /**
+     * @brief Get a shared pointer to the BundleCloneMgr object.
+     * @return Returns the pointer of BundleCloneMgr object.
+     */
+    const std::shared_ptr<BundleCloneMgr> GetCloneMgr() const;
+    /**
      * @brief Get a shared pointer to the BundleDataMgr object.
      * @return Returns the pointer of BundleDataMgr object.
      */
-    const std::shared_ptr<BundleCloneMgr> GetCloneMgr() const;
-
-
-
     const std::shared_ptr<BundleDataMgr> GetDataMgr() const;
     /**
      * @brief Get a IBundleInstaller object for IPC
@@ -90,7 +91,6 @@ private:
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_MGR_SERVICE_H
