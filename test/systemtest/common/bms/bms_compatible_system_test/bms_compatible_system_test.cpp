@@ -44,6 +44,8 @@ const int DEFAULT_HEIGHT = 100;
 const int DEFAULT_WIDTH = 200;
 const uint32_t FORM_NUM = 3;
 const size_t CESINFO_LEN = 2;
+const size_t MODULE_ONE = 1;
+const size_t MODULE_TWO = 2;
 }  // namespace
 using OHOS::AAFwk::Want;
 using namespace testing::ext;
@@ -338,6 +340,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ConvertToCompatible_0300, Function | Mediu
     std::vector<AbilityInfo> abilityInfos;
     bool result = bundleMgrProxy->QueryAbilityInfos(want, abilityInfos);
     EXPECT_TRUE(result);
+    EXPECT_TRUE(!abilityInfos.empty());
     for (size_t i = 0; i < abilityInfos.size(); i++) {
         CompatibleAbilityInfo compatibleAbilityInfo;
         abilityInfos[i].ConvertToCompatiableAbilityInfo(compatibleAbilityInfo);
@@ -382,6 +385,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ConvertToCompatible_0400, Function | Mediu
     CompatibleAbilityInfo compatibleAbilityInfo;
     bool result = bundleMgrProxy->QueryAbilityInfos(want, abilityInfos);
     EXPECT_TRUE(result);
+    EXPECT_TRUE(!abilityInfos.empty());
     for (size_t i = 0; i < abilityInfos.size(); i++) {
         abilityInfos[i].ConvertToCompatiableAbilityInfo(compatibleAbilityInfo);
         EXPECT_EQ(compatibleAbilityInfo.name, abilityNames[i]);
@@ -972,6 +976,162 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_GetAllCommonEventInfo_0600, Function | Med
     Uninstall(bundleName, message);
     EXPECT_EQ(message, "Success") << "uninstall fail!";
     GTEST_LOG_(INFO) << "END BMS_GetAllCommonEventInfo_0400";
+}
+
+/**
+ * @tc.number: BMS_ColorMode_Debug_0100
+ * @tc.name: get new fileds colorMode and Debug
+ * @tc.desc: 1. install app
+ *           2. call GetBundleInfo to get colorMode
+ *           3. call GetApplicationInfo to get debug
+ *           4. uninstall the app
+ */
+HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0100, Function | MediumTest | Level1)
+{
+    GTEST_LOG_(INFO) << "START BMS_ColorMode_Debug_0100";
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string bundleName = THIRD_BASE_BUNDLE_NAME + '1';
+    std::string message;
+    Install(bundleFilePath, InstallFlag::NORMAL, message);
+    EXPECT_EQ(message, "Success") << "install fail!";
+    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
+    if (bundleMgrProxy == nullptr) {
+        GTEST_LOG_(INFO) << ("bundle mgr proxy is nullptr.");
+        EXPECT_NE(bundleMgrProxy, nullptr);
+    }
+    BundleInfo bundleInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
+    EXPECT_EQ(bundleInfo.name, bundleName);
+    EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_ONE);
+    if(bundleInfo.hapModuleInfos.size() == MODULE_ONE){
+        EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::LIGHT);
+    }
+    ApplicationInfo appInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetApplicationInfo(
+        bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, Constants::DEFAULT_USERID, appInfo));
+    EXPECT_TRUE(appInfo.debug);
+    Uninstall(bundleName, message);
+    EXPECT_EQ(message, "Success") << "uninstall fail!";
+    GTEST_LOG_(INFO) << "END BMS_ColorMode_Debug_0100";
+}
+
+/**
+ * @tc.number: BMS_ColorMode_Debug_0200
+ * @tc.name: get new fileds colorMode and Debug of an app which doesn't cofig both fileds
+ * @tc.desc: 1. install app
+ *           2. call GetBundleInfo to get colorMode
+ *           3. call GetApplicationInfo to get debug
+ *           4. uninstall the app
+ */
+HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0200, Function | MediumTest | Level1)
+{
+    GTEST_LOG_(INFO) << "START BMS_ColorMode_Debug_0200";
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle2.hap";
+    std::string bundleName = THIRD_BASE_BUNDLE_NAME + '2';
+    std::string message;
+    Install(bundleFilePath, InstallFlag::NORMAL, message);
+    EXPECT_EQ(message, "Success") << "install fail!";
+    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
+    if (bundleMgrProxy == nullptr) {
+        GTEST_LOG_(INFO) << ("bundle mgr proxy is nullptr.");
+        EXPECT_NE(bundleMgrProxy, nullptr);
+    }
+    BundleInfo bundleInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
+    EXPECT_EQ(bundleInfo.name, bundleName);
+    EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_ONE);
+    if(bundleInfo.hapModuleInfos.size() == MODULE_ONE){
+        EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::AUTO);
+    }
+    ApplicationInfo appInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetApplicationInfo(
+        bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, Constants::DEFAULT_USERID, appInfo));
+    EXPECT_FALSE(appInfo.debug);
+    Uninstall(bundleName, message);
+    EXPECT_EQ(message, "Success") << "uninstall fail!";
+    GTEST_LOG_(INFO) << "END BMS_ColorMode_Debug_0200";
+}
+
+/**
+ * @tc.number: BMS_ColorMode_Debug_0300
+ * @tc.name: get new fileds colorMode and Debug of an app which has two haps, both fileds are cofiged different value
+ * @tc.desc: 1. install an app which has two haps
+ *           2. call GetBundleInfo to get colorMode
+ *           3. call GetApplicationInfo to get debug
+ *           4. uninstall the app
+ */
+HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0300, Function | MediumTest | Level1)
+{
+    GTEST_LOG_(INFO) << "START BMS_ColorMode_Debug_0300";
+    std::string bundleFilePath1 = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle3.hap";
+    std::string bundleName = THIRD_BASE_BUNDLE_NAME + '1';
+    std::string message;
+    Install(bundleFilePath1, InstallFlag::NORMAL, message);
+    EXPECT_EQ(message, "Success") << "install fail!";
+    Install(bundleFilePath2, InstallFlag::NORMAL, message);
+    EXPECT_EQ(message, "Success") << "install fail!";
+    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
+    if (bundleMgrProxy == nullptr) {
+        GTEST_LOG_(INFO) << ("bundle mgr proxy is nullptr.");
+        EXPECT_NE(bundleMgrProxy, nullptr);
+    }
+    BundleInfo bundleInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
+    EXPECT_EQ(bundleInfo.name, bundleName);
+    EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_TWO);
+    if(bundleInfo.hapModuleInfos.size() == MODULE_TWO){
+        EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::LIGHT);
+        EXPECT_EQ(bundleInfo.hapModuleInfos[1].colorMode, ModuleColorMode::DARK);
+    }
+    ApplicationInfo appInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetApplicationInfo(
+        bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, Constants::DEFAULT_USERID, appInfo));
+    EXPECT_TRUE(appInfo.debug);
+    Uninstall(bundleName, message);
+    EXPECT_EQ(message, "Success") << "uninstall fail!";
+    GTEST_LOG_(INFO) << "END BMS_ColorMode_Debug_0300";
+}
+
+/**
+ * @tc.number: BMS_ColorMode_Debug_0400
+ * @tc.name: update app, get new fileds colorMode and Debug, check both fileds are updated
+ * @tc.desc: 1. install app
+ *           2. update app
+ *           3. call GetBundleInfo to get colorMode
+ *           4. call GetApplicationInfo to get debug
+ *           5. uninstall the app
+ */
+HWTEST_F(BmsCompatibleSystemTest, BMS_ColorMode_Debug_0400, Function | MediumTest | Level1)
+{
+    GTEST_LOG_(INFO) << "START BMS_ColorMode_Debug_0400";
+    std::string bundleFilePath1 = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    std::string bundleName = THIRD_BASE_BUNDLE_NAME + '1';
+    std::string message;
+    Install(bundleFilePath1, InstallFlag::NORMAL, message);
+    EXPECT_EQ(message, "Success") << "install fail!";
+    Install(bundleFilePath2, InstallFlag::REPLACE_EXISTING, message);
+    EXPECT_EQ(message, "Success") << "install fail!";
+    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
+    if (bundleMgrProxy == nullptr) {
+        GTEST_LOG_(INFO) << ("bundle mgr proxy is nullptr.");
+        EXPECT_NE(bundleMgrProxy, nullptr);
+    }
+    BundleInfo bundleInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo));
+    EXPECT_EQ(bundleInfo.name, bundleName);
+    EXPECT_EQ(bundleInfo.hapModuleInfos.size(), MODULE_ONE);
+    if(bundleInfo.hapModuleInfos.size() == MODULE_ONE){
+        EXPECT_EQ(bundleInfo.hapModuleInfos[0].colorMode, ModuleColorMode::AUTO);
+    }
+    ApplicationInfo appInfo;
+    EXPECT_TRUE(bundleMgrProxy->GetApplicationInfo(
+        bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, Constants::DEFAULT_USERID, appInfo));
+    EXPECT_FALSE(appInfo.debug);
+    Uninstall(bundleName, message);
+    EXPECT_EQ(message, "Success") << "uninstall fail!";
+    GTEST_LOG_(INFO) << "END BMS_ColorMode_Debug_0400";
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
