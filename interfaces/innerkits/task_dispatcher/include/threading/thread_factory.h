@@ -16,10 +16,6 @@
 #ifndef OHOS_APP_DISPATCHER_THREADING_THREAD_FACTORY_H
 #define OHOS_APP_DISPATCHER_THREADING_THREAD_FACTORY_H
 
-#include "runnable.h"
-#include <thread>
-#include <memory>
-
 namespace OHOS {
 namespace AppExecFwk {
 class Thread {

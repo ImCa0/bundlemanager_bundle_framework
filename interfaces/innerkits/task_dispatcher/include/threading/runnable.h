@@ -16,8 +16,6 @@
 #ifndef OHOS_APP_DISPATCHER_THREADING_RUNNABLE_H
 #define OHOS_APP_DISPATCHER_THREADING_RUNNABLE_H
 
-#include <functional>
-
 namespace OHOS {
 namespace AppExecFwk {
 using Runnable = std::function<void()>;

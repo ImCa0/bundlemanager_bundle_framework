@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include <regex>
 #include "common_event_data.h"
 #include "common_event_manager.h"
 #include "test_utils.h"

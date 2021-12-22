@@ -17,7 +17,6 @@
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_LIBEVENTHANDLER_INCLUDE_EVENT_HANDLER_H
 
 #include "event_runner.h"
-#include "dumper.h"
 
 namespace OHOS {
 namespace AppExecFwk {

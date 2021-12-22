@@ -14,9 +14,6 @@
  */
 
 #include "third_ability.h"
-#include <iostream>
-#include <numeric>
-#include <sstream>
 #include "app_log_wrapper.h"
 #include "test_utils.h"
 

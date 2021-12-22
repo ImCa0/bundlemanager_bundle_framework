@@ -14,9 +14,6 @@
  */
 
 #include "bundle_mgr_host_impl.h"
-
-#include <future>
-
 #include "json_serializer.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
@@ -28,7 +25,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
 {
@@ -719,6 +715,5 @@ const std::shared_ptr<BundleDataMgr> BundleMgrHostImpl::GetDataMgrFromService()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

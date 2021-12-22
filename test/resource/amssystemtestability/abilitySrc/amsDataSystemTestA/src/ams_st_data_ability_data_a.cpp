@@ -13,12 +13,6 @@
  * limitations under the License.
  */
 #include "ams_st_data_ability_data_a.h"
-
-#include <condition_variable>
-#include <fstream>
-#include <mutex>
-#include <stdio.h>
-
 #include "app_log_wrapper.h"
 #include "data_ability_helper.h"
 #include "file_ex.h"

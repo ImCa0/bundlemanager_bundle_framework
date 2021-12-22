@@ -83,7 +83,6 @@ private:
     const sptr<IStatusReceiver> statusReceiver_;
     DISALLOW_COPY_AND_MOVE(BundleInstaller);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_INSTALLER_H

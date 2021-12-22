@@ -16,11 +16,8 @@
 #ifndef OHOS_MODULE_TEST_DUMP_UTIL_H
 #define OHOS_MODULE_TEST_DUMP_UTIL_H
 
-#include <mutex>
 #include <vector>
 #include <string>
-#include <regex>
-#include <unordered_map>
 #include <algorithm>
 #include <iterator>
 

@@ -23,7 +23,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
- 
 struct LauncherAbilityInfo {
 public:
     std::string name;  // ability name, only the main class name

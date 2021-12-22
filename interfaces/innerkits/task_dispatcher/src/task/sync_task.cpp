@@ -58,6 +58,5 @@ void SyncTask::WaitTask()
 
     APP_LOGI("SyncTask::WaitTask end thread=%{public}zu", CalculateHashCode(threadId));
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -14,9 +14,6 @@
  */
 
 #include "system_ability_helper.h"
-
-#include <map>
-
 #include "system_ability_definition.h"
 #include "app_log_wrapper.h"
 #include "mock_ability_mgr_host.h"

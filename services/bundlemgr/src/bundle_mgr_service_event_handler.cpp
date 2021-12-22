@@ -14,9 +14,6 @@
  */
 
 #include "bundle_mgr_service_event_handler.h"
-
-#include <future>
-
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_scanner.h"

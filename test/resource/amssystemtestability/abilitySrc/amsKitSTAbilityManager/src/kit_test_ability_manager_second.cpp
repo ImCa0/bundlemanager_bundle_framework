@@ -14,9 +14,6 @@
  */
 
 #include "kit_test_ability_manager_second.h"
-#include <iostream>
-#include <numeric>
-#include <sstream>
 #include "app_log_wrapper.h"
 
 namespace OHOS {

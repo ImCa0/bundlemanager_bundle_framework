@@ -14,11 +14,6 @@
  */
 
 #include "bundle_scanner.h"
-
-#include <cstddef>
-#include <string>
-#include <dirent.h>
-
 #include "datetime_ex.h"
 #include "string_ex.h"
 #include "app_log_wrapper.h"

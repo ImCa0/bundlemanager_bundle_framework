@@ -14,16 +14,6 @@
  */
 
 #include "installd/installd_host_impl.h"
-
-#include <memory>
-#include <cstdio>
-#include <fstream>
-#include <map>
-#include <sstream>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <unistd.h>
-
 #include "directory_ex.h"
 #include "bundle_constants.h"
 #include "app_log_wrapper.h"
