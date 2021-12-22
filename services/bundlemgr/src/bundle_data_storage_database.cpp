@@ -292,6 +292,5 @@ bool BundleDataStorageDatabase::ResetKvStore()
     APP_LOGW("failed");
     return false;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

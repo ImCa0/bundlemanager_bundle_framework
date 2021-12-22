@@ -13,12 +13,9 @@
  * limitations under the License.
  */
 #include "test_utils.h"
-#include <iostream>
-#include <sstream>
-#include <regex>
-#include <numeric>
 #include "common_event_data.h"
 #include "common_event_manager.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::EventFwk;

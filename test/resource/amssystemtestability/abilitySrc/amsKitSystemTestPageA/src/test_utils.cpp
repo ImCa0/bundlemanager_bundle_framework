@@ -14,9 +14,6 @@
  */
 
 #include "test_utils.h"
-#include <iostream>
-#include <numeric>
-#include <sstream>
 #include "common_event_data.h"
 #include "common_event_manager.h"
 namespace OHOS {

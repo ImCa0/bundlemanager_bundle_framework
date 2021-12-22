@@ -14,10 +14,6 @@
  */
 
 #include "bundle_profile.h"
-
-#include <sstream>
-#include <fstream>
-
 #include "permission/permission_kit.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -2168,7 +2164,6 @@ bool TransformToInfo(ProfileReader::ConfigJson &configJson, InnerBundleInfo &inn
     innerBundleInfo.InsertInnerModuleInfo(configJson.module.package, innerModuleInfo);
     return true;
 }
-
 }  // namespace
 
 ErrCode BundleProfile::TransformTo(const std::ostringstream &source, InnerBundleInfo &innerBundleInfo) const
@@ -2193,6 +2188,5 @@ ErrCode BundleProfile::TransformTo(const std::ostringstream &source, InnerBundle
     }
     return ERR_OK;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

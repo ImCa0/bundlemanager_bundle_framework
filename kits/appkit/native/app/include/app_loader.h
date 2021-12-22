@@ -17,10 +17,7 @@
 #define FOUNDATION_APPEXECFWK_OHOS_APPLICATION_LOADER_H
 
 #include "ohos_application.h"
-
-#include <functional>
 #include <string>
-#include <unordered_map>
 
 namespace OHOS {
 namespace AppExecFwk {

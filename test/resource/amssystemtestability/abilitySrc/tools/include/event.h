@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 #pragma once
-#include <string>
-#include <vector>
-#include <condition_variable>
 
 namespace STtools {
 class Event {

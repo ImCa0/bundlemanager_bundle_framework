@@ -17,11 +17,7 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_APPMGR_INCLUDE_PROCESS_OPTIMIZER_UBA_H
 
 #include <chrono>
-#include <functional>
 #include <string>
-#include <vector>
-#include <variant>
-
 #include "process_optimizer.h"
 
 namespace OHOS {

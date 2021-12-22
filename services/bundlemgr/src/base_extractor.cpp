@@ -14,10 +14,6 @@
  */
 
 #include "base_extractor.h"
-
-#include <fstream>
-#include <dirent.h>
-
 #include "string_ex.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"

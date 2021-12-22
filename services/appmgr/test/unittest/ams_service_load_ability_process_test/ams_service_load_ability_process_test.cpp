@@ -1132,6 +1132,5 @@ HWTEST_F(AmsServiceLoadAbilityProcessTest, StartProcess004, TestSize.Level1)
     EXPECT_EQ(record1, nullptr);
     APP_LOGI("AmsServiceLoadAbilityProcessTest StartProcess004 end");
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

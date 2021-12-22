@@ -14,9 +14,6 @@
  */
 
 #include "bundle_parser.h"
-
-#include <sstream>
-
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
