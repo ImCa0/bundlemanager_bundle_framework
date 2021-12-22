@@ -354,11 +354,9 @@ void CgroupManager::OnReadable(int32_t fd)
     if (TryToRaiseLowMemoryAlert(LOW_MEMORY_LEVEL_LOW)) {
         return;
     }
-
     if (TryToRaiseLowMemoryAlert(LOW_MEMORY_LEVEL_MEDIUM)) {
         return;
     }
-
     if (TryToRaiseLowMemoryAlert(LOW_MEMORY_LEVEL_CRITICAL)) {
         return;
     }

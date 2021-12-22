@@ -83,7 +83,6 @@ private:
     bool DumpStateCalled_ = false;
     Semaphore sem_;
 };
-
 }  // namespace AAFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_KITS_APPKIT_TEST_MOCK_ABILITY_MGR_SERVICE_H

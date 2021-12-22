@@ -195,6 +195,5 @@ void BundleMgrService::SelfClean()
         }
     }
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
