@@ -29,8 +29,8 @@
 #include "form_provider_mgr.h"
 #include "form_timer_mgr.h"
 #include "form_util.h"
-#include "form_sys_event_receiver.h"
 #include "want.h"
+#include "form_sys_event_receiver.h"
 
 namespace OHOS {
 namespace AppExecFwk {

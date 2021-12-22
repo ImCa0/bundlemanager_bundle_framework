@@ -21,8 +21,8 @@
 
 #include "app_log_wrapper.h"
 #include "form_constants.h"
-#include "form_util.h"
 #include "ohos_account_kits.h"
+#include "form_util.h"
 
 namespace OHOS {
 namespace AppExecFwk {

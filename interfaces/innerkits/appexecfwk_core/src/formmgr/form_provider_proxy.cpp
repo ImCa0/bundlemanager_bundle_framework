@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 #include "appexecfwk_errors.h"
-#include "form_provider_proxy.h"
 #include "string_ex.h"
+#include "form_provider_proxy.h"
 
 namespace OHOS {
 namespace AppExecFwk {

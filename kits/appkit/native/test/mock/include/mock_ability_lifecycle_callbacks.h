@@ -16,9 +16,9 @@
 #ifndef FOUNDATION_APPEXECFWK_OHOS_MOCK_ABILITY_LIFECYCLE_CALLBACK_H
 #define FOUNDATION_APPEXECFWK_OHOS_MOCK_ABILITY_LIFECYCLE_CALLBACK_H
 
+#include <gtest/gtest.h>
 #include "want.h"
 #include "ability_lifecycle_callbacks.h"
-#include <gtest/gtest.h>
 namespace OHOS {
 namespace AppExecFwk {
 using Want = OHOS::AAFwk::Want;

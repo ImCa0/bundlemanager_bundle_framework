@@ -15,10 +15,10 @@
 
 #ifndef AMS_DFX_ST_SERVICE_ABILITY_A2_
 #define AMS_DFX_ST_SERVICE_ABILITY_A2_
-#include "stpageabilityevent.h"
 #include <string>
 #include <thread>
 #include <map>
+#include "stpageabilityevent.h"
 #include "ability_connect_callback_stub.h"
 #include "ability_connect_callback_proxy.h"
 #include "ability_loader.h"

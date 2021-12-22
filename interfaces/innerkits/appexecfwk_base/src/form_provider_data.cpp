@@ -18,9 +18,9 @@
 #include <iostream>
 
 #include "app_log_wrapper.h"
-#include "form_provider_data.h"
 #include "message_parcel.h"
 #include "string_ex.h"
+#include "form_provider_data.h"
 
 namespace OHOS {
 namespace AppExecFwk {

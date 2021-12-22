@@ -15,8 +15,8 @@
 
 #ifndef _AMS_ST_ABILITY_A2_
 #define _AMS_ST_ABILITY_A2_
-#include "stpageabilityevent.h"
 #include <string>
+#include "stpageabilityevent.h"
 #include "ability_loader.h"
 #include "app_log_wrapper.h"
 

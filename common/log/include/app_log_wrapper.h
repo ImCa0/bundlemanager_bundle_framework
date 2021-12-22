@@ -16,8 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_LIBS_LOG_INCLUDE_APP_LOG_WRAPPER_H
 #define FOUNDATION_APPEXECFWK_LIBS_LOG_INCLUDE_APP_LOG_WRAPPER_H
 
-#include "hilog/log.h"
 #include <string>
+#include "hilog/log.h"
 
 namespace OHOS {
 namespace AppExecFwk {

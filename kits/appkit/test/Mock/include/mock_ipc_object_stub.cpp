@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "ipc_object_stub.h"
 #include <string>
+#include "ipc_object_stub.h"
 #include "ipc_types.h"
 #include "ipc_debug.h"
 #include "ipc_process_skeleton.h"

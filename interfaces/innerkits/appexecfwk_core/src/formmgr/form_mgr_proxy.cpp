@@ -15,8 +15,8 @@
 
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
-#include "form_mgr_proxy.h"
 #include "string_ex.h"
+#include "form_mgr_proxy.h"
 
 namespace OHOS {
 namespace AppExecFwk {

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include "app_spawn_socket.h"
 #include <gtest/gtest.h>
+#include "app_spawn_socket.h"
 #include "securec.h"
 #include "app_log_wrapper.h"
 #include "mock_client_socket.h"

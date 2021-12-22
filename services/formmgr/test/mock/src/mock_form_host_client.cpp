@@ -16,8 +16,8 @@
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "errors.h"
-#include "mock_form_host_client.h"
 #include "string_ex.h"
+#include "mock_form_host_client.h"
 
 namespace OHOS {
 namespace AppExecFwk {

@@ -23,9 +23,9 @@
 #include "form_provider_mgr.h"
 #include "form_refresh_limiter.h"
 #include "form_timer_option.h"
-#include "form_timer_mgr.h"
 #include "form_util.h"
 #include "want.h"
+#include "form_timer_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {

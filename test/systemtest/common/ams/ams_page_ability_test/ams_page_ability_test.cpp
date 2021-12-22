@@ -15,6 +15,7 @@
 
 #include <cstdio>
 #include <thread>
+#include <gtest/gtest.h>
 #include "ability_manager_service.h"
 #include "ability_manager_errors.h"
 #include "module_test_dump_util.h"
@@ -27,7 +28,6 @@
 #include "ability_lifecycle_executor.h"
 #include "ability_lifecycle.h"
 #include "hilog_wrapper.h"
-#include <gtest/gtest.h>
 
 using namespace testing::ext;
 using namespace OHOS;

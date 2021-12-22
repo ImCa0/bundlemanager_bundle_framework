@@ -17,10 +17,10 @@
 
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
-#include "form_host_callback.h"
 #include "form_host_interface.h"
 #include "form_task_mgr.h"
 #include "string_ex.h"
+#include "form_host_callback.h"
 
 namespace OHOS {
 namespace AppExecFwk {

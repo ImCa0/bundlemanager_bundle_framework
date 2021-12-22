@@ -15,11 +15,11 @@
 
 #define private public
 #undef private
-#include "spec_task_dispatcher.h"
 #include <thread>
 #include <unistd.h>
 #include <string>
 #include <gtest/gtest.h>
+#include "spec_task_dispatcher.h"
 #include "task_dispatcher_context.h"
 #include "task_dispatcher.h"
 #include "serial_task_dispatcher.h"

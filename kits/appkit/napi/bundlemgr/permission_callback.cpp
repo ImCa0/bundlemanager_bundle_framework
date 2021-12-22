@@ -14,8 +14,8 @@
  */
 #include <uv.h>
 #include "napi/native_common.h"
-#include "permission_callback.h"
 #include "hilog_wrapper.h"
+#include "permission_callback.h"
 
 namespace OHOS {
 namespace AppExecFwk {

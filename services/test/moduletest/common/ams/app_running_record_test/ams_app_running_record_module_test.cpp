@@ -12,9 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "app_running_record.h"
 #include <gtest/gtest.h>
 #include <vector>
+#include "app_running_record.h"
 #include "iremote_object.h"
 #include "app_record_id.h"
 #include "app_scheduler_proxy.h"

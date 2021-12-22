@@ -18,10 +18,10 @@
 
 #include "mock_resourceManager_interface1.h"
 
-#include "res_config.h"
 #include <string>
 #include <vector>
 #include <map>
+#include "res_config.h"
 
 namespace OHOS {
 namespace Global {

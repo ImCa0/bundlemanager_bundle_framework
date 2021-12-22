@@ -23,8 +23,8 @@
 #include "form_mgr_adapter.h"
 #include "form_provider_interface.h"
 #include "form_supply_callback.h"
-#include "form_task_mgr.h"
 #include "form_util.h"
+#include "form_task_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {

@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include "app_scheduler_proxy.h"
 #include <gtest/gtest.h>
+#include "app_scheduler_proxy.h"
 #include "app_log_wrapper.h"
 #include "app_scheduler_host.h"
 #include "mock_ability_token.h"

@@ -14,12 +14,12 @@
  */
 
 #include "main_ability.h"
-#include "app_log_wrapper.h"
-#include "test_utils.h"
 #include <algorithm>
 #include <condition_variable>
 #include <chrono>
 #include <functional>
+#include "app_log_wrapper.h"
+#include "test_utils.h"
 
 namespace OHOS {
 namespace AppExecFwk {

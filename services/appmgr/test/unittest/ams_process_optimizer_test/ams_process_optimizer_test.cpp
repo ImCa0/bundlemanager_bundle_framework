@@ -19,10 +19,10 @@
 #include "process_optimizer.h"
 #undef private
 #undef protected
-#include "app_log_wrapper.h"
 #include <fcntl.h>
 #include <sys/eventfd.h>
 #include <unistd.h>
+#include "app_log_wrapper.h"
 #include "lmks_client.h"
 
 namespace{

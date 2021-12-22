@@ -16,11 +16,11 @@
 #include "ability_manager_interface.h"
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
-#include "form_ams_helper.h"
 #include "if_system_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
 #include "system_ability_definition.h"
+#include "form_ams_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {

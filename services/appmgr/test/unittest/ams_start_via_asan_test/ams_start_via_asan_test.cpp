@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include "start_via_asan.h"
 #include <gtest/gtest.h>
+#include "start_via_asan.h"
 #include "properties.h"
 #include "app_log_wrapper.h"
 

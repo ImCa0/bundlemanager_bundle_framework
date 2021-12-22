@@ -26,10 +26,10 @@
 
 #include "securec.h"
 #include "app_log_wrapper.h"
-#include "form_storage_mgr.h"
 #include "kvstore_death_recipient_callback.h"
 #include "string_ex.h"
 #include "types.h"
+#include "form_storage_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {

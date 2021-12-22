@@ -15,11 +15,11 @@
 
 #define private public
 #undef private
-#include "spec_dispatcher_config.h"
 #include <gtest/gtest.h>
 #include <string>
 #include <thread>
 #include <unistd.h>
+#include "spec_dispatcher_config.h"
 #include "runnable.h"
 #include "event_runner.h"
 #include "default_worker_pool_config.h"

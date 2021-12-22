@@ -20,9 +20,9 @@
 #include "form_ams_helper.h"
 #include "form_constants.h"
 #include "form_provider_mgr.h"
-#include "form_supply_callback.h"
 #include "form_util.h"
 #include "string_ex.h"
+#include "form_supply_callback.h"
 
 namespace OHOS {
 namespace AppExecFwk {

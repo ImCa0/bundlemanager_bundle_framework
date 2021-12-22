@@ -15,10 +15,10 @@
 
 #ifndef AMS_ABILITY_VISIBALE_TEST_SERVICE
 #define AMS_ABILITY_VISIBALE_TEST_SERVICE
-#include "stpageabilityevent.h"
 #include <string>
 #include <thread>
 #include <map>
+#include "stpageabilityevent.h"
 #include "ability_connect_callback_stub.h"
 #include "ability_connect_callback_proxy.h"
 #include "abs_shared_result_set.h"

@@ -29,7 +29,6 @@
 #include "form_db_info.h"
 #include "form_dump_mgr.h"
 #include "form_event_notify_connection.h"
-#include "form_mgr_adapter.h"
 #include "form_provider_info.h"
 #include "form_provider_interface.h"
 #include "form_provider_mgr.h"
@@ -42,6 +41,7 @@
 #include "ohos_account_kits.h"
 #include "power_mgr_client.h"
 #include "system_ability_definition.h"
+#include "form_mgr_adapter.h"
 
 namespace OHOS {
 namespace AppExecFwk {

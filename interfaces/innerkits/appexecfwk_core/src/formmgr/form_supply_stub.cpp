@@ -16,10 +16,10 @@
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "form_constants.h"
-#include "form_supply_stub.h"
 #include "ipc_skeleton.h"
 #include "ipc_types.h"
 #include "iremote_object.h"
+#include "form_supply_stub.h"
 
 namespace OHOS {
 namespace AppExecFwk {
