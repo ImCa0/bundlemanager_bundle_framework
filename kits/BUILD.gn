@@ -135,7 +135,7 @@ ohos_shared_library("appkit_native") {
     "$SUBSYSTEM_DIR/common:libappexecfwk_common",
     "$SUBSYSTEM_DIR/interfaces/innerkits/appexecfwk_base:appexecfwk_base",
     "$SUBSYSTEM_DIR/interfaces/innerkits/appexecfwk_core:appexecfwk_core",
-    "//foundation/aafwk/standard/frameworks/kits/ability/native:abilitykit_native",
+   # "//foundation/aafwk/standard/frameworks/kits/ability/native:abilitykit_native",
     "//foundation/aafwk/standard/interfaces/innerkits/want:want",
     "//foundation/aafwk/standard/interfaces/innerkits/ability_manager:ability_manager",
     "//foundation/appexecfwk/standard/interfaces/innerkits/libeventhandler:libeventhandler",
