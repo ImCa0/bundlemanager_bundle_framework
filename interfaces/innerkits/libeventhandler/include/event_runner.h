@@ -17,7 +17,6 @@
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_LIBEVENTHANDLER_INCLUDE_EVENT_RUNNER_H
 
 #include <atomic>
-
 #include "event_queue.h"
 #include "dumper.h"
 #include "logger.h"

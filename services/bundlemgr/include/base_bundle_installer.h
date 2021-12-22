@@ -263,7 +263,6 @@ private:
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BASE_BUNDLE_INSTALLER_H

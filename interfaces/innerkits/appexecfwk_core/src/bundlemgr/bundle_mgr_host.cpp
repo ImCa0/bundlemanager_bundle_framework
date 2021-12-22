@@ -1275,6 +1275,5 @@ bool BundleMgrHost::WriteParcelableVector(std::vector<T> &parcelableVector, Parc
     }
     return true;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

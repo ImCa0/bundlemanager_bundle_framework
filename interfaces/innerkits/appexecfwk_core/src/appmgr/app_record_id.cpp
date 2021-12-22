@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 
-#include <atomic>
-
 #include "app_record_id.h"
 namespace OHOS {
 namespace AppExecFwk {

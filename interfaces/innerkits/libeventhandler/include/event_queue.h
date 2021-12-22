@@ -19,13 +19,10 @@
 #include <array>
 #include <list>
 #include <map>
-#include <mutex>
-
 #include "inner_event.h"
 #include "event_handler_errors.h"
 #include "file_descriptor_listener.h"
 #include "dumper.h"
-#include "logger.h"
 
 namespace OHOS {
 namespace AppExecFwk {
