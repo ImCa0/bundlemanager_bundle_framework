@@ -15,8 +15,6 @@
 #ifndef OHOS_APP_DISPATCHER_TASK_TASK_LISTENER_H
 #define OHOS_APP_DISPATCHER_TASK_TASK_LISTENER_H
 
-#include "task_stage.h"
-
 namespace OHOS {
 namespace AppExecFwk {
 /**

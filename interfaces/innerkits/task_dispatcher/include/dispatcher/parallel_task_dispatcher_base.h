@@ -115,7 +115,6 @@ private:
         }
     };
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif

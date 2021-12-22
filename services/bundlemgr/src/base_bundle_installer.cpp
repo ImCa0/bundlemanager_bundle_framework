@@ -39,7 +39,6 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-
 bool UninstallApplicationProcesses(const std::string &bundleName, const int uid)
 {
     APP_LOGI("uninstall kill running processes, app name is %{public}s", bundleName.c_str());
@@ -55,7 +54,6 @@ bool UninstallApplicationProcesses(const std::string &bundleName, const int uid)
     }
     return true;
 }
-
 }  // namespace
 
 BaseBundleInstaller::BaseBundleInstaller()
@@ -683,6 +681,5 @@ bool BaseBundleInstaller::UpdateBundlePaths(InnerBundleInfo &info, const std::st
     info.SetAppCacheDir(baseDataPath + Constants::PATH_SEPARATOR + Constants::CACHE_DIR);
     return true;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

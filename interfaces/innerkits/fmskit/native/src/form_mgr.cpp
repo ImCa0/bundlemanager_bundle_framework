@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#include <thread>
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "form_errors.h"

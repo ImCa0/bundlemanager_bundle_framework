@@ -14,10 +14,6 @@
  */
 
 #include "bundle_data_storage.h"
-
-#include <fstream>
-#include <iomanip>
-
 #include "string_ex.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"

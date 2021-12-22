@@ -38,7 +38,6 @@ using namespace OHOS::AppExecFwk;
 using OHOS::AAFwk::Want;
 
 namespace {
-
 const std::string BUNDLE_NAME_TEST = "com.example.bundlekit.test";
 const std::string MODULE_NAME_TEST = "com.example.bundlekit.test.entry";
 const std::string ABILITY_NAME_TEST1 = ".Reading1";
@@ -146,7 +145,6 @@ const std::string COMMON_EVENT_EVENT = "usual.event.PACKAGE_ADDED";
 const std::string COMMON_EVENT_EVENT_ERROR_KEY = "usual.event.PACKAGE_ADDED_D";
 const std::string COMMON_EVENT_EVENT_NOT_EXISTS_KEY = "usual.event.PACKAGE_REMOVED";
 const int FORMINFO_DESCRIPTIONID = 123;
-
 }  // namespace
 
 class BmsBundleKitServiceTest : public testing::Test {
@@ -865,7 +863,6 @@ void BmsBundleKitServiceTest::CheckShortcutInfoTest(std::vector<ShortcutInfo> &s
 void BmsBundleKitServiceTest::CheckCommonEventInfoTest(std::vector<CommonEventInfo> &commonEventInfos) const
 {
     for (const auto &commonEventInfo : commonEventInfos) {
-
         EXPECT_EQ(commonEventInfo.name, COMMON_EVENT_NAME);
         EXPECT_EQ(commonEventInfo.bundleName, BUNDLE_NAME_TEST);
         EXPECT_EQ(commonEventInfo.uid, TEST_UID);
