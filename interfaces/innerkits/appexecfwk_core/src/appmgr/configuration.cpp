@@ -19,7 +19,7 @@
 
 #include "app_log_wrapper.h"
 #include "string_ex.h"
-namespace {
+namespace ConfigurationInner {
     const std::string CONNECTION_SYMBOL {"#"};
     const std::string EMPTY_STRING {""};
 

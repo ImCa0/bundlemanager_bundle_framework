@@ -15,16 +15,17 @@
 
 #include "form_info.h"
 
-#include <errno.h>
 #include <fcntl.h>
-#include <string.h>
 #include <unistd.h>
-
-#include "bundle_constants.h"
-#include "json_util.h"
+#include <errno.h>
+#include <string.h>
+#include "json_serializer.h"
 #include "nlohmann/json.hpp"
-#include "parcel_macro.h"
 #include "string_ex.h"
+#include "parcel_macro.h"
+#include "app_log_wrapper.h"
+#include "nlohmann/json.hpp"
+#include "bundle_constants.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -196,7 +197,7 @@ bool FormInfo::Marshalling(Parcel &parcel) const
 
 void to_json(nlohmann::json &jsonObject, const FormCustomizeData &customizeDatas)
 {
-    jsonObject = nlohmann::json {
+    jsonObject = nlohmann::json{
         {JSON_KEY_NAME, customizeDatas.name},
         {JSON_KEY_VALUE, customizeDatas.value}
         };
@@ -210,7 +211,7 @@ void to_json(nlohmann::json &jsonObject, const FormWindow &formWindow)
 
 void to_json(nlohmann::json &jsonObject, const FormInfo &formInfo)
 {
-    jsonObject = nlohmann::json {
+    jsonObject = nlohmann::json{
         {JSON_KEY_NAME, formInfo.name},
         {JSON_KEY_PACKAGE, formInfo.package},
         {JSON_KEY_BUNDLE_NAME, formInfo.bundleName},
@@ -242,24 +243,8 @@ void to_json(nlohmann::json &jsonObject, const FormInfo &formInfo)
 
 void from_json(const nlohmann::json &jsonObject, FormCustomizeData &customizeDatas)
 {
-    const auto &jsonObjectEnd = jsonObject.end();
-    int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_NAME,
-        customizeDatas.name,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_VALUE,
-        customizeDatas.value,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    customizeDatas.name = jsonObject.at(JSON_KEY_NAME).get<std::string>();
+    customizeDatas.value = jsonObject.at(JSON_KEY_VALUE).get<std::string>();
 }
 
 void from_json(const nlohmann::json &jsonObject, FormWindow &formWindow)
@@ -270,216 +255,32 @@ void from_json(const nlohmann::json &jsonObject, FormWindow &formWindow)
 
 void from_json(const nlohmann::json &jsonObject, FormInfo &formInfo)
 {
-    const auto &jsonObjectEnd = jsonObject.end();
-    int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_NAME,
-        formInfo.bundleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PACKAGE,
-        formInfo.package,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_MODULE_NAME,
-        formInfo.moduleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_ABILITY_NAME,
-        formInfo.abilityName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_NAME,
-        formInfo.name,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DESCRIPTION,
-        formInfo.description,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_RELATED_BUNDLE_NAME,
-        formInfo.relatedBundleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_JS_COMPONENT_NAME,
-        formInfo.jsComponentName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DEEP_LINK,
-        formInfo.deepLink,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_FORMCONFIG_ABILITY,
-        formInfo.formConfigAbility,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SCHEDULED_UPDATE_TIME,
-        formInfo.scheduledUpateTime,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SRC,
-        formInfo.src,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_ORIGINAL_BUNDLE_NAME,
-        formInfo.originalBundleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DESCRIPTION_ID,
-        formInfo.descriptionId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_UPDATE_DURATION,
-        formInfo.updateDuration,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DEFAULT_DIMENSION,
-        formInfo.defaultDimension,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DEFAULT_FLAG,
-        formInfo.defaultFlag,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_FORM_VISIBLE_NOTIFY,
-        formInfo.formVisibleNotify,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_UPDATE_ENABLED,
-        formInfo.updateEnabled,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<FormType>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_TYPE,
-        formInfo.type,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<FormsColorMode>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_COLOR_MODE,
-        formInfo.colorMode,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<int32_t>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SUPPORT_DIMENSIONS,
-        formInfo.supportDimensions,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::NUMBER);
-    GetValueIfFindKey<std::vector<FormCustomizeData>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_CUSTOMIZE_DATA,
-        formInfo.customizeDatas,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_LANDSCAPE_LAYOUTS,
-        formInfo.landscapeLayouts,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PORTRAIT_LAYOUTS,
-        formInfo.portraitLayouts,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_WINDOW,
-        formInfo.window,
-        JsonType::OBJECT,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    formInfo.bundleName = jsonObject.at(JSON_KEY_BUNDLE_NAME).get<std::string>();
+    formInfo.package = jsonObject.at(JSON_KEY_PACKAGE).get<std::string>();
+    formInfo.moduleName = jsonObject.at(JSON_KEY_MODULE_NAME).get<std::string>();
+    formInfo.abilityName = jsonObject.at(JSON_KEY_ABILITY_NAME).get<std::string>();
+    formInfo.name = jsonObject.at(JSON_KEY_NAME).get<std::string>();
+    formInfo.description = jsonObject.at(JSON_KEY_DESCRIPTION).get<std::string>();
+    formInfo.relatedBundleName = jsonObject.at(JSON_KEY_RELATED_BUNDLE_NAME).get<std::string>();
+    formInfo.jsComponentName = jsonObject.at(JSON_KEY_JS_COMPONENT_NAME).get<std::string>();
+    formInfo.deepLink = jsonObject.at(JSON_KEY_DEEP_LINK).get<std::string>();
+    formInfo.formConfigAbility = jsonObject.at(JSON_KEY_FORMCONFIG_ABILITY).get<std::string>();
+    formInfo.scheduledUpateTime = jsonObject.at(JSON_KEY_SCHEDULED_UPDATE_TIME).get<std::string>();
+    formInfo.src = jsonObject.at(JSON_KEY_SRC).get<std::string>();
+    formInfo.originalBundleName = jsonObject.at(JSON_KEY_ORIGINAL_BUNDLE_NAME).get<std::string>();
+    formInfo.descriptionId = jsonObject.at(JSON_KEY_DESCRIPTION_ID).get<int32_t>();
+    formInfo.updateDuration = jsonObject.at(JSON_KEY_UPDATE_DURATION).get<int32_t>();
+    formInfo.defaultDimension = jsonObject.at(JSON_KEY_DEFAULT_DIMENSION).get<int32_t>();
+    formInfo.defaultFlag = jsonObject.at(JSON_KEY_DEFAULT_FLAG).get<bool>();
+    formInfo.formVisibleNotify = jsonObject.at(JSON_KEY_FORM_VISIBLE_NOTIFY).get<bool>();
+    formInfo.updateEnabled = jsonObject.at(JSON_KEY_UPDATE_ENABLED).get<bool>();
+    formInfo.type = jsonObject.at(JSON_KEY_TYPE).get<FormType>();
+    formInfo.colorMode = jsonObject.at(JSON_KEY_COLOR_MODE).get<FormsColorMode>();
+    formInfo.supportDimensions = jsonObject.at(JSON_KEY_SUPPORT_DIMENSIONS).get<std::vector<int32_t>>();
+    formInfo.customizeDatas = jsonObject.at(JSON_KEY_CUSTOMIZE_DATA).get<std::vector<FormCustomizeData>>();
+    formInfo.landscapeLayouts = jsonObject.at(JSON_KEY_LANDSCAPE_LAYOUTS).get<std::vector<std::string>>();
+    formInfo.portraitLayouts = jsonObject.at(JSON_KEY_PORTRAIT_LAYOUTS).get<std::vector<std::string>>();
+    formInfo.window = jsonObject.at(JSON_KEY_WINDOW).get<FormWindow>();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -310,8 +310,8 @@ void AppMgrService::GetSystemMemoryAttr(SystemMemoryAttr &memoryInfo, std::strin
     int memThreshold = 0;
     nlohmann::json memJson = nlohmann::json::parse(strConfig, nullptr, false);
     if (memJson.is_discarded()) {
-        memThreshold = experienceMemThreshold;
-        APP_LOGE("%{public}s, discarded memThreshold = %{public}d", __func__, experienceMemThreshold);
+        memThreshold = EXPERIENCE_MEM_THRESHOLD;
+        APP_LOGE("%{public}s, discarded memThreshold = %{public}d", __func__, EXPERIENCE_MEM_THRESHOLD);
     } else {
         if (!memJson.contains("memoryThreshold")) {
             memThreshold = EXPERIENCE_MEM_THRESHOLD;
