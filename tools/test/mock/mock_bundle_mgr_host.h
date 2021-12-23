@@ -59,7 +59,7 @@ public:
     MOCK_METHOD0(IsSafeMode, bool());
 
     bool CleanBundleCacheFiles(const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback);
-    bool CleanBundleDataFiles(const std::string &bundleName);
+    bool CleanBundleDataFiles(const std::string &bundleName, const int userId = 0);
 
     MOCK_METHOD1(RegisterBundleStatusCallback, bool(const sptr<IBundleStatusCallback> &bundleStatusCallback));
     MOCK_METHOD1(ClearBundleStatusCallback, bool(const sptr<IBundleStatusCallback> &bundleStatusCallback));
