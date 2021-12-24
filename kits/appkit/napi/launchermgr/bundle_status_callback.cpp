@@ -32,37 +32,137 @@ BundleStatusCallback::~BundleStatusCallback()
     napi_delete_reference(env_, removeCallback_);
 }
 
-void BundleStatusCallback::OnBundleAdded(const std::string &bundleName, const int userId)
+void BundleStatusCallback::OnBundleAdded(const std::string& bundleName, const int userId)
 {
-    napi_value callback = nullptr;
-    napi_value placeHolder = nullptr;
-    napi_value result[2] = { 0 };
-    napi_get_reference_value(env_, addedCallback_, &callback);
-    napi_create_string_utf8(env_, bundleName.c_str(), NAPI_AUTO_LENGTH, &result[0]);
-    napi_create_uint32(env_, userId, &result[1]);
-    napi_call_function(env_, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+    uv_loop_s* loop = nullptr;
+    napi_get_uv_event_loop(env_, &loop);
+    uv_work_t* work = new uv_work_t;
+    AsyncCallbackInfo* asyncCallbackInfo = new AsyncCallbackInfo {
+        .env_ = env_,
+        .callback_ = addedCallback_,
+        .bundleName_ = bundleName,
+        .userId_ = userId,
+    };
+    work->data = (void*)asyncCallbackInfo;
+    int ret = uv_queue_work(
+        loop, work, [](uv_work_t* work) {},
+        [](uv_work_t* work, int status) {
+            // JS Thread
+            AsyncCallbackInfo* asyncCallbackInfo = (AsyncCallbackInfo*)work->data;
+            napi_value callback = nullptr;
+            napi_value placeHolder = nullptr;
+            napi_value result[2] = { 0 };
+            napi_get_reference_value(asyncCallbackInfo->env_, asyncCallbackInfo->callback_, &callback);
+            napi_create_string_utf8(
+                asyncCallbackInfo->env_, asyncCallbackInfo->bundleName_.c_str(), NAPI_AUTO_LENGTH, &result[0]);
+            napi_create_uint32(asyncCallbackInfo->env_, asyncCallbackInfo->userId_, &result[1]);
+            napi_call_function(
+                asyncCallbackInfo->env_, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+            if (asyncCallbackInfo != nullptr) {
+                delete asyncCallbackInfo;
+                asyncCallbackInfo = nullptr;
+            }
+            if (work != nullptr) {
+                delete work;
+                work = nullptr;
+            }
+        });
+    if (ret != 0) {
+        if (asyncCallbackInfo != nullptr) {
+            delete asyncCallbackInfo;
+        }
+        if (work != nullptr) {
+            delete work;
+        }
+    }
 }
 
-void BundleStatusCallback::OnBundleUpdated(const std::string &bundleName, const int userId)
+void BundleStatusCallback::OnBundleUpdated(const std::string& bundleName, const int userId)
 {
-    napi_value callback = nullptr;
-    napi_value placeHolder = nullptr;
-    napi_value result[2] = { 0 };
-    napi_get_undefined(env_, &result[0]);
-    napi_get_reference_value(env_, updatedCallback_, &callback);
-    napi_create_string_utf8(env_, bundleName.c_str(), NAPI_AUTO_LENGTH, &result[0]);
-    napi_create_uint32(env_, userId, &result[1]);
-    napi_call_function(env_, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+    uv_loop_s* loop = nullptr;
+    napi_get_uv_event_loop(env_, &loop);
+    uv_work_t* work = new uv_work_t;
+    AsyncCallbackInfo* asyncCallbackInfo = new AsyncCallbackInfo {
+        .env_ = env_,
+        .callback_ = updatedCallback_,
+        .bundleName_ = bundleName,
+        .userId_ = userId,
+    };
+    work->data = (void*)asyncCallbackInfo;
+    int ret = uv_queue_work(
+        loop, work, [](uv_work_t* work) {},
+        [](uv_work_t* work, int status) {
+            // JS Thread
+            AsyncCallbackInfo* asyncCallbackInfo = (AsyncCallbackInfo*)work->data;
+            napi_value callback = nullptr;
+            napi_value placeHolder = nullptr;
+            napi_value result[2] = { 0 };
+            napi_get_reference_value(asyncCallbackInfo->env_, asyncCallbackInfo->callback_, &callback);
+            napi_create_string_utf8(
+                asyncCallbackInfo->env_, asyncCallbackInfo->bundleName_.c_str(), NAPI_AUTO_LENGTH, &result[0]);
+            napi_create_uint32(asyncCallbackInfo->env_, asyncCallbackInfo->userId_, &result[1]);
+            napi_call_function(
+                asyncCallbackInfo->env_, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+            if (asyncCallbackInfo != nullptr) {
+                delete asyncCallbackInfo;
+                asyncCallbackInfo = nullptr;
+            }
+            if (work != nullptr) {
+                delete work;
+                work = nullptr;
+            }
+        });
+    if (ret != 0) {
+        if (asyncCallbackInfo != nullptr) {
+            delete asyncCallbackInfo;
+        }
+        if (work != nullptr) {
+            delete work;
+        }
+    }
 }
 
-void BundleStatusCallback::OnBundleRemoved(const std::string &bundleName, const int userId)
+void BundleStatusCallback::OnBundleRemoved(const std::string& bundleName, const int userId)
 {
-    napi_value callback = nullptr;
-    napi_value placeHolder = nullptr;
-    napi_value result[2] = { 0 };
-    napi_get_undefined(env_, &result[0]);
-    napi_get_reference_value(env_, removeCallback_, &callback);
-    napi_create_string_utf8(env_, bundleName.c_str(), NAPI_AUTO_LENGTH, &result[0]);
-    napi_create_uint32(env_, userId, &result[1]);
-    napi_call_function(env_, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+    uv_loop_s* loop = nullptr;
+    napi_get_uv_event_loop(env_, &loop);
+    uv_work_t* work = new uv_work_t;
+    AsyncCallbackInfo* asyncCallbackInfo = new AsyncCallbackInfo {
+        .env_ = env_,
+        .callback_ = removeCallback_,
+        .bundleName_ = bundleName,
+        .userId_ = userId,
+    };
+    work->data = (void*)asyncCallbackInfo;
+    int ret = uv_queue_work(
+        loop, work, [](uv_work_t* work) {},
+        [](uv_work_t* work, int status) {
+            // JS Thread
+            AsyncCallbackInfo* asyncCallbackInfo = (AsyncCallbackInfo*)work->data;
+            napi_value callback = nullptr;
+            napi_value placeHolder = nullptr;
+            napi_value result[2] = { 0 };
+            napi_get_reference_value(asyncCallbackInfo->env_, asyncCallbackInfo->callback_, &callback);
+            napi_create_string_utf8(
+                asyncCallbackInfo->env_, asyncCallbackInfo->bundleName_.c_str(), NAPI_AUTO_LENGTH, &result[0]);
+            napi_create_uint32(asyncCallbackInfo->env_, asyncCallbackInfo->userId_, &result[1]);
+            napi_call_function(
+                asyncCallbackInfo->env_, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+            if (asyncCallbackInfo != nullptr) {
+                delete asyncCallbackInfo;
+                asyncCallbackInfo = nullptr;
+            }
+            if (work != nullptr) {
+                delete work;
+                work = nullptr;
+            }
+        });
+    if (ret != 0) {
+        if (asyncCallbackInfo != nullptr) {
+            delete asyncCallbackInfo;
+        }
+        if (work != nullptr) {
+            delete work;
+        }
+    }
 }
