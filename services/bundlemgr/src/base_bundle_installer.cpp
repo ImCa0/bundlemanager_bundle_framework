@@ -860,9 +860,8 @@ ErrCode BaseBundleInstaller::RenameModuleDir(const InnerBundleInfo &info) const
     auto result = InstalldClient::GetInstance()->RenameModuleDir(moduleDir + Constants::TMP_SUFFIX, moduleDir);
     if (result != ERR_OK) {
         APP_LOGE("rename module dir failed, error is %{public}d", result);
-        return result;
     }
-    return ERR_OK;
+    return result;
 }
 
 ErrCode BaseBundleInstaller::CreateModuleDataDir(InnerBundleInfo &info) const
