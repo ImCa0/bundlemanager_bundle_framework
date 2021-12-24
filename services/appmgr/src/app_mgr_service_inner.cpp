@@ -383,23 +383,23 @@ void AppMgrServiceInner::ClearUpApplicationDataByUserId(const std::string &bundl
         return;
     }
 
-    int32_t clearUid = bundleMgr_->GetUidByBundleName(bundleName, 0);
+    int32_t clearUid = bundleMgr_->GetUidByBundleName(bundleName, userId);
     if (bundleMgr_->CheckIsSystemAppByUid(callerUid) || callerUid == clearUid) {
         // request to clear user information permission.
         int32_t result =
-            Permission::PermissionKit::RemoveUserGrantedReqPermissions(bundleName, Constants::DEFAULT_USERID);
+            Permission::PermissionKit::RemoveUserGrantedReqPermissions(bundleName, userId);
         if (result) {
             APP_LOGE("RemoveUserGrantedReqPermissions failed");
             return;
         }
         // 2.delete bundle side user data
-        if (!bundleMgr_->CleanBundleDataFiles(bundleName)) {
+        if (!bundleMgr_->CleanBundleDataFiles(bundleName, userId)) {
             APP_LOGE("Delete bundle side user data is fail");
             return;
         }
         // 3.kill application
         // 4.revoke user rights
-        result = KillApplication(bundleName);
+        result = KillApplicationByUserId(bundleName, userId);
         if (result < 0) {
             APP_LOGE("Kill Application by bundle name is fail");
             return;
