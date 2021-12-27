@@ -200,5 +200,84 @@ ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
     return ERR_OK;
 }
 
+static std::string GetPath(const std::string &basePath, const int32_t userId,
+                           const std::string &folder, const std::string &bundleName)
+{
+    std::string path(basePath);
+    path += std::to_string(userId);
+    path += folder;
+    path += bundleName;
+    return path;
+}
+
+static int64_t GetFileSizeFormPath(const std::vector<std::string> &path)
+{
+    int64_t fileSize = 0;
+    for (auto st : path) {
+        int64_t size = 0;
+        if (InstalldOperator::GetAllFileSizeFormFilePath(st, size)) {
+            fileSize += size;
+        } else {
+            fileSize = -1;
+            break;
+        }
+    }
+    return fileSize;
+}
+
+ErrCode InstalldHostImpl::GetBundleStats(
+        const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats)
+{
+    APP_LOGD("InstalldHostImpl::GetBundleStats start");
+    if (bundleName.empty()) {
+        APP_LOGE("Calling the function GetBundleStats with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    // index 0 : bundle data size
+    std::string path = "/data/app/el1/bundle/";
+    path += bundleName;
+    int64_t fileSize = 0;
+    if (!InstalldOperator::GetAllFileSizeFormFilePath(path, fileSize)) {
+        fileSize = -1;
+    }
+    bundleStats.push_back(fileSize);
+
+    // index 1 : local bundle data size
+    std::vector<std::string> bundlePath;
+    std::vector<std::string> cachePath;
+    bundlePath.push_back(GetPath("/data/app/el1/", userId, "/bundle/", bundleName));
+    bundlePath.push_back(GetPath("/data/app/el2/", userId, "/bundle/", bundleName));
+    bundlePath.push_back(GetPath("/data/app/el3/", userId, "/bundle/", bundleName));
+    bundlePath.push_back(GetPath("/data/app/el4/", userId, "/bundle/", bundleName));
+    for (auto &st : bundlePath) {
+        InstalldOperator::TraverseCacheDirectory(st, cachePath);
+    }
+    int64_t bundleLocalSize = GetFileSizeFormPath(bundlePath);
+    int64_t cacheSize = GetFileSizeFormPath(cachePath);
+    if ((bundleLocalSize != -1) && (cacheSize != -1)) {
+        bundleLocalSize -= cacheSize;
+    }
+    bundleStats.push_back(bundleLocalSize);
+
+    // index 2 : distributed data size
+    path = GetPath("/mnt/hmdfs/", userId, "/device_view/local/data/", bundleName);
+    int64_t distributeFileSize = 0;
+    if (!InstalldOperator::GetAllFileSizeFormFilePath(path, distributeFileSize)) {
+        distributeFileSize = -1;
+    }
+    bundleStats.push_back(distributeFileSize);
+
+    // index 3 : database size
+    std::vector<std::string> dataBasePath;
+    dataBasePath.push_back(GetPath("/data/app/el1/", userId, "/database/", bundleName));
+    dataBasePath.push_back(GetPath("/data/app/el2/", userId, "/database/", bundleName));
+    int64_t databaseFileSize = GetFileSizeFormPath(dataBasePath);
+    bundleStats.push_back(databaseFileSize);
+
+    // index 4 : cache size
+    bundleStats.push_back(cacheSize);
+    APP_LOGD("InstalldHostImpl::GetBundleStats end");
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

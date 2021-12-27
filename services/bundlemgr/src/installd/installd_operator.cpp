@@ -238,5 +238,90 @@ bool InstalldOperator::MkOwnerDir(const std::string &path, bool isReadByOthers, 
     }
     return ChangeFileAttr(path, uid, gid);
 }
+
+bool InstalldOperator::GetAllFileSizeFormFilePath(const std::string &currentFilePath, int64_t &fileSize)
+{
+    if (currentFilePath.empty() || (currentFilePath.size() > Constants::PATH_MAX_SIZE)) {
+        APP_LOGE("GetAllFileSizeFormFilePath currentFile path invaild");
+        return false;
+    }
+    std::string filePath = "";
+    if (!PathToRealPath(currentFilePath, filePath)) {
+        APP_LOGE("file is not real path");
+        return false;
+    }
+    DIR *dir = opendir(filePath.c_str());
+    if (dir == nullptr) {
+        APP_LOGE("GetFilesSizeFromFilePath open file dir:%{private}s is failure", filePath.c_str());
+        return false;
+    }
+    if (filePath.back() != Constants::FILE_SEPARATOR_CHAR) {
+        filePath.push_back(Constants::FILE_SEPARATOR_CHAR);
+    }
+    struct dirent *entry = nullptr;
+    while ((entry = readdir(dir)) != nullptr) {
+        if ((strcmp(entry->d_name, ".") == 0) || (strcmp(entry->d_name, "..") == 0)) {
+            continue;
+        }
+        std::string path = filePath + entry->d_name;
+        std::string realPath = "";
+        if (!PathToRealPath(path, realPath)) {
+            APP_LOGE("file is not real path");
+            closedir(dir);
+            return false;
+        }
+        if (entry->d_type == DT_DIR) {
+            GetAllFileSizeFormFilePath(realPath, fileSize);
+            continue;
+        }
+        APP_LOGE("file path:%s", realPath.c_str());
+        struct stat fileInfo = {0};
+        if (stat(realPath.c_str(), &fileInfo) != 0) {
+            APP_LOGE("call stat error");
+            closedir(dir);
+            return false;
+        }
+        fileSize += fileInfo.st_size;
+    }
+    closedir(dir);
+    return true;
+}
+
+bool InstalldOperator::TraverseCacheDirectory(const std::string &currentPath, std::vector<std::string> &cacheDirs)
+{
+    if (currentPath.empty() || (currentPath.size() > Constants::PATH_MAX_SIZE)) {
+        APP_LOGE("TraverseCacheDirectory current path invaild");
+        return false;
+    }
+    std::string filePath = "";
+    if (!PathToRealPath(currentPath, filePath)) {
+        APP_LOGE("file is not real path");
+        return false;
+    }
+    DIR* dir = opendir(filePath.c_str());
+    if (dir == nullptr) {
+        return false;
+    }
+    if (filePath.back() != Constants::FILE_SEPARATOR_CHAR) {
+        filePath.push_back(Constants::FILE_SEPARATOR_CHAR);
+    }
+    struct dirent *ptr = nullptr;
+    while ((ptr = readdir(dir)) != NULL) {
+        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
+            continue;
+        }
+        if (ptr->d_type == DT_DIR && strcmp(ptr->d_name, "cache") == 0) {
+            std::string currentDir = filePath + std::string(ptr->d_name);
+            cacheDirs.emplace_back(currentDir);
+            continue;
+        }
+        if (ptr->d_type == DT_DIR) {
+            std::string currentDir = filePath + std::string(ptr->d_name);
+            TraverseCacheDirectory(currentDir, cacheDirs);
+        }
+    }
+    closedir(dir);
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -115,6 +115,20 @@ public:
      * @return Returns true if directory made successfully; returns false otherwise.
      */
     static bool MkOwnerDir(const std::string &path, bool isReadByOthers, const int uid, const int gid);
+    /**
+     * @brief Get all file sizes for file path.
+     * @param currentFilePath Indicates the file path.
+     * @param fileSize Indicates the file size.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    static bool GetAllFileSizeFormFilePath(const std::string &currentFilePath, int64_t &fileSize);
+    /**
+     * @brief Traverse all cache directories.
+     * @param currentPath Indicates the current path.
+     * @param cacheDirs Indicates the cache directories.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    static bool TraverseCacheDirectory(const std::string &currentPath, std::vector<std::string> &cacheDirs);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

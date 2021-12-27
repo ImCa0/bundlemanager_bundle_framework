@@ -576,6 +576,18 @@ public:
      * @return Returns true if bundle name in the allow list successfully; returns false otherwise.
      */
     virtual bool CheckBundleNameInAllowList(const std::string &bundleName) = 0;
+    /**
+     * @brief Get bundle Stats.
+     * @param bundleName Indicates the bundle name.
+     * @param userId Indicates the user Id.
+     * @param bundleStats Indicates the bundle Stats.
+     * @return Returns true if get stats successfully; returns false otherwise.
+     */
+    virtual bool GetBundleStats(
+        const std::string &bundleName, const int userId, std::vector<int64_t> &bundleStats)
+    {
+        return false;
+    }
     enum class Message {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -645,6 +657,7 @@ public:
         GET_BUNDLE_INFO_WITH_INT_FLAGS,
         GET_BUNDLE_INFOS_WITH_INT_FLAGS,
         GET_BUNDLE_ARCHIVE_INFO_WITH_INT_FLAGS,
+        GET_BUNDLE_STATS,
     };
 };
 

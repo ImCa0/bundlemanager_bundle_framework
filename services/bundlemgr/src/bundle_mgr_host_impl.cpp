@@ -836,6 +836,23 @@ bool BundleMgrHostImpl::CheckBundleNameInAllowList(const std::string &bundleName
     return result;
 }
 
+bool BundleMgrHostImpl::GetBundleStats(
+    const std::string &bundleName, const int userId, std::vector<int64_t> &bundleStats)
+{
+    APP_LOGD("GetBundleStats begin");
+    if (bundleName.empty()) {
+        APP_LOGI("GetBundleStats failed");
+        return false;
+    }
+    auto ret = InstalldClient::GetInstance()->GetBundleStats(bundleName, userId, bundleStats);
+    if (ret != ERR_OK) {
+        APP_LOGE("GetBundleStats failed");
+        return false;
+    }
+    APP_LOGD("GetBundleStats end");
+    return true;
+}
+
 const std::shared_ptr<BundleCloneMgr> BundleMgrHostImpl::GetCloneMgrFromService()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetCloneMgr();
