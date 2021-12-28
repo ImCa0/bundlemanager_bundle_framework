@@ -37,7 +37,7 @@ const int caseIndx = 2;
     Ability::GetApplication()->onAbilityFunctionName(ability);                                           \
     bool result = (callback->GetCallbackCount().getAbilityCountFunction() == expected);                  \
     TestUtils::PublishEvent(g_respPageSixthAbilityST, code, std::to_string(result));                     \
-    Ability::GetApplication()->UnregisterAbilityLifecycleCallbacks(callback)
+    Ability::GetApplication()->UnregisterAbilityLifecycleCallbacks(callback)    
 
 #define APPUNREGISTERABILITYLIFECYCALLBACK(onAbilityFunctionName, getAbilityCountFunction, expected, code) \
     auto callback = std::make_shared<KitTestFirstLifecycleCallbacks>();                                    \
@@ -47,7 +47,7 @@ const int caseIndx = 2;
     Ability::GetApplication()->onAbilityFunctionName(ability);                                             \
     bool result = (callback->GetCallbackCount().getAbilityCountFunction() == expected);                    \
     TestUtils::PublishEvent(g_respPageSixthAbilityST, code, std::to_string(result))
-
+     
 void SixthAbility::SubscribeEvent(const vector_conststr &eventList)
 {
     MatchingSkills matchingSkills;
