@@ -1805,6 +1805,43 @@ bool BundleMgrProxy::RemoveClonedBundle(const std::string &bundleName, const int
     return reply.ReadBool();
 }
 
+bool BundleMgrProxy::GetBundleStats(
+    const std::string &bundleName, const int userId, std::vector<int64_t> &bundleStats)
+{
+    APP_LOGD("begin to get GetBundleStats of specific userId id %{private}d", userId);
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetBundleStats due to params empty");
+        return false;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundleStats due to write MessageParcel fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetBundleStats due to write bundleName fail");
+        return false;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetBundleStats due to write userId error");
+        return false;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::GET_BUNDLE_STATS, data, reply)) {
+        return false;
+    }
+    if (!reply.ReadBool()) {
+        APP_LOGE("reply result false");
+        return false;
+    }
+    if (!reply.ReadInt64Vector(&bundleStats)) {
+        APP_LOGE("reply read vector failed");
+        return false;
+    }
+    return true;
+}
+
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
 {

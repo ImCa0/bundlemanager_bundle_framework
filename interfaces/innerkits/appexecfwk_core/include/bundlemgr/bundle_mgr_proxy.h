@@ -544,6 +544,15 @@ public:
      * @return Returns true if bundle name in the allow list successfully; returns false otherwise.
      */
     virtual bool CheckBundleNameInAllowList(const std::string &bundleName) override;
+    /**
+     * @brief Get bundle Stats.
+     * @param bundleName Indicates the bundle name.
+     * @param userId Indicates the user Id.
+     * @param bundleStats Indicates the bundle Stats.
+     * @return Returns true if get stats successfully; returns false otherwise.
+     */
+    virtual bool GetBundleStats(
+        const std::string &bundleName, const int userId, std::vector<int64_t> &bundleStats) override;
 private:
     /**
      * @brief Send a command message from the proxy object.
