@@ -19,7 +19,6 @@
 #include <atomic>
 
 #include "nocopyable.h"
-
 #include "event_handler.h"
 #include "event_runner.h"
 
