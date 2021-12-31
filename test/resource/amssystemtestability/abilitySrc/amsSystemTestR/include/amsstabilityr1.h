@@ -15,9 +15,9 @@
 
 #ifndef _AMS_ST_ABILITY_R1_
 #define _AMS_ST_ABILITY_R1_
-#include "stpageabilityevent.h"
 #include <string>
 #include <thread>
+#include "stpageabilityevent.h"
 #include "ability_loader.h"
 #include "app_log_wrapper.h"
 

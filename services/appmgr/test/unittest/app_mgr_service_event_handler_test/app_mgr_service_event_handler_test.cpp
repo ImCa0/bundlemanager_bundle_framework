@@ -17,13 +17,12 @@
 #include "app_mgr_service_event_handler.h"
 #undef private
 
-#include "app_log_wrapper.h"
-#include "app_mgr_service_inner.h"
 #include <gtest/gtest.h>
 #include <memory>
+#include "app_log_wrapper.h"
+#include "app_mgr_service_inner.h"
 #include "mock_app_scheduler.h"
 #include "inner_event.h"
-#include <gtest/gtest.h>
 
 using namespace testing::ext;
 namespace OHOS {

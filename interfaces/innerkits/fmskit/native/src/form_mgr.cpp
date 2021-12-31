@@ -17,12 +17,12 @@
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "form_errors.h"
-#include "form_mgr.h"
 #include "if_system_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
 #include "string_ex.h"
 #include "system_ability_definition.h"
+#include "form_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {

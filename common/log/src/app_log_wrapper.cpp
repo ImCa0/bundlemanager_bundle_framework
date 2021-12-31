@@ -14,7 +14,6 @@
  */
 
 #include "app_log_wrapper.h"
-#include <iostream>
 
 namespace OHOS {
 namespace AppExecFwk {

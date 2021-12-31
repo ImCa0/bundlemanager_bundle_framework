@@ -24,11 +24,11 @@
 #include "form_data_mgr.h"
 #include "form_delete_connection.h"
 #include "form_msg_event_connection.h"
-#include "form_provider_mgr.h"
 #include "form_record.h"
 #include "form_refresh_connection.h"
 #include "form_timer_mgr.h"
 #include "power_mgr_client.h"
+#include "form_provider_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {

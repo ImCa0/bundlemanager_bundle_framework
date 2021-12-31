@@ -14,9 +14,9 @@
  */
 
 #include "app_log_wrapper.h"
-#include "ams_st_service_ability_f3.h"
 #include "common_event.h"
 #include "common_event_manager.h"
+#include "ams_st_service_ability_f3.h"
 using namespace OHOS::EventFwk;
 
 namespace OHOS {

@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-#include "app_mgr_service_inner.h"
 #include <unistd.h>
 #include <gtest/gtest.h>
+#include "app_mgr_service_inner.h"
 #include "iremote_object.h"
 #include "refbase.h"
 #include "app_launch_data.h"

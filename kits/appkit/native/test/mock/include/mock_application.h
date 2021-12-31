@@ -16,8 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_OHOS_MOCK_APPLICATION_H
 #define FOUNDATION_APPEXECFWK_OHOS_MOCK_APPLICATION_H
 
-#include "ohos_application.h"
 #include <gtest/gtest.h>
+#include "ohos_application.h"
 
 namespace OHOS {
 namespace AppExecFwk {

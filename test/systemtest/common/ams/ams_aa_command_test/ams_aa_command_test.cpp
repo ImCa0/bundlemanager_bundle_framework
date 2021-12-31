@@ -16,12 +16,12 @@
 #include <cstdio>
 #include <fstream>
 #include <sstream>
+#include <gtest/gtest.h>
 #include "ability_command.h"
 #include "shell_command.h"
 #include "hilog_wrapper.h"
 #include "module_test_dump_util.h"
 #include "st_ability_util.h"
-#include <gtest/gtest.h>
 
 using namespace testing::ext;
 using namespace OHOS;

@@ -15,9 +15,9 @@
 
 #ifndef AMS_ABILITY_VISIBLE_TEST_PAGE_B2
 #define AMS_ABILITY_VISIBLE_TEST_PAGE_B2
-#include "stpageabilityevent.h"
 #include <string>
 #include <thread>
+#include "stpageabilityevent.h"
 #include "ability_connect_callback_stub.h"
 #include "ability_connect_callback_proxy.h"
 #include "abs_shared_result_set.h"

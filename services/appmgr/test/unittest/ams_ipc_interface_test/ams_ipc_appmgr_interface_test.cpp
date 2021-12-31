@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-#include "app_scheduler_proxy.h"
 #include <unistd.h>
 #include <gtest/gtest.h>
+#include "app_scheduler_proxy.h"
 #include "errors.h"
 #include "ipc_types.h"
 #include "app_log_wrapper.h"

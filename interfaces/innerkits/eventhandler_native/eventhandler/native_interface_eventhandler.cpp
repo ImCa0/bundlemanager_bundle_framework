@@ -14,9 +14,9 @@
  */
 
 #include "native_interface_eventhandler.h"
+#include <cstdint>
 #include "native_implement_eventhandler.h"
 #include "hilog/log.h"
-#include <cstdint>
 
 using OHOS::ErrCode;
 using OHOS::HiviewDFX::HiLog;

@@ -18,8 +18,8 @@
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "form_bms_helper.h"
-#include "form_db_cache.h"
 #include "form_db_info.h"
+#include "form_db_cache.h"
 
 namespace OHOS {
 namespace AppExecFwk {

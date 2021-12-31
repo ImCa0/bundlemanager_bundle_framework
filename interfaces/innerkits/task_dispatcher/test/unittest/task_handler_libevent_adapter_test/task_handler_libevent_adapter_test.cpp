@@ -15,10 +15,10 @@
 
 #define private public
 #undef private
-#include "task_handler_libevent_adapter.h"
 #include <gtest/gtest.h>
 #include <string>
 #include <unistd.h>
+#include "task_handler_libevent_adapter.h"
 #include "runnable.h"
 #include "event_runner.h"
 #include "default_worker_pool_config.h"
