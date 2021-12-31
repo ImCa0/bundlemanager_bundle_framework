@@ -18,8 +18,8 @@
 #include <chrono>
 #include <thread>
 #include <sys/stat.h>
-#include <string.h>
-#include <errno.h>
+#include <cstring>
+#include <cerrno>
 
 #include "app_log_wrapper.h"
 #include "system_ability_definition.h"

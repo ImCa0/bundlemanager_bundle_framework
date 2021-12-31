@@ -20,7 +20,7 @@
 #include <map>
 #include <sstream>
 #include <dirent.h>
-#include <string.h>
+#include <cstring>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
