@@ -44,9 +44,9 @@ void FormAbilityNoPerm::FMS_acquireForm_0200()
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
     // Set Want info end
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
@@ -63,6 +63,7 @@ void FormAbilityNoPerm::FMS_deleteForm_0200()
     bool bResult = DeleteForm(formId);
     if (bResult) {
         APP_LOGI("[FMS_deleteForm_0200] end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200, "true");
     } else {
         APP_LOGE("[FMS_deleteForm_0200] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_DELETE_FORM_0200, EVENT_CODE_200, "false");
@@ -76,6 +77,7 @@ void FormAbilityNoPerm::FMS_releaseForm_0200()
     bool bResult = ReleaseForm(formId, isReleaseCache);
     if (bResult) {
         APP_LOGI("[FMS_releaseForm_0200] end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200, "true");
     } else {
         APP_LOGE("[FMS_releaseForm_0200] error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_RELEASE_FORM_0200, EVENT_CODE_200, "false");

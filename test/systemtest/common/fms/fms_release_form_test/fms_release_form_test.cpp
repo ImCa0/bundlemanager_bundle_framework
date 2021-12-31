@@ -38,6 +38,19 @@ using namespace testing::ext;
 using namespace std::chrono_literals;
 using namespace OHOS::STtools;
 
+namespace {
+std::vector<std::string> bundleNameList = {
+    "com.ohos.form.manager.notsystemapp",
+    "com.form.formsystemtestservicea",
+    "com.form.formsystemtestserviceb",
+};
+std::vector<std::string> hapNameList = {
+    "fmsSystemTestHostNotSys-signed",
+    "formSystemTestServiceA-signed",
+    "formSystemTestServiceB-signed",
+};
+}  // namespace
+
 namespace OHOS {
 namespace AppExecFwk {
 class FmsReleaseFormTest : public testing::Test {
@@ -68,6 +81,10 @@ public:
     bool FmsGetHostInfoByFormId(std::int64_t formId, std::string hostBundleName);
     bool FmsGetStorageFormInfos(std::int64_t formId);
     bool FmsGetFormTimerTask(std::int64_t formId);
+    void FMS_releaseForm_0800_Create(std::string formOne, std::string &formTwo);
+    void FMS_releaseForm_1000_Create(std::string formOne);
+    void FMS_releaseForm_1100_Create(std::string formOne, std::string &formTwo);
+    void FMS_releaseForm_1300_Create_release(std::string formOne, std::string &formTwo);
 };
 
 std::vector<std::string> FmsReleaseFormTest::eventList = {
@@ -87,6 +104,7 @@ std::vector<std::string> FmsReleaseFormTest::eventList = {
     FORM_EVENT_RECV_RELEASE_FORM_1300,
     FORM_EVENT_RECV_RELEASE_FORM_1400,
     FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL,
+    FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001,
     FORM_EVENT_RECV_ONE_NORMAL_FORM,
     FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL
 };
@@ -105,6 +123,7 @@ void FmsReleaseFormTest::FormEventSubscriber::OnReceiveEvent(const CommonEventDa
 void FmsReleaseFormTest::SetUpTestCase()
 {
     std::cout << "START Install============" << std::endl;
+    SystemTestFormUtil::InstallHaps(hapNameList);
     if (!SubscribeEvent()) {
         GTEST_LOG_(INFO) << "SubscribeEvent error";
     }
@@ -113,6 +132,7 @@ void FmsReleaseFormTest::SetUpTestCase()
 void FmsReleaseFormTest::TearDownTestCase()
 {
     std::cout << "START Uninstall============" << std::endl;
+    SystemTestFormUtil::UninstallBundle(bundleNameList);
     CommonEventManager::UnSubscribeCommonEvent(subscriber);
 }
 
@@ -143,6 +163,7 @@ bool FmsReleaseFormTest::SubscribeEvent()
         FORM_EVENT_RECV_RELEASE_FORM_1300,
         FORM_EVENT_RECV_RELEASE_FORM_1400,
         FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL,
+        FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001,
         FORM_EVENT_RECV_ONE_NORMAL_FORM,
         FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL
     };
@@ -163,6 +184,7 @@ bool FmsReleaseFormTest::SubscribeEvent()
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0100, Function | MediumTest | Level0)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0100" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.notsystemapp";
@@ -193,6 +215,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0100, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0200, Function | MediumTest | Level0)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0200" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.nopermission";
@@ -223,6 +246,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0200, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Level0)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0300" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -234,12 +258,19 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Level
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0300;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0300, EVENT_CODE_300, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_310));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_310);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0300, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_releaseForm_0300,  result:" << result;
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0300, EVENT_CODE_300);
+    bool result2 = data2 == "false";
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_releaseForm_0300,  result2:" << result2;
     }
     SystemTestFormUtil::CleanMsg(event);
     std::cout << "============END FMS_releaseForm_0300" << std::endl;
@@ -253,6 +284,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0300, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Level0)
 {
+    sleep(7);
     std::cout << "============START FMS_releaseForm_0400" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -264,12 +296,19 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Level
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0400;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0400, EVENT_CODE_400, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_410));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_410);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0400, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_releaseForm_0400,  result:" << result;
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0400, EVENT_CODE_400);
+    bool result2 = data2 == "false";
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_releaseForm_0400,  result2:" << result2;
     }
     SystemTestFormUtil::CleanMsg(event);
     std::cout << "============END FMS_releaseForm_0400" << std::endl;
@@ -284,6 +323,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0400, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level0)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0500" << std::endl;
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
@@ -294,11 +334,19 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level
 
     std::string eventData = "false"; // normal form
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0500, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
+    std::string formID = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
+    sleep(3);
     
-    GTEST_LOG_(INFO) << "FMS_releaseForm_0500,  data:[" << data << "]" << std::endl;
-    if (data != "") {
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0500,  formID:[" << formID << "]" << std::endl;
+    if (formID != "") {
         std::string bundleName2 = "com.ohos.form.manager.normal";
         std::string abilityName2 = "FormAbilityReleaseForm";
         MAP_STR_STR params2;
@@ -306,7 +354,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level
         SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-        std::string eventData2 = data;
+        std::string eventData2 = formID;
         SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0500, EVENT_CODE_500, eventData2);
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0500, EVENT_CODE_500));
         std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0500, EVENT_CODE_500);
@@ -315,7 +363,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level
         if (!result) {
             GTEST_LOG_(INFO) << "FMS_releaseForm_0500,  result:" << result;
         }
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, data);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, formID);
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101));
     }
     SystemTestFormUtil::CleanMsg(event);
@@ -331,6 +379,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0500, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Level0)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0600" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -342,12 +391,19 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Level
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0600;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0600, EVENT_CODE_600, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_610));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_610);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0600, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600);
-    bool result = data == "false";
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_releaseForm_0600,  result:" << result;
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0600, EVENT_CODE_600);
+    bool result2 = data2 == "false";
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_releaseForm_0600,  result2:" << result2;
     }
     SystemTestFormUtil::CleanMsg(event);
 
@@ -363,8 +419,8 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0600, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level1)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0700" << std::endl;
-
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
@@ -372,11 +428,18 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level
     SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-    std::string eventData = "false"; // normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, "false"); // normal form
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110));
+
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0700, acquire data1:" << data1 << std::endl;
+    EXPECT_EQ("true", data1);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+
     std::string formOne = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     GTEST_LOG_(INFO) << "FMS_releaseForm_0700,  formOne:[" << formOne << "]" << std::endl;
+
+    sleep(3);
     if (formOne != "") {
         std::string bundleName2 = "com.ohos.form.manager.normal";
         std::string abilityName2 = "FormAbilityReleaseForm";
@@ -385,21 +448,25 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level
         SystemTestFormUtil::StartAbility(want2, abilityManager);
         EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
 
-        std::string eventData2 = formOne;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0700, EVENT_CODE_700, eventData2);
+        sleep(7);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0700, EVENT_CODE_700, formOne);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_710));
+        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_710);
+
+        GTEST_LOG_(INFO) << "FMS_releaseForm_0700, acquire data2:" << data2 << std::endl;
+        EXPECT_EQ("true", data2);
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_700));
+
         std::string formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0700, EVENT_CODE_700);
         bool result = formTwo == "true";
         EXPECT_TRUE(result);
         if (!result) {
             GTEST_LOG_(INFO) << "FMS_releaseForm_0700,  result:" << result;
         }
-        bool cacheRes = FmsGetCacheInfoByFormId(atoll(formOne.c_str()));
-        bool hostRes = FmsGetHostInfoByFormId(atoll(formOne.c_str()), "com.ohos.form.manager.normal");
-        bool storageRes = FmsGetStorageFormInfos(atoll(formOne.c_str()));
-        EXPECT_TRUE(cacheRes);
-        EXPECT_FALSE(hostRes);
-        EXPECT_TRUE(storageRes);
+
+        EXPECT_TRUE(FmsGetCacheInfoByFormId(atoll(formOne.c_str())));
+        EXPECT_FALSE(FmsGetHostInfoByFormId(atoll(formOne.c_str()), "com.ohos.form.manager.normal"));
+        EXPECT_TRUE(FmsGetStorageFormInfos(atoll(formOne.c_str())));
         SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, formOne);
         EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101));
         SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formOne);
@@ -418,38 +485,32 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0700, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Level1)
 {
+    sleep(7);
     std::cout << "============START FMS_releaseForm_0800" << std::endl;
-
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
     SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
     std::string eventData = "false"; // normal form
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0800, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
     std::string formOne = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     GTEST_LOG_(INFO) << "FMS_releaseForm_0800,  formOne:[" << formOne << "]" << std::endl;
+    sleep(7);
     if (formOne != "") {
-        std::string bundleName2 = "com.ohos.form.manager.normal";
-        std::string abilityName2 = "FormAbilityReleaseForm";
-        MAP_STR_STR params2;
-        Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityManager);
-        EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+        
+        std::string formTwo = "";
+        std::string &formTwo_A = formTwo;
+        FMS_releaseForm_0800_Create(formOne, formTwo_A);
 
-        std::string eventData2 = formOne;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0800, EVENT_CODE_800, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800));
-        std::string formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800);
-        GTEST_LOG_(INFO) << "FMS_releaseForm_0800,  formTwo:[" << formTwo << "]" << std::endl;
-        bool result = (formTwo != "false" && formTwo != "");
-        EXPECT_TRUE(result);
-        if (!result) {
-            GTEST_LOG_(INFO) << "FMS_releaseForm_0800,  result:" << result;
-        }
+        sleep(7);
         bool cacheRes = FmsGetCacheInfoByFormId(atoll(formTwo.c_str()));
         bool storageRes = FmsGetStorageFormInfos(atoll(formTwo.c_str()));
         bool timerRes = FmsGetFormTimerTask(atoll(formTwo.c_str()));
@@ -473,6 +534,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0800, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Level1)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_0900" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -484,25 +546,82 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Level
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_0900;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0900, EVENT_CODE_900, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_910));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_910);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0900, acquire data:" << data << std::endl;
+    bool result1 = data == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900);
-    GTEST_LOG_(INFO) << "FMS_releaseForm_0900,  data:[" << data << "]" << std::endl;
-    bool result = (data != "false" && data != "");
+    std::string formId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0900, EVENT_CODE_900);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0900,  formId:[" << formId << "]" << std::endl;
+    bool result = (formId != "false" && formId != "");
     EXPECT_TRUE(result);
     if (!result) {
         GTEST_LOG_(INFO) << "FMS_releaseForm_0900,  result:" << result;
     }
-    bool cacheRes = FmsGetCacheInfoByFormId(atoll(data.c_str()));
-    bool hostRes = FmsGetHostInfoByFormId(atoll(data.c_str()), "com.ohos.form.manager.normal");
-    bool storageRes = FmsGetStorageFormInfos(atoll(data.c_str()));
+    bool cacheRes = FmsGetCacheInfoByFormId(atoll(formId.c_str()));
+    bool hostRes = FmsGetHostInfoByFormId(atoll(formId.c_str()), "com.ohos.form.manager.normal");
+    bool storageRes = FmsGetStorageFormInfos(atoll(formId.c_str()));
+    bool timerRes = FmsGetFormTimerTask(atoll(formId.c_str()));
     EXPECT_TRUE(cacheRes);
     EXPECT_FALSE(hostRes);
     EXPECT_TRUE(storageRes);
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, data);
+    EXPECT_FALSE(timerRes);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formId);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101));
     SystemTestFormUtil::CleanMsg(event);
 
     std::cout << "============END FMS_releaseForm_0900" << std::endl;
+}
+
+/**
+ * @tc.number: FMS_releaseForm_1000
+ * @tc.name: form reference is not 0 after release form(isReleaseCache：true)
+ * @tc.desc: 1.host A create a normal formA
+ *           2.host B create a form with formA's ID
+ *           3.release formA(isReleaseCache：true), and verify the result is true
+ */
+HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Level1)
+{
+    sleep(3);
+    std::cout << "============START FMS_releaseForm_1000" << std::endl;
+    std::string bundleName = "com.ohos.form.manager.commona";
+    std::string abilityName = "FormAbilityCommonA";
+    MAP_STR_STR params;
+    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
+    SystemTestFormUtil::StartAbility(want, abilityManager);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+    std::string eventData = "false"; // normal form
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1000, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
+    std::string formOne = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
+    sleep(3);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1000,  formOne:[" << formOne << "]" << std::endl;
+    if (formOne != "") {
+       
+        FMS_releaseForm_1000_Create(formOne);
+
+        bool cacheRes = FmsGetCacheInfoByFormId(atoll(formOne.c_str()));
+        bool hostRes = FmsGetHostInfoByFormId(atoll(formOne.c_str()), "com.ohos.form.manager.normal");
+        bool storageRes = FmsGetStorageFormInfos(atoll(formOne.c_str()));
+        EXPECT_TRUE(cacheRes);
+        EXPECT_FALSE(hostRes);
+        EXPECT_TRUE(storageRes);
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, formOne);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101));
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formOne);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101));
+    }
+    SystemTestFormUtil::CleanMsg(event);
+
+    std::cout << "============END FMS_releaseForm_1000" << std::endl;
 }
 
 /**
@@ -514,38 +633,31 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_0900, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Level1)
 {
+    sleep(7);
     std::cout << "============START FMS_releaseForm_1100" << std::endl;
-
     std::string bundleName = "com.ohos.form.manager.commona";
     std::string abilityName = "FormAbilityCommonA";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
     SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
     std::string eventData = "false"; // normal form
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1100, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
     std::string formOne = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     GTEST_LOG_(INFO) << "FMS_releaseForm_1100,  formOne:[" << formOne << "]" << std::endl;
+    sleep(7);
     if (formOne != "") {
-        std::string bundleName2 = "com.ohos.form.manager.normal";
-        std::string abilityName2 = "FormAbilityReleaseForm";
-        MAP_STR_STR params2;
-        Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityManager);
-        EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+        
+        std::string formTwo = "";
+        std::string &formTwo_A = formTwo;
+        FMS_releaseForm_1100_Create(formOne, formTwo_A);
 
-        std::string eventData2 = formOne;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1100, EVENT_CODE_1100, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100));
-        std::string formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100);
-        GTEST_LOG_(INFO) << "FMS_releaseForm_1100,  formTwo:[" << formTwo << "]" << std::endl;
-        bool result = (formTwo != "false" && formTwo != "");
-        EXPECT_TRUE(result);
-        if (!result) {
-            GTEST_LOG_(INFO) << "FMS_releaseForm_1100,  result:" << result;
-        }
         bool cacheRes = FmsGetCacheInfoByFormId(atoll(formTwo.c_str()));
         bool storageRes = FmsGetStorageFormInfos(atoll(formTwo.c_str()));
         bool timerRes = FmsGetFormTimerTask(atoll(formTwo.c_str()));
@@ -570,6 +682,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1100, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Level1)
 {
+    sleep(7);
     std::cout << "============START FMS_releaseForm_1200" << std::endl;
     
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -581,21 +694,30 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Level
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_1200;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1200, EVENT_CODE_1200, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1210));
+    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1210);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1200, acquire data:" << data << std::endl;
+    bool result1 = data == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200);
-    GTEST_LOG_(INFO) << "FMS_releaseForm_1200,  data:[" << data << "]" << std::endl;
-    bool result = (data != "false" && data != "");
-    EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_releaseForm_1200,  result:" << result;
+    std::string formID = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1200, EVENT_CODE_1200);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1200,  formID:[" << formID << "]" << std::endl;
+    bool result2 = (formID != "false" && formID != "");
+    EXPECT_TRUE(result2);
+    if (!result2) {
+        GTEST_LOG_(INFO) << "FMS_releaseForm_1200,  result2:" << result2;
     }
-    bool cacheRes = FmsGetCacheInfoByFormId(atoll(data.c_str()));
-    bool hostRes = FmsGetHostInfoByFormId(atoll(data.c_str()), "com.ohos.form.manager.normal");
-    bool storageRes = FmsGetStorageFormInfos(atoll(data.c_str()));
+    bool cacheRes = FmsGetCacheInfoByFormId(atoll(formID.c_str()));
+    bool hostRes = FmsGetHostInfoByFormId(atoll(formID.c_str()), "com.ohos.form.manager.normal");
+    bool timerRes = FmsGetFormTimerTask(atoll(formID.c_str()));
+    bool storageRes = FmsGetStorageFormInfos(atoll(formID.c_str()));
     EXPECT_FALSE(cacheRes);
     EXPECT_FALSE(hostRes);
+    EXPECT_FALSE(timerRes);
     EXPECT_TRUE(storageRes);
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, data);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formID);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101));
     SystemTestFormUtil::CleanMsg(event);
     std::cout << "============END FMS_releaseForm_1200" << std::endl;
@@ -610,37 +732,56 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1200, Function | MediumTest | Level
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Level2)
 {
     std::cout << "============START FMS_releaseForm_1300" << std::endl;
-    
     std::string bundleName = "com.ohos.form.manager.normal";
     std::string abilityName = "FormAbilityReleaseForm";
     MAP_STR_STR params;
     Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
     SystemTestFormUtil::StartAbility(want, abilityManager);
     EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
     std::string eventData = "";
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, EVENT_CODE_1300, eventData);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1310));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1310);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1300, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300);
-    bool result = data != "";
+    std::string formOne = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1300,  formOne:[" << formOne << "]" << std::endl;
+    bool result = formOne != "";
     EXPECT_TRUE(result);
-    if (!result) {
-        GTEST_LOG_(INFO) << "FMS_releaseForm_1300,  result:" << result;
-    }
-    GTEST_LOG_(INFO) << "FMS_releaseForm_1300,  data:[" << data << "]" << std::endl;
-    if (data != "") {
-        std::string eventData2 = data;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, EVENT_CODE_1300, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300));
-        std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1300);
-        bool result2 = data2 == "true";
-        EXPECT_TRUE(result2);
-        if (!result2) {
-            GTEST_LOG_(INFO) << "FMS_releaseForm_1300,  result2:" << result2;
-        }
-    }
-    SystemTestFormUtil::CleanMsg(event);
 
+    sleep(3);
+    if (formOne != "") {
+
+        std::string formTwo = "";
+        std::string &formTwo_A = formTwo;
+        FMS_releaseForm_1300_Create_release(formOne, formTwo_A);
+        
+        bool cacheRes1 = FmsGetCacheInfoByFormId(atoll(formOne.c_str()));
+        bool timerRes1 = FmsGetFormTimerTask(atoll(formOne.c_str()));
+        bool storageRes1 = FmsGetStorageFormInfos(atoll(formOne.c_str()));
+        EXPECT_FALSE(cacheRes1);
+        EXPECT_FALSE(timerRes1);
+        EXPECT_TRUE(storageRes1);
+        bool cacheRes2 = FmsGetCacheInfoByFormId(atoll(formTwo.c_str()));
+        bool timerRes2 = FmsGetFormTimerTask(atoll(formTwo.c_str()));
+        bool storageRes2 = FmsGetStorageFormInfos(atoll(formTwo.c_str()));
+        EXPECT_FALSE(cacheRes2);
+        EXPECT_FALSE(timerRes2);
+        EXPECT_TRUE(storageRes2);
+        
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL_001, EVENT_CODE_101, formTwo);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL_001,
+            EVENT_CODE_101));
+
+        sleep(7);
+        GTEST_LOG_(INFO) << "FMS_releaseForm_1300 after sleep";
+        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formOne);
+        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101));
+    }
+
+    SystemTestFormUtil::CleanMsg(event);
     std::cout << "============END FMS_releaseForm_1300" << std::endl;
 }
 
@@ -652,6 +793,7 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1300, Function | MediumTest | Level
  */
 HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1400, Function | MediumTest | Level1)
 {
+    sleep(3);
     std::cout << "============START FMS_releaseForm_1400" << std::endl;
 
     std::string bundleName = "com.ohos.form.manager.normal";
@@ -663,72 +805,31 @@ HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1400, Function | MediumTest | Level
 
     std::string eventData = FORM_EVENT_REQ_RELEASE_FORM_1400;
     SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1400, EVENT_CODE_1400, eventData);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1410));
+    std::string data1 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1410);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1400, acquire data1:" << data1 << std::endl;
+    bool result1 = data1 == "true";
+    EXPECT_TRUE(result1);
+
     EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400));
-    std::string data = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400);
-    bool result = data == "true";
+    std::string formId = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1400, EVENT_CODE_1400);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1400,  formId:[" << formId << "]" << std::endl;
+    bool result = (formId != "false" && formId != "");
     EXPECT_TRUE(result);
     if (!result) {
         GTEST_LOG_(INFO) << "FMS_releaseForm_1400,  result:" << result;
     }
-    SystemTestFormUtil::CleanMsg(event);
 
+    bool cacheRes = FmsGetCacheInfoByFormId(atoll(formId.c_str()));
+    bool timerRes = FmsGetFormTimerTask(atoll(formId.c_str()));
+    EXPECT_FALSE(cacheRes);
+    EXPECT_FALSE(timerRes);
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formId);
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101));
+
+    SystemTestFormUtil::CleanMsg(event);
     std::cout << "============END FMS_releaseForm_1400" << std::endl;
-}
-/**
- * @tc.number: FMS_releaseForm_1000
- * @tc.name: form reference is not 0 after release form(isReleaseCache：true)
- * @tc.desc: 1.host A create a normal formA
- *           2.host B create a form with formA's ID
- *           3.release formA(isReleaseCache：true), and verify the result is true
- */
-HWTEST_F(FmsReleaseFormTest, FMS_releaseForm_1000, Function | MediumTest | Level1)
-{
-    std::cout << "============START FMS_releaseForm_1000" << std::endl;
-
-    std::string bundleName = "com.ohos.form.manager.commona";
-    std::string abilityName = "FormAbilityCommonA";
-    MAP_STR_STR params;
-    Want want = SystemTestFormUtil::MakeWant("device", abilityName, bundleName, params);
-    SystemTestFormUtil::StartAbility(want, abilityManager);
-    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-    std::string eventData = "false"; // normal form
-    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM, EVENT_CODE_100, eventData);
-    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100));
-    std::string formOne = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
-    
-    GTEST_LOG_(INFO) << "FMS_releaseForm_1000,  formOne:[" << formOne << "]" << std::endl;
-    if (formOne != "") {
-        std::string bundleName2 = "com.ohos.form.manager.normal";
-        std::string abilityName2 = "FormAbilityReleaseForm";
-        MAP_STR_STR params2;
-        Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
-        SystemTestFormUtil::StartAbility(want2, abilityManager);
-        EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
-
-        std::string eventData2 = formOne;
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1000, EVENT_CODE_1000, eventData2);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000));
-        std::string formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000);
-        bool result = formTwo == "true";
-        EXPECT_TRUE(result);
-        if (!result) {
-            GTEST_LOG_(INFO) << "FMS_releaseForm_1000,  result:" << result;
-        }
-        bool cacheRes = FmsGetCacheInfoByFormId(atoll(formOne.c_str()));
-        bool hostRes = FmsGetHostInfoByFormId(atoll(formOne.c_str()), "com.ohos.form.manager.normal");
-        bool storageRes = FmsGetStorageFormInfos(atoll(formOne.c_str()));
-        EXPECT_TRUE(cacheRes);
-        EXPECT_FALSE(hostRes);
-        EXPECT_TRUE(storageRes);
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, formOne);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101));
-        SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101, formOne);
-        EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_COMMON_DEL, EVENT_CODE_101));
-    }
-    SystemTestFormUtil::CleanMsg(event);
-
-    std::cout << "============END FMS_releaseForm_1000" << std::endl;
 }
 bool FmsReleaseFormTest::FmsGetCacheInfoByFormId(std::int64_t formId)
 {
@@ -784,6 +885,103 @@ bool FmsReleaseFormTest::FmsGetFormTimerTask(std::int64_t formId)
         std::cout << "######### Can't find formId in TimerTask!" << std::endl;
         return false;
     }
+}
+void FmsReleaseFormTest::FMS_releaseForm_0800_Create(std::string formOne, std::string &formTwo)
+{
+    std::string bundleName2 = "com.ohos.form.manager.normal";
+    std::string abilityName2 = "FormAbilityReleaseForm";
+    MAP_STR_STR params2;
+    Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
+    SystemTestFormUtil::StartAbility(want2, abilityManager);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData2 = formOne;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_0800, EVENT_CODE_800, eventData2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_810));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_810);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0800, acquire data2:" << data2 << std::endl;
+    bool result2 = data2 == "true";
+    EXPECT_TRUE(result2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800));
+    formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_0800, EVENT_CODE_800);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_0800,  formTwo:[" << formTwo << "]" << std::endl;
+    bool result = (formTwo != "false" && formTwo != "");
+    EXPECT_TRUE(result);
+}
+
+void FmsReleaseFormTest::FMS_releaseForm_1000_Create(std::string formOne)
+{
+    std::string bundleName2 = "com.ohos.form.manager.normal";
+    std::string abilityName2 = "FormAbilityReleaseForm";
+    MAP_STR_STR params2;
+    Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
+    SystemTestFormUtil::StartAbility(want2, abilityManager);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData2 = formOne;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1000, EVENT_CODE_1000, eventData2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1010));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1010);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1000, acquire data2:" << data2 << std::endl;
+    bool result2 = data2 == "true";
+    EXPECT_TRUE(result2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000));
+    std::string data3 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1000, EVENT_CODE_1000);
+    bool result3 = data3 == "true";
+    EXPECT_TRUE(result3);
+}
+
+void FmsReleaseFormTest::FMS_releaseForm_1100_Create(std::string formOne, std::string &formTwo)
+{
+    std::string bundleName2 = "com.ohos.form.manager.normal";
+    std::string abilityName2 = "FormAbilityReleaseForm";
+    MAP_STR_STR params2;
+    Want want2 = SystemTestFormUtil::MakeWant("device", abilityName2, bundleName2, params2);
+    SystemTestFormUtil::StartAbility(want2, abilityManager);
+    EXPECT_EQ(SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_ABILITY_ONACTIVED, 0), 0);
+
+    std::string eventData2 = formOne;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1100, EVENT_CODE_1100, eventData2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1110));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1110);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1100, acquire data2:" << data2 << std::endl;
+    bool result2 = data2 == "true";
+    EXPECT_TRUE(result2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100));
+    formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1100, EVENT_CODE_1100);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1100,  formTwo:[" << formTwo << "]" << std::endl;
+    bool result = (formTwo != "false" && formTwo != "");
+    EXPECT_TRUE(result);
+}
+
+void FmsReleaseFormTest::FMS_releaseForm_1300_Create_release(std::string formOne, std::string &formTwo)
+{
+    std::string eventData2 = formOne;
+    SystemTestFormUtil::PublishEvent(FORM_EVENT_REQ_RELEASE_FORM_1300, EVENT_CODE_1300, eventData2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1310));
+    std::string data2 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1310);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1300, acquire data2:" << data2 << std::endl;
+    bool result2 = data2 == "true";
+    EXPECT_TRUE(result2);
+
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1301));
+    formTwo = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1301);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1300,  formTwo:[" << formTwo << "]" << std::endl;
+    bool result3 = (formTwo != "false" && formTwo != "");
+    EXPECT_TRUE(result3);
+    
+    EXPECT_EQ(0, SystemTestFormUtil::WaitCompleted(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1302));
+    std::string data4 = SystemTestFormUtil::GetData(event, FORM_EVENT_RECV_RELEASE_FORM_1300, EVENT_CODE_1302);
+    GTEST_LOG_(INFO) << "FMS_releaseForm_1300, release data4:" << data4 << std::endl;
+    bool result4 = data4 == "true";
+    EXPECT_TRUE(result4);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -40,6 +40,7 @@ public:
     void FMS_releaseForm_1300(std::string data);
     void FMS_releaseForm_1400(std::string data);
     void FMS_releaseForm_common_del(std::string data);
+    void FMS_releaseForm_common_del_001(std::string data);
     void Clear(std::string case_id, int64_t form_id);
 
     std::shared_ptr<FormEventSubscriberForReleaseForm> subscriber_;

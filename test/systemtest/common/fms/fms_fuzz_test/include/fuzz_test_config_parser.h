@@ -40,7 +40,6 @@ public:
             std::cout << __FUNCTION__ << " invalid file path, check!" << std::endl;
             return;
         }
-
         nlohmann::json jsonObj;
         std::ifstream(path) >> jsonObj;
         std::cout << path;
@@ -49,13 +48,16 @@ public:
                 ftd.mainLoopFlag = it.value();
                 continue;
             }
-
-            PushBackParam(it, ftd);
+            CreateFuzzTestData(path, it.key(), ftd);
         }
     }
-    void PushBackParam(const auto &it, FuzzTestData &ftd)
+
+private:
+    void CreateFuzzTestData(const std::string &path, const std::string className, FuzzTestData &ftd)
     {
-        auto className = it.key();
+        nlohmann::json jsonObj;
+        std::ifstream(path) >> jsonObj;
+        auto it = jsonObj.find(className);
         if (it->is_structured()) {
             for (auto itm = it->begin(); itm != it->end(); ++itm) {
                 auto methodName = itm.key();
@@ -63,7 +65,6 @@ public:
                     ftd.methodVec.push_back(className + methodName);
                     continue;
                 }
-
                 std::string param {};
                 for (auto itp = itm->begin(); itp != itm->end(); ++itp) {
                     auto tp = itp.value();

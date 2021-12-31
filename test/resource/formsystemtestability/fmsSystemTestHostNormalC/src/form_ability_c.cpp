@@ -75,16 +75,17 @@ void FormAbilityC::FMS_acquireForm_3100(std::string data)
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
     // Set Want info end
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3100, EVENT_CODE_3102, "true");
     } else {
         APP_LOGE("AcquireForm error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3100, EVENT_CODE_3100, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3100, EVENT_CODE_3102, "");
     }
 }
 
@@ -98,13 +99,14 @@ void FormAbilityC::FMS_acquireForm_3200(std::string data)
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
     // Set Want info end
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3200, EVENT_CODE_3200, "true");
     } else {
         APP_LOGE("AcquireForm error");
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ACQUIRE_FORM_3200, EVENT_CODE_3200, "false");
@@ -117,9 +119,9 @@ void FormAbilityC::FMS_acquireFormBatch(std::string data)
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
 
     int formCount = std::stoi(data);
     APP_LOGI("%{public}s, formCount: %{public}d", __func__, formCount);
@@ -142,10 +144,10 @@ void FormAbilityC::FMS_acquireFormTempBatch(std::string data)
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
 
     int formCount = std::stoi(data);
     APP_LOGI("%{public}s, formCount: %{public}d", __func__, formCount);

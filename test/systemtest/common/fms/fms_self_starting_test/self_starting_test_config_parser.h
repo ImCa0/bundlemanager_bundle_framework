@@ -148,49 +148,6 @@ public:
         return status;
     }
 
-    bool GetStorageFormInfoById(const std::string &formId, InnerFormInfo &innerFormInfo)
-    {
-        {
-            std::lock_guard<std::mutex> lock(kvStorePtrMutex_);
-            if (!CheckKvStore()) {
-                GTEST_LOG_(INFO) << "kvStore is nullptr";
-                return false;
-            }
-        }
-        bool ret = true;
-        APP_LOGD("%{public}s called, formId[%{public}s]", __func__, formId.c_str());
-    
-        DistributedKv::Status status = DistributedKv::Status::ERROR;
-        std::vector<DistributedKv::Entry> allEntries;
-        DistributedKv::Key key(formId);
-        if (kvStorePtr_) {
-            // sync call GetEntries, the callback will be trigger at once
-            status = kvStorePtr_->GetEntries(key, allEntries);
-        }
-    
-        if (status != DistributedKv::Status::SUCCESS) {
-            APP_LOGE("get entries error: %{public}d", status);
-            ret = false;
-        } else {
-            if (allEntries.empty()) {
-                APP_LOGE("%{public}s not match any FormInfo", formId.c_str());
-                ret = false;
-            } else {
-                nlohmann::json jsonObject = nlohmann::json::parse(allEntries.front().value.ToString(), nullptr, false);
-                if (jsonObject.is_discarded()) {
-                    APP_LOGE("error key: %{private}s", allEntries.front().key.ToString().c_str());
-                    ret = false;
-                }
-                if (innerFormInfo.FromJson(jsonObject) != true) {
-                    APP_LOGE("error key: %{private}s", allEntries.front().key.ToString().c_str());
-                    ret = false;
-                }
-            }
-        }
-
-        return ret;
-    }
-
     const DistributedKv::AppId appId_ {"form_storage"};
     const DistributedKv::StoreId storeId_ {"installed_form_datas"};
     DistributedKv::DistributedKvDataManager dataManager_;

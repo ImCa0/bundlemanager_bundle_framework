@@ -28,6 +28,8 @@ namespace AppExecFwk {
 std::vector<std::string> eventList = {
     FORM_EVENT_REQ_ONE_NORMAL_FORM,
     FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL,
+    FORM_EVENT_REQ_ONE_NORMAL_FORM_001,
+    FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL_001,
     FORM_EVENT_REQ_ACQUIRE_FORM_BATCH,
     FORM_EVENT_REQ_CLEAR_FORM_BATCH
 };
@@ -37,8 +39,8 @@ void FormAbilityCommonA::AcquireFormCallback::OnAcquired(const int32_t result, c
 }
 void FormAbilityCommonA::AcquireFormCallback::OnUpdate(const int32_t result, const FormJsInfo &formJsInfo) const
 {
-    APP_LOGI("%{public}s called", __func__);
-    FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100, std::to_string(formJsInfo.formId));
+    APP_LOGI("%{public}s called, caseName_[%{public}s]", __func__, this->caseName_.c_str());
+    FormTestUtils::PublishEvent(this->caseName_, this->code_, std::to_string(formJsInfo.formId).c_str());
 }
 
 void FormAbilityCommonA::AcquireFormCallback::OnFormUninstall(const int64_t formId) const
@@ -50,25 +52,27 @@ void FormAbilityCommonA::AcquireFormCallback::OnFormUninstall(const int64_t form
 void FormAbilityCommonA::FMS_acquireForm(std::string data)
 {
     APP_LOGI("%{public}s called, data: %{public}s", __func__, data.c_str());
-    std::shared_ptr<AcquireFormCallback> callback = std::make_shared<AcquireFormCallback>();
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100);
     // Set Want info begin
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     if (data == "true") {
         want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
     } else {
         want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
     }
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
     // Set Want info end
     bool bResult = AcquireForm(0, want, callback);
     if (bResult) {
         APP_LOGI("[form_ability_commonA]AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, "true");
     } else {
         APP_LOGE("[form_ability_commonA]AcquireForm error");
-        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_100, "");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM, EVENT_CODE_110, "false");
     }
 }
 void FormAbilityCommonA::FMS_deleteForm(std::string data)
@@ -83,6 +87,43 @@ void FormAbilityCommonA::FMS_deleteForm(std::string data)
         FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL, EVENT_CODE_101, "false");
     }
 }
+
+void FormAbilityCommonA::FMS_acquireForm_001(std::string data)
+{
+    APP_LOGI("%{public}s called, data: %{public}s", __func__, data.c_str());
+    std::shared_ptr<AcquireFormCallback> callback =
+        std::make_shared<AcquireFormCallback>(FORM_EVENT_RECV_ONE_NORMAL_FORM_001, EVENT_CODE_100);
+    // Set Want info begin
+    Want want;
+    want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
+    want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME2);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
+    // Set Want info end
+    bool bResult = AcquireForm(0, want, callback);
+    if (bResult) {
+        APP_LOGI("[form_ability_commonA]AcquireForm end");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM_001, EVENT_CODE_110, "true");
+    } else {
+        APP_LOGE("[form_ability_commonA]AcquireForm error");
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM_001, EVENT_CODE_110, "false");
+    }
+}
+
+void FormAbilityCommonA::FMS_deleteForm_001(std::string data)
+{
+    APP_LOGI("%{public}s formId: %{public}s", __func__, data.c_str());
+    bool bResult = DeleteForm(atoll(data.c_str()));
+    if (bResult) {
+        APP_LOGI("%{public}s DeleteForm end", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL_001, EVENT_CODE_101, "true");
+    } else {
+        APP_LOGE("%{public}s DeleteForm error", __func__);
+        FormTestUtils::PublishEvent(FORM_EVENT_RECV_ONE_NORMAL_FORM_DEL_001, EVENT_CODE_101, "false");
+    }
+}
+
 void FormAbilityCommonA::FMS_acquireForm_batch(std::string data)
 {
     APP_LOGI("%{public}s called", __func__);
@@ -90,9 +131,9 @@ void FormAbilityCommonA::FMS_acquireForm_batch(std::string data)
     Want want;
     want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
     want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+    want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
     want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-    want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+    want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
 
     int formCount = std::stoi(data);
     APP_LOGI("%{public}s, formCount: %{public}d", __func__, formCount);
@@ -177,6 +218,8 @@ void FormAbilityCommonA::Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
     Ability::Init(abilityInfo, application, handler, token);
     memberFuncMap_[FORM_EVENT_REQ_ONE_NORMAL_FORM] = &FormAbilityCommonA::FMS_acquireForm;
     memberFuncMap_[FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL] = &FormAbilityCommonA::FMS_deleteForm;
+    memberFuncMap_[FORM_EVENT_REQ_ONE_NORMAL_FORM_001] = &FormAbilityCommonA::FMS_acquireForm_001;
+    memberFuncMap_[FORM_EVENT_REQ_ONE_NORMAL_FORM_DEL_001] = &FormAbilityCommonA::FMS_deleteForm_001;
     memberFuncMap_[FORM_EVENT_REQ_ACQUIRE_FORM_BATCH] = &FormAbilityCommonA::FMS_acquireForm_batch;
     memberFuncMap_[FORM_EVENT_REQ_CLEAR_FORM_BATCH] = &FormAbilityCommonA::FMS_deleteFormBatch;
     SubscribeEvent();
@@ -185,6 +228,10 @@ void FormAbilityCommonA::Init(const std::shared_ptr<AbilityInfo> &abilityInfo,
 void FormAbilityCommonA::handleEvent(std::string action, std::string data)
 {
     APP_LOGI("%{public}s called", __func__);
+    if (calledFuncMap_.find(action) != calledFuncMap_.end()) {
+        return;
+    }
+    calledFuncMap_.emplace(action, 0);
     auto itFunc = memberFuncMap_.find(action);
     if (itFunc != memberFuncMap_.end()) {
         auto memberFunc = itFunc->second;
@@ -192,6 +239,10 @@ void FormAbilityCommonA::handleEvent(std::string action, std::string data)
             return (this->*memberFunc)(data);
         }
     }
+}
+
+void FormAbilityCommonA::Clear()
+{
 }
 
 void FormEventSubscriberForCommonA::OnReceiveEvent(const CommonEventData &data)

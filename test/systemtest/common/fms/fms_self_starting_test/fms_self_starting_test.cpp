@@ -50,25 +50,19 @@ namespace OHOS {
 namespace AppExecFwk {
 static SelfStartingTestInfo selfStarting;
 static SelfStartingTestConfigParser selfStartingParser;
-const int ADD_FORM_A_NUMBER = 10;
-const int ADD_FORM_LENGTH = 20;
+const int ADD_FORM_A_NUMBER = 256;
+const int ADD_FORM_LENGTH = 512;
 class FmsSelfStartingTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
     static bool SubscribeEvent();
 
-    bool CompareA();
-    bool CompareB();
+    static bool CompareA();
+    static bool CompareB();
 
     void SetUp();
     void TearDown();
-
-    void StartAbilityKitTest(const std::string &abilityName, const std::string &bundleName);
-    void TerminateAbility(const std::string &eventName, const std::string &abilityName);
-    void ClearStorage();
-    bool CheckKvStore();
-    void TryTwice(const std::function<DistributedKv::Status()> &func);
   
     class FormEventSubscriber : public CommonEventSubscriber {
     public:
@@ -117,10 +111,10 @@ void FmsSelfStartingTest::SetUpTestCase()
             Want want;
             want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
             want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME1);
-            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME1);
+            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME1);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_FALSE);
-            want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME1, FORM_PROVIDER_ABILITY_NAME1);
+            want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME1, FORM_PV_ABILITY_NAME1);
             APP_LOGI("%{public}s, formCount: %{public}d", __func__, iCount + 1);
             want.SetParam(Constants::PARAM_FORM_ADD_COUNT, iCount + 1);
             // Set Want info end
@@ -137,10 +131,10 @@ void FmsSelfStartingTest::SetUpTestCase()
             Want want;
             want.SetParam(Constants::PARAM_FORM_DIMENSION_KEY, FORM_DIMENSION_1);
             want.SetParam(Constants::PARAM_FORM_NAME_KEY, PARAM_FORM_NAME2);
-            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PROVIDER_MODULE_NAME2);
+            want.SetParam(Constants::PARAM_MODULE_NAME_KEY, PARAM_PV_MODULE_NAME2);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
             want.SetParam(Constants::PARAM_FORM_TEMPORARY_KEY, FORM_TEMP_FORM_FLAG_TRUE);
-            want.SetElementName(FORM_TEST_DEVICEID, FORM_PROVIDER_BUNDLE_NAME2, FORM_PROVIDER_ABILITY_NAME2);
+            want.SetElementName(FORM_TEST_DEVICEID, FORM_PV_BUNDLE_NAME2, FORM_PV_ABILITY_NAME2);
             APP_LOGI("%{public}s, formCount: %{public}d", __func__, iCount + 1);
             want.SetParam(Constants::PARAM_FORM_ADD_COUNT, iCount + 1);
             // Set Want info end
@@ -155,30 +149,54 @@ void FmsSelfStartingTest::SetUpTestCase()
 
 bool FmsSelfStartingTest::CompareA()
 {
-    bool compare = true;
+    bool compare = false;
     for (int iCount = 0; iCount < ADD_FORM_A_NUMBER; iCount++) {
+        compare = false;
         int64_t formId = iCount + 1;
-        InnerFormInfo innerFormInfo;
-        selfStartingParser.GetStorageFormInfoById(std::to_string(formId), innerFormInfo);
-        if (innerFormInfo.GetFormId() != formId) {
-            compare = false;
-            break;
+        std::string formInfos = STtools::SystemTestFormUtil::QueryStorageFormInfos();
+        if (formInfos.length() == 0) {
+            GTEST_LOG_(INFO) << "get formInfos failed";
+            return compare;
         }
-        if (innerFormInfo.GetModuleName() != PARAM_PROVIDER_MODULE_NAME1) {
-            compare = false;
-            break;
+        char *token = strtok(formInfos.data(), LINE_SEPARATOR.data());
+        if (token == nullptr) {
+            return false;
         }
-        if (innerFormInfo.GetBundleName() != FORM_PROVIDER_BUNDLE_NAME1) {
-            compare = false;
-            break;
+        std::string formInfo;
+        while (token != nullptr) {
+            formInfo = token;
+            size_t pos = formInfo.find("  FormId #" + std::to_string(formId) + " ");
+            if (pos != std::string::npos) {
+                compare = true;
+                break;
+            }
+            token = strtok(nullptr, LINE_SEPARATOR.data());
+            if (token == nullptr) {
+                return false;
+            }
         }
-        if (innerFormInfo.GetAbilityName() != FORM_PROVIDER_ABILITY_NAME1) {
-            compare = false;
-            break;
-        }
-        if (innerFormInfo.GetFormName() != PARAM_FORM_NAME1) {
-            compare = false;
-            break;
+
+        if (compare) {
+            size_t pos = formInfo.find(" moduleName [" + PARAM_PV_MODULE_NAME1 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
+            pos = formInfo.find(" bundleName [" + FORM_PV_BUNDLE_NAME1 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
+            pos = formInfo.find(" abilityName [" + FORM_PV_ABILITY_NAME1 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
+            pos = formInfo.find(" formName [" + PARAM_FORM_NAME1 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
         }
     }
     return compare;
@@ -186,30 +204,54 @@ bool FmsSelfStartingTest::CompareA()
 
 bool FmsSelfStartingTest::CompareB()
 {
-    bool compare = true;
+    bool compare = false;
     for (int iCount = ADD_FORM_A_NUMBER; iCount < ADD_FORM_LENGTH; iCount++) {
+        compare = false;
         int64_t formId = iCount + 1;
-        InnerFormInfo innerFormInfo;
-        selfStartingParser.GetStorageFormInfoById(std::to_string(formId), innerFormInfo);
-        if (innerFormInfo.GetFormId() != formId) {
-            compare = false;
-            break;
+        std::string formInfos = STtools::SystemTestFormUtil::QueryStorageFormInfos();
+        if (formInfos.length() == 0) {
+            GTEST_LOG_(INFO) << "get formInfos failed";
+            return compare;
         }
-        if (innerFormInfo.GetModuleName() != PARAM_PROVIDER_MODULE_NAME2) {
-            compare = false;
-            break;
+        char *token = strtok(formInfos.data(), LINE_SEPARATOR.data());
+        if (token == nullptr) {
+            return false;
         }
-        if (innerFormInfo.GetBundleName() != FORM_PROVIDER_BUNDLE_NAME2) {
-            compare = false;
-            break;
+        std::string formInfo;
+        while (token != nullptr) {
+            formInfo = token;
+            size_t pos = formInfo.find("  FormId #" + std::to_string(formId) + " ");
+            if (pos != std::string::npos) {
+                compare = true;
+                break;
+            }
+            token = strtok(nullptr, LINE_SEPARATOR.data());
+            if (token == nullptr) {
+                return false;
+            }
         }
-        if (innerFormInfo.GetAbilityName() != FORM_PROVIDER_ABILITY_NAME2) {
-            compare = false;
-            break;
-        }
-        if (innerFormInfo.GetFormName() != PARAM_FORM_NAME2) {
-            compare = false;
-            break;
+
+        if (compare) {
+            size_t pos = formInfo.find(" moduleName [" + PARAM_PV_MODULE_NAME2 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
+            pos = formInfo.find(" bundleName [" + FORM_PV_BUNDLE_NAME2 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
+            pos = formInfo.find(" abilityName [" + FORM_PV_ABILITY_NAME2 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
+            pos = formInfo.find(" formName [" + PARAM_FORM_NAME2 + "]");
+            if (pos == std::string::npos) {
+                compare = false;
+                break;
+            }
         }
     }
     return compare;
@@ -234,7 +276,7 @@ void FmsSelfStartingTest::TearDownTestCase()
             int64_t formId = iCount + 1;
             int errorCode = STtools::SystemTestFormUtil::DistributedDataDeleteForm(std::to_string(formId));
             if (errorCode != 0) {
-                GTEST_LOG_(INFO) << "delete form failed, iCount:" << ", errorCode:" << errorCode;
+                GTEST_LOG_(INFO) << "delete form failed, iCount:" << iCount << ", errorCode:" << errorCode;
             }
         }
         selfStartingParser.ClearStorage();
@@ -286,10 +328,10 @@ HWTEST_F(FmsSelfStartingTest, FMS_Start_0300_03, Function | MediumTest | Level1)
         opbefore.close();
         opafter.close();
         EXPECT_TRUE(beforeKill != afterKill);
- 
-        EXPECT_TRUE(CompareA());
 
-        EXPECT_TRUE(CompareB());
+        EXPECT_TRUE(FmsSelfStartingTest::CompareA());
+
+        EXPECT_TRUE(FmsSelfStartingTest::CompareB());
     }
     std::cout << "END FMS_Start_0300_03" << std::endl;
 }

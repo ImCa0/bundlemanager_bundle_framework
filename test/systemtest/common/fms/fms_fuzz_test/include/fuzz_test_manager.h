@@ -16,40 +16,31 @@
 #define FormManagerFuzzTest_H
 
 #include <map>
-#include <memory>
+#include <singleton.h>
 #include <string>
 #include <unordered_map>
 
 #include "nlohmann/json.hpp"
 namespace OHOS {
 namespace AppExecFwk {
-class FuzzTestManager {
+class FuzzTestManager final : public DelayedRefSingleton<FuzzTestManager> {
+    DECLARE_DELAYED_REF_SINGLETON(FuzzTestManager)
 public:
-    using std::shared_ptr<FuzzTestManager> Ptr;
-    ~FuzzTestManager()
-    {}
-    static Ptr GetInstance()
-    {
-        if (fuzzTestInstance == nullptr) {
-            fuzzTestInstance = std::shared_ptr<FuzzTestManager>(std::make_shared FuzzTestManager);
-        }
-        return fuzzTestInstance;
-    }
+    DISALLOW_COPY_AND_MOVE(FuzzTestManager);
 
     void StartFuzzTest();
 
 private:
+    void RegisterFormManagerAbilityA();
+    void RegisterFormManagerAbilityB();
+    void RegisterFormManagerAbilityC();
     void SetJsonFunction(std::string);
     void SetExecutionTimes(uint16_t executionTimes);
-    FuzzTestManager();
-    FuzzTestManager(FuzzTestManager &) = delete;
-    FuzzTestManager &operator=(const FuzzTestManager &) = delete;
-    static Ptr fuzzTestInstance;
+    void RegisterFormManagerAbility();
+
     uint16_t m_executionTimes {};
     std::unordered_map<std::string, int> remainderMap_ {};
     std::unordered_map<std::string, std::function<void()>> callFunctionMap_ {};
-
-    void RegisterFormManagerAbility();
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
