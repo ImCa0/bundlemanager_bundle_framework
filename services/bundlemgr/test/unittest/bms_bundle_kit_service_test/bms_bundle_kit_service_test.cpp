@@ -40,8 +40,8 @@ using namespace OHOS;
 using namespace OHOS::AppExecFwk;
 using OHOS::AAFwk::Want;
 
+namespace OHOS {
 namespace {
-
 const std::string BUNDLE_NAME_TEST = "com.example.bundlekit.test";
 const std::string MODULE_NAME_TEST = "com.example.bundlekit.test.entry";
 const std::string ABILITY_NAME_TEST1 = ".Reading1";
@@ -3063,13 +3063,13 @@ HWTEST_F(BmsBundleKitServiceTest, GetShortcutInfos_0500, Function | SmallTest | 
 
 /**
  * @tc.number: GetUsageRecords_0100
- * @tc.name: test can get usage records by notify activity life status
+ * @tc.name: test can get usage records by notify ability life status
  * @tc.desc: 1.can get usage records
  */
 HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0100, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, 1629094922, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, 1629094922, 0);
     EXPECT_TRUE(ret);
     std::vector<ModuleUsageRecord> records;
     auto result = GetBundleDataMgr()->GetUsageRecords(100, records);
@@ -3090,16 +3090,16 @@ HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0100, Function | SmallTest | L
 
 /**
  * @tc.number: GetUsageRecords_0300
- * @tc.name: test can get usage records by notify activity life status
- * @tc.desc: 1.can get usage records called two notify activity
+ * @tc.name: test can get usage records by notify ability life status
+ * @tc.desc: 1.can get usage records called two notify ability
  */
 HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0300, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
-    auto ret1 = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
+    auto ret1 = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
     EXPECT_TRUE(ret);
     EXPECT_TRUE(ret1);
     std::vector<ModuleUsageRecord> records;
@@ -3129,7 +3129,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0400, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
     EXPECT_TRUE(ret);
     std::vector<ModuleUsageRecord> records;
     auto result = GetBundleDataMgr()->GetUsageRecords(-1, records);
@@ -3152,7 +3152,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0500, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
     EXPECT_TRUE(ret);
     std::vector<ModuleUsageRecord> records;
     auto result = GetBundleDataMgr()->GetUsageRecords(1001, records);
@@ -3166,17 +3166,17 @@ HWTEST_F(BmsBundleKitServiceTest, GetUsageRecords_0500, Function | SmallTest | L
 }
 
 /**
- * @tc.number: NotifyActivityLifeStatus_0100
- * @tc.name: test can called notify activity life status
- * @tc.desc: 1. have called notify activity life status
- *           2. called notify activity life
+ * @tc.number: NotifyAbilityLifeStatus_0100
+ * @tc.name: test can called notify ability life status
+ * @tc.desc: 1. have called notify ability life status
+ *           2. called notify ability life
  */
-HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, NotifyAbilityLifeStatus_0100, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_DEMO, ABILITY_NAME_TEST);
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
     EXPECT_TRUE(ret);
     InnerBundleInfo innerBundleInfo;
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_DEMO, ABILITY_NAME_TEST, innerBundleInfo);
@@ -3186,19 +3186,19 @@ HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0100, Function | Smal
 }
 
 /**
- * @tc.number: NotifyActivityLifeStatus_0200
- * @tc.name: test can called notify activity life status
- * @tc.desc: 1. have two bundle to called notify activity life status
- *           2. notify activity life
+ * @tc.number: NotifyAbilityLifeStatus_0200
+ * @tc.name: test can called notify ability life status
+ * @tc.desc: 1. have two bundle to called notify ability life status
+ *           2. notify ability life
  */
-HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, NotifyAbilityLifeStatus_0200, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time, 0);
-    auto ret1 = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time, 0);
+    auto ret1 = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, time, 0);
     EXPECT_TRUE(ret);
     EXPECT_TRUE(ret1);
     InnerBundleInfo innerBundleInfo1;
@@ -3213,16 +3213,16 @@ HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0200, Function | Smal
 }
 
 /**
- * @tc.number: NotifyActivityLifeStatus_0300
- * @tc.name: test can't called notify activity life status by error bundleName
- * @tc.desc: 1. can't to called notify activity life status
+ * @tc.number: NotifyAbilityLifeStatus_0300
+ * @tc.name: test can't called notify ability life status by error bundleName
+ * @tc.desc: 1. can't to called notify ability life status
  */
-HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, NotifyAbilityLifeStatus_0300, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time, 0);
     EXPECT_FALSE(ret);
     InnerBundleInfo innerBundleInfo;
     MockInnerBundleInfo(BUNDLE_NAME_DEMO, MODULE_NAME_TEST, ABILITY_NAME_DEMO, innerBundleInfo);
@@ -3232,15 +3232,15 @@ HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0300, Function | Smal
 }
 
 /**
- * @tc.number: NotifyActivityLifeStatus_0400
- * @tc.name: test can't called notify activity life status by null bundleName
- * @tc.desc: 1. can't to called notify activity life status
+ * @tc.number: NotifyAbilityLifeStatus_0400
+ * @tc.name: test can't called notify ability life status by null bundleName
+ * @tc.desc: 1. can't to called notify ability life status
  */
-HWTEST_F(BmsBundleKitServiceTest, NotifyActivityLifeStatus_0400, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, NotifyAbilityLifeStatus_0400, Function | SmallTest | Level1)
 {
     int64_t time =
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-    auto ret = GetBundleDataMgr()->NotifyActivityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time, 0);
+    auto ret = GetBundleDataMgr()->NotifyAbilityLifeStatus(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO, time, 0);
     InnerBundleInfo innerBundleInfo;
     MockInnerBundleInfo(BUNDLE_NAME_DEMO, MODULE_NAME_TEST, ABILITY_NAME_DEMO, innerBundleInfo);
     ModuleUsageRecordStorage moduleUsageRecordStorage;
@@ -3354,7 +3354,9 @@ HWTEST_F(BmsBundleKitServiceTest, Application_0200, Function | SmallTest | Level
 HWTEST_F(BmsBundleKitServiceTest, AllAbility_001, Function | SmallTest | Level1)
 {
     std::vector<AbilityInfo> abilityInfos;
-    bool testRet1 = GetBundleDataMgr()->QueryAllAbilityInfos(DEFAULT_USER_ID_TEST, abilityInfos);
+    Want want1;
+    want1.SetElementName(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO);
+    bool testRet1 = GetBundleDataMgr()->QueryLauncherAbilityInfos(want1, DEFAULT_USER_ID_TEST, abilityInfos);
     EXPECT_TRUE(testRet1);
 }
 
@@ -3870,4 +3872,5 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_009, Function | SmallTes
     want.SetUri(URI_PATH_001);
     bool ret = skill.Match(want);
     EXPECT_EQ(true, ret);
+}
 }

@@ -157,13 +157,25 @@ public:
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
     bool QueryAbilityInfosForClone(const Want &want, std::vector<AbilityInfo> &abilityInfo);
+ /**
+     * @brief Query all match launcher ability infos by given wants.
+     * @param want Indicates the match infomation for abilities.
+     * @param info Indicates the bundleInfo.
+     * @param abilityInfo Indicates the obtained AbilityInfo of list.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    void GetMatchLauncherAbilityInfos(
+        const Want& want, const InnerBundleInfo& info, std::vector<AbilityInfo>& abilityInfos) const;
     /**
      * @brief Query a AbilityInfo of list by the given userId.
+     * @param want Indicates the match infomation for abilities.
+     * @param flags Indicates weather to get application Info.
      * @param userId Indicates the id of the user.
      * @param abilityInfo Indicates the obtained AbilityInfo of list.
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
-    bool QueryAllAbilityInfos(uint32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+    bool QueryLauncherAbilityInfos(
+        const Want& want, uint32_t userId, std::vector<AbilityInfo>& abilityInfos) const;
     /**
      * @brief Query the AbilityInfo by ability.uri in config.json.
      * @param abilityUri Indicates the uri of the ability.
@@ -448,14 +460,14 @@ public:
      */
     bool GetAllCommonEventInfo(const std::string &eventKey, std::vector<CommonEventInfo> &commonEventInfos) const;
     /**
-     * @brief Notify a specified ability for activity.
-     * @param bundleName Indicates the bundle name of the ability to activity.
-     * @param abilityName Indicates the name of the ability to activity.
+     * @brief Notify a specified ability for ability.
+     * @param bundleName Indicates the bundle name of the ability to ability.
+     * @param abilityName Indicates the name of the ability to ability.
      * @param launchTime Indicates the ability launchTime.
      * @param uid Indicates the uid.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool NotifyActivityLifeStatus(
+    bool NotifyAbilityLifeStatus(
         const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) const;
     /**
      * @brief Query ModuleUsageRecord objects ordered by lastLaunchTime desc
@@ -605,6 +617,8 @@ private:
         const Want &want, int32_t flags, const InnerBundleInfo &info, std::vector<AbilityInfo> &abilityInfos) const;
     bool ExplicitQueryAbilityInfo(const std::string &bundleName, const std::string &abilityName,
         int32_t flags, int32_t userId, AbilityInfo &abilityInfo) const;
+    bool GetInnerBundleInfoWithFlags(
+        const std::string &bundleName, const int32_t flags, const std::string &deviceId, InnerBundleInfo &info) const;
 private:
     mutable std::mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;

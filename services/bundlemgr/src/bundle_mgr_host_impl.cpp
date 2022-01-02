@@ -205,14 +205,14 @@ bool BundleMgrHostImpl::QueryAbilityInfosForClone(const Want &want, std::vector<
     return dataMgr->QueryAbilityInfosForClone(want, abilityInfos);
 }
 
-bool BundleMgrHostImpl::QueryAllAbilityInfos(int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+bool BundleMgrHostImpl::QueryAllAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    return dataMgr->QueryAllAbilityInfos(userId, abilityInfos);
+    return dataMgr->QueryLauncherAbilityInfos(want, userId, abilityInfos);
 }
 
 bool BundleMgrHostImpl::QueryAbilityInfoByUri(const std::string &abilityUri, AbilityInfo &abilityInfo)
@@ -775,15 +775,15 @@ bool BundleMgrHostImpl::GetModuleUsageRecords(const int32_t number, std::vector<
     return dataMgr->GetUsageRecords(number, moduleUsageRecords);
 }
 
-bool BundleMgrHostImpl::NotifyActivityLifeStatus(
+bool BundleMgrHostImpl::NotifyAbilityLifeStatus(
     const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid)
 {
-    APP_LOGI("NotifyActivityLifeStatus begin");
+    APP_LOGI("NotifyAbilityLifeStatus begin");
     std::thread([this, bundleName, abilityName, launchTime, uid]() {
         auto dataMgr = GetDataMgrFromService();
-        dataMgr->NotifyActivityLifeStatus(bundleName, abilityName, launchTime, uid);
+        dataMgr->NotifyAbilityLifeStatus(bundleName, abilityName, launchTime, uid);
     }).detach();
-    APP_LOGI("NotifyActivityLifeStatus end");
+    APP_LOGI("NotifyAbilityLifeStatus end");
     return true;
 }
 

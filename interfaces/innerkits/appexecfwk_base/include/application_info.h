@@ -26,11 +26,11 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 enum ApplicationFlag {
     GET_BASIC_APPLICATION_INFO = 0x00000000,
     GET_APPLICATION_INFO_WITH_PERMS = 0x00000008,
     GET_APPLICATION_INFO_WITH_METADATA = 0x00000040,
+    GET_APPLICATION_INFO_WITH_DISABLE = 0x00000200,
 };
 
 struct CustomizeData : public Parcelable {
@@ -116,6 +116,7 @@ struct ApplicationInfo : public Parcelable {
     std::string cpuAbi;
     bool isCompressNativeLibs = true;
     bool debug = false;
+    bool singleUser = false;
     bool systemApp = false;
     std::map<std::string, std::vector<CustomizeData>> metaData;
 
@@ -126,7 +127,6 @@ struct ApplicationInfo : public Parcelable {
     void Dump(std::string prefix, int fd);
     void ConvertToCompatibleApplicationInfo(CompatibleApplicationInfo& compatibleApplicationInfo) const;
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_APPLICATION_INFO_H

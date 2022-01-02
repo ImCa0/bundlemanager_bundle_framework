@@ -100,6 +100,7 @@ public:
     std::vector<std::string> entities;
     std::vector<SkillUri> uris;
     bool Match(const OHOS::AAFwk::Want &want) const;
+    bool MatchLauncher(const OHOS::AAFwk::Want &want) const;
 private:
     bool MatchAction(const std::string &action) const;
     bool MatchEntities(const std::vector<std::string> &paramEntities) const;
@@ -1136,6 +1137,15 @@ public:
         return hasConfigureRemovable_;
     }
 
+    /** 
+     * @brief Get whether the bundle is a system app.
+     * @return Return whether the bundle is a system app.
+     */
+    bool IsSystemApp() const
+    {
+        return baseApplicationInfo_.isSystemApp;
+    }
+
     std::vector<std::string> GetModuleNameVec()
     {
         std::vector<std::string> moduleVec;
@@ -1145,6 +1155,8 @@ public:
         return moduleVec;
     }
 private:
+    void GetBundleWithAbilities(int32_t flags, BundleInfo &bundleInfo) const;
+
     // using for get
     bool isSupportBackup_ = false;
     bool isKeepData_ = false;

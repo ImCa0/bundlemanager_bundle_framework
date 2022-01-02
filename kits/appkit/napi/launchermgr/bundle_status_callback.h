@@ -43,4 +43,11 @@ private:
     DISALLOW_COPY_AND_MOVE(BundleStatusCallback);
 };
 
+struct AsyncCallbackInfo {
+    napi_env env_;
+    napi_ref callback_ = 0;
+    std::string bundleName_;
+    int32_t userId_;
+};
+
 #endif  // LAUNCHER_STATUS_CALLBACK_H
