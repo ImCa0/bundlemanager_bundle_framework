@@ -251,6 +251,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::REMOVE_CLONED_BUNDLE):
             errCode = HandleRemoveClonedBundle(data, reply);
             break;
+		case static_cast<uint32_t>(IBundleMgr::Message::GET_BUNDLE_USER_MGR):
+            errCode = HandleGetBundleUserMgr(data, reply);
+            break;
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
@@ -1283,6 +1286,21 @@ ErrCode BundleMgrHost::HandleGetBundleInstaller(Parcel &data, Parcel &reply)
     }
 
     if (!reply.WriteParcelable(installer->AsObject())) {
+        APP_LOGE("failed to reply bundle installer to client, for write parcel error");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetBundleUserMgr(Parcel &data, Parcel &reply)
+{
+    sptr<IBundleUserMgr> bundleUserMgr = GetBundleUserMgr();
+    if (!bundleUserMgr) {
+        APP_LOGE("bundle installer is nullptr");
+        return ERR_APPEXECFWK_INSTALL_HOST_INSTALLER_FAILED;
+    }
+
+    if (!reply.WriteParcelable(bundleUserMgr->AsObject())) {
         APP_LOGE("failed to reply bundle installer to client, for write parcel error");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }

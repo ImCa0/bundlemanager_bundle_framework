@@ -27,6 +27,7 @@
 #include "bundle_mgr_host_impl.h"
 #include "bundle_mgr_service_event_handler.h"
 #include "bundle_permissions_changed_monitor.h"
+#include "bundle_user_mgr_host_impl.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -63,6 +64,11 @@ public:
      * @return Returns the pointer of IBundleInstaller object.
      */
     sptr<IBundleInstaller> GetBundleInstaller() const;
+    /**
+     * @brief Get a IBundleUserMgr object for IPC
+     * @return Returns the pointer of IBundleUserMgr object.
+     */
+    sptr<BundleUserMgrHostImpl> GetBundleUserMgr() const;
 
 private:
     /**

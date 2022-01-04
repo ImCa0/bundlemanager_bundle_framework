@@ -576,6 +576,11 @@ public:
      * @return Returns true if bundle name in the allow list successfully; returns false otherwise.
      */
     virtual bool CheckBundleNameInAllowList(const std::string &bundleName) = 0;
+	/**
+	 * @brief Obtains the interface used to create or delete user.
+     * @return Returns a pointer to IBundleUserMgr class if exist; returns nullptr otherwise.
+     */
+    virtual sptr<IBundleUserMgr> GetBundleUserMgr() = 0;
     enum class Message {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -645,6 +650,7 @@ public:
         GET_BUNDLE_INFO_WITH_INT_FLAGS,
         GET_BUNDLE_INFOS_WITH_INT_FLAGS,
         GET_BUNDLE_ARCHIVE_INFO_WITH_INT_FLAGS,
+        GET_BUNDLE_USER_MGR,
     };
 };
 
