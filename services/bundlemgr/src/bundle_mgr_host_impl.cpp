@@ -648,6 +648,11 @@ sptr<IBundleInstaller> BundleMgrHostImpl::GetBundleInstaller()
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
 }
 
+sptr<IBundleUserMgr> BundleMgrHostImpl::GetBundleUserMgr()
+{
+    return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
+}
+
 bool BundleMgrHostImpl::CanRequestPermission(
     const std::string &bundleName, const std::string &permissionName, const int userId)
 {

@@ -405,6 +405,11 @@ public:
      */
     virtual sptr<IBundleInstaller> GetBundleInstaller() override;
     /**
+     * @brief Obtains the interface used to create or delete user.
+     * @return Returns a pointer to IBundleUserMgr class if exist; returns nullptr otherwise.
+     */
+    virtual sptr<IBundleUserMgr> GetBundleUserMgr() override;
+    /**
      * @brief Confirms with the permission management module to check whether a request prompt is required for granting
      * a certain permission.
      * @param bundleName Indicates the name of the bundle to check.

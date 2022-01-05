@@ -27,6 +27,7 @@
 #include "bundle_mgr_host_impl.h"
 #include "bundle_mgr_service_event_handler.h"
 #include "bundle_permissions_changed_monitor.h"
+#include "bundle_user_mgr_host_impl.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -63,6 +64,11 @@ public:
      * @return Returns the pointer of IBundleInstaller object.
      */
     sptr<IBundleInstaller> GetBundleInstaller() const;
+    /**
+     * @brief Get a IBundleUserMgr object for IPC
+     * @return Returns the pointer of IBundleUserMgr object.
+     */
+    sptr<BundleUserMgrHostImpl> GetBundleUserMgr() const;
 
 private:
     /**
@@ -86,6 +92,7 @@ private:
     std::shared_ptr<BundleCloneMgr> cloneMgr_;
     sptr<BundleMgrHostImpl> host_;
     sptr<BundleInstallerHost> installer_;
+    sptr<BundleUserMgrHostImpl> userMgrHost_;
     std::shared_ptr<BundlePermissionsChangedMonitor> perChangeSub_;
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);

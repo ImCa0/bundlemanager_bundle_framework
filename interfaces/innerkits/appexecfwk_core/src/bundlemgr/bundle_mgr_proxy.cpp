@@ -1397,6 +1397,27 @@ sptr<IBundleInstaller> BundleMgrProxy::GetBundleInstaller()
     return installer;
 }
 
+sptr<IBundleUserMgr> BundleMgrProxy::GetBundleUserMgr()
+{
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to get bundle user mgr due to write InterfaceToken fail");
+        return nullptr;
+    }
+    if (!SendTransactCmd(IBundleMgr::Message::GET_BUNDLE_USER_MGR, data, reply)) {
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> object = reply.ReadParcelable<IRemoteObject>();
+    sptr<IBundleUserMgr> bundleUserMgr = iface_cast<IBundleUserMgr>(object);
+    if (!bundleUserMgr) {
+        APP_LOGE("bundleUserMgr is nullptr");
+    }
+
+    return bundleUserMgr;
+}
+
 bool BundleMgrProxy::CanRequestPermission(
     const std::string &bundleName, const std::string &permissionName, const int userId)
 {
