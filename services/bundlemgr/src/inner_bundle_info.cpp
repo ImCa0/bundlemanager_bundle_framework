@@ -293,6 +293,14 @@ InnerBundleInfo::~InnerBundleInfo()
     APP_LOGD("inner bundle info instance is destroyed");
 }
 
+void to_json(nlohmann::json &jsonObject, const RequestPermissionUsedScene &usedScene)
+{
+    jsonObject = nlohmann::json {
+        {Profile::REQUESTPERMISSION_ABILITIES, usedScene.abilities},
+        {Profile::REQUESTPERMISSION_WHEN, usedScene.when}
+    };
+}
+
  void to_json(nlohmann::json &jsonObject, const RequestPermission &requestPermission)
  {
      jsonObject = nlohmann::json {
@@ -333,14 +341,6 @@ void to_json(nlohmann::json &jsonObject, const UsedScene &usedScene)
     jsonObject = nlohmann::json {
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_REQ_PERMISSIONS_ABILITY, usedScene.ability},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_REQ_PERMISSIONS_WHEN, usedScene.when}
-    };
-}
-
-void to_json(nlohmann::json &jsonObject, const RequestPermissionUsedScene &usedScene)
-{
-    jsonObject = nlohmann::json {
-        {Profile::REQUESTPERMISSION_ABILITIES, usedScene.abilities},
-        {Profile::REQUESTPERMISSION_WHEN, usedScene.when}
     };
 }
 
