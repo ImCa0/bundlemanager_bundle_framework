@@ -1168,7 +1168,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
             auto provisionInfo = hapVerifyRes[i].GetProvisionInfo();
             newInfo.SetProvisionId(provisionInfo.appId);
             newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
-            newInfo.SetAppPrivilegeLevel(provisionInfo.bundleInfo.apl);
             if (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
                 provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) {
                 newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
@@ -1185,16 +1184,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
                 return ERR_APPEXECFWK_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP;
             } else {
                 isContainEntry_ = true;
-            }
-        }
-
-        if (installParam.noCheckSignature == false) {
-            auto provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-            newInfo.SetProvisionId(provisionInfo.appId);
-            newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
-            if (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
-                provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) {
-                newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
             }
         }
 
