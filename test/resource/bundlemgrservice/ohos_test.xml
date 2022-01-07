@@ -194,6 +194,8 @@
   <target name="BmsBundleKitServiceTest">
     <preparer>
      <option name="push" value="bundle_kit/test.hap -> /data/test/resource/bms/bundle_kit/" src="res" />
+     <option name="push" value="clone_file/BundleNameAllowList.json -> /data/clonefile/" src="res" />
+     <option name="push" value="clone_file/CloneAppName.json -> /data/clonefile/" src="res" />
     </preparer>
   </target>
   <target name="BmsBundlePermissionTest">

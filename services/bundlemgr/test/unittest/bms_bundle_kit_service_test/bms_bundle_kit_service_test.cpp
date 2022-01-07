@@ -314,7 +314,7 @@ void BmsBundleKitServiceTest::AddInnerBundleInfoByTest(const std::string &bundle
         Skill skill {{ACTION}, {ENTITY}, {uri}};
         std::vector<Skill> skills;
         skills.emplace_back(skill);
-        innerBundleInfo.SetMainAbility(keyName);
+        innerBundleInfo.SetMainAbility(abilityName);
         innerBundleInfo.InsertSkillInfo(keyName, skills);
     }
     FormInfo form = MockFormInfo(bundleName, moduleName, abilityName);
@@ -3368,11 +3368,13 @@ HWTEST_F(BmsBundleKitServiceTest, Application_0200, Function | SmallTest | Level
  */
 HWTEST_F(BmsBundleKitServiceTest, AllAbility_001, Function | SmallTest | Level1)
 {
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
     std::vector<AbilityInfo> abilityInfos;
     Want want1;
     want1.SetElementName(BUNDLE_NAME_DEMO, ABILITY_NAME_DEMO);
     bool testRet1 = GetBundleDataMgr()->QueryLauncherAbilityInfos(want1, DEFAULT_USER_ID_TEST, abilityInfos);
     EXPECT_TRUE(testRet1);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
 }
 
 /**
