@@ -209,9 +209,9 @@ ohos_shared_library("app_context") {
   ]
 
   public_deps = [
+    "//base/account/os_account/frameworks/osaccount/native:os_account_innerkits",
     "//base/global/i18n_standard/frameworks/intl:intl_util",
     "//base/global/resmgr_standard/frameworks/resmgr:global_resmgr",
-    "//base/account/os_account/frameworks/osaccount/native:os_account_innerkits",
   ]
 
   external_deps = [
