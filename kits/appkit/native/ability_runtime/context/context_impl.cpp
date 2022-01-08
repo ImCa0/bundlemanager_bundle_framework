@@ -127,9 +127,11 @@ std::string ContextImpl::GetBaseDir() const
     return baseDir;
 }
 
-std::string ContextImpl::GetCurrentAccount() const
+std::string ContextImpl::GetCurrentAccountId() const
 {
-    return "0";
+    int userId;
+    AccountSA::OsAccountManager::GetOsAccountLocalIdFromProcess(userId);
+    return std::to_string(userId);
 }
 
 std::shared_ptr<Context> ContextImpl::CreateBundleContext(const std::string &bundleName)
