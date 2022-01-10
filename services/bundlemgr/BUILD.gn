@@ -115,6 +115,7 @@ ohos_shared_library("libbms") {
   visibility = [
     "//foundation/*",
     "//base/*",
+    "//test/*"
   ]
   include_dirs = [
     "include",
