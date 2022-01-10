@@ -47,6 +47,7 @@ ohos_shared_library("appexecfwk_base") {
     "src/running_process_info.cpp",
     "src/shortcut_info.cpp",
     "src/system_memory_attr.cpp",
+    "src/distributed_bundle_info.cpp",
   ]
 
   public_configs = [
