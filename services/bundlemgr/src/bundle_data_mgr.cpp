@@ -46,6 +46,8 @@ BundleDataMgr::BundleDataMgr()
     // register distributed data process death listener.
     usageRecordStorage_->RegisterKvStoreDeathListener();
     preInstallDataStorage_ = std::make_shared<PreInstallDataStorage>();
+    distributedDataStorage_ = std::make_shared<DistributedDataStorage>();
+    distributedDataStorage_->SetDeviceId();
     APP_LOGI("BundleDataMgr instance is created");
 }
 
@@ -139,6 +141,11 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
             std::map<std::string, InnerBundleInfo> infoWithId;
             infoWithId.emplace(Constants::CURRENT_DEVICE_ID, info);
             bundleInfos_.emplace(bundleName, infoWithId);
+            DistributedBundleInfo DistributedBundleInfo;
+            info.GetDistributedBundleInfo(DistributedBundleInfo);
+            if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
+                APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
+            }
             return true;
         }
     }
@@ -170,6 +177,11 @@ bool BundleDataMgr::SaveNewInfoToDB(const std::string &bundleName, InnerBundleIn
         std::map<std::string, InnerBundleInfo> infoWithId;
         infoWithId.emplace(Constants::CURRENT_DEVICE_ID, info);
         bundleInfos_.emplace(Newbundlename, infoWithId);
+        DistributedBundleInfo DistributedBundleInfo;
+        info.GetDistributedBundleInfo(DistributedBundleInfo);
+        if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
+            APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
+        }
         return true;
     }
     APP_LOGE("SaveNewInfoToDB finish");
@@ -202,6 +214,11 @@ bool BundleDataMgr::AddNewModuleInfo(
             if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
                 APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
                 bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID) = oldInfo;
+                DistributedBundleInfo DistributedBundleInfo;
+                oldInfo.GetDistributedBundleInfo(DistributedBundleInfo);
+                if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
+                    APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
+                }
                 return true;
             }
         }
@@ -233,6 +250,11 @@ bool BundleDataMgr::RemoveModuleInfo(
             if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
                 APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
                 bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID) = oldInfo;
+                DistributedBundleInfo DistributedBundleInfo;
+                oldInfo.GetDistributedBundleInfo(DistributedBundleInfo);
+                if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
+                    APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
+                }
                 return true;
             }
         }
@@ -273,6 +295,11 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
                 APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
                 bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID) = oldInfo;
+                DistributedBundleInfo DistributedBundleInfo;
+                oldInfo.GetDistributedBundleInfo(DistributedBundleInfo);
+                if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
+                    APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
+                }
                 return true;
             }
         }
@@ -2336,6 +2363,13 @@ std::set<int32_t> BundleDataMgr::GetAllUser() const
 {
     std::lock_guard<std::mutex> lock(multiUserIdSetMutex_);
     return multiUserIdsSet_;
+}
+
+bool BundleDataMgr::GetDistributedBundleInfo(
+    const std::string &networkId, int32_t userId, const std::string &bundleName,
+    DistributedBundleInfo &distributedBundleInfo)
+{
+    return distributedDataStorage_->QueryStroageDistributeInfo(bundleName, userId, networkId, distributedBundleInfo);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
