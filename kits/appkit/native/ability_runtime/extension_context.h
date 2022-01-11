@@ -40,7 +40,7 @@ public:
     /**
      * @brief Get the token witch the app launched.
      *
-     * @return token The token which the is launched by app.
+     * @return Return the token which the is launched by app.
      */
     sptr<IRemoteObject> GetToken() const;
 

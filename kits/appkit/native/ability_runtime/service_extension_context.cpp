@@ -17,6 +17,7 @@
 
 #include "ability_connection.h"
 #include "ability_manager_client.h"
+#include "connection_manager.h"
 #include "hilog_wrapper.h"
 
 namespace OHOS {
