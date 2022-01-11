@@ -53,7 +53,7 @@ public:
      *
      * @param want Indicates the want containing information about the ability to connect
      *
-     * @param conn Indicates the callback object when the target ability is connected.
+     * @param connectCallback Indicates the callback object when the target ability is connected.
      *
      * @return True means success and false means failure
      */
@@ -63,8 +63,10 @@ public:
     /**
      * @brief Disconnects the current ability from an ability
      *
-     * @param conn Indicates the IAbilityConnection callback object passed by connectAbility after the connection
-     *              is set up. The IAbilityConnection object uniquely identifies a connection between two abilities.
+     * @param want Indicates the want containing information about the ability to disconnect
+     *
+     * @param connectCallback Indicates the callback object when the target ability is disconnected.
+     * 
      */
     void DisconnectAbility(
         const AAFwk::Want &want, const std::shared_ptr<AbilityConnectCallback> &connectCallback) const;
