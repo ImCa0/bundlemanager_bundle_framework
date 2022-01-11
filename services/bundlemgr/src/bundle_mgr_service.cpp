@@ -31,7 +31,7 @@ const bool REGISTER_RESULT =
 
 BundleMgrService::BundleMgrService() : SystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, true)
 {
-    APP_LOGI("instance is created");
+    APP_LOGI("djc-----------instance is created");
     PerfProfile::GetInstance().SetBmsLoadStartTime(GetTickCount());
 }
 
