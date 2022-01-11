@@ -121,7 +121,7 @@ ErrCode BaseBundleInstaller::Recover(
 
 ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, const InstallParam &installParam)
 {
-    APP_LOGD("begin to process %{public}s bundle uninstall", bundleName.c_str());
+    APP_LOGD("begin---------djc------- to process %{public}s bundle uninstall", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
@@ -139,7 +139,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
 ErrCode BaseBundleInstaller::UninstallBundle(
     const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
 {
-    APP_LOGD("begin to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+    APP_LOGD("begin-------djc--ssss--- to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
