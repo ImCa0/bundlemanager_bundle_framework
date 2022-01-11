@@ -46,7 +46,7 @@ BundleDataMgr::BundleDataMgr()
     // register distributed data process death listener.
     usageRecordStorage_->RegisterKvStoreDeathListener();
     preInstallDataStorage_ = std::make_shared<PreInstallDataStorage>();
-    APP_LOGI("BundleDataMgr instance is created");
+    APP_LOGI("BundleDataMgr ..........djjjjjjj.....instance is created");
 }
 
 BundleDataMgr::~BundleDataMgr()
