@@ -25,7 +25,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 bool BundleDataStorage::KeyToDeviceAndName(const std::string &key, std::string &deviceId, std::string &bundleName) const
 {
     bool ret = false;
@@ -188,6 +187,5 @@ bool BundleDataStorage::DeleteStorageBundleInfo(const std::string &deviceId, con
     o.close();
     return ret;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
