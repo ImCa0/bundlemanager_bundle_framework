@@ -131,6 +131,7 @@ const std::string STRING_RECOVER_BUNDLE_NG = "error: failed to recover bundle.";
 
 const std::string STRING_QUERY_BUNDLE_OK = "query bundle successfully.";
 const std::string STRING_QUERY_BUNDLE_NG = "error: failed to query profile.";
+const std::string STRING_QUERY_NEED_CORRECT_ARGUMENTS = "error: need correct arguments!";
 const std::string NO_PROFILE = "no profile!\n";
 }  // namespace
 

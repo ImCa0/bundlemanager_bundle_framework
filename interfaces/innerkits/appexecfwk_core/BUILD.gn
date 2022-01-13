@@ -124,10 +124,10 @@ ohos_shared_library("appexecfwk_core") {
   ]
 
   public_deps = [
-    "//base/global/resmgr_standard/frameworks/resmgr:global_resmgr",
     "//base/global/i18n_standard/frameworks/intl:intl_util",
+    "//base/global/resmgr_standard/frameworks/resmgr:global_resmgr",
+    "//third_party/icu/icu4c:shared_icuuc",
     "//third_party/jsoncpp:jsoncpp",
-    "//third_party/icu/icu4c:shared_icuuc"
   ]
 
   external_deps = [
