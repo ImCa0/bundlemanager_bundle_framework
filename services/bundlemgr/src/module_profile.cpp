@@ -67,7 +67,7 @@ const std::map<std::string, uint32_t> BACKGROUND_MODES_MAP = {
     {ProfileReader::KEY_TASK_KEEPING, ProfileReader::VALUE_TASK_KEEPING}
 };
 
-const std::vector<std::string> EXTENSION_TYPE_SET = {
+const std::set<std::string> EXTENSION_TYPE_SET = {
     "form",
     "workScheduler",
     "inputMethod",
@@ -1062,7 +1062,7 @@ bool ToApplicationInfo(const Profile::ModuleJson &moduleJson, ApplicationInfo &a
     applicationInfo.apiTargetVersion = moduleJson.app.targetAPIVersion;
     applicationInfo.apiReleaseType = moduleJson.app.apiReleaseType;
     applicationInfo.distributedNotificationEnabled = moduleJson.app.distributedNotificationEnabled;
-    if (Profile::ENTITY_TYPE_SET.find(moduleJson.app.entityType) != Profile::ENTITY_TYPE_SET.end()) {
+    if (Profile::ENTITY_TYPE_SET.find(moduleJson.app.entityType) != Profile::EXTENSION_TYPE_SET.end()) {
         applicationInfo.entityType = moduleJson.app.entityType;
     }
     applicationInfo.deviceId = Constants::CURRENT_DEVICE_ID; // to do
@@ -1164,21 +1164,10 @@ bool ToAbilityInfo(const Profile::ModuleJson &moduleJson, const Profile::Ability
     return true;
 }
 
-ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type)
-{
-    for (size_t index = 0; index < Profile::EXTENSION_TYPE_SET.size(); ++index) {
-        if (Profile::EXTENSION_TYPE_SET[index] == type) {
-            return static_cast<ExtensionAbilityType>(index);
-        }
-    }
-
-    return ExtensionAbilityType::UNSPECIFIED;
-}
-
 bool ToExtensionInfo(const Profile::ModuleJson &moduleJson,
-    const Profile::Extension &extension, ExtensionAbilityInfo &extensionInfo)
+    const Profile::Extension &extension, ExtensionInfo &extensionInfo)
 {
-    APP_LOGD("transform ModuleJson to ExtensionAbilityInfo");
+    APP_LOGD("transform ModuleJson to ExtensionInfo");
     extensionInfo.name = extension.name;
     extensionInfo.srcEntrance = extension.srcEntrance;
     extensionInfo.icon = extension.icon;
@@ -1187,7 +1176,9 @@ bool ToExtensionInfo(const Profile::ModuleJson &moduleJson,
     extensionInfo.labelId = extension.labelId;
     extensionInfo.description = extension.description;
     extensionInfo.descriptionId = extension.descriptionId;
-    extensionInfo.type = ConvertToExtensionAbilityType(extension.type);
+    if (Profile::EXTENSION_TYPE_SET.find(extension.type) != Profile::EXTENSION_TYPE_SET.end()) {
+        extensionInfo.type = extension.type;
+    }
     extensionInfo.readPermission = extension.readPermission;
     extensionInfo.writePermission = extension.writePermission;
     extensionInfo.permissions = extension.permissions;
@@ -1331,7 +1322,7 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &i
 
     // handle extensionAbilities
     for (const Profile::Extension &extension : moduleJson.module.extensionAbilities) {
-        ExtensionAbilityInfo extensionInfo;
+        ExtensionInfo extensionInfo;
         if (!ToExtensionInfo(moduleJson, extension, extensionInfo)) {
             APP_LOGE("ToExtensionInfo error");
             return false;

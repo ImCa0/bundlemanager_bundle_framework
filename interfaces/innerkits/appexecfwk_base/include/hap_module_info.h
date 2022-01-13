@@ -20,7 +20,7 @@
 
 #include "parcel.h"
 #include "ability_info.h"
-#include "extension_ability_info.h"
+#include "extension_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -41,18 +41,16 @@ struct HapModuleInfo : public Parcelable {
     std::string mainAbility;
     std::string srcPath;
     int supportedModes = 0;
-    std::string mainElementName;
 
     std::vector<std::string> reqCapabilities;
     std::vector<std::string> deviceTypes;
     std::vector<AbilityInfo> abilityInfos;
     ModuleColorMode colorMode = ModuleColorMode::AUTO;
     // new version fields
-    std::vector<ExtensionAbilityInfo> extensionInfos;
+    std::vector<ExtensionInfo> extensionInfos;
     std::vector<Metadata> metadata;
     std::string resourcePath;
     bool isStageBasedModel = false;
-    std::string process;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
