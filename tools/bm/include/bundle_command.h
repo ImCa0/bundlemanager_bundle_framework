@@ -121,7 +121,7 @@ const std::string STRING_RECOVER_BUNDLE_OK = "recover bundle successfully.";
 const std::string STRING_RECOVER_BUNDLE_NG = "error: failed to recover bundle.";
 }  // namespace
 
-class BundleManagerShellCommand : public OHOS::AAFwk::ShellCommand {
+class BundleManagerShellCommand : public ShellCommand {
 public:
     BundleManagerShellCommand(int argc, char *argv[]);
     ~BundleManagerShellCommand() override
