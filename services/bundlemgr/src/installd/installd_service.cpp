@@ -16,8 +16,8 @@
 #include "installd/installd_service.h"
 
 #include <chrono>
-#include <errno.h>
-#include <string.h>
+#include <cerrno>
+#include <cstring>
 #include <sys/stat.h>
 #include <thread>
 
