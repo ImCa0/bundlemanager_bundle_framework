@@ -30,9 +30,6 @@
             ],
             "inner_kits": [],
             "test": [
-                "//foundation/appexecfwk/standard/tools/test:moduletest",
-                "//foundation/appexecfwk/standard/tools/test:systemtest",
-                "//foundation/appexecfwk/standard/tools/test:unittest"
             ]
         }
     }
