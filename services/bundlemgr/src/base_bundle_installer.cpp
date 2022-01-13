@@ -201,7 +201,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
             newInnerBundleUserInfo.bundleName = bundleName_;
             oldInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
-            uint32_t tokenId = CreateAccessTokenId(oldInfo);
+            AccessToken::AccessTokenID tokenId = CreateAccessTokenId(oldInfo);
             oldInfo.SetAccessTokenId(tokenId, userId_);
             result = GrantRequestPermissions(oldInfo, tokenId);
             if (result != ERR_OK) {
@@ -417,7 +417,8 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
     if (!isAppExist_) {
         RemoveBundleAndDataDir(newInfos.begin()->second, false);
         // delete accessTokenId
-        if (BundlePermissionMgr::DeleteAccessTokenId(newInfos.begin()->second.GetAccessTokenId(userId_)) != ERR_OK) {
+        if (BundlePermissionMgr::DeleteAccessTokenId(newInfos.begin()->second.GetAccessTokenId(userId_)) !=
+            AccessToken::AccessTokenKitRet::RET_SUCCESS) {
             APP_LOGE("delete accessToken failed");
         }
         // remove innerBundleInfo
@@ -701,7 +702,7 @@ ErrCode BaseBundleInstaller::ProcessRecover(
             curInnerBundleUserInfo.bundleUserInfo.userId = userId_;
             curInnerBundleUserInfo.bundleName = bundleName;
             oldInfo.AddInnerBundleUserInfo(curInnerBundleUserInfo);
-            uint32_t tokenId = CreateAccessTokenId(oldInfo);
+            AccessToken::AccessTokenID tokenId = CreateAccessTokenId(oldInfo);
             oldInfo.SetAccessTokenId(tokenId, userId_);
             ErrCode result = GrantRequestPermissions(oldInfo, tokenId);
             if (result != ERR_OK) {
@@ -743,7 +744,8 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info)
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) != ERR_OK) {
+    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) !=
+        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         APP_LOGE("delete accessToken failed");
     }
     BundlePermissionMgr::UninstallPermissions(info, userId_, false);
@@ -789,7 +791,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     info.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
     uid = info.GetUid(userId_);
     info.SetBundleInstallTime(BundleUtil::GetCurrentTime(), userId_);
-    uint32_t tokenId = CreateAccessTokenId(info);
+    AccessToken::AccessTokenID tokenId = CreateAccessTokenId(info);
     info.SetAccessTokenId(tokenId, userId_);
     result = GrantRequestPermissions(info, tokenId);
     if (result != ERR_OK) {
@@ -971,10 +973,14 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo, Inner
     newInfo.RestoreModuleInfo(oldInfo);
     ParseShortcuts(newInfo);
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_FINISH);
-    uint32_t tokenId = oldInfo.GetAccessTokenId(userId_);
+    AccessToken::AccessTokenID tokenId = oldInfo.GetAccessTokenId(userId_);
     if (BundlePermissionMgr::UpdateHapToken(tokenId, newInfo) != ERR_OK) {
         APP_LOGE("update HapToken %{public}s failed", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
+    }
+    result = GrantRequestPermissions(oldInfo, tokenId);
+    if (result != ERR_OK) {
+        return result;
     }
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
     if (!dataMgr_->UpdateInnerBundleInfo(bundleName_, newInfo, oldInfo)) {
@@ -1576,7 +1582,8 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         return result;
     }
     // delete accessTokenId
-    if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) != ERR_OK) {
+    if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) !=
+        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         APP_LOGE("delete accessToken failed");
     }
 
