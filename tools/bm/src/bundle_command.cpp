@@ -65,13 +65,12 @@ const struct option LONG_OPTIONS_DUMP[] = {
     {nullptr, 0, nullptr, 0},
 };
 
-const std::string SHORT_OPTIONS_QUERY = "hn:e:m:u:";
+const std::string SHORT_OPTIONS_QUERY = "hn:e:m:";
 const struct option LONG_OPTIONS_QUERY[] = {
     {"help", no_argument, nullptr, 'h'},
     {"bundle-name", required_argument, nullptr, 'n'},
     {"element-name", required_argument, nullptr, 'e'},
     {"metadata-name", required_argument, nullptr, 'm'},
-    {"user-id", required_argument, nullptr, 'u'},
     {nullptr, 0, nullptr, 0},
 };
 }  // namespace
@@ -1340,7 +1339,6 @@ ErrCode BundleManagerShellCommand::RunAsQueryCommand()
     std::string bundleName = "";
     std::string elementName = "";
     std::string metadataName = "";
-    int32 userId = Constants::ANY_USERID;
     while (true) {
         counter++;
         option = getopt_long(argc_, argv_, SHORT_OPTIONS_QUERY.c_str(), LONG_OPTIONS_QUERY, nullptr);
@@ -1385,13 +1383,6 @@ ErrCode BundleManagerShellCommand::RunAsQueryCommand()
                     result = OHOS::ERR_INVALID_VALUE;
                     break;
                 }
-                case 'u': {
-                    APP_LOGD("'bm query -u' with no argument.");
-                    resultReceiver_.append("error: option ");
-                    resultReceiver_.append("requires a value.\n");
-                    result = OHOS::ERR_INVALID_VALUE;
-                    break;
-                }
                 default: {
                     // 'bm query' with an unknown option: bm dump -x
                     // 'bm query' with an unknown option: bm dump -xxx
@@ -1411,23 +1402,18 @@ ErrCode BundleManagerShellCommand::RunAsQueryCommand()
                 break;
             }
             case 'n': {
-                APP_LOGD("'bm query bundleName is %{public}s'", optarg);
+                APP_LOGD("'bm query %{public}s'", optarg);
                 bundleName = optarg;
                 break;
             }
             case 'e': {
-                APP_LOGD("'bm query elementName is %{public}s'", optarg);
+                APP_LOGD("'bm query %{public}s'", optarg);
                 elementName = optarg;
                 break;
             }
             case 'm': {
-                APP_LOGD("'bm query metadataName is %{public}s'", optarg);
+                APP_LOGD("'bm query %{public}s'", optarg);
                 metadataName = optarg;
-                break;
-            }
-            case 'u': {
-                APP_LOGD("'bm query userId is %{public}s'", optarg);
-                userId = std::stoi(optarg);
                 break;
             }
             default: {
@@ -1612,8 +1598,7 @@ bool BundleManagerShellCommand::QueryOperation(const std::string &bundleName, co
     if (!CheckArguments(bundleName) || !CheckArguments(elementName) || !CheckArguments(metadataName)) {
         APP_LOGD("bundleName: %{public}s, elementName: %{public}s, metadataName: %{public}s", bundleName.c_str(),
             elementName.c_str(), metadataName.c_str());
-        result += STRING_QUERY_NEED_CORRECT_ARGUMENTS;
-        result += HELP_MSG_QUERY;
+        result = HELP_MSG_QUERY;
         return false;
     }
     BundleInfo info;
@@ -1621,7 +1606,6 @@ bool BundleManagerShellCommand::QueryOperation(const std::string &bundleName, co
         GET_BUNDLE_WITH_ABILITIES | GET_BUNDLE_WITH_EXTENSION_INFO, info);
     if (!ret) {
         APP_LOGE("getBundleInfo failed");
-        result += STRING_QUERY_NEED_CORRECT_ARGUMENTS;
         result = HELP_MSG_QUERY;
         return false;
     }
