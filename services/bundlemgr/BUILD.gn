@@ -29,7 +29,6 @@ config("bundlemgr_common_config") {
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_base/include",
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core/include/bundlemgr",
     "//utils/system/safwk/native/include",
-    "//base/security/access_token/interfaces/innerkits/accesstoken/main/cpp/include",
     "//base/security/permission/interfaces/innerkits/permission_standard/permissionsdk/main/cpp/include",
     "//base/security/appverify/interfaces/innerkits/appverify/include",
   ]
@@ -93,12 +92,12 @@ ohos_source_set("bundle_parser") {
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_base:appexecfwk_base",
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core:appexecfwk_core",
     "${common_path}:libappexecfwk_common",
-    "//base/security/access_token/interfaces/innerkits/accesstoken:libaccesstoken_sdk",
     "//base/security/permission/interfaces/innerkits/permission_standard/permissionsdk:libpermissionsdk_standard",
   ]
 
   external_deps = [
     "aafwk_standard:want",
+    "access_token:libaccesstoken_sdk",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "startup_l2:syspara",
@@ -168,7 +167,6 @@ ohos_shared_library("libbms") {
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core:appexecfwk_core",
     "${common_path}:libappexecfwk_common",
     "${libs_path}/libeventhandler:libeventhandler_target",
-    "//base/security/access_token/interfaces/innerkits/accesstoken:libaccesstoken_sdk",
     "//base/security/appverify/interfaces/innerkits/appverify:libhapverify",
     "//base/security/permission/interfaces/innerkits/permission_standard/permissionsdk:libpermissionsdk_standard",
     "//foundation/aafwk/standard/interfaces/innerkits/base:base",
@@ -180,6 +178,7 @@ ohos_shared_library("libbms") {
   ]
 
   external_deps = [
+    "access_token:libaccesstoken_sdk",
     "ces_standard:cesfwk_core",
     "ces_standard:cesfwk_innerkits",
     "hiviewdfx_hilog_native:libhilog",
