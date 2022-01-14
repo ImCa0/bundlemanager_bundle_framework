@@ -102,23 +102,12 @@ public:
     static bool RequestPermissionFromUser(
         const std::string &bundleName, const std::string &permissionName, const int userId);
 
-    static uint32_t CreateAccessTokenId(
+    static uint32_t CreateTokenId(
         const InnerBundleInfo &innerBundleInfo, const std::string bundleName, const int32_t userId);
 
-    static int32_t UpdateHapToken(const uint32_t tokenId,
-        const InnerBundleInfo &innerBundleInfo);
+    static int32_t DeleteTokenId(const uint32_t tokenId);
 
-    static bool AddDefinePermissions(const uint32_t tokenId,
-        const InnerBundleInfo &innerBundleInfo, std::vector<std::string> &newRequestPermName);
-
-    static int32_t DeleteAccessTokenId(const uint32_t tokenId);
-
-    static bool GrantRequestPermissions(const InnerBundleInfo &info, const uint32_t tokenId);
-
-    static bool GrantRequestPermissions(const InnerBundleInfo &info,
-        const std::vector<std::string> &requestPermName, const uint32_t tokenId);
-
-    static bool GetRequestPermissionStates(BundleInfo &info);
+    static int32_t GrantedRequestPermissions(const InnerBundleInfo &innerBundleInfo, const int32_t userId);
 
 private:
     /**
@@ -187,8 +176,8 @@ private:
      */
     static int RemoveSystemGrantedReqPermissions(const std::string &bundleName);
 
-    static void ConvertPermissionDef(const Security::Permission::PermissionDef &permDef, PermissionDef &permissionDef);
-    static void ConvertPermissionDef(
+    static bool ConvertPermissionDef(const Security::Permission::PermissionDef &permDef, PermissionDef &permissionDef);
+    static bool ConvertPermissionDef(
         Security::Permission::PermissionDef &permDef, const DefPermission &defPermission,
         const std::string &bundleName);
 };

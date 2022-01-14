@@ -607,7 +607,7 @@ public:
             APP_LOGI("configUri is %{public}s", configUri.c_str());
             if (configUri == abilityUri) {
                 GetApplicationInfo(
-                    ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
+                    ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
                 abilityInfos.emplace_back(abilityInfo);
             }
         }
@@ -1373,17 +1373,6 @@ public:
 
     void GetDistributedBundleInfo(DistributedBundleInfo &distributedBundleInfo) const;
 
-    void SetAllowedAcls(const std::vector<std::string> &allowedAcls)
-    {
-        for (const auto &acl : allowedAcls) {
-            allowedAcls_.emplace_back(acl);
-        }
-    }
-
-    std::vector<std::string> GetAllowedAcls() const
-    {
-        return allowedAcls_;
-    }
     /**
      * @brief ability is enabled.
      * @param abilityInfo Indicates the abilityInfo.
@@ -1412,7 +1401,6 @@ private:
     bool hasEntry_ = false;
     bool canUninstall_ = true;
     bool isPreInstallApp_ = false;
-    std::vector<std::string> allowedAcls_;
     InstallMark mark_;
 
     // only using for install or update progress, doesn't need to save to database
