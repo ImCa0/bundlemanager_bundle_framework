@@ -197,6 +197,8 @@ bool BundlePermissionMgr::GetNewPermissionStateFull(Security::AccessToken::Acces
         if (std::find_if(newPermissionState.begin(), newPermissionState.end(), [&perm](const auto &newPerm) {
             return newPerm.permissionName == perm.permissionName;
             }) == newPermissionState.end()) {
+            APP_LOGD("BundlePermissionMgr::GetNewPermissionStateFull add request permission %{public}s",
+                     perm.permissionName.c_str());
             newPermissionState.emplace_back(perm);
             newRequestPermName.emplace_back(perm.permissionName);
         }
@@ -223,7 +225,9 @@ bool BundlePermissionMgr::AddDefinePermissions(const Security::AccessToken::Acce
     AccessToken::HapPolicyParams hapPolicy;
     // std::string apl = innerBundleInfo.GetAppPrivilegeLevel();
     std::string apl = Profile::AVAILABLELEVEL_NORMAL;
-    APP_LOGD("BundlePermissionMgr::AddDefinePermissions apl : %{public}s", apl.c_str());
+    APP_LOGD("BundlePermissionMgr::AddDefinePermissions apl : %{public}s, newDefPermList size : %{public}zu, \
+             newPermissionStateList size : %{public}zu", apl.c_str(), newDefPermList.size(),
+             newPermissionStateList.size());
     hapPolicy.apl = GetTokenApl(apl);
     hapPolicy.domain = "domain"; // default
     hapPolicy.permList = newDefPermList;
@@ -301,6 +305,7 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(const std::vector<Request
         }
         // need to check apl
         if (permDef.grantMode == AccessToken::GrantMode::SYSTEM_GRANT) {
+            APP_LOGD("InnerGrantRequestPermissions system grant permission %{public}s", reqPermission.name.c_str());
             grantPermList.emplace_back(reqPermission.name);
         }
     }
