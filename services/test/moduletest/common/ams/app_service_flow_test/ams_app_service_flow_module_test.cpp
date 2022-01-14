@@ -80,7 +80,7 @@ protected:
 protected:
     std::shared_ptr<AppMgrServiceInner> serviceInner_ = nullptr;
     std::shared_ptr<AMSEventHandler> handler_ = nullptr;
-    sptr<BundleMgrService> mockBundleMgr_{nullptr};
+    sptr<BundleMgrService> mockBundleMgr_ {nullptr};
 };
 
 void AmsAppServiceFlowModuleTest::SetUpTestCase()

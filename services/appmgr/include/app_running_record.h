@@ -43,6 +43,8 @@ class AbilityRunningRecord;
 class AppMgrServiceInner;
 class AppRunningRecord : public std::enable_shared_from_this<AppRunningRecord> {
 public:
+    static int64_t appEventId_;
+public:
     AppRunningRecord(
         const std::shared_ptr<ApplicationInfo> &info, const int32_t recordId, const std::string &processName);
     virtual ~AppRunningRecord() = default;
@@ -473,9 +475,6 @@ private:
     void SendEvent(uint32_t msg, int64_t timeOut);
 
     void RemoveModuleRecord(const std::shared_ptr<ModuleRunningRecord> &record);
-
-public:
-    static int64_t appEventId_;
 
 private:
     bool isKeepAliveApp = false;  // Only resident processes can be set to true, please choose carefully

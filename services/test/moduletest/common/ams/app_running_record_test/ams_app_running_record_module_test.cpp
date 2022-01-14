@@ -126,8 +126,8 @@ protected:
         EXPECT_EQ(abilityName, abilityNameFromServ) << "fail, app record name is not equal!";
     }
 
-    std::unique_ptr<AppMgrServiceInner> service_{nullptr};
-    sptr<BundleMgrService> mockBundleMgr_{nullptr};
+    std::unique_ptr<AppMgrServiceInner> service_ {nullptr};
+    sptr<BundleMgrService> mockBundleMgr_ {nullptr};
 
     sptr<MockAbilityToken> GetMockToken() const
     {

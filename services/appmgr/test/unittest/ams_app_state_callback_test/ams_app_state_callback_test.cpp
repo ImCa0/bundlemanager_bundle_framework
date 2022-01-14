@@ -53,7 +53,7 @@ HWTEST_F(AmsAppStateCallBackTest, OnRemoteRequest_001, TestSize.Level1)
     sptr<AppStateCallbackHost> host(new AppStateCallbackHost());
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option{ MessageOption::TF_ASYNC };
+    MessageOption option {MessageOption::TF_ASYNC};
 
     AppData appDataInfo;
     AppProcessData processData;

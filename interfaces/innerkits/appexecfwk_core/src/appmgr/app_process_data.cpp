@@ -17,11 +17,6 @@
 
 #include "app_log_wrapper.h"
 
-#include <fcntl.h>
-#include <unistd.h>
-#include <cerrno>
-#include <cstring>
-
 #include "nlohmann/json.hpp"
 #include "string_ex.h"
 #include "parcel_macro.h"

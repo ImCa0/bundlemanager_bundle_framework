@@ -1878,14 +1878,14 @@ HWTEST_F(AmsAppLifeCycleTest, ClearUpApplicationData_001, TestSize.Level1)
 
     // pid < 0
     appRecord->SetUid(101);
-    EXPECT_CALL(*mockBundleMgr, GetUidByBundleName(_, _)).Times(0);
+    EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_, _)).Times(0);
     serviceInner_->ClearUpApplicationData(appRecord->GetBundleName(), appRecord->GetUid(), 0);
 
     // uid < 0
-    EXPECT_CALL(*mockBundleMgr, GetUidByBundleName(_, _)).Times(0);
+    EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_, _)).Times(0);
     serviceInner_->ClearUpApplicationData(appRecord->GetBundleName(), -1, NEW_PID);
 
-    EXPECT_CALL(*mockBundleMgr, GetUidByBundleName(_, _)).Times(1).WillOnce(Return(101));
+    EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_, _)).Times(1).WillOnce(Return(101));
 
     sptr<MockAppScheduler> mockAppScheduler = new MockAppScheduler();
     sptr<IAppScheduler> client = iface_cast<IAppScheduler>(mockAppScheduler.GetRefPtr());
@@ -1912,7 +1912,7 @@ HWTEST_F(AmsAppLifeCycleTest, ClearUpApplicationData_002, TestSize.Level1)
     if (pid > 0) {
         auto appRecord = StartProcessAndLoadAbility(token, nullptr, abilityInfo, appInfo, pid);
 
-        EXPECT_CALL(*mockBundleMgr, GetUidByBundleName(_, _)).Times(1).WillOnce(Return(101));
+        EXPECT_CALL(*mockBundleMgr, CleanBundleDataFiles(_, _)).Times(1).WillOnce(Return(101));
         appRecord->SetUid(101);
         sptr<MockAppScheduler> mockAppScheduler = new MockAppScheduler();
         sptr<IAppScheduler> client = iface_cast<IAppScheduler>(mockAppScheduler.GetRefPtr());
