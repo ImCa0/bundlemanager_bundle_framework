@@ -28,7 +28,7 @@ const uint32_t DEFAULT_ACCESSTOKENID = 100;
 }
 // convert the Permission::PermissionDef struct to
 // AppExecFwk::PermissionDef struct that can be used in IPC process
-void BundlePermissionMgr::ConvertPermissionDef(const Permission::PermissionDef &permDef, PermissionDef &permissionDef)
+bool BundlePermissionMgr::ConvertPermissionDef(const Permission::PermissionDef &permDef, PermissionDef &permissionDef)
 {
     permissionDef.permissionName = permDef.permissionName;
     permissionDef.bundleName = permDef.bundleName;
@@ -38,10 +38,11 @@ void BundlePermissionMgr::ConvertPermissionDef(const Permission::PermissionDef &
     permissionDef.labelId = permDef.labelId;
     permissionDef.description = permDef.description;
     permissionDef.descriptionId = permDef.descriptionId;
+    return true;
 }
 
 // Convert from the struct DefPermission that parsed from config.json
-void BundlePermissionMgr::ConvertPermissionDef(
+bool BundlePermissionMgr::ConvertPermissionDef(
     Permission::PermissionDef &permDef, const DefPermission &defPermission, const std::string &bundleName)
 {
     permDef.permissionName = defPermission.name;
@@ -76,45 +77,23 @@ void BundlePermissionMgr::ConvertPermissionDef(
     permDef.labelId = defPermission.labelId;
     permDef.description = defPermission.description;
     permDef.descriptionId = defPermission.descriptionId;
+    return true;
 }
 
-uint32_t BundlePermissionMgr::CreateAccessTokenId(
+uint32_t BundlePermissionMgr::CreateTokenId(
     const InnerBundleInfo &innerBundleInfo, const std::string bundleName, const int32_t userId)
 {
     return DEFAULT_ACCESSTOKENID;
 }
 
-int32_t BundlePermissionMgr::UpdateHapToken(const uint32_t tokenId,
-    const InnerBundleInfo &innerBundleInfo)
+int32_t BundlePermissionMgr::DeleteTokenId(const uint32_t tokenId)
 {
     return 0;
 }
 
-int32_t BundlePermissionMgr::DeleteAccessTokenId(const uint32_t tokenId)
+int32_t BundlePermissionMgr::GrantedRequestPermissions(const InnerBundleInfo &innerBundleInfo, const int32_t userId)
 {
     return 0;
-}
-
-bool BundlePermissionMgr::AddDefinePermissions(const uint32_t tokenId,
-    const InnerBundleInfo &innerBundleInfo, std::vector<std::string> &newRequestPermName)
-{
-    return true;
-}
-
-bool BundlePermissionMgr::GrantRequestPermissions(const InnerBundleInfo &info, const uint32_t tokenId)
-{
-    return true;
-}
-
-bool BundlePermissionMgr::GrantRequestPermissions(const InnerBundleInfo &info,
-    const std::vector<std::string> &requestPermName, const uint32_t tokenId)
-{
-    return true;
-}
-
-bool BundlePermissionMgr::GetRequestPermissionStates(BundleInfo &info)
-{
-    return true;
 }
 
 bool BundlePermissionMgr::InitPermissions()
@@ -326,8 +305,7 @@ bool BundlePermissionMgr::GetPermissionDef(const std::string &permissionName, Pe
         APP_LOGE("get permission def failed");
         return false;
     }
-    ConvertPermissionDef(permDef, permissionDef);
-    return true;
+    return ConvertPermissionDef(permDef, permissionDef);
 }
 
 bool BundlePermissionMgr::CheckCallingPermission(const std::string &permissionName, int32_t userId)

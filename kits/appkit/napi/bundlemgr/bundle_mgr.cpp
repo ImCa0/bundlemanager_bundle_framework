@@ -76,7 +76,6 @@ enum class InstallErrorCode {
     STATUS_ABILITY_NOT_FOUND = 0x40,
     STATUS_BMS_SERVICE_ERROR = 0x41,
     STATUS_FAILED_NO_SPACE_LEFT = 0X42,
-    STATUS_GRANT_REQUEST_PERMISSIONS_FAILED = 0X43,
     STATUS_USER_NOT_EXIST = 0X50,
     STATUS_USER_FAILURE_INVALID = 0X51,
     STATUS_USER_CREATE_FALIED = 0X52,
@@ -660,17 +659,6 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nReqPermissions, idx, nReqPermission));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "reqPermissions", nReqPermissions));
-
-    napi_value nReqPermissionStates;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nReqPermissionStates));
-    for (size_t idx = 0; idx < bundleInfo.reqPermissionStates.size(); idx++) {
-        napi_value nReqPermissionState;
-        NAPI_CALL_RETURN_VOID(env,
-            napi_create_int32(env, bundleInfo.reqPermissionStates[idx], &nReqPermissionState));
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nReqPermissionStates, idx, nReqPermissionState));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "reqPermissionStates",
-        nReqPermissionStates));
 
     napi_value nIsCompressNativeLibs;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, false, &nIsCompressNativeLibs));
@@ -2639,11 +2627,6 @@ static void ConvertInstallResult(InstallResult &installResult)
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT);
             installResult.resultMsg = "STATUS_FAILED_NO_SPACE_LEFT";
-            break;
-        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GRANT_REQUEST_PERMISSIOMS_FAILED):
-        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED):
-            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED);
-            installResult.resultMsg = "STATUS_GRANT_REQUEST_PERMISSIONS_FAILED";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_USER_NOT_EXIST):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_NOT_EXIST);
@@ -4695,7 +4678,7 @@ void CreateDisplayOrientationObject(napi_env env, napi_value value)
     napi_value nFollowrecent;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::FOLLOWRECENT), &nFollowrecent));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FOLLOW_RECENT", nFollowrecent));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FOLLOWRECENT", nFollowrecent));
 }
 
 void CreateLaunchModeObject(napi_env env, napi_value value)
@@ -4820,84 +4803,20 @@ void CreateQueryShortCutFlagObject(napi_env env, napi_value value)
 
 void CreateBundleFlagObject(napi_env env, napi_value value)
 {
-    napi_value nGetAllApplicationInfo;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-                                                 static_cast<int32_t>(ApplicationFlag::GET_ALL_APPLICATION_INFO),
-                                                 &nGetAllApplicationInfo));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_ALL_APPLICATION_INFO", nGetAllApplicationInfo));
-
-    napi_value nGetBundleDefault;
+    napi_value nDefault;
     NAPI_CALL_RETURN_VOID(
-        env, napi_create_int32(env, static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT), &nGetBundleDefault));
+        env, napi_create_int32(env, static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT), &nDefault));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_DEFAULT", nDefault));
+    napi_value nWithAbilities;
     NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_BUNDLE_DEFAULT", nGetBundleDefault));
-    napi_value nGetBundleWithAbilities;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-                                                 static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_ABILITIES),
-                                                 &nGetBundleWithAbilities));
+        env, napi_create_int32(env, static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_ABILITIES), &nWithAbilities));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_WITH_ABILITIES", nWithAbilities));
+    napi_value nWithPermission;
     NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_BUNDLE_WITH_ABILITIES", nGetBundleWithAbilities));
-    napi_value nGetBundleWithRequestedPermission;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-                                                 static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION),
-                                                 &nGetBundleWithRequestedPermission));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(
-            env, value, "GET_BUNDLE_WITH_REQUESTED_PERMISSION", nGetBundleWithRequestedPermission));
-
-    napi_value nGetAbilityInfoWithPermission;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env,
-                          static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_PERMISSION),
-                          &nGetAbilityInfoWithPermission));
+        env, napi_create_int32(
+            env, static_cast<int32_t>(BundleFlag::GET_APPLICATION_INFO_WITH_PERMISSION), &nWithPermission));
     NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_PERMISSION", nGetAbilityInfoWithPermission));
-    napi_value nGetAbilityInfoWithApplication;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env,
-                          static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION),
-                          &nGetAbilityInfoWithApplication));
-    NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_APPLICATION", nGetAbilityInfoWithApplication));
-    napi_value nGetAbilityInfoSystemappOnly;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-                                                 static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_SYSTEMAPP_ONLY),
-                                                 &nGetAbilityInfoSystemappOnly));
-    NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_SYSTEMAPP_ONLY", nGetAbilityInfoSystemappOnly));
-    napi_value nGetAbilityInfoWithMetadata;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-                                                 static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA),
-                                                 &nGetAbilityInfoWithMetadata));
-    NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_METADATA", nGetAbilityInfoWithMetadata));
-    napi_value nGetAbilityInfoWithDisable;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-                                                 static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE),
-                                                 &nGetAbilityInfoWithDisable));
-    NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_DISABLE", nGetAbilityInfoWithDisable));
-
-    napi_value nGetApplicationInfoWithPermission;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION),
-            &nGetApplicationInfoWithPermission));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env,
-                                                       value,
-                                                       "GET_APPLICATION_INFO_WITH_PERMISSION",
-                                                       nGetApplicationInfoWithPermission));
-    napi_value nGetApplicationInfoWithMetadata;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA),
-            &nGetApplicationInfoWithMetadata));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_METADATA", nGetApplicationInfoWithMetadata));
-    napi_value nGetApplicationInfoWithDisable;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE),
-            &nGetApplicationInfoWithDisable));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_DISABLE", nGetApplicationInfoWithDisable));
+        env, napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_PERMISSION", nWithPermission));
 }
 
 void CreateInstallErrorCodeObject(napi_env env, napi_value value)
