@@ -36,6 +36,7 @@ const std::string TASK_REGISTER_APP_STATE_CALLBACK = "RegisterAppStateCallbackTa
 const std::string TASK_STOP_ALL_PROCESS = "StopAllProcessTask";
 const std::string TASK_ABILITY_BEHAVIOR_ANALYSIS = "AbilityBehaviorAnalysisTask";
 const std::string TASK_KILL_PROCESS_BY_ABILITYTOKEN = "KillProcessByAbilityTokenTask";
+const std::string TASK_KILL_PROCESSES_BY_USERID = "KillProcessesByUserIdTask";
 const std::string TASK_KILL_APPLICATION = "KillApplicationTask";
 };  // namespace
 
@@ -122,9 +123,13 @@ void AmsMgrScheduler::AbilityBehaviorAnalysis(const sptr<IRemoteObject> &token, 
     if (!IsReady()) {
         return;
     }
-    std::function<void()> abilityBehaviorAnalysisFunc =
-        std::bind(&AppMgrServiceInner::AbilityBehaviorAnalysis, amsMgrServiceInner_, token, preToken, visibility,
-                  perceptibility, connectionState);
+    std::function<void()> abilityBehaviorAnalysisFunc = std::bind(&AppMgrServiceInner::AbilityBehaviorAnalysis,
+        amsMgrServiceInner_,
+        token,
+        preToken,
+        visibility,
+        perceptibility,
+        connectionState);
     amsHandler_->PostTask(abilityBehaviorAnalysisFunc, TASK_ABILITY_BEHAVIOR_ANALYSIS);
 }
 
@@ -138,6 +143,16 @@ void AmsMgrScheduler::KillProcessByAbilityToken(const sptr<IRemoteObject> &token
     amsHandler_->PostTask(killProcessByAbilityTokenFunc, TASK_KILL_PROCESS_BY_ABILITYTOKEN);
 }
 
+void AmsMgrScheduler::KillProcessesByUserId(int32_t userId)
+{
+    if (!IsReady()) {
+        return;
+    }
+    std::function<void()> killProcessesByUserIdFunc =
+        std::bind(&AppMgrServiceInner::KillProcessesByUserId, amsMgrServiceInner_, userId);
+    amsHandler_->PostTask(killProcessesByUserIdFunc, TASK_KILL_PROCESSES_BY_USERID);
+}
+
 void AmsMgrScheduler::AbilityAttachTimeOut(const sptr<IRemoteObject> &token)
 {
     APP_LOGI("AmsMgrScheduler AttachTimeOut begin");
@@ -146,7 +161,6 @@ void AmsMgrScheduler::AbilityAttachTimeOut(const sptr<IRemoteObject> &token)
     }
     auto task = [=]() { amsMgrServiceInner_->HandleAbilityAttachTimeOut(token); };
     amsHandler_->PostTask(task);
-    APP_LOGI("AmsMgrScheduler AttachTimeOut end");
 }
 
 void AmsMgrScheduler::PrepareTerminate(const sptr<IRemoteObject> &token)
@@ -157,7 +171,6 @@ void AmsMgrScheduler::PrepareTerminate(const sptr<IRemoteObject> &token)
     }
     auto task = [=]() { amsMgrServiceInner_->PrepareTerminate(token); };
     amsHandler_->PostTask(task);
-    APP_LOGI("AmsMgrScheduler PrepareTerminate end");
 }
 
 int32_t AmsMgrScheduler::KillApplication(const std::string &bundleName)
