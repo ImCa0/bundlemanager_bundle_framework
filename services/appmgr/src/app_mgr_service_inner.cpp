@@ -1149,10 +1149,12 @@ void AppMgrServiceInner::StartProcess(const std::string &appName, const std::str
         return;
     }
 
+    int32_t userId = (uid / 200000);
     AppSpawnStartMsg startMsg;
     BundleInfo bundleInfo;
     std::vector<AppExecFwk::BundleInfo> bundleInfos;
-    bool bundleMgrResult = bundleMgr_->GetBundleInfos(AppExecFwk::BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos);
+    bool bundleMgrResult =
+	    bundleMgr_->GetBundleInfos(AppExecFwk::BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos, userId);
     if (!bundleMgrResult) {
         APP_LOGE("GetBundleInfo is fail");
         return;
@@ -1168,6 +1170,7 @@ void AppMgrServiceInner::StartProcess(const std::string &appName, const std::str
     }
     startMsg.uid = (*bundleInfoIter).uid;
     startMsg.gid = (*bundleInfoIter).gid;
+    APP_LOGI("GetBundleInfo info, uid=%{public}d, gid=%{public}d", bundleInfo.uid, bundleInfo.gid);
 
     bundleMgrResult = bundleMgr_->GetBundleGidsByUid(bundleName, uid, startMsg.gids);
     if (!bundleMgrResult) {
