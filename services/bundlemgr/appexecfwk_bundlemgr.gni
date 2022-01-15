@@ -48,6 +48,6 @@ bundle_install_deps = [
 ]
 
 bundle_install_external_deps = [
-  "aafwk_standard:want",
+  "ability_runtime:want",
   #"communication:ipc_core",
 ]
