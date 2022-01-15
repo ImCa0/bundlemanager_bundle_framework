@@ -12,8 +12,5 @@
 # limitations under the License.
 
 group("services_target") {
-  deps = [
-    "appmgr:ams_target",
-    "formmgr:fms_target",
-  ]
+  deps = []
 }
