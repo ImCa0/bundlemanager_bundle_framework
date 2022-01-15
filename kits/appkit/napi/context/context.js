@@ -13,6 +13,52 @@
  * limitations under the License.
  */
 
+class EventHub {
+    constructor() {
+        this.obj = {};
+    }
+
+    on(event, callback) {
+        if ((typeof(event) != 'string') || (typeof(callback) != 'function')) {
+            return;
+        }
+        if (!this.obj[event]) {
+            this.obj[event] = [];
+        }
+        let index = this.obj[event].indexOf(callback);
+        if (index == -1) {
+            this.obj[event].push(callback);
+        }
+    }
+
+    off(event, callback) {
+        if (typeof(event) != 'string') {
+            return;
+        }
+        if (this.obj[event]) {
+            if (callback) {
+                let index = this.obj[event].indexOf(callback);
+                if (index > -1) {
+                    this.obj[event].splice(index, 1);
+                }
+            } else {
+                this.obj[event].length = 0;
+            }
+        }
+    }
+
+    fire(event, ...args) {
+        if (typeof(event) != 'string') {
+            return;
+        }
+        if (this.obj[event]) {
+            this.obj[event].map((callback) => {
+                callback(...args);
+            });
+        }
+    }
+}
+
 class Context {
     constructor(obj) {
         this.__context_impl__ = obj
@@ -26,6 +72,7 @@ class Context {
         this.databaseDir = obj.databaseDir
         this.storageDir = obj.storageDir
         this.bundleCodeDir = obj.bundleCodeDir
+        this.eventHub = new EventHub()
     }
 
     createBundleContext(bundleName) {
