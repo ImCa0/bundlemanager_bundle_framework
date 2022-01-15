@@ -16,6 +16,7 @@
 #include "inner_bundle_info.h"
 
 #include <regex>
+#include "bundle_mgr_client.h"
 #include "bundle_permission_mgr.h"
 #include "common_profile.h"
 
@@ -1461,7 +1462,8 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
                 first = true;
             }
             auto &abilityInfo = hapInfo.abilityInfos.emplace_back(ability.second);
-            GetApplicationInfo(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+            GetApplicationInfo(
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
         }
     }
     for (const auto &extension : baseExtensionInfos_) {
@@ -1479,7 +1481,7 @@ std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfo(
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName) && (abilityInfo.name == abilityName)) {
             GetApplicationInfo(
-                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
             return abilityInfo;
         }
     }
@@ -1499,7 +1501,7 @@ std::optional<std::vector<AbilityInfo>> InnerBundleInfo::FindAbilityInfos(
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName)) {
             GetApplicationInfo(
-                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
             abilitys.emplace_back(abilityInfo);
         }
     }
@@ -1522,7 +1524,7 @@ void InnerBundleInfo::FindAbilityInfosForClone(const std::string &bundleName,
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName && (abilityInfo.name == abilityName))) {
             GetApplicationInfo(
-                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
             abilitys.emplace_back(abilityInfo);
         }
     }
@@ -1764,7 +1766,8 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         if (info.second.isEntry) {
             appInfo.entryDir = info.second.modulePath;
         }
-        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_PERMS) == GET_APPLICATION_INFO_WITH_PERMS) {
+        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_PERMISSION) ==
+            GET_APPLICATION_INFO_WITH_PERMISSION) {
             if (isNewVersion_) {
                 std::transform(info.second.requestPermissions.begin(),
                     info.second.requestPermissions.end(),
@@ -1924,6 +1927,46 @@ void InnerBundleInfo::GetFormsInfoByApp(std::vector<FormInfo> &formInfos) const
 
 void InnerBundleInfo::GetShortcutInfos(std::vector<ShortcutInfo> &shortcutInfos) const
 {
+    if (isNewVersion_) {
+        AbilityInfo abilityInfo;
+        GetMainAbilityInfo(abilityInfo);
+        if (!abilityInfo.resourcePath.empty() && abilityInfo.metadata.size() > 0) {
+            std::vector<std::string> rawJson;
+            BundleMgrClient bundleMgrClient;
+            bool ret = false; // to do
+            if (ret == false) {
+                APP_LOGD("GetResConfigFile return false");
+                return;
+            }
+            if (rawJson.size() == 0) {
+                APP_LOGD("rawJson size 0. skip.");
+                return;
+            }
+            nlohmann::json jsonObject = nlohmann::json::parse(rawJson[0], nullptr, false);
+            if (jsonObject.is_discarded()) {
+                APP_LOGE("shortcuts json invalid");
+                return;
+            }
+            ShortcutJson shortcutJson = jsonObject.get<ShortcutJson>();
+            for (const Shortcut &item : shortcutJson.shortcuts) {
+                ShortcutInfo shortcutInfo;
+                shortcutInfo.id = item.shortcutId;
+                shortcutInfo.bundleName = abilityInfo.bundleName;
+                shortcutInfo.icon = item.icon;
+                shortcutInfo.label = item.label;
+                shortcutInfo.iconId = item.iconId;
+                shortcutInfo.labelId = item.labelId;
+                for (const ShortcutWant &shortcutWant : item.wants) {
+                    ShortcutIntent shortcutIntent;
+                    shortcutIntent.targetBundle = shortcutWant.bundleName;
+                    shortcutIntent.targetClass = shortcutWant.abilityName;
+                    shortcutInfo.intents.emplace_back(shortcutIntent);
+                }
+                shortcutInfos.emplace_back(shortcutInfo);
+            }
+        }
+        return;
+    }
     for (const auto &shortcut : shortcutInfos_) {
         shortcutInfos.emplace_back(shortcut.second);
     }
@@ -2157,9 +2200,7 @@ void InnerBundleInfo::GetDistributedBundleInfo(DistributedBundleInfo &distribute
     for (const auto &innerBundleUserInfo : innerBundleUserInfos_) {
         BundleUserInfo bundleUserInfo = innerBundleUserInfo.second.bundleUserInfo;
         for (const auto &item : baseAbilityInfos_) {
-            if (item.second.enabled) {
-                bundleUserInfo.enabledAbilities.emplace_back(item.second.name);
-            }
+            bundleUserInfo.abilities.emplace_back(item.second.name);
         }
         distributedBundleInfo.bundleUserInfos.emplace_back(bundleUserInfo);
     }

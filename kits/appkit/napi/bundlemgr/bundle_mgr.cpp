@@ -703,25 +703,18 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         env, napi_set_named_property(env, objBundleInfo, "entryInstallationFree", nEntryInstallationFree));
 }
 
-static void ConvertUserInfo(napi_env env, napi_value objUserInfo, const BundleUserInfo &userInfo)
+static void ConvertDistributedAbilityInfo(napi_env env, napi_value objDistributedAbilityInfo,
+    const std::string bundleName, const std::string abilityName)
 {
-    napi_value nUserId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, userInfo.userId, &nUserId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objUserInfo, "userId", nUserId));
+    napi_value nBundleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objDistributedAbilityInfo, "bundleName", nBundleName));
 
-    napi_value nEnable;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, userInfo.enabled, &nEnable));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objUserInfo, "enable", nEnable));
-
-    napi_value nEnableAbilities;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nEnableAbilities));
-    for (size_t idx = 0; idx < userInfo.enabledAbilities.size(); idx++) {
-        napi_value nName;
-        NAPI_CALL_RETURN_VOID(
-            env, napi_create_string_utf8(env, userInfo.enabledAbilities[idx].c_str(), NAPI_AUTO_LENGTH, &nName));
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nEnableAbilities, idx, nName));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objUserInfo, "enabledAbilities", nEnableAbilities));
+    napi_value nName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, abilityName.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objDistributedAbilityInfo, "name", nName));
 }
 
 static void ConvertDistributedBundleInfo(
@@ -732,10 +725,6 @@ static void ConvertDistributedBundleInfo(
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, distributedBundleInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "name", nName));
-
-    napi_value nVersion;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, distributedBundleInfo.version, &nVersion));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "version", nVersion));
 
     napi_value nVersionCode;
     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, distributedBundleInfo.versionCode, &nVersionCode));
@@ -766,20 +755,20 @@ static void ConvertDistributedBundleInfo(
         env, napi_create_string_utf8(env, distributedBundleInfo.appId.c_str(), NAPI_AUTO_LENGTH, &nAppId));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "appId", nAppId));
 
-    napi_value nMainAbility;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, distributedBundleInfo.mainAbility.c_str(), NAPI_AUTO_LENGTH, &nMainAbility));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "mainAbility", nMainAbility));
-
-    napi_value nUserInfos;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nUserInfos));
+    napi_value nAbilityInfos;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nAbilityInfos));
     for (size_t idx = 0; idx < distributedBundleInfo.bundleUserInfos.size(); idx++) {
-        napi_value objUserInfo;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objUserInfo));
-        ConvertUserInfo(env, objUserInfo, distributedBundleInfo.bundleUserInfos[idx]);
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nUserInfos, idx, objUserInfo));
+        for (size_t idx1 = 0; idx1 < distributedBundleInfo.bundleUserInfos[idx].abilities.size(); idx1++) {
+            napi_value nAbilityInfo;
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nAbilityInfo));
+            ConvertDistributedAbilityInfo(env,
+                                          nAbilityInfo,
+                                          distributedBundleInfo.name,
+                                          distributedBundleInfo.bundleUserInfos[idx].abilities[idx1]);
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nAbilityInfos, idx1, nAbilityInfo));
+        }
     }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "userInfos", nUserInfos));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleInfo, "abilityInfo", nAbilityInfos));
 }
 
 static void ConvertFormCustomizeData(napi_env env, napi_value objformInfo, const FormCustomizeData &customizeData)
@@ -4706,7 +4695,7 @@ void CreateDisplayOrientationObject(napi_env env, napi_value value)
     napi_value nFollowrecent;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::FOLLOWRECENT), &nFollowrecent));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FOLLOWRECENT", nFollowrecent));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FOLLOW_RECENT", nFollowrecent));
 }
 
 void CreateLaunchModeObject(napi_env env, napi_value value)
@@ -4831,20 +4820,84 @@ void CreateQueryShortCutFlagObject(napi_env env, napi_value value)
 
 void CreateBundleFlagObject(napi_env env, napi_value value)
 {
-    napi_value nDefault;
+    napi_value nGetAllApplicationInfo;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(ApplicationFlag::GET_ALL_APPLICATION_INFO),
+                                                 &nGetAllApplicationInfo));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_ALL_APPLICATION_INFO", nGetAllApplicationInfo));
+
+    napi_value nGetBundleDefault;
     NAPI_CALL_RETURN_VOID(
-        env, napi_create_int32(env, static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT), &nDefault));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_DEFAULT", nDefault));
-    napi_value nWithAbilities;
+        env, napi_create_int32(env, static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT), &nGetBundleDefault));
     NAPI_CALL_RETURN_VOID(
-        env, napi_create_int32(env, static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_ABILITIES), &nWithAbilities));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_WITH_ABILITIES", nWithAbilities));
-    napi_value nWithPermission;
+        env, napi_set_named_property(env, value, "GET_BUNDLE_DEFAULT", nGetBundleDefault));
+    napi_value nGetBundleWithAbilities;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_ABILITIES),
+                                                 &nGetBundleWithAbilities));
     NAPI_CALL_RETURN_VOID(
-        env, napi_create_int32(
-            env, static_cast<int32_t>(BundleFlag::GET_APPLICATION_INFO_WITH_PERMISSION), &nWithPermission));
+        env, napi_set_named_property(env, value, "GET_BUNDLE_WITH_ABILITIES", nGetBundleWithAbilities));
+    napi_value nGetBundleWithRequestedPermission;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION),
+                                                 &nGetBundleWithRequestedPermission));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(
+            env, value, "GET_BUNDLE_WITH_REQUESTED_PERMISSION", nGetBundleWithRequestedPermission));
+
+    napi_value nGetAbilityInfoWithPermission;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env,
+                          static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_PERMISSION),
+                          &nGetAbilityInfoWithPermission));
     NAPI_CALL_RETURN_VOID(
-        env, napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_PERMISSION", nWithPermission));
+        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_PERMISSION", nGetAbilityInfoWithPermission));
+    napi_value nGetAbilityInfoWithApplication;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env,
+                          static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION),
+                          &nGetAbilityInfoWithApplication));
+    NAPI_CALL_RETURN_VOID(
+        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_APPLICATION", nGetAbilityInfoWithApplication));
+    napi_value nGetAbilityInfoSystemappOnly;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_SYSTEMAPP_ONLY),
+                                                 &nGetAbilityInfoSystemappOnly));
+    NAPI_CALL_RETURN_VOID(
+        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_SYSTEMAPP_ONLY", nGetAbilityInfoSystemappOnly));
+    napi_value nGetAbilityInfoWithMetadata;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA),
+                                                 &nGetAbilityInfoWithMetadata));
+    NAPI_CALL_RETURN_VOID(
+        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_METADATA", nGetAbilityInfoWithMetadata));
+    napi_value nGetAbilityInfoWithDisable;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE),
+                                                 &nGetAbilityInfoWithDisable));
+    NAPI_CALL_RETURN_VOID(
+        env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_DISABLE", nGetAbilityInfoWithDisable));
+
+    napi_value nGetApplicationInfoWithPermission;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION),
+            &nGetApplicationInfoWithPermission));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env,
+                                                       value,
+                                                       "GET_APPLICATION_INFO_WITH_PERMISSION",
+                                                       nGetApplicationInfoWithPermission));
+    napi_value nGetApplicationInfoWithMetadata;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA),
+            &nGetApplicationInfoWithMetadata));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_METADATA", nGetApplicationInfoWithMetadata));
+    napi_value nGetApplicationInfoWithDisable;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE),
+            &nGetApplicationInfoWithDisable));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_DISABLE", nGetApplicationInfoWithDisable));
 }
 
 void CreateInstallErrorCodeObject(napi_env env, napi_value value)
