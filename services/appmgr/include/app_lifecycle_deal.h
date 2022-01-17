@@ -46,7 +46,7 @@ public:
      *
      * @return
      */
-    void AddAbilityStage(const HapModuleInfo &abilityStage);
+    void AddAbilityStageInfo(const HapModuleInfo &abilityStage);
 
     /**
      * LaunchAbility, call ScheduleLaunchAbility() through proxy project,

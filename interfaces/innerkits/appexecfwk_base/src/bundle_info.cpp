@@ -31,7 +31,6 @@ const std::string BUNDLE_INFO_IS_NATIVE_APP = "isNativeApp";
 const std::string BUNDLE_INFO_IS_DIFFERENT_NAME = "isDifferentName";
 const std::string BUNDLE_INFO_APPLICATION_INFO = "applicationInfo";
 const std::string BUNDLE_INFO_ABILITY_INFOS = "abilityInfos";
-const std::string BUNDLE_INFO_EXTENSION_ABILITY_INFOS = "extensionAbilityInfo";
 const std::string BUNDLE_INFO_JOINT_USERID = "jointUserId";
 const std::string BUNDLE_INFO_VERSION_CODE = "versionCode";
 const std::string BUNDLE_INFO_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
@@ -157,7 +156,6 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     }
 
     int32_t hapModuleInfosSize = parcel.ReadInt32();
-    APP_LOGE("HapModuleInfo size is %{public}d", hapModuleInfosSize);
     for (int32_t i = 0; i < hapModuleInfosSize; i++) {
         std::unique_ptr<HapModuleInfo> hapModuleInfo(parcel.ReadParcelable<HapModuleInfo>());
         if (!hapModuleInfo) {
@@ -165,21 +163,6 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
             return false;
         }
         hapModuleInfos.emplace_back(*hapModuleInfo);
-    }
-
-    int32_t extensionInfoSize = parcel.ReadInt32();
-    for (int32_t i = 0; i < extensionInfoSize; ++i) {
-        std::unique_ptr<ExtensionAbilityInfo> info(parcel.ReadParcelable<ExtensionAbilityInfo>());
-        if (!info) {
-            APP_LOGE("ReadParcelable<ExtensionAbilityInfo> failed");
-            return false;
-        }
-        extensionInfos.emplace_back(*info);
-    }
-
-    int32_t reqPermissionStatesSize = parcel.ReadInt32();
-    for (int32_t i = 0; i < reqPermissionStatesSize; ++i) {
-        reqPermissionStates.emplace_back(parcel.ReadInt32());
     }
     return true;
 }
@@ -266,16 +249,6 @@ bool BundleInfo::Marshalling(Parcel &parcel) const
     for (auto &hapModuleInfo : hapModuleInfos) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &hapModuleInfo);
     }
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, extensionInfos.size());
-    for (auto &info : extensionInfos) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &info);
-    }
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, reqPermissionStates.size());
-    for (auto &states : reqPermissionStates) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, states);
-    }
     return true;
 }
 
@@ -302,7 +275,6 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
         {BUNDLE_INFO_IS_DIFFERENT_NAME, bundleInfo.isDifferentName},
         {BUNDLE_INFO_APPLICATION_INFO, bundleInfo.applicationInfo},
         {BUNDLE_INFO_ABILITY_INFOS, bundleInfo.abilityInfos},
-        {BUNDLE_INFO_EXTENSION_ABILITY_INFOS, bundleInfo.extensionInfos},
         {BUNDLE_INFO_JOINT_USERID, bundleInfo.jointUserId},
         {BUNDLE_INFO_VERSION_CODE, bundleInfo.versionCode},
         {BUNDLE_INFO_MIN_COMPATIBLE_VERSION_CODE, bundleInfo.minCompatibleVersionCode},
@@ -634,14 +606,6 @@ void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<ExtensionAbilityInfo>>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_INFO_EXTENSION_ABILITY_INFOS,
-        bundleInfo.extensionInfos,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
 }
 
 }  // namespace AppExecFwk

@@ -358,10 +358,10 @@ void MainThread::ScheduleLaunchApplication(const AppLaunchData &data)
     APP_LOGI("MainThread::scheduleLaunchApplication end.");
 }
 
-void MainThread::ScheduleAbilityStage(const HapModuleInfo &abilityStage)
+void MainThread::ScheduleAbilityStageInfo(const HapModuleInfo &abilityStage)
 {
     APP_LOGI("MainThread::ScheduleAbilityStageInfo start");
-    auto task = [appThread = this, abilityStage]() { appThread->HandleAbilityStage(abilityStage);};
+    auto task = [appThread = this, abilityStage]() { appThread->HandleAbilityStageInfo(abilityStage);};
     if (!mainHandler_->PostTask(task)) {
         APP_LOGE("MainThread::ScheduleAbilityStageInfo PostTask task failed");
     }
@@ -535,10 +535,6 @@ void MainThread::HandleTerminateApplicationLocal()
     if (runner == nullptr) {
         APP_LOGE("MainThread::HandleTerminateApplicationLocal get manHandler error");
         return;
-    }
-
-    if (watchDogHandler_ != nullptr) {
-        watchDogHandler_->Stop();
     }
     int ret = runner->Stop();
     if (ret != ERR_OK) {
@@ -808,25 +804,8 @@ void MainThread::HandleLaunchApplication(const AppLaunchData &appLaunchData)
     APP_LOGI("MainThread::handleLaunchApplication called end.");
 }
 
-void MainThread::HandleAbilityStage(const HapModuleInfo &abilityStage)
-{
-    APP_LOGI("MainThread::HandleAbilityStageInfo");
-    if (!application_) {
-        APP_LOGE("application_ is nullptr");
-        return;
-    }
-    auto ref = application_->AddAbilityStage(abilityStage);
-    if (!ref) {
-        APP_LOGE("AddAbilityStage Failed ");
-        return;
-    }
-
-    if (!appMgr_ || !applicationImpl_) {
-        APP_LOGE("appMgr_ is nullptr");
-        return;
-    }
-    appMgr_->AddAbilityStageDone(applicationImpl_->GetRecordId());
-}
+void MainThread::HandleAbilityStageInfo(const HapModuleInfo &abilityStage)
+{}
 
 /**
  *
@@ -923,6 +902,7 @@ void MainThread::HandleCleanAbilityLocal(const sptr<IRemoteObject> &token)
     abilityRecordMgr_->RemoveAbilityRecord(token);
 #ifdef APP_ABILITY_USE_TWO_RUNNER
     std::shared_ptr<EventRunner> runner = record->GetEventRunner();
+
     if (runner != nullptr) {
         int ret = runner->Stop();
         if (ret != ERR_OK) {
@@ -972,6 +952,7 @@ void MainThread::HandleCleanAbility(const sptr<IRemoteObject> &token)
     abilityRecordMgr_->RemoveAbilityRecord(token);
 #ifdef APP_ABILITY_USE_TWO_RUNNER
     std::shared_ptr<EventRunner> runner = record->GetEventRunner();
+
     if (runner != nullptr) {
         int ret = runner->Stop();
         if (ret != ERR_OK) {
@@ -1069,9 +1050,6 @@ void MainThread::HandleTerminateApplication()
         return;
     }
 
-    if (watchDogHandler_ != nullptr) {
-        watchDogHandler_->Stop();
-    }
     APP_LOGI("MainThread::handleTerminateApplication before stop runner");
     int ret = runner->Stop();
     APP_LOGI("MainThread::handleTerminateApplication after stop runner");
@@ -1136,26 +1114,18 @@ void MainThread::HandleConfigurationUpdated(const Configuration &config)
     APP_LOGI("MainThread::HandleConfigurationUpdated called end.");
 }
 
-void MainThread::Init(const std::shared_ptr<EventRunner> &runner, const std::shared_ptr<EventRunner> &watchDogRunner)
+void MainThread::Init(const std::shared_ptr<EventRunner> &runner)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("MainThread:Init Start");
     mainHandler_ = std::make_shared<MainHandler>(runner, this);
-    watchDogHandler_ = std::make_shared<WatchDog>(watchDogRunner);
     auto task = [appThread = this]() {
         APP_LOGI("MainThread:MainHandler Start");
         appThread->SetRunnerStarted(true);
     };
-    auto taskWatchDog = []() {
-        APP_LOGI("MainThread:WatchDogHandler Start");
-    };
     if (!mainHandler_->PostTask(task)) {
         APP_LOGE("MainThread::Init PostTask task failed");
     }
-    if (!watchDogHandler_->PostTask(taskWatchDog)) {
-        APP_LOGE("MainThread::Init WatchDog postTask task failed");
-    }
-    watchDogHandler_->Init(mainHandler_, watchDogHandler_);
     APP_LOGI("MainThread:Init before CreateRunner.");
     TaskHandlerClient::GetInstance()->CreateRunner();
     APP_LOGI("MainThread:Init after CreateRunner.");
@@ -1171,11 +1141,6 @@ void MainThread::Start()
         APP_LOGE("MainThread::main called start");
         return;
     }
-    std::shared_ptr<EventRunner> runnerWatchDog = EventRunner::Create("WatchDogRunner");
-    if (runnerWatchDog == nullptr) {
-        APP_LOGE("MainThread::Start runnerWatchDog is nullptr");
-        return;
-    }
     sptr<MainThread> thread = sptr<MainThread>(new (std::nothrow) MainThread());
     if (thread == nullptr) {
         APP_LOGE("MainThread::static failed. new MainThread failed");
@@ -1183,7 +1148,7 @@ void MainThread::Start()
     }
 
     APP_LOGI("MainThread::main called start Init");
-    thread->Init(runner, runnerWatchDog);
+    thread->Init(runner);
     APP_LOGI("MainThread::main called end Init");
 
     APP_LOGI("MainThread::main called start Attach");
@@ -1211,12 +1176,7 @@ MainThread::MainHandler::MainHandler(const std::shared_ptr<EventRunner> &runner,
  *
  */
 void MainThread::MainHandler::ProcessEvent(const OHOS::AppExecFwk::InnerEvent::Pointer &event)
-{
-    auto eventId = event->GetInnerEventId();
-    if (eventId == MAIN_THREAD_IS_ALIVE) {
-        WatchDog::GetCurrentHandler()->SendEvent(MAIN_THREAD_IS_ALIVE);
-    }
-}
+{}
 
 /**
  *

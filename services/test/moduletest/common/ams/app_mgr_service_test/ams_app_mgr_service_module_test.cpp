@@ -63,7 +63,7 @@ public:
     {}
     void ScheduleProcessSecurityExit() override
     {}
-    void ScheduleAbilityStage(const HapModuleInfo &) override
+    void ScheduleAbilityStageInfo(const HapModuleInfo &) override
     {}
 };
 class AppMgrServiceModuleTest : public testing::Test {

@@ -24,7 +24,7 @@
 #include "bundle_info.h"
 #include "common_event_info.h"
 #include "common_profile.h"
-#include "extension_ability_info.h"
+#include "extension_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "inner_bundle_user_info.h"
@@ -248,20 +248,6 @@ public:
     std::optional<std::vector<AbilityInfo>> FindAbilityInfos(
         const std::string &bundleName, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
-     * @brief Find extensionInfo by bundle name and extension name.
-     * @param bundleName Indicates the bundle name.
-     * @param extensionName Indicates the extension name
-     * @return Returns the ExtensionAbilityInfo object if find it; returns null otherwise.
-     */
-    std::optional<ExtensionAbilityInfo> FindExtensionInfo(
-        const std::string &bundleName, const std::string &extensionName) const;
-    /**
-     * @brief Find extensionInfos by bundle name.
-     * @param bundleName Indicates the bundle name.
-     * @return Returns the ExtensionAbilityInfo array if find it; returns null otherwise.
-     */
-    std::optional<std::vector<ExtensionAbilityInfo>> FindExtensionInfos(const std::string &bundleName) const;
-    /**
      * @brief Find abilityInfo of list for clone by bundle name and ability name.
      * @param bundleName Indicates the bundle name.
      * @param abilityName Indicates the ability name
@@ -287,7 +273,8 @@ public:
         }
     }
 
-    void AddModuleExtensionInfos(const std::map<std::string, ExtensionAbilityInfo> &extensionInfos)
+
+    void AddModuleExtensionInfos(const std::map<std::string, ExtensionInfo> &extensionInfos)
     {
         for (const auto &extensionInfo : extensionInfos) {
             baseExtensionInfos_.try_emplace(extensionInfo.first, extensionInfo.second);
@@ -304,6 +291,7 @@ public:
             skillInfos_.try_emplace(skills.first, skills.second);
         }
     }
+
     void AddModuleExtensionSkillInfos(const std::map<std::string, std::vector<Skill>> &extensionSkillInfos)
     {
         for (const auto &skills : extensionSkillInfos) {
@@ -550,11 +538,11 @@ public:
         baseAbilityInfos_.emplace(key, abilityInfo);
     }
     /**
-     * @brief Insert ExtensionAbilityInfo.
+     * @brief Insert ExtensionInfo.
      * @param key bundleName.moduleName.extensionName
      * @param extensionInfo value.
      */
-    void InsertExtensionInfo(const std::string &key, const ExtensionAbilityInfo &extensionInfo)
+    void InsertExtensionInfo(const std::string &key, const ExtensionInfo &extensionInfo)
     {
         baseExtensionInfos_.emplace(key, extensionInfo);
     }
@@ -1101,16 +1089,6 @@ public:
         return appFeature_;
     }
 
-    void SetAppPrivilegeLevel(const std::string &appPrivilegeLevel)
-    {
-        appPrivilegeLevel_ = appPrivilegeLevel;
-    }
-
-    std::string GetAppPrivilegeLevel() const
-    {
-        return appPrivilegeLevel_;
-    }
-
     void SetHasEntry(bool hasEntry)
     {
         hasEntry_ = hasEntry;
@@ -1242,20 +1220,6 @@ public:
     const std::map<std::string, std::vector<Skill>> &GetInnerSkillInfos() const
     {
         return skillInfos_;
-    }
-    /**
-     * @brief Obtains all extensionAbilityInfos.
-     */
-    const std::map<std::string, ExtensionAbilityInfo> &GetInnerExtensionInfos() const
-    {
-        return baseExtensionInfos_;
-    }
-    /**
-     * @brief Obtains all extensionSkillInfos.
-     */
-    const std::map<std::string, std::vector<Skill>> &GetExtensionSkillInfos() const
-    {
-        return  extensionSkillInfos_;
     }
     /**
      * @brief Set removable to indicate the bundle is removable or not.
@@ -1430,8 +1394,6 @@ public:
 private:
     void GetBundleWithAbilities(
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
-    void GetBundeleWithExtension(
-        int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void BuildDefaultUserInfo();
 
     // using for get
@@ -1447,7 +1409,6 @@ private:
     BundleInfo baseBundleInfo_;  // applicationInfo and abilityInfo empty
     std::string mainAbility_;
     std::string appFeature_;
-    std::string appPrivilegeLevel_ = Constants::EMPTY_STRING;
     bool hasEntry_ = false;
     bool canUninstall_ = true;
     bool isPreInstallApp_ = false;
@@ -1472,7 +1433,7 @@ private:
     std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
     // new version fields
     bool isNewVersion_ = false;
-    std::map<std::string, ExtensionAbilityInfo> baseExtensionInfos_;
+    std::map<std::string, ExtensionInfo> baseExtensionInfos_;
     std::map<std::string, std::vector<Skill>> extensionSkillInfos_;
 };
 
