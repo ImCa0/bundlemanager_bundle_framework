@@ -14,6 +14,7 @@
 group("services_target") {
   deps = [
     "appmgr:ams_target",
+    "dbms:dbms_target",
     "formmgr:fms_target",
   ]
 }
