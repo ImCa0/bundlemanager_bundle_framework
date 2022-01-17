@@ -853,15 +853,9 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         env, napi_set_named_property(env, objBundleInfo, "minCompatibleVersionCode", nMinCompatibleVersionCode));
 
     napi_value nEntryInstallationFree;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, bundleInfo.entryInstallationFree, &nEntryInstallationFree));
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, false, &nEntryInstallationFree));
     NAPI_CALL_RETURN_VOID(
         env, napi_set_named_property(env, objBundleInfo, "entryInstallationFree", nEntryInstallationFree));
-
-    napi_value nExtensionAbilityInfos;
-    napi_create_array_with_length(env, bundleInfo.extensionInfos.size(), &nExtensionAbilityInfos);
-    ConvertExtensionInfos(env, nExtensionAbilityInfos, bundleInfo.extensionInfos);
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(env, objBundleInfo, "extensionAbilityInfo", nExtensionAbilityInfos));
 }
 
 static void ConvertDistributedAbilityInfo(napi_env env, napi_value objDistributedAbilityInfo,
@@ -2646,72 +2640,54 @@ static bool ParseInstallParam(napi_env env, InstallParam &installParam, napi_val
         HILOG_ERROR("args type incorrect!");
         return false;
     }
-
     napi_value property = nullptr;
-    bool hasKey = false;
-    napi_has_named_property(env, args, "userId", &hasKey);
-    if (hasKey) {
-        status = napi_get_named_property(env, args, "userId", &property);
-        if (status != napi_ok) {
-            HILOG_ERROR("napi get named property error!");
-            return false;
-        }
-
-        napi_typeof(env, property, &valueType);
-        if (valueType != napi_number) {
-            HILOG_ERROR("param(userId) type incorrect!");
-            return false;
-        }
-
-        int userId = Constants::UNSPECIFIED_USERID;
-        NAPI_CALL(env, napi_get_value_int32(env, property, &userId));
-        installParam.userId = userId;
+    status = napi_get_named_property(env, args, "userId", &property);
+    if (status != napi_ok) {
+        HILOG_ERROR("cannot find property userId");
+        return false;
     }
+    napi_typeof(env, property, &valueType);
+    if (valueType != napi_number) {
+        HILOG_ERROR("param type incorrect!");
+        return false;
+    }
+    int userId = 0;
+    NAPI_CALL(env, napi_get_value_int32(env, property, &userId));
+    installParam.userId = userId;
     HILOG_INFO("ParseInstallParam userId=%{public}d.", installParam.userId);
 
     property = nullptr;
-    hasKey = false;
-    napi_has_named_property(env, args, "installFlag", &hasKey);
-    if (hasKey) {
-        status = napi_get_named_property(env, args, "installFlag", &property);
-        if (status != napi_ok) {
-            HILOG_ERROR("napi get named property error!");
-            return false;
-        }
-
-        napi_typeof(env, property, &valueType);
-        if (valueType != napi_number) {
-            HILOG_ERROR("param(installFlag) type incorrect!");
-            return false;
-        }
-
-        int installFlag = 0;
-        NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
-        installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
+    status = napi_get_named_property(env, args, "installFlag", &property);
+    if (status != napi_ok) {
+        HILOG_ERROR("cannot find property installFlag");
+        return false;
     }
+    napi_typeof(env, property, &valueType);
+    if (valueType != napi_number) {
+        HILOG_ERROR("param type incorrect!");
+        return false;
+    }
+    int installFlag = 0;
+    NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
+    installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
     HILOG_INFO("ParseInstallParam installFlag=%{public}d.", installParam.installFlag);
 
     property = nullptr;
-    hasKey = false;
-    napi_has_named_property(env, args, "isKeepData", &hasKey);
-    if (hasKey) {
-        status = napi_get_named_property(env, args, "isKeepData", &property);
-        if (status != napi_ok) {
-            HILOG_ERROR("napi get named property error!");
-            return false;
-        }
-
-        napi_typeof(env, property, &valueType);
-        if (valueType != napi_boolean) {
-            HILOG_ERROR("param(isKeepData) type incorrect!");
-            return false;
-        }
-
-        bool isKeepData = false;
-        NAPI_CALL(env, napi_get_value_bool(env, property, &isKeepData));
-        installParam.isKeepData = isKeepData;
+    status = napi_get_named_property(env, args, "isKeepData", &property);
+    if (status != napi_ok) {
+        HILOG_ERROR("cannot find property isKeepData");
+        return false;
     }
+    napi_typeof(env, property, &valueType);
+    if (valueType != napi_boolean) {
+        HILOG_ERROR("param type incorrect!");
+        return false;
+    }
+    bool isKeepData = false;
+    NAPI_CALL(env, napi_get_value_bool(env, property, &isKeepData));
+    installParam.isKeepData = isKeepData;
     HILOG_INFO("ParseInstallParam isKeepData=%{public}d.", installParam.isKeepData);
+
     return true;
 }
 
@@ -2870,7 +2846,6 @@ napi_value Install(napi_env env, napi_callback_info info)
     retFirst = ParseStringArray(env, bundleFilePaths, argv[PARAM0]);
     retSecond = ParseInstallParam(env, installParam, argv[PARAM1]);
     if (retFirst == nullptr || !retSecond) {
-        HILOG_ERROR("Install installParam error.");
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
     asyncCallbackInfo->hapFiles = bundleFilePaths;
@@ -2894,9 +2869,7 @@ napi_value Install(napi_env env, napi_callback_info info)
             [](napi_env env, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
                 if (!asyncCallbackInfo->errCode) {
-                    InnerInstall(env,
-                        asyncCallbackInfo->hapFiles,
-                        asyncCallbackInfo->installParam,
+                    InnerInstall(env, asyncCallbackInfo->hapFiles, asyncCallbackInfo->installParam,
                         asyncCallbackInfo->installResult);
                 }
             },
@@ -3008,28 +2981,22 @@ napi_value Recover(napi_env env, napi_callback_info info)
     HILOG_DEBUG("Recover by bundleName called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-        .errCode = 0,
-    };
-    if (asyncCallbackInfo == nullptr) {
-        return nullptr;
-    }
-
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     HILOG_DEBUG("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
-    if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        HILOG_ERROR("Recover installParam error.");
-        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    ParseInstallParam(env, installParam, argv[PARAM1]);
+    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
+        .env = env,
+        .asyncWork = nullptr,
+        .deferred = nullptr,
+        .bundleName = bundleName,
+        .installParam = installParam,
+    };
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
     }
-
-    asyncCallbackInfo->installParam = installParam;
-    asyncCallbackInfo->bundleName = bundleName;
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         HILOG_DEBUG("Recover by bundleName asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
@@ -3045,12 +3012,10 @@ napi_value Recover(napi_env env, napi_callback_info info)
             resourceName,
             [](napi_env env, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
-                if (!asyncCallbackInfo->errCode) {
-                    InnerRecover(env,
-                        asyncCallbackInfo->bundleName,
-                        asyncCallbackInfo->installParam,
-                        asyncCallbackInfo->installResult);
-                }
+                InnerRecover(env,
+                    asyncCallbackInfo->bundleName,
+                    asyncCallbackInfo->installParam,
+                    asyncCallbackInfo->installResult);
             },
             [](napi_env env, napi_status status, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
@@ -3058,25 +3023,17 @@ napi_value Recover(napi_env env, napi_callback_info info)
                 napi_value callback = 0;
                 napi_value undefined = 0;
                 napi_value callResult = 0;
-                if (!asyncCallbackInfo->errCode) {
-                    napi_create_object(env, &result[PARAM1]);
-                    ConvertInstallResult(asyncCallbackInfo->installResult);
-                    napi_value nResultMsg;
-                    napi_create_string_utf8(
-                        env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
-                    napi_value nResultCode;
-                    napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
-                    napi_set_named_property(env, result[PARAM1], "status", nResultCode);
-                    result[PARAM0] = GetCallbackErrorValue(
-                        env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
-                } else {
-                    napi_value nResultMsg;
-                    std::string msg = "error param type.";
-                    napi_create_string_utf8(env, msg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    result[PARAM0] = GetCallbackErrorValue(env, CODE_FAILED);
-                    napi_set_named_property(env, result[PARAM0], "Message", nResultMsg);
-                }
+                napi_create_object(env, &result[PARAM1]);
+                ConvertInstallResult(asyncCallbackInfo->installResult);
+                napi_value nResultMsg;
+                napi_create_string_utf8(
+                    env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
+                napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
+                napi_value nResultCode;
+                napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
+                napi_set_named_property(env, result[PARAM1], "status", nResultCode);
+                result[PARAM0] = GetCallbackErrorValue(
+                    env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
                 napi_get_undefined(env, &undefined);
                 napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
                 napi_call_function(env, undefined, callback, ARGS_SIZE_TWO, &result[PARAM0], &callResult);
@@ -3190,28 +3147,22 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
     HILOG_INFO("Uninstall called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-        .errCode = 0,
-    };
-    if (asyncCallbackInfo == nullptr) {
-        return nullptr;
-    }
-
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     HILOG_INFO("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
-    if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        HILOG_ERROR("Uninstall installParam error.");
-        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    ParseInstallParam(env, installParam, argv[PARAM1]);
+    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
+        .env = env,
+        .asyncWork = nullptr,
+        .deferred = nullptr,
+        .param = bundleName,
+        .installParam = installParam,
+    };
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
     }
-
-    asyncCallbackInfo->installParam = installParam;
-    asyncCallbackInfo->bundleName = bundleName;
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         HILOG_INFO("Uninstall asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
@@ -3227,12 +3178,8 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
             resourceName,
             [](napi_env env, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
-                if (!asyncCallbackInfo->errCode) {
-                    InnerUninstall(env,
-                        asyncCallbackInfo->bundleName,
-                        asyncCallbackInfo->installParam,
-                        asyncCallbackInfo->installResult);
-                }
+                InnerUninstall(
+                    env, asyncCallbackInfo->param, asyncCallbackInfo->installParam, asyncCallbackInfo->installResult);
             },
             [](napi_env env, napi_status status, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
@@ -3240,25 +3187,17 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
                 napi_value callback = 0;
                 napi_value undefined = 0;
                 napi_value callResult = 0;
-                if (!asyncCallbackInfo->errCode) {
-                    napi_create_object(env, &result[PARAM1]);
-                    ConvertInstallResult(asyncCallbackInfo->installResult);
-                    napi_value nResultMsg;
-                    napi_create_string_utf8(
-                        env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
-                    napi_value nResultCode;
-                    napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
-                    napi_set_named_property(env, result[PARAM1], "status", nResultCode);
-                    result[PARAM0] = GetCallbackErrorValue(
-                        env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
-                } else {
-                    napi_value nResultMsg;
-                    std::string msg = "error param type.";
-                    napi_create_string_utf8(env, msg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    result[PARAM0] = GetCallbackErrorValue(env, CODE_FAILED);
-                    napi_set_named_property(env, result[PARAM0], "Message", nResultMsg);
-                }
+                napi_create_object(env, &result[PARAM1]);
+                ConvertInstallResult(asyncCallbackInfo->installResult);
+                napi_value nResultMsg;
+                napi_create_string_utf8(
+                    env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
+                napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
+                napi_value nResultCode;
+                napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
+                napi_set_named_property(env, result[PARAM1], "status", nResultCode);
+                result[PARAM0] = GetCallbackErrorValue(
+                    env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
                 napi_get_undefined(env, &undefined);
                 napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
                 napi_call_function(env, undefined, callback, ARGS_SIZE_TWO, &result[PARAM0], &callResult);
@@ -5314,9 +5253,10 @@ static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_v
         HILOG_ERROR("args not object type");
         return false;
     }
+    napi_status status;
     napi_value prop = nullptr;
-    napi_get_named_property(env, args, "extensionAbilityName", &prop);
-    if (prop == nullptr) {
+    status = napi_get_named_property(env, args, "extensionAbilityName", &prop);
+    if (status != napi_ok) {
         HILOG_WARN("cannot find the property of extensionAbilityName");
     } else {
         napi_typeof(env, prop, &valueType);
@@ -5328,11 +5268,11 @@ static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_v
     }
 
     prop = nullptr;
-    napi_get_named_property(env, args, "extensionAbilityType", &prop);
-    if (prop == nullptr) {
+    status = napi_get_named_property(env, args, "extensionAbilityType", &prop);
+    if (status != napi_ok) {
         HILOG_WARN("cannot find the property of extensionAbilityType");
     } else {
-        napi_typeof(env, prop, &valueType);
+    napi_typeof(env, prop, &valueType);
         if (valueType != napi_number) {
             HILOG_ERROR("extensionAbilityName is not type of number");
             return false;
@@ -5357,12 +5297,13 @@ static bool InnerQueryExtensionInfo(napi_env env, AsyncExtensionInfoCallbackInfo
         HILOG_ERROR("can not get iBundleMgr");
         return false;
     }
-
+    if (info->userId < 0) {
+        info->userId = IPCSkeleton::GetCallingUid();
+    }
     if (info->extensionAbilityType < 0) {
         return iBundleMgr->QueryExtensionAbilityInfos(info->want, info->flags, info->userId, info->extensionInfos);
     } else {
-        auto type = static_cast<ExtensionAbilityType>(info->extensionAbilityType);
-        return iBundleMgr->QueryExtensionAbilityInfos(info->want, type, info->flags, info->userId,
+        return iBundleMgr->QueryExtensionAbilityInfos(info->want, info->extensionAbilityType, info->flags, info->userId,
             info->extensionInfos);
     }
 }

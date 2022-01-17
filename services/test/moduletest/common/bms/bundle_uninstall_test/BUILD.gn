@@ -85,7 +85,6 @@ ohos_moduletest("BmsBundleUninstallerModuleTest") {
   ]
 
   external_deps = [
-    "access_token:libaccesstoken_sdk",
     "ces_standard:cesfwk_innerkits",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
