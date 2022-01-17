@@ -120,15 +120,15 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
 
 static OHOS::sptr<OHOS::AppExecFwk::IDistributedBms> GetDistributedBundleMgr(const std::string &deviceId)
 {
-    HILOG_INFO("GetDistributedBundleMgr");
+    APP_LOGI("GetDistributedBundleMgr");
     auto samgr = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     OHOS::sptr<OHOS::IRemoteObject> remoteObject;
-    HILOG_INFO("GetDistributedBundleMgr deviceId:%{public}s", deviceId.c_str());
+    APP_LOGI("GetDistributedBundleMgr deviceId:%{public}s", deviceId.c_str());
     if (deviceId.empty()) {
-        HILOG_INFO("GetDistributedBundleMgr get local d-bms");
+        APP_LOGI("GetDistributedBundleMgr get local d-bms");
         remoteObject = samgr->GetSystemAbility(OHOS::DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     } else {
-        HILOG_INFO("GetDistributedBundleMgr get remote d-bms");
+        APP_LOGI("GetDistributedBundleMgr get remote d-bms");
         remoteObject = samgr->CheckSystemAbility(OHOS::DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, deviceId);
     }
     return OHOS::iface_cast<IDistributedBms>(remoteObject);
@@ -138,7 +138,7 @@ static bool CheckIsSystemApp()
 {
     auto iBundleMgr = GetBundleMgr();
     if (!iBundleMgr) {
-        HILOG_ERROR("can not get iBundleMgr");
+        APP_LOGE("can not get iBundleMgr");
         return false;
     }
 
@@ -306,6 +306,15 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
     napi_value nFlags;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, DEFAULT_INT32, &nFlags));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "flags", nFlags));
+
+    napi_value nUid;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.uid, &nUid));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "uid", nUid));
+
+    napi_value nEntityType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.entityType.c_str(), NAPI_AUTO_LENGTH,
+        &nEntityType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "entityType", nEntityType));
 
     APP_LOGI("ConvertApplicationInfo entryDir=%{public}s.", appInfo.entryDir.c_str());
 }
@@ -526,9 +535,9 @@ static void ProcessAbilityInfos(
 static void ConvertExtensionInfos(napi_env env, napi_value result,
     std::vector<OHOS::AppExecFwk::ExtensionAbilityInfo> extensionInfos)
 {
-    HILOG_DEBUG("convert extensionInfos start");
+    APP_LOGD("convert extensionInfos start");
     if (extensionInfos.empty()) {
-        HILOG_WARN("extensionInfos is null");
+        APP_LOGW("extensionInfos is null");
         return;
     }
 
@@ -613,7 +622,7 @@ static void ConvertExtensionInfos(napi_env env, napi_value result,
         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "writePermission", nWritePermission));
         napi_set_element(env, result, i, value);
     }
-    HILOG_DEBUG("convert extensionInfos finished");
+    APP_LOGD("convert extensionInfos finished");
 }
 
 static void ConvertHapModuleInfo(napi_env env, napi_value objHapModuleInfo, const HapModuleInfo &hapModuleInfo)
@@ -892,7 +901,7 @@ static void ConvertDistributedAbilityInfo(napi_env env, napi_value objDistribute
 static void ConvertDistributedBundleInfo(
     napi_env env, napi_value objBundleInfo, const DistributedBundleInfo &distributedBundleInfo)
 {
-    HILOG_INFO("ConvertDistributedBundleInfo");
+    APP_LOGI("ConvertDistributedBundleInfo");
     napi_value nName;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, distributedBundleInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
@@ -1640,26 +1649,26 @@ static bool ParseWant(napi_env env, Want &want, napi_value args)
 
 static bool ParseElementName(napi_env env, OHOS::AppExecFwk::ElementName &elementName, napi_value args)
 {
-    HILOG_DEBUG("begin to parse ElementName");
+    APP_LOGD("begin to parse ElementName");
     napi_status status;
     napi_valuetype valueType;
     NAPI_CALL(env, napi_typeof(env, args, &valueType));
     if (valueType != napi_object) {
-        HILOG_ERROR("args not object type");
+        APP_LOGE("args not object type");
         return false;
     }
     napi_value prop = nullptr;
     status = napi_get_named_property(env, args, "deviceId", &prop);
     napi_typeof(env, prop, &valueType);
     if (status == napi_ok && valueType == napi_string) {
-        HILOG_DEBUG("begin to parse ElementName deviceId");
+        APP_LOGD("begin to parse ElementName deviceId");
         elementName.SetDeviceID(GetStringFromNAPI(env, prop));
     }
     prop = nullptr;
     status = napi_get_named_property(env, args, "bundleName", &prop);
     napi_typeof(env, prop, &valueType);
     if (status == napi_ok && valueType == napi_string) {
-        HILOG_DEBUG("begin to parse ElementName bundleName");
+        APP_LOGD("begin to parse ElementName bundleName");
         elementName.SetBundleName(GetStringFromNAPI(env, prop));
     }
 
@@ -1667,10 +1676,10 @@ static bool ParseElementName(napi_env env, OHOS::AppExecFwk::ElementName &elemen
     status = napi_get_named_property(env, args, "abilityName", &prop);
     napi_typeof(env, prop, &valueType);
     if (status == napi_ok && valueType == napi_string) {
-        HILOG_DEBUG("begin to parse ElementName abilityName");
+        APP_LOGD("begin to parse ElementName abilityName");
         elementName.SetAbilityName(GetStringFromNAPI(env, prop));
     }
-    HILOG_DEBUG("parse ElementName deviceId:%{public}s, bundleName:%{public}s, abilityName:%{public}s",
+    APP_LOGD("parse ElementName deviceId:%{public}s, bundleName:%{public}s, abilityName:%{public}s",
         elementName.GetDeviceID().c_str(),
         elementName.GetBundleName().c_str(),
         elementName.GetAbilityName().c_str());
@@ -2046,13 +2055,13 @@ static bool InnerGetDistributedBundleInfo(
 {
     auto iBundleMgr = GetBundleMgr();
     if (!iBundleMgr) {
-        HILOG_ERROR("can not get iBundleMgr");
+        APP_LOGE("can not get iBundleMgr");
         return false;
     }
     bool ret = iBundleMgr->GetDistributedBundleInfo(
         bundleOptions.networkId, bundleOptions.userId, bundleName, distributedBundleInfo);
     if (!ret) {
-        HILOG_INFO("-----distributedBundleInfo is not find-----");
+        APP_LOGI("-----distributedBundleInfo is not find-----");
     }
     return ret;
 }
@@ -2731,16 +2740,21 @@ static bool ParseInstallParam(napi_env env, InstallParam &installParam, napi_val
         APP_LOGE("args type incorrect!");
         return false;
     }
+
     napi_value property = nullptr;
-    status = napi_get_named_property(env, args, "userId", &property);
-    if (status != napi_ok) {
-        APP_LOGE("cannot find property userId");
-        return false;
-    }
-    napi_typeof(env, property, &valueType);
-    if (valueType != napi_number) {
-        APP_LOGE("param type incorrect!");
-        return false;
+    bool hasKey = false;
+    napi_has_named_property(env, args, "userId", &hasKey);
+    if (hasKey) {
+        status = napi_get_named_property(env, args, "userId", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get named property error!");
+            return false;
+        }
+
+        napi_typeof(env, property, &valueType);
+        if (valueType != napi_number) {
+            APP_LOGE("param(userId) type incorrect!");
+            return false;
         }
 
         int userId = Constants::UNSPECIFIED_USERID;
@@ -2750,19 +2764,25 @@ static bool ParseInstallParam(napi_env env, InstallParam &installParam, napi_val
     APP_LOGI("ParseInstallParam userId=%{public}d.", installParam.userId);
 
     property = nullptr;
-    status = napi_get_named_property(env, args, "installFlag", &property);
-    if (status != napi_ok) {
-        APP_LOGE("cannot find property installFlag");
-        return false;
+    hasKey = false;
+    napi_has_named_property(env, args, "installFlag", &hasKey);
+    if (hasKey) {
+        status = napi_get_named_property(env, args, "installFlag", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get named property error!");
+            return false;
+        }
+
+        napi_typeof(env, property, &valueType);
+        if (valueType != napi_number) {
+            APP_LOGE("param(installFlag) type incorrect!");
+            return false;
+        }
+
+        int installFlag = 0;
+        NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
+        installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
     }
-    napi_typeof(env, property, &valueType);
-    if (valueType != napi_number) {
-        APP_LOGE("param type incorrect!");
-        return false;
-    }
-    int installFlag = 0;
-    NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
-    installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
     APP_LOGI("ParseInstallParam installFlag=%{public}d.", installParam.installFlag);
 
     property = nullptr;
@@ -2771,17 +2791,20 @@ static bool ParseInstallParam(napi_env env, InstallParam &installParam, napi_val
     if (hasKey) {
         status = napi_get_named_property(env, args, "isKeepData", &property);
         if (status != napi_ok) {
-        APP_LOGE("cannot find property isKeepData");
-        return false;
+            APP_LOGE("napi get named property error!");
+            return false;
+        }
+
+        napi_typeof(env, property, &valueType);
+        if (valueType != napi_boolean) {
+            APP_LOGE("param(isKeepData) type incorrect!");
+            return false;
+        }
+
+        bool isKeepData = false;
+        NAPI_CALL(env, napi_get_value_bool(env, property, &isKeepData));
+        installParam.isKeepData = isKeepData;
     }
-    napi_typeof(env, property, &valueType);
-    if (valueType != napi_boolean) {
-        APP_LOGE("param type incorrect!");
-        return false;
-    }
-    bool isKeepData = false;
-    NAPI_CALL(env, napi_get_value_bool(env, property, &isKeepData));
-    installParam.isKeepData = isKeepData;
     APP_LOGI("ParseInstallParam isKeepData=%{public}d.", installParam.isKeepData);
     return true;
 }
@@ -2941,7 +2964,7 @@ napi_value Install(napi_env env, napi_callback_info info)
     retFirst = ParseStringArray(env, bundleFilePaths, argv[PARAM0]);
     retSecond = ParseInstallParam(env, installParam, argv[PARAM1]);
     if (retFirst == nullptr || !retSecond) {
-        HILOG_ERROR("Install installParam error.");
+        APP_LOGE("Install installParam error.");
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
     asyncCallbackInfo->hapFiles = bundleFilePaths;
@@ -3090,12 +3113,12 @@ napi_value Recover(napi_env env, napi_callback_info info)
     }
 
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    HILOG_DEBUG("argc = [%{public}zu]", argc);
+    APP_LOGD("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
     if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        HILOG_ERROR("Recover installParam error.");
+        APP_LOGE("Recover installParam error.");
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
 
@@ -3272,12 +3295,12 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
     }
 
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    HILOG_INFO("argc = [%{public}zu]", argc);
+    APP_LOGI("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
     if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        HILOG_ERROR("Uninstall installParam error.");
+        APP_LOGE("Uninstall installParam error.");
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
 
@@ -4350,7 +4373,7 @@ static bool InnerGetAppPrivilegeLevel(const std::string &bundleName, std::string
 {
     auto iBundleMgr = GetBundleMgr();
     if (!iBundleMgr) {
-        HILOG_ERROR("can not get iBundleMgr");
+        APP_LOGE("can not get iBundleMgr");
         return false;
     }
     std::string level = iBundleMgr->GetAppPrivilegeLevel(bundleName);
@@ -4672,11 +4695,11 @@ static bool InnerGetRemoteAbilityInfo(
 {
     auto iDistBundleMgr = GetDistributedBundleMgr(elementName.GetDeviceID());
     if (!iDistBundleMgr) {
-        HILOG_ERROR("can not get iDistBundleMgr");
+        APP_LOGE("can not get iDistBundleMgr");
         return false;
     }
     if (!iDistBundleMgr->GetRemoteAbilityInfo(elementName, remoteAbilityInfo)) {
-        HILOG_ERROR("InnerGetRemoteAbilityInfo failed");
+        APP_LOGE("InnerGetRemoteAbilityInfo failed");
         return false;
     }
     return true;
@@ -5475,17 +5498,17 @@ static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_v
     napi_valuetype valueType;
     NAPI_CALL(env, napi_typeof(env, args, &valueType));
     if (valueType != napi_object) {
-        HILOG_ERROR("args not object type");
+        APP_LOGE("args not object type");
         return false;
     }
     napi_value prop = nullptr;
     napi_get_named_property(env, args, "extensionAbilityName", &prop);
     if (prop == nullptr) {
-        HILOG_WARN("cannot find the property of extensionAbilityName");
+        APP_LOGW("cannot find the property of extensionAbilityName");
     } else {
         napi_typeof(env, prop, &valueType);
         if (valueType != napi_string) {
-            HILOG_ERROR("extensionAbilityName is not type of string");
+            APP_LOGE("extensionAbilityName is not type of string");
             return false;
         }
         info->extensionAbilityName = GetStringFromNAPI(env, prop);
@@ -5494,18 +5517,18 @@ static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_v
     prop = nullptr;
     napi_get_named_property(env, args, "extensionAbilityType", &prop);
     if (prop == nullptr) {
-        HILOG_WARN("cannot find the property of extensionAbilityType");
+        APP_LOGW("cannot find the property of extensionAbilityType");
     } else {
         napi_typeof(env, prop, &valueType);
         if (valueType != napi_number) {
-            HILOG_ERROR("extensionAbilityName is not type of number");
+            APP_LOGE("extensionAbilityName is not type of number");
             return false;
         }
         napi_get_value_int32(env, prop, &(info->extensionAbilityType));
     }
 
     if (!ParseWant(env, info->want, args)) {
-        HILOG_ERROR("parse want failed");
+        APP_LOGE("parse want failed");
         return false;
     }
     ElementName element = info->want.GetElement();
@@ -5518,7 +5541,7 @@ static bool InnerQueryExtensionInfo(napi_env env, AsyncExtensionInfoCallbackInfo
 {
     auto iBundleMgr = GetBundleMgr();
     if (!iBundleMgr) {
-        HILOG_ERROR("can not get iBundleMgr");
+        APP_LOGE("can not get iBundleMgr");
         return false;
     }
 
@@ -5536,12 +5559,12 @@ static bool InnerQueryExtensionInfo(napi_env env, AsyncExtensionInfoCallbackInfo
  */
 napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
 {
-    HILOG_DEBUG("QueryExtensionInfoByWant start in NAPI");
+    APP_LOGD("QueryExtensionInfoByWant start in NAPI");
     size_t argc = ARGS_SIZE_FOUR;
     napi_value argv[ARGS_SIZE_FOUR] = { nullptr };
 
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    HILOG_DEBUG("the count of input arguments is [%{public}zu]", argc);
+    APP_LOGD("the count of input arguments is [%{public}zu]", argc);
 
     AsyncExtensionInfoCallbackInfo *callBackInfo = new AsyncExtensionInfoCallbackInfo {
         .env = env,
@@ -5550,12 +5573,12 @@ napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
     };
 
     if (callBackInfo == nullptr) {
-        HILOG_ERROR("QueryExtensionInfoByWant failed due to null callBackInfo");
+        APP_LOGE("QueryExtensionInfoByWant failed due to null callBackInfo");
         return nullptr;
     }
 
     if (argc < ARGS_SIZE_TWO || argc > ARGS_SIZE_FOUR) {
-        HILOG_ERROR("the number of input arguments is invalid");
+        APP_LOGE("the number of input arguments is invalid");
         return nullptr;
     }
     for (size_t i = 0; i < argc; ++i) {
@@ -5583,7 +5606,7 @@ napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
         }
     }
 
-    HILOG_DEBUG("QueryExtensionInfoByWant finish to parse arguments");
+    APP_LOGD("QueryExtensionInfoByWant finish to parse arguments");
     napi_value promise = nullptr;
     if (callBackInfo->callback == nullptr) {
         napi_create_promise(env, &callBackInfo->deferred, &promise);
