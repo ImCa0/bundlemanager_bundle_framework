@@ -417,6 +417,7 @@ public:
     {
         return 0;
     }
+    
 
     virtual int RegisterSnapshotHandler(const sptr<ISnapshotHandler>& handler) override
     {
