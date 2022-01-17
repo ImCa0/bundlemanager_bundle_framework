@@ -245,16 +245,11 @@ void AppRunningRecord::LaunchApplication()
 
 void AppRunningRecord::AddAbilityStage()
 {
-    if (!isNewMission_) {
-        APP_LOGI("Current version than supports !");
-        return;
-    }
     HapModuleInfo abilityStage;
     if (GetTheModuleInfoNeedToUpdated(mainBundleName_, abilityStage)) {
         SendEvent(AMSEventHandler::ADD_ABILITY_STAGE_INFO_TIMEOUT_MSG, AMSEventHandler::ADD_ABILITY_STAGE_INFO_TIMEOUT);
-        APP_LOGI("Current Informed module : [%{public}s] | bundle : [%{public}s]",
-            abilityStage.moduleName.c_str(), mainBundleName_.c_str());
-        appLifeCycleDeal_->AddAbilityStage(abilityStage);
+        APP_LOGI("Current Informed module : [%{public}s]", abilityStage.moduleName.c_str());
+        appLifeCycleDeal_->AddAbilityStageInfo(abilityStage);
         return;
     }
 
@@ -779,13 +774,12 @@ bool AppRunningRecord::IsTerminating()
 
 bool AppRunningRecord::IsKeepAliveApp() const
 {
-    return isKeepAliveApp_;
+    return isKeepAliveApp;
 }
 
-void AppRunningRecord::SetKeepAliveAppState(bool isKeepAlive, bool isNewMission)
+void AppRunningRecord::SetKeepAliveAppState()
 {
-    isKeepAliveApp_ = isKeepAlive;
-    isNewMission_ = isNewMission;
+    isKeepAliveApp = true;
 }
 
 bool AppRunningRecord::GetTheModuleInfoNeedToUpdated(const std::string bundleName, HapModuleInfo &info)

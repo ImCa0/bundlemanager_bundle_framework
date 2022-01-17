@@ -34,14 +34,14 @@ void AppLifeCycleDeal::LaunchApplication(const AppLaunchData &launchData_)
     }
 }
 
-void AppLifeCycleDeal::AddAbilityStage(const HapModuleInfo &abilityStage)
+void AppLifeCycleDeal::AddAbilityStageInfo(const HapModuleInfo &abilityStage)
 {
     if (!appThread_) {
         APP_LOGE("appThread_ is nullptr");
         return;
     }
 
-    appThread_->ScheduleAbilityStage(abilityStage);
+    appThread_->ScheduleAbilityStageInfo(abilityStage);
 }
 
 void AppLifeCycleDeal::LaunchAbility(const std::shared_ptr<AbilityRunningRecord> &ability)

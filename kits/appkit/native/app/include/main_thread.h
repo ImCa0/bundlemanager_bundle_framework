@@ -159,7 +159,7 @@ public:
      *
      * @param The resident process data value.
      */
-    void ScheduleAbilityStage(const HapModuleInfo &abilityStage) override;
+    void ScheduleAbilityStageInfo(const HapModuleInfo &abilityStage) override;
 
     /**
      *
@@ -252,7 +252,7 @@ private:
      * @param appLaunchData The launchdata of the application witch launced.
      *
      */
-    void HandleAbilityStage(const HapModuleInfo &abilityStage);
+    void HandleAbilityStageInfo(const HapModuleInfo &abilityStage);
 
     /**
      *

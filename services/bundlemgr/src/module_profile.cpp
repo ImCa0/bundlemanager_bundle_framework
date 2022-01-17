@@ -1250,7 +1250,7 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
         }
     }
     innerModuleInfo.mainAbility = moduleJson.module.mainElement;
-    innerModuleInfo.srcEntrance = moduleJson.module.srcEntrance;
+    innerModuleInfo.srcPath = moduleJson.module.srcEntrance;
     if (!moduleJson.module.process.empty()) {
         innerModuleInfo.process = moduleJson.module.process;
     } else {
