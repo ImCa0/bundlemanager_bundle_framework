@@ -20,8 +20,6 @@
 #include "bundle_death_recipient.h"
 #include "bundle_mgr_host.h"
 #include "cleancache_callback.h"
-#include "distributed_bms_interface.h"
-#include "distributed_bms_proxy.h"
 #include "if_system_ability_manager.h"
 #include "installer_callback.h"
 #include "ipc_skeleton.h"
@@ -29,7 +27,6 @@
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 #include "permission_callback.h"
-#include "remote_ability_info.h"
 #include "securec.h"
 #include "system_ability_definition.h"
 
@@ -117,22 +114,6 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
     return OHOS::iface_cast<IBundleMgr>(remoteObject);
 }
 
-static OHOS::sptr<OHOS::AppExecFwk::IDistributedBms> GetDistributedBundleMgr(const std::string &deviceId)
-{
-    HILOG_INFO("GetDistributedBundleMgr");
-    auto samgr = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    OHOS::sptr<OHOS::IRemoteObject> remoteObject;
-    HILOG_INFO("GetDistributedBundleMgr deviceId:%{public}s", deviceId.c_str());
-    if (deviceId.empty()) {
-        HILOG_INFO("GetDistributedBundleMgr get local d-bms");
-        remoteObject = samgr->GetSystemAbility(OHOS::DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-    } else {
-        HILOG_INFO("GetDistributedBundleMgr get remote d-bms");
-        remoteObject = samgr->CheckSystemAbility(OHOS::DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, deviceId);
-    }
-    return OHOS::iface_cast<IDistributedBms>(remoteObject);
-}
-
 static bool CheckIsSystemApp()
 {
     auto iBundleMgr = GetBundleMgr();
@@ -156,19 +137,6 @@ static void ConvertCustomizeData(napi_env env, napi_value objCustomizeData, cons
     napi_value nExtra;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, customizeData.extra.c_str(), NAPI_AUTO_LENGTH, &nExtra));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objCustomizeData, "extra", nExtra));
-}
-
-static void ConvertInnerMetadata(napi_env env, napi_value value, const Metadata &metadata)
-{
-    napi_value nName;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, metadata.name.c_str(), NAPI_AUTO_LENGTH, &nName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "name", nName));
-    napi_value nValue;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, metadata.value.c_str(), NAPI_AUTO_LENGTH, &nValue));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "value", nValue));
-    napi_value nResource;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, metadata.resource.c_str(), NAPI_AUTO_LENGTH, &nResource));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "resource", nResource));
 }
 
 static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const ApplicationInfo &appInfo)
@@ -287,17 +255,6 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "metaData", nMetaData));
 
-    napi_value nMetadata;
-    size_t len = appInfo.metadata.size();
-    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, len, &nMetadata));
-    for (size_t index = 0; index < len; ++index) {
-        napi_value innerMeta;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &innerMeta));
-        ConvertInnerMetadata(env, innerMeta, appInfo.metadata[index]);
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, index, innerMeta));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "metadata", nMetadata));
-
     napi_value nEnabled;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.enabled, &nEnabled));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "enabled", nEnabled));
@@ -305,15 +262,6 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
     napi_value nFlags;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, DEFAULT_INT32, &nFlags));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "flags", nFlags));
-
-    napi_value nUid;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.uid, &nUid));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "uid", nUid));
-
-    napi_value nEntityType;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.entityType.c_str(), NAPI_AUTO_LENGTH,
-        &nEntityType));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "entityType", nEntityType));
 
     HILOG_INFO("ConvertApplicationInfo entryDir=%{public}s.", appInfo.entryDir.c_str());
 }
@@ -495,21 +443,6 @@ static void ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, const Ab
     NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nMetaData));
     ConvertMetaData(env, nMetaData, abilityInfo.metaData);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "metaData", nMetaData));
-
-    napi_value nMetadata;
-    size_t size = abilityInfo.metadata.size();
-    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nMetadata));
-    for (size_t index = 0; index < size; ++index) {
-        napi_value innerMeta;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &innerMeta));
-        ConvertInnerMetadata(env, innerMeta, abilityInfo.metadata[index]);
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, index, innerMeta));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "metadata", nMetadata));
-
-    napi_value nEnabled;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, abilityInfo.enabled, &nEnabled));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "enabled", nEnabled));
 }
 
 static void ProcessAbilityInfos(
@@ -529,99 +462,6 @@ static void ProcessAbilityInfos(
     } else {
         HILOG_INFO("-----abilityInfos is null-----");
     }
-}
-
-static void ConvertExtensionInfos(napi_env env, napi_value result,
-    std::vector<OHOS::AppExecFwk::ExtensionAbilityInfo> extensionInfos)
-{
-    HILOG_DEBUG("convert extensionInfos start");
-    if (extensionInfos.empty()) {
-        HILOG_WARN("extensionInfos is null");
-        return;
-    }
-
-    for (size_t i = 0; i < extensionInfos.size(); ++i) {
-        napi_value value = nullptr;
-        napi_create_object(env, &value);
-        napi_value nBundleName;
-        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, extensionInfos[i].bundleName.c_str(),
-            NAPI_AUTO_LENGTH, &nBundleName));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "bundleName", nBundleName));
-
-        napi_value nModuleName;
-        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, extensionInfos[i].moduleName.c_str(),
-            NAPI_AUTO_LENGTH, &nModuleName));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "moduleName", nModuleName));
-
-        napi_value nName;
-        NAPI_CALL_RETURN_VOID(env,
-            napi_create_string_utf8(env, extensionInfos[i].name.c_str(), NAPI_AUTO_LENGTH, &nName));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "name", nName));
-
-        napi_value nLabelId;
-        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, extensionInfos[i].labelId, &nLabelId));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "labelId", nLabelId));
-
-        napi_value nDescriptionId;
-        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, extensionInfos[i].descriptionId, &nDescriptionId));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "descriptionId", nDescriptionId));
-
-        napi_value nIconId;
-        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, extensionInfos[i].iconId, &nIconId));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "iconId", nIconId));
-
-        napi_value nIsVisible;
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, extensionInfos[i].visible, &nIsVisible));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "isVisible", nIsVisible));
-
-        napi_value nExtensionAbilityType;
-        NAPI_CALL_RETURN_VOID(env,
-            napi_create_int32(env, static_cast<int32_t>(extensionInfos[i].type), &nExtensionAbilityType));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "extensionAbilityType", nExtensionAbilityType));
-
-        napi_value nPermission;
-        size_t size = extensionInfos[i].permissions.size();
-        NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nPermission));
-        for (size_t j = 0; j < size; ++j) {
-            napi_value innerPerm;
-            NAPI_CALL_RETURN_VOID(env,
-                napi_create_string_utf8(env, extensionInfos[i].permissions[j].c_str(), NAPI_AUTO_LENGTH, &innerPerm));
-            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermission, j, innerPerm));
-        }
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "permissions", nPermission));
-
-        napi_value nApplication;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nApplication));
-        ConvertApplicationInfo(env, nApplication, extensionInfos[i].applicationInfo);
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "applicationInfo", nApplication));
-
-        napi_value nMetadata;
-        size = extensionInfos[i].metadata.size();
-        NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nMetadata));
-        for (size_t index = 0; index < size; ++index) {
-            napi_value innerMeta;
-            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &innerMeta));
-            ConvertInnerMetadata(env, innerMeta, extensionInfos[i].metadata[index]);
-            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, index, innerMeta));
-        }
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "metadata", nMetadata));
-
-        napi_value nEnabled;
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, extensionInfos[i].enabled, &nEnabled));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "enabled", nEnabled));
-
-        napi_value nReadPermission;
-        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, extensionInfos[i].readPermission.c_str(),
-            NAPI_AUTO_LENGTH, &nReadPermission));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "readPermission", nReadPermission));
-
-        napi_value nWritePermission;
-        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, extensionInfos[i].writePermission.c_str(),
-            NAPI_AUTO_LENGTH, &nWritePermission));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "writePermission", nWritePermission));
-        napi_set_element(env, result, i, value);
-    }
-    HILOG_DEBUG("convert extensionInfos finished");
 }
 
 static void ConvertHapModuleInfo(napi_env env, napi_value objHapModuleInfo, const HapModuleInfo &hapModuleInfo)
@@ -725,17 +565,6 @@ static void ConvertHapModuleInfo(napi_env env, napi_value objHapModuleInfo, cons
     napi_value nInstallationFree;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, false, &nInstallationFree));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "installationFree", nInstallationFree));
-
-    napi_value nMainElementName;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hapModuleInfo.mainElementName.c_str(), NAPI_AUTO_LENGTH,
-        &nMainElementName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "mainElementName", nMainElementName));
-
-    napi_value nExtensionAbilityInfos;
-    napi_create_array_with_length(env, hapModuleInfo.extensionInfos.size(), &nExtensionAbilityInfos);
-    ConvertExtensionInfos(env, nExtensionAbilityInfos, hapModuleInfo.extensionInfos);
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(env, objHapModuleInfo, "extensionAbilityInfo", nExtensionAbilityInfos));
 }
 
 static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const BundleInfo &bundleInfo)
@@ -872,15 +701,9 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         env, napi_set_named_property(env, objBundleInfo, "minCompatibleVersionCode", nMinCompatibleVersionCode));
 
     napi_value nEntryInstallationFree;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, bundleInfo.entryInstallationFree, &nEntryInstallationFree));
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, false, &nEntryInstallationFree));
     NAPI_CALL_RETURN_VOID(
         env, napi_set_named_property(env, objBundleInfo, "entryInstallationFree", nEntryInstallationFree));
-
-    napi_value nExtensionAbilityInfos;
-    napi_create_array_with_length(env, bundleInfo.extensionInfos.size(), &nExtensionAbilityInfos);
-    ConvertExtensionInfos(env, nExtensionAbilityInfos, bundleInfo.extensionInfos);
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(env, objBundleInfo, "extensionAbilityInfo", nExtensionAbilityInfos));
 }
 
 static void ConvertDistributedAbilityInfo(napi_env env, napi_value objDistributedAbilityInfo,
@@ -1245,42 +1068,6 @@ static void ConvertModuleUsageRecords(
         napi_set_named_property(env, objModuleUsageRecord, "installationFreeSupported", ninstallationFreeSupported));
 }
 
-static void ConvertElementName(napi_env env, napi_value objElementName, const ElementName &elementName)
-{
-    napi_value nDeviceId;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &nDeviceId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objElementName, "deviceId", nDeviceId));
-
-    napi_value nBundleName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nBundleName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objElementName, "bundleName", nBundleName));
-
-    napi_value nAbilityName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nAbilityName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objElementName, "abilityName", nAbilityName));
-}
-
-static void ConvertRemoteAbilityInfo(
-    napi_env env, napi_value objRemoteAbilityInfo, const RemoteAbilityInfo &remoteAbilityInfo)
-{
-    napi_value objElementName;
-    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objElementName));
-    ConvertElementName(env, objElementName, remoteAbilityInfo.elementName);
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objRemoteAbilityInfo, "elementName", objElementName));
-
-    napi_value nLabel;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, remoteAbilityInfo.label.c_str(), NAPI_AUTO_LENGTH, &nLabel));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objRemoteAbilityInfo, "label", nLabel));
-
-    napi_value nIcon;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, remoteAbilityInfo.icon.c_str(), NAPI_AUTO_LENGTH, &nIcon));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objRemoteAbilityInfo, "icon", nIcon));
-}
-
 static std::string GetStringFromNAPI(napi_env env, napi_value value)
 {
     std::string result;
@@ -1643,45 +1430,6 @@ static bool ParseWant(napi_env env, Want &want, napi_value args)
     want.SetFlags(wantFlags);
     ElementName elementName(elementDeviceId, elementBundleName, elementAbilityName);
     want.SetElement(elementName);
-    return true;
-}
-
-static bool ParseElementName(napi_env env, OHOS::AppExecFwk::ElementName &elementName, napi_value args)
-{
-    HILOG_DEBUG("begin to parse ElementName");
-    napi_status status;
-    napi_valuetype valueType;
-    NAPI_CALL(env, napi_typeof(env, args, &valueType));
-    if (valueType != napi_object) {
-        HILOG_ERROR("args not object type");
-        return false;
-    }
-    napi_value prop = nullptr;
-    status = napi_get_named_property(env, args, "deviceId", &prop);
-    napi_typeof(env, prop, &valueType);
-    if (status == napi_ok && valueType == napi_string) {
-        HILOG_DEBUG("begin to parse ElementName deviceId");
-        elementName.SetDeviceID(GetStringFromNAPI(env, prop));
-    }
-    prop = nullptr;
-    status = napi_get_named_property(env, args, "bundleName", &prop);
-    napi_typeof(env, prop, &valueType);
-    if (status == napi_ok && valueType == napi_string) {
-        HILOG_DEBUG("begin to parse ElementName bundleName");
-        elementName.SetBundleName(GetStringFromNAPI(env, prop));
-    }
-
-    prop = nullptr;
-    status = napi_get_named_property(env, args, "abilityName", &prop);
-    napi_typeof(env, prop, &valueType);
-    if (status == napi_ok && valueType == napi_string) {
-        HILOG_DEBUG("begin to parse ElementName abilityName");
-        elementName.SetAbilityName(GetStringFromNAPI(env, prop));
-    }
-    HILOG_DEBUG("parse ElementName deviceId:%{public}s, bundleName:%{public}s, abilityName:%{public}s",
-        elementName.GetDeviceID().c_str(),
-        elementName.GetBundleName().c_str(),
-        elementName.GetAbilityName().c_str());
     return true;
 }
 
@@ -2740,72 +2488,54 @@ static bool ParseInstallParam(napi_env env, InstallParam &installParam, napi_val
         HILOG_ERROR("args type incorrect!");
         return false;
     }
-
     napi_value property = nullptr;
-    bool hasKey = false;
-    napi_has_named_property(env, args, "userId", &hasKey);
-    if (hasKey) {
-        status = napi_get_named_property(env, args, "userId", &property);
-        if (status != napi_ok) {
-            HILOG_ERROR("napi get named property error!");
-            return false;
-        }
-
-        napi_typeof(env, property, &valueType);
-        if (valueType != napi_number) {
-            HILOG_ERROR("param(userId) type incorrect!");
-            return false;
-        }
-
-        int userId = Constants::UNSPECIFIED_USERID;
-        NAPI_CALL(env, napi_get_value_int32(env, property, &userId));
-        installParam.userId = userId;
+    status = napi_get_named_property(env, args, "userId", &property);
+    if (status != napi_ok) {
+        HILOG_ERROR("cannot find property userId");
+        return false;
     }
+    napi_typeof(env, property, &valueType);
+    if (valueType != napi_number) {
+        HILOG_ERROR("param type incorrect!");
+        return false;
+    }
+    int userId = 0;
+    NAPI_CALL(env, napi_get_value_int32(env, property, &userId));
+    installParam.userId = userId;
     HILOG_INFO("ParseInstallParam userId=%{public}d.", installParam.userId);
 
     property = nullptr;
-    hasKey = false;
-    napi_has_named_property(env, args, "installFlag", &hasKey);
-    if (hasKey) {
-        status = napi_get_named_property(env, args, "installFlag", &property);
-        if (status != napi_ok) {
-            HILOG_ERROR("napi get named property error!");
-            return false;
-        }
-
-        napi_typeof(env, property, &valueType);
-        if (valueType != napi_number) {
-            HILOG_ERROR("param(installFlag) type incorrect!");
-            return false;
-        }
-
-        int installFlag = 0;
-        NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
-        installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
+    status = napi_get_named_property(env, args, "installFlag", &property);
+    if (status != napi_ok) {
+        HILOG_ERROR("cannot find property installFlag");
+        return false;
     }
+    napi_typeof(env, property, &valueType);
+    if (valueType != napi_number) {
+        HILOG_ERROR("param type incorrect!");
+        return false;
+    }
+    int installFlag = 0;
+    NAPI_CALL(env, napi_get_value_int32(env, property, &installFlag));
+    installParam.installFlag = static_cast<OHOS::AppExecFwk::InstallFlag>(installFlag);
     HILOG_INFO("ParseInstallParam installFlag=%{public}d.", installParam.installFlag);
 
     property = nullptr;
-    hasKey = false;
-    napi_has_named_property(env, args, "isKeepData", &hasKey);
-    if (hasKey) {
-        status = napi_get_named_property(env, args, "isKeepData", &property);
-        if (status != napi_ok) {
-            HILOG_ERROR("napi get named property error!");
-            return false;
-        }
-
-        napi_typeof(env, property, &valueType);
-        if (valueType != napi_boolean) {
-            HILOG_ERROR("param(isKeepData) type incorrect!");
-            return false;
-        }
-
-        bool isKeepData = false;
-        NAPI_CALL(env, napi_get_value_bool(env, property, &isKeepData));
-        installParam.isKeepData = isKeepData;
+    status = napi_get_named_property(env, args, "isKeepData", &property);
+    if (status != napi_ok) {
+        HILOG_ERROR("cannot find property isKeepData");
+        return false;
     }
+    napi_typeof(env, property, &valueType);
+    if (valueType != napi_boolean) {
+        HILOG_ERROR("param type incorrect!");
+        return false;
+    }
+    bool isKeepData = false;
+    NAPI_CALL(env, napi_get_value_bool(env, property, &isKeepData));
+    installParam.isKeepData = isKeepData;
     HILOG_INFO("ParseInstallParam isKeepData=%{public}d.", installParam.isKeepData);
+
     return true;
 }
 
@@ -2964,7 +2694,6 @@ napi_value Install(napi_env env, napi_callback_info info)
     retFirst = ParseStringArray(env, bundleFilePaths, argv[PARAM0]);
     retSecond = ParseInstallParam(env, installParam, argv[PARAM1]);
     if (retFirst == nullptr || !retSecond) {
-        HILOG_ERROR("Install installParam error.");
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
     asyncCallbackInfo->hapFiles = bundleFilePaths;
@@ -2988,9 +2717,7 @@ napi_value Install(napi_env env, napi_callback_info info)
             [](napi_env env, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
                 if (!asyncCallbackInfo->errCode) {
-                    InnerInstall(env,
-                        asyncCallbackInfo->hapFiles,
-                        asyncCallbackInfo->installParam,
+                    InnerInstall(env, asyncCallbackInfo->hapFiles, asyncCallbackInfo->installParam,
                         asyncCallbackInfo->installResult);
                 }
             },
@@ -3102,28 +2829,22 @@ napi_value Recover(napi_env env, napi_callback_info info)
     HILOG_DEBUG("Recover by bundleName called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-        .errCode = 0,
-    };
-    if (asyncCallbackInfo == nullptr) {
-        return nullptr;
-    }
-
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     HILOG_DEBUG("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
-    if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        HILOG_ERROR("Recover installParam error.");
-        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    ParseInstallParam(env, installParam, argv[PARAM1]);
+    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
+        .env = env,
+        .asyncWork = nullptr,
+        .deferred = nullptr,
+        .bundleName = bundleName,
+        .installParam = installParam,
+    };
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
     }
-
-    asyncCallbackInfo->installParam = installParam;
-    asyncCallbackInfo->bundleName = bundleName;
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         HILOG_DEBUG("Recover by bundleName asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
@@ -3139,12 +2860,10 @@ napi_value Recover(napi_env env, napi_callback_info info)
             resourceName,
             [](napi_env env, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
-                if (!asyncCallbackInfo->errCode) {
-                    InnerRecover(env,
-                        asyncCallbackInfo->bundleName,
-                        asyncCallbackInfo->installParam,
-                        asyncCallbackInfo->installResult);
-                }
+                InnerRecover(env,
+                    asyncCallbackInfo->bundleName,
+                    asyncCallbackInfo->installParam,
+                    asyncCallbackInfo->installResult);
             },
             [](napi_env env, napi_status status, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
@@ -3152,25 +2871,17 @@ napi_value Recover(napi_env env, napi_callback_info info)
                 napi_value callback = 0;
                 napi_value undefined = 0;
                 napi_value callResult = 0;
-                if (!asyncCallbackInfo->errCode) {
-                    napi_create_object(env, &result[PARAM1]);
-                    ConvertInstallResult(asyncCallbackInfo->installResult);
-                    napi_value nResultMsg;
-                    napi_create_string_utf8(
-                        env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
-                    napi_value nResultCode;
-                    napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
-                    napi_set_named_property(env, result[PARAM1], "status", nResultCode);
-                    result[PARAM0] = GetCallbackErrorValue(
-                        env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
-                } else {
-                    napi_value nResultMsg;
-                    std::string msg = "error param type.";
-                    napi_create_string_utf8(env, msg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    result[PARAM0] = GetCallbackErrorValue(env, CODE_FAILED);
-                    napi_set_named_property(env, result[PARAM0], "Message", nResultMsg);
-                }
+                napi_create_object(env, &result[PARAM1]);
+                ConvertInstallResult(asyncCallbackInfo->installResult);
+                napi_value nResultMsg;
+                napi_create_string_utf8(
+                    env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
+                napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
+                napi_value nResultCode;
+                napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
+                napi_set_named_property(env, result[PARAM1], "status", nResultCode);
+                result[PARAM0] = GetCallbackErrorValue(
+                    env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
                 napi_get_undefined(env, &undefined);
                 napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
                 napi_call_function(env, undefined, callback, ARGS_SIZE_TWO, &result[PARAM0], &callResult);
@@ -3284,28 +2995,22 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
     HILOG_INFO("Uninstall called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-        .errCode = 0,
-    };
-    if (asyncCallbackInfo == nullptr) {
-        return nullptr;
-    }
-
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     HILOG_INFO("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
-    if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        HILOG_ERROR("Uninstall installParam error.");
-        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    ParseInstallParam(env, installParam, argv[PARAM1]);
+    AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
+        .env = env,
+        .asyncWork = nullptr,
+        .deferred = nullptr,
+        .param = bundleName,
+        .installParam = installParam,
+    };
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
     }
-
-    asyncCallbackInfo->installParam = installParam;
-    asyncCallbackInfo->bundleName = bundleName;
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         HILOG_INFO("Uninstall asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
@@ -3321,12 +3026,8 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
             resourceName,
             [](napi_env env, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
-                if (!asyncCallbackInfo->errCode) {
-                    InnerUninstall(env,
-                        asyncCallbackInfo->bundleName,
-                        asyncCallbackInfo->installParam,
-                        asyncCallbackInfo->installResult);
-                }
+                InnerUninstall(
+                    env, asyncCallbackInfo->param, asyncCallbackInfo->installParam, asyncCallbackInfo->installResult);
             },
             [](napi_env env, napi_status status, void *data) {
                 AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
@@ -3334,25 +3035,17 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
                 napi_value callback = 0;
                 napi_value undefined = 0;
                 napi_value callResult = 0;
-                if (!asyncCallbackInfo->errCode) {
-                    napi_create_object(env, &result[PARAM1]);
-                    ConvertInstallResult(asyncCallbackInfo->installResult);
-                    napi_value nResultMsg;
-                    napi_create_string_utf8(
-                        env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
-                    napi_value nResultCode;
-                    napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
-                    napi_set_named_property(env, result[PARAM1], "status", nResultCode);
-                    result[PARAM0] = GetCallbackErrorValue(
-                        env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
-                } else {
-                    napi_value nResultMsg;
-                    std::string msg = "error param type.";
-                    napi_create_string_utf8(env, msg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
-                    result[PARAM0] = GetCallbackErrorValue(env, CODE_FAILED);
-                    napi_set_named_property(env, result[PARAM0], "Message", nResultMsg);
-                }
+                napi_create_object(env, &result[PARAM1]);
+                ConvertInstallResult(asyncCallbackInfo->installResult);
+                napi_value nResultMsg;
+                napi_create_string_utf8(
+                    env, asyncCallbackInfo->installResult.resultMsg.c_str(), NAPI_AUTO_LENGTH, &nResultMsg);
+                napi_set_named_property(env, result[PARAM1], "statusMessage", nResultMsg);
+                napi_value nResultCode;
+                napi_create_int32(env, asyncCallbackInfo->installResult.resultCode, &nResultCode);
+                napi_set_named_property(env, result[PARAM1], "status", nResultCode);
+                result[PARAM0] = GetCallbackErrorValue(
+                    env, (asyncCallbackInfo->installResult.resultCode == 0) ? CODE_SUCCESS : CODE_FAILED);
                 napi_get_undefined(env, &undefined);
                 napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
                 napi_call_function(env, undefined, callback, ARGS_SIZE_TWO, &result[PARAM0], &callResult);
@@ -4369,18 +4062,6 @@ static bool InnerUnregisterPermissionsChanged(napi_env env, const std::vector<in
     return false;
 }
 
-static bool InnerGetAppPrivilegeLevel(const std::string &bundleName, std::string &appPrivilegeLevel)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        HILOG_ERROR("can not get iBundleMgr");
-        return false;
-    }
-    std::string level = iBundleMgr->GetAppPrivilegeLevel(bundleName);
-    appPrivilegeLevel = level;
-    return true;
-}
-
 napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGS_SIZE_THREE;
@@ -4690,21 +4371,6 @@ static bool InnerCleanBundleCacheCallback(
     return result;
 }
 
-static bool InnerGetRemoteAbilityInfo(
-    const OHOS::AppExecFwk::ElementName &elementName, RemoteAbilityInfo &remoteAbilityInfo)
-{
-    auto iDistBundleMgr = GetDistributedBundleMgr(elementName.GetDeviceID());
-    if (!iDistBundleMgr) {
-        HILOG_ERROR("can not get iDistBundleMgr");
-        return false;
-    }
-    if (!iDistBundleMgr->GetRemoteAbilityInfo(elementName, remoteAbilityInfo)) {
-        HILOG_ERROR("InnerGetRemoteAbilityInfo failed");
-        return false;
-    }
-    return true;
-}
-
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
 {
     size_t requireArgc = ARGS_SIZE_TWO;
@@ -4857,161 +4523,6 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
                 } else {
                     napi_get_undefined(env, &result[0]);
                     napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]);
-                }
-            }
-            napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
-            delete asyncCallbackInfo;
-        },
-        (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork);
-    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-    return promise;
-}
-
-napi_value GetAppPrivilegeLevel(napi_env env, napi_callback_info info)
-{
-    size_t requireArgc = ARGS_SIZE_ONE;
-    size_t argc = ARGS_SIZE_TWO;
-    napi_value argv[ARGS_SIZE_TWO] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
-
-    AppPrivilegeLevel *asyncCallbackInfo = new AppPrivilegeLevel();
-    asyncCallbackInfo->env = env;
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[i], &valueType);
-        if ((i == PARAM0) && (valueType == napi_string)) {
-            ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
-        } else if ((i == PARAM1) && (valueType == napi_function)) {
-            napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
-            break;
-        } else {
-            asyncCallbackInfo->errCode = INVALID_PARAM;
-            asyncCallbackInfo->errMssage = "type misMatch";
-        }
-    }
-
-    napi_value promise = nullptr;
-    if (asyncCallbackInfo->callbackRef == nullptr) {
-        napi_create_promise(env, &asyncCallbackInfo->deferred, &promise);
-    } else {
-        napi_get_undefined(env, &promise);
-    }
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "JSGetAppPrivilegeLevel", NAPI_AUTO_LENGTH, &resource);
-    napi_create_async_work(
-        env, nullptr, resource,
-        [](napi_env env, void* data) {
-            AppPrivilegeLevel* asyncCallbackInfo = (AppPrivilegeLevel*)data;
-            if (!asyncCallbackInfo->errCode) {
-                asyncCallbackInfo->result =
-                    InnerGetAppPrivilegeLevel(asyncCallbackInfo->bundleName, asyncCallbackInfo->appPrivilegeLevel);
-                if (!asyncCallbackInfo->result) {
-                    asyncCallbackInfo->errCode = OPERATION_FAILED;
-                }
-            }
-        },
-        [](napi_env env, napi_status status, void* data) {
-            AppPrivilegeLevel* asyncCallbackInfo = (AppPrivilegeLevel*)data;
-            napi_value result[2] = { 0 };
-            if (asyncCallbackInfo->errCode) {
-                napi_create_int32(env, asyncCallbackInfo->errCode, &result[0]);
-            } else {
-                napi_create_string_utf8(
-                    env, asyncCallbackInfo->appPrivilegeLevel.c_str(), NAPI_AUTO_LENGTH, &result[1]);
-            }
-            if (asyncCallbackInfo->callbackRef) {
-                napi_value callback = nullptr;
-                napi_value placeHolder = nullptr;
-                napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
-                napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
-                napi_delete_reference(env, asyncCallbackInfo->callbackRef);
-            } else {
-                if (asyncCallbackInfo->errCode) {
-                    napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]);
-                } else {
-                    napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]);
-                }
-            }
-            napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
-            delete asyncCallbackInfo;
-        },
-        (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork);
-    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-    return promise;
-}
-
-napi_value GetRemoteAbilityInfo(napi_env env, napi_callback_info info)
-{
-    size_t requireArgc = ARGS_SIZE_ONE;
-    size_t argc = ARGS_SIZE_TWO;
-    napi_value argv[ARGS_SIZE_TWO] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
-
-    ElementNameInfo *asyncCallbackInfo = new ElementNameInfo();
-    asyncCallbackInfo->env = env;
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[i], &valueType);
-        if ((i == PARAM0) && (valueType == napi_object)) {
-            ParseElementName(env, asyncCallbackInfo->elementName, argv[i]);
-        } else if ((i == PARAM1) && (valueType == napi_function)) {
-            napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
-            break;
-        } else {
-            asyncCallbackInfo->errCode = INVALID_PARAM;
-            asyncCallbackInfo->errMssage = "type misMatch";
-        }
-    }
-
-    napi_value promise = nullptr;
-    if (asyncCallbackInfo->callbackRef == nullptr) {
-        napi_create_promise(env, &asyncCallbackInfo->deferred, &promise);
-    } else {
-        napi_get_undefined(env, &promise);
-    }
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "getRemoteAbilityInfo", NAPI_AUTO_LENGTH, &resource);
-    napi_create_async_work(
-        env, nullptr, resource,
-        [](napi_env env, void* data) {
-            ElementNameInfo* asyncCallbackInfo = (ElementNameInfo*)data;
-            if (!asyncCallbackInfo->errCode) {
-                asyncCallbackInfo->result =
-                    InnerGetRemoteAbilityInfo(asyncCallbackInfo->elementName, asyncCallbackInfo->remoteAbilityInfo);
-                if (!asyncCallbackInfo->result) {
-                    asyncCallbackInfo->errCode = OPERATION_FAILED;
-                }
-            }
-        },
-        [](napi_env env, napi_status status, void* data) {
-            ElementNameInfo* asyncCallbackInfo = (ElementNameInfo*)data;
-            napi_value result[2] = { 0 };
-            if (asyncCallbackInfo->errCode) {
-                napi_create_int32(env, asyncCallbackInfo->errCode, &result[0]);
-            } else {
-                napi_create_uint32(env, 0, &result[0]);
-                napi_create_object(env, &result[1]);
-                ConvertRemoteAbilityInfo(env, result[1], asyncCallbackInfo->remoteAbilityInfo);
-            }
-            if (asyncCallbackInfo->callbackRef) {
-                napi_value callback = nullptr;
-                napi_value placeHolder = nullptr;
-                napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
-                napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
-                napi_delete_reference(env, asyncCallbackInfo->callbackRef);
-            } else {
-                if (asyncCallbackInfo->errCode) {
-                    napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]);
-                } else {
-                    napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]);
                 }
             }
             napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
@@ -5491,224 +5002,6 @@ void CreateInstallErrorCodeObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env,
         napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR), &nBmsServiceError));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_BMS_SERVICE_ERROR", nBmsServiceError));
-}
-
-static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_value args)
-{
-    napi_valuetype valueType;
-    NAPI_CALL(env, napi_typeof(env, args, &valueType));
-    if (valueType != napi_object) {
-        HILOG_ERROR("args not object type");
-        return false;
-    }
-    napi_value prop = nullptr;
-    napi_get_named_property(env, args, "extensionAbilityName", &prop);
-    if (prop == nullptr) {
-        HILOG_WARN("cannot find the property of extensionAbilityName");
-    } else {
-        napi_typeof(env, prop, &valueType);
-        if (valueType != napi_string) {
-            HILOG_ERROR("extensionAbilityName is not type of string");
-            return false;
-        }
-        info->extensionAbilityName = GetStringFromNAPI(env, prop);
-    }
-
-    prop = nullptr;
-    napi_get_named_property(env, args, "extensionAbilityType", &prop);
-    if (prop == nullptr) {
-        HILOG_WARN("cannot find the property of extensionAbilityType");
-    } else {
-        napi_typeof(env, prop, &valueType);
-        if (valueType != napi_number) {
-            HILOG_ERROR("extensionAbilityName is not type of number");
-            return false;
-        }
-        napi_get_value_int32(env, prop, &(info->extensionAbilityType));
-    }
-
-    if (!ParseWant(env, info->want, args)) {
-        HILOG_ERROR("parse want failed");
-        return false;
-    }
-    ElementName element = info->want.GetElement();
-    ElementName newElement(element.GetDeviceID(), element.GetBundleName(), info->extensionAbilityName);
-    info->want.SetElement(newElement);
-    return true;
-}
-
-static bool InnerQueryExtensionInfo(napi_env env, AsyncExtensionInfoCallbackInfo *info)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        HILOG_ERROR("can not get iBundleMgr");
-        return false;
-    }
-
-    if (info->extensionAbilityType < 0) {
-        return iBundleMgr->QueryExtensionAbilityInfos(info->want, info->flags, info->userId, info->extensionInfos);
-    } else {
-        auto type = static_cast<ExtensionAbilityType>(info->extensionAbilityType);
-        return iBundleMgr->QueryExtensionAbilityInfos(info->want, type, info->flags, info->userId,
-            info->extensionInfos);
-    }
-}
-
-/**
- * Promise and async callback
- */
-napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
-{
-    HILOG_DEBUG("QueryExtensionInfoByWant start in NAPI");
-    size_t argc = ARGS_SIZE_FOUR;
-    napi_value argv[ARGS_SIZE_FOUR] = { nullptr };
-
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    HILOG_DEBUG("the count of input arguments is [%{public}zu]", argc);
-
-    AsyncExtensionInfoCallbackInfo *callBackInfo = new AsyncExtensionInfoCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-    };
-
-    if (callBackInfo == nullptr) {
-        HILOG_ERROR("QueryExtensionInfoByWant failed due to null callBackInfo");
-        return nullptr;
-    }
-
-    if (argc < ARGS_SIZE_TWO || argc > ARGS_SIZE_FOUR) {
-        HILOG_ERROR("the number of input arguments is invalid");
-        return nullptr;
-    }
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[i], &valueType);
-        if ((i == 0) && (valueType == napi_object)) {
-            if (!ParseWant(env, callBackInfo, argv[i])) {
-                callBackInfo->err = PARAM_TYPE_ERROR;
-            }
-        } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_number)) {
-            ParseInt(env, callBackInfo->flags, argv[i]);
-        } else if (i == ARGS_SIZE_TWO) {
-            if (valueType == napi_number) {
-                ParseInt(env, callBackInfo->userId, argv[i]);
-            } else if (valueType == napi_function) {
-                napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &callBackInfo->callback);
-                break;
-            } else {
-                callBackInfo->err = PARAM_TYPE_ERROR;
-            }
-        } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_function)) {
-            napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &callBackInfo->callback);
-        } else {
-            callBackInfo->err = PARAM_TYPE_ERROR;
-        }
-    }
-
-    HILOG_DEBUG("QueryExtensionInfoByWant finish to parse arguments");
-    napi_value promise = nullptr;
-    if (callBackInfo->callback == nullptr) {
-        napi_create_promise(env, &callBackInfo->deferred, &promise);
-    } else {
-        napi_get_undefined(env, &promise);
-    }
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "QueryExtensionInfoByWant", NAPI_AUTO_LENGTH, &resource);
-    napi_create_async_work(
-        env, nullptr, resource,
-        [](napi_env env, void *data) {
-            AsyncExtensionInfoCallbackInfo *info = (AsyncExtensionInfoCallbackInfo *)data;
-            if (!info->err) {
-                info->ret = InnerQueryExtensionInfo(env, info);
-            }
-        },
-        [](napi_env env, napi_status status, void *data) {
-            AsyncExtensionInfoCallbackInfo *info = (AsyncExtensionInfoCallbackInfo *)data;
-            napi_value result[2] = { 0 };
-            if (info->err) {
-                napi_create_uint32(env, info->err, &result[0]);
-                napi_create_string_utf8(env, "type mismatch", NAPI_AUTO_LENGTH, &result[1]);
-            } else {
-                if (info->ret) {
-                    napi_create_uint32(env, info->ret, &result[0]);
-                    napi_create_array_with_length(env, info->extensionInfos.size(), &result[1]);
-                    ConvertExtensionInfos(env, result[1], info->extensionInfos);
-                } else {
-                    napi_create_uint32(env, info->ret, &result[0]);
-                    napi_create_string_utf8(env, "QueryExtensionInfoByWant failed", NAPI_AUTO_LENGTH, &result[1]);
-                }
-            }
-            if (info->deferred) {
-                if (info->ret) {
-                    napi_resolve_deferred(env, info->deferred, result[1]);
-                } else {
-                    napi_reject_deferred(env, info->deferred, result[0]);
-                }
-            } else {
-                napi_value callback = nullptr;
-                napi_value placeHolder = nullptr;
-                napi_get_reference_value(env, info->callback, &callback);
-                napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
-                napi_delete_reference(env, info->callback);
-            }
-            napi_delete_async_work(env, info->asyncWork);
-            delete info;
-        },
-        (void*)callBackInfo, &callBackInfo->asyncWork);
-    napi_queue_async_work(env, callBackInfo->asyncWork);
-    return promise;
-}
-
-void CreateExtensionAbilityTypeObject(napi_env env, napi_value value)
-{
-    napi_value nForm;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::FORM), &nForm));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FORM", nForm));
-
-    napi_value nWorkSchedule;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::WORK_SCHEDULER), &nWorkSchedule));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "WORK_SCHEDULER", nWorkSchedule));
-
-    napi_value nInputMethod;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::INPUTMETHOD), &nInputMethod));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "INPUTMETHOD", nInputMethod));
-
-    napi_value nService;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::SERVICE), &nService));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SERVICE", nService));
-
-    napi_value nAccessibility;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::ACCESSIBILITY), &nAccessibility));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "ACCESSIBILITY", nAccessibility));
-
-    napi_value nDataShare;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::DATASHARE), &nDataShare));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "DATASHARE", nDataShare));
-
-    napi_value nFileShare;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::FILESHARE), &nFileShare));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FILESHARE", nFileShare));
-
-    napi_value nStaticSubscriber;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::STATICSUBSCRIBER), &nStaticSubscriber));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATICSUBSCRIBER", nStaticSubscriber));
-
-    napi_value nWallpaper;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
-        static_cast<int32_t>(ExtensionAbilityType::WALLPAPER), &nWallpaper));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "WALLPAPER", nWallpaper));
-
-    napi_value nUnspecified;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::UNSPECIFIED), &nUnspecified));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "UNSPECIFIED", nUnspecified));
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

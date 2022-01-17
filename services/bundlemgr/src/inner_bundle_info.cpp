@@ -39,7 +39,6 @@ const std::string MAIN_ABILITY_NAME = "mainAbilityName";
 const std::string SKILL_INFOS = "skillInfos";
 const std::string USER_ID = "userId_";
 const std::string APP_FEATURE = "appFeature";
-const std::string APP_PRIVILEGE_LEVEL = "appPrivilegeLevel";
 const std::string HAS_ENTRY = "hasEntry";
 const std::string CAN_UNINSTALL = "canUninstall";
 const std::string MODULE_PACKAGE = "modulePackage";
@@ -90,7 +89,6 @@ const std::string BUNDLE_IS_NEW_VERSION = "isNewVersion_";
 const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos_";
 const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos_";
 const std::string ALLOWED_ACLS = "allowedAcls";
-const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 
 const std::string NameAndUserIdToKey(const std::string &bundleName, int32_t userId)
 {
@@ -456,7 +454,6 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[MAIN_ABILITY] = mainAbility_;
     jsonObject[MAIN_ABILITY_NAME] = mainAbilityName_;
     jsonObject[APP_FEATURE] = appFeature_;
-    jsonObject[APP_PRIVILEGE_LEVEL] = appPrivilegeLevel_;
     jsonObject[HAS_ENTRY] = hasEntry_;
     jsonObject[MODULE_FORMS] = formInfos_;
     jsonObject[MODULE_SHORTCUT] = shortcutInfos_;
@@ -1294,14 +1291,6 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         true,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        APP_PRIVILEGE_LEVEL,
-        appPrivilegeLevel_,
-        JsonType::STRING,
-        false,
-        ProfileReader::parseResult,
-        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::map<std::string, std::vector<FormInfo>>>(jsonObject,
         jsonObjectEnd,
         MODULE_FORMS,
@@ -1393,7 +1382,7 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::map<std::string, ExtensionAbilityInfo>>(jsonObject,
+    GetValueIfFindKey<std::map<std::string, ExtensionInfo>>(jsonObject,
         jsonObjectEnd,
         BUNDLE_BASE_EXTENSION_INFOS,
         baseExtensionInfos_,
@@ -1463,8 +1452,6 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.metadata = it->second.metadata;
     hapInfo.resourcePath = it->second.moduleResPath;
     hapInfo.isStageBasedModel = it->second.isStageBasedModel;
-    hapInfo.mainElementName = it->second.mainAbility;
-
     bool first = false;
     for (auto &ability : baseAbilityInfos_) {
         if (ability.first.find(modulePackage) != std::string::npos) {
@@ -1520,38 +1507,6 @@ std::optional<std::vector<AbilityInfo>> InnerBundleInfo::FindAbilityInfos(
     }
     if (!abilitys.empty()) {
         return abilitys;
-    }
-
-    return std::nullopt;
-}
-
-std::optional<ExtensionAbilityInfo> InnerBundleInfo::FindExtensionInfo(
-    const std::string &bundleName, const std::string &extensionName) const
-{
-    for (const auto &extension : baseExtensionInfos_) {
-        if ((extension.second.bundleName == bundleName) && (extension.second.name == extensionName)) {
-            return extension.second;
-        }
-    }
-    return std::nullopt;
-}
-
-std::optional<std::vector<ExtensionAbilityInfo>> InnerBundleInfo::FindExtensionInfos(
-    const std::string &bundleName) const
-{
-    std::vector<ExtensionAbilityInfo> extensions;
-
-    if (bundleName.empty()) {
-        return std::nullopt;
-    }
-
-    for (const auto &extension : baseExtensionInfos_) {
-        if ((extension.second.bundleName == bundleName)) {
-            extensions.emplace_back(extension.second);
-        }
-    }
-    if (!extensions.empty()) {
-        return extensions;
     }
 
     return std::nullopt;
@@ -1775,7 +1730,6 @@ std::string InnerBundleInfo::ToString() const
     j[MAIN_ABILITY] = mainAbility_;
     j[MAIN_ABILITY_NAME] = mainAbilityName_;
     j[APP_FEATURE] = appFeature_;
-    j[APP_PRIVILEGE_LEVEL] = appPrivilegeLevel_;
     j[HAS_ENTRY] = hasEntry_;
     j[MODULE_FORMS] = formInfos_;
     j[MODULE_SHORTCUT] = shortcutInfos_;
@@ -1909,7 +1863,6 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
         APP_LOGE("get request permission state failed");
     }
     GetBundleWithAbilities(flags, bundleInfo, userId);
-    GetBundeleWithExtension(flags, bundleInfo, userId);
 }
 
 void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
@@ -1927,22 +1880,6 @@ void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleIn
             bundleInfo.abilityInfos.emplace_back(abilityInfo);
         }
     }
-}
-
-void InnerBundleInfo::GetBundeleWithExtension(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
-{
-    APP_LOGD("get bundleInfo with extensionInfo begin");
-    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_EXTENSION_INFO) == GET_BUNDLE_WITH_EXTENSION_INFO) {
-        for (const auto &extensionInfo : baseExtensionInfos_) {
-            if (!extensionInfo.second.enabled) {
-                continue;
-            }
-            ExtensionAbilityInfo info = extensionInfo.second;
-            GetApplicationInfo(ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, info.applicationInfo);
-            bundleInfo.extensionInfos.emplace_back(info);
-        }
-    }
-    APP_LOGD("get bundleInfo with extensionInfo end");
 }
 
 bool InnerBundleInfo::CheckSpecialMetaData(const std::string &metaData) const
@@ -1996,7 +1933,7 @@ void InnerBundleInfo::GetShortcutInfos(std::vector<ShortcutInfo> &shortcutInfos)
         if (!abilityInfo.resourcePath.empty() && abilityInfo.metadata.size() > 0) {
             std::vector<std::string> rawJson;
             BundleMgrClient bundleMgrClient;
-            bool ret = bundleMgrClient.GetResConfigFile(abilityInfo, META_DATA_SHORTCUTS_NAME, rawJson);
+            bool ret = false; // to do
             if (ret == false) {
                 APP_LOGD("GetResConfigFile return false");
                 return;

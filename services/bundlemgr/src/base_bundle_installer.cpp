@@ -371,8 +371,7 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
     if (!isAppExist_) {
         RemoveBundleAndDataDir(newInfos.begin()->second, false);
         // delete accessTokenId
-        if (BundlePermissionMgr::DeleteAccessTokenId(newInfos.begin()->second.GetAccessTokenId(userId_)) !=
-            AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+        if (BundlePermissionMgr::DeleteAccessTokenId(newInfos.begin()->second.GetAccessTokenId(userId_)) != ERR_OK) {
             APP_LOGE("delete accessToken failed");
         }
         // remove innerBundleInfo
@@ -698,8 +697,7 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info)
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) !=
-        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) != ERR_OK) {
         APP_LOGE("delete accessToken failed");
     }
     BundlePermissionMgr::UninstallPermissions(info, userId_, false);
@@ -928,10 +926,6 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo, Inner
     if (BundlePermissionMgr::UpdateHapToken(tokenId, newInfo) != ERR_OK) {
         APP_LOGE("update HapToken %{public}s failed", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
-    }
-    result = GrantRequestPermissions(oldInfo, tokenId);
-    if (result != ERR_OK) {
-        return result;
     }
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
     if (!dataMgr_->UpdateInnerBundleInfo(bundleName_, newInfo, oldInfo)) {
@@ -1256,16 +1250,6 @@ ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::st
         APP_LOGE("hap files have different signuature info");
         return ERR_APPEXECFWK_INSTALL_SIGN_INFO_INCONSISTENT;
     }
-    auto apl = hapVerifyRes[0].GetProvisionInfo().bundleInfo.apl;
-    APP_LOGD("bundle apl is %{public}s", apl.c_str());
-    isValid = std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(), [&](auto &hapVerifyResult) {
-        APP_LOGD("module appid is %{public}s", hapVerifyResult.GetProvisionInfo().bundleInfo.apl.c_str());
-        return apl != hapVerifyResult.GetProvisionInfo().bundleInfo.apl;
-    });
-    if (isValid) {
-        APP_LOGE("hap files have different apl info");
-        return ERR_APPEXECFWK_INSTALL_SIGN_INFO_INCONSISTENT;
-    }
     APP_LOGD("finish check multiple haps signInfo");
     return ERR_OK;
 }
@@ -1280,12 +1264,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
     for (int i = 0; i < bundlePaths.size(); ++i) {
         InnerBundleInfo newInfo;
         newInfo.SetAppType(appType);
-        auto provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
-            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP);
-        if (installParam.noCheckSignature == false && isSystemApp) {
-            newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
-        }
         newInfo.SetUserId(installParam.userId);
         newInfo.SetIsKeepData(installParam.isKeepData);
         newInfo.SetIsPreInstallApp(installParam.isPreInstallApp);
@@ -1304,10 +1282,13 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
         }
 
         if (installParam.noCheckSignature == false) {
+            auto provisionInfo = hapVerifyRes[i].GetProvisionInfo();
             newInfo.SetProvisionId(provisionInfo.appId);
             newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
-            newInfo.SetAppPrivilegeLevel(provisionInfo.bundleInfo.apl);
-            newInfo.SetAllowedAcls(provisionInfo.acls.allowedAcls);
+            if (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
+                provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) {
+                newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
+            }
         }
 
         if ((result = CheckSystemSize(bundlePaths[i], appType)) != ERR_OK) {
@@ -1555,8 +1536,7 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         return result;
     }
     // delete accessTokenId
-    if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) !=
-        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+    if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) != ERR_OK) {
         APP_LOGE("delete accessToken failed");
     }
 

@@ -18,7 +18,6 @@
 
 #include <string>
 
-#include "bundle_constants.h"
 #include "parcel.h"
 namespace OHOS {
 namespace AppExecFwk {
@@ -40,7 +39,7 @@ enum class InstallLocation {
 struct InstallParam : public Parcelable {
     InstallFlag installFlag = InstallFlag::NORMAL;
     InstallLocation installLocation = InstallLocation::INTERNAL_ONLY;
-    int userId = Constants::UNSPECIFIED_USERID;
+    int userId = 0;
     // is keep user data while uninstall.
     bool isKeepData = false;
     bool noCheckSignature = false;
