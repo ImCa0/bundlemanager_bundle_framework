@@ -315,6 +315,10 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
         &nEntityType));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "entityType", nEntityType));
 
+    napi_value nRemovable;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.removable, &nRemovable));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "removable", nRemovable));
+
     HILOG_INFO("ConvertApplicationInfo entryDir=%{public}s.", appInfo.entryDir.c_str());
 }
 
@@ -5363,6 +5367,12 @@ void CreateBundleFlagObject(napi_env env, napi_value value)
                                                  &nGetAbilityInfoWithMetadata));
     NAPI_CALL_RETURN_VOID(
         env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_METADATA", nGetAbilityInfoWithMetadata));
+    napi_value nGetBundleWithExtensionAbility;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
+                                                 static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO),
+                                                 &nGetBundleWithExtensionAbility));
+    NAPI_CALL_RETURN_VOID(
+        env, napi_set_named_property(env, value, "GET_BUNDLE_WITH_EXTENSION_ABILITY", nGetBundleWithExtensionAbility));
     napi_value nGetAbilityInfoWithDisable;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
                                                  static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE),
@@ -5390,6 +5400,37 @@ void CreateBundleFlagObject(napi_env env, napi_value value)
             &nGetApplicationInfoWithDisable));
     NAPI_CALL_RETURN_VOID(env,
         napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_DISABLE", nGetApplicationInfoWithDisable));
+}
+
+void CreateExtensionFlagObject(napi_env env, napi_value value)
+{
+    napi_value nGetExtensionInfoDefault;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_DEFAULT),
+            &nGetExtensionInfoDefault));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "GET_EXTENSION_INFO_DEFAULT", nGetExtensionInfoDefault));
+
+    napi_value nGetExtensionInfoWithPermission;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_WITH_PERMISSION),
+            &nGetExtensionInfoWithPermission));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "GET_EXTENSION_INFO_WITH_PERMISSION", nGetExtensionInfoWithPermission));
+
+    napi_value nGetExtensionInfoWithApplication;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_WITH_APPLICATION),
+            &nGetExtensionInfoWithApplication));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "GET_EXTENSION_INFO_WITH_APPLICATION", nGetExtensionInfoWithApplication));
+
+    napi_value nGetExtensionInfoWithMetaData;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_WITH_METADATA),
+            &nGetExtensionInfoWithMetaData));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "GET_EXTENSION_INFO_WITH_METADATA", nGetExtensionInfoWithMetaData));
 }
 
 void CreateInstallErrorCodeObject(napi_env env, napi_value value)
@@ -5491,6 +5532,10 @@ void CreateInstallErrorCodeObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env,
         napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR), &nBmsServiceError));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_BMS_SERVICE_ERROR", nBmsServiceError));
+    napi_value nNoSpaceLeft;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT), &nNoSpaceLeft));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_FAILED_NO_SPACE_LEFT", nNoSpaceLeft));
 }
 
 static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_value args)
@@ -5501,11 +5546,14 @@ static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_v
         HILOG_ERROR("args not object type");
         return false;
     }
+
     napi_value prop = nullptr;
-    napi_get_named_property(env, args, "extensionAbilityName", &prop);
-    if (prop == nullptr) {
+    bool ret = false;
+    napi_has_named_property(env, args, "extensionAbilityName", &ret);
+    if (!ret) {
         HILOG_WARN("cannot find the property of extensionAbilityName");
     } else {
+        napi_get_named_property(env, args, "extensionAbilityName", &prop);
         napi_typeof(env, prop, &valueType);
         if (valueType != napi_string) {
             HILOG_ERROR("extensionAbilityName is not type of string");
@@ -5515,10 +5563,12 @@ static bool ParseWant(napi_env env, AsyncExtensionInfoCallbackInfo *info, napi_v
     }
 
     prop = nullptr;
-    napi_get_named_property(env, args, "extensionAbilityType", &prop);
-    if (prop == nullptr) {
+    ret = false;
+    napi_has_named_property(env, args, "extensionAbilityName", &ret);
+    if (!ret) {
         HILOG_WARN("cannot find the property of extensionAbilityType");
     } else {
+        napi_get_named_property(env, args, "extensionAbilityType", &prop);
         napi_typeof(env, prop, &valueType);
         if (valueType != napi_number) {
             HILOG_ERROR("extensionAbilityName is not type of number");
@@ -5635,7 +5685,7 @@ napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
                     napi_create_array_with_length(env, info->extensionInfos.size(), &result[1]);
                     ConvertExtensionInfos(env, result[1], info->extensionInfos);
                 } else {
-                    napi_create_uint32(env, info->ret, &result[0]);
+                    napi_create_uint32(env, 1, &result[0]);
                     napi_create_string_utf8(env, "QueryExtensionInfoByWant failed", NAPI_AUTO_LENGTH, &result[1]);
                 }
             }
