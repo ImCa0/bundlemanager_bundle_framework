@@ -17,6 +17,7 @@
 #include <cstring>
 #include <unistd.h>
 
+#include "app_log_wrapper.h"
 #include "bundle_mgr.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
@@ -150,7 +151,7 @@ static napi_value Init(napi_env env, napi_value exports)
             properties,
             &m_classBundleInstaller));
     napi_create_reference(env, m_classBundleInstaller, 1, &g_classBundleInstaller);
-    HILOG_INFO("-----Init end------");
+    APP_LOGI("-----Init end------");
     return exports;
 }
 EXTERN_C_END
