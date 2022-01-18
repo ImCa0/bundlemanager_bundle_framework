@@ -18,7 +18,6 @@ ohos_shared_library("bundle") {
   include_dirs = [
     "//third_party/node/src",
     "//third_party/libuv/include",
-    "//foundation/aafwk/standard/services/common/include",
     "//foundation/appexecfwk/standard/services/dbms/include",
     "//utils/system/safwk/native/include",
   ]
