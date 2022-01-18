@@ -419,10 +419,6 @@ bool BundleDataMgr::ExplicitQueryAbilityInfo(const std::string &bundleName, cons
         APP_LOGE("ability not found");
         return false;
     }
-    if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_SYSTEMAPP_ONLY) == GET_ABILITY_INFO_SYSTEMAPP_ONLY &&
-        !innerBundleInfo.IsSystemApp()) {
-        return false;
-    }
     if (!(static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_DISABLE)) {
         if (!innerBundleInfo.IsAbilityEnabled((*ability), GetUserId(userId))) {
             APP_LOGE("ability:%{public}s is disabled", ability->name.c_str());
@@ -443,6 +439,7 @@ bool BundleDataMgr::ExplicitQueryAbilityInfo(const std::string &bundleName, cons
     }
     return true;
 }
+
 
 bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<AbilityInfo> &abilityInfo)
 {
@@ -2596,7 +2593,6 @@ bool BundleDataMgr::QueryExtensionAbilityInfos(const Want &want, int32_t flags, 
         APP_LOGE("no matching abilityInfo");
         return false;
     }
-    APP_LOGD("query extensionAbilityInfo successfully");
     return true;
 }
 
@@ -2618,7 +2614,7 @@ bool BundleDataMgr::ExplicitQueryExtensionInfo(const std::string &bundleName, co
     }
     auto extension = innerBundleInfo.FindExtensionInfo(bundleName, extensionName);
     if (!extension) {
-        APP_LOGE("extensionAbility not found or disabled");
+        APP_LOGE("ability not found or disabled");
         return false;
     }
     if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_PERMISSION) != GET_ABILITY_INFO_WITH_PERMISSION) {

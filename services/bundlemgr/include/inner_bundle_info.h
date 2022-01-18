@@ -111,7 +111,6 @@ struct InnerModuleInfo {
     std::vector<std::string> skillKeys;
     // new version fields
     std::string process;
-    std::string srcEntrance;
     std::vector<std::string> deviceTypes;
     std::string virtualMachine;
     std::string uiSyntax;
@@ -931,10 +930,6 @@ public:
         return requestPermissions;
     }
 
-    std::vector<DefinePermission> GetAllDefinePermissions() const;
-
-    std::vector<RequestPermission> GetAllRequestPermissions() const;
-
     bool FindModule(std::string modulePackage) const
     {
         return (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end());
@@ -1438,7 +1433,6 @@ private:
     void GetBundeleWithExtension(
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void BuildDefaultUserInfo();
-    void RemoveDuplicateName(std::vector<std::string> &name) const;
 
     // using for get
     bool isSupportBackup_ = false;

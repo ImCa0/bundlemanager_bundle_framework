@@ -76,7 +76,6 @@ const char WILDCARD = '*';
 const std::string TYPE_WILDCARD = "*/*";
 const std::string INNER_BUNDLE_USER_INFOS = "innerBundleUserInfos";
 const std::string MODULE_PROCESS = "process";
-const std::string MODULE_SRC_ENTRANCE = "srcEntrance";
 const std::string MODULE_DEVICE_TYPES = "deviceTypes";
 const std::string MODULE_VIRTUAL_MACHINE = "virtualMachine";
 const std::string MODULE_UI_SYNTAX = "uiSyntax";
@@ -397,7 +396,6 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_MAIN_ABILITY, info.mainAbility},
         {MODULE_SRC_PATH, info.srcPath},
         {MODULE_PROCESS, info.process},
-        {MODULE_SRC_ENTRANCE, info.srcEntrance},
         {MODULE_DEVICE_TYPES, info.deviceTypes},
         {MODULE_VIRTUAL_MACHINE, info.virtualMachine},
         {MODULE_UI_SYNTAX, info.uiSyntax},
@@ -650,14 +648,6 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_PROCESS,
         info.process,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        MODULE_SRC_ENTRANCE,
-        info.srcEntrance,
         JsonType::STRING,
         false,
         parseResult,
@@ -1473,8 +1463,6 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.metadata = it->second.metadata;
     hapInfo.resourcePath = it->second.moduleResPath;
     hapInfo.isStageBasedModel = it->second.isStageBasedModel;
-    hapInfo.bundleName = baseApplicationInfo_.bundleName;
-    hapInfo.srcEntrance = it->second.srcEntrance;
     hapInfo.mainElementName = it->second.mainAbility;
 
     bool first = false;
@@ -1851,9 +1839,6 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
             }
         }
     }
-    if (!appInfo.permissions.empty()) {
-        RemoveDuplicateName(appInfo.permissions);
-    }
 }
 
 void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
@@ -1919,12 +1904,6 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
             bundleInfo.mainEntry = info.second.modulePackage;
             bundleInfo.entryModuleName = info.second.moduleName;
         }
-    }
-    if (!bundleInfo.reqPermissions.empty()) {
-        RemoveDuplicateName(bundleInfo.reqPermissions);
-    }
-    if (!bundleInfo.defPermissions.empty()) {
-        RemoveDuplicateName(bundleInfo.defPermissions);
     }
     if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo)) {
         APP_LOGE("get request permission state failed");
@@ -2116,10 +2095,6 @@ void InnerBundleInfo::AddInnerBundleUserInfo(
 bool InnerBundleInfo::GetInnerBundleUserInfo(
     int32_t userId, InnerBundleUserInfo& innerBundleUserInfo) const
 {
-    if (userId == Constants::NOT_EXIST_USERID) {
-        return true;
-    }
-
     if (userId == Constants::ALL_USERID) {
         if (innerBundleUserInfos_.empty()) {
             return false;
@@ -2236,59 +2211,6 @@ bool InnerBundleInfo::SetAbilityEnabled(const std::string &bundleName,
         }
     }
     return false;
-}
-
-void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const
-{
-    std::sort(name.begin(), name.end());
-    auto iter = std::unique(name.begin(), name.end());
-    name.erase(iter, name.end());
-}
-
-std::vector<DefinePermission> InnerBundleInfo::GetAllDefinePermissions() const
-{
-    std::vector<DefinePermission> definePermissions;
-    for (const auto &info : innerModuleInfos_) {
-        std::transform(info.second.definePermissions.begin(),
-            info.second.definePermissions.end(),
-            std::back_inserter(definePermissions),
-            [](const auto &p) { return p; });
-    }
-    if (!definePermissions.empty()) {
-        std::sort(definePermissions.begin(), definePermissions.end(),
-            [](DefinePermission defPermA, DefinePermission defPermB) {
-                return defPermA.name < defPermB.name;
-            });
-        auto iter = std::unique(definePermissions.begin(), definePermissions.end(),
-            [](DefinePermission defPermA, DefinePermission defPermB) {
-                return defPermA.name == defPermB.name;
-            });
-        definePermissions.erase(iter, definePermissions.end());
-    }
-    return definePermissions;
-}
-
-std::vector<RequestPermission> InnerBundleInfo::GetAllRequestPermissions() const
-{
-    std::vector<RequestPermission> requestPermissions;
-    for (const auto &info : innerModuleInfos_) {
-        std::transform(info.second.requestPermissions.begin(),
-            info.second.requestPermissions.end(),
-            std::back_inserter(requestPermissions),
-            [](const auto &p) { return p; });
-    }
-    if (!requestPermissions.empty()) {
-        std::sort(requestPermissions.begin(), requestPermissions.end(),
-            [](RequestPermission reqPermA, RequestPermission reqPermB) {
-                return reqPermA.name < reqPermB.name;
-            });
-        auto iter = std::unique(requestPermissions.begin(), requestPermissions.end(),
-            [](RequestPermission reqPermA, RequestPermission reqPermB) {
-                return reqPermA.name == reqPermB.name;
-            });
-        requestPermissions.erase(iter, requestPermissions.end());
-    }
-    return requestPermissions;
 }
 
 void InnerBundleInfo::SetApplicationEnabled(bool enabled, int32_t userId)

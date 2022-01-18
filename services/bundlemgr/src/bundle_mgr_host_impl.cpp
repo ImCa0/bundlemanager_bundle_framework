@@ -321,7 +321,7 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
         APP_LOGE("parse bundle info failed, error: %{public}d", ret);
         return false;
     }
-    info.GetBundleInfo(flags, bundleInfo, Constants::NOT_EXIST_USERID);
+    info.GetBundleInfo(flags, bundleInfo);
     return true;
 }
 
@@ -1052,8 +1052,8 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const int32
     return true;
 }
 
-bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
-    const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const int32_t &extensionType, const int32_t &flag,
+    const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     APP_LOGI("QueryExtensionAbilityInfos begin");
     auto dataMgr = GetDataMgrFromService();
@@ -1068,7 +1068,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const Exten
         return false;
     }
     for_each(infos.begin(), infos.end(), [&extensionType, &extensionInfos](const auto &info)->decltype(auto) {
-        if (extensionType == info.type) {
+        if (extensionType == static_cast<int32_t>(info.type)) {
             extensionInfos.emplace_back(info);
         }
     });
