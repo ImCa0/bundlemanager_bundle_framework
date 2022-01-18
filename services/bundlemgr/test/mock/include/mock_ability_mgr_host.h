@@ -418,6 +418,12 @@ public:
         return 0;
     }
 
+    virtual int SetMissionLabel(const sptr<IRemoteObject> &token,
+        const std::string &lable) override
+    {
+        return 0;
+    }
+
     virtual int RegisterSnapshotHandler(const sptr<ISnapshotHandler>& handler) override
     {
         return 0;
