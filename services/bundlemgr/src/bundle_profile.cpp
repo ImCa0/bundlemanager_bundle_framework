@@ -1895,7 +1895,7 @@ bool TransformToInfo(const ProfileReader::ConfigJson &configJson,
         applicationInfo.keepAlive = configJson.deveicConfig.defaultDevice.keepAlive;
         applicationInfo.clearUserData = configJson.app.userDataClearable;
         if (configJson.app.removable.first) {
-            applicationInfo.removable = configJson.app.removable;
+            applicationInfo.removable = configJson.app.removable.second;
         } else {
             applicationInfo.removable = false;
         }
