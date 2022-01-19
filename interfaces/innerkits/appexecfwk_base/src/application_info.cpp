@@ -526,23 +526,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    // To be compatible with the data of the old image.
-    // if the app is a system app and is not configured with removable,
-    // the application cannot be uninstalled.
-    parseResult = ERR_OK;
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         APPLICATION_REMOVABLE,
         applicationInfo.removable,
         JsonType::BOOLEAN,
-        true,
+        false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    if (parseResult == ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP
-        && applicationInfo.isSystemApp) {
-        applicationInfo.removable = false;
-    }
-    parseResult = ERR_OK;
     GetValueIfFindKey<int>(jsonObject,
         jsonObjectEnd,
         APPLICATION_SUPPORTED_MODES,
