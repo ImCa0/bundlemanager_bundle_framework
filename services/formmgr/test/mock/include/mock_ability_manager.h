@@ -176,7 +176,7 @@ public:
     {
         return 0;
     }
-    virtual int StopServiceAbility(const AAFwk::Want &want, const sptr<IRemoteObject> &callerToken)
+    virtual int StopServiceAbility(const AAFwk::Want &want)
     {
         return 0;
     }
@@ -254,12 +254,6 @@ public:
     {
         return 0;
     }
-    virtual int StartAbility(const Want &want, const sptr<IRemoteObject> &callerToken,
-                                int requestCode, int requestUid)
-    {
-        return 0;
-    }
-
     int StartContinuation(const Want &want, const sptr<IRemoteObject> &abilityToken, int32_t status) override
     {
         return 0;
@@ -321,7 +315,6 @@ public:
     {
         return 0;
     }
-
     virtual int MoveMissionToFront(int32_t missionId) override
     {
         return 0;
@@ -431,7 +424,7 @@ public:
     {
         return 0;
     }
-    virtual int StopServiceAbility(const AAFwk::Want &want, const sptr<IRemoteObject> &callerToken)
+    virtual int StopServiceAbility(const AAFwk::Want &want)
     {
         return 0;
     }
@@ -439,11 +432,6 @@ public:
     {
         return 0;
     }
-    // virtual int GetRecentMissions(
-    //     const int32_t numMax, const int32_t flags, std::vector<AAFwk::RecentMissionInfo> &recentList)
-    // {
-    //     return 0;
-    // }
     virtual int GetRecentMissions(
         const int32_t numMax, const int32_t flags, std::vector<AAFwk::AbilityMissionInfo> &recentList) override
     {
@@ -601,11 +589,6 @@ public:
     {
         return 0;
     }
-    virtual int StartAbility(const Want &want, const sptr<IRemoteObject> &callerToken,
-                                int requestCode, int requestUid)
-    {
-        return 0;
-    }
     int ChangeFocusAbility(const sptr<IRemoteObject> &lostFocusToken, const sptr<IRemoteObject> &getFocusToken)
     {
         return 0;
@@ -645,20 +628,29 @@ public:
     {
         return 0;
     }
-
-    int StartContinuation(const Want &want, const sptr<IRemoteObject> &abilityToken) override
-    {
-        return 0;
-    }
-    int NotifyContinuationResult(const sptr<IRemoteObject> &abilityToken, const int32_t result) override
-    {
-        return 0;
-    }
-
     virtual int LockMissionForCleanup(int32_t missionId) override
     {
         return 0;
     }
+        int StartContinuation(const Want &want, const sptr<IRemoteObject> &abilityToken, int32_t status) override
+    {
+        return 0;
+    }
+    int NotifyContinuationResult(int32_t missionId, const int32_t result) override
+    {
+        return 0;
+    }
+    int ContinueMission(const std::string &srcDeviceId, const std::string &dstDeviceId,
+        int32_t missionId, const sptr<IRemoteObject> &callBack, AAFwk::WantParams &wantParams) override
+    {
+        return 0;
+    }
+    int ContinueAbility(const std::string &deviceId, int32_t missionId) override
+    {
+        return 0;
+    }
+    void NotifyCompleteContinuation(const std::string &deviceId, int32_t sessionId, bool isSuccess) override
+    {}
 
     virtual int UnlockMissionForCleanup(int32_t missionId) override
     {
@@ -719,6 +711,18 @@ public:
     {
         return 0;
     }
+    virtual int GetAbilityRunningInfos(std::vector<AbilityRunningInfo> &info) override
+    {
+        return 0;
+    }
+    virtual int GetExtensionRunningInfos(int upperLimit, std::vector<ExtensionRunningInfo> &info) override
+    {
+        return 0;
+    }
+    virtual int GetProcessRunningInfos(std::vector<AppExecFwk::RunningProcessInfo> &info) override
+    {
+        return 0;
+    }
     virtual int SetAbilityController(const sptr<AppExecFwk::IAbilityController> &abilityController,
         bool imAStabilityTest) override
     {
@@ -727,6 +731,22 @@ public:
     virtual bool IsUserAStabilityTest() override
     {
         return true;
+    }
+    virtual int StartUser(int userId) override
+    {
+        return 0;
+    }
+    virtual int StopUser(int userId, const sptr<IStopUserCallback> &callback) override
+    {
+        return 0;
+    }
+    virtual int GetMissionSnapshot(const std::string& deviceId, int32_t missionId, MissionSnapshot& snapshot) override
+    {
+        return 0;
+    }
+    virtual int RegisterSnapshotHandler(const sptr<ISnapshotHandler>& handler) override
+    {
+        return 0;
     }
 private:
     Semaphore sem_;

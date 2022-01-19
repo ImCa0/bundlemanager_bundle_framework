@@ -486,6 +486,19 @@ public:
         if (!baseApplicationInfo_.isLauncherApp) {
             baseApplicationInfo_.isLauncherApp = applicationInfo.isLauncherApp;
         }
+        baseApplicationInfo_.debug = applicationInfo.debug;
+        baseApplicationInfo_.vendor = applicationInfo.vendor;
+        baseApplicationInfo_.versionCode = applicationInfo.versionCode;
+        baseApplicationInfo_.versionName = applicationInfo.versionName;
+        baseApplicationInfo_.minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
+        baseApplicationInfo_.apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+        baseApplicationInfo_.apiTargetVersion = applicationInfo.apiTargetVersion;
+        baseApplicationInfo_.apiReleaseType = applicationInfo.apiReleaseType;
+        baseApplicationInfo_.distributedNotificationEnabled = applicationInfo.distributedNotificationEnabled;
+        baseApplicationInfo_.entityType = applicationInfo.entityType;
+        baseApplicationInfo_.keepAlive = applicationInfo.keepAlive;
+        baseApplicationInfo_.singleUser = applicationInfo.singleUser;
+        baseApplicationInfo_.clearUserData = applicationInfo.clearUserData;
     }
     /**
      * @brief Get baseApplicationInfo.
@@ -885,7 +898,7 @@ public:
                     Constants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
                     Constants::PATH_SEPARATOR + Constants::RESOURCES_INDEX;
             }
-            
+
             innerModuleInfos_.at(currentPackage_).moduleResPath = moduleResPath;
             for (auto &abilityInfo : baseAbilityInfos_) {
                 abilityInfo.second.resourcePath = moduleResPath;
@@ -1312,7 +1325,7 @@ public:
         return hasConfigureRemovable_;
     }
 
-    /** 
+    /**
      * @brief Get whether the bundle is a system app.
      * @return Return whether the bundle is a system app.
      */

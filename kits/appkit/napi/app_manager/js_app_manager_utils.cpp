@@ -26,7 +26,7 @@ namespace OHOS {
 namespace AbilityRuntime {
 NativeValue* CreateJsAppStateData(NativeEngine &engine, const AppStateData &appStateData)
 {
-    HILOG_INFO("%{public}s called.", __func__); 
+    HILOG_INFO("%{public}s called.", __func__);
     NativeValue* objValue = engine.CreateObject();
     NativeObject* object = ConvertNativeValueTo<NativeObject>(objValue);
     object->SetProperty("bundleName", CreateJsValue(engine, appStateData.bundleName));
@@ -37,7 +37,7 @@ NativeValue* CreateJsAppStateData(NativeEngine &engine, const AppStateData &appS
 
 NativeValue* CreateJsAbilityStateData(NativeEngine &engine, const AbilityStateData &abilityStateData)
 {
-    HILOG_INFO("%{public}s called.", __func__); 
+    HILOG_INFO("%{public}s called.", __func__);
     NativeValue* objValue = engine.CreateObject();
     NativeObject* object = ConvertNativeValueTo<NativeObject>(objValue);
     object->SetProperty("bundleName", CreateJsValue(engine, abilityStateData.bundleName));
@@ -50,7 +50,7 @@ NativeValue* CreateJsAbilityStateData(NativeEngine &engine, const AbilityStateDa
 
 NativeValue* CreateJsProcessData(NativeEngine &engine, const ProcessData &processData)
 {
-    HILOG_INFO("%{public}s called.", __func__); 
+    HILOG_INFO("%{public}s called.", __func__);
     NativeValue* objValue = engine.CreateObject();
     NativeObject* object = ConvertNativeValueTo<NativeObject>(objValue);
     object->SetProperty("bundleName", CreateJsValue(engine, processData.bundleName));
@@ -68,6 +68,29 @@ NativeValue* CreateJsAppStateDataArray(NativeEngine &engine, std::vector<AppStat
         array->SetElement(index++, CreateJsAppStateData(engine, appStateData));
     }
     return arrayValue;
+}
+
+NativeValue* CreateJsProcessRunningInfoArray(NativeEngine &engine, const std::vector<RunningProcessInfo> &infos)
+{
+    NativeValue* arrayValue = engine.CreateArray(infos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &runningInfo : infos) {
+        array->SetElement(index++, CreateJsProcessRunningInfo(engine, runningInfo));
+    }
+    return arrayValue;
+}
+
+NativeValue* CreateJsProcessRunningInfo(NativeEngine &engine, const RunningProcessInfo &info)
+{
+    NativeValue* objValue = engine.CreateObject();
+    NativeObject* object = ConvertNativeValueTo<NativeObject>(objValue);
+
+    object->SetProperty("processName", CreateJsValue(engine, info.processName_));
+    object->SetProperty("pid", CreateJsValue(engine, info.pid_));
+    object->SetProperty("uid", CreateJsValue(engine, info.uid_));
+    object->SetProperty("bundleNames", CreateNativeArray(engine, info.bundleNames));
+    return objValue;
 }
 }  // namespace AbilityRuntime
 }  // namespace OHOS

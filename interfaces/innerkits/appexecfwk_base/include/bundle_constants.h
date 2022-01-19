@@ -111,6 +111,7 @@ constexpr int32_t BASE_APP_UID = 10000;
 constexpr int32_t BASE_USER_RANGE = 200000;
 constexpr int32_t MAX_APP_UID = 65535;
 constexpr int32_t U_VALUE = 100000;
+constexpr int32_t DATABASE_DIR_GID = 3012;
 const std::string PROFILE_KEY_UID_SIZE = "size";
 const std::string PROFILE_KEY_UID_AND_GID = "uid_and_gid";
 
@@ -157,6 +158,8 @@ constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
 constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 
 const std::string UID = "uid";
+const std::string USER_ID = "userId";
+const std::string BUNDLE_NAME = "bundleName";
 const int32_t MAX_LIMIT_SIZE = 4;
 
 const std::string DATA_ABILITY_URI_PREFIX = "dataability://";

@@ -26,7 +26,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-    
+
 class BundleMonitor : public EventFwk::CommonEventSubscriber, public std::enable_shared_from_this<BundleMonitor> {
 public:
     using Want = OHOS::AAFwk::Want;
@@ -53,8 +53,6 @@ public:
     void OnReceiveEvent(const EventFwk::CommonEventData &eventData);
 
 private:
-    const std::string BUNDLE_NAME = "bundleName";
-    const std::string USER_ID = "userId";
     sptr<IBundleStatusCallback> callback_ = nullptr;
 };
 }  // namespace AppExecFwk
