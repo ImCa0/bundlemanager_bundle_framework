@@ -484,13 +484,13 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
         return false;
     }
     bool result = true;
-        if (BundlePermissionMgr::ClearUserGrantedPermissionState(applicationInfo.accessTokenId)) {
+        if (BundlePermissionMgr::ClearUserGrantedPermissionState(appInfo.accessTokenId)) {
             APP_LOGE("%{public}s, ClearUserGrantedPermissionState failed", bundleName.c_str());
             return false;
         }
-        if (InstalldClient::GetInstance()->RemoveDir(applicationInfo.dataDir) != ERR_OK) {
+        if (InstalldClient::GetInstance()->RemoveDir(appInfo.dataDir) != ERR_OK) {
             APP_LOGE("%{public}s, RemoveDir:%{public}s failed",
-                bundleName.c_str(), applicationInfo.dataDir.c_str());
+                bundleName.c_str(), appInfo.dataDir.c_str());
             return false;
         }
         InnerBundleUserInfo innerBundleUserInfo;
@@ -503,7 +503,7 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
             return false;
         }
         if (InstalldClient::GetInstance()->CreateBundleDataDir(
-            applicationInfo.dataDir, userId, innerBundleUserInfo.uid, innerBundleUserInfo.uid, true) != ERR_OK) {
+            appInfo.dataDir, userId, innerBundleUserInfo.uid, innerBundleUserInfo.uid, true) != ERR_OK) {
             APP_LOGE("%{public}s, CreateBundleDataDir failed", bundleName.c_str());
             return false;
         }
