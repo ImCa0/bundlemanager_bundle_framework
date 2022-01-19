@@ -483,32 +483,30 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
         APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
         return false;
     }
-    bool result = true;
-        if (BundlePermissionMgr::ClearUserGrantedPermissionState(appInfo.accessTokenId)) {
-            APP_LOGE("%{public}s, ClearUserGrantedPermissionState failed", bundleName.c_str());
-            return false;
-        }
-        if (InstalldClient::GetInstance()->RemoveDir(appInfo.dataDir) != ERR_OK) {
-            APP_LOGE("%{public}s, RemoveDir:%{public}s failed",
-                bundleName.c_str(), appInfo.dataDir.c_str());
-            return false;
-        }
-        InnerBundleUserInfo innerBundleUserInfo;
-        if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
-            APP_LOGE("%{public}s, userId:%{public}d, GetBundleUserInfo failed", bundleName.c_str(), userId);
-            return false;
-        }
-        if (InstalldClient::GetInstance()->RemoveBundleDataDir(bundleName, userId) != ERR_OK) {
-            APP_LOGE("%{public}s, RemoveBundleDataDir failed", bundleName.c_str());
-            return false;
-        }
-        if (InstalldClient::GetInstance()->CreateBundleDataDir(
-            appInfo.dataDir, userId, innerBundleUserInfo.uid, innerBundleUserInfo.uid, true) != ERR_OK) {
-            APP_LOGE("%{public}s, CreateBundleDataDir failed", bundleName.c_str());
-            return false;
-        }
+    if (BundlePermissionMgr::ClearUserGrantedPermissionState(appInfo.accessTokenId)) {
+        APP_LOGE("%{public}s, ClearUserGrantedPermissionState failed", bundleName.c_str());
+        return false;
     }
-    return result;
+    if (InstalldClient::GetInstance()->RemoveDir(appInfo.dataDir) != ERR_OK) {
+        APP_LOGE("%{public}s, RemoveDir:%{public}s failed",
+            bundleName.c_str(), appInfo.dataDir.c_str());
+        return false;
+    }
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
+        APP_LOGE("%{public}s, userId:%{public}d, GetBundleUserInfo failed", bundleName.c_str(), userId);
+        return false;
+    }
+    if (InstalldClient::GetInstance()->RemoveBundleDataDir(bundleName, userId) != ERR_OK) {
+        APP_LOGE("%{public}s, RemoveBundleDataDir failed", bundleName.c_str());
+        return false;
+    }
+    if (InstalldClient::GetInstance()->CreateBundleDataDir(
+        appInfo.dataDir, userId, innerBundleUserInfo.uid, innerBundleUserInfo.uid, true) != ERR_OK) {
+        APP_LOGE("%{public}s, CreateBundleDataDir failed", bundleName.c_str());
+        return false;
+    }
+    return true;
 }
 
 bool BundleMgrHostImpl::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
