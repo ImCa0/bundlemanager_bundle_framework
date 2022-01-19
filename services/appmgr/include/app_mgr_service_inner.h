@@ -485,6 +485,7 @@ public:
      */
     void OnAppStateChanged(const std::shared_ptr<AppRunningRecord> &appRecord, const ApplicationState state);
 
+    void GetRunningProcessInfoByToken(const sptr<IRemoteObject> &token, AppExecFwk::RunningProcessInfo &info);
     /**
      * Start empty process
      */
@@ -703,7 +704,7 @@ private:
     void SetBundleManager(sptr<IBundleMgr> bundleManager);
 
     void HandleTerminateApplicationTimeOut(const int64_t eventId);
-    
+
     void HandleAddAbilityStageTimeOut(const int64_t eventId);
 
     int32_t KillApplicationByUserId(const std::string &bundleName, const int userId);

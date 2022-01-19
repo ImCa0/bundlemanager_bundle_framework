@@ -28,11 +28,11 @@ NativeValue* CreateJsHapModuleInfo(NativeEngine& engine, AppExecFwk::HapModuleIn
     object->SetProperty("name", CreateJsValue(engine, hapModuleInfo.name));
     object->SetProperty("moduleName", CreateJsValue(engine, hapModuleInfo.moduleName));
     object->SetProperty("description", CreateJsValue(engine, hapModuleInfo.description));
-    object->SetProperty("iconPath", CreateJsValue(engine, hapModuleInfo.iconPath));
+    object->SetProperty("icon", CreateJsValue(engine, hapModuleInfo.iconPath));
     object->SetProperty("label", CreateJsValue(engine, hapModuleInfo.label));
     object->SetProperty("backgroundImg", CreateJsValue(engine, hapModuleInfo.backgroundImg));
-    object->SetProperty("mainAbility", CreateJsValue(engine, hapModuleInfo.mainAbility));
-    object->SetProperty("srcPath", CreateJsValue(engine, hapModuleInfo.srcPath));
+    object->SetProperty("mainAbilityName", CreateJsValue(engine, hapModuleInfo.mainAbility));
+    // object->SetProperty("srcPath", CreateJsValue(engine, hapModuleInfo.srcPath)); // d.ts no have
     object->SetProperty("supportedModes", CreateJsValue(engine, hapModuleInfo.supportedModes));
 
     NativeValue *capArrayValue = engine.CreateArray(hapModuleInfo.reqCapabilities.size());
@@ -63,7 +63,7 @@ NativeValue* CreateJsHapModuleInfo(NativeEngine& engine, AppExecFwk::HapModuleIn
             abilityArray->SetElement(index++, CreateJsAbilityInfo(engine, abilityInfo));
         }
     }
-    object->SetProperty("abilityInfos", abilityArrayValue);
+    object->SetProperty("abilityInfo", abilityArrayValue);
 
     return objValue;
 }
