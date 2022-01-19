@@ -74,8 +74,7 @@ NativeValue* JsBaseContext::SwitchArea(NativeEngine* engine, NativeCallbackInfo*
 {
     HILOG_INFO("JsBaseContext::SwitchArea is called");
     JsBaseContext* me = CheckParamsAndGetThis<JsBaseContext>(engine, info, BASE_CONTEXT_NAME);
-    me->OnSwitchArea(*engine, *info);
-    return engine->CreateUndefined();
+    return me != nullptr ? me->OnSwitchArea(*engine, *info) : nullptr;
 }
 
 NativeValue* JsBaseContext::OnSwitchArea(NativeEngine& engine, NativeCallbackInfo& info)
