@@ -21,6 +21,7 @@
 #include "datetime_ex.h"
 #include "ipc_skeleton.h"
 #include "system_ability_definition.h"
+#include "parameter.h"
 
 #include "app_death_recipient.h"
 #include "app_log_wrapper.h"
@@ -83,6 +84,7 @@ void AppMgrService::OnStart()
     APP_LOGI("start service success");
     PerfProfile::GetInstance().SetAmsLoadEndTime(GetTickCount());
     PerfProfile::GetInstance().Dump();
+    SetParameter("sys.boot_completed", "1");
 }
 
 void AppMgrService::OnStop()
