@@ -53,6 +53,7 @@ const std::string BUNDLE_INFO_ENTRY_MODULE_NAME = "entryModuleName";
 const std::string BUNDLE_INFO_ENTRY_INSTALLATION_FREE = "entryInstallationFree";
 const std::string BUNDLE_INFO_REQ_PERMISSIONS = "reqPermissions";
 const std::string BUNDLE_INFO_REQ_PERMISSION_STATES = "reqPermissionStates";
+const std::string BUNDLE_INFO_REQ_PERMISSION_DETAILS = "reqPermissionDetails";
 const std::string BUNDLE_INFO_DEF_PERMISSIONS = "defPermissions";
 const std::string BUNDLE_INFO_HAP_MODULE_NAMES = "hapModuleNames";
 const std::string BUNDLE_INFO_MODULE_NAMES = "moduleNames";
@@ -176,6 +177,17 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
         }
         extensionInfos.emplace_back(*info);
     }
+
+    int32_t reqPermissionDetailsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, reqPermissionDetailsSize);
+    for (int32_t i = 0; i < reqPermissionDetailsSize; i++) {
+        std::unique_ptr<RequestPermission> requestPermission(parcel.ReadParcelable<RequestPermission>());
+        if (!requestPermission) {
+            APP_LOGE("ReadParcelable<RequestPermission> failed");
+            return false;
+        }
+        reqPermissionDetails.emplace_back(*requestPermission);
+    }
     return true;
 }
 
@@ -266,6 +278,11 @@ bool BundleInfo::Marshalling(Parcel &parcel) const
     for (auto &info : extensionInfos) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &info);
     }
+
+   WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, reqPermissionDetails.size());
+    for (auto &reqPermission : reqPermissionDetails) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &reqPermission);
+    }
     return true;
 }
 
@@ -314,6 +331,7 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
         {BUNDLE_INFO_ENTRY_INSTALLATION_FREE, bundleInfo.entryInstallationFree},
         {BUNDLE_INFO_REQ_PERMISSIONS, bundleInfo.reqPermissions},
         {BUNDLE_INFO_REQ_PERMISSION_STATES, bundleInfo.reqPermissionStates},
+        {BUNDLE_INFO_REQ_PERMISSION_DETAILS, bundleInfo.reqPermissionDetails},
         {BUNDLE_INFO_DEF_PERMISSIONS, bundleInfo.defPermissions},
         {BUNDLE_INFO_HAP_MODULE_NAMES, bundleInfo.hapModuleNames},
         {BUNDLE_INFO_MODULE_NAMES, bundleInfo.moduleNames},
@@ -568,6 +586,14 @@ void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
         false,
         parseResult,
         ArrayType::NUMBER);
+    GetValueIfFindKey<std::vector<RequestPermission>>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_INFO_REQ_PERMISSION_DETAILS,
+        bundleInfo.reqPermissionDetails,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
         BUNDLE_INFO_DEF_PERMISSIONS,

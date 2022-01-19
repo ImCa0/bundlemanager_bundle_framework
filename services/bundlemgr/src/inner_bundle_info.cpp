@@ -1920,14 +1920,18 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
             bundleInfo.entryModuleName = info.second.moduleName;
         }
     }
-    if (!bundleInfo.reqPermissions.empty()) {
-        RemoveDuplicateName(bundleInfo.reqPermissions);
-    }
-    if (!bundleInfo.defPermissions.empty()) {
-        RemoveDuplicateName(bundleInfo.defPermissions);
-    }
-    if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo)) {
-        APP_LOGE("get request permission state failed");
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_REQUESTED_PERMISSION)
+        == GET_BUNDLE_WITH_REQUESTED_PERMISSION) {
+        if (!bundleInfo.reqPermissions.empty()) {
+            RemoveDuplicateName(bundleInfo.reqPermissions);
+        }
+        if (!bundleInfo.defPermissions.empty()) {
+            RemoveDuplicateName(bundleInfo.defPermissions);
+        }
+        if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo)) {
+            APP_LOGE("get request permission state failed");
+        }
+        bundleInfo.reqPermissionDetails = GetAllRequestPermissions();
     }
     GetBundleWithAbilities(flags, bundleInfo, userId);
     GetBundeleWithExtension(flags, bundleInfo, userId);

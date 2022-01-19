@@ -86,6 +86,7 @@ struct BundleInfo : public Parcelable {
     // new version fields
     std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<int32_t> reqPermissionStates;
+    std::vector<RequestPermission> reqPermissionDetails;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
