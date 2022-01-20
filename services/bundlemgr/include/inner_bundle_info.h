@@ -63,17 +63,17 @@ struct ReqPermission {
     UsedScene usedScene;
 };
 
-struct RequestPermissionUsedScene {
-    std::vector<std::string> abilities;
-    std::string when;
-};
+// struct RequestPermissionUsedScene {
+//     std::vector<std::string> abilities;
+//     std::string when;
+// };
 
-struct RequestPermission {
-    std::string name;
-    std::string reason;
-    int32_t reasonId = 0;
-    RequestPermissionUsedScene usedScene;
-};
+// struct RequestPermission {
+//     std::string name;
+//     std::string reason;
+//     int32_t reasonId = 0;
+//     RequestPermissionUsedScene usedScene;
+// };
 
 struct DefinePermission {
     std::string name;
