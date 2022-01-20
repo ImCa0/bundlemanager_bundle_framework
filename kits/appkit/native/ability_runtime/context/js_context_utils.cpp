@@ -97,7 +97,17 @@ NativeValue* JsBaseContext::OnSwitchArea(NativeEngine& engine, NativeCallbackInf
     }
 
     context->SwitchArea(mode);
-    CreateJsBaseContext(engine, context, true);
+
+    NativeValue* thisVar = info.thisVar;
+    NativeObject* object = ConvertNativeValueTo<NativeObject>(thisVar);
+    object->SetProperty("cacheDir", CreateJsValue(engine, context->GetCacheDir()));
+    object->SetProperty("tempDir", CreateJsValue(engine, context->GetTempDir()));
+    object->SetProperty("filesDir", CreateJsValue(engine, context->GetFilesDir()));
+    object->SetProperty("distributedFilesDir", CreateJsValue(engine, context->GetDistributedFilesDir()));
+    object->SetProperty("databaseDir", CreateJsValue(engine, context->GetDatabaseDir()));
+    object->SetProperty("storageDir", CreateJsValue(engine, context->GetStorageDir()));
+    object->SetProperty("bundleCodeDir", CreateJsValue(engine, context->GetBundleCodeDir()));
+
     return engine->CreateUndefined();
 }
 
