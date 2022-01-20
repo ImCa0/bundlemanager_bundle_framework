@@ -45,9 +45,7 @@ ohos_shared_library("appexecfwk_base") {
     "src/system_memory_attr.cpp",
   ]
 
-  public_configs = [
-    ":appexecfwk_base_sdk_config"
-  ]
+  public_configs = [ ":appexecfwk_base_sdk_config" ]
 
   defines = [
     "APP_LOG_TAG = \"AppExecFwkBase\"",
@@ -57,9 +55,7 @@ ohos_shared_library("appexecfwk_base") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [
-    "${common_path}:libappexecfwk_common"
-  ]
+  deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
     "hiviewdfx_hilog_native:libhilog",
