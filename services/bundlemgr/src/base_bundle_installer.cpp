@@ -165,6 +165,10 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 {
     bundleName_ = newInfos.begin()->second.GetBundleName();
     APP_LOGD("InnerProcessBundleInstall with bundleName %{public}s", bundleName_.c_str());
+    if ((userId_ == Constants::DEFAULT_USERID) && !newInfos.begin()->second.IsSingleUser()) {
+        APP_LOGE("user(0) can only install singleUser app(%{public}s).", bundleName_.c_str());
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
 
     // try to get the bundle info to decide use install or update.
     if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
@@ -1348,6 +1352,7 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     std::string versionName = (infos.begin()->second).GetVersionName();
     uint32_t target = (infos.begin()->second).GetTargetVersion();
     uint32_t compatible = (infos.begin()->second).GetCompatibleVersion();
+    bool singleUser = (infos.begin()->second).IsSingleUser();
 
     for (const auto &info :infos) {
         // check bundleName
@@ -1371,6 +1376,9 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
         }
         if (compatible != info.second.GetCompatibleVersion()) {
             return ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME;
+        }
+        if (singleUser != info.second.IsSingleUser()) {
+            return ERR_APPEXECFWK_INSTALL_SINGLE_USER_NOT_SAME;
         }
     }
     APP_LOGD("finish check APP label");
