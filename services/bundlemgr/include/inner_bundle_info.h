@@ -104,12 +104,12 @@ struct InnerModuleInfo {
     std::string uiSyntax;
     std::string virtualMachine;
     bool isStageBasedModel = false;
+    std::vector<DefinePermission> definePermissions;
+    std::vector<RequestPermission> requestPermissions;
     std::vector<std::string> deviceTypes;
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
-    std::vector<DefinePermission> definePermissions;
-    std::vector<RequestPermission> requestPermissions;
 };
 
 struct SkillUri {
