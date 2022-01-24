@@ -293,7 +293,7 @@ HWTEST_F(BmsServiceBundleScanTest, RebootBundleScan_0100, Function | SmallTest |
  * @tc.number: RebootBundleScan_0200
  * @tc.name: test reboot scan bundle path
  * @tc.desc: 1. reboot scan dir not exist
- *           2. Bundle information can't be scanned 
+ *           2. Bundle information can't be scanned
  */
 HWTEST_F(BmsServiceBundleScanTest, RebootBundleScan_0200, Function | SmallTest | Level1)
 {
@@ -314,7 +314,7 @@ HWTEST_F(BmsServiceBundleScanTest, RebootBundleScan_0200, Function | SmallTest |
 /**
  * @tc.number: RebootBundleScan_0300
  * @tc.name: Get bundleinfo of HAP by path
- * @tc.desc: Pass a HAP of SYSTEM_APP path. Can find information 
+ * @tc.desc: Pass a HAP of SYSTEM_APP path. Can find information
  */
 HWTEST_F(BmsServiceBundleScanTest, RebootBundleScan_0300, Function | SmallTest | Level0)
 {
@@ -330,7 +330,7 @@ HWTEST_F(BmsServiceBundleScanTest, RebootBundleScan_0300, Function | SmallTest |
 /**
  * @tc.number: RebootBundleScan_0400
  * @tc.name: Get bundleinfo of HAP by path
- * @tc.desc: Pass a HAP of SYSTEM_APP path. Can't find information 
+ * @tc.desc: Pass a HAP of SYSTEM_APP path. Can't find information
  */
 HWTEST_F(BmsServiceBundleScanTest, RebootBundleScan_0400, Function | SmallTest | Level1)
 {
