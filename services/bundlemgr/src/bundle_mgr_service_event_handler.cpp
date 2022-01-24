@@ -154,7 +154,6 @@ void BMSEventHandler::RebootProcessSystemBundle(Constants::AppType appType, int3
         APP_LOGE("LoadAllPreInstallBundleInfos failed.");
         return;
     }
-    APP_LOGI("preInstallBundleInfos.size: %{public}d ", preInstallBundleInfos.size());
     for (auto &iter : preInstallBundleInfos) {
         bundleInfo.name = iter.GetBundleName();
         bundleInfo.versionCode = iter.GetVersionCode();
