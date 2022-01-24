@@ -34,6 +34,7 @@ bool SystemBundleInstaller::InstallSystemBundle(Constants::AppType appType, int3
     InstallParam installParam;
     installParam.userId = userId;
     installParam.isPreInstallApp = true;
+    installParam.isScanUninstall = false;
     if (appType == Constants::AppType::SYSTEM_APP
         || appType == Constants::AppType::THIRD_SYSTEM_APP) {
         installParam.needSavePreInstallInfo = true;
@@ -41,6 +42,20 @@ bool SystemBundleInstaller::InstallSystemBundle(Constants::AppType appType, int3
     ErrCode result = InstallBundle(filePath_, installParam, appType);
     if (result != ERR_OK) {
         APP_LOGE("install system bundle fail, error: %{public}d", result);
+        return false;
+    }
+    return true;
+}
+
+bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName, int32_t userId)
+{
+    InstallParam installParam;
+    installParam.userId = userId;
+    installParam.needSavePreInstallInfo = true;
+    installParam.isScanUninstall = false;
+    ErrCode result = UninstallBundle(bundleName, installParam);
+    if (result != ERR_OK) {
+        APP_LOGE("uninstall system bundle fail, error: %{public}d", result);
         return false;
     }
     return true;
