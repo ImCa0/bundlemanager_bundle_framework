@@ -32,6 +32,14 @@ public:
      */
     bool InstallSystemBundle(
         Constants::AppType appType, int32_t userId = Constants::UNSPECIFIED_USERID);
+    /**
+     * @brief Uninstall system and system vendor bundles.
+     * @param bundleName Indicates the bundle name.
+     * @param userId Indicates the user ID.
+     * @return Returns true if this function called successfully; returns false otherwise.
+     */
+    bool UninstallSystemBundle(
+        const std::string &bundleName, int32_t userId = Constants::UNSPECIFIED_USERID);
 
 private:
     const std::string filePath_;

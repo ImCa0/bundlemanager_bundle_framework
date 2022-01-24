@@ -163,6 +163,11 @@ bool BundleMgrService::Init()
         handler_->SendEvent(BMSEventHandler::BUNDLE_SCAN_START);
         needToScan_ = true;
     }
+
+    APP_LOGI("Reboot start scan");
+    handler_->SendEvent(BMSEventHandler::BUNDLE_REBOOT_SCAN_START);
+    APP_LOGI("Reboot start scan success");
+
     if (!cloneMgr_) {
         APP_LOGI("Create BundleCloneMgr");
         cloneMgr_ = std::make_shared<BundleCloneMgr>();
