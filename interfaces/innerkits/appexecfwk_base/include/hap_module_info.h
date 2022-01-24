@@ -35,7 +35,7 @@ enum class ModuleType {
     ENTRY = 1,
     FEATURE = 2,
     HAR = 3
-}
+};
 
 // configuration information about an module
 struct HapModuleInfo : public Parcelable {
