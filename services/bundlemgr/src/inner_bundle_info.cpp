@@ -1549,22 +1549,70 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
     return true;
 }
 
-void InnerBundleInfo::UpdateVersionInfo(const InnerBundleInfo &newInfo)
+void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo)
 {
-    if (baseBundleInfo_.versionCode > newInfo.GetVersionCode()) {
+    if (baseBundleInfo_.versionCode > bundleInfo.versionCode) {
         APP_LOGE("old version larger than new version");
         return;
     }
-    baseBundleInfo_.vendor = newInfo.GetBaseBundleInfo().vendor;
-    baseBundleInfo_.minSdkVersion = newInfo.GetBaseBundleInfo().minSdkVersion;
-    baseBundleInfo_.maxSdkVersion = newInfo.GetBaseBundleInfo().maxSdkVersion;
-    // version
-    baseBundleInfo_.versionCode = newInfo.GetVersionCode();
-    baseBundleInfo_.versionName = newInfo.GetBaseBundleInfo().versionName;
-    // apiversion
-    baseBundleInfo_.compatibleVersion = newInfo.GetBaseBundleInfo().compatibleVersion;
-    baseBundleInfo_.targetVersion = newInfo.GetBaseBundleInfo().targetVersion;
-    baseBundleInfo_.releaseType = newInfo.GetBaseBundleInfo().releaseType;
+    baseBundleInfo_.name = bundleInfo.name;
+    baseBundleInfo_.vendor = bundleInfo.vendor;
+    baseBundleInfo_.versionCode = bundleInfo.versionCode;
+    baseBundleInfo_.versionName = bundleInfo.versionName;
+    baseBundleInfo_.minCompatibleVersionCode = bundleInfo.minCompatibleVersionCode;
+    baseBundleInfo_.compatibleVersion = bundleInfo.compatibleVersion;
+    baseBundleInfo_.targetVersion = bundleInfo.targetVersion;
+    baseBundleInfo_.releaseType = bundleInfo.releaseType;
+    baseBundleInfo_.isKeepAlive = bundleInfo.isKeepAlive;
+    baseBundleInfo_.singleUser = bundleInfo.singleUser;
+    baseBundleInfo_.label = bundleInfo.label;
+    baseBundleInfo_.description = bundleInfo.description;
+    if (newInfo.HasEntry()) {
+        baseBundleInfo_.entryModuleName = bundleInfo.entryModuleName;
+        baseBundleInfo_.entryInstallationFree = bundleInfo.entryInstallationFree;
+    }
+
+    baseBundleInfo_.jointUserId = bundleInfo.jointUserId;
+    baseBundleInfo_.minSdkVersion = bundleInfo.minSdkVersion;
+    baseBundleInfo_.maxSdkVersion = bundleInfo.maxSdkVersion;
+    baseBundleInfo_.isDifferentName = bundleInfo.isDifferentName;    
+}
+
+void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo)
+{
+    baseApplicationInfo_.name = applicationInfo.name;
+    baseApplicationInfo_.bundleName = applicationInfo.bundleName;
+    baseApplicationInfo_.debug = applicationInfo.debug;
+    baseApplicationInfo_.icon = applicationInfo.icon;
+    baseApplicationInfo_.iconPath = applicationInfo.iconPath;
+    baseApplicationInfo_.iconId = applicationInfo.iconId;
+    baseApplicationInfo_.label = applicationInfo.label;
+    baseApplicationInfo_.labelId = applicationInfo.labelId;
+    baseApplicationInfo_.description = applicationInfo.description;
+    baseApplicationInfo_.descriptionId = applicationInfo.descriptionId;
+    baseApplicationInfo_.vendor = applicationInfo.vendor;
+    baseApplicationInfo_.versionCode = applicationInfo.versionCode;
+    baseApplicationInfo_.versionName = applicationInfo.versionName;
+    baseApplicationInfo_.minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
+    baseApplicationInfo_.apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+    baseApplicationInfo_.apiTargetVersion = applicationInfo.apiTargetVersion;
+    baseApplicationInfo_.apiReleaseType = applicationInfo.apiReleaseType;
+    baseApplicationInfo_.distributedNotificationEnabled = applicationInfo.distributedNotificationEnabled;
+    baseApplicationInfo_.entityType = applicationInfo.entityType;
+    baseApplicationInfo_.deviceId = applicationInfo.deviceId;
+    baseApplicationInfo_.keepAlive = applicationInfo.keepAlive;
+    baseApplicationInfo_.singleUser = applicationInfo.singleUser;
+    baseApplicationInfo_.userDataClearable = applicationInfo.userDataClearable;
+    baseApplicationInfo_.removable = applicationInfo.removable;
+    if (!baseApplicationInfo_.isLauncherApp) {
+        baseApplicationInfo_.isLauncherApp = applicationInfo.isLauncherApp;
+    }
+    if (!baseApplicationInfo_.isSystemApp) {
+        baseApplicationInfo_.isSystemApp = applicationInfo.isSystemApp;
+    }
+
+    baseApplicationInfo_.supportedModes = applicationInfo.supportedModes;
+    baseApplicationInfo_.process = applicationInfo.process;
 }
 
 void InnerBundleInfo::updateCommonHapInfo(const InnerBundleInfo &newInfo)
@@ -1618,9 +1666,7 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
     if (!hasEntry_ && newInfo.HasEntry()) {
         hasEntry_ = true;
     }
-    if (mainAbility_ == newInfo.mainAbility_) {
-        UpdateBaseApplicationInfo(newInfo.baseApplicationInfo_);
-    }
+
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
     AddModuleAbilityInfo(newInfo.baseAbilityInfos_);
     AddModuleSkillInfo(newInfo.skillInfos_);
