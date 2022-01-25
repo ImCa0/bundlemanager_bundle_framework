@@ -288,6 +288,11 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
         }
+        if (newInfo.HasEntry()) {
+            oldInfo.SetMainAbility(newInfo.GetMainAbility());
+            oldInfo.SetMainAbilityName(newInfo.GetMainAbilityName());
+        }
+        oldInfo.SetHasEntry(newInfo.HasEntry());
 
         oldInfo.updateCommonHapInfo(newInfo);
         oldInfo.UpdateModuleInfo(newInfo);

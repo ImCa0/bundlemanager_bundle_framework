@@ -1566,7 +1566,7 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     baseBundleInfo_.jointUserId = bundleInfo.jointUserId;
     baseBundleInfo_.minSdkVersion = bundleInfo.minSdkVersion;
     baseBundleInfo_.maxSdkVersion = bundleInfo.maxSdkVersion;
-    baseBundleInfo_.isDifferentName = bundleInfo.isDifferentName;    
+    baseBundleInfo_.isDifferentName = bundleInfo.isDifferentName;
 }
 
 void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo)

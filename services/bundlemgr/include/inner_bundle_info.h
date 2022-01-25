@@ -1393,6 +1393,7 @@ private:
     ApplicationInfo baseApplicationInfo_;
     BundleInfo baseBundleInfo_;  // applicationInfo and abilityInfo empty
     std::string mainAbility_;
+    std::string mainAbilityName_;
     std::string appFeature_;
     std::string appPrivilegeLevel_ = Constants::EMPTY_STRING;
     bool hasEntry_ = false;
@@ -1402,7 +1403,6 @@ private:
 
     // only using for install or update progress, doesn't need to save to database
     std::string currentPackage_;
-    std::string mainAbilityName_;
     std::string newBundleName_;
     // Auxiliary property, which is used when the application
     // has been installed when the user is created.
