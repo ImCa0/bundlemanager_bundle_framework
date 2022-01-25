@@ -446,7 +446,6 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[MODULE_SHORTCUT] = shortcutInfos_;
     jsonObject[NEW_BUNDLE_NAME] = newBundleName_;
     jsonObject[MODULE_COMMON_EVENT] = commonEvents_;
-    jsonObject[CAN_UNINSTALL] = canUninstall_;
     jsonObject[IS_PREINSTALL_APP] = isPreInstallApp_;
     jsonObject[INSTALL_MARK] = mark_;
     jsonObject[INNER_BUNDLE_USER_INFOS] = innerBundleUserInfos_;
@@ -1270,14 +1269,6 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
-        CAN_UNINSTALL,
-        canUninstall_,
-        JsonType::BOOLEAN,
-        true,
-        ProfileReader::parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
         IS_PREINSTALL_APP,
         isPreInstallApp_,
         JsonType::BOOLEAN,
@@ -1549,7 +1540,7 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
     return true;
 }
 
-void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo)
+void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry)
 {
     if (baseBundleInfo_.versionCode > bundleInfo.versionCode) {
         APP_LOGE("old version larger than new version");
@@ -1567,7 +1558,7 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo)
     baseBundleInfo_.singleUser = bundleInfo.singleUser;
     baseBundleInfo_.label = bundleInfo.label;
     baseBundleInfo_.description = bundleInfo.description;
-    if (newInfo.HasEntry()) {
+    if (isEntry) {
         baseBundleInfo_.entryModuleName = bundleInfo.entryModuleName;
         baseBundleInfo_.entryInstallationFree = bundleInfo.entryInstallationFree;
     }
@@ -1771,7 +1762,6 @@ std::string InnerBundleInfo::ToString() const
     j[MODULE_SHORTCUT] = shortcutInfos_;
     j[NEW_BUNDLE_NAME] = newBundleName_;
     j[MODULE_COMMON_EVENT] = commonEvents_;
-    j[CAN_UNINSTALL] = canUninstall_;
     j[IS_PREINSTALL_APP] = isPreInstallApp_;
     j[INSTALL_MARK] = mark_;
     j[INNER_BUNDLE_USER_INFOS] = innerBundleUserInfos_;
