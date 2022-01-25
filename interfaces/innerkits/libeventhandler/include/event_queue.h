@@ -165,6 +165,15 @@ public:
     void Dump(Dumper &dumper);
 
     /**
+     * Print out the internal information about an object in the specified format,
+     * helping you diagnose internal errors of the object.
+     *
+     * @param queueInfo queue Info.
+     */
+    void DumpQueueInfo(std::string& queueInfo);
+
+
+    /**
      * Checks whether the current EventHandler is idle.
      *
      * @return Returns true if all events have been processed; returns false otherwise.
