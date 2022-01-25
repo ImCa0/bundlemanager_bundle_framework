@@ -69,7 +69,39 @@ const std::string APPLICATION_DISTRIBUTED_NOTIFICATION_ENABLED = "distributedNot
 const std::string APPLICATION_ENTITY_TYPE = "entityType";
 const std::string APPLICATION_KEEP_ALIVE = "keepAlive";
 const std::string APPLICATION_SINGLE_USER = "singleUser";
-const std::string APPLICATION_CLEAR_USER_DATA = "clearUserData";
+const std::string APPLICATION_USER_DATA_CLEARABLE = "userDataClearable";
+}
+
+Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
+    : name(paramName), value(paramValue), resource(paramResource)
+{
+}
+
+bool Metadata::ReadFromParcel(Parcel &parcel)
+{
+    name = Str16ToStr8(parcel.ReadString16());
+    value = Str16ToStr8(parcel.ReadString16());
+    resource = Str16ToStr8(parcel.ReadString16());
+    return true;
+}
+
+bool Metadata::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(name));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(value));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(resource));
+    return true;
+}
+
+Metadata *Metadata::Unmarshalling(Parcel &parcel)
+{
+    Metadata *metadata = new (std::nothrow) Metadata;
+    if (metadata && !metadata->ReadFromParcel(parcel)) {
+        APP_LOGE("read from parcel failed");
+        delete metadata;
+        metadata = nullptr;
+    }
+    return metadata;
 }
 
 CustomizeData::CustomizeData(std::string paramName, std::string paramValue, std::string paramExtra)
@@ -133,6 +165,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     accessTokenId = parcel.ReadUint32();
     flags = parcel.ReadInt32();
     uid = parcel.ReadInt32();
+    entityType = Str16ToStr8(parcel.ReadString16());
 
     int32_t permissionsSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissionsSize);
@@ -158,6 +191,32 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     if (!ReadMetaDataFromParcel(parcel)) {
         return false;
     }
+
+    int32_t metadataSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadataSize);
+    for (int32_t i = 0; i < metadataSize; ++i) {
+        std::string moduleName = Str16ToStr8(parcel.ReadString16());
+        int32_t metaSize = parcel.ReadInt32();
+        for (int n = 0; n < metaSize; ++n) {
+            std::unique_ptr<Metadata> meta(parcel.ReadParcelable<Metadata>());
+            if (!meta) {
+                APP_LOGE("ReadParcelable<Metadata> failed");
+                return false;
+            }
+            metadata[moduleName].emplace_back(*meta);
+        }
+    }
+
+    vendor = Str16ToStr8(parcel.ReadString16());
+    versionCode = parcel.ReadInt32();
+    versionName = Str16ToStr8(parcel.ReadString16());
+    minCompatibleVersionCode = parcel.ReadInt32();
+    apiCompatibleVersion = parcel.ReadInt32();
+    apiTargetVersion = parcel.ReadInt32();
+    apiReleaseType = Str16ToStr8(parcel.ReadString16());
+    distributedNotificationEnabled = parcel.ReadBool();
+    keepAlive = parcel.ReadBool();
+    userDataClearable = parcel.ReadBool();
     return true;
 }
 
@@ -221,6 +280,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, accessTokenId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, flags);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(entityType));
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissions.size());
     for (auto &permission : permissions) {
@@ -245,6 +305,26 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
             WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &customizeData);
         }
     }
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadata.size());
+    for (auto &item : metadata) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(item.first));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, item.second.size());
+        for (auto &meta : item.second) {
+            WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &meta);
+        }
+    }
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(vendor));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, versionCode);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(versionName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, minCompatibleVersionCode);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, apiCompatibleVersion);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, apiTargetVersion);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(apiReleaseType));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, distributedNotificationEnabled);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, keepAlive);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, userDataClearable);
     return true;
 }
 
@@ -318,7 +398,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_ENTITY_TYPE, applicationInfo.entityType},
         {APPLICATION_KEEP_ALIVE, applicationInfo.keepAlive},
         {APPLICATION_SINGLE_USER, applicationInfo.singleUser},
-        {APPLICATION_CLEAR_USER_DATA, applicationInfo.clearUserData}
+        {APPLICATION_USER_DATA_CLEARABLE, applicationInfo.userDataClearable}
     };
 }
 
@@ -454,23 +534,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    // To be compatible with the data of the old image.
-    // if the app is a system app and is not configured with removable,
-    // the application cannot be uninstalled.
-    parseResult = ERR_OK;
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         APPLICATION_REMOVABLE,
         applicationInfo.removable,
         JsonType::BOOLEAN,
-        true,
+        false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    if (parseResult == ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP
-        && applicationInfo.isSystemApp) {
-        applicationInfo.removable = false;
-    }
-    parseResult = ERR_OK;
     GetValueIfFindKey<int>(jsonObject,
         jsonObjectEnd,
         APPLICATION_SUPPORTED_MODES,
@@ -657,8 +728,8 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
-        APPLICATION_CLEAR_USER_DATA,
-        applicationInfo.clearUserData,
+        APPLICATION_USER_DATA_CLEARABLE,
+        applicationInfo.userDataClearable,
         JsonType::BOOLEAN,
         false,
         parseResult,

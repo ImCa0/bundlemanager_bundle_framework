@@ -17,6 +17,7 @@
 #include <cstring>
 #include <unistd.h>
 
+#include "app_log_wrapper.h"
 #include "bundle_mgr.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
@@ -77,6 +78,14 @@ static napi_value Init(napi_env env, napi_value exports)
     NAPI_CALL(env, napi_create_object(env, &nQueryShortCutFlag));
     CreateQueryShortCutFlagObject(env, nShortcutExistence);
 
+    napi_value nExtensionAbilityType = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &nExtensionAbilityType));
+    CreateExtensionAbilityTypeObject(env, nExtensionAbilityType);
+
+    napi_value nExtensionFlag = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &nExtensionFlag));
+    CreateExtensionFlagObject(env, nExtensionFlag);
+
     napi_value nBundleFlag = nullptr;
     NAPI_CALL(env, napi_create_object(env, &nBundleFlag));
     CreateBundleFlagObject(env, nBundleFlag);
@@ -110,6 +119,10 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("cleanBundleCacheFiles", ClearBundleCache),
         DECLARE_NAPI_FUNCTION("setApplicationEnabled", SetApplicationEnabled),
         DECLARE_NAPI_FUNCTION("setAbilityEnabled", SetAbilityEnabled),
+        DECLARE_NAPI_FUNCTION("getAppPrivilegeLevel", GetAppPrivilegeLevel),
+        DECLARE_NAPI_FUNCTION("queryExtensionAbilityInfosByWant", QueryExtensionInfoByWant),
+        DECLARE_NAPI_FUNCTION("getRemoteAbilityInfo", GetRemoteAbilityInfo),
+        DECLARE_NAPI_FUNCTION("getRemoteAbilityInfos", GetRemoteAbilityInfos),
         DECLARE_NAPI_PROPERTY("AbilityType", nAbilityType),
         DECLARE_NAPI_PROPERTY("AbilitySubType", nAbilitySubType),
         DECLARE_NAPI_PROPERTY("DisplayOrientation", nDisplayOrientation),
@@ -122,8 +135,9 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_PROPERTY("SignatureCompareResult", nSignatureCompareResult),
         DECLARE_NAPI_PROPERTY("ShortcutExistence", nShortcutExistence),
         DECLARE_NAPI_PROPERTY("QueryShortCutFlag", nQueryShortCutFlag),
-        DECLARE_NAPI_PROPERTY("BundleFlag", nBundleFlag),
-        DECLARE_NAPI_PROPERTY("InstallErrorCode", nInstallErrorCode)
+        DECLARE_NAPI_PROPERTY("InstallErrorCode", nInstallErrorCode),
+        DECLARE_NAPI_PROPERTY("ExtensionAbilityType", nExtensionAbilityType),
+        DECLARE_NAPI_PROPERTY("BundleFlag", nBundleFlag)
     };
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
 
@@ -143,7 +157,7 @@ static napi_value Init(napi_env env, napi_value exports)
             properties,
             &m_classBundleInstaller));
     napi_create_reference(env, m_classBundleInstaller, 1, &g_classBundleInstaller);
-    HILOG_INFO("-----Init end------");
+    APP_LOGI("-----Init end------");
     return exports;
 }
 EXTERN_C_END

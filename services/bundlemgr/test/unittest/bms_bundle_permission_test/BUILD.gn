@@ -23,6 +23,8 @@ ohos_unittest("BmsBundlePermissionTest") {
   include_dirs = [
     "//third_party/jsoncpp/include",
     "//base/startup/syspara_lite/interfaces/innerkits/native/syspara/include",
+    "//base/account/os_account/frameworks/common/database/include",
+    "//base/account/os_account/frameworks/common/account_error/include",
   ]
   sources = [
     "${innerkits_path}/appexecfwk_base/src/ability_info.cpp",
@@ -38,6 +40,7 @@ ohos_unittest("BmsBundlePermissionTest") {
     "${services_path}/bundlemgr/src/bundle_scanner.cpp",
     "${services_path}/bundlemgr/src/bundle_status_callback_death_recipient.cpp",
     "${services_path}/bundlemgr/src/bundle_user_mgr_host_impl.cpp",
+    "${services_path}/bundlemgr/src/distributed_data_storage.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
@@ -67,8 +70,10 @@ ohos_unittest("BmsBundlePermissionTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${appexecfwk_path}/interfaces/innerkits/appexecfwk_base:appexecfwk_base",
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core:appexecfwk_core",
     "${libs_path}/libeventhandler:libeventhandler_target",
+    "//base/account/os_account/frameworks/osaccount/native:os_account_innerkits",
     "//base/security/appverify/interfaces/innerkits/appverify:libhapverify",
     "//base/security/permission/interfaces/innerkits/permission_standard/permissionsdk:libpermissionsdk_standard",
     "//base/startup/syspara_lite/interfaces/innerkits/native/syspara:syspara",
@@ -84,10 +89,14 @@ ohos_unittest("BmsBundlePermissionTest") {
   deps += bundle_install_deps
 
   external_deps = [
+    "ability_runtime:app_manager",
+    "access_token:libaccesstoken_sdk",
+    "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "os_account_standard:os_account_innerkits",
+    "resmgr_standard:global_resmgr",
   ]
   resource_config_file = "//foundation/appexecfwk/standard/test/resource/bundlemgrservice/ohos_test.xml"
 }

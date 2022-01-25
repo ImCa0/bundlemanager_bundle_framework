@@ -12,7 +12,6 @@
 # limitations under the License.
 
 import("//build/ohos.gni")
-import("//build/test.gni")
 import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 config("appexecfwk_base_sdk_config") {
@@ -23,8 +22,6 @@ config("appexecfwk_base_sdk_config") {
 }
 
 ohos_shared_library("appexecfwk_base") {
-  include_dirs = [ "//third_party/json/include" ]
-
   sources = [
     "src/ability_info.cpp",
     "src/application_info.cpp",
@@ -35,44 +32,39 @@ ohos_shared_library("appexecfwk_base") {
     "src/compatible_application_info.cpp",
     "src/distributed_bundle_info.cpp",
     "src/element_name.cpp",
-    "src/extension_info.cpp",
+    "src/extension_ability_info.cpp",
+    "src/extension_form_info.cpp",
+    "src/extension_form_profile.cpp",
     "src/form_info.cpp",
-    "src/form_js_info.cpp",
-    "src/form_provider_data.cpp",
-    "src/form_provider_info.cpp",
     "src/hap_module_info.cpp",
     "src/install_param.cpp",
     "src/module_info.cpp",
     "src/module_usage_record.cpp",
     "src/permission_def.cpp",
+    "src/remote_ability_info.cpp",
     "src/running_process_info.cpp",
     "src/shortcut_info.cpp",
     "src/system_memory_attr.cpp",
   ]
 
-  public_configs = [
-    ":appexecfwk_base_sdk_config",
-    "//utils/native/base:utils_config",
-  ]
+  public_configs = [ ":appexecfwk_base_sdk_config" ]
 
   defines = [
-    "APP_LOG_TAG = \"AppExecFwkBase\"",
-    "LOG_DOMAIN = 0xD001100",
+    "APP_LOG_TAG = \"BundleMgrService\"",
+    "LOG_DOMAIN = 0xD001120",
   ]
   cflags = []
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [
-    "${common_path}:libappexecfwk_common",
-    "//utils/native/base:utils",
-  ]
+  deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
+    "utils_base:utils",
   ]
 
   subsystem_name = "appexecfwk"
-  part_name = "appexecfwk_standard"
+  part_name = "bundle_framework"
 }

@@ -38,6 +38,7 @@ const std::string JSON_KEY_DESCRIPTION = "description";
 const std::string JSON_KEY_ICON_PATH = "iconPath";
 const std::string JSON_KEY_THEME = "theme";
 const std::string JSON_KEY_VISIBLE = "visible";
+const std::string JSON_KEY_ABILITY_CONTINUABLE = "continuable";
 const std::string JSON_KEY_KIND = "kind";
 const std::string JSON_KEY_TYPE = "type";
 const std::string JSON_KEY_ORIENTATION = "orientation";
@@ -82,6 +83,7 @@ const std::string META_DATA_NAME = "name";
 const std::string META_DATA_VALUE = "value";
 const std::string META_DATA_RESOURCE = "resource";
 const std::string SRC_ENTRANCE = "srcEntrance";
+const std::string IS_MODULE_JSON = "isModuleJson";
 const std::string IS_STAGE_BASED_MODEL = "isStageBasedModel";
 }  // namespace
 
@@ -109,6 +111,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     srcPath = Str16ToStr8(parcel.ReadString16());
     srcLanguage = Str16ToStr8(parcel.ReadString16());
     visible = parcel.ReadBool();
+    continuable = parcel.ReadBool();
     isLauncherAbility = parcel.ReadBool();
     isNativeAbility = parcel.ReadBool();
     enabled = parcel.ReadBool();
@@ -132,6 +135,10 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     int32_t typeData;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, typeData);
     type = static_cast<AbilityType>(typeData);
+
+    int32_t extensionTypeData;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, extensionTypeData);
+    extensionAbilityType = static_cast<ExtensionAbilityType>(extensionTypeData);
 
     int32_t orientationData;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, orientationData);
@@ -176,6 +183,20 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
         return false;
     }
     applicationInfo = *appInfo;
+
+    srcEntrance = Str16ToStr8(parcel.ReadString16());
+    int32_t metadataSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadataSize);
+    for (auto i = 0; i < metadataSize; ++i) {
+        std::unique_ptr<Metadata> data(parcel.ReadParcelable<Metadata>());
+        if (!data) {
+            APP_LOGE("ReadParcelable<CustomizeData> failed");
+            return false;
+        }
+        metadata.emplace_back(*data);
+    }
+    isModuleJson = parcel.ReadBool();
+    isStageBasedModel = parcel.ReadBool();
     return true;
 }
 
@@ -214,6 +235,7 @@ bool AbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(srcPath));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(srcLanguage));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, visible);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, continuable);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isLauncherAbility);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isNativeAbility);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, enabled);
@@ -233,6 +255,7 @@ bool AbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, descriptionId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, iconId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(type));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(extensionAbilityType));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(orientation));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(launchMode));
 
@@ -258,6 +281,15 @@ bool AbilityInfo::Marshalling(Parcel &parcel) const
     }
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &applicationInfo);
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(srcEntrance));
+    const auto metadataSize = static_cast<int32_t>(metadata.size());
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadataSize);
+    for (auto i = 0; i < metadataSize; i++) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &metadata[i]);
+    }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isModuleJson);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isStageBasedModel);
     return true;
 }
 
@@ -322,6 +354,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_ICON_PATH, abilityInfo.iconPath},
         {JSON_KEY_THEME, abilityInfo.theme},
         {JSON_KEY_VISIBLE, abilityInfo.visible},
+        {JSON_KEY_ABILITY_CONTINUABLE, abilityInfo.continuable},
         {JSON_KEY_IS_LAUNCHER_ABILITY, abilityInfo.isLauncherAbility},
         {JSON_KEY_IS_NATIVE_ABILITY, abilityInfo.isNativeAbility},
         {JSON_KEY_ENABLED, abilityInfo.enabled},
@@ -362,6 +395,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_FORM_ENABLED, abilityInfo.formEnabled},
         {SRC_ENTRANCE, abilityInfo.srcEntrance},
         {META_DATA, abilityInfo.metadata},
+        {IS_MODULE_JSON, abilityInfo.isModuleJson},
         {IS_STAGE_BASED_MODEL, abilityInfo.isStageBasedModel}
     };
 }
@@ -499,6 +533,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         jsonObjectEnd,
         JSON_KEY_VISIBLE,
         abilityInfo.visible,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_ABILITY_CONTINUABLE,
+        abilityInfo.continuable,
         JsonType::BOOLEAN,
         false,
         parseResult,
@@ -815,6 +857,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        IS_MODULE_JSON,
+        abilityInfo.isModuleJson,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         IS_STAGE_BASED_MODEL,

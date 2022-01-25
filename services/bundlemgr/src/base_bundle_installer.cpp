@@ -26,6 +26,7 @@
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
+#include "bytrace.h"
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "nlohmann/json.hpp"
@@ -77,13 +78,14 @@ ErrCode BaseBundleInstaller::InstallBundle(
 ErrCode BaseBundleInstaller::InstallBundle(
     const std::vector<std::string> &bundlePaths, const InstallParam &installParam, const Constants::AppType appType)
 {
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to process bundle install");
 
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid);
-    if (dataMgr_ && !bundleName_.empty() && needNotifyBundleStatus_) {
+    if (dataMgr_ && !bundleName_.empty()) {
         dataMgr_->NotifyBundleStatus(bundleName_,
             Constants::EMPTY_STRING,
             mainAbility_,
@@ -126,7 +128,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
 
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessBundleUninstall(bundleName, installParam, uid);
-    if (dataMgr_ && needNotifyBundleStatus_) {
+    if (dataMgr_) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_BUNDLE, uid);
     }
@@ -144,7 +146,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
 
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessBundleUninstall(bundleName, modulePackage, installParam, uid);
-    if (dataMgr_ && needNotifyBundleStatus_) {
+    if (dataMgr_) {
         dataMgr_->NotifyBundleStatus(
             bundleName, modulePackage, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_MODULE, uid);
     }
@@ -163,6 +165,7 @@ void BaseBundleInstaller::UpdateInstallerState(const InstallerState state)
 ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid)
 {
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     bundleName_ = newInfos.begin()->second.GetBundleName();
     APP_LOGD("InnerProcessBundleInstall with bundleName %{public}s", bundleName_.c_str());
 
@@ -171,21 +174,25 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    if (!isAppExist_ && installParam.needSavePreInstallInfo) {
+    if (isAppExist_) {
+        for (const auto &item : newInfos) {
+            if (oldInfo.GetIsNewVersion() != item.second.GetIsNewVersion()) {
+                return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
+            }
+        }
+    }
+
+    if (installParam.needSavePreInstallInfo) {
         PreInstallBundleInfo preInstallBundleInfo;
         preInstallBundleInfo.SetBundleName(bundleName_);
-        preInstallBundleInfo.SetBundlePath(newInfos.begin()->first);
+        dataMgr_->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo);
+        preInstallBundleInfo.AddBundlePath(newInfos.begin()->first);
         preInstallBundleInfo.SetAppType(newInfos.begin()->second.GetAppType());
         dataMgr_->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo);
     }
 
     ErrCode result = ERR_OK;
     if (isAppExist_) {
-        if (oldInfo.IsSingleUser()) {
-            APP_LOGE("singleUser app(%{public}s) does not supported upgrade.", bundleName_.c_str());
-            return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
-        }
-
         // to guaruntee that the hap version can be compatible.
         result = CheckVersionCompatibility(oldInfo);
         if (result != ERR_OK) {
@@ -225,8 +232,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     if (!isAppExist_) {
         APP_LOGI("app is not exist");
         InnerBundleInfo &newInfo = it->second;
-        if (newInfo.IsSingleUser() &&
-            (dataMgr_->GetUserIdByCallingUid() != Constants::DEFAULT_USERID)) {
+        if (newInfo.IsSingleUser() && (userId_ != Constants::DEFAULT_USERID)) {
             APP_LOGE("singleUser app(%{public}s) must be installed in user 0.", bundleName_.c_str());
             return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
         }
@@ -283,55 +289,9 @@ ErrCode BaseBundleInstaller::GrantRequestPermissions(const InnerBundleInfo &info
 {
     if (!BundlePermissionMgr::GrantRequestPermissions(info, tokenId)) {
         APP_LOGE("GrantRequestPermissions failed");
-        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIOMS_FAILED;
+        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
     return ERR_OK;
-}
-
-void BaseBundleInstaller::ParseShortcuts(InnerBundleInfo &info)
-{
-    if (!info.GetIsNewVersion()) {
-        return;
-    }
-    std::string mainAbility = info.GetMainAbility();
-    if (mainAbility.empty()) {
-        APP_LOGD("current hap do not have mainAbility, skip.");
-        return;
-    }
-    APP_LOGD("mainAbility is %{public}s", mainAbility.c_str());
-    AbilityInfo abilityInfo;
-    info.GetMainAbilityInfo(abilityInfo);
-    std::vector<std::string> rawJson;
-    if (rawJson.size() == 0) {
-        APP_LOGD("rawJson size 0, skip.");
-        return;
-    }
-    ShortcutJson shortcutJson;
-    nlohmann::json jsonObject = nlohmann::json::parse(rawJson[0], nullptr, false);
-    if (jsonObject.is_discarded()) {
-        APP_LOGE("shortcuts json invalid");
-        return;
-    }
-    shortcutJson = jsonObject.get<ShortcutJson>();
-    for (const Shortcut &item : shortcutJson.shortcuts) {
-        ShortcutInfo shortcutInfo;
-        shortcutInfo.id = item.shortcutId;
-        shortcutInfo.bundleName = abilityInfo.bundleName;
-        shortcutInfo.icon = item.icon;
-        shortcutInfo.label = item.label;
-        shortcutInfo.iconId = item.iconId;
-        shortcutInfo.labelId = item.labelId;
-        for (const ShortcutWant &shortcutWant : item.wants) {
-            ShortcutIntent shortcutIntent;
-            shortcutIntent.targetBundle = shortcutWant.bundleName;
-            shortcutIntent.targetClass = shortcutWant.abilityName;
-            shortcutInfo.intents.emplace_back(shortcutIntent);
-        }
-        std::string shortcutKey;
-        shortcutKey.append(abilityInfo.bundleName).append(".")
-            .append(abilityInfo.moduleName).append(".").append(item.shortcutId);
-        info.InsertShortcutInfos(shortcutKey, shortcutInfo);
-    }
 }
 
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
@@ -417,7 +377,8 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
     if (!isAppExist_) {
         RemoveBundleAndDataDir(newInfos.begin()->second, false);
         // delete accessTokenId
-        if (BundlePermissionMgr::DeleteAccessTokenId(newInfos.begin()->second.GetAccessTokenId(userId_)) != ERR_OK) {
+        if (BundlePermissionMgr::DeleteAccessTokenId(newInfos.begin()->second.GetAccessTokenId(userId_)) !=
+            AccessToken::AccessTokenKitRet::RET_SUCCESS) {
             APP_LOGE("delete accessToken failed");
         }
         // remove innerBundleInfo
@@ -714,15 +675,14 @@ ErrCode BaseBundleInstaller::ProcessRecover(
     PreInstallBundleInfo preInstallBundleInfo;
     preInstallBundleInfo.SetBundleName(bundleName);
     if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)
-        || preInstallBundleInfo.GetBundlePath().empty()
+        || preInstallBundleInfo.GetBundlePaths().empty()
         || preInstallBundleInfo.GetAppType() != Constants::AppType::SYSTEM_APP) {
         APP_LOGE("Get PreInstallBundleInfo faile, bundleName: %{public}s.", bundleName.c_str());
         return ERR_APPEXECFWK_RECOVER_GET_BUNDLEPATH_ERROR;
     }
 
-    APP_LOGD("Get bundlePath success when install Bundle by bundleName, bundlePath: (%{public}s).",
-        preInstallBundleInfo.GetBundlePath().c_str());
-    std::vector<std::string> pathVec { preInstallBundleInfo.GetBundlePath() };
+    APP_LOGD("Get bundlePath success when recover.");
+    std::vector<std::string> pathVec { preInstallBundleInfo.GetBundlePaths() };
     auto recoverInstallParam = installParam;
     recoverInstallParam.isPreInstallApp = true;
     return ProcessBundleInstall(
@@ -743,7 +703,8 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info)
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) != ERR_OK) {
+    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) !=
+        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         APP_LOGE("delete accessToken failed");
     }
     BundlePermissionMgr::UninstallPermissions(info, userId_, false);
@@ -785,7 +746,6 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         return result;
     }
 
-    ParseShortcuts(info);
     info.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
     uid = info.GetUid(userId_);
     info.SetBundleInstallTime(BundleUtil::GetCurrentTime(), userId_);
@@ -805,7 +765,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     stateGuard.Dismiss();
     bundleGuard.Dismiss();
 
-    BundlePermissionMgr::InstallPermissions(info, userId_, false);
+    BundlePermissionMgr::InstallPermissions(info, userId_, true);
     APP_LOGD("finish to call processBundleInstallStatus");
     return ERR_OK;
 }
@@ -813,13 +773,6 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
 ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo, bool isReplace)
 {
-    bool needResetRemovable = newInfo.GetBaseApplicationInfo().isSystemApp
-        && !newInfo.HasConfigureRemovable() && oldInfo.IsPreInstallApp();
-    if (needResetRemovable) {
-        newInfo.SetRemovable(oldInfo.IsRemovable());
-        newInfo.SetIsPreInstallApp(oldInfo.IsPreInstallApp());
-    }
-
     modulePackage_ = newInfo.GetCurrentModulePackage();
     if (modulePackage_.empty()) {
         APP_LOGE("get current package failed");
@@ -868,6 +821,11 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         }
     });
 
+    if (newInfo.IsSingleUser() && (userId_ != Constants::DEFAULT_USERID)) {
+        APP_LOGE("singleUser app(%{public}s) must be installed in user 0.", bundleName_.c_str());
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+
     if (newInfo.HasEntry() && oldInfo.HasEntry()) {
         APP_LOGE("install more than one entry module");
         return ERR_APPEXECFWK_INSTALL_ENTRY_ALREADY_EXIST;
@@ -896,19 +854,23 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    ParseShortcuts(newInfo);
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
 
-    std::vector<std::string> newRequestPermName;
-    if (!BundlePermissionMgr::AddDefinePermissions(oldInfo.GetAccessTokenId(userId_), newInfo, newRequestPermName)) {
-        APP_LOGE("BundlePermissionMgr::AddDefinePermissions failed %{public}s", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
-    }
-
-    if (!BundlePermissionMgr::GrantRequestPermissions(newInfo, newRequestPermName,
-        oldInfo.GetAccessTokenId(userId_))) {
-        APP_LOGE("BundlePermissionMgr::GrantRequestPermissions failed %{public}s", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIOMS_FAILED;
+    auto bundleUserInfos = oldInfo.GetInnerBundleUserInfos();
+    for (const auto &info : bundleUserInfos) {
+        if (info.second.accessTokenId == 0) {
+            continue;
+        }
+        std::vector<std::string> newRequestPermName;
+        if (!BundlePermissionMgr::AddDefineAndRequestPermissions(info.second.accessTokenId, newInfo,
+            newRequestPermName)) {
+            APP_LOGE("BundlePermissionMgr::AddDefineAndRequestPermissions failed %{public}s", bundleName_.c_str());
+            return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
+        }
+        if (!BundlePermissionMgr::GrantRequestPermissions(newInfo, newRequestPermName, info.second.accessTokenId)) {
+            APP_LOGE("BundlePermissionMgr::GrantRequestPermissions failed %{public}s", bundleName_.c_str());
+            return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+        }
     }
 
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
@@ -933,6 +895,11 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo, Inner
             RemoveBundleUserData(oldInfo);
         }
     });
+
+    if (newInfo.IsSingleUser() && (userId_ != Constants::DEFAULT_USERID)) {
+        APP_LOGE("singleUser app(%{public}s) must be installed in user 0.", bundleName_.c_str());
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
 
     if (!isReplace && versionCode_ == oldInfo.GetVersionCode()) {
         if (hasInstalledInUser_) {
@@ -969,19 +936,29 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo, Inner
     }
 
     newInfo.RestoreModuleInfo(oldInfo);
-    ParseShortcuts(newInfo);
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_FINISH);
-    uint32_t tokenId = oldInfo.GetAccessTokenId(userId_);
-    if (BundlePermissionMgr::UpdateHapToken(tokenId, newInfo) != ERR_OK) {
-        APP_LOGE("update HapToken %{public}s failed", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
-    }
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
+    auto noUpdateInfo = oldInfo;
     if (!dataMgr_->UpdateInnerBundleInfo(bundleName_, newInfo, oldInfo)) {
         APP_LOGE("update innerBundleInfo %{public}s failed", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-
+    auto bundleUserInfos = oldInfo.GetInnerBundleUserInfos();
+    for (const auto &info : bundleUserInfos) {
+        if (info.second.accessTokenId == 0) {
+            continue;
+        }
+        std::vector<std::string> newRequestPermName;
+        if (!BundlePermissionMgr::UpdateDefineAndRequestPermissions(info.second.accessTokenId, noUpdateInfo,
+            oldInfo, newRequestPermName)) {
+            APP_LOGE("UpdateDefineAndRequestPermissions %{public}s failed", bundleName_.c_str());
+            return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
+        }
+        if (!BundlePermissionMgr::GrantRequestPermissions(oldInfo, newRequestPermName, info.second.accessTokenId)) {
+            APP_LOGE("BundlePermissionMgr::GrantRequestPermissions failed %{public}s", bundleName_.c_str());
+            return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+        }
+    }
     userGuard.Dismiss();
     return ERR_OK;
 }
@@ -1088,7 +1065,16 @@ ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info,
 
 ErrCode BaseBundleInstaller::RemoveBundleCodeDir(const InnerBundleInfo &info) const
 {
-    return InstalldClient::GetInstance()->RemoveDir(info.GetAppCodePath());
+    auto result = InstalldClient::GetInstance()->RemoveDir(info.GetAppCodePath());
+    if (result != ERR_OK) {
+        return result;
+    }
+    std::string bundleCodeDir = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + info.GetBundleName();
+    result = InstalldClient::GetInstance()->RemoveDir(bundleCodeDir);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to remove bundle code dir %{public}s, error is %{public}d", bundleCodeDir.c_str(), result);
+    }
+    return result;
 }
 
 ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) const
@@ -1259,6 +1245,7 @@ bool BaseBundleInstaller::UpdateBundlePaths(InnerBundleInfo &info, const std::st
 ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::string> &bundlePaths,
     const InstallParam &installParam, std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes) const
 {
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Check multiple haps signInfo");
     if (bundlePaths.empty()) {
         APP_LOGE("check hap sign info failed due to empty bundlePaths!");
@@ -1290,6 +1277,16 @@ ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::st
         APP_LOGE("hap files have different signuature info");
         return ERR_APPEXECFWK_INSTALL_SIGN_INFO_INCONSISTENT;
     }
+    auto apl = hapVerifyRes[0].GetProvisionInfo().bundleInfo.apl;
+    APP_LOGD("bundle apl is %{public}s", apl.c_str());
+    isValid = std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(), [&](auto &hapVerifyResult) {
+        APP_LOGD("module appid is %{public}s", hapVerifyResult.GetProvisionInfo().bundleInfo.apl.c_str());
+        return apl != hapVerifyResult.GetProvisionInfo().bundleInfo.apl;
+    });
+    if (isValid) {
+        APP_LOGE("hap files have different apl info");
+        return ERR_APPEXECFWK_INSTALL_SIGN_INFO_INCONSISTENT;
+    }
     APP_LOGD("finish check multiple haps signInfo");
     return ERR_OK;
 }
@@ -1299,11 +1296,18 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
     std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Parse hap file");
     ErrCode result = ERR_OK;
     for (int i = 0; i < bundlePaths.size(); ++i) {
         InnerBundleInfo newInfo;
         newInfo.SetAppType(appType);
+        auto provisionInfo = hapVerifyRes[i].GetProvisionInfo();
+        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
+            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP);
+        if (installParam.noCheckSignature == false && isSystemApp) {
+            newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
+        }
         newInfo.SetUserId(installParam.userId);
         newInfo.SetIsKeepData(installParam.isKeepData);
         newInfo.SetIsPreInstallApp(installParam.isPreInstallApp);
@@ -1322,25 +1326,15 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
         }
 
         if (installParam.noCheckSignature == false) {
-            auto provisionInfo = hapVerifyRes[i].GetProvisionInfo();
             newInfo.SetProvisionId(provisionInfo.appId);
             newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
-            if (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
-                provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) {
-                newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
-            }
+            newInfo.SetAppPrivilegeLevel(provisionInfo.bundleInfo.apl);
+            newInfo.SetAllowedAcls(provisionInfo.acls.allowedAcls);
         }
 
         if ((result = CheckSystemSize(bundlePaths[i], appType)) != ERR_OK) {
             APP_LOGE("install failed due to insufficient disk memory");
             return result;
-        }
-        if (!newInfo.HasConfigureRemovable() && newInfo.IsPreInstallApp()) {
-            newInfo.SetRemovable(false);
-        }
-
-        if (!newInfo.GetBaseApplicationInfo().isSystemApp) {
-            newInfo.SetRemovable(true);
         }
 
         infos.emplace(bundlePaths[i], newInfo);
@@ -1506,12 +1500,7 @@ int32_t BaseBundleInstaller::GetUserId(const InstallParam& installParam) const
         userId = callingUserId;
     }
 
-    if (userId != callingUserId) {
-        needNotifyBundleStatus_ = false;
-    }
-
-    APP_LOGD("BundleInstaller GetUserId, now userId is %{public}d  needNotifyBundleStatus: %{public}d",
-        userId, needNotifyBundleStatus_);
+    APP_LOGD("BundleInstaller GetUserId, now userId is %{public}d", userId);
     return userId;
 }
 
@@ -1576,7 +1565,8 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         return result;
     }
     // delete accessTokenId
-    if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) != ERR_OK) {
+    if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) !=
+        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         APP_LOGE("delete accessToken failed");
     }
 
@@ -1590,7 +1580,6 @@ void BaseBundleInstaller::ResetInstallProperties()
     isContainEntry_ = false;
     isAppExist_ = false;
     hasInstalledInUser_ = false;
-    needNotifyBundleStatus_ = true;
     isFeatureNeedUninstall_ = false;
     versionCode_ = 0;
     uninstallModuleVec_.clear();

@@ -27,6 +27,7 @@ namespace ProfileReader {
 const std::string PROFILE_KEY_NAME = "name";
 const std::string PROFILE_KEY_ORIGINAL_NAME = "originalName";
 const std::string PROFILE_KEY_LABEL = "label";
+const std::string PROFILE_KEY_ICON_ID = "iconId";
 const std::string PROFILE_KEY_LABEL_ID = "labelId";
 const std::string PROFILE_KEY_DESCRIPTION = "description";
 const std::string PROFILE_KEY_DESCRIPTION_ID = "descriptionId";
@@ -43,8 +44,9 @@ const std::string BUNDLE_APP_PROFILE_KEY_BUNDLE_NAME = "bundleName";
 const std::string BUNDLE_APP_PROFILE_KEY_VENDOR = "vendor";
 const std::string BUNDLE_APP_PROFILE_KEY_VERSION = "version";
 const std::string BUNDLE_APP_PROFILE_KEY_API_VERSION = "apiVersion";
-const std::string BUNDLE_APP_PROFILE_KEY_SINGLE_USER = "singleUser";
+const std::string BUNDLE_APP_PROFILE_KEY_SINGLETON = "singleton";
 const std::string BUNDLE_APP_PROFILE_KEY_REMOVABLE = "removable";
+const std::string BUNDLE_APP_PROFILE_KEY_USER_DATA_CLEARABLE = "userDataClearable";
 // sub BUNDLE_APP_PROFILE_KEY_VERSION
 const std::string BUNDLE_APP_PROFILE_KEY_CODE = "code";
 const std::string BUNDLE_APP_PROFILE_KEY_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
@@ -159,6 +161,7 @@ const std::string BUNDLE_MODULE_PROFILE_KEY_URI = "uri";
 const std::string BUNDLE_MODULE_PROFILE_KEY_LAUNCH_TYPE = "launchType";
 const std::string BUNDLE_MODULE_PROFILE_KEY_LAUNCH_THEME = "theme";
 const std::string BUNDLE_MODULE_PROFILE_KEY_VISIBLE = "visible";
+const std::string BUNDLE_MODULE_PROFILE_KEY_CONTINUABLE = "continuable";
 const std::string BUNDLE_MODULE_PROFILE_KEY_PERMISSIONS = "permissions";
 const std::string BUNDLE_MODULE_PROFILE_KEY_SKILLS = "skills";
 const std::string BUNDLE_MODULE_PROFILE_KEY_PROCESS = "process";
@@ -331,7 +334,9 @@ const std::string MODULE_DEVICE_TYPES = "deviceTypes";
 const std::string MODULE_DELIVERY_WITH_INSTALL = "deliveryWithInstall";
 const std::string MODULE_INSTALLATION_FREE = "installationFree";
 const std::string MODULE_VIRTUAL_MACHINE = "virtualMachine";
+const std::string MODULE_VIRTUAL_MACHINE_DEFAULT_VALUE = "default";
 const std::string MODULE_UI_SYNTAX = "uiSyntax";
+const std::string MODULE_UI_SYNTAX_DEFAULT_VALUE = "hml";
 const std::string MODULE_PAGES = "pages";
 const std::string MODULE_ABILITIES = "abilities";
 const std::string MODULE_EXTENSION_ABILITIES = "extensionAbilities";
@@ -340,6 +345,7 @@ const std::string MODULE_DEFINE_PERMISSIONS = "definePermissions";
 // module type
 const std::string MODULE_TYPE_ENTRY = "entry";
 const std::string MODULE_TYPE_FEATURE = "feature";
+const std::string MODULE_TYPE_HAR = "har";
 // deviceConfig
 const std::string MIN_API_VERSION = "minAPIVersion";
 const std::string DEVICE_CONFIG_DISTRIBUTED_NOTIFICATION_ENABLED = "distributedNotificationEnabled";
@@ -360,6 +366,7 @@ const std::string ABILITY_NAME = "name";
 const std::string ABILITY_LAUNCH_TYPE = "launchType";
 const std::string ABILITY_LAUNCH_TYPE_DEFAULT_VALUE = "standard";
 const std::string ABILITY_BACKGROUNDMODES = "backgroundModes";
+const std::string ABILITY_CONTINUABLE = "continuable";
 // extension ability
 const std::string EXTENSION_ABILITY_NAME = "name";
 const std::string EXTENSION_ABILITY_TYPE = "type";

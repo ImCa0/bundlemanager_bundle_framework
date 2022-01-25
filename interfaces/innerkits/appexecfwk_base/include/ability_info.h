@@ -20,6 +20,7 @@
 
 #include "parcel.h"
 #include "application_info.h"
+#include "extension_ability_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -155,6 +156,7 @@ struct AbilityInfo : public Parcelable {
     bool visible = false;
     std::string kind;  // ability category
     AbilityType type = AbilityType::UNKNOWN;
+    ExtensionAbilityType extensionAbilityType = ExtensionAbilityType::UNSPECIFIED;
     DisplayOrientation orientation = DisplayOrientation::UNSPECIFIED;
     LaunchMode launchMode = LaunchMode::STANDARD;
     std::string srcPath;
@@ -175,7 +177,7 @@ struct AbilityInfo : public Parcelable {
     std::string readPermission;
     std::string writePermission;
     std::vector<std::string> configChanges;
-    uint32_t formEntity;
+    uint32_t formEntity = 0;
     int32_t minFormHeight = 0;
     int32_t defaultFormHeight = 0;
     int32_t minFormWidth = 0;
@@ -212,7 +214,9 @@ struct AbilityInfo : public Parcelable {
     // new version fields
     std::string srcEntrance;
     std::vector<Metadata> metadata;
+    bool isModuleJson = false;
     bool isStageBasedModel = false;
+    bool continuable = false;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

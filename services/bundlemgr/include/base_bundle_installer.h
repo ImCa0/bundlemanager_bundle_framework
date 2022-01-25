@@ -392,8 +392,6 @@ private:
     ErrCode UpdateUserInfoToDb(
         InnerBundleInfo &innerBundleInfo, bool needResetInstallState = true);
 
-    void ParseShortcuts(InnerBundleInfo &info);
-
 private:
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info, bool onlyOneUser = true) const;
@@ -426,7 +424,6 @@ private:
 
     int32_t userId_ = Constants::INVALID_USERID;
     bool hasInstalledInUser_ = false;
-    mutable bool needNotifyBundleStatus_ = true;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 

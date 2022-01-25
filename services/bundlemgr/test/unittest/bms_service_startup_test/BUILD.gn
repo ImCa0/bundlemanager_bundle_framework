@@ -32,6 +32,7 @@ ohos_unittest("BmsServiceStartupTest") {
     "${services_path}/bundlemgr/src/bundle_scanner.cpp",
     "${services_path}/bundlemgr/src/bundle_status_callback_death_recipient.cpp",
     "${services_path}/bundlemgr/src/bundle_user_mgr_host_impl.cpp",
+    "${services_path}/bundlemgr/src/distributed_data_storage.cpp",
     "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
     "${services_path}/bundlemgr/src/module_usage_data_storage.cpp",
     "${services_path}/bundlemgr/src/permission_changed_death_recipient.cpp",
@@ -54,6 +55,7 @@ ohos_unittest("BmsServiceStartupTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${appexecfwk_path}/interfaces/innerkits/appexecfwk_base:appexecfwk_base",
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core:appexecfwk_core",
     "${libs_path}/libeventhandler:libeventhandler_target",
     "//base/security/appverify/interfaces/innerkits/appverify:libhapverify",
@@ -70,10 +72,15 @@ ohos_unittest("BmsServiceStartupTest") {
   deps += bundle_install_deps
 
   external_deps = [
+    "ability_runtime:app_manager",
+    "access_token:libaccesstoken_sdk",
+    "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "os_account_standard:os_account_innerkits",
+    "resmgr_standard:global_resmgr",
+    "samgr_standard:samgr_proxy",
   ]
 }
 

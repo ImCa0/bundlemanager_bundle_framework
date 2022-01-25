@@ -73,6 +73,14 @@ bool BundleMgrHostImpl::GetBundleInfo(
 bool BundleMgrHostImpl::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId)
 {
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    if (userId == Constants::ANY_USERID) {
+        if (!GetBundleUserInfos(bundleName, innerBundleUserInfos)) {
+            APP_LOGE("no userInfos for this bundle(%{public}s)", bundleName.c_str());
+            return false;
+        }
+        userId = innerBundleUserInfos.begin()->bundleUserInfo.userId;
+    }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -313,7 +321,7 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
         APP_LOGE("parse bundle info failed, error: %{public}d", ret);
         return false;
     }
-    info.GetBundleInfo(flags, bundleInfo);
+    info.GetBundleInfo(flags, bundleInfo, Constants::NOT_EXIST_USERID);
     return true;
 }
 
@@ -465,37 +473,42 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
 
 bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, const int userId)
 {
-    if (bundleName.empty()) {
-        APP_LOGE("the  bundleName empty");
+    if (bundleName.empty() || userId < 0) {
+        APP_LOGE("the  bundleName empty or invalid userid");
         return false;
     }
-    std::vector<ApplicationInfo> appInfos;
-    if (!GetApplicationInfos(
-        ApplicationFlag::GET_BASIC_APPLICATION_INFO, Constants::UNSPECIFIED_USERID, appInfos)) {
+    ApplicationInfo applicationInfo;
+    if (!GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, applicationInfo)) {
         APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
         return false;
     }
-    bool result = false;
-    for (auto applicationInfo : appInfos) {
-        if (userId == Constants::C_UESRID) {
-            if (applicationInfo.bundleName == bundleName && applicationInfo.isCloned == true) {
-                result = true;
-                if (InstalldClient::GetInstance()->CleanBundleDataDir(applicationInfo.dataDir) != ERR_OK) {
-                    return false;
-                }
-                break;
-            }
-        } else {
-            if (applicationInfo.bundleName == bundleName && applicationInfo.isCloned == false) {
-                result = true;
-                if (InstalldClient::GetInstance()->CleanBundleDataDir(applicationInfo.dataDir) != ERR_OK) {
-                    return false;
-                }
-                break;
-            }
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
+        APP_LOGE("%{public}s, userId:%{public}d, GetBundleUserInfo failed", bundleName.c_str(), userId);
+        return false;
+    }
+    if (BundlePermissionMgr::ClearUserGrantedPermissionState(applicationInfo.accessTokenId)) {
+        APP_LOGE("%{public}s, ClearUserGrantedPermissionState failed", bundleName.c_str());
+        return false;
+    }
+    bool isStartUserId = false;
+    if (userId == Constants::START_USERID) {
+        isStartUserId = true;
+        if (InstalldClient::GetInstance()->RemoveDir(applicationInfo.dataDir) != ERR_OK) {
+            APP_LOGE("%{public}s, RemoveDir:%{public}s failed", bundleName.c_str(), applicationInfo.dataDir.c_str());
+            return false;
         }
     }
-    return result;
+    if (InstalldClient::GetInstance()->RemoveBundleDataDir(bundleName, userId) != ERR_OK) {
+        APP_LOGE("%{public}s, RemoveBundleDataDir failed", bundleName.c_str());
+        return false;
+    }
+    if (InstalldClient::GetInstance()->CreateBundleDataDir(
+        applicationInfo.dataDir, userId, innerBundleUserInfo.uid, innerBundleUserInfo.uid, isStartUserId) != ERR_OK) {
+        APP_LOGE("%{public}s, CreateBundleDataDir failed", bundleName.c_str());
+        return false;
+    }
+    return true;
 }
 
 bool BundleMgrHostImpl::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
@@ -607,7 +620,8 @@ bool BundleMgrHostImpl::DumpAllBundleInfoNamesByUserId(int32_t userId, std::stri
 bool BundleMgrHostImpl::DumpAllBundleInfos(int32_t userId, std::string &result)
 {
     std::vector<BundleInfo> bundleInfos;
-    if (!GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos, userId)) {
+    if (!GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_ABILITIES | BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO,
+        bundleInfos, userId)) {
         APP_LOGE("get bundleInfos failed.");
         return false;
     }
@@ -659,8 +673,8 @@ bool BundleMgrHostImpl::DumpBundleInfo(
 
     BundleInfo bundleInfo;
     if (!GetBundleInfo(bundleName,
-        BundleFlag::GET_BUNDLE_WITH_ABILITIES | BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION,
-        bundleInfo, userId)) {
+        BundleFlag::GET_BUNDLE_WITH_ABILITIES | BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION |
+        BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO, bundleInfo, userId)) {
         APP_LOGE("get bundleInfo(%{public}s) failed", bundleName.c_str());
         return false;
     }
@@ -1010,6 +1024,79 @@ bool BundleMgrHostImpl::GetDistributedBundleInfo(
     return dataMgr->GetDistributedBundleInfo(networkId, userId, bundleName, distributedBundleInfo);
 }
 
+bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+    std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGI("QueryExtensionAbilityInfos without type begin");
+    APP_LOGI("want uri is %{public}s", want.GetUriString().c_str());
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    bool ret = dataMgr->QueryExtensionAbilityInfos(want, flag, userId, extensionInfos);
+    if (!ret) {
+        APP_LOGE("QueryExtensionAbilityInfos is failed");
+        return false;
+    }
+    if (extensionInfos.empty()) {
+        APP_LOGE("no valid extension info can be inquired");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
+    const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGI("QueryExtensionAbilityInfos begin");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    std::vector<ExtensionAbilityInfo> infos;
+    bool ret = dataMgr->QueryExtensionAbilityInfos(want, flag, userId, infos);
+    if (!ret) {
+        APP_LOGE("QueryExtensionAbilityInfos is failed");
+        return false;
+    }
+    for_each(infos.begin(), infos.end(), [&extensionType, &extensionInfos](const auto &info)->decltype(auto) {
+        APP_LOGD("QueryExtensionAbilityInfos extensionType is %{public}d, info.type is %{public}d",
+            static_cast<int32_t>(extensionType), static_cast<int32_t>(info.type));
+        if (extensionType == info.type) {
+            extensionInfos.emplace_back(info);
+        }
+    });
+    if (extensionInfos.empty()) {
+        APP_LOGE("no valid extension info can be inquired");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
+    std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGI("QueryExtensionAbilityInfos with type begin");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    bool ret = dataMgr->QueryExtensionAbilityInfos(extensionType, userId, extensionInfos);
+    if (!ret) {
+        APP_LOGE("QueryExtensionAbilityInfos is failed");
+        return false;
+    }
+
+    if (extensionInfos.empty()) {
+        APP_LOGE("no valid extension info can be inquired");
+        return false;
+    }
+    return true;
+}
+
 const std::shared_ptr<BundleCloneMgr> BundleMgrHostImpl::GetCloneMgrFromService()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetCloneMgr();
@@ -1035,6 +1122,16 @@ std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
         }
     }
     return userIds;
+}
+
+std::string BundleMgrHostImpl::GetAppPrivilegeLevel(const std::string &bundleName)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return Constants::EMPTY_STRING;
+    }
+    return dataMgr->GetAppPrivilegeLevel(bundleName);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

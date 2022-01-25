@@ -12,87 +12,59 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "app_log_wrapper.h"
-#include "bundle_mgr_interface.h"
-#include "iservice_registry.h"
-#include "system_ability_definition.h"
-
 #include "bundle_mgr_client.h"
+
+#include "ability_info.h"
+#include "app_log_wrapper.h"
+#include "bundle_mgr_client_impl.h"
+#include "extension_ability_info.h"
+#include "hap_module_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 BundleMgrClient::BundleMgrClient()
 {
-    APP_LOGI("enter");
+    APP_LOGI("create BundleMgrClient");
+    impl_ = std::make_shared<BundleMgrClientImpl>();
 }
 
 BundleMgrClient::~BundleMgrClient()
 {
-    APP_LOGI("enter");
+    APP_LOGI("destory BundleMgrClient");
 }
 
 bool BundleMgrClient::GetBundleNameForUid(const int uid, std::string &bundleName)
 {
-    APP_LOGI("enter");
-
-    ErrCode result = Connect();
-    if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
-        return false;
-    }
-
-    auto bundleMgrProxy = iface_cast<IBundleMgr>(remoteObject_);
-    if (bundleMgrProxy == nullptr) {
-        APP_LOGE("failed to get bundle mgr proxy");
-        return false;
-    }
-
-    return bundleMgrProxy->GetBundleNameForUid(uid, bundleName);
+    return impl_->GetBundleNameForUid(uid, bundleName);
 }
 
 bool BundleMgrClient::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo)
 {
-    APP_LOGI("enter");
-
-    ErrCode result = Connect();
-    if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
-        return false;
-    }
-
-    auto bundleMgrProxy = iface_cast<IBundleMgr>(remoteObject_);
-    if (bundleMgrProxy == nullptr) {
-        APP_LOGE("failed to get bundle mgr proxy");
-        return false;
-    }
-
-    return bundleMgrProxy->GetBundleInfo(bundleName, flag, bundleInfo);
+    return impl_->GetBundleInfo(bundleName, flag, bundleInfo);
 }
 
-ErrCode BundleMgrClient::Connect()
+bool BundleMgrClient::GetHapModuleInfo(const std::string &bundleName, const std::string &hapName,
+    HapModuleInfo &hapModuleInfo)
 {
-    APP_LOGI("enter");
+    return impl_->GetHapModuleInfo(bundleName, hapName, hapModuleInfo);
+}
 
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (remoteObject_ == nullptr) {
-        sptr<ISystemAbilityManager> systemAbilityManager =
-            SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-        if (systemAbilityManager == nullptr) {
-            APP_LOGE("failed to get system ability manager");
-            return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
-        }
+bool BundleMgrClient::GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
+    std::vector<std::string> &profileInfos) const
+{
+    return impl_->GetResConfigFile(hapModuleInfo, metadataName, profileInfos);
+}
 
-        remoteObject_ = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-        if (remoteObject_ == nullptr) {
-            APP_LOGE("failed to get bundle mgr service remote object");
-            return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
-        }
-    }
+bool BundleMgrClient::GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
+    std::vector<std::string> &profileInfos) const
+{
+    return impl_->GetResConfigFile(extensionInfo, metadataName, profileInfos);
+}
 
-    APP_LOGI("end");
-
-    return ERR_OK;
+bool BundleMgrClient::GetResConfigFile(const AbilityInfo &abilityInfo, const std::string &metadataName,
+    std::vector<std::string> &profileInfos) const
+{
+    return impl_->GetResConfigFile(abilityInfo, metadataName, profileInfos);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -16,6 +16,7 @@
 #include "inner_bundle_info.h"
 
 #include <regex>
+#include "bundle_mgr_client.h"
 #include "bundle_permission_mgr.h"
 #include "common_profile.h"
 
@@ -38,6 +39,7 @@ const std::string MAIN_ABILITY_NAME = "mainAbilityName";
 const std::string SKILL_INFOS = "skillInfos";
 const std::string USER_ID = "userId_";
 const std::string APP_FEATURE = "appFeature";
+const std::string APP_PRIVILEGE_LEVEL = "appPrivilegeLevel";
 const std::string HAS_ENTRY = "hasEntry";
 const std::string CAN_UNINSTALL = "canUninstall";
 const std::string MODULE_PACKAGE = "modulePackage";
@@ -74,6 +76,7 @@ const char WILDCARD = '*';
 const std::string TYPE_WILDCARD = "*/*";
 const std::string INNER_BUNDLE_USER_INFOS = "innerBundleUserInfos";
 const std::string MODULE_PROCESS = "process";
+const std::string MODULE_SRC_ENTRANCE = "srcEntrance";
 const std::string MODULE_DEVICE_TYPES = "deviceTypes";
 const std::string MODULE_VIRTUAL_MACHINE = "virtualMachine";
 const std::string MODULE_UI_SYNTAX = "uiSyntax";
@@ -83,11 +86,13 @@ const std::string MODULE_REQUEST_PERMISSIONS = "requestPermissions";
 const std::string MODULE_DEFINE_PERMISSIONS = "definePermissions";
 const std::string MODULE_EXTENSION_KEYS = "extensionKeys";
 const std::string MODULE_EXTENSION_SKILL_KEYS = "extensionSkillKeys";
+const std::string MODULE_IS_MODULE_JSON = "isModuleJson";
 const std::string MODULE_IS_STAGE_BASED_MODEL = "isStageBasedModel";
 const std::string BUNDLE_IS_NEW_VERSION = "isNewVersion_";
 const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos_";
 const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos_";
 const std::string ALLOWED_ACLS = "allowedAcls";
+const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 
 const std::string NameAndUserIdToKey(const std::string &bundleName, int32_t userId)
 {
@@ -313,14 +318,6 @@ void to_json(nlohmann::json &jsonObject, const UsedScene &usedScene)
     };
 }
 
-void to_json(nlohmann::json &jsonObject, const RequestPermissionUsedScene &usedScene)
-{
-    jsonObject = nlohmann::json {
-        {Profile::REQUESTPERMISSION_ABILITIES, usedScene.abilities},
-        {Profile::REQUESTPERMISSION_WHEN, usedScene.when}
-    };
-}
-
 void to_json(nlohmann::json &jsonObject, const ReqPermission &reqPermission)
 {
     jsonObject = nlohmann::json {
@@ -340,16 +337,6 @@ void to_json(nlohmann::json &jsonObject, const DefPermission &defPermission)
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DEF_PERMISSIONS_LABEL_ID, defPermission.labelId},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DEF_PERMISSIONS_DESCRIPTION, defPermission.description},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DEF_PERMISSIONS_DESCRIPTION_ID, defPermission.descriptionId}
-    };
-}
-
-void to_json(nlohmann::json &jsonObject, const RequestPermission &requestPermission)
-{
-    jsonObject = nlohmann::json {
-        {Profile::REQUESTPERMISSION_NAME, requestPermission.name},
-        {Profile::REQUESTPERMISSION_REASON, requestPermission.reason},
-        {Profile::REQUESTPERMISSION_REASON_ID, requestPermission.reasonId},
-        {Profile::REQUESTPERMISSION_USEDSCENE, requestPermission.usedScene}
     };
 }
 
@@ -393,6 +380,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_MAIN_ABILITY, info.mainAbility},
         {MODULE_SRC_PATH, info.srcPath},
         {MODULE_PROCESS, info.process},
+        {MODULE_SRC_ENTRANCE, info.srcEntrance},
         {MODULE_DEVICE_TYPES, info.deviceTypes},
         {MODULE_VIRTUAL_MACHINE, info.virtualMachine},
         {MODULE_UI_SYNTAX, info.uiSyntax},
@@ -402,6 +390,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_DEFINE_PERMISSIONS, info.definePermissions},
         {MODULE_EXTENSION_KEYS, info.extensionKeys},
         {MODULE_EXTENSION_SKILL_KEYS, info.extensionSkillKeys},
+        {MODULE_IS_MODULE_JSON, info.isModuleJson},
         {MODULE_IS_STAGE_BASED_MODEL, info.isStageBasedModel}
     };
 }
@@ -453,6 +442,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[MAIN_ABILITY] = mainAbility_;
     jsonObject[MAIN_ABILITY_NAME] = mainAbilityName_;
     jsonObject[APP_FEATURE] = appFeature_;
+    jsonObject[APP_PRIVILEGE_LEVEL] = appPrivilegeLevel_;
     jsonObject[HAS_ENTRY] = hasEntry_;
     jsonObject[MODULE_FORMS] = formInfos_;
     jsonObject[MODULE_SHORTCUT] = shortcutInfos_;
@@ -648,6 +638,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_SRC_ENTRANCE,
+        info.srcEntrance,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
         MODULE_DEVICE_TYPES,
@@ -720,6 +718,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_MODULE_JSON,
+        info.isModuleJson,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         MODULE_IS_STAGE_BASED_MODEL,
@@ -1012,72 +1018,6 @@ void from_json(const nlohmann::json &jsonObject, InstallMark &installMark)
         ArrayType::NOT_ARRAY);
 }
 
-void from_json(const nlohmann::json &jsonObject, RequestPermissionUsedScene &usedScene)
-{
-    const auto &jsonObjectEnd = jsonObject.end();
-    int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        Profile::REQUESTPERMISSION_ABILITIES,
-        usedScene.abilities,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Profile::REQUESTPERMISSION_WHEN,
-        usedScene.when,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    if (parseResult != ERR_OK) {
-        APP_LOGE("read RequestPermissionUsedScene from database error, error code : %{public}d", parseResult);
-    }
-}
-
-void from_json(const nlohmann::json &jsonObject, RequestPermission &requestPermission)
-{
-    const auto &jsonObjectEnd = jsonObject.end();
-    int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Profile::REQUESTPERMISSION_NAME,
-        requestPermission.name,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Profile::REQUESTPERMISSION_REASON,
-        requestPermission.reason,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        Profile::REQUESTPERMISSION_REASON_ID,
-        requestPermission.reasonId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<RequestPermissionUsedScene>(jsonObject,
-        jsonObjectEnd,
-        Profile::REQUESTPERMISSION_USEDSCENE,
-        requestPermission.usedScene,
-        JsonType::OBJECT,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    if (parseResult != ERR_OK) {
-        APP_LOGE("read RequestPermission from database error, error code : %{public}d", parseResult);
-    }
-}
-
 void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermission)
 {
     const auto &jsonObjectEnd = jsonObject.end();
@@ -1290,6 +1230,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         true,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APP_PRIVILEGE_LEVEL,
+        appPrivilegeLevel_,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::map<std::string, std::vector<FormInfo>>>(jsonObject,
         jsonObjectEnd,
         MODULE_FORMS,
@@ -1381,7 +1329,7 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::map<std::string, ExtensionInfo>>(jsonObject,
+    GetValueIfFindKey<std::map<std::string, ExtensionAbilityInfo>>(jsonObject,
         jsonObjectEnd,
         BUNDLE_BASE_EXTENSION_INFOS,
         baseExtensionInfos_,
@@ -1443,14 +1391,40 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.name = it->second.modulePackage;
     hapInfo.moduleName = it->second.moduleName;
     hapInfo.description = it->second.description;
+    hapInfo.mainAbility = it->second.mainAbility;
+    hapInfo.srcPath = it->second.srcPath;
     hapInfo.supportedModes = baseApplicationInfo_.supportedModes;
     hapInfo.reqCapabilities = it->second.reqCapabilities;
     hapInfo.colorMode = it->second.colorMode;
-    hapInfo.mainAbility = it->second.mainAbility;
-    hapInfo.srcPath = it->second.srcPath;
-    hapInfo.metadata = it->second.metadata;
+
+    hapInfo.bundleName = baseApplicationInfo_.bundleName;
+    hapInfo.mainElementName = it->second.mainAbility;
+    hapInfo.pages = it->second.pages;
+    hapInfo.process = it->second.process;
     hapInfo.resourcePath = it->second.moduleResPath;
+    hapInfo.srcEntrance = it->second.srcEntrance;
+    hapInfo.uiSyntax = it->second.uiSyntax;
+    hapInfo.virtualMachine = it->second.virtualMachine;
+    hapInfo.deliveryWithInstall = it->second.distro.deliveryWithInstall;
+    hapInfo.installationFree = it->second.distro.installationFree;
+    hapInfo.isModuleJson = it->second.isModuleJson;
     hapInfo.isStageBasedModel = it->second.isStageBasedModel;
+    std::string moduleType = it->second.distro.moduleType;
+    if (moduleType == Profile::MODULE_TYPE_ENTRY) {
+        hapInfo.moduleType = ModuleType::ENTRY;
+    } else if (moduleType == Profile::MODULE_TYPE_FEATURE) {
+        hapInfo.moduleType = ModuleType::FEATURE;
+    } else if (moduleType == Profile::MODULE_TYPE_HAR) {
+        hapInfo.moduleType = ModuleType::HAR;
+    } else {
+        hapInfo.moduleType = ModuleType::UNKNOWN;
+    }
+    for (const auto &extension : baseExtensionInfos_) {
+        if (extension.first.find(modulePackage) != std::string::npos) {
+            hapInfo.extensionInfos.emplace_back(extension.second);
+        }
+    }
+    hapInfo.metadata = it->second.metadata;
     bool first = false;
     for (auto &ability : baseAbilityInfos_) {
         if (ability.first.find(modulePackage) != std::string::npos) {
@@ -1461,12 +1435,8 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
                 first = true;
             }
             auto &abilityInfo = hapInfo.abilityInfos.emplace_back(ability.second);
-            GetApplicationInfo(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
-        }
-    }
-    for (const auto &extension : baseExtensionInfos_) {
-        if (extension.first.find(modulePackage) != std::string::npos) {
-            hapInfo.extensionInfos.emplace_back(extension.second);
+            GetApplicationInfo(
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
         }
     }
     return hapInfo;
@@ -1479,7 +1449,7 @@ std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfo(
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName) && (abilityInfo.name == abilityName)) {
             GetApplicationInfo(
-                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
             return abilityInfo;
         }
     }
@@ -1499,12 +1469,44 @@ std::optional<std::vector<AbilityInfo>> InnerBundleInfo::FindAbilityInfos(
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName)) {
             GetApplicationInfo(
-                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
             abilitys.emplace_back(abilityInfo);
         }
     }
     if (!abilitys.empty()) {
         return abilitys;
+    }
+
+    return std::nullopt;
+}
+
+std::optional<ExtensionAbilityInfo> InnerBundleInfo::FindExtensionInfo(
+    const std::string &bundleName, const std::string &extensionName) const
+{
+    for (const auto &extension : baseExtensionInfos_) {
+        if ((extension.second.bundleName == bundleName) && (extension.second.name == extensionName)) {
+            return extension.second;
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<std::vector<ExtensionAbilityInfo>> InnerBundleInfo::FindExtensionInfos(
+    const std::string &bundleName) const
+{
+    std::vector<ExtensionAbilityInfo> extensions;
+
+    if (bundleName.empty()) {
+        return std::nullopt;
+    }
+
+    for (const auto &extension : baseExtensionInfos_) {
+        if ((extension.second.bundleName == bundleName)) {
+            extensions.emplace_back(extension.second);
+        }
+    }
+    if (!extensions.empty()) {
+        return extensions;
     }
 
     return std::nullopt;
@@ -1522,7 +1524,7 @@ void InnerBundleInfo::FindAbilityInfosForClone(const std::string &bundleName,
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName && (abilityInfo.name == abilityName))) {
             GetApplicationInfo(
-                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
             abilitys.emplace_back(abilityInfo);
         }
     }
@@ -1728,6 +1730,7 @@ std::string InnerBundleInfo::ToString() const
     j[MAIN_ABILITY] = mainAbility_;
     j[MAIN_ABILITY_NAME] = mainAbilityName_;
     j[APP_FEATURE] = appFeature_;
+    j[APP_PRIVILEGE_LEVEL] = appPrivilegeLevel_;
     j[HAS_ENTRY] = hasEntry_;
     j[MODULE_FORMS] = formInfos_;
     j[MODULE_SHORTCUT] = shortcutInfos_;
@@ -1764,7 +1767,8 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         if (info.second.isEntry) {
             appInfo.entryDir = info.second.modulePath;
         }
-        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_PERMS) == GET_APPLICATION_INFO_WITH_PERMS) {
+        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_PERMISSION) ==
+            GET_APPLICATION_INFO_WITH_PERMISSION) {
             if (isNewVersion_) {
                 std::transform(info.second.requestPermissions.begin(),
                     info.second.requestPermissions.end(),
@@ -1786,9 +1790,12 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
                 appInfo.metaData[info.second.moduleName] = info.second.metaData.customizeData;
             }
             if (isNewVersion_ && info.second.metadata.size() > 0) {
-                appInfo.metadata = info.second.metadata;
+                appInfo.metadata[info.second.moduleName] = info.second.metadata;
             }
         }
+    }
+    if (!appInfo.permissions.empty()) {
+        RemoveDuplicateName(appInfo.permissions);
     }
 }
 
@@ -1856,10 +1863,21 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
             bundleInfo.entryModuleName = info.second.moduleName;
         }
     }
-    if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo)) {
-        APP_LOGE("get request permission state failed");
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_REQUESTED_PERMISSION)
+        == GET_BUNDLE_WITH_REQUESTED_PERMISSION) {
+        if (!bundleInfo.reqPermissions.empty()) {
+            RemoveDuplicateName(bundleInfo.reqPermissions);
+        }
+        if (!bundleInfo.defPermissions.empty()) {
+            RemoveDuplicateName(bundleInfo.defPermissions);
+        }
+        if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo)) {
+            APP_LOGE("get request permission state failed");
+        }
+        bundleInfo.reqPermissionDetails = GetAllRequestPermissions();
     }
     GetBundleWithAbilities(flags, bundleInfo, userId);
+    GetBundeleWithExtension(flags, bundleInfo, userId);
 }
 
 void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
@@ -1877,6 +1895,22 @@ void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleIn
             bundleInfo.abilityInfos.emplace_back(abilityInfo);
         }
     }
+}
+
+void InnerBundleInfo::GetBundeleWithExtension(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
+{
+    APP_LOGD("get bundleInfo with extensionInfo begin");
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_EXTENSION_INFO) == GET_BUNDLE_WITH_EXTENSION_INFO) {
+        for (const auto &extensionInfo : baseExtensionInfos_) {
+            if (!extensionInfo.second.enabled) {
+                continue;
+            }
+            ExtensionAbilityInfo info = extensionInfo.second;
+            GetApplicationInfo(ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, info.applicationInfo);
+            bundleInfo.extensionInfos.emplace_back(info);
+        }
+    }
+    APP_LOGD("get bundleInfo with extensionInfo end");
 }
 
 bool InnerBundleInfo::CheckSpecialMetaData(const std::string &metaData) const
@@ -1924,6 +1958,46 @@ void InnerBundleInfo::GetFormsInfoByApp(std::vector<FormInfo> &formInfos) const
 
 void InnerBundleInfo::GetShortcutInfos(std::vector<ShortcutInfo> &shortcutInfos) const
 {
+    if (isNewVersion_) {
+        AbilityInfo abilityInfo;
+        GetMainAbilityInfo(abilityInfo);
+        if (!abilityInfo.resourcePath.empty() && abilityInfo.metadata.size() > 0) {
+            std::vector<std::string> rawJson;
+            BundleMgrClient bundleMgrClient;
+            bool ret = bundleMgrClient.GetResConfigFile(abilityInfo, META_DATA_SHORTCUTS_NAME, rawJson);
+            if (ret == false) {
+                APP_LOGD("GetResConfigFile return false");
+                return;
+            }
+            if (rawJson.size() == 0) {
+                APP_LOGD("rawJson size 0. skip.");
+                return;
+            }
+            nlohmann::json jsonObject = nlohmann::json::parse(rawJson[0], nullptr, false);
+            if (jsonObject.is_discarded()) {
+                APP_LOGE("shortcuts json invalid");
+                return;
+            }
+            ShortcutJson shortcutJson = jsonObject.get<ShortcutJson>();
+            for (const Shortcut &item : shortcutJson.shortcuts) {
+                ShortcutInfo shortcutInfo;
+                shortcutInfo.id = item.shortcutId;
+                shortcutInfo.bundleName = abilityInfo.bundleName;
+                shortcutInfo.icon = item.icon;
+                shortcutInfo.label = item.label;
+                shortcutInfo.iconId = item.iconId;
+                shortcutInfo.labelId = item.labelId;
+                for (const ShortcutWant &shortcutWant : item.wants) {
+                    ShortcutIntent shortcutIntent;
+                    shortcutIntent.targetBundle = shortcutWant.bundleName;
+                    shortcutIntent.targetClass = shortcutWant.abilityName;
+                    shortcutInfo.intents.emplace_back(shortcutIntent);
+                }
+                shortcutInfos.emplace_back(shortcutInfo);
+            }
+        }
+        return;
+    }
     for (const auto &shortcut : shortcutInfos_) {
         shortcutInfos.emplace_back(shortcut.second);
     }
@@ -1936,7 +2010,7 @@ void InnerBundleInfo::GetCommonEvents(const std::string &eventKey, std::vector<C
         for (const auto &event : commonEvent.second.events) {
             if (event == eventKey) {
                 item = commonEvent.second;
-                item.uid = GetUid();
+                item.uid = GetUid(GetUserId());
                 commonEvents.emplace_back(item);
                 break;
             }
@@ -1989,6 +2063,10 @@ void InnerBundleInfo::AddInnerBundleUserInfo(
 bool InnerBundleInfo::GetInnerBundleUserInfo(
     int32_t userId, InnerBundleUserInfo& innerBundleUserInfo) const
 {
+    if (userId == Constants::NOT_EXIST_USERID) {
+        return true;
+    }
+
     if (userId == Constants::ALL_USERID) {
         if (innerBundleUserInfos_.empty()) {
             return false;
@@ -2057,6 +2135,9 @@ void InnerBundleInfo::SetBundleUpdateTime(const int64_t time, int32_t userId)
 bool InnerBundleInfo::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t userId) const
 {
     APP_LOGD("IsAbilityEnabled bundleName:%{public}s, userId:%{public}d", abilityInfo.bundleName.c_str(), userId);
+    if (userId == Constants::NOT_EXIST_USERID) {
+        return true;
+    }
     auto& key = NameAndUserIdToKey(abilityInfo.bundleName, userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
@@ -2102,6 +2183,59 @@ bool InnerBundleInfo::SetAbilityEnabled(const std::string &bundleName,
         }
     }
     return false;
+}
+
+void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const
+{
+    std::sort(name.begin(), name.end());
+    auto iter = std::unique(name.begin(), name.end());
+    name.erase(iter, name.end());
+}
+
+std::vector<DefinePermission> InnerBundleInfo::GetAllDefinePermissions() const
+{
+    std::vector<DefinePermission> definePermissions;
+    for (const auto &info : innerModuleInfos_) {
+        std::transform(info.second.definePermissions.begin(),
+            info.second.definePermissions.end(),
+            std::back_inserter(definePermissions),
+            [](const auto &p) { return p; });
+    }
+    if (!definePermissions.empty()) {
+        std::sort(definePermissions.begin(), definePermissions.end(),
+            [](DefinePermission defPermA, DefinePermission defPermB) {
+                return defPermA.name < defPermB.name;
+            });
+        auto iter = std::unique(definePermissions.begin(), definePermissions.end(),
+            [](DefinePermission defPermA, DefinePermission defPermB) {
+                return defPermA.name == defPermB.name;
+            });
+        definePermissions.erase(iter, definePermissions.end());
+    }
+    return definePermissions;
+}
+
+std::vector<RequestPermission> InnerBundleInfo::GetAllRequestPermissions() const
+{
+    std::vector<RequestPermission> requestPermissions;
+    for (const auto &info : innerModuleInfos_) {
+        std::transform(info.second.requestPermissions.begin(),
+            info.second.requestPermissions.end(),
+            std::back_inserter(requestPermissions),
+            [](const auto &p) { return p; });
+    }
+    if (!requestPermissions.empty()) {
+        std::sort(requestPermissions.begin(), requestPermissions.end(),
+            [](RequestPermission reqPermA, RequestPermission reqPermB) {
+                return reqPermA.name < reqPermB.name;
+            });
+        auto iter = std::unique(requestPermissions.begin(), requestPermissions.end(),
+            [](RequestPermission reqPermA, RequestPermission reqPermB) {
+                return reqPermA.name == reqPermB.name;
+            });
+        requestPermissions.erase(iter, requestPermissions.end());
+    }
+    return requestPermissions;
 }
 
 void InnerBundleInfo::SetApplicationEnabled(bool enabled, int32_t userId)

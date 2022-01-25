@@ -26,7 +26,6 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace Profile {
 thread_local int32_t parseResult;
-thread_local bool g_hasConfigureRemovable = false;
 
 const std::set<std::string> MODULE_TYPE_SET = {
     "entry",
@@ -67,7 +66,7 @@ const std::map<std::string, uint32_t> BACKGROUND_MODES_MAP = {
     {ProfileReader::KEY_TASK_KEEPING, ProfileReader::VALUE_TASK_KEEPING}
 };
 
-const std::set<std::string> EXTENSION_TYPE_SET = {
+const std::vector<std::string> EXTENSION_TYPE_SET = {
     "form",
     "workScheduler",
     "inputMethod",
@@ -141,6 +140,7 @@ struct Ability {
     std::vector<std::string> permissions;
     std::vector<Metadata> metadata;
     bool visible = false;
+    bool continuable = false;
     std::vector<Skill> skills;
     std::vector<std::string> backgroundModes;
 };
@@ -199,8 +199,8 @@ struct Module {
     std::vector<std::string> deviceTypes;
     bool deliveryWithInstall = true;
     bool installationFree = true;
-    std::string virtualMachine;
-    std::string uiSyntax;
+    std::string virtualMachine = MODULE_VIRTUAL_MACHINE_DEFAULT_VALUE;
+    std::string uiSyntax = MODULE_UI_SYNTAX_DEFAULT_VALUE;
     std::string pages;
     std::vector<Metadata> metadata;
     std::vector<Ability> abilities;
@@ -340,6 +340,14 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         jsonObjectEnd,
         VISIBLE,
         ability.visible,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_CONTINUABLE,
+        ability.continuable,
         JsonType::BOOLEAN,
         false,
         parseResult,
@@ -1036,69 +1044,69 @@ bool CheckBundleNameIsValid(const std::string &bundleName)
     return true;
 }
 
-bool ToApplicationInfo(const Profile::ModuleJson &moduleJson, ApplicationInfo &applicationInfo)
+bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo, bool isPreInstallApp)
 {
     APP_LOGD("transform ModuleJson to ApplicationInfo");
-    applicationInfo.name = moduleJson.app.bundleName;
-    applicationInfo.bundleName = moduleJson.app.bundleName;
-    applicationInfo.debug = moduleJson.app.debug;
-    applicationInfo.icon = moduleJson.app.icon;
-    applicationInfo.iconPath = moduleJson.app.icon;
-    applicationInfo.iconId = moduleJson.app.iconId;
-    applicationInfo.label = moduleJson.app.label;
-    applicationInfo.labelId = moduleJson.app.labelId;
-    applicationInfo.description = moduleJson.app.description;
-    applicationInfo.descriptionId = moduleJson.app.descriptionId;
-    applicationInfo.vendor = moduleJson.app.vendor;
-    applicationInfo.versionCode = moduleJson.app.versionCode;
-    applicationInfo.versionName = moduleJson.app.versionName;
-    if (moduleJson.app.minCompatibleVersionCode != -1) {
-        applicationInfo.minCompatibleVersionCode = moduleJson.app.minCompatibleVersionCode;
+    applicationInfo.name = app.bundleName;
+    applicationInfo.bundleName = app.bundleName;
+    applicationInfo.debug = app.debug;
+    applicationInfo.icon = app.icon;
+    applicationInfo.iconPath = app.icon;
+    applicationInfo.iconId = app.iconId;
+    applicationInfo.label = app.label;
+    applicationInfo.labelId = app.labelId;
+    applicationInfo.description = app.description;
+    applicationInfo.descriptionId = app.descriptionId;
+    applicationInfo.vendor = app.vendor;
+    applicationInfo.versionCode = app.versionCode;
+    applicationInfo.versionName = app.versionName;
+    if (app.minCompatibleVersionCode != -1) {
+        applicationInfo.minCompatibleVersionCode = app.minCompatibleVersionCode;
     } else {
         // default equal to versionCode
-        applicationInfo.minCompatibleVersionCode = moduleJson.app.versionCode;
+        applicationInfo.minCompatibleVersionCode = app.versionCode;
     }
-    applicationInfo.apiCompatibleVersion = moduleJson.app.minAPIVersion;
-    applicationInfo.apiTargetVersion = moduleJson.app.targetAPIVersion;
-    applicationInfo.apiReleaseType = moduleJson.app.apiReleaseType;
-    applicationInfo.distributedNotificationEnabled = moduleJson.app.distributedNotificationEnabled;
-    if (Profile::ENTITY_TYPE_SET.find(moduleJson.app.entityType) != Profile::EXTENSION_TYPE_SET.end()) {
-        applicationInfo.entityType = moduleJson.app.entityType;
+    applicationInfo.apiCompatibleVersion = app.minAPIVersion;
+    applicationInfo.apiTargetVersion = app.targetAPIVersion;
+    applicationInfo.apiReleaseType = app.apiReleaseType;
+    applicationInfo.distributedNotificationEnabled = app.distributedNotificationEnabled;
+    if (Profile::ENTITY_TYPE_SET.find(app.entityType) != Profile::ENTITY_TYPE_SET.end()) {
+        applicationInfo.entityType = app.entityType;
     }
     applicationInfo.deviceId = Constants::CURRENT_DEVICE_ID; // to do
 
-    if (applicationInfo.isSystemApp) {
-        applicationInfo.keepAlive = moduleJson.app.keepAlive;
-        if (moduleJson.app.removable.first) {
-            Profile::g_hasConfigureRemovable = true;
-            applicationInfo.removable = moduleJson.app.removable.second;
+    if (applicationInfo.isSystemApp && isPreInstallApp) {
+        applicationInfo.keepAlive = app.keepAlive;
+        applicationInfo.singleUser = app.singleton;
+        applicationInfo.userDataClearable = app.userDataClearable;
+        if (app.removable.first) {
+            applicationInfo.removable = app.removable.second;
+        } else {
+            applicationInfo.removable = false;
         }
-        applicationInfo.singleUser = moduleJson.app.singleton;
-        applicationInfo.clearUserData = moduleJson.app.userDataClearable;
     }
     // device adapt
     std::string deviceType = GetDeviceType();
-    if (moduleJson.app.deviceConfigs.find(deviceType) != moduleJson.app.deviceConfigs.end()) {
-        Profile::DeviceConfig deviceConfig = moduleJson.app.deviceConfigs.at(deviceType);
+    if (app.deviceConfigs.find(deviceType) != app.deviceConfigs.end()) {
+        Profile::DeviceConfig deviceConfig = app.deviceConfigs.at(deviceType);
         if (deviceConfig.minAPIVersion.first) {
             applicationInfo.apiCompatibleVersion = deviceConfig.minAPIVersion.second;
         }
         if (deviceConfig.distributedNotificationEnabled.first) {
             applicationInfo.distributedNotificationEnabled = deviceConfig.distributedNotificationEnabled.second;
         }
-        if (applicationInfo.isSystemApp) {
+        if (applicationInfo.isSystemApp && isPreInstallApp) {
             if (deviceConfig.keepAlive.first) {
                 applicationInfo.keepAlive = deviceConfig.keepAlive.second;
-            }
-            if (deviceConfig.removable.first) {
-                Profile::g_hasConfigureRemovable = true;
-                applicationInfo.removable = deviceConfig.removable.second;
             }
             if (deviceConfig.singleton.first) {
                 applicationInfo.singleUser = deviceConfig.singleton.second;
             }
             if (deviceConfig.userDataClearable.first) {
-                applicationInfo.clearUserData = deviceConfig.userDataClearable.second;
+                applicationInfo.userDataClearable = deviceConfig.userDataClearable.second;
+            }
+            if (deviceConfig.removable.first) {
+                applicationInfo.removable = deviceConfig.removable.second;
             }
         }
     }
@@ -1107,12 +1115,14 @@ bool ToApplicationInfo(const Profile::ModuleJson &moduleJson, ApplicationInfo &a
     return true;
 }
 
-bool ToBundleInfo(const ApplicationInfo &applicationInfo, BundleInfo &bundleInfo)
+bool ToBundleInfo(const ApplicationInfo &applicationInfo,
+    const InnerModuleInfo &innerModuleInfo, BundleInfo &bundleInfo)
 {
     bundleInfo.name = applicationInfo.bundleName;
     bundleInfo.vendor = applicationInfo.vendor;
     bundleInfo.versionCode = static_cast<uint32_t>(applicationInfo.versionCode);
     bundleInfo.versionName = applicationInfo.versionName;
+    bundleInfo.minCompatibleVersionCode = static_cast<uint32_t>(applicationInfo.minCompatibleVersionCode);
     bundleInfo.compatibleVersion = static_cast<uint32_t>(applicationInfo.apiCompatibleVersion);
     bundleInfo.targetVersion = static_cast<uint32_t>(applicationInfo.apiTargetVersion);
     bundleInfo.releaseType = applicationInfo.apiReleaseType;
@@ -1120,6 +1130,10 @@ bool ToBundleInfo(const ApplicationInfo &applicationInfo, BundleInfo &bundleInfo
     bundleInfo.singleUser = applicationInfo.singleUser;
     bundleInfo.label = applicationInfo.label;
     bundleInfo.description = applicationInfo.description;
+    if (innerModuleInfo.isEntry) {
+        bundleInfo.entryModuleName = innerModuleInfo.moduleName;
+        bundleInfo.entryInstallationFree = innerModuleInfo.installationFree;
+    }
     return true;
 }
 
@@ -1147,6 +1161,7 @@ bool ToAbilityInfo(const Profile::ModuleJson &moduleJson, const Profile::Ability
     abilityInfo.labelId = ability.labelId;
     abilityInfo.permissions = ability.permissions;
     abilityInfo.visible = ability.visible;
+    abilityInfo.continuable = ability.continuable;
     abilityInfo.backgroundModes = GetBackgroundModes(ability.backgroundModes);
     GetMetadata(abilityInfo.metadata, ability.metadata);
     abilityInfo.package = moduleJson.module.name;
@@ -1160,14 +1175,32 @@ bool ToAbilityInfo(const Profile::ModuleJson &moduleJson, const Profile::Ability
         abilityInfo.launchMode = iterLaunch->second;
     }
     abilityInfo.enabled = true;
+    abilityInfo.isModuleJson = true;
     abilityInfo.isStageBasedModel = true;
+    abilityInfo.type = AbilityType::PAGE;
+    for (const std::string &deviceType : moduleJson.module.deviceTypes) {
+        if (Profile::DEVICE_TYPE_SET.find(deviceType) != Profile::DEVICE_TYPE_SET.end()) {
+            abilityInfo.deviceTypes.emplace_back(deviceType);
+        }
+    }
     return true;
 }
 
-bool ToExtensionInfo(const Profile::ModuleJson &moduleJson,
-    const Profile::Extension &extension, ExtensionInfo &extensionInfo)
+ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type)
 {
-    APP_LOGD("transform ModuleJson to ExtensionInfo");
+    for (size_t index = 0; index < Profile::EXTENSION_TYPE_SET.size(); ++index) {
+        if (Profile::EXTENSION_TYPE_SET[index] == type) {
+            return static_cast<ExtensionAbilityType>(index);
+        }
+    }
+
+    return ExtensionAbilityType::UNSPECIFIED;
+}
+
+bool ToExtensionInfo(const Profile::ModuleJson &moduleJson, const Profile::Extension &extension,
+    ExtensionAbilityInfo &extensionInfo, bool isSystemApp, bool isPreInstallApp)
+{
+    APP_LOGD("transform ModuleJson to ExtensionAbilityInfo");
     extensionInfo.name = extension.name;
     extensionInfo.srcEntrance = extension.srcEntrance;
     extensionInfo.icon = extension.icon;
@@ -1176,22 +1209,31 @@ bool ToExtensionInfo(const Profile::ModuleJson &moduleJson,
     extensionInfo.labelId = extension.labelId;
     extensionInfo.description = extension.description;
     extensionInfo.descriptionId = extension.descriptionId;
-    if (Profile::EXTENSION_TYPE_SET.find(extension.type) != Profile::EXTENSION_TYPE_SET.end()) {
-        extensionInfo.type = extension.type;
+    extensionInfo.type = ConvertToExtensionAbilityType(extension.type);
+    if (isSystemApp && isPreInstallApp) {
+        extensionInfo.readPermission = extension.readPermission;
+        extensionInfo.writePermission = extension.writePermission;
     }
-    extensionInfo.readPermission = extension.readPermission;
-    extensionInfo.writePermission = extension.writePermission;
     extensionInfo.permissions = extension.permissions;
     extensionInfo.visible = extension.visible;
     GetMetadata(extensionInfo.metadata, extension.metadata);
     extensionInfo.bundleName = moduleJson.app.bundleName;
     extensionInfo.moduleName = moduleJson.module.name;
+    if (extensionInfo.type != ExtensionAbilityType::SERVICE &&
+        extensionInfo.type != ExtensionAbilityType::DATASHARE) {
+        extensionInfo.process = extensionInfo.bundleName;
+        extensionInfo.process.append(".");
+        extensionInfo.process.append(extensionInfo.moduleName);
+        extensionInfo.process.append(":");
+        extensionInfo.process.append(extensionInfo.name);
+    }
     return true;
 }
 
-void GetPermissions(const Profile::ModuleJson &moduleJson, InnerModuleInfo &innerModuleInfo, bool isSystemApp)
+void GetPermissions(const Profile::ModuleJson &moduleJson, InnerModuleInfo &innerModuleInfo,
+    bool isSystemApp, bool isPreInstallApp)
 {
-    if (isSystemApp) {
+    if (isSystemApp && isPreInstallApp) {
         for (const DefinePermission &definePermission : moduleJson.module.definePermissions) {
             if (definePermission.name.empty()) {
                 continue;
@@ -1214,7 +1256,8 @@ void GetPermissions(const Profile::ModuleJson &moduleJson, InnerModuleInfo &inne
     }
 }
 
-bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &innerModuleInfo, bool isSystemApp)
+bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &innerModuleInfo,
+    bool isSystemApp, bool isPreInstallApp)
 {
     APP_LOGD("transform ModuleJson to InnerModuleInfo");
     innerModuleInfo.modulePackage = moduleJson.module.name;
@@ -1228,9 +1271,12 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
     innerModuleInfo.installationFree = moduleJson.module.installationFree;
     if (Profile::MODULE_TYPE_SET.find(moduleJson.module.type) != Profile::MODULE_TYPE_SET.end()) {
         innerModuleInfo.distro.moduleType = moduleJson.module.type;
+        if (moduleJson.module.type == Profile::MODULE_TYPE_ENTRY) {
+            innerModuleInfo.isEntry = true;
+        }
     }
     innerModuleInfo.mainAbility = moduleJson.module.mainElement;
-    innerModuleInfo.srcPath = moduleJson.module.srcEntrance;
+    innerModuleInfo.srcEntrance = moduleJson.module.srcEntrance;
     if (!moduleJson.module.process.empty()) {
         innerModuleInfo.process = moduleJson.module.process;
     } else {
@@ -1250,7 +1296,8 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
         innerModuleInfo.uiSyntax = moduleJson.module.uiSyntax;
     }
     innerModuleInfo.pages = moduleJson.module.pages;
-    GetPermissions(moduleJson, innerModuleInfo, isSystemApp);
+    GetPermissions(moduleJson, innerModuleInfo, isSystemApp, isPreInstallApp);
+    innerModuleInfo.isModuleJson = true;
     innerModuleInfo.isStageBasedModel = true;
     // abilities and extensionAbilities store in InnerBundleInfo
     return true;
@@ -1266,26 +1313,19 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &i
 
     ApplicationInfo applicationInfo;
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
-    ToApplicationInfo(moduleJson, applicationInfo);
-
-    innerBundleInfo.SetHasConfigureRemovable(Profile::g_hasConfigureRemovable);
-    Profile::g_hasConfigureRemovable = false;
-
-    BundleInfo bundleInfo;
-    ToBundleInfo(applicationInfo, bundleInfo);
-    bundleInfo.applicationInfo.removable = applicationInfo.removable;
+    ToApplicationInfo(moduleJson.app, applicationInfo, innerBundleInfo.IsPreInstallApp());
 
     InnerModuleInfo innerModuleInfo;
-    ToInnerModuleInfo(moduleJson, innerModuleInfo, applicationInfo.isSystemApp);
+    ToInnerModuleInfo(moduleJson, innerModuleInfo, applicationInfo.isSystemApp, innerBundleInfo.IsPreInstallApp());
+
+    BundleInfo bundleInfo;
+    ToBundleInfo(applicationInfo, innerModuleInfo, bundleInfo);
 
     // handle abilities
     bool findEntry = false;
     for (const Profile::Ability &ability : moduleJson.module.abilities) {
         AbilityInfo abilityInfo;
-        if (!ToAbilityInfo(moduleJson, ability, abilityInfo)) {
-            APP_LOGE("ToAbilityInfo error");
-            return false;
-        }
+        ToAbilityInfo(moduleJson, ability, abilityInfo);
         std::string key;
         key.append(moduleJson.app.bundleName).append(".")
             .append(moduleJson.module.name).append(".").append(abilityInfo.name);
@@ -1322,11 +1362,9 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &i
 
     // handle extensionAbilities
     for (const Profile::Extension &extension : moduleJson.module.extensionAbilities) {
-        ExtensionInfo extensionInfo;
-        if (!ToExtensionInfo(moduleJson, extension, extensionInfo)) {
-            APP_LOGE("ToExtensionInfo error");
-            return false;
-        }
+        ExtensionAbilityInfo extensionInfo;
+        ToExtensionInfo(moduleJson, extension, extensionInfo,
+            applicationInfo.isSystemApp, innerBundleInfo.IsPreInstallApp());
         std::string key;
         key.append(moduleJson.app.bundleName).append(".")
             .append(moduleJson.module.name).append(".").append(extension.name);
@@ -1338,7 +1376,6 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &i
 
     if (moduleJson.module.type == Profile::MODULE_TYPE_ENTRY) {
         innerBundleInfo.SetHasEntry(true);
-        innerModuleInfo.isEntry = true;
     }
     innerBundleInfo.SetCurrentModulePackage(moduleJson.module.name);
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
@@ -1363,7 +1400,6 @@ ErrCode ModuleProfile::TransformTo(const std::ostringstream &source, InnerBundle
         int32_t ret = Profile::parseResult;
         // need recover parse result to ERR_OK
         Profile::parseResult = ERR_OK;
-        Profile::g_hasConfigureRemovable = false;
         return ret;
     }
     if (!ToInnerBundleInfo(moduleJson, innerBundleInfo)) {

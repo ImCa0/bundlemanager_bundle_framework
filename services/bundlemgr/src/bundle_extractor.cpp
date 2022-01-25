@@ -20,7 +20,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 BundleExtractor::BundleExtractor(const std::string &source) : BaseExtractor(source)
 {
     APP_LOGI("BundleExtractor is created");
@@ -33,13 +32,12 @@ BundleExtractor::~BundleExtractor()
 
 bool BundleExtractor::ExtractProfile(std::ostream &dest) const
 {
-    if (isNewVersion()) {
+    if (IsNewVersion()) {
         APP_LOGD("profile is module.json");
         return ExtractByName(Constants::MODULE_PROFILE_NAME, dest);
     }
     APP_LOGD("profile is config.json");
     return ExtractByName(Constants::BUNDLE_PROFILE_NAME, dest);
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -16,14 +16,15 @@
 #ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_H
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_H
 
-#include "appexecfwk_errors.h"
 #include "bundle_info.h"
-#include "iremote_object.h"
-#include "singleton.h"
+#include "extension_ability_info.h"
+#include "hap_module_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class BundleMgrClient : public DelayedSingleton<BundleMgrClient> {
+class BundleMgrClientImpl;
+
+class BundleMgrClient {
 public:
     BundleMgrClient();
     virtual ~BundleMgrClient();
@@ -31,12 +32,44 @@ public:
     bool GetBundleNameForUid(const int uid, std::string &bundleName);
     bool GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo);
 
-private:
-    ErrCode Connect();
+    /**
+     * @brief Obtain the profile which are deploied in the Metadata in the bundle.
+     * @param bundleName Indicates the bundle name of the bundle.
+     * @param hapName Indicates the hap name of the bundle.
+     * @param hapModuleInfo Indicates the information of the hap.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool GetHapModuleInfo(const std::string &bundleName, const std::string &hapName, HapModuleInfo &hapModuleInfo);
+    /**
+     * @brief Obtain the profile which are deploied in the Metadata in the bundle.
+     * @param hapModuleInfo Indicates the information of a hap of this bundle.
+     * @param MetadataName Indicates the name of the Metadata.
+     * @param profileInfos Indicates the obtained profiles in json string.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
+    std::vector<std::string> &profileInfos) const;
+    /**
+     * @brief Obtain the profile which are deploied in the Metadata in the bundle.
+     * @param extensionInfo Indicates the information of the extension info of the bundle.
+     * @param MetadataName Indicates the name of the Metadata.
+     * @param profileInfos Indicates the obtained profiles in json string.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
+        std::vector<std::string> &profileInfos) const;
+    /**
+     * @brief Obtain the profile which are deploied in the Metadata in the bundle.
+     * @param abilityInfo Indicates the information of the ability info of the bundle.
+     * @param MetadataName Indicates the name of the Metadata.
+     * @param profileInfos Indicates the obtained profiles in json string.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool GetResConfigFile(const AbilityInfo &abilityInfo, const std::string &metadataName,
+        std::vector<std::string> &profileInfos) const;
 
 private:
-    std::mutex mutex_;
-    sptr<IRemoteObject> remoteObject_;
+    std::shared_ptr<BundleMgrClientImpl> impl_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

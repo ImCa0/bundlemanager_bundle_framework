@@ -28,15 +28,21 @@ namespace OHOS {
 namespace AppExecFwk {
 enum ApplicationFlag {
     GET_BASIC_APPLICATION_INFO = 0x00000000,
-    GET_APPLICATION_INFO_WITH_PERMS = 0x00000008,
+    GET_APPLICATION_INFO_WITH_PERMISSION = 0x00000008,
     GET_APPLICATION_INFO_WITH_METADATA = 0x00000040,
     GET_APPLICATION_INFO_WITH_DISABLE = 0x00000200,
+    GET_ALL_APPLICATION_INFO = 0xFFFF0000,
 };
 
-struct Metadata {
+struct Metadata : public Parcelable {
     std::string name;
     std::string value;
     std::string resource;
+    Metadata() = default;
+    Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource);
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static Metadata *Unmarshalling(Parcel &parcel);
 };
 
 struct CustomizeData : public Parcelable {
@@ -128,7 +134,7 @@ struct ApplicationInfo : public Parcelable {
     bool systemApp = false;
     std::map<std::string, std::vector<CustomizeData>> metaData;
     // new version fields
-    std::vector<Metadata> metadata;
+    std::map<std::string, std::vector<Metadata>> metadata;
     std::string vendor;
     int32_t versionCode = 0;
     std::string versionName;
@@ -139,7 +145,7 @@ struct ApplicationInfo : public Parcelable {
     bool distributedNotificationEnabled = false;
     std::string entityType;
     bool keepAlive = false;
-    bool clearUserData = true;
+    bool userDataClearable = true;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

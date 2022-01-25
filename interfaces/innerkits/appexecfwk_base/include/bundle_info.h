@@ -23,7 +23,7 @@
 
 #include "ability_info.h"
 #include "application_info.h"
-#include "extension_info.h"
+#include "extension_ability_info.h"
 #include "hap_module_info.h"
 
 namespace OHOS {
@@ -34,12 +34,31 @@ enum BundleFlag {
     GET_BUNDLE_DEFAULT = 0x00000000,
     // get bundle info include abilityInfos
     GET_BUNDLE_WITH_ABILITIES = 0x00000001,
-    // get application info include permission
-    GET_APPLICATION_INFO_WITH_PERMISSION = 0x00000008,
     // get bundle info include request permissions
     GET_BUNDLE_WITH_REQUESTED_PERMISSION = 0x00000010,
+    // get bundle info include extension info
+    GET_BUNDLE_WITH_EXTENSION_INFO = 0x00000020,
 };
 
+struct RequestPermissionUsedScene : public Parcelable {
+    std::vector<std::string> abilities;
+    std::string when;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static RequestPermissionUsedScene *Unmarshalling(Parcel &parcel);
+};
+
+struct RequestPermission : public Parcelable {
+    std::string name;
+    std::string reason;
+    int32_t reasonId = 0;
+    RequestPermissionUsedScene usedScene;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static RequestPermission *Unmarshalling(Parcel &parcel);
+};
 // configuration information about a bundle
 struct BundleInfo : public Parcelable {
     std::string name;         // bundle name
@@ -62,6 +81,7 @@ struct BundleInfo : public Parcelable {
     int gid = -1;
     std::string seInfo;
     std::string entryModuleName;
+    bool entryInstallationFree = false;
     bool isKeepAlive = false;
     bool isNativeApp = false;
     bool isDifferentName = false;
@@ -83,8 +103,9 @@ struct BundleInfo : public Parcelable {
     std::vector<std::string> moduleDirs;        // the paths of all modules of the application.
     std::vector<std::string> moduleResPaths;    // the paths of all resources paths.
     // new version fields
-    std::vector<ExtensionInfo> extensionInfos;
+    std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<int32_t> reqPermissionStates;
+    std::vector<RequestPermission> reqPermissionDetails;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

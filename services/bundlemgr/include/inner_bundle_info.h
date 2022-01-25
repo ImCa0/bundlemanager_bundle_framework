@@ -24,7 +24,7 @@
 #include "bundle_info.h"
 #include "common_event_info.h"
 #include "common_profile.h"
-#include "extension_info.h"
+#include "extension_ability_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "inner_bundle_user_info.h"
@@ -63,18 +63,6 @@ struct ReqPermission {
     UsedScene usedScene;
 };
 
-struct RequestPermissionUsedScene {
-    std::vector<std::string> abilities;
-    std::string when;
-};
-
-struct RequestPermission {
-    std::string name;
-    std::string reason;
-    int32_t reasonId = 0;
-    RequestPermissionUsedScene usedScene;
-};
-
 struct DefinePermission {
     std::string name;
     std::string grantMode = Profile::DEFINEPERMISSION_GRANT_MODE_DEFAULT_VALUE;
@@ -110,17 +98,19 @@ struct InnerModuleInfo {
     std::vector<std::string> abilityKeys;
     std::vector<std::string> skillKeys;
     // new version fields
-    std::string process;
-    std::vector<std::string> deviceTypes;
-    std::string virtualMachine;
-    std::string uiSyntax;
     std::string pages;
-    std::vector<Metadata> metadata;
-    std::vector<RequestPermission> requestPermissions;
+    std::string process;
+    std::string srcEntrance;
+    std::string uiSyntax;
+    std::string virtualMachine;
+    bool isModuleJson = false;
+    bool isStageBasedModel = false;
     std::vector<DefinePermission> definePermissions;
+    std::vector<RequestPermission> requestPermissions;
+    std::vector<std::string> deviceTypes;
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;
-    bool isStageBasedModel = false;
+    std::vector<Metadata> metadata;
 };
 
 struct SkillUri {
@@ -248,6 +238,20 @@ public:
     std::optional<std::vector<AbilityInfo>> FindAbilityInfos(
         const std::string &bundleName, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
+     * @brief Find extensionInfo by bundle name and extension name.
+     * @param bundleName Indicates the bundle name.
+     * @param extensionName Indicates the extension name
+     * @return Returns the ExtensionAbilityInfo object if find it; returns null otherwise.
+     */
+    std::optional<ExtensionAbilityInfo> FindExtensionInfo(
+        const std::string &bundleName, const std::string &extensionName) const;
+    /**
+     * @brief Find extensionInfos by bundle name.
+     * @param bundleName Indicates the bundle name.
+     * @return Returns the ExtensionAbilityInfo array if find it; returns null otherwise.
+     */
+    std::optional<std::vector<ExtensionAbilityInfo>> FindExtensionInfos(const std::string &bundleName) const;
+    /**
      * @brief Find abilityInfo of list for clone by bundle name and ability name.
      * @param bundleName Indicates the bundle name.
      * @param abilityName Indicates the ability name
@@ -273,8 +277,7 @@ public:
         }
     }
 
-
-    void AddModuleExtensionInfos(const std::map<std::string, ExtensionInfo> &extensionInfos)
+    void AddModuleExtensionInfos(const std::map<std::string, ExtensionAbilityInfo> &extensionInfos)
     {
         for (const auto &extensionInfo : extensionInfos) {
             baseExtensionInfos_.try_emplace(extensionInfo.first, extensionInfo.second);
@@ -291,7 +294,6 @@ public:
             skillInfos_.try_emplace(skills.first, skills.second);
         }
     }
-
     void AddModuleExtensionSkillInfos(const std::map<std::string, std::vector<Skill>> &extensionSkillInfos)
     {
         for (const auto &skills : extensionSkillInfos) {
@@ -473,6 +475,20 @@ public:
         if (!baseApplicationInfo_.isLauncherApp) {
             baseApplicationInfo_.isLauncherApp = applicationInfo.isLauncherApp;
         }
+        baseApplicationInfo_.debug = applicationInfo.debug;
+        baseApplicationInfo_.vendor = applicationInfo.vendor;
+        baseApplicationInfo_.versionCode = applicationInfo.versionCode;
+        baseApplicationInfo_.versionName = applicationInfo.versionName;
+        baseApplicationInfo_.minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
+        baseApplicationInfo_.apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+        baseApplicationInfo_.apiTargetVersion = applicationInfo.apiTargetVersion;
+        baseApplicationInfo_.apiReleaseType = applicationInfo.apiReleaseType;
+        baseApplicationInfo_.distributedNotificationEnabled = applicationInfo.distributedNotificationEnabled;
+        baseApplicationInfo_.entityType = applicationInfo.entityType;
+        baseApplicationInfo_.keepAlive = applicationInfo.keepAlive;
+        baseApplicationInfo_.singleUser = applicationInfo.singleUser;
+        baseApplicationInfo_.userDataClearable = applicationInfo.userDataClearable;
+        baseApplicationInfo_.removable = applicationInfo.removable;
     }
     /**
      * @brief Get baseApplicationInfo.
@@ -538,11 +554,11 @@ public:
         baseAbilityInfos_.emplace(key, abilityInfo);
     }
     /**
-     * @brief Insert ExtensionInfo.
+     * @brief Insert ExtensionAbilityInfo.
      * @param key bundleName.moduleName.extensionName
      * @param extensionInfo value.
      */
-    void InsertExtensionInfo(const std::string &key, const ExtensionInfo &extensionInfo)
+    void InsertExtensionInfo(const std::string &key, const ExtensionAbilityInfo &extensionInfo)
     {
         baseExtensionInfos_.emplace(key, extensionInfo);
     }
@@ -607,7 +623,7 @@ public:
             APP_LOGI("configUri is %{public}s", configUri.c_str());
             if (configUri == abilityUri) {
                 GetApplicationInfo(
-                    ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMS, userId, abilityInfo.applicationInfo);
+                    ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, userId, abilityInfo.applicationInfo);
                 abilityInfos.emplace_back(abilityInfo);
             }
         }
@@ -872,7 +888,7 @@ public:
                     Constants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
                     Constants::PATH_SEPARATOR + Constants::RESOURCES_INDEX;
             }
-            
+
             innerModuleInfos_.at(currentPackage_).moduleResPath = moduleResPath;
             for (auto &abilityInfo : baseAbilityInfos_) {
                 abilityInfo.second.resourcePath = moduleResPath;
@@ -917,6 +933,10 @@ public:
         }
         return requestPermissions;
     }
+
+    std::vector<DefinePermission> GetAllDefinePermissions() const;
+
+    std::vector<RequestPermission> GetAllRequestPermissions() const;
 
     bool FindModule(std::string modulePackage) const
     {
@@ -1089,6 +1109,16 @@ public:
         return appFeature_;
     }
 
+    void SetAppPrivilegeLevel(const std::string &appPrivilegeLevel)
+    {
+        appPrivilegeLevel_ = appPrivilegeLevel;
+    }
+
+    std::string GetAppPrivilegeLevel() const
+    {
+        return appPrivilegeLevel_;
+    }
+
     void SetHasEntry(bool hasEntry)
     {
         hasEntry_ = hasEntry;
@@ -1208,6 +1238,20 @@ public:
 
     void GetModuleNames(std::vector<std::string> &moduleNames) const;
     /**
+     * @brief Fetch all innerModuleInfos, can be modify.
+     */
+    std::map<std::string, InnerModuleInfo> &FetchInnerModuleInfos()
+    {
+        return innerModuleInfos_;
+    }
+    /**
+     * @brief Fetch all abilityInfos, can be modify.
+     */
+    std::map<std::string, AbilityInfo> &FetchAbilityInfos()
+    {
+        return baseAbilityInfos_;
+    }
+    /**
      * @brief Obtains all abilityInfos.
      */
     const std::map<std::string, AbilityInfo> &GetInnerAbilityInfos() const
@@ -1222,13 +1266,18 @@ public:
         return skillInfos_;
     }
     /**
-     * @brief Set removable to indicate the bundle is removable or not.
-     * @param removable Indicates the removable to set.
+     * @brief Obtains all extensionAbilityInfos.
      */
-    void SetRemovable(bool removable)
+    const std::map<std::string, ExtensionAbilityInfo> &GetInnerExtensionInfos() const
     {
-        baseApplicationInfo_.removable = removable;
-        baseBundleInfo_.applicationInfo.removable = removable;
+        return baseExtensionInfos_;
+    }
+    /**
+     * @brief Obtains all extensionSkillInfos.
+     */
+    const std::map<std::string, std::vector<Skill>> &GetExtensionSkillInfos() const
+    {
+        return  extensionSkillInfos_;
     }
     /**
      * @brief Get the bundle is whether removable.
@@ -1255,23 +1304,6 @@ public:
         return isPreInstallApp_;
     }
     /**
-     * @brief Set hasConfigureRemovable to indicate the bundle has configure removable or not.
-     * @param hasConfigureRemovable Indicates the hasConfigureRemovable to set.
-     */
-    void SetHasConfigureRemovable(bool hasConfigureRemovable)
-    {
-        hasConfigureRemovable_ = hasConfigureRemovable;
-    }
-    /**
-     * @brief Get the bundle is whether has configure removable.
-     * @return Return whether the bundle has configure removable.
-     */
-    bool HasConfigureRemovable() const
-    {
-        return hasConfigureRemovable_;
-    }
-
-    /** 
      * @brief Get whether the bundle is a system app.
      * @return Return whether the bundle is a system app.
      */
@@ -1394,7 +1426,10 @@ public:
 private:
     void GetBundleWithAbilities(
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    void GetBundeleWithExtension(
+        int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void BuildDefaultUserInfo();
+    void RemoveDuplicateName(std::vector<std::string> &name) const;
 
     // using for get
     bool isSupportBackup_ = false;
@@ -1409,6 +1444,7 @@ private:
     BundleInfo baseBundleInfo_;  // applicationInfo and abilityInfo empty
     std::string mainAbility_;
     std::string appFeature_;
+    std::string appPrivilegeLevel_ = Constants::EMPTY_STRING;
     bool hasEntry_ = false;
     bool canUninstall_ = true;
     bool isPreInstallApp_ = false;
@@ -1419,7 +1455,6 @@ private:
     std::string currentPackage_;
     std::string mainAbilityName_;
     std::string newBundleName_;
-    bool hasConfigureRemovable_ = false;
     // Auxiliary property, which is used when the application
     // has been installed when the user is created.
     bool onlyCreateBundleUser_ = false;
@@ -1433,7 +1468,7 @@ private:
     std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
     // new version fields
     bool isNewVersion_ = false;
-    std::map<std::string, ExtensionInfo> baseExtensionInfos_;
+    std::map<std::string, ExtensionAbilityInfo> baseExtensionInfos_;
     std::map<std::string, std::vector<Skill>> extensionSkillInfos_;
 };
 
@@ -1444,7 +1479,6 @@ void from_json(const nlohmann::json &jsonObject, Distro &distro);
 void from_json(const nlohmann::json &jsonObject, ReqPermission &ReqPermission);
 void from_json(const nlohmann::json &jsonObject, DefPermission &DefPermission);
 void from_json(const nlohmann::json &jsonObject, InstallMark &installMark);
-void from_json(const nlohmann::json &jsonObject, RequestPermission &requestPermission);
 void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermission);
 }  // namespace AppExecFwk
 }  // namespace OHOS

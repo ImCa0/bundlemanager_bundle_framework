@@ -22,7 +22,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 class BaseExtractor {
 public:
     explicit BaseExtractor(const std::string &source);
@@ -58,7 +57,8 @@ public:
      * @return Returns true if the file names obtained successfully; returns false otherwise.
      */
     bool GetZipFileNames(std::vector<std::string> &fileNames);
-    bool isNewVersion() const;
+    bool IsStageBasedModel(std::string abilityName);
+    bool IsNewVersion() const;
 
 protected:
     const std::string sourceFile_;
@@ -67,7 +67,6 @@ protected:
 private:
     bool isNewVersion_ = true;
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BASE_EXTRACTOR_H

@@ -15,12 +15,11 @@
 
 #include "bundle_user_mgr_host_impl.h"
 
-#include <atomic>
-
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_promise.h"
 #include "bundle_util.h"
+#include "bytrace.h"
 #include "status_receiver_host.h"
 
 namespace OHOS {
@@ -59,6 +58,7 @@ private:
 
 void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 {
+    BYTRACE(BYTRACE_TAG_APP);
     APP_LOGD("CreateNewUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     CheckInitialUser();
@@ -92,7 +92,7 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
     int32_t totalHapNum = preInstallBundleInfos.size();
     // Read apps installed by other users that are visible to all users
     for (const auto &info : preInstallBundleInfos) {
-        std::vector<std::string> pathVec { info.GetBundlePath() };
+        std::vector<std::string> pathVec { info.GetBundlePaths() };
         InstallParam installParam;
         installParam.userId = userId;
         installParam.isPreInstallApp = true;
@@ -111,6 +111,7 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 
 void BundleUserMgrHostImpl::RemoveUser(int32_t userId)
 {
+    BYTRACE(BYTRACE_TAG_APP);
     APP_LOGD("RemoveUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     auto dataMgr = GetDataMgrFromService();

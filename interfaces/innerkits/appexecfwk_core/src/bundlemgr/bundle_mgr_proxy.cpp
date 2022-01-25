@@ -1984,6 +1984,114 @@ bool BundleMgrProxy::GetDistributedBundleInfo(
     return true;
 }
 
+std::string BundleMgrProxy::GetAppPrivilegeLevel(const std::string &bundleName)
+{
+    APP_LOGD("begin to GetAppPrivilegeLevel of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetAppPrivilegeLevel due to params empty");
+        return Constants::EMPTY_STRING;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetAppPrivilegeLevel due to write InterfaceToken fail");
+        return Constants::EMPTY_STRING;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetAppPrivilegeLevel due to write abilityInfo fail");
+        return Constants::EMPTY_STRING;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::GET_APPLICATION_PRIVILEGE_LEVEL, data, reply)) {
+        APP_LOGE("fail to GetAppPrivilegeLevel from server");
+        return Constants::EMPTY_STRING;
+    }
+    return reply.ReadString();
+}
+
+bool BundleMgrProxy::QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+    std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write want fail");
+        return false;
+    }
+    if (!data.WriteInt32(flag)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write flag fail");
+        return false;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write userId fail");
+        return false;
+    }
+
+    if (!GetParcelableInfos(IBundleMgr::Message::QUERY_EXTENSION_INFO_WITHOUT_TYPE, data, extensionInfos)) {
+        APP_LOGE("fail to obtain extensionInfos");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrProxy::QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
+    const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write want fail");
+        return false;
+    }
+    if (!data.WriteInt32(static_cast<int32_t>(extensionType))) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write type fail");
+        return false;
+    }
+    if (!data.WriteInt32(flag)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write flag fail");
+        return false;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write userId fail");
+        return false;
+    }
+
+    if (!GetParcelableInfos(IBundleMgr::Message::QUERY_EXTENSION_INFO, data, extensionInfos)) {
+        APP_LOGE("fail to obtain extensionInfos");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrProxy::QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
+    std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteInt32(static_cast<int32_t>(extensionType))) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write type fail");
+        return false;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to QueryExtensionAbilityInfos due to write userId fail");
+        return false;
+    }
+
+    if (!GetParcelableInfos(IBundleMgr::Message::QUERY_EXTENSION_INFO_BY_TYPE, data, extensionInfos)) {
+        APP_LOGE("fail to obtain extensionInfos");
+        return false;
+    }
+    return true;
+}
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
 {
