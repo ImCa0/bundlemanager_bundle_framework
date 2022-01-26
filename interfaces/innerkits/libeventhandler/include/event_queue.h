@@ -239,10 +239,10 @@ private:
     std::list<InnerEvent::Pointer> idleEvents_;
 
     // Next wake up time when block in 'GetEvent'.
-    InnerEvent::TimePoint wakeUpTime_{ InnerEvent::TimePoint::max() };
+    InnerEvent::TimePoint wakeUpTime_ { InnerEvent::TimePoint::max() };
 
     // Mark if in idle mode, and record the start time of idle.
-    InnerEvent::TimePoint idleTimeStamp_{ InnerEvent::Clock::now() };
+    InnerEvent::TimePoint idleTimeStamp_ { InnerEvent::Clock::now() };
 
     bool isIdle_{true};
 
