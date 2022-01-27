@@ -188,12 +188,6 @@ public:
     std::optional<HapModuleInfo> FindHapModuleInfo(
         const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
-     * @brief Find skills by keyName.
-     * @param keyName Indicates the keyName.
-     * @return Returns the skills object if find it; returns null otherwise.
-     */
-    std::optional<std::vector<Skill>> FindSkills(const std::string &keyName) const;
-    /**
      * @brief Find abilityInfo by bundle name and ability name.
      * @param bundleName Indicates the bundle name.
      * @param abilityName Indicates the ability name
@@ -430,7 +424,7 @@ public:
      * @param bundleInfo Indicates the new BundleInfo object.
      * @return
      */
-    void UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry, InstallState state);
+    void UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry);
     /**
      * @brief Get baseApplicationInfo.
      * @return Return the ApplicationInfo object.
@@ -594,18 +588,6 @@ public:
             abilityNames.emplace_back(ability.second.name);
         }
         return abilityNames;
-    }
-    /**
-     * @brief Get all skill keys in application.
-     * @return Returns skill keys.
-     */
-    auto GetSkillKeys() const
-    {
-        std::vector<std::string> skillKeys;
-        for (auto &skill : skillInfos_) {
-            skillKeys.emplace_back(skill.first);
-        }
-        return skillKeys;
     }
     /**
      * @brief Get version code in application.
@@ -1395,12 +1377,15 @@ private:
     // has been installed when the user is created.
     bool onlyCreateBundleUser_ = false;
 
+    std::map<std::string, InnerModuleInfo> innerModuleInfos_;
+
     std::map<std::string, std::vector<FormInfo>> formInfos_;
     std::map<std::string, CommonEventInfo> commonEvents_;
-    std::map<std::string, AbilityInfo> baseAbilityInfos_;
-    std::map<std::string, InnerModuleInfo> innerModuleInfos_;
-    std::map<std::string, std::vector<Skill>> skillInfos_;
     std::map<std::string, ShortcutInfo> shortcutInfos_;
+
+    std::map<std::string, AbilityInfo> baseAbilityInfos_;
+    std::map<std::string, std::vector<Skill>> skillInfos_;
+
     std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
     // new version fields
     bool isNewVersion_ = false;

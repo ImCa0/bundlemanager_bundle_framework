@@ -1216,19 +1216,6 @@ void InnerBundleInfo::BuildDefaultUserInfo()
     AddInnerBundleUserInfo(defaultInnerBundleUserInfo);
 }
 
-std::optional<std::vector<Skill>> InnerBundleInfo::FindSkills(const std::string &keyName) const
-{
-    auto skillsInfo = skillInfos_.find(keyName);
-    if (skillsInfo == skillInfos_.end()) {
-        return std::nullopt;
-    }
-    auto &skills = skillsInfo->second;
-    if (skills.empty()) {
-        return std::nullopt;
-    }
-    return std::optional<std::vector<Skill>> {skills};
-}
-
 std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::string &modulePackage, int32_t userId) const
 {
     auto it = innerModuleInfos_.find(modulePackage);
@@ -1409,12 +1396,8 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
     return true;
 }
 
-void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry, InstallState state)
+void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry)
 {
-    if (state != InstallState::ROLL_BACK && baseBundleInfo_.versionCode > bundleInfo.versionCode) {
-        APP_LOGE("old version larger than new version");
-        return;
-    }
     baseBundleInfo_.name = bundleInfo.name;
     baseBundleInfo_.vendor = bundleInfo.vendor;
     baseBundleInfo_.versionCode = bundleInfo.versionCode;
@@ -1492,8 +1475,10 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
         return;
     }
     innerModuleInfos_.erase(newInfo.currentPackage_);
+    std::string key;
+    key.append(newInfo.baseApplicationInfo_.bundleName).append(".").append(newInfo.currentPackage_).append(".");
     for (auto it = baseAbilityInfos_.begin(); it != baseAbilityInfos_.end();) {
-        if (it->first.find(newInfo.currentPackage_) != std::string::npos) {
+        if (it->first.find(key) == 0) {
             skillInfos_.erase(it->first);
             formInfos_.erase(it->first);
             it = baseAbilityInfos_.erase(it);
@@ -1502,7 +1487,7 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
         }
     }
     for (auto it = baseExtensionInfos_.begin(); it != baseExtensionInfos_.end();) {
-        if (it->first.find(newInfo.currentPackage_) != std::string::npos) {
+        if (it->first.find(key) == 0) {
             extensionSkillInfos_.erase(it->first);
             it = baseExtensionInfos_.erase(it);
         } else {
@@ -1510,21 +1495,18 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
         }
     }
     for (auto it = shortcutInfos_.begin(); it != shortcutInfos_.end();) {
-        if (it->first.find(newInfo.currentPackage_) != std::string::npos) {
+        if (it->first.find(key) == 0) {
             shortcutInfos_.erase(it++);
         } else {
             ++it;
         }
     }
     for (auto it = commonEvents_.begin(); it != commonEvents_.end();) {
-        if (it->first.find(newInfo.currentPackage_) != std::string::npos) {
+        if (it->first.find(key) == 0) {
             commonEvents_.erase(it++);
         } else {
             ++it;
         }
-    }
-    if (!hasEntry_ && newInfo.HasEntry()) {
-        hasEntry_ = true;
     }
 
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
