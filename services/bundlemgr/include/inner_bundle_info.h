@@ -430,7 +430,7 @@ public:
      * @param bundleInfo Indicates the new BundleInfo object.
      * @return
      */
-    void UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry);
+    void UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry, InstallState state);
     /**
      * @brief Get baseApplicationInfo.
      * @return Return the ApplicationInfo object.

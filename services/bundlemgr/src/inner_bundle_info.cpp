@@ -1409,9 +1409,9 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
     return true;
 }
 
-void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry)
+void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool isEntry, InstallState state)
 {
-    if (baseBundleInfo_.versionCode > bundleInfo.versionCode) {
+    if (state != InstallState::ROLL_BACK && baseBundleInfo_.versionCode > bundleInfo.versionCode) {
         APP_LOGE("old version larger than new version");
         return;
     }

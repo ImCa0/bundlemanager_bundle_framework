@@ -208,7 +208,7 @@ bool BundleDataMgr::AddNewModuleInfo(
     }
     if (statusItem->second == InstallState::UPDATING_SUCCESS) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
+        oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry(), statusItem->second);
         oldInfo.updateCommonHapInfo(newInfo);
         oldInfo.AddModuleInfo(newInfo);
         oldInfo.SetIsPreInstallApp(newInfo.IsPreInstallApp());
@@ -285,7 +285,7 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         || statusItem->second == InstallState::USER_CHANGE) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
         if (!oldInfo.HasEntry() || newInfo.HasEntry()) {
-            oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
+            oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry(), statusItem->second);
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
         }
         if (newInfo.HasEntry()) {
