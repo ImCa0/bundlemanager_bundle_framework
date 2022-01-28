@@ -26,8 +26,8 @@ ohos_shared_library("distributebundle") {
     "LOG_DOMAIN = 0xD001120",
   ]
   sources = [
-    "native_module.cpp",
     "distribute_bundle_mgr.cpp",
+    "native_module.cpp",
   ]
 
   deps = [
