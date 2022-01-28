@@ -1991,6 +1991,9 @@ bool TransformToInfo(const ProfileReader::ConfigJson &configJson, InnerModuleInf
     innerModuleInfo.defPermissions = configJson.module.defPermissions;
     innerModuleInfo.mainAbility = configJson.module.mainAbility;
     innerModuleInfo.srcPath = configJson.module.srcPath;
+    if (configJson.module.distro.moduleType == ProfileReader::MODULE_DISTRO_MODULE_TYPE_VALUE_ENTRY) {
+        innerModuleInfo.installationFree = configJson.module.distro.installationFree;
+    }
     return true;
 }
 
@@ -2132,9 +2135,7 @@ bool TransformToInfo(ProfileReader::ConfigJson &configJson, InnerBundleInfo &inn
             APP_LOGE("ability type is valid");
             return false;
         }
-        std::string keyName;
-        keyName.append(configJson.app.bundleName).append(".")
-            .append(configJson.module.package).append(".").append(abilityInfo.name);
+        std::string keyName = configJson.app.bundleName + configJson.module.package + abilityInfo.name;
         innerModuleInfo.abilityKeys.emplace_back(keyName);
         innerModuleInfo.skillKeys.emplace_back(keyName);
         innerBundleInfo.InsertSkillInfo(keyName, ability.skills);

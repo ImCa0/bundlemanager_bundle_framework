@@ -38,10 +38,9 @@ bool BundleMgrClient::GetBundleNameForUid(const int uid, std::string &bundleName
     return impl_->GetBundleNameForUid(uid, bundleName);
 }
 
-bool BundleMgrClient::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo,
-    int32_t userId)
+bool BundleMgrClient::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo)
 {
-    return impl_->GetBundleInfo(bundleName, flag, bundleInfo, userId);
+    return impl_->GetBundleInfo(bundleName, flag, bundleInfo);
 }
 
 bool BundleMgrClient::GetHapModuleInfo(const std::string &bundleName, const std::string &hapName,

@@ -168,6 +168,12 @@ ohos_shared_library("libbms") {
   part_name = "bundle_framework"
 }
 
+group("unittest") {
+  testonly = true
+
+  deps = [ "test:unittest" ]
+}
+
 ohos_executable("installs") {
   sources = [
     "src/installd/installd_main.cpp",
