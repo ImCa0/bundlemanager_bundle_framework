@@ -4,7 +4,7 @@
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSERETURN_ERROR2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -23,8 +23,6 @@
 #include "rdb_open_callback.h"
 #include "data_ability_helper.h"
 
-#define RETURN_DEFAULT 1
-#define RETURN_ERROR 0
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
@@ -33,6 +31,14 @@ static const std::string RDB_TEST_PATH = "/data/test/";
 static const std::string DATABASE_FILE_NAME = "insert_test.db";
 static const std::string DATABASE_NAME = RDB_TEST_PATH + "insert_test.db";
 static int defaultReturn = 1;
+static const double ageI = 24;
+static const double salaryI = 2024.20;
+
+static const int returnError = 0;
+static const int returnError1 = -1;
+static const int returnError2 = -2;
+static const int returnError3 = -3;
+
 }  // namespace
 
 class InsertTestOpenCallback : public NativeRdb::RdbOpenCallback {
@@ -73,7 +79,7 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
     auto notify = DataAbilityHelper::Creator(GetContext(), dataUri);
     if (notify == nullptr) {
         APP_LOGE("VerifyActDataAbility <<<<Insert Creator nullptr>>>>");
-        return RETURN_ERROR;
+        return returnError;
     }
     notify->NotifyChange(*dataUri);
 
@@ -81,7 +87,7 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
     APP_LOGI("VerifyActDataAbility Insert dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals     = %{public}d", uri.Equals(*dataUri));
     if (uri.Equals(*dataUri) != 1) {
-        return -1;
+        return returnError1;
     }
 
     defaultReturn = 1;
@@ -89,8 +95,8 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
     value.GetAll(valuesMap);
     int valuesMapSize = valuesMap.size();
     APP_LOGI("VerifyActDataAbility value = %{public}d", valuesMapSize);
-    if(!valuesMapSize)
-        return -2;
+    if (!valuesMapSize)
+        return returnError2;
     for (auto item = valuesMap.begin(); item != valuesMap.end(); item++) {
         auto valueFirst = item->first;
         auto valueSecond = item->second;
@@ -102,7 +108,7 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
             APP_LOGI("VerifyActDataAbility it iEOK[%{public}d]]", iEOK);
             APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}s]", valueFirst.c_str(), val.c_str());
             if (val.compare("ActsDataAbilityHelperTest")) {
-                return -2;
+                return returnError2;
                 break;
             }
         } else if (valueFirst.compare("age") == 0) {
@@ -110,8 +116,8 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
             iEOK = valueSecond.GetDouble(age);
             APP_LOGI("VerifyActDataAbility it iEOK[%{public}d]", iEOK);
             APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}f]", valueFirst.c_str(), age);
-            if (age != 24) {
-                return -2;
+            if (age != ageI) {
+                return returnError2;
                 break;
             }
         } else if (valueFirst.compare("salary") == 0) {
@@ -119,8 +125,8 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
             iEOK = valueSecond.GetDouble(salary);
             APP_LOGI("VerifyActDataAbility it iEOK[%{public}d]]", iEOK);
             APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}f]", valueFirst.c_str(), salary);
-            if (salary != 2024.20) {
-                return -2;
+            if (salary != salaryI) {
+                return returnError2;
                 break;
             }
         } else {
@@ -138,13 +144,13 @@ int VerifyActDataAbility::Insert(const Uri &uri, const NativeRdb::ValuesBucket &
 
     if (testStore == nullptr) {
         APP_LOGI("VerifyActDataAbility <<<<Insert>>>> testStore is nullptr, data will be empty");
-        return -3;
+        return returnError3;
     }
 
     int64_t id;
     int insertError;
     if ((insertError = testStore->Insert(id, "test", value)) != 0) {
-        APP_LOGE("VerifyActDataAbility <<<<Insert>>>> store->Insert Error %{public}d" ,insertError);
+        APP_LOGE("VerifyActDataAbility <<<<Insert>>>> store->Insert Error %{public}d", insertError);
         return insertError;
     }
 
@@ -163,9 +169,9 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> VerifyActDataAbility::Query(
     if (uri.Equals(*dataUri) != 1) {
         return nullptr;
     }
-    int indexI=0;
-    for (const auto& item : columns){
-        switch (indexI++){
+    int indexI = 0;
+    for (const auto &item : columns) {
+        switch (indexI++) {
             case 0:
                 if (item.compare("value1") != 0)
                     return nullptr;
@@ -182,7 +188,7 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> VerifyActDataAbility::Query(
                 if (item.compare("value4") != 0)
                     return nullptr;
                 break;
-            default:  
+            default:
                 APP_LOGI("VerifyActDataAbility indexI = [%{public}d]]", indexI);
         }
     }
@@ -204,7 +210,8 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> VerifyActDataAbility::Query(
     }
 
     std::unique_ptr<NativeRdb::AbsSharedResultSet> rresultSet =
-        testStore->QuerySql("SELECT * FROM test WHERE name = ?", std::vector<std::string>{"ActsDataAbilityHelperTest"});
+        testStore->QuerySql("SELECT * FROM test WHERE name = ?", 
+            std::vector<std::string>{"ActsDataAbilityHelperTest"});
     if (rresultSet == nullptr) {
         APP_LOGE("VerifyActDataAbility <<<<Query>>>> rresultSet is nullptr");
         return nullptr;
@@ -224,7 +231,7 @@ int VerifyActDataAbility::Update(
     auto notify = DataAbilityHelper::Creator(GetContext(), dataUri);
     if (notify == nullptr) {
         APP_LOGE("VerifyActDataAbility <<<<Update Creator nullptr>>>>");
-        return RETURN_ERROR;
+        return returnError;
     }
     notify->NotifyChange(*dataUri);
 
@@ -232,7 +239,7 @@ int VerifyActDataAbility::Update(
     APP_LOGI("VerifyActDataAbility Update dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals     = %{public}d", uri.Equals(*dataUri));
     if (uri.Equals(*dataUri) != 1) {
-        return -1;
+        return returnError1;
     }
 
     defaultReturn = 1;
@@ -240,8 +247,8 @@ int VerifyActDataAbility::Update(
     value.GetAll(valuesMap);
     int valuesMapSize = valuesMap.size();
     APP_LOGI("VerifyActDataAbility value = %{public}d", valuesMapSize);
-    if(!valuesMapSize)
-        return -2;
+    if (!valuesMapSize)
+        return returnError2;
     for (auto item = valuesMap.begin(); item != valuesMap.end(); item++) {
         auto valueFirst = item->first;
         auto valueSecond = item->second;
@@ -251,23 +258,23 @@ int VerifyActDataAbility::Update(
             valueSecond.GetString(val);
             APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}s]", valueFirst.c_str(), val.c_str());
             if (val.compare("ActsDataAbilityHelperTest")) {
-                return -2;
+                return returnError2;
                 break;
             }
         } else if (valueFirst.compare("age") == 0) {
             double age;
             valueSecond.GetDouble(age);
             APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}f]", valueFirst.c_str(), age);
-            if (age != 24) {
-                return -2;
+            if (age != ageI) {
+                return returnError2;
                 break;
             }
         } else if (valueFirst.compare("salary") == 0) {
             double salary;
             valueSecond.GetDouble(salary);
             APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}f]", valueFirst.c_str(), salary);
-            if (salary != 2024.20) {
-                return -2;
+            if (salary != salaryI) {
+                return returnError2;
                 break;
             }
         } else {
@@ -287,14 +294,15 @@ int VerifyActDataAbility::Update(
 
     if (testStore == nullptr) {
         APP_LOGI("VerifyActDataAbility <<<<Update>>>> testStore is nullptr, data will be empty");
-        return -3;
+        return returnError3;
     }
 
     int changedRows;
     int updatError;
     if ((updatError = testStore->Update(changedRows, "test", value)) != 0) {
-        APP_LOGE("VerifyActDataAbility <<<<Update>>>> store->Replace changedRows %{public}d Error %{public}d" 
-            ,changedRows, updatError);
+        APP_LOGE("VerifyActDataAbility <<<<Update>>>> store->Replace changedRows %{public}d Error %{public}d",
+            changedRows,
+            updatError);
         return updatError;
     }
     return defaultReturn;
@@ -306,7 +314,7 @@ int VerifyActDataAbility::Delete(const Uri &uri, const NativeRdb::DataAbilityPre
     auto notify = DataAbilityHelper::Creator(GetContext(), dataUri);
     if (notify == nullptr) {
         APP_LOGE("VerifyActDataAbility <<<<Delete Creator nullptr>>>>");
-        return RETURN_ERROR;
+        return returnError;
     }
     notify->NotifyChange(*dataUri);
 
@@ -315,12 +323,12 @@ int VerifyActDataAbility::Delete(const Uri &uri, const NativeRdb::DataAbilityPre
     APP_LOGI("VerifyActDataAbility Delete dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals  is  = %{public}d", uri.Equals(*dataUri));
     if (uri.Equals(*dataUri) != 1) {
-        return RETURN_ERROR;
+        return returnError;
     }
     APP_LOGI("VerifyActDataAbility Delete predicates.Is = %{public}d", predicates.IsRawSelection());
     APP_LOGI("VerifyActDataAbility Delete predicates.Get = %{public}d", predicates.GetJudgeSource());
 
-   int errCode = 0;
+    int errCode = 0;
     std::string dbDir = GetDatabaseDir();
     NativeRdb::RdbStoreConfig config(dbDir + "/" + DATABASE_FILE_NAME);
     InsertTestOpenCallback helper;
@@ -329,14 +337,15 @@ int VerifyActDataAbility::Delete(const Uri &uri, const NativeRdb::DataAbilityPre
 
     if (testStore == nullptr) {
         APP_LOGI("VerifyActDataAbility <<<<Delete>>>> testStore is nullptr, data will be empty");
-        return -3;
+        return returnError3;
     }
 
     int changedRows;
     int deleteError;
     if ((deleteError = testStore->Delete(changedRows, "test")) != 0) {
-        APP_LOGE("VerifyActDataAbility <<<<Delete>>>> store->Delete changedRows  %{public}d Error %{public}d" 
-            ,changedRows, deleteError);
+        APP_LOGE("VerifyActDataAbility <<<<Delete>>>> store->Delete changedRows  %{public}d Error %{public}d",
+            changedRows,
+            deleteError);
         return deleteError;
     }
     return defaultReturn;
@@ -348,8 +357,7 @@ std::string VerifyActDataAbility::GetType(const Uri &uri)
     std::shared_ptr<Uri> dataUri = std::make_shared<Uri>("dataability:///com.ix.VerifyActDataAbility3");
     APP_LOGI("VerifyActDataAbility GetType dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals     = %{public}d", uri.Equals(*dataUri));
-    if (uri.Equals(*dataUri) == 1)
-    {
+    if (uri.Equals(*dataUri) == 1) {
         return nullptr;
     }
     std::string retval(uri.ToString());
@@ -364,15 +372,15 @@ int VerifyActDataAbility::OpenFile(const Uri &uri, const std::string &mode)
     APP_LOGI("VerifyActDataAbility Delete dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals     = %{public}d", uri.Equals(*dataUri));
     if (uri.Equals(*dataUri) != 1) {
-        return -1;
+        return returnError1;
     }
     APP_LOGI("VerifyActDataAbility OpenFile mode = %{public}s", mode.c_str());
     if (!(mode.compare("r") == 0 || mode.compare("w") == 0 || mode.compare("wt") == 0 || mode.compare("wa") == 0 ||
-            mode.compare("rw") == 0 || mode.compare("rwt") == 0)){
-        if(mode.compare("A1@k#4%$,.<>)(oioiu*((*&(&*giIGT^%&^Ug;sdfk;losd*7873iug8%&^$&%]ERFUy&^%&&R7") == 0) {
-            defaultReturn = -2;
-        }else
-            defaultReturn = -3;
+            mode.compare("rw") == 0 || mode.compare("rwt") == 0)) {
+        if (mode.compare("A1@k#4%$,.<>)(oioiu*((*&(&*giIGT^%&^Ug;sdfk;losd*7873iug8%&^$&%]ERFUy&^%&&R7") == 0) {
+            defaultReturn = returnError2;
+        } else
+            defaultReturn = returnError3;
     }
     APP_LOGI("VerifyActDataAbility OpenFile defaultReturn = %{public}d", defaultReturn);
     return defaultReturn;
@@ -386,7 +394,7 @@ int VerifyActDataAbility::BatchInsert(const Uri &uri, const std::vector<NativeRd
     APP_LOGI("VerifyActDataAbility BatchInsert dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals     = %{public}d", uri.Equals(*dataUri));
     if (uri.Equals(*dataUri) != 1) {
-        return -1;
+        return returnError1;
     }
 
     defaultReturn = 1;
@@ -395,8 +403,8 @@ int VerifyActDataAbility::BatchInsert(const Uri &uri, const std::vector<NativeRd
         it->GetAll(valuesMap);
         int valuesMapSize = values.size();
         APP_LOGI("VerifyActDataAbility value = %{public}d", valuesMapSize);
-        if(!valuesMapSize)
-            return -2;
+        if (!valuesMapSize)
+            return returnError2;
         for (auto item = valuesMap.begin(); item != valuesMap.end(); item++) {
             auto valueFirst = item->first;
             auto valueSecond = item->second;
@@ -406,23 +414,23 @@ int VerifyActDataAbility::BatchInsert(const Uri &uri, const std::vector<NativeRd
                 valueSecond.GetString(val);
                 APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}s]", valueFirst.c_str(), val.c_str());
                 if (val.compare("ActsDataAbilityHelperTest")) {
-                    return -2;
+                    return returnError2;
                     break;
                 }
             } else if (valueFirst.compare("age") == 0) {
                 double age;
                 valueSecond.GetDouble(age);
                 APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}f]", valueFirst.c_str(), age);
-                if (age != 24) {
-                    return -2;
+                if (age != ageI) {
+                    return returnError2;
                     break;
                 }
             } else if (valueFirst.compare("salary") == 0) {
                 double salary;
                 valueSecond.GetDouble(salary);
                 APP_LOGI("VerifyActDataAbility it[%{public}s],[%{public}f]", valueFirst.c_str(), salary);
-                if (salary != 2024.20) {
-                    return -2;
+                if (salary != salaryI) {
+                    return returnError2;
                     break;
                 }
             } else {
@@ -431,7 +439,7 @@ int VerifyActDataAbility::BatchInsert(const Uri &uri, const std::vector<NativeRd
             }
         }
     }
-    
+
     int retAbilityBatchInsert = Ability::BatchInsert(uri, values);
     APP_LOGI("VerifyActDataAbility BatchInsert retAbility = %{public}d", retAbilityBatchInsert);
     return retAbilityBatchInsert;
@@ -450,28 +458,19 @@ std::vector<std::string> VerifyActDataAbility::GetFileTypes(const Uri &uri, cons
         vectorFileTypes.push_back("Uri error");
         return vectorFileTypes;
     }
-    APP_LOGI("VerifyActDataAbility GetFileTypes mimeTypeFilter = %{public}s", mimeTypeFilter.c_str());
-    APP_LOGI("VerifyActDataAbility mimeTypeFilter.compare(*.*) = %{public}d", mimeTypeFilter.compare("*/*"));
-    APP_LOGI("VerifyActDataAbility mimeTypeFilter.compare(image.*) = %{public}d", mimeTypeFilter.compare("image/*"));
-    APP_LOGI("VerifyActDataAbility mimeTypeFilter.compare(*.jpg) = %{public}d", mimeTypeFilter.compare("*/jpg"));
-    
-    if(mimeTypeFilter.compare("*/*") == 0 ){
+
+    if (mimeTypeFilter.compare("*/*") == 0) {
         vectorFileTypes.push_back("hap");
         vectorFileTypes.push_back("jpg");
         vectorFileTypes.push_back("image/png");
-        APP_LOGI("VerifyActDataAbility vectorFileTypes */* = %{public}d", vectorFileTypes.size());
-    }else if(mimeTypeFilter.compare("image/*") == 0){
+    } else if (mimeTypeFilter.compare("image/*") == 0) {
         vectorFileTypes.push_back("image/png");
-        APP_LOGI("VerifyActDataAbility vectorFileTypes image/* = %{public}d", vectorFileTypes.size());
-    }else if(mimeTypeFilter.compare("*/jpg") == 0){
+    } else if (mimeTypeFilter.compare("*/jpg") == 0) {
         vectorFileTypes.push_back("jpg");
-        APP_LOGI("VerifyActDataAbility vectorFileTypes */jpg = %{public}d", vectorFileTypes.size());
-    }else if(mimeTypeFilter.compare("returnUndefined") == 0){
-        APP_LOGI("VerifyActDataAbility vectorFileTypes returnUndefined = %{public}d", vectorFileTypes.size());
+    } else if (mimeTypeFilter.compare("returnUndefined") == 0) {
         return {};
-    }else{
-        APP_LOGI("VerifyActDataAbility vectorFileTypes ## = %{public}d", vectorFileTypes.size());
     }
+
     return vectorFileTypes;
 }
 
@@ -504,7 +503,7 @@ Uri VerifyActDataAbility::DenormalizeUri(const Uri &uri)
     Uri dataUriError("errorUri");
     APP_LOGI("VerifyActDataAbility DenormalizeUri dataUri.ToString   = %{public}s", dataUri->ToString().c_str());
     APP_LOGI("VerifyActDataAbility uri.Equals     = %{public}d", uri.Equals(*dataUri));
-    
+
     if (uri.Equals(*dataUri) != 1) {
         if (uri.Equals(*dataUri3) == 1) {
             return dataUriNull;
