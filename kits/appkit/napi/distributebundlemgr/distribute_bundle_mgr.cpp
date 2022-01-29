@@ -18,7 +18,6 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
-#include "bundle_mgr_host.h"
 #include "distributed_bms_interface.h"
 #include "distributed_bms_proxy.h"
 #include "if_system_ability_manager.h"
@@ -33,7 +32,6 @@
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS;
-using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
 
 namespace {
@@ -256,7 +254,8 @@ static bool InnerGetRemoteAbilityInfos(
 }
 
 napi_value GetRemoteAbilityInfo(napi_env env, napi_callback_info info)
-{
+{   
+    APP_LOGD("NAPI GetRemoteAbilityInfo called");
     size_t requireArgc = ARGS_SIZE_ONE;
     size_t argc = ARGS_SIZE_TWO;
     napi_value argv[ARGS_SIZE_TWO] = { 0 };
@@ -335,6 +334,7 @@ napi_value GetRemoteAbilityInfo(napi_env env, napi_callback_info info)
 
 napi_value GetRemoteAbilityInfos(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI GetRemoteAbilityInfos called");
     size_t requireArgc = ARGS_SIZE_ONE;
     size_t argc = ARGS_SIZE_TWO;
     napi_value argv[ARGS_SIZE_TWO] = { 0 };

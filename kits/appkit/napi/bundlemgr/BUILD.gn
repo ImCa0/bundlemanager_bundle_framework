@@ -33,9 +33,7 @@ ohos_shared_library("bundle") {
     "permission_callback.cpp",
   ]
 
-  deps = [
-    "${common_path}:libappexecfwk_common",
-  ]
+  deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
     "ability_runtime:app_manager",

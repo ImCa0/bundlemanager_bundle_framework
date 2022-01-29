@@ -20,12 +20,8 @@
 #include "napi/native_api.h"
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
-
 #include "application_info.h"
-#include "bundle_mgr_interface.h"
 #include "element_name.h"
-
-#include "ohos/aafwk/content/want.h"
 #include "remote_ability_info.h"
 
 namespace OHOS {
