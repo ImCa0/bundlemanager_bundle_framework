@@ -1135,17 +1135,17 @@ bool ToBundleInfo(const ApplicationInfo &applicationInfo,
     bundleInfo.isKeepAlive = applicationInfo.keepAlive;
     bundleInfo.singleUser = applicationInfo.singleUser;
     bundleInfo.isPreInstallApp = isPreInstallApp;
-
-    bundleInfo.label = applicationInfo.label;
-    bundleInfo.description = applicationInfo.description;
+    
     bundleInfo.vendor = applicationInfo.vendor;
     bundleInfo.releaseType = applicationInfo.apiReleaseType;
+    bundleInfo.isNativeApp = false;
 
     if (innerModuleInfo.isEntry) {
         bundleInfo.mainEntry = innerModuleInfo.moduleName;
         bundleInfo.entryModuleName = innerModuleInfo.moduleName;
         bundleInfo.entryInstallationFree = innerModuleInfo.installationFree;
     }
+
     return true;
 }
 

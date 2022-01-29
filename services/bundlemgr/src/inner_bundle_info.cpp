@@ -1402,17 +1402,11 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     baseBundleInfo_.singleUser = bundleInfo.singleUser;
     baseBundleInfo_.isPreInstallApp = bundleInfo.isPreInstallApp;
 
-    baseBundleInfo_.label = bundleInfo.label;
-    baseBundleInfo_.description = bundleInfo.description;
     baseBundleInfo_.vendor = bundleInfo.vendor;
     baseBundleInfo_.releaseType = bundleInfo.releaseType;
-    baseBundleInfo_.jointUserId = bundleInfo.jointUserId;
-    baseBundleInfo_.minSdkVersion = bundleInfo.minSdkVersion;
-    baseBundleInfo_.maxSdkVersion = bundleInfo.maxSdkVersion;
     if (!baseBundleInfo_.isNativeApp) {
         baseBundleInfo_.isNativeApp = bundleInfo.isNativeApp;
     }
-    baseBundleInfo_.isDifferentName = bundleInfo.isDifferentName;
 
     if (isEntry) {
         baseBundleInfo_.mainEntry = bundleInfo.mainEntry;

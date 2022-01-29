@@ -1953,26 +1953,13 @@ bool ToBundleInfo(const ProfileReader::ConfigJson &configJson, const Application
     bundleInfo.singleUser = applicationInfo.singleUser;
     bundleInfo.isPreInstallApp = isPreInstallApp;
 
-    if (configJson.module.abilities.size() > 0) {
-        bundleInfo.label = configJson.module.abilities[0].label;
-    }
     bundleInfo.vendor = applicationInfo.vendor;
     bundleInfo.releaseType = applicationInfo.apiReleaseType;
-    bundleInfo.jointUserId = configJson.deveicConfig.defaultDevice.jointUserId;
-    bundleInfo.minSdkVersion = configJson.deveicConfig.defaultDevice.ark.reqVersion.compatible;
-    if (configJson.deveicConfig.defaultDevice.ark.reqVersion.target == Constants::EQUAL_ZERO) {
-        bundleInfo.maxSdkVersion = bundleInfo.minSdkVersion;
-    } else {
-        bundleInfo.maxSdkVersion = configJson.deveicConfig.defaultDevice.ark.reqVersion.target;
-    }
     if (configJson.module.jses.empty()) {
         bundleInfo.isNativeApp = true;
     }
-    bundleInfo.isDifferentName =
-        (!configJson.app.originalName.empty()) && (configJson.app.bundleName.compare(configJson.app.originalName) != 0);
 
     if (innerModuleInfo.isEntry) {
-        bundleInfo.description = configJson.module.description;
         bundleInfo.mainEntry = innerModuleInfo.modulePackage;
         bundleInfo.entryModuleName = innerModuleInfo.moduleName;
         bundleInfo.entryInstallationFree = innerModuleInfo.installationFree;

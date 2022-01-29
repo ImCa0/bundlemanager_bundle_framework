@@ -73,16 +73,10 @@ struct BundleInfo : public Parcelable {
     bool isKeepAlive = false;
     bool singleUser = false;
     bool isPreInstallApp = false;
-
-    std::string label;
-    std::string description;
+    
     std::string vendor;
     std::string releaseType;
-    std::string jointUserId;
-    int32_t minSdkVersion = -1;  // The min SDK version this app can run on
-    int32_t maxSdkVersion = -1;  // The max SDK version this app can run on
     bool isNativeApp = false;
-    bool isDifferentName = false;
     
     std::string mainEntry; // modulePackage
     std::string entryModuleName; // moduleName
@@ -114,6 +108,12 @@ struct BundleInfo : public Parcelable {
     // unused
     std::string cpuAbi;
     std::string seInfo;
+    std::string label;
+    std::string description;
+    std::string jointUserId;
+    int32_t minSdkVersion = -1;
+    int32_t maxSdkVersion = -1;
+    bool isDifferentName = false;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
