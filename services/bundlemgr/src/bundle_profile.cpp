@@ -2142,7 +2142,9 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, InnerBundleInfo &i
             shortcutIntent.targetClass = intent.targetClass;
             shortcutInfo.intents.emplace_back(shortcutIntent);
         }
-        std::string shortcutkey = configJson.app.bundleName + configJson.module.package + info.shortcutId;
+        std::string shortcutkey;
+        shortcutkey.append(configJson.app.bundleName).append(".")
+            .append(configJson.module.package).append(".").append(info.shortcutId);
         innerBundleInfo.InsertShortcutInfos(shortcutkey, shortcutInfo);
     }
     if (innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP) {
@@ -2154,7 +2156,9 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, InnerBundleInfo &i
             commonEvent.data = info.data;
             commonEvent.type = info.type;
             commonEvent.events = info.events;
-            std::string commonEventKey = configJson.app.bundleName + configJson.module.package + info.name;
+            std::string commonEventKey;
+            commonEventKey.append(configJson.app.bundleName).append(".")
+                .append(configJson.module.package).append(".").append(info.name);
             innerBundleInfo.InsertCommonEvents(commonEventKey, commonEvent);
         }
     }
