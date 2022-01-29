@@ -2595,11 +2595,26 @@ std::string BundleDataMgr::GetAppPrivilegeLevel(const std::string &bundleName)
 {
     APP_LOGD("GetAppPrivilegeLevel:%{public}s", bundleName.c_str());
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    InnerBundleInfo info;
-    if (!GetInnerBundleInfoWithFlags(bundleName, 0, Constants::CURRENT_DEVICE_ID, info)) {
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ data is empty");
         return Constants::EMPTY_STRING;
     }
-    return info.GetAppPrivilegeLevel();
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("bundleInfos_: %{public}s not find", bundleName.c_str());
+        return Constants::EMPTY_STRING;
+    }
+    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
+    if (innerBundleInfo == infoItem->second.end()) {
+        APP_LOGE("bundleInfos_: deviceid not find");
+        return Constants::EMPTY_STRING;
+    }
+    if (innerBundleInfo->second.IsDisabled()) {
+        APP_LOGE("bundleName: %{public}s status is disabled", innerBundleInfo->second.GetBundleName().c_str());
+        return Constants::EMPTY_STRING;
+    }
+
+    return innerBundleInfo->second.GetAppPrivilegeLevel();
 }
 
 bool BundleDataMgr::QueryExtensionAbilityInfos(const Want &want, int32_t flags, int32_t userId,

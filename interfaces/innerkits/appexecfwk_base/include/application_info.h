@@ -20,9 +20,9 @@
 #include <string>
 #include <vector>
 
-#include "parcel.h"
-
+#include "common_profile.h"
 #include "module_info.h"
+#include "parcel.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -146,6 +146,8 @@ struct ApplicationInfo : public Parcelable {
     std::string entityType;
     bool keepAlive = false;
     bool userDataClearable = true;
+    // apl
+    std::string appPrivilegeLevel = Profile::AVAILABLELEVEL_NORMAL;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);
