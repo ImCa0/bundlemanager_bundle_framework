@@ -20,6 +20,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "message_parcel.h"
 #include "nlohmann/json.hpp"
 #include "parcel_macro.h"
 #include "string_ex.h"
@@ -617,7 +618,7 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.metaData,
         JsonType::OBJECT,
         false,
-        ProfileReader::parseResult,
+        parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::map<std::string, std::vector<Metadata>>>(jsonObject,
         jsonObjectEnd,
@@ -625,7 +626,7 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.metadata,
         JsonType::OBJECT,
         false,
-        ProfileReader::parseResult,
+        parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
