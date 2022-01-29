@@ -30,6 +30,12 @@
 namespace OHOS {
 namespace AppExecFwk {
 
+namespace 
+{
+    const std::string PERNISSION_REMOVECACHEFILE = "ohos.permission.REMOVE_CACHE_FILES";
+}
+
+
 bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
 {
@@ -446,6 +452,7 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
         APP_LOGE("the cleanCacheCallback is nullptr or bundleName empty");
         return false;
     }
+    VerifyCallingPermission(PERNISSION_REMOVECACHEFILE);
     ApplicationInfo applicationInfo;
     if (!GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO,
         Constants::UNSPECIFIED_USERID, applicationInfo)) {
