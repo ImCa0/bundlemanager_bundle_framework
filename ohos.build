@@ -1,6 +1,4 @@
 {
-  "aosp_java_api_allowlist": "//foundation/appexecfwk/adapter/appexecfwk-java-aosp-apis.txt",
-  "aosp_cxx_api_allowlist": "//foundation/appexecfwk/adapter/appexecfwk_cxx_api_allowlist.txt",
   "parts": {
     "appexecfwk_standard": {
       "inner_kits": [],
