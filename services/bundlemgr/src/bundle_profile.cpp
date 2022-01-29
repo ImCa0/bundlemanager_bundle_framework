@@ -1927,7 +1927,7 @@ bool ToApplicationInfo(const ProfileReader::ConfigJson &configJson,
     } else {
         applicationInfo.supportedModes = 0;
     }
-    applicationInfo.vendor = app.vendor;
+    applicationInfo.vendor = configJson.app.vendor;
 
     // for SystemResource
     applicationInfo.iconId = configJson.app.iconId;
