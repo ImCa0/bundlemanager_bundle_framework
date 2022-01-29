@@ -14,14 +14,14 @@
  */
 
 #include "abs_shared_result_set.h"
-#include "data_ability_predicates.h"
-#include "values_bucket.h"
-#include "verify_act_data_ability.h"
 #include "app_log_wrapper.h"
 #include "ability_loader.h"
+#include "data_ability_helper.h"
+#include "data_ability_predicates.h"
 #include "rdb_helper.h"
 #include "rdb_open_callback.h"
-#include "data_ability_helper.h"
+#include "values_bucket.h"
+#include "verify_act_data_ability.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -33,17 +33,14 @@ static const std::string DATABASE_NAME = RDB_TEST_PATH + "insert_test.db";
 static int defaultReturn = 1;
 static const double ageI = 24;
 static const double salaryI = 2024.20;
-
 static const int returnError = 0;
 static const int returnError1 = -1;
 static const int returnError2 = -2;
 static const int returnError3 = -3;
-
 static const int value1 = 0;
 static const int value2 = 1;
 static const int value3 = 2;
 static const int value4 = 3;
-
 }  // namespace
 
 class InsertTestOpenCallback : public NativeRdb::RdbOpenCallback {
@@ -215,8 +212,8 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> VerifyActDataAbility::Query(
     }
 
     std::unique_ptr<NativeRdb::AbsSharedResultSet> rresultSet =
-        testStore->QuerySql("SELECT * FROM test WHERE name = ?", 
-            std::vector<std::string>{"ActsDataAbilityHelperTest"});
+        testStore->QuerySql("SELECT * FROM test WHERE name = ?" ,  
+            std::vector<std::string> {"ActsDataAbilityHelperTest"});
     if (rresultSet == nullptr) {
         APP_LOGE("VerifyActDataAbility <<<<Query>>>> rresultSet is nullptr");
         return nullptr;
