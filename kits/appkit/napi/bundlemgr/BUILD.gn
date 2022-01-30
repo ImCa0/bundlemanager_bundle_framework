@@ -18,7 +18,6 @@ ohos_shared_library("bundle") {
   include_dirs = [
     "//third_party/node/src",
     "//third_party/libuv/include",
-    "//foundation/appexecfwk/standard/services/dbms/include",
     "//utils/system/safwk/native/include",
   ]
   defines = [
@@ -34,10 +33,7 @@ ohos_shared_library("bundle") {
     "permission_callback.cpp",
   ]
 
-  deps = [
-    "${common_path}:libappexecfwk_common",
-    "//foundation/appexecfwk/standard/services/dbms:libdbms",
-  ]
+  deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
     "ability_runtime:app_manager",
