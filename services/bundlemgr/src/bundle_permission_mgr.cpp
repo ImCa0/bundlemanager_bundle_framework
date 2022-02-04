@@ -554,11 +554,13 @@ bool BundlePermissionMgr::VerifyPermission(AccessToken::AccessTokenID tokenId, c
 
 bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionName)
 {
-    APP_LOGD("VerifyCallingPermission permission %{public}s", permissionName.c_str());
+    APP_LOGD("squirrel VerifyCallingPermission permission %{public}s", permissionName.c_str());
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    APP_LOGD("squirrel AccessTokenID %{public}u", callerToken);
     int32_t ret = AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
+
     if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
-        APP_LOGE("permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
+        APP_LOGE("squirrel permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
         return false;
     }
     return true;
