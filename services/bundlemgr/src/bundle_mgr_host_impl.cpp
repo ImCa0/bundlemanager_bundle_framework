@@ -38,6 +38,12 @@ bool BundleMgrHostImpl::GetApplicationInfo(
 bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
 {
+    bool ret = BundlePermissionMgr::VerifyCallingPermission("ohos.permission.GET_BUNDLE_INFO");
+    if (!ret) {
+        APP_LOGD("squirrel Verify permission failed");
+    } else {
+        APP_LOGD("squirrel Verify permission success");
+    }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -72,6 +78,12 @@ bool BundleMgrHostImpl::GetBundleInfo(
 bool BundleMgrHostImpl::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId)
 {
+    bool ret = BundlePermissionMgr::VerifyCallingPermission("ohos.permission.GET_BUNDLE_INFO_PRIVILEGED");
+    if (!ret) {
+        APP_LOGD("squirrel Verify permission failed");
+    } else {
+        APP_LOGD("squirrel Verify permission success");
+    }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
