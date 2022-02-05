@@ -33,22 +33,3 @@
     APP_LOGW("seven %{private}s", "1234");
     APP_LOGE("eight %{private}s", "1234");
 ```
-
-# Java
-
-1. import dependent in your class
-```
-import ohosos.appexecfwk.utils.AppLog;
-import ohosos.hiviewdfx.HiLogLabel;
-```
-
-2. custom HiLogLabel (if you don't custom label, the default will be used)
-```
-private static final HiLogLabel LABEL = new HiLogLabel(HiLog.LOG_CORE, 0xD001110, "AppKit");
-```
-
-3. use AppLog interface
-```
-App_Log.d(LABEL, "log %{public}s", "123");
-App_Log.i("log %{public}d", 123);
-```
