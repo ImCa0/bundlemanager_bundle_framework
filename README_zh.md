@@ -6,11 +6,9 @@
 
 **包含以下模块：**
 
-- **AppKit：**是用户程序框架提供给开发者的开发包，开发者基于该开发包可以开发出基于Ability组件的应用。
+- BundleKit：是包管理子系统提供给开发者的开发包，开发者基于该开发包可以执行安装、卸载应用，查询应用信息等操作。
 
-- **AppManagerService：**应用管理服务，用于管理应用运行关系、调度应用进程生命周期及状态的系统服务。
-
-- **BundleManagerService：**是负责管理安装包的系统服务，常见的比如包安装、更新，卸载和包信息查询等，运行在Foundation进程。
+- BundleManagerService：是负责管理安装包的系统服务，常见的比如包安装、更新，卸载和包信息查询等，运行在Foundation进程。
 
 应用程序框架子系统架构如下图所示：
 
@@ -23,13 +21,12 @@
 ```
 foundation/appexecfwk/standard
 ├── kits
-│   └── appkit						   # Appkit实现的核心代码
+│   └── bundlekit						   # BundleKit实现的核心代码
 ├── common
 │   └── log							   # 日志组件目录
 ├── interfaces
 │   └── innerkits					   # 内部接口存放目录
 ├── services
-│   ├── appmgr						   # 用户程序管理服务框架代码
 │   └── bundlemgr	                   # 包管理服务框架代码
 ├── test						       # 测试目录
 └── tools                              # bm命令存放目录
