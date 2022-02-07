@@ -118,6 +118,7 @@ const std::string PROFILE_KEY_UID_AND_GID = "uid_and_gid";
 
 // permissions
 const std::string PERMISSION_INSTALL_BUNDLE = "ohos.permission.INSTALL_BUNDLE";
+const std::string PERNISSION_REMOVECACHEFILE = "ohos.permission.REMOVE_CACHE_FILES";
 
 enum class AppType {
     SYSTEM_APP = 0,
