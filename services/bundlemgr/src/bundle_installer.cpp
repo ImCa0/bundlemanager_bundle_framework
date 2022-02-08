@@ -23,7 +23,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 BundleInstaller::BundleInstaller(const int64_t installerId, const std::shared_ptr<EventHandler> &handler,
     const sptr<IStatusReceiver> &statusReceiver)
     : installerId_(installerId), handler_(handler), statusReceiver_(statusReceiver)
@@ -166,7 +165,7 @@ std::set<int32_t> BundleInstaller::GetExistsCommonUserIs()
     }
 
     for (auto userId : dataMgr->GetAllUser()) {
-        if (userId == Constants::START_USERID) {
+        if (userId >= Constants::START_USERID) {
             userIds.insert(userId);
         }
     }

@@ -12,23 +12,28 @@
 # limitations under the License.
 
 import("//build/ohos.gni")
+import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 group("dbms_target") {
   deps = [ ":libdbms" ]
 }
 
-ohos_shared_library("libdbms") {
+config("distributed_bms_config") {
   include_dirs = [ "include" ]
+}
 
+ohos_shared_library("libdbms") {
   sources = [
-    "//foundation/appexecfwk/standard/services/dbms/src/distributed_bms.cpp",
-    "//foundation/appexecfwk/standard/services/dbms/src/distributed_bms_host.cpp",
-    "//foundation/appexecfwk/standard/services/dbms/src/distributed_bms_proxy.cpp",
+    "src/distributed_bms.cpp",
+    "src/distributed_bms_host.cpp",
+    "src/distributed_bms_proxy.cpp",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrService\"" ]
 
-  deps = [ "//foundation/appexecfwk/standard/common:libappexecfwk_common" ]
+  public_configs = [ ":distributed_bms_config" ]
+
+  deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -37,9 +42,11 @@ ohos_shared_library("libdbms") {
     "bundle_framework:appexecfwk_core",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
+    "os_account_standard:os_account_innerkits",
     "resmgr_standard:global_resmgr",
     "safwk:system_ability_fwk",
     "samgr_standard:samgr_proxy",
+    "startup_l2:syspara",
     "utils_base:utils",
   ]
 

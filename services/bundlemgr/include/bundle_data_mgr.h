@@ -41,7 +41,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 enum class NotifyType { INSTALL, UPDATE, UNINSTALL_BUNDLE, UNINSTALL_MODULE, ABILITY_ENABLE, APPLICATION_ENABLE };
 
 enum class InstallState {
@@ -658,7 +657,7 @@ public:
      * @return Returns true if the application is successfully obtained; returns false otherwise.
      */
     bool GetInnerBundleUserInfos(
-        const std::string &bundleName, std::vector<InnerBundleUserInfo> &innerBundleUserInfos);
+        const std::string &bundleName, std::vector<InnerBundleUserInfo> &innerBundleUserInfos) const;
     /**
      * @brief Get app privilege level.
      * @param bundleName Indicates the bundle name of the app privilege level.
@@ -790,7 +789,6 @@ private:
     std::map<int32_t, std::set<sptr<OnPermissionChangedCallback>>> permissionsCallbacks_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_MGR_H

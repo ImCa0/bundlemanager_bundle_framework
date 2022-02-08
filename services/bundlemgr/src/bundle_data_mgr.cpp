@@ -438,7 +438,7 @@ bool BundleDataMgr::ExplicitQueryAbilityInfo(const std::string &bundleName, cons
         return false;
     }
     if (!(static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_DISABLE)) {
-        if (!innerBundleInfo.IsAbilityEnabled((*ability), GetUserId(userId))) {
+        if (!innerBundleInfo.IsAbilityEnabled((*ability), responseUserId)) {
             APP_LOGE("ability:%{public}s is disabled", ability->name.c_str());
             return false;
         }
@@ -860,6 +860,15 @@ bool BundleDataMgr::GetApplicationInfos(
 bool BundleDataMgr::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    if (userId == Constants::ANY_USERID) {
+        if (!GetInnerBundleUserInfos(bundleName, innerBundleUserInfos)) {
+            APP_LOGE("no userInfos for this bundle(%{public}s)", bundleName.c_str());
+            return false;
+        }
+        userId = innerBundleUserInfos.begin()->bundleUserInfo.userId;
+    }
+
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -2546,7 +2555,7 @@ bool BundleDataMgr::GetDistributedBundleInfo(
 }
 
 bool BundleDataMgr::GetInnerBundleUserInfos(
-    const std::string &bundleName, std::vector<InnerBundleUserInfo> &innerBundleUserInfos)
+    const std::string &bundleName, std::vector<InnerBundleUserInfo> &innerBundleUserInfos) const
 {
     APP_LOGD("get all user info in bundle(%{public}s)", bundleName.c_str());
     if (bundleName.empty()) {

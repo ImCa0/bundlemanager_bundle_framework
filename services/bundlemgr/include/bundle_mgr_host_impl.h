@@ -24,7 +24,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 class BundleMgrHostImpl : public BundleMgrHost {
 public:
     BundleMgrHostImpl()
@@ -607,10 +606,10 @@ private:
     bool DumpBundleInfo(const std::string &bundleName, int32_t userId, std::string &result);
     bool DumpShortcutInfo(const std::string &bundleName, int32_t userId, std::string &result);
     std::set<int32_t> GetExistsCommonUserIs();
+    bool VerifyQueryPermission(bool allowNormalApl = false, const std::string &queryBundleName = "");
 
     std::shared_ptr<BMSEventHandler> handler_;
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_MGR_HOST_IMPL_H
