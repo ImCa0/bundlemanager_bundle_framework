@@ -18,6 +18,7 @@
         "ram": "100KB",
         "deps": {
             "components": [
+                "hichecker_native",
                 "hitrace_native",
                 "hiviewdfx_hilog_native"
             ],
