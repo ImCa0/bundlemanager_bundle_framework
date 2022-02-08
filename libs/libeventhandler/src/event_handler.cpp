@@ -17,6 +17,7 @@
 
 #include <unistd.h>
 #include "event_handler_utils.h"
+#include "hichecker.h"
 #include "thread_local_data.h"
 
 DEFINE_HILOG_LABEL("EventHandler");
