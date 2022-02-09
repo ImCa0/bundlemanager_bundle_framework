@@ -1128,7 +1128,7 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
             if (info.second.GetIsKeepAlive()) {
                 BundleInfo bundleInfo;
                 int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
-                info.second.GetBundleInfo(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, responseUserId);
+                info.second.GetBundleInfo(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, 100);
                 bundleInfos.emplace_back(bundleInfo);
             }
         }
