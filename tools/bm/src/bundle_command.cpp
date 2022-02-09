@@ -295,6 +295,10 @@ ErrCode BundleManagerShellCommand::CreateMessageMap()
             "error: install parse permission error.",
         },
         {
+            IStatusReceiver::ERR_INSTALL_PARSE_RPCID_FAILED,
+            "error: install parse syscap error.",
+        },
+        {
             IStatusReceiver::ERR_INSTALLD_PARAM_ERROR,
             "error: installd param error.",
         },
