@@ -1118,7 +1118,7 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
         return false;
     }
 
-    int32_t requestUserId = GetUserId();
+    //int32_t requestUserId = GetUserId();
     for (const auto &item : bundleInfos_) {
         for (const auto &info : item.second) {
             if (info.second.IsDisabled()) {
@@ -1127,7 +1127,7 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
             }
             if (info.second.GetIsKeepAlive()) {
                 BundleInfo bundleInfo;
-                int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
+      //          int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
                 info.second.GetBundleInfo(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, responseUserId);
                 bundleInfos.emplace_back(bundleInfo);
             }
