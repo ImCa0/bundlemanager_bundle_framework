@@ -328,11 +328,16 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT_WITHOUT_ROLLBACK(result, "hap file check failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_BUNDLE_CHECKED);                  // ---- 5%
 
+    // check syscap
+    result = CheckSysCap(bundlePaths);
+    CHECK_RESULT_WITHOUT_ROLLBACK(result, "hap syscap check failed %{public}d");
+    UpdateInstallerState(InstallerState::INSTALL_SYSCAP_CHECKED);                  // ---- 10%
+
     // verify signature info for all haps
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
     result = CheckMultipleHapsSignInfo(bundlePaths, installParam, hapVerifyResults);
     CHECK_RESULT_WITHOUT_ROLLBACK(result, "hap files check signature info failed %{public}d");
-    UpdateInstallerState(InstallerState::INSTALL_SIGNATURE_CHECKED);               // ---- 10%
+    UpdateInstallerState(InstallerState::INSTALL_SIGNATURE_CHECKED);               // ---- 15%
 
     result = ModifyInstallDirByHapType(installParam, appType);
     CHECK_RESULT_WITHOUT_ROLLBACK(result, "modify bundle install dir failed %{public}d");
@@ -342,7 +347,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
     result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
     CHECK_RESULT_WITHOUT_ROLLBACK(result, "parse haps file failed %{public}d");
-    UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 15%
+    UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
     // check versioncode and bundleName
     result = CheckAppLabelInfo(newInfos);
@@ -1304,6 +1309,29 @@ bool BaseBundleInstaller::UpdateBundlePaths(InnerBundleInfo &info, const std::st
     info.SetAppDataBaseDir(baseDataPath + Constants::PATH_SEPARATOR + Constants::DATA_BASE_DIR);
     info.SetAppCacheDir(baseDataPath + Constants::PATH_SEPARATOR + Constants::CACHE_DIR);
     return true;
+}
+
+ErrCode BaseBundleInstaller::CheckSysCap(const std::vector<std::string> &bundlePaths)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("check hap syscaps start.");
+    ErrCode result = ERR_OK;
+    BundleParser bundleParser;
+    for (int i = 0; i < bundlePaths.size(); ++i) {
+        std::vector<std::string> bundleSysCaps;
+        result = bundleParser.ParseSysCap(bundlePaths[i], bundleSysCaps);
+        if (result != ERR_OK) {
+            APP_LOGE("parse bundle syscap failed, error: %{public}d", result);
+            return result;
+        }
+
+        for (auto bundleSysCapItem : bundleSysCaps) {
+            APP_LOGI("check syscap(%{public}s)", bundleSysCapItem.c_str());
+        }
+    }
+
+    APP_LOGD("finish check hap syscaps");
+    return result;
 }
 
 ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::string> &bundlePaths,
