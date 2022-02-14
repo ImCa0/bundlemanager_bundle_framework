@@ -200,7 +200,7 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::GET_MODULE_USAGE_RECORD):
             errCode = HandleGetModuleUsageRecords(data, reply);
             break;
-        case static_cast<uint32_t>(IBundleMgr::Message::NOTIFY_ACTIVITY_LIFE_STATUS):
+        case static_cast<uint32_t>(IBundleMgr::Message::NOTIFY_ABILITY_LIFE_STATUS):
             errCode = HandleNotifyActivityLifeStatus(data, reply);
             break;
         default:
@@ -1082,7 +1082,7 @@ ErrCode BundleMgrHost::HandleNotifyActivityLifeStatus(Parcel &data, Parcel &repl
         bundleName.c_str(),
         abilityName.c_str(),
         launchTime);
-        
+
     bool ret = NotifyActivityLifeStatus(bundleName, abilityName, launchTime);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
