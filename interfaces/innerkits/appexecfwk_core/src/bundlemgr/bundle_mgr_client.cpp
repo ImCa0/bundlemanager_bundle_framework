@@ -67,5 +67,10 @@ bool BundleMgrClient::GetResConfigFile(const AbilityInfo &abilityInfo, const std
 {
     return impl_->GetResConfigFile(abilityInfo, metadataName, profileInfos);
 }
+
+bool BundleMgrClient::QueryAbilityInfoByUri(const std::string &abilityUri, AbilityInfo &abilityInfo) const
+{
+    return impl_->QueryAbilityInfoByUri(abilityUri, abilityInfo);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

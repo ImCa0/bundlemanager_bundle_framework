@@ -83,6 +83,17 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const 
     return bundleMgr_->GetHapModuleInfo(info, hapModuleInfo);
 }
 
+bool BundleMgrClientImpl::QueryAbilityInfoByUri(const std::string &abilityUri, AbilityInfo &abilityInfo)
+{
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("failed to connect");
+        return false;
+    }
+
+    return bundleMgr_->QueryAbilityInfoByUri(abilityUri, abilityInfo);
+}
+
 bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
     std::vector<std::string> &profileInfos) const
 {
