@@ -1355,7 +1355,7 @@ bool BundleMgrProxy::NotifyActivityLifeStatus(
     }
 
     MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::NOTIFY_ACTIVITY_LIFE_STATUS, data, reply)) {
+    if (!SendTransactCmd(IBundleMgr::Message::NOTIFY_ABILITY_LIFE_STATUS, data, reply)) {
         APP_LOGE("fail to NotifyActivityLifeStatus from server");
         return false;
     }
