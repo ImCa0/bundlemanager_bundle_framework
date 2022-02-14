@@ -39,7 +39,7 @@ bool BundleMgrHostImpl::GetApplicationInfo(
 bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
 {
-    if (!VerifyQueryPermission(true, appName)) {
+    if (!VerifyQueryPermission(appName)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -60,7 +60,7 @@ bool BundleMgrHostImpl::GetApplicationInfos(
 bool BundleMgrHostImpl::GetApplicationInfos(
     int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos)
 {
-    if (!VerifyQueryPermission()) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -81,7 +81,7 @@ bool BundleMgrHostImpl::GetBundleInfo(
 bool BundleMgrHostImpl::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId)
 {
-    if (!VerifyQueryPermission(true, bundleName)) {
+    if (!VerifyQueryPermission(bundleName)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -122,7 +122,7 @@ bool BundleMgrHostImpl::GetBundleInfos(const BundleFlag flag, std::vector<Bundle
 
 bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    if (!VerifyQueryPermission()) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -211,7 +211,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, AbilityInfo &abilityI
 
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
 {
-    if (!VerifyQueryPermission(true, want.GetElement().GetBundleName())) {
+    if (!VerifyQueryPermission(want.GetElement().GetBundleName())) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -232,7 +232,7 @@ bool BundleMgrHostImpl::QueryAbilityInfos(const Want &want, std::vector<AbilityI
 bool BundleMgrHostImpl::QueryAbilityInfos(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
-    if (!VerifyQueryPermission(true, want.GetElement().GetBundleName())) {
+    if (!VerifyQueryPermission(want.GetElement().GetBundleName())) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -256,7 +256,7 @@ bool BundleMgrHostImpl::QueryAbilityInfosForClone(const Want &want, std::vector<
 
 bool BundleMgrHostImpl::QueryAllAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
-    if (!VerifyQueryPermission()) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -341,7 +341,7 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
         APP_LOGE("parse bundle info failed, error: %{public}d", ret);
         return false;
     }
-    if (!VerifyQueryPermission(true, info.GetBundleName())) {
+    if (!VerifyQueryPermission(info.GetBundleName())) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -365,7 +365,7 @@ bool BundleMgrHostImpl::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModu
 
 bool BundleMgrHostImpl::GetLaunchWantForBundle(const std::string &bundleName, Want &want)
 {
-    if (!VerifyQueryPermission()) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -986,7 +986,7 @@ bool BundleMgrHostImpl::GetShortcutInfos(
 bool BundleMgrHostImpl::GetShortcutInfos(
     const std::string &bundleName, int32_t userId, std::vector<ShortcutInfo> &shortcutInfos)
 {
-    if (!VerifyQueryPermission()) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
     }
@@ -1193,26 +1193,16 @@ std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
     return userIds;
 }
 
-bool BundleMgrHostImpl::VerifyQueryPermission(bool allowNormalApl, const std::string &queryBundleName)
+bool BundleMgrHostImpl::VerifyQueryPermission(const std::string &queryBundleName)
 {
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGD("verify GET_BUNDLE_INFO_PRIVILEGED success");
-        return true;
-    }
-    if (!allowNormalApl) {
-        APP_LOGD("not allow normal apl, verify permission failed");
-        return false;
-    }
     std::string callingBundleName;
     bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    if (!ret) {
-        APP_LOGE("GetBundleNameForUid failed");
-        return false;
-    }
-    bool isBundleNameEqual = queryBundleName == callingBundleName;
-    APP_LOGD("isBundleNameEqual : %{public}d", isBundleNameEqual);
-    if (isBundleNameEqual) {
+    if (ret && (queryBundleName == callingBundleName)) {
         APP_LOGD("query own info, verify success");
+        return true;
+    }
+    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGD("verify GET_BUNDLE_INFO_PRIVILEGED success");
         return true;
     }
     // adapt HO
