@@ -52,6 +52,7 @@ EventHandler::~EventHandler()
 
 bool EventHandler::SendEvent(InnerEvent::Pointer &event, int64_t delayTime, Priority priority)
 {
+    HILOGD("liubao EventHandler: SendEvent");
     if (!event) {
         HILOGE("SendEvent: Could not send an invalid event");
         return false;
@@ -264,7 +265,8 @@ void EventHandler::DeliveryTimeAction(const InnerEvent::Pointer &event, InnerEve
 void EventHandler::DistributeTimeAction(const InnerEvent::Pointer &event, InnerEvent::TimePoint nowStart)
 {
     int64_t distributeTimeout = GetDistributeTimeout();
-    if (HiChecker::NeedCheckSlowEvent() && distributeTimeout != 0) {
+    HILOGD("liubao DistributeTimeAction: %{public}lld, add:%{public}p", distributeTimeout, this);
+    if (distributeTimeout != 0) {
         std::string threadName = eventRunner_->GetRunnerThreadName();
         std::string eventName = GetEventName(event);
         int64_t threadId = gettid();
@@ -276,6 +278,7 @@ void EventHandler::DistributeTimeAction(const InnerEvent::Pointer &event, InnerE
         std::string executeTag = "threadId: " + threadIdCharacter + "," + "threadName: " + threadName + "," +
         "eventName: " + eventName + "," + "deliveryTime: " + distributeTimeCharacter + "," +
         "deliveryTimeout: " + distributeTimeoutCharacter;
+        HILOGD(" liubao the distribute timeout '%{public}s'", executeTag.c_str());
         if ((nowEnd - std::chrono::milliseconds(distributeTimeout)) > nowStart) {
             HiChecker::NotifySlowEvent(executeTag);
             if (distributeTimeoutCallback_) {
@@ -287,6 +290,7 @@ void EventHandler::DistributeTimeAction(const InnerEvent::Pointer &event, InnerE
 
 void EventHandler::DistributeEvent(const InnerEvent::Pointer &event)
 {
+    HILOGD("liubao EventHandler: DistributeEvent");
     if (!event) {
         HILOGE("DistributeEvent: Could not distribute an invalid event");
         return;
