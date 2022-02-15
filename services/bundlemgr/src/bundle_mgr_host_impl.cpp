@@ -43,6 +43,7 @@ bool BundleMgrHostImpl::GetApplicationInfo(
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetApplicationInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -64,6 +65,7 @@ bool BundleMgrHostImpl::GetApplicationInfos(
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetApplicationInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -85,6 +87,7 @@ bool BundleMgrHostImpl::GetBundleInfo(
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetBundleInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -126,6 +129,7 @@ bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &b
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetBundleInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -215,6 +219,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to QueryAbilityInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -236,6 +241,7 @@ bool BundleMgrHostImpl::QueryAbilityInfos(
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to QueryAbilityInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -260,6 +266,7 @@ bool BundleMgrHostImpl::QueryAllAbilityInfos(const Want &want, int32_t userId, s
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to QueryAllAbilityInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -345,6 +352,7 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetBundleArchiveInfo");
     info.GetBundleInfo(flags, bundleInfo, Constants::NOT_EXIST_USERID);
     return true;
 }
@@ -369,6 +377,7 @@ bool BundleMgrHostImpl::GetLaunchWantForBundle(const std::string &bundleName, Wa
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetLaunchWantForBundle");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -793,6 +802,7 @@ bool BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, boo
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to SetApplicationEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -835,6 +845,7 @@ bool BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool i
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to SetAbilityEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -990,6 +1001,7 @@ bool BundleMgrHostImpl::GetShortcutInfos(
         APP_LOGE("verify permission failed");
         return false;
     }
+    APP_LOGD("verify permission success, bgein to GetShortcutInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
