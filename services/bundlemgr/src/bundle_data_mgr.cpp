@@ -94,7 +94,7 @@ bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, cons
         return false;
     }
     // always keep lock bundleInfoMutex_ before locking stateMutex_ to avoid deadlock
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    std::lock_guard<std::mutex> lck(bundleInfoMutex_);
     std::lock_guard<std::mutex> lock(stateMutex_);
     auto item = installStates_.find(bundleName);
     if (item == installStates_.end()) {
