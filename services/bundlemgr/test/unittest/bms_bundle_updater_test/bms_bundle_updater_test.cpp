@@ -51,7 +51,7 @@ const std::string PROFILE_FILE = "config.json";
 const std::string SEPARATOR = "/";
 const std::chrono::seconds SLEEP_TIME {2};
 const int32_t ROOT_UID = 0;
-const int32_t USERID = 0;
+const int32_t USERID = 100;
 const uint32_t VERSION_1 = 1;
 const uint32_t VERSION_2 = 2;
 const uint32_t VERSION_3 = 3;
@@ -141,6 +141,7 @@ ErrCode BmsBundleUpdaterTest::InstallBundle(const std::string &bundlePath) const
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     InstallParam installParam;
+    installParam.userId = USERID;
     installParam.installFlag = InstallFlag::NORMAL;
     bool result = installer->Install(bundlePath, installParam, receiver);
     EXPECT_TRUE(result);
@@ -161,6 +162,7 @@ ErrCode BmsBundleUpdaterTest::UninstallBundle(const std::string &bundleName) con
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     InstallParam installParam;
+    installParam.userId = USERID;
     installParam.installFlag = InstallFlag::NORMAL;
     bool result = installer->Uninstall(bundleName, installParam, receiver);
     EXPECT_TRUE(result);
@@ -181,6 +183,7 @@ ErrCode BmsBundleUpdaterTest::UpdateBundle(const std::string &bundlePath) const
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     InstallParam installParam;
+    installParam.userId = USERID;
     installParam.installFlag = InstallFlag::REPLACE_EXISTING;
     bool result = installer->Install(bundlePath, installParam, receiver);
     EXPECT_TRUE(result);
@@ -200,6 +203,7 @@ ErrCode BmsBundleUpdaterTest::UpdateBundle(const std::string &bundlePath, const 
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     InstallParam installParam;
+    installParam.userId = USERID;
     installParam.installFlag = InstallFlag::REPLACE_EXISTING;
     bool result = installer->Install(bundlePath, installParam, receiver);
     EXPECT_TRUE(result);
@@ -434,6 +438,7 @@ HWTEST_F(BmsBundleUpdaterTest, Update_0800, Function | SmallTest | Level2)
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
     EXPECT_FALSE(!installer);
     InstallParam installParam;
+    installParam.userId = USERID;
     installParam.installFlag = InstallFlag::REPLACE_EXISTING;
     installer->Install(BUNDLE_FILE_DIR + V2_BUNDLE, installParam, nullptr);
 

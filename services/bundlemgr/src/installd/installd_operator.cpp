@@ -203,6 +203,7 @@ bool InstalldOperator::IsValideCodePath(const std::string &codePath)
 
 bool InstalldOperator::DeleteFiles(const std::string &dataPath)
 {
+    APP_LOGD("InstalldOperator::DeleteFiles start");
     std::string subPath;
     bool ret = true;
     DIR *dir = opendir(dataPath.c_str());

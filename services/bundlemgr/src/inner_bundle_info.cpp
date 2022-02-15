@@ -1912,6 +1912,10 @@ bool InnerBundleInfo::GetInnerBundleUserInfo(
         return true;
     }
 
+    for (const auto &userInfo : innerBundleUserInfos_) {
+        APP_LOGD("has user %{public}s", userInfo.first.c_str());
+    }
+
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
