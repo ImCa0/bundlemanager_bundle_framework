@@ -46,6 +46,8 @@ const std::string MSG_SUCCESS = "[SUCCESS]";
 const std::string OPERATION_FAILURE = "Failure";
 const std::string OPERATION_SUCCESS = "Success";
 const int TIMEOUT = 10;
+const int DEFAULT_USERID = 100;
+const int TEST_UID = 20010025;
 } // namespace
 
 class StatusReceiverImpl : public StatusReceiverHost {
@@ -1634,6 +1636,48 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_042, TestSize.Level1)
     UninstallBundle(BUNDLE_NAME, uninstallMsg);
     EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
     std::cout << "END GetResourceConfigFile_042" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfos_0001, TestSize.Level1)
+{
+    auto name = std::string("QueryExtensionAbilityInfos_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+
+    std::vector<ExtensionAbilityInfo> infos;
+    bool ret =
+        GetBundleMgrProxy()->QueryExtensionAbilityInfos(ExtensionAbilityType::FORM, DEFAULT_USERID, infos);
+    EXPECT_TRUE(ret);
+    EXPECT_EQ(1, infos.size());
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+HWTEST_F(BundleMgrClientSystemTest, GetUidByBundleName_0001, TestSize.Level1)
+{
+    auto name = std::string("GetUidByBundleName_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+
+    std::vector<ExtensionAbilityInfo> infos;
+    auto ret = GetBundleMgrProxy()->GetUidByBundleName(BUNDLE_NAME, 100);
+    EXPECT_EQ(TEST_UID, ret);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END GetUidByBundleName_0001" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
 }  // namespace AppExecFwk
