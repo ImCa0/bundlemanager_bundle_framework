@@ -1265,18 +1265,17 @@ std::string BundleMgrHostImpl::GetAppIdByBundleName(const std::string &bundleNam
     }
     BundleInfo bundleInfo;
     bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
-    std::string appId;
-    if (ret) {
-        appId = bundleInfo.appId;
+    if (!ret) {
+        APP_LOGE("get bundleInfo failed");
+        return Constants::EMPTY_STRING;
     }
-    APP_LOGD("appId is %{public}s", appId.c_str());
-    return appId;
+    APP_LOGD("appId is %{public}s", bundleInfo.appId.c_str());
+    return bundleInfo.appId;
 }
 
 std::string BundleMgrHostImpl::GetAppType(const std::string &bundleName)
 {
     APP_LOGD("bundleName : %{public}s", bundleName.c_str());
-
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -1284,25 +1283,23 @@ std::string BundleMgrHostImpl::GetAppType(const std::string &bundleName)
     }
     BundleInfo bundleInfo;
     bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, Constants::UNSPECIFIED_USERID);
-    std::string appType;
-    if (ret) {
-        bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
-        if (isSystemApp) {
-            appType = Constants::SYSTEM_APP;
-        } else {
-            appType = Constants::THIRD_PARTY_APP;
-        }
+    if (!ret) {
+        APP_LOGE("get bundleInfo failed");
+        return Constants::EMPTY_STRING;
     }
+    bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
+    std::string appType = isSystemApp ? Constants::SYSTEM_APP : Constants::THIRD_PARTY_APP;
     APP_LOGD("appType is %{public}s", appType.c_str());
     return appType;
 }
 
 int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const int userId)
 {
+    APP_LOGD("bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
+        return Constants::INVALID_UID;
     }
     std::vector<BundleInfo> bundleInfos;
     int32_t uid = Constants::INVALID_UID;
@@ -1325,7 +1322,6 @@ int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const i
     } else {
         APP_LOGE("can not get bundleInfo's uid");
     }
-
     APP_LOGD("uid is %{public}d", uid);
     return uid;
 }

@@ -598,9 +598,13 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos) override;
 
     virtual bool VerifyCallingPermission(const std::string &permission) override;
+
     virtual std::string GetAppIdByBundleName(const std::string &bundleName, const int userId) override;
+
     virtual std::string GetAppType(const std::string &bundleName) override;
+
     virtual int GetUidByBundleName(const std::string &bundleName, const int userId) override;
+
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

@@ -1689,8 +1689,8 @@ ErrCode BundleMgrHost::HandleGetAppType(Parcel &data, Parcel &reply)
 ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
 {
     std::string bundleName = data.ReadString();
-    std::string userId = reply.ReadInt32();
-    GetUidByBundleName(bundleName, userId);
+    int32_t userId = reply.ReadInt32();
+    int32_t uid = GetUidByBundleName(bundleName, userId);
     if (!reply.WriteInt32(uid)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
