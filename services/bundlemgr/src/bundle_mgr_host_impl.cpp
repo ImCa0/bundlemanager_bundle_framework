@@ -1254,5 +1254,76 @@ bool BundleMgrHostImpl::VerifyCallingPermission(const std::string &permission)
     APP_LOGD("VerifyCallingPermission begin");
     return BundlePermissionMgr::VerifyCallingPermission(permission);
 }
+
+std::string BundleMgrHostImpl::GetAppIdByBundleName(const std::string &bundleName, const int userId)
+{
+    APP_LOGD("bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return Constants::EMPTY_STRING;
+    }
+    BundleInfo bundleInfo;
+    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
+    if (!ret) {
+        APP_LOGE("get bundleInfo failed");
+        return Constants::EMPTY_STRING;
+    }
+    APP_LOGD("appId is %{public}s", bundleInfo.appId.c_str());
+    return bundleInfo.appId;
+}
+
+std::string BundleMgrHostImpl::GetAppType(const std::string &bundleName)
+{
+    APP_LOGD("bundleName : %{public}s", bundleName.c_str());
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return Constants::EMPTY_STRING;
+    }
+    BundleInfo bundleInfo;
+    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, Constants::UNSPECIFIED_USERID);
+    if (!ret) {
+        APP_LOGE("get bundleInfo failed");
+        return Constants::EMPTY_STRING;
+    }
+    bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
+    std::string appType = isSystemApp ? Constants::SYSTEM_APP : Constants::THIRD_PARTY_APP;
+    APP_LOGD("appType is %{public}s", appType.c_str());
+    return appType;
+}
+
+int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const int userId)
+{
+    APP_LOGD("bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return Constants::INVALID_UID;
+    }
+    std::vector<BundleInfo> bundleInfos;
+    int32_t uid = Constants::INVALID_UID;
+    bool ret = dataMgr->GetBundleInfos(GET_BUNDLE_DEFAULT, bundleInfos, userId);
+    if (ret) {
+        for (auto bundleInfo : bundleInfos) {
+            if (userId == Constants::C_UESRID) {
+                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == true) {
+                    uid = bundleInfo.uid;
+                    break;
+                }
+            } else {
+                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == false) {
+                    uid = bundleInfo.uid;
+                    break;
+                }
+            }
+        }
+        APP_LOGD("get bundle uid success");
+    } else {
+        APP_LOGE("can not get bundleInfo's uid");
+    }
+    APP_LOGD("uid is %{public}d", uid);
+    return uid;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
