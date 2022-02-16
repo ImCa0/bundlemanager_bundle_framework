@@ -275,7 +275,7 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::VERIFY_CALLING_PERMISSION):
             errCode = HandleVerifyCallingPermission(data, reply);
             break;
-        case static_cast<uint32_t>(IBundleMgr::Message::GET_APP_ID_BY_BUNDLE_NAME):
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_APPID_BY_BUNDLE_NAME):
             errCode = HandleGetAppIdByBundleName(data, reply);
             break;
         case static_cast<uint32_t>(IBundleMgr::Message::GET_APP_TYPE):

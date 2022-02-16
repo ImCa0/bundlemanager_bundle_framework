@@ -338,7 +338,7 @@ std::string BundleMgrProxy::GetAppIdByBundleName(const std::string &bundleName, 
     }
 
     MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::GET_APP_ID_BY_BUNDLE_NAME, data, reply)) {
+    if (!SendTransactCmd(IBundleMgr::Message::GET_APPID_BY_BUNDLE_NAME, data, reply)) {
         APP_LOGE("failed to GetAppIdByBundleName from server");
         return Constants::EMPTY_STRING;
     }
