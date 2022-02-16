@@ -52,7 +52,7 @@ struct AsyncHandleBundleContext {
     std::string className;
     int32_t userId = 0;
     bool ret = false;
-    int32_t err = 0;
+    bool err = 0;
     std::string message;
 };
 
