@@ -19,7 +19,6 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
-#include "bundle_data_mgr.h"
 #include "bytrace.h"
 #include "datetime_ex.h"
 #include "ipc_types.h"
@@ -289,56 +288,6 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
     }
     // if ERR_OK return ipc NO_ERROR, else return ipc UNKNOW_ERROR
     return (errCode == ERR_OK) ? NO_ERROR : UNKNOWN_ERROR;
-}
-
-int BundleMgrHost::GetUidByBundleName(const std::string &bundleName, const int userId)
-{
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to get uid of %{public}s", bundleName.c_str());
-    std::vector<BundleInfo> bundleInfos;
-    int uid = Constants::INVALID_UID;
-    bool ret = GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId);
-    if (ret) {
-        for (auto bundleInfo : bundleInfos) {
-            if (userId == Constants::C_UESRID) {
-                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == true) {
-                    uid = bundleInfo.uid;
-                    break;
-                }
-            } else {
-                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == false) {
-                    uid = bundleInfo.uid;
-                    break;
-                }
-            }
-        }
-        APP_LOGD("get bundle uid success");
-    } else {
-        APP_LOGE("can not get bundleInfo's uid");
-    }
-    return uid;
-}
-
-std::string BundleMgrHost::GetAppIdByBundleName([[maybe_unused]] const std::string &bundleName, const int userId)
-{
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to get appId of %{public}s", bundleName.c_str());
-    BundleInfo bundleInfo;
-    std::string appId = Constants::EMPTY_STRING;
-    bool ret = GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId);
-    if (ret) {
-        appId = bundleInfo.appId;
-        APP_LOGD("get bundle appId success");
-    } else {
-        APP_LOGE("can not get bundleInfo's appId");
-    }
-    return appId;
-}
-
-std::string BundleMgrHost::GetAppType([[maybe_unused]] const std::string &bundleName)
-{
-    APP_LOGD("need not impl for host interface");
-    return Constants::EMPTY_STRING;
 }
 
 ErrCode BundleMgrHost::HandleGetApplicationInfo(Parcel &data, Parcel &reply)
@@ -1717,20 +1666,7 @@ ErrCode BundleMgrHost::HandleGetAppIdByBundleName(Parcel &data, Parcel &reply)
 {
     std::string bundleName = data.ReadString();
     int32_t userId = reply.ReadInt32();
-    APP_LOGD("bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
-
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    BundleInfo bundleInfo;
-    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
-    std::string appId;
-    if (ret) {
-        appId = bundleInfo.appId;
-    }
-
+    std::string appId = GetAppIdByBundleName(bundleName, userId);
     APP_LOGD("appId is %{public}s", appId.c_str());
     if (!reply.WriteString(appId)) {
         APP_LOGE("write failed");
@@ -1742,26 +1678,7 @@ ErrCode BundleMgrHost::HandleGetAppIdByBundleName(Parcel &data, Parcel &reply)
 ErrCode BundleMgrHost::HandleGetAppType(Parcel &data, Parcel &reply)
 {
     std::string bundleName = data.ReadString();
-    APP_LOGD("bundleName : %{public}s", bundleName.c_str());
-
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    BundleInfo bundleInfo;
-    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, Constants::UNSPECIFIED_USERID);
-    std::string appType;
-    if (ret) {
-        bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
-        if (isSystemApp) {
-            appType = Constants::SYSTEM_APP;
-        } else {
-            appType = Constants::THIRD_PARTY_APP;
-        }
-    }
-
-    APP_LOGD("appType is %{public}s", appType.c_str());
+    std::string appType = GetAppType(bundleName);
     if (!reply.WriteString(appType)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1773,35 +1690,7 @@ ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
 {
     std::string bundleName = data.ReadString();
     std::string userId = reply.ReadInt32();
-
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    std::vector<BundleInfo> bundleInfos;
-    int32_t uid = Constants::INVALID_UID;
-    bool ret = dataMgr->GetBundleInfos(GET_BUNDLE_DEFAULT, bundleInfos, userId);
-    if (ret) {
-        for (auto bundleInfo : bundleInfos) {
-            if (userId == Constants::C_UESRID) {
-                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == true) {
-                    uid = bundleInfo.uid;
-                    break;
-                }
-            } else {
-                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == false) {
-                    uid = bundleInfo.uid;
-                    break;
-                }
-            }
-        }
-        APP_LOGD("get bundle uid success");
-    } else {
-        APP_LOGE("can not get bundleInfo's uid");
-    }
-
-    APP_LOGD("uid is %{public}d", uid);
+    GetUidByBundleName(bundleName, userId);
     if (!reply.WriteInt32(uid)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
