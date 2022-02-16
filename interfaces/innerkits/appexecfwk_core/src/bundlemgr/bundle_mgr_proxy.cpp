@@ -283,25 +283,29 @@ bool BundleMgrProxy::GetBundleInfos(
 
 int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int userId)
 {
+    if (bundleName.empty()) {
+        APP_LOGE("failed to GetUidByBundleName due to bundleName empty");
+        return Constants::INVALID_UID;
+    }
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to get uid of %{public}s", bundleName.c_str());
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("failed to GetUidByBundleName due to write InterfaceToken fail");
-        return false;
+        return Constants::INVALID_UID;
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("failed to GetUidByBundleName due to write bundleName fail");
-        return false;
+        return Constants::INVALID_UID;
     }
     if (!data.WriteInt32(userId)) {
         APP_LOGE("failed to GetUidByBundleName due to write uid fail");
-        return false;
+        return Constants::INVALID_UID;
     }
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_UID_BY_BUNDLE_NAME, data, reply)) {
         APP_LOGE("failed to GetUidByBundleName from server");
-        return false;
+        return Constants::INVALID_UID;
     }
     if (!reply.ReadBool()) {
         APP_LOGE("reply result false");
@@ -314,6 +318,10 @@ int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int 
 
 std::string BundleMgrProxy::GetAppIdByBundleName(const std::string &bundleName, const int userId)
 {
+    if (bundleName.empty()) {
+        APP_LOGE("failed to GetAppIdByBundleName due to bundleName empty");
+        return false;
+    }
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to get appId of %{public}s", bundleName.c_str());
     MessageParcel data;
@@ -493,6 +501,10 @@ bool BundleMgrProxy::GetBundleGidsByUid(const std::string &bundleName, const int
 
 std::string BundleMgrProxy::GetAppType(const std::string &bundleName)
 {
+    if (bundleName.empty()) {
+        APP_LOGE("failed to GetAppType due to bundleName empty");
+        return false;
+    }
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to GetAppType of %{public}s", bundleName.c_str());
     MessageParcel data;
