@@ -19,6 +19,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_data_mgr.h"
 #include "bytrace.h"
 #include "datetime_ex.h"
 #include "ipc_types.h"
@@ -273,6 +274,15 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
             break;
         case static_cast<uint32_t>(IBundleMgr::Message::VERIFY_CALLING_PERMISSION):
             errCode = HandleVerifyCallingPermission(data, reply);
+            break;
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_APP_ID_BY_BUNDLE_NAME):
+            errCode = HandleGetAppIdByBundleName(data, reply);
+            break;
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_APP_TYPE):
+            errCode = HandleGetAppType(data, reply);
+            break;
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_UID_BY_BUNDLE_NAME):
+            errCode = HandleGetUidByBundleName(data, reply);
             break;
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1702,6 +1712,97 @@ ErrCode BundleMgrHost::HandleVerifyCallingPermission(Parcel &data, Parcel &reply
     }
     return ERR_OK;
 }
+
+ErrCode BundleMgrHost::HandleGetAppIdByBundleName(Parcel &data, Parcel &reply)
+{
+    std::string bundleName = data.ReadString();
+    std::string userId = reply.ReadInt32();
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    BundleInfo bundleInfo;
+    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
+    std::string appId;
+    if (ret) {
+        appId = bundleInfo.appId;
+    }
+    if (!reply.WriteString(appId)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetAppType(Parcel &data, Parcel &reply)
+{
+    std::string bundleName = data.ReadString();
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    BundleInfo bundleInfo;
+    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
+    std::string appType;
+    if (ret) {
+        bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
+        if (isSystemApp) {
+            appType = Constants::SYSTEM_APP;
+        } else {
+            appType = Constants::THIRD_PARTY_APP;
+        }
+    }
+    if (!reply.WriteString(appType)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
+{
+    std::string bundleName = data.ReadString();
+    std::string userId = reply.ReadInt32();
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    std::vector<BundleInfo> bundleInfos;
+    int32_t uid = Constants::INVALID_UID;
+    bool ret = dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId);
+    if (ret) {
+        for (auto bundleInfo : bundleInfos) {
+            if (userId == Constants::C_UESRID) {
+                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == true) {
+                    uid = bundleInfo.uid;
+                    break;
+                }
+            } else {
+                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == false) {
+                    uid = bundleInfo.uid;
+                    break;
+                }
+            }
+        }
+        APP_LOGD("get bundle uid success");
+    } else {
+        APP_LOGE("can not get bundleInfo's uid");
+    }
+
+    if (!reply.WriteInt32(uid)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
 template<typename T>
 bool BundleMgrHost::WriteParcelableVector(std::vector<T> &parcelableVector, Parcel &reply)
 {
