@@ -288,7 +288,8 @@ int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int 
         return Constants::INVALID_UID;
     }
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to get uid of %{public}s", bundleName.c_str());
+    APP_LOGD("begin to get uid of %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("failed to GetUidByBundleName due to write InterfaceToken fail");
@@ -302,17 +303,14 @@ int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int 
         APP_LOGE("failed to GetUidByBundleName due to write uid fail");
         return Constants::INVALID_UID;
     }
+
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_UID_BY_BUNDLE_NAME, data, reply)) {
         APP_LOGE("failed to GetUidByBundleName from server");
         return Constants::INVALID_UID;
     }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
-        return Constants::INVALID_UID;
-    }
-    std::string uid = reply.ReadInt32();
-    APP_LOGI("uid is %{public}d", uid);
+    int32_t uid = reply.ReadInt32();
+    APP_LOGD("uid is %{public}d", uid);
     return uid;
 }
 
@@ -320,34 +318,32 @@ std::string BundleMgrProxy::GetAppIdByBundleName(const std::string &bundleName, 
 {
     if (bundleName.empty()) {
         APP_LOGE("failed to GetAppIdByBundleName due to bundleName empty");
-        return false;
+        return Constants::EMPTY_STRING;
     }
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to get appId of %{public}s", bundleName.c_str());
+    APP_LOGD("begin to get appId of %{public}s", bundleName.c_str());
+
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("failed to GetAppIdByBundleName due to write InterfaceToken fail");
-        return false;
+        return Constants::EMPTY_STRING;
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("failed to GetAppIdByBundleName due to write bundleName fail");
-        return false;
+        return Constants::EMPTY_STRING;
     }
     if (!data.WriteInt32(userId)) {
         APP_LOGE("failed to GetAppIdByBundleName due to write uid fail");
-        return false;
+        return Constants::EMPTY_STRING;
     }
+
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_APP_ID_BY_BUNDLE_NAME, data, reply)) {
         APP_LOGE("failed to GetAppIdByBundleName from server");
-        return false;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
         return Constants::EMPTY_STRING;
     }
     std::string appId = reply.ReadString();
-    APP_LOGI("appId is %{public}s", appId.c_str());
+    APP_LOGD("appId is %{public}s", appId.c_str());
     return appId;
 }
 
@@ -503,46 +499,29 @@ std::string BundleMgrProxy::GetAppType(const std::string &bundleName)
 {
     if (bundleName.empty()) {
         APP_LOGE("failed to GetAppType due to bundleName empty");
-        return false;
+        return Constants::EMPTY_STRING;
     }
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to GetAppType of %{public}s", bundleName.c_str());
+    APP_LOGD("begin to GetAppType of %{public}s", bundleName.c_str());
+
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("failed to GetAppType due to write InterfaceToken fail");
-        return false;
+        return Constants::EMPTY_STRING;
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("failed to GetAppType due to write bundleName fail");
-        return false;
+        return Constants::EMPTY_STRING;
     }
+
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_APP_TYPE, data, reply)) {
         APP_LOGE("failed to GetAppType from server");
-        return false;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
         return Constants::EMPTY_STRING;
     }
     std::string appType = reply.ReadString();
-    APP_LOGI("appType is %{public}s", appType.c_str());
+    APP_LOGD("appType is %{public}s", appType.c_str());
     return appType;
-
-
-    BundleInfo bundleInfo;
-    bool ret = GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
-    if (ret) {
-        bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
-        APP_LOGD("get GetAppType success");
-        if (isSystemApp) {
-            return Constants::SYSTEM_APP;
-        } else {
-            return Constants::THIRD_PARTY_APP;
-        }
-    }
-    APP_LOGE("can not GetAppType");
-    return Constants::EMPTY_STRING;
 }
 
 bool BundleMgrProxy::CheckIsSystemAppByUid(const int uid)

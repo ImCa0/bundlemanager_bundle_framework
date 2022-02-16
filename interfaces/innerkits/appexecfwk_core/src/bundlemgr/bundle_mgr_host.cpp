@@ -1716,7 +1716,8 @@ ErrCode BundleMgrHost::HandleVerifyCallingPermission(Parcel &data, Parcel &reply
 ErrCode BundleMgrHost::HandleGetAppIdByBundleName(Parcel &data, Parcel &reply)
 {
     std::string bundleName = data.ReadString();
-    std::string userId = reply.ReadInt32();
+    int32_t userId = reply.ReadInt32();
+    APP_LOGD("bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -1729,6 +1730,8 @@ ErrCode BundleMgrHost::HandleGetAppIdByBundleName(Parcel &data, Parcel &reply)
     if (ret) {
         appId = bundleInfo.appId;
     }
+
+    APP_LOGD("appId is %{public}s", appId.c_str());
     if (!reply.WriteString(appId)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1739,6 +1742,7 @@ ErrCode BundleMgrHost::HandleGetAppIdByBundleName(Parcel &data, Parcel &reply)
 ErrCode BundleMgrHost::HandleGetAppType(Parcel &data, Parcel &reply)
 {
     std::string bundleName = data.ReadString();
+    APP_LOGD("bundleName : %{public}s", bundleName.c_str());
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -1746,7 +1750,7 @@ ErrCode BundleMgrHost::HandleGetAppType(Parcel &data, Parcel &reply)
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     BundleInfo bundleInfo;
-    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
+    bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, Constants::UNSPECIFIED_USERID);
     std::string appType;
     if (ret) {
         bool isSystemApp = bundleInfo.applicationInfo.isSystemApp;
@@ -1756,6 +1760,8 @@ ErrCode BundleMgrHost::HandleGetAppType(Parcel &data, Parcel &reply)
             appType = Constants::THIRD_PARTY_APP;
         }
     }
+
+    APP_LOGD("appType is %{public}s", appType.c_str());
     if (!reply.WriteString(appType)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1773,10 +1779,9 @@ ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
         APP_LOGE("DataMgr is nullptr");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-
     std::vector<BundleInfo> bundleInfos;
     int32_t uid = Constants::INVALID_UID;
-    bool ret = dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId);
+    bool ret = dataMgr->GetBundleInfos(GET_BUNDLE_DEFAULT, bundleInfos, userId);
     if (ret) {
         for (auto bundleInfo : bundleInfos) {
             if (userId == Constants::C_UESRID) {
@@ -1796,6 +1801,7 @@ ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
         APP_LOGE("can not get bundleInfo's uid");
     }
 
+    APP_LOGD("uid is %{public}d", uid);
     if (!reply.WriteInt32(uid)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
