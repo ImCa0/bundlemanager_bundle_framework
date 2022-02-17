@@ -2445,7 +2445,7 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
         return true;
     }
 
-    APP_LOGE("get preInstall bundleInfo failed by bundle(%{public}s).", bundleName.c_str());
+    APP_LOGE("Get preInstall bundleInfo failed by bundle(%{public}s).", bundleName.c_str());
     return false;
 }
 
