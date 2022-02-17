@@ -68,6 +68,17 @@ void BundleMgrService::OnStart()
         return;
     }
 
+    AfterRegisterToService();
+    PerfProfile::GetInstance().SetBmsLoadEndTime(GetTickCount());
+    if (!needToScan_) {
+        PerfProfile::GetInstance().Dump();
+    }
+    AddSystemAbilityListener(DISTRIBUTED_HARDWARE_DEVICEMANAGER_SA_ID);
+    AddSystemAbilityListener(DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+}
+
+void BundleMgrService::RegisterService()
+{
     if (!registerToService_) {
         if (!SystemAbilityHelper::AddSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, host_)) {
             APP_LOGE("fail to register to system ability manager");
@@ -76,10 +87,16 @@ void BundleMgrService::OnStart()
         APP_LOGI("register to sam success");
         registerToService_ = true;
     }
+}
 
-    PerfProfile::GetInstance().SetBmsLoadEndTime(GetTickCount());
-    if (!needToScan_) {
-        PerfProfile::GetInstance().Dump();
+void BundleMgrService::AfterRegisterToService()
+{
+    if (!perChangeSub_) {
+        EventFwk::MatchingSkills matchingSkills;
+        matchingSkills.AddEvent("PERMISSIONS_CHANGED_EVENT");
+        EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+        perChangeSub_ = std::make_shared<BundlePermissionsChangedMonitor>(dataMgr_, subscribeInfo);
+        EventFwk::CommonEventManager::SubscribeCommonEvent(perChangeSub_);
     }
 }
 
@@ -175,14 +192,10 @@ bool BundleMgrService::Init()
         cloneMgr_ = std::make_shared<BundleCloneMgr>();
     }
     APP_LOGI("create BundleCloneMgr success");
-    if (!perChangeSub_) {
-        EventFwk::MatchingSkills matchingSkills;
-        matchingSkills.AddEvent("PERMISSIONS_CHANGED_EVENT");
-        EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-        perChangeSub_ = std::make_shared<BundlePermissionsChangedMonitor>(dataMgr_, subscribeInfo);
-        EventFwk::CommonEventManager::SubscribeCommonEvent(perChangeSub_);
+    if (!deviceManager_) {
+        APP_LOGI("Create device manager");
+        deviceManager_ = std::make_shared<BmsDeviceManager>();
     }
-
     CheckAllUser();
     ready_ = true;
     APP_LOGI("init end success");
@@ -242,6 +255,22 @@ void BundleMgrService::CheckAllUser()
         }
     }
     APP_LOGD("Check all user end");
+}
+
+void BundleMgrService::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
+{
+    APP_LOGD("OnAddSystemAbility systemAbilityId:%{public}d added!", systemAbilityId);
+    if (deviceManager_) {
+        deviceManager_->OnAddSystemAbility(systemAbilityId, deviceId);
+    }
+}
+
+void BundleMgrService::OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
+{
+    APP_LOGD("OnRemoveSystemAbility systemAbilityId:%{public}d removed!", systemAbilityId);
+    if (deviceManager_) {
+        deviceManager_->OnRemoveSystemAbility(systemAbilityId, deviceId);
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

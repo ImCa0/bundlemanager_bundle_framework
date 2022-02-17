@@ -510,6 +510,11 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
+    if (!dataMgr_->HasUserId(userId_)) {
+        APP_LOGE("The user %{public}d does not exist when uninstall.", userId_);
+        return ERR_APPEXECFWK_USER_NOT_EXIST;
+    }
+
     auto &mtx = dataMgr_->GetBundleMutex(bundleName);
     std::lock_guard lock {mtx};
     InnerBundleInfo oldInfo;
@@ -523,7 +528,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!oldInfo.GetInnerBundleUserInfo(userId_, curInnerBundleUserInfo)) {
         APP_LOGE("bundle(%{public}s) get user(%{public}d) failed when uninstall.",
             oldInfo.GetBundleName().c_str(), userId_);
-        return ERR_APPEXECFWK_USER_NOT_EXIST;
+        return ERR_APPEXECFWK_USER_NOT_INSTALL_HAP;
     }
 
     uid = curInnerBundleUserInfo.uid;
@@ -603,6 +608,11 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
+    if (!dataMgr_->HasUserId(userId_)) {
+        APP_LOGE("The user %{public}d does not exist when uninstall.", userId_);
+        return ERR_APPEXECFWK_USER_NOT_EXIST;
+    }
+
     auto &mtx = dataMgr_->GetBundleMutex(bundleName);
     std::lock_guard lock {mtx};
     InnerBundleInfo oldInfo;
@@ -616,7 +626,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!oldInfo.GetInnerBundleUserInfo(userId_, curInnerBundleUserInfo)) {
         APP_LOGE("bundle(%{public}s) get user(%{public}d) failed when uninstall.",
             oldInfo.GetBundleName().c_str(), userId_);
-        return ERR_APPEXECFWK_USER_NOT_EXIST;
+        return ERR_APPEXECFWK_USER_NOT_INSTALL_HAP;
     }
 
     uid = curInnerBundleUserInfo.uid;
@@ -704,7 +714,7 @@ ErrCode BaseBundleInstaller::ProcessRecover(
     }
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when install.", userId_);
+        APP_LOGE("The user %{public}d does not exist when recover.", userId_);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
@@ -1088,7 +1098,7 @@ ErrCode BaseBundleInstaller::CreateBundleAndDataDir(InnerBundleInfo &info) const
 
 ErrCode BaseBundleInstaller::CreateBundleCodeDir(InnerBundleInfo &info) const
 {
-    auto appCodePath = baseCodePath_ + Constants::PATH_SEPARATOR + bundleName_;
+    auto appCodePath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName_;
     APP_LOGD("create bundle dir %{public}s", appCodePath.c_str());
     ErrCode result = InstalldClient::GetInstance()->CreateBundleDir(appCodePath);
     if (result != ERR_OK) {
@@ -1173,12 +1183,8 @@ ErrCode BaseBundleInstaller::RemoveBundleCodeDir(const InnerBundleInfo &info) co
 {
     auto result = InstalldClient::GetInstance()->RemoveDir(info.GetAppCodePath());
     if (result != ERR_OK) {
-        return result;
-    }
-    std::string bundleCodeDir = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + info.GetBundleName();
-    result = InstalldClient::GetInstance()->RemoveDir(bundleCodeDir);
-    if (result != ERR_OK) {
-        APP_LOGE("fail to remove bundle code dir %{public}s, error is %{public}d", bundleCodeDir.c_str(), result);
+        APP_LOGE("fail to remove bundle code dir %{public}s, error is %{public}d",
+            info.GetAppCodePath().c_str(), result);
     }
     return result;
 }
@@ -1322,15 +1328,12 @@ ErrCode BaseBundleInstaller::ModifyInstallDirByHapType(const InstallParam &insta
                         std::to_string(dirUser) + Constants::PATH_SEPARATOR;
     switch (appType) {
         case Constants::AppType::SYSTEM_APP:
-            baseCodePath_ = Constants::SYSTEM_APP_INSTALL_PATH + internalPath + Constants::APP_CODE_DIR;
             baseDataPath_ = Constants::SYSTEM_APP_INSTALL_PATH + internalPath + Constants::APP_DATA_DIR;
             break;
         case Constants::AppType::THIRD_SYSTEM_APP:
-            baseCodePath_ = Constants::THIRD_SYSTEM_APP_INSTALL_PATH + internalPath + Constants::APP_CODE_DIR;
             baseDataPath_ = Constants::THIRD_SYSTEM_APP_INSTALL_PATH + internalPath + Constants::APP_DATA_DIR;
             break;
         case Constants::AppType::THIRD_PARTY_APP:
-            baseCodePath_ = Constants::THIRD_PARTY_APP_INSTALL_PATH + internalPath + Constants::APP_CODE_DIR;
             baseDataPath_ = Constants::THIRD_PARTY_APP_INSTALL_PATH + internalPath + Constants::APP_DATA_DIR;
             break;
         default:
