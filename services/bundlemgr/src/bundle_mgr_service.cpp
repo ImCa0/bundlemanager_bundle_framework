@@ -68,6 +68,17 @@ void BundleMgrService::OnStart()
         return;
     }
 
+    AfterRegisterToService();
+    PerfProfile::GetInstance().SetBmsLoadEndTime(GetTickCount());
+    if (!needToScan_) {
+        PerfProfile::GetInstance().Dump();
+    }
+    AddSystemAbilityListener(DISTRIBUTED_HARDWARE_DEVICEMANAGER_SA_ID);
+    AddSystemAbilityListener(DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+}
+
+void BundleMgrService::RegisterService()
+{
     if (!registerToService_) {
         if (!SystemAbilityHelper::AddSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, host_)) {
             APP_LOGE("fail to register to system ability manager");
@@ -76,14 +87,6 @@ void BundleMgrService::OnStart()
         APP_LOGI("register to sam success");
         registerToService_ = true;
     }
-
-    AfterRegisterToService();
-    PerfProfile::GetInstance().SetBmsLoadEndTime(GetTickCount());
-    if (!needToScan_) {
-        PerfProfile::GetInstance().Dump();
-    }
-    AddSystemAbilityListener(DISTRIBUTED_HARDWARE_DEVICEMANAGER_SA_ID);
-    AddSystemAbilityListener(DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
 }
 
 void BundleMgrService::AfterRegisterToService()
