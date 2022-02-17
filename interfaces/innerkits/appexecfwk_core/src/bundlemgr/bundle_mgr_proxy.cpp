@@ -2129,7 +2129,7 @@ bool BundleMgrProxy::VerifyCallingPermission(const std::string &permission)
     return reply.ReadBool();
 }
 
-bool QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
+bool BundleMgrProxy::QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
     ExtensionAbilityInfo &extensionAbilityInfo)
 {
     APP_LOGD("begin to QueryExtensionAbilityInfoByUri");
