@@ -679,6 +679,13 @@ public:
     {
         return true;
     }
+
+    virtual bool QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
+        ExtensionAbilityInfo &extensionAbilityInfo)
+    {
+        return false;
+    }
+
     enum class Message {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -755,7 +762,8 @@ public:
         QUERY_EXTENSION_INFO_WITHOUT_TYPE,
         QUERY_EXTENSION_INFO,
         QUERY_EXTENSION_INFO_BY_TYPE,
-        VERIFY_CALLING_PERMISSION
+        VERIFY_CALLING_PERMISSION,
+        QUERY_EXTENSION_ABILITY_INFO_BY_URI
     };
 };
 }  // namespace AppExecFwk
