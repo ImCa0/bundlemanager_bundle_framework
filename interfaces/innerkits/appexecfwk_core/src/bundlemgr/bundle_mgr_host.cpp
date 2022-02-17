@@ -1712,13 +1712,13 @@ ErrCode BundleMgrHost::HandleQueryExtensionAbilityInfoByUri(Parcel &data, Parcel
     std::string uri = data.ReadString();
     int32_t userId = data.ReadInt32();
     ExtensionAbilityInfo extensionAbilityInfo;
-    bool ret = QueryAbilityInfoByUri(abilityUri, info);
+    bool ret = QueryExtensionAbilityInfoByUri(uri, userId, extensionAbilityInfo);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret) {
-        if (!reply.WriteParcelable(&info)) {
+        if (!reply.WriteParcelable(&extensionAbilityInfo)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
