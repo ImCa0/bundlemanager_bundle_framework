@@ -684,7 +684,7 @@ public:
     bool QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
 
-    virtual bool QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
+    bool QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
         ExtensionAbilityInfo &extensionAbilityInfo) const;
 private:
     /**
