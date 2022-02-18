@@ -408,7 +408,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryKeepAliveBundleInfos_0100, Function | Medium
     APP_LOGI("Extreme appType : %{public}s", appType.c_str());
     
     ExtensionAbilityInfo extensionAbilityInfo;
-    std::string appType = bundleMgrProxy->QueryExtensionAbilityInfoByUri("fileshare:///com.samples.filesharetest.FileShare/person/10", 100, extensionAbilityInfo);
+    bool ret = bundleMgrProxy->QueryExtensionAbilityInfoByUri("fileshare:///com.samples.filesharetest.FileShare/person/10", 100, extensionAbilityInfo);
+    APP_LOGI("Extreme ret : %{public}d", ret);
     APP_LOGI("Extreme bundleName : %{public}s", extensionAbilityInfo.bundleName.c_str());
     APP_LOGI("Extreme moduleName : %{public}s", extensionAbilityInfo.moduleName.c_str());
     APP_LOGI("Extreme name : %{public}s", extensionAbilityInfo.name.c_str());
@@ -416,7 +417,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryKeepAliveBundleInfos_0100, Function | Medium
     APP_LOGI("Extreme ======================");
     
     ExtensionAbilityInfo extensionAbilityInfo2;
-    std::string appType = bundleMgrProxy->QueryExtensionAbilityInfoByUri("fileshare:///com.samples.filesharetest.FileShare/aaa/bbb/ccc", 100, extensionAbilityInfo2);
+    ret = bundleMgrProxy->QueryExtensionAbilityInfoByUri("fileshare:///com.samples.filesharetest.FileShare/aaa/bbb/ccc", 100, extensionAbilityInfo2);
+    APP_LOGI("Extreme ret : %{public}d", ret);
     APP_LOGI("Extreme2 bundleName : %{public}s", extensionAbilityInfo2.bundleName.c_str());
     APP_LOGI("Extreme moduleName : %{public}s", extensionAbilityInfo2.moduleName.c_str());
     APP_LOGI("Extreme name : %{public}s", extensionAbilityInfo2.name.c_str());
@@ -424,7 +426,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryKeepAliveBundleInfos_0100, Function | Medium
     APP_LOGI("Extreme ======================");
     
     ExtensionAbilityInfo extensionAbilityInfo3;
-    std::string appType = bundleMgrProxy->QueryExtensionAbilityInfoByUri("fileshare:///com.samples.filesharetest/aaa/bbb/ccc", 100, extensionAbilityInfo3);
+    ret = bundleMgrProxy->QueryExtensionAbilityInfoByUri("fileshare:///com.samples.filesharetest/aaa/bbb/ccc", 100, extensionAbilityInfo3);
+    APP_LOGI("Extreme ret : %{public}d", ret);
     APP_LOGI("Extreme3 bundleName : %{public}s", extensionAbilityInfo3.bundleName.c_str());
     APP_LOGI("Extreme moduleName : %{public}s", extensionAbilityInfo3.moduleName.c_str());
     APP_LOGI("Extreme name : %{public}s", extensionAbilityInfo3.name.c_str());
