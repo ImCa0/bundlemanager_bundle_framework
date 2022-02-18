@@ -28,6 +28,7 @@ ohos_shared_library("appexecfwk_core") {
     "src/bundlemgr/bundle_mgr_client.cpp",
     "src/bundlemgr/bundle_mgr_client_impl.cpp",
     "src/bundlemgr/bundle_mgr_host.cpp",
+    "src/bundlemgr/bundle_mgr_interface.cpp",
     "src/bundlemgr/bundle_mgr_proxy.cpp",
     "src/bundlemgr/bundle_monitor.cpp",
     "src/bundlemgr/bundle_status_callback_host.cpp",
