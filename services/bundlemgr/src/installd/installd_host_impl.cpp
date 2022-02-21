@@ -392,5 +392,10 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
     return ERR_OK;
 #endif // WITH_SELINUX
 }
+
+ErrCode InstalldHostImpl::AddNativeSo(const std::string &srcLibPath, const std::string &targetLibPath)
+{
+
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
