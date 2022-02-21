@@ -1178,6 +1178,10 @@ ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info)
         APP_LOGD("native so not exist, skip");
         return ERR_OK;
     }
+    if (cpuAbi.empty()) {
+        APP_LOGE("cpuAbi invalid");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
 
     std::string srcLibPath;
     srcLibPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)

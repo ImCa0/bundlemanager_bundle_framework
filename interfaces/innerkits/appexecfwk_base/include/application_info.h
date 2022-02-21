@@ -162,7 +162,6 @@ struct ApplicationInfo : public Parcelable {
     std::string icon;
     int flags = 0;
     std::string entryModuleName;
-    
     bool isCompressNativeLibs = true;
     bool systemApp = false;
     std::string signatureKey;

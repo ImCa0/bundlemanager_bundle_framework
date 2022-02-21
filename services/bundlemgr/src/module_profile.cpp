@@ -1134,6 +1134,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
 
     // device adapt
     std::string deviceType = GetDeviceType();
+    APP_LOGD("deviceType : %{public}s", deviceType.c_str());
     if (app.deviceConfigs.find(deviceType) != app.deviceConfigs.end()) {
         Profile::DeviceConfig deviceConfig = app.deviceConfigs.at(deviceType);
         if (deviceConfig.minAPIVersion.first) {
@@ -1163,47 +1164,47 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
 
     // handle so
     std::string abis = GetAbiList();
-    APP_LOGD("abi list : %{public}s", abis.c_str());
-    bool isDefault = abis.find("default") == 0;
+    bool isDefault = abis.find(Constants::ABI_DEFAULT) == 0;
+    APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
+
     std::string targetAbi;
     std::string targetLibName;
-    for (const auto &item : Profile::ABI_MAP) {
-        if (abis.find(item.first) == 0) {
-            targetAbi = item.first;
-            targetLibName = item.second;
-            break;
+    if (isDefault) {
+        targetLibName = Profile::ARM;
+    } else {
+        for (const auto &item : Profile::ABI_MAP) {
+            if (abis.find(item.first) == 0) {
+                targetAbi = item.first;
+                targetLibName = item.second;
+                break;
+            }
+        }
+        if (targetAbi.empty()) {
+            APP_LOGE("GetAbiList error, abi list : %{public}s", abis.c_str());
         }
     }
-    if (targetAbi == "") {
-        // error
-    }
+    
     bool soExist = bundleExtractor.HasEntry(Profile::LIBS);
     if (soExist) {
+        APP_LOGD("so exist");
+        std::string path;
+        path.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
+            .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
+            .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
+            .append(targetLibName);
+        applicationInfo.nativeLibraryPath = path;
         if (isDefault) {
-            applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-                .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
-                .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
-                .append(Profile::ARM);
-            if (bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI)) {
-                applicationInfo.cpuAbi = Profile::ARM_EABI;
-            } else {
-                applicationInfo.cpuAbi = Profile::ARM_EABI_V7A;
-            }
+            applicationInfo.cpuAbi = bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI) ? Profile::ARM_EABI : Profile::ARM_EABI_V7A;
         } else {
-            applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-                .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
-                .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
-                .append(targetLibName);
             applicationInfo.cpuAbi = targetAbi;
         }
     } else {
+        APP_LOGD("so not exist");
         applicationInfo.nativeLibraryPath = "";
-        if (isDefault) {
-            applicationInfo.cpuAbi = Profile::ARM_EABI_V7A;
-        } else {
-            applicationInfo.cpuAbi = targetAbi;
-        }
+        applicationInfo.cpuAbi = isDefault ? Profile::ARM_EABI_V7A : targetAbi;
     }
+    APP_LOGD("nativeLibraryPath : %{public}s, cpuAbi : %{public}s",
+        applicationInfo.nativeLibraryPath.c_str(), applicationInfo.cpuAbi.c_str());
 
     applicationInfo.enabled = true;
     return true;

@@ -54,6 +54,7 @@ const std::string DATA_DIR = "files";
 const std::string CACHE_DIR = "cache";
 const std::string CACHES_DIR = "caches";
 const std::string SHARED_DIR = "shared";
+const std::string ABI_DEFAULT = "default";
 const std::string SHARED_PREFERENCE_DIR = "sharedPreference";
 const std::string TMP_SUFFIX = "_tmp";
 const std::string ASSETS_DIR = "assets";
