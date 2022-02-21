@@ -106,6 +106,14 @@ const std::set<std::string> AVAILABLE_LEVEL_SET = {
     "normal"
 };
 
+const std::map<std::string, std::string> ABI_MAP = {
+    {ARM_EABI, "arm"},
+    {ARM_EABI_V7A, "arm"},
+    {ARM64_V8A, "arm64"},
+    {X86, "x86"},
+    {X86_64, "x86_64"},
+};
+
 const std::map<std::string, LaunchMode> LAUNCH_MODE_MAP = {
     {"singleton", LaunchMode::SINGLETON},
     {"standard", LaunchMode::STANDARD},
@@ -1076,7 +1084,8 @@ bool CheckBundleNameIsValid(const std::string &bundleName)
     return true;
 }
 
-bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo, bool isPreInstallApp)
+bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo, bool isPreInstallApp,
+    const BundleExtractor &bundleExtractor)
 {
     APP_LOGD("transform ModuleJson to ApplicationInfo");
     applicationInfo.name = app.bundleName;
@@ -1151,6 +1160,45 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
             }
         }
     }
+
+    // handle so
+    std::string abis = GetAbiList();
+    APP_LOGD("xuhao abis : %{public}s", abis.c_str());
+    bool isDefault = abis.find("default") == 0;
+    std::string targetAbi;
+    std::string targetLibName;
+    for (const auto &item : Profile::ABI_MAP) {
+        if (abis.find(item.first) == 0) {
+            targetAbi = item.first;
+            targetLibName = item.second;
+            break;
+        }
+    }
+    if (targetAbi == "") {
+        // error
+    }
+    bool soExist = bundleExtractor.HasEntry(Profile::LIBS);
+    if (soExist) {
+        if (isDefault) {
+            applicationInfo.nativeLibraryPath = "/data/app/el1/bundle/public/" + applicationInfo.bundleName + "/lib/arm";
+            if (bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI)) {
+                applicationInfo.cpuAbi = Profile::ARM_EABI;
+            } else {
+                applicationInfo.cpuAbi = Profile::ARM_EABI_V7A;
+            }
+        } else {
+            applicationInfo.nativeLibraryPath = "/data/app/el1/bundle/public/" + applicationInfo.bundleName + "/lib/" + targetLibName;
+            applicationInfo.cpuAbi = targetAbi;
+        }
+    } else {
+        applicationInfo.nativeLibraryPath = "";
+        if (isDefault) {
+            applicationInfo.cpuAbi = Profile::ARM_EABI_V7A;
+        } else {
+            applicationInfo.cpuAbi = targetAbi;
+        }
+    }
+
     applicationInfo.enabled = true;
     return true;
 }
@@ -1351,7 +1399,8 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
     return true;
 }
 
-bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &innerBundleInfo)
+bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, const BundleExtractor &bundleExtractor,
+    InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGD("transform ModuleJson to InnerBundleInfo");
     if (!CheckBundleNameIsValid(moduleJson.app.bundleName)) {
@@ -1363,7 +1412,7 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &i
 
     ApplicationInfo applicationInfo;
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
-    ToApplicationInfo(moduleJson.app, applicationInfo, isPreInstallApp);
+    ToApplicationInfo(moduleJson.app, applicationInfo, isPreInstallApp, bundleExtractor);
 
     InnerModuleInfo innerModuleInfo;
     ToInnerModuleInfo(moduleJson, innerModuleInfo, applicationInfo.isSystemApp, isPreInstallApp);
@@ -1435,7 +1484,8 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, InnerBundleInfo &i
 }
 }  // namespace
 
-ErrCode ModuleProfile::TransformTo(const std::ostringstream &source, InnerBundleInfo &innerBundleInfo) const
+ErrCode ModuleProfile::TransformTo(const std::ostringstream &source, const BundleExtractor &bundleExtractor,
+    InnerBundleInfo &innerBundleInfo) const
 {
     APP_LOGD("transform module.json stream to InnerBundleInfo");
     Profile::ModuleJson moduleJson;
@@ -1452,7 +1502,7 @@ ErrCode ModuleProfile::TransformTo(const std::ostringstream &source, InnerBundle
         Profile::parseResult = ERR_OK;
         return ret;
     }
-    if (!ToInnerBundleInfo(moduleJson, innerBundleInfo)) {
+    if (!ToInnerBundleInfo(moduleJson, bundleExtractor, innerBundleInfo)) {
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     return ERR_OK;
