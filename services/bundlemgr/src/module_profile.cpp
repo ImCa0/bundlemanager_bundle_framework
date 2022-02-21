@@ -1171,7 +1171,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
     bool soExist = bundleExtractor.HasEntry(Constants::LIB_FOLDER_NAME);
     if (!soExist) {
         APP_LOGD("so not exist");
-        applicationInfo.nativeLibraryPath = "";
+        applicationInfo.nativeLibraryPath = Constants::EMPTY_STRING;
         std::string targetAbi = Profile::ARM_EABI_V7A;
         if (!isDefault) {
             for (const auto &item : Profile::ABI_MAP) {
@@ -1188,12 +1188,12 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
         std::string targetLibName = Profile::ARM;
         if (!isDefault) {
             std::vector<std::string> abiList;
-            SplitStr(abis, ABI_SEPARATOR, abiList, false, false);
+            SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
             for (const std::string &abi : abiList) {
                 std::string entryPath = Constants::LIB_FOLDER_NAME + Constants::PATH_SEPARATOR + abi;
                 if (Profile::ABI_MAP.find(abi) != Profile::ABI_MAP.end() && bundleExtractor.HasEntry(entryPath)) {
                     targetAbi = abi;
-                    targetLibName = Profile::ABI_MAP[abi];
+                    targetLibName = Profile::ABI_MAP.at(abi);
                     break;
                 }
             }
