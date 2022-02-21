@@ -1168,7 +1168,8 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
     bool isDefault = abis == Constants::ABI_DEFAULT;
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
 
-    bool soExist = bundleExtractor.HasEntry(Constants::LIB_FOLDER_NAME);
+    std::string libs = Constants::LIB_FOLDER_NAME + Constants::PATH_SEPARATOR;
+    bool soExist = bundleExtractor.HasEntry(libs);
     if (!soExist) {
         APP_LOGD("so not exist");
         applicationInfo.nativeLibraryPath = Constants::EMPTY_STRING;
@@ -1190,7 +1191,9 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
             std::vector<std::string> abiList;
             SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
             for (const std::string &abi : abiList) {
-                std::string entryPath = Constants::LIB_FOLDER_NAME + Constants::PATH_SEPARATOR + abi;
+                std::string entryPath;
+                entryPath.append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
+                    .append(abi).append(Constants::PATH_SEPARATOR);
                 if (Profile::ABI_MAP.find(abi) != Profile::ABI_MAP.end() && bundleExtractor.HasEntry(entryPath)) {
                     targetAbi = abi;
                     targetLibName = Profile::ABI_MAP.at(abi);
