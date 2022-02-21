@@ -1153,17 +1153,40 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         APP_LOGE("fail to extrace module dir, error is %{public}d", result);
         return result;
     }
-    std::string srcLibPath = "";
-    std::string targetLibPath = "";
-    result = InstalldClient::GetInstance()->AddNativeSo(srcLibPath, targetLibPath);
+    result = HandleNativeSo(info);
     if (result != ERR_OK) {
-        APP_LOGE("add native so failed, error is %{public}d", result);
+        APP_LOGE("handle native so failed, error : %{public}d", result);
         return result;
     }
     auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
     return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info)
+{
+    std::string bundleName = info.GetBundleName();
+    std::string moduleName = info.GetCurrentModulePackage();
+    APP_LOGD("begin to handle native so, bundleName : %{public}s, moduleName : %{public}s", bundleName, moduleName);
+
+    std:string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
+    std:string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
+    APP_LOGD("nativeLibraryPath : %{public}s, cpuAbi : %{public}s", nativeLibraryPath, cpuAbi);
+    if (nativeLibraryPath.empty()) {
+        APP_LOGD("native so not exist, skip");
+        return ERR_OK;
+    }
+
+    std::string srcLibPath;
+    srcLibPath.append(BUNDLE_CODE_DIR).append(PATH_SEPARATOR)
+        .append(bundleName).append(PATH_SEPARATOR)
+        .append(moduleName).append(PATH_SEPARATOR)
+        .append(LIB_FOLDER_NAME).append(PATH_SEPARATOR)
+        .append(cpuAbi).append(PATH_SEPARATOR);
+    APP_LOGD("srcLibPath : %{public}s", srcLibPath.c_str());
+
+    return InstalldClient::GetInstance()->HandleNativeSo(srcLibPath, nativeLibraryPath);
 }
 
 ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isUninstall) const

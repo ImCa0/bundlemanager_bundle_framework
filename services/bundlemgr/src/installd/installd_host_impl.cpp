@@ -393,7 +393,7 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
 #endif // WITH_SELINUX
 }
 
-ErrCode InstalldHostImpl::AddNativeSo(const std::string &srcLibPath, const std::string &targetLibPath)
+ErrCode InstalldHostImpl::HandleNativeSo(const std::string &srcLibPath, const std::string &targetLibPath)
 {
     return ERR_OK;
 }
