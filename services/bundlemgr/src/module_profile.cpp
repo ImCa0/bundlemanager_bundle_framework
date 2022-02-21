@@ -21,6 +21,7 @@
 #include "bundle_constants.h"
 #include "common_profile.h"
 #include "parameter.h"
+#include "string_ex.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -1164,44 +1165,46 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
 
     // handle so
     std::string abis = GetAbiList();
-    bool isDefault = abis.find(Constants::ABI_DEFAULT) == 0;
+    bool isDefault = abis == Constants::ABI_DEFAULT;
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
 
-    std::string targetAbi;
-    std::string targetLibName;
-    if (isDefault) {
-        targetLibName = Profile::ARM;
-    } else {
-        for (const auto &item : Profile::ABI_MAP) {
-            if (abis.find(item.first) == 0) {
-                targetAbi = item.first;
-                targetLibName = item.second;
-                break;
+    bool soExist = bundleExtractor.HasEntry(Constants::LIB_FOLDER_NAME);
+    if (!soExist) {
+        APP_LOGD("so not exist");
+        applicationInfo.nativeLibraryPath = "";
+        std::string targetAbi = Profile::ARM_EABI_V7A;
+        if (!isDefault) {
+            for (const auto &item : Profile::ABI_MAP) {
+                if (abis.find(item.first) == 0) {
+                    targetAbi = item.first;
+                    break;
+                }
             }
         }
-        if (targetAbi.empty()) {
-            APP_LOGE("GetAbiList error, abi list : %{public}s", abis.c_str());
-        }
-    }
-    
-    bool soExist = bundleExtractor.HasEntry(Profile::LIBS);
-    if (soExist) {
+        applicationInfo.cpuAbi = targetAbi;
+    } else {
         APP_LOGD("so exist");
+        std::string targetAbi = bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI_V7A) ? Profile::ARM_EABI_V7A : Profile::ARM_EABI;
+        std::string targetLibName = Profile::ARM;
+        if (!isDefault) {
+            std::vector<std::string> abiList;
+            SplitStr(abis, ABI_SEPARATOR, abiList, false, false);
+            for (const std::string &abi : abiList) {
+                std::string entryPath = Constants::LIB_FOLDER_NAME + Constants::PATH_SEPARATOR + abi;
+                if (Profile::ABI_MAP.find(abi) != Profile::ABI_MAP.end() && bundleExtractor.HasEntry(entryPath)) {
+                    targetAbi = abi;
+                    targetLibName = Profile::ABI_MAP[abi];
+                    break;
+                }
+            }
+        }
         std::string path;
         path.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
             .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
             .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
             .append(targetLibName);
         applicationInfo.nativeLibraryPath = path;
-        if (isDefault) {
-            applicationInfo.cpuAbi = bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI) ? Profile::ARM_EABI : Profile::ARM_EABI_V7A;
-        } else {
-            applicationInfo.cpuAbi = targetAbi;
-        }
-    } else {
-        APP_LOGD("so not exist");
-        applicationInfo.nativeLibraryPath = "";
-        applicationInfo.cpuAbi = isDefault ? Profile::ARM_EABI_V7A : targetAbi;
+        applicationInfo.cpuAbi = targetAbi;
     }
     APP_LOGD("nativeLibraryPath : %{public}s, cpuAbi : %{public}s",
         applicationInfo.nativeLibraryPath.c_str(), applicationInfo.cpuAbi.c_str());
