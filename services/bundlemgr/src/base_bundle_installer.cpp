@@ -1169,10 +1169,10 @@ ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info)
     std::string bundleName = info.GetBundleName();
     std::string moduleName = info.GetCurrentModulePackage();
     APP_LOGD("begin to handle native so, bundleName : %{public}s, moduleName : %{public}s",
-        bundleName.c_str(), moduleNamec_str());
+        bundleName.c_str(), moduleName.c_str());
 
-    std:string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
-    std:string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
+    std::string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
+    std::string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
     APP_LOGD("nativeLibraryPath : %{public}s, cpuAbi : %{public}s", nativeLibraryPath.c_str(), cpuAbi.c_str());
     if (nativeLibraryPath.empty()) {
         APP_LOGD("native so not exist, skip");

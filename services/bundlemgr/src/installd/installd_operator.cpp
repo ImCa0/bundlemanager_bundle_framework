@@ -29,6 +29,7 @@
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
 #include "directory_ex.h"
+#include "file_ex.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -344,18 +345,21 @@ bool InstalldOperator::CopyNativeSo(const std::string &srcLibPath, const std::st
 {
     std::vector<std::string> nativeSoList;
     GetDirFiles(srcLibPath, nativeSoList);
+    size_t pos = srcLibPath.size();
+    std::vector<char> content;
     for (const std::string &fileName : nativeSoList) {
-        std::ofstream fileStream;
-        fileStream.open(fileName, std::ios_base::out | std::ios_base::binary);
-        if (!fileStream.is_open()) {
-            APP_LOGE("fail to open %{public}s file to write", fileName.c_str());
+        if (!OHOS::LoadBufferFromFile(fileName, content)) {
+            APP_LOGE("LoadBufferFromFile failed, fileName : ", fileName.c_str());
             continue;
         }
-        fileStream.clear();
-        fileStream.close();
+        std::string targetFileName = targetLibPath + fileName.substr(pos);
+        if (!OHOS::SaveBufferToFile(targetFileName, content, true)) {
+            APP_LOGE("SaveBufferToFile failed, targetFileName : ", targetFileName.c_str());
+            continue;
+        }
         mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
         if (!OHOS::ChangeModeFile(fileName, mode)) {
-            APP_LOGE("change mode failed");
+            APP_LOGE("change mode failed, fileName : ", fileName.c_str());
         }
     }
     return true;
