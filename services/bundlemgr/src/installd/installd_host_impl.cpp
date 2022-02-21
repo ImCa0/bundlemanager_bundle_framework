@@ -395,7 +395,7 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
 
 ErrCode InstalldHostImpl::AddNativeSo(const std::string &srcLibPath, const std::string &targetLibPath)
 {
-
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

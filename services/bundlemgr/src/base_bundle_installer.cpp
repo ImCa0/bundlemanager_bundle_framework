@@ -1153,6 +1153,13 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         APP_LOGE("fail to extrace module dir, error is %{public}d", result);
         return result;
     }
+    std::string srcLibPath = "";
+    std::string targetLibPath = "";
+    result = InstalldClient::GetInstance()->AddNativeSo(srcLibPath, targetLibPath);
+    if (result != ERR_OK) {
+        APP_LOGE("add native so failed, error is %{public}d", result);
+        return result;
+    }
     auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
