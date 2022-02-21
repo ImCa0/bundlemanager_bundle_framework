@@ -353,19 +353,19 @@ bool InstalldOperator::CopyNativeSo(const std::string &srcLibPath, const std::st
 
     for (const std::string &fileName : nativeSoList) {
         if (!OHOS::LoadBufferFromFile(fileName, content)) {
-            APP_LOGE("LoadBufferFromFile failed, fileName : ", fileName.c_str());
+            APP_LOGE("LoadBufferFromFile failed, fileName : %{public}s", fileName.c_str());
             continue;
         }
         std::string targetFileName = targetLibPath + fileName.substr(pos);
         if (!OHOS::SaveBufferToFile(targetFileName, content, true)) {
-            APP_LOGE("SaveBufferToFile failed, targetFileName : ", targetFileName.c_str());
+            APP_LOGE("SaveBufferToFile failed, targetFileName : %{public}s", targetFileName.c_str());
             continue;
         }
         if (!OHOS::ChangeModeFile(targetFileName, mode)) {
-            APP_LOGE("change mode failed, targetFileName : ", targetFileName.c_str());
+            APP_LOGE("change mode failed, targetFileName : %{public}s", targetFileName.c_str());
             continue;
         }
-        APP_LOGD("copy native so success, targetFileName : ", targetFileName.c_str());
+        APP_LOGD("copy native so success, targetFileName : %{public}s", targetFileName.c_str());
     }
 
     APP_LOGD("copy native so finish");
