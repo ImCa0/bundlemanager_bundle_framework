@@ -339,5 +339,24 @@ int64_t InstalldOperator::GetDiskUsageFromPath(const std::vector<std::string> &p
     }
     return fileSize;
 }
+
+bool InstalldOperator::CopyNativeSo(const std::string &srcLibPath, const std::string &targetLibPath)
+{
+    std::vector<std::string> nativeSoList;
+    GetDirFiles(srcLibPath, nativeSoList);
+    for (const std::string &fileName : nativeSoList) {
+        std::ofstream fileStream;
+        fileStream.open(fileName, std::ios_base::out | std::ios_base::binary);
+        if (!fileStream.is_open()) {
+            APP_LOGE("fail to open %{public}s file to write", fileName.c_str());
+            continue;
+        }
+        mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
+        if (!OHOS::ChangeModeFile(fileName, mode)) {
+            APP_LOGE("change mode failed");
+        }
+    }
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -1168,22 +1168,23 @@ ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info)
 {
     std::string bundleName = info.GetBundleName();
     std::string moduleName = info.GetCurrentModulePackage();
-    APP_LOGD("begin to handle native so, bundleName : %{public}s, moduleName : %{public}s", bundleName, moduleName);
+    APP_LOGD("begin to handle native so, bundleName : %{public}s, moduleName : %{public}s",
+        bundleName.c_str(), moduleNamec_str());
 
     std:string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
     std:string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
-    APP_LOGD("nativeLibraryPath : %{public}s, cpuAbi : %{public}s", nativeLibraryPath, cpuAbi);
+    APP_LOGD("nativeLibraryPath : %{public}s, cpuAbi : %{public}s", nativeLibraryPath.c_str(), cpuAbi.c_str());
     if (nativeLibraryPath.empty()) {
         APP_LOGD("native so not exist, skip");
         return ERR_OK;
     }
 
     std::string srcLibPath;
-    srcLibPath.append(BUNDLE_CODE_DIR).append(PATH_SEPARATOR)
-        .append(bundleName).append(PATH_SEPARATOR)
-        .append(moduleName).append(PATH_SEPARATOR)
-        .append(LIB_FOLDER_NAME).append(PATH_SEPARATOR)
-        .append(cpuAbi).append(PATH_SEPARATOR);
+    srcLibPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
+        .append(bundleName).append(Constants::PATH_SEPARATOR)
+        .append(moduleName).append(Constants::PATH_SEPARATOR)
+        .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
+        .append(cpuAbi).append(Constants::PATH_SEPARATOR);
     APP_LOGD("srcLibPath : %{public}s", srcLibPath.c_str());
 
     return InstalldClient::GetInstance()->HandleNativeSo(srcLibPath, nativeLibraryPath);

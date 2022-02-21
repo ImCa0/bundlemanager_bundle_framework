@@ -407,8 +407,11 @@ ErrCode InstalldHostImpl::HandleNativeSo(const std::string &srcLibPath, const st
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
     }
-    // copy so to targetLibPath
-    // modify so DAC
+    // copy so to targetLibPath, modify so DAC
+    if (!InstalldOperator::CopyNativeSo(srcLibPath, targetLibPath)) {
+        APP_LOGE("copy native so failed", targetLibPath.c_str());
+        return ERR_APPEXECFWK_INSTALLD_EXTRACT_FILES_FAILED;
+    }
     return ERR_OK;
 }
 }  // namespace AppExecFwk
