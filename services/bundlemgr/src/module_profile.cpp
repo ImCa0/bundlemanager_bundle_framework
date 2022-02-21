@@ -1163,7 +1163,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
 
     // handle so
     std::string abis = GetAbiList();
-    APP_LOGD("xuhao abis : %{public}s", abis.c_str());
+    APP_LOGD("abi list : %{public}s", abis.c_str());
     bool isDefault = abis.find("default") == 0;
     std::string targetAbi;
     std::string targetLibName;
