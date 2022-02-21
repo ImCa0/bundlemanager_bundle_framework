@@ -395,6 +395,20 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
 
 ErrCode InstalldHostImpl::HandleNativeSo(const std::string &srcLibPath, const std::string &targetLibPath)
 {
+    APP_LOGD("srcLibPath : %{public}s, targetLibPath : %{public}s", srcLibPath, targetLibPath);
+    if (srcLibPath.empty() || targetLibPath.empty()) {
+        APP_LOGE("Calling the function HandleNativeSo with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    // create dir if not exist
+    if (!InstalldOperator::IsExistDir(targetLibPath)) {
+        if (!InstalldOperator::MkRecursiveDir(targetLibPath, true)) {
+            APP_LOGE("create targetLibPath %{public}s failed", targetLibPath.c_str());
+            return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
+        }
+    }
+    // copy so to targetLibPath
+    // modify so DAC
     return ERR_OK;
 }
 }  // namespace AppExecFwk

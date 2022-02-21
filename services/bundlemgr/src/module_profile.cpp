@@ -1180,7 +1180,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
     bool soExist = bundleExtractor.HasEntry(Profile::LIBS);
     if (soExist) {
         if (isDefault) {
-            applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR);
+            applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
                 .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
                 .append(LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
                 .append(Profile::ARM);
@@ -1190,7 +1190,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
                 applicationInfo.cpuAbi = Profile::ARM_EABI_V7A;
             }
         } else {
-            applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR);
+            applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
                 .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
                 .append(LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
                 .append(targetLibName);
