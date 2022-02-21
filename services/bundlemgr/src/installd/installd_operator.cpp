@@ -351,6 +351,8 @@ bool InstalldOperator::CopyNativeSo(const std::string &srcLibPath, const std::st
             APP_LOGE("fail to open %{public}s file to write", fileName.c_str());
             continue;
         }
+        fileStream.clear();
+        fileStream.close();
         mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
         if (!OHOS::ChangeModeFile(fileName, mode)) {
             APP_LOGE("change mode failed");

@@ -409,7 +409,7 @@ ErrCode InstalldHostImpl::HandleNativeSo(const std::string &srcLibPath, const st
     }
     // copy so to targetLibPath, modify so DAC
     if (!InstalldOperator::CopyNativeSo(srcLibPath, targetLibPath)) {
-        APP_LOGE("copy native so failed", targetLibPath.c_str());
+        APP_LOGE("copy native so failed");
         return ERR_APPEXECFWK_INSTALLD_EXTRACT_FILES_FAILED;
     }
     return ERR_OK;
