@@ -1182,7 +1182,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
         if (isDefault) {
             applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
                 .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
-                .append(LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
+                .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
                 .append(Profile::ARM);
             if (bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI)) {
                 applicationInfo.cpuAbi = Profile::ARM_EABI;
@@ -1192,7 +1192,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
         } else {
             applicationInfo.nativeLibraryPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
                 .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
-                .append(LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
+                .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
                 .append(targetLibName);
             applicationInfo.cpuAbi = targetAbi;
         }
