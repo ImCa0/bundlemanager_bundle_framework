@@ -400,6 +400,10 @@ ErrCode InstalldHostImpl::HandleNativeSo(const std::string &srcLibPath, const st
         APP_LOGE("Calling the function HandleNativeSo with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
+    if (!InstalldOperator::IsExistDir(srcLibPath)) {
+        APP_LOGW("srcLibPath : %{public}s not exist", srcLibPath.c_str());
+        return ERR_OK;
+    }
     // create dir if not exist
     if (!InstalldOperator::IsExistDir(targetLibPath)) {
         if (!InstalldOperator::MkRecursiveDir(targetLibPath, true)) {

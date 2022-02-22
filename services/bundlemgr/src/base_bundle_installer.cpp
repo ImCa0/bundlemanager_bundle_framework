@@ -817,6 +817,11 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         APP_LOGE("extract module failed");
         return result;
     }
+    result = HandleNativeSo(info, modulePath);
+    if (result != ERR_OK) {
+        APP_LOGE("handle native so failed, error : %{public}d", result);
+        return result;
+    }
 
     result = CreateModuleDataDir(info);
     if (result != ERR_OK) {
@@ -929,6 +934,11 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         APP_LOGE("extract module and rename failed");
         return result;
     }
+    result = HandleNativeSo(newInfo, modulePath);
+    if (result != ERR_OK) {
+        APP_LOGE("handle native so failed, error : %{public}d", result);
+        return result;
+    }
     ScopeGuard moduleGuard([&] { RemoveModuleDir(modulePath); });
     result = CreateModuleDataDir(newInfo);
     if (result != ERR_OK) {
@@ -1019,6 +1029,11 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     ErrCode result = ExtractModule(newInfo, moduleTmpDir_);
     if (result != ERR_OK) {
         APP_LOGE("extract module and rename failed");
+        return result;
+    }
+    result = HandleNativeSo(newInfo, moduleTmpDir_);
+    if (result != ERR_OK) {
+        APP_LOGE("handle native so failed, error : %{public}d", result);
         return result;
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_SUCCESS)) {
@@ -1153,23 +1168,16 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         APP_LOGE("fail to extrace module dir, error is %{public}d", result);
         return result;
     }
-    result = HandleNativeSo(info);
-    if (result != ERR_OK) {
-        APP_LOGE("handle native so failed, error : %{public}d", result);
-        return result;
-    }
     auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info)
+ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info, const std::string &moduleDir)
 {
-    std::string bundleName = info.GetBundleName();
-    std::string moduleName = info.GetCurrentModulePackage();
     APP_LOGD("begin to handle native so, bundleName : %{public}s, moduleName : %{public}s",
-        bundleName.c_str(), moduleName.c_str());
+        info.GetBundleName().c_str(), info.GetCurrentModulePackage().c_str());
 
     std::string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
     std::string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
@@ -1184,9 +1192,7 @@ ErrCode BaseBundleInstaller::HandleNativeSo(const InnerBundleInfo &info)
     }
 
     std::string srcLibPath;
-    srcLibPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-        .append(bundleName).append(Constants::PATH_SEPARATOR)
-        .append(moduleName).append(Constants::PATH_SEPARATOR)
+    srcLibPath.append(moduleDir).append(Constants::PATH_SEPARATOR)
         .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
         .append(cpuAbi).append(Constants::PATH_SEPARATOR);
     APP_LOGD("srcLibPath : %{public}s", srcLibPath.c_str());
