@@ -54,8 +54,6 @@ const std::string DATA_DIR = "files";
 const std::string CACHE_DIR = "cache";
 const std::string CACHES_DIR = "caches";
 const std::string SHARED_DIR = "shared";
-const std::string ABI_DEFAULT = "default";
-const std::string ABI_SEPARATOR = ",";
 const std::string SHARED_PREFERENCE_DIR = "sharedPreference";
 const std::string TMP_SUFFIX = "_tmp";
 const std::string ASSETS_DIR = "assets";
@@ -100,6 +98,29 @@ constexpr int PERMISSION_NOT_GRANTED = -1;
 constexpr int DUMP_INDENT = 4;
 constexpr unsigned int INSTALLD_UMASK = 0000;
 constexpr unsigned int PERMISSION_COMPATIBLE_API_VERSION = 7;
+
+// native so
+const std::string ABI_DEFAULT = "default";
+const std::string ABI_SEPARATOR = ",";
+const std::string ARM_EABI = "armeabi";
+const std::string ARM_EABI_V7A = "armeabi-v7a";
+const std::string ARM64_V8A = "arm64-v8a";
+const std::string X86 = "x86";
+const std::string X86_64 = "x86_64";
+const std::string LIBS = "libs/";
+const std::string LIBS_ARM_EABI = "libs/armeabi/";
+const std::string LIBS_ARM_EABI_V7A = "libs/armeabi-v7a/";
+const std::string LIBS_ARM64_V8A = "libs/arm64-v8a/";
+const std::string LIBS_X86 = "libs/x86/";
+const std::string LIBS_X86_64 = "libs/x86_64/";
+const std::string ARM = "arm";
+const std::map<std::string, std::string> ABI_MAP = {
+    {ARM_EABI, "arm"},
+    {ARM_EABI_V7A, "arm"},
+    {ARM64_V8A, "arm64"},
+    {X86, "x86"},
+    {X86_64, "x86_64"},
+};
 
 // uid and gid
 constexpr int32_t INVALID_UID = -1;

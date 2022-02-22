@@ -107,14 +107,6 @@ const std::set<std::string> AVAILABLE_LEVEL_SET = {
     "normal"
 };
 
-const std::map<std::string, std::string> ABI_MAP = {
-    {ARM_EABI, "arm"},
-    {ARM_EABI_V7A, "arm"},
-    {ARM64_V8A, "arm64"},
-    {X86, "x86"},
-    {X86_64, "x86_64"},
-};
-
 const std::map<std::string, LaunchMode> LAUNCH_MODE_MAP = {
     {"singleton", LaunchMode::SINGLETON},
     {"standard", LaunchMode::STANDARD},
@@ -1168,14 +1160,13 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
     bool isDefault = abis == Constants::ABI_DEFAULT;
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
 
-    std::string libs = Constants::LIB_FOLDER_NAME + Constants::PATH_SEPARATOR;
-    bool soExist = bundleExtractor.HasEntry(libs);
+    bool soExist = bundleExtractor.IsDirExist(Constants::LIBS);
     if (!soExist) {
         APP_LOGD("so not exist");
         applicationInfo.nativeLibraryPath = Constants::EMPTY_STRING;
-        std::string targetAbi = Profile::ARM_EABI_V7A;
+        std::string targetAbi = Constants::ARM_EABI_V7A;
         if (!isDefault) {
-            for (const auto &item : Profile::ABI_MAP) {
+            for (const auto &item : Constants::ABI_MAP) {
                 if (abis.find(item.first) == 0) {
                     targetAbi = item.first;
                     break;
@@ -1185,18 +1176,17 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
         applicationInfo.cpuAbi = targetAbi;
     } else {
         APP_LOGD("so exist");
-        std::string targetAbi = bundleExtractor.HasEntry(Profile::LIBS_ARM_EABI_V7A) ? Profile::ARM_EABI_V7A : Profile::ARM_EABI;
-        std::string targetLibName = Profile::ARM;
+        std::string targetAbi = bundleExtractor.IsDirExist(Constants::LIBS_ARM_EABI_V7A) ? Constants::ARM_EABI_V7A : Constants::ARM_EABI;
+        std::string targetLibName = Constants::ARM;
         if (!isDefault) {
             std::vector<std::string> abiList;
             SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
             for (const std::string &abi : abiList) {
                 std::string entryPath;
-                entryPath.append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
-                    .append(abi).append(Constants::PATH_SEPARATOR);
-                if (Profile::ABI_MAP.find(abi) != Profile::ABI_MAP.end() && bundleExtractor.HasEntry(entryPath)) {
+                entryPath.append(Constants::LIBS).append(abi).append(Constants::PATH_SEPARATOR);
+                if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(entryPath)) {
                     targetAbi = abi;
-                    targetLibName = Profile::ABI_MAP.at(abi);
+                    targetLibName = Constants::ABI_MAP.at(abi);
                     break;
                 }
             }
@@ -1205,7 +1195,7 @@ bool ToApplicationInfo(const Profile::App &app, ApplicationInfo &applicationInfo
         path.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
             .append(applicationInfo.bundleName).append(Constants::PATH_SEPARATOR)
             .append(Constants::LIB_FOLDER_NAME).append(Constants::PATH_SEPARATOR)
-            .append(targetLibName);
+            .append(targetLibName).append(Constants::PATH_SEPARATOR);
         applicationInfo.nativeLibraryPath = path;
         applicationInfo.cpuAbi = targetAbi;
     }

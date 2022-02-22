@@ -289,15 +289,6 @@ const std::string KEY_VOIP = "voip";
 const std::string KEY_TASK_KEEPING = "taskKeeping";
 const std::string KEY_PICTURE_IN_PICTURE = "pictureInPicture";
 const std::string KEY_SCREEN_FETCH = "screenFetch";
-
-// native so
-const std::string LIBS = "libs";
-const std::string ARM_EABI = "libs/armeabi";
-const std::string ARM_EABI_V7A = "libs/armeabi-v7a";
-const std::string ARM64_V8A = "libs/arm64-v8a";
-const std::string X86 = "libs/x86";
-const std::string X86_64 = "libs/x86_64";
-const std::string ARM = "arm";
 }  // namespace ProfileReader
 
 namespace Profile {
@@ -412,19 +403,6 @@ const std::string DEFINEPERMISSION_AVAILABLE_LEVEL_DEFAULT_VALUE = "normal";
 const std::string AVAILABLELEVEL_NORMAL = "normal";
 const std::string AVAILABLELEVEL_SYSTEM_BASIC = "system_basic";
 const std::string AVAILABLELEVEL_SYSTEM_CORE = "system_core";
-// native so
-const std::string LIBS = "libs";
-const std::string ARM_EABI = "armeabi";
-const std::string ARM_EABI_V7A = "armeabi-v7a";
-const std::string ARM64_V8A = "arm64-v8a";
-const std::string X86 = "x86";
-const std::string X86_64 = "x86_64";
-const std::string LIBS_ARM_EABI = "libs/armeabi";
-const std::string LIBS_ARM_EABI_V7A = "libs/armeabi-v7a/";
-const std::string LIBS_ARM64_V8A = "libs/arm64-v8a";
-const std::string LIBS_X86 = "libs/x86";
-const std::string LIBS_X86_64 = "libs/x86_64";
-const std::string ARM = "arm";
 
 extern thread_local int32_t parseResult;
 }  // namespace Profile
