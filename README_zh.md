@@ -108,7 +108,6 @@ bundle.getApplicationInfo('com.example.myapplicationInstall', 8, 0).then((data) 
 
 * 示例
 
-```
 bundle.getApplicationInfo('com.example.myapplicationInstall', 8, 0, OnReceiveEvent);
 
 function OnReceiveEvent(err, data) {
