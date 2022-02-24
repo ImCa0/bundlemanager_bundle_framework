@@ -329,6 +329,38 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
     return false;
 }
 
+bool BundleDataMgr::ExplicitGetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+{
+    APP_LOGD("bundleName:%{public}s, abilityName:%{public}s", bundleName.c_str(), abilityName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+    if (!GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, innerBundleInfo)) {
+        APP_LOGE("GetInnerBundleInfo failed");
+        return false;
+    }
+    auto ability = innerBundleInfo.FindAbilityInfoByName(bundleName, abilityName);
+    if (!ability) {
+        APP_LOGE("ability not found");
+        return false;
+    }
+    abilityInfo = (*ability);
+    return true;
+}
+
+bool BundleDataMgr::GetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+{
+    APP_LOGI("Service BundleDataMgr GetAbilityInfo start");
+    if (bundleName.empty() || abilityName.empty()) {
+        return false;
+    }
+    bool ret = ExplicitGetAbilityInfo(bundleName, abilityName, abilityInfo);
+    if (ret == false) {
+        APP_LOGE("explicit getAbilityInfo error");
+        return false;
+    }
+    return true;
+}
+
 bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo) const
 {
     int32_t requestUserId = GetUserId(userId);
@@ -1381,8 +1413,6 @@ bool BundleDataMgr::GetInnerBundleInfo(
         APP_LOGE("bundleName or deviceId empty");
         return false;
     }
-
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());

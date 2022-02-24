@@ -66,6 +66,15 @@ public:
     ~BundleDataMgr();
 
     /**
+     * @brief Obtains the AbilityInfo based on a given bundle name through the proxy object.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param abilityName Indicates the application ability name to be queried.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    bool GetAbilityInfo(
+        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo);
+    /**
      * @brief Boot query persistent storage.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
@@ -742,6 +751,8 @@ private:
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags,
         const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+    bool ExplicitGetAbilityInfo(
+        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo);
     bool ExplicitQueryAbilityInfo(const std::string &bundleName, const std::string &abilityName,
         int32_t flags, int32_t userId, AbilityInfo &abilityInfo) const;
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,

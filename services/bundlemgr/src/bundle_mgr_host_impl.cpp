@@ -30,6 +30,16 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+bool BundleMgrHostImpl::GetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->GetAbilityInfo(bundleName, abilityName, abilityInfo);
+}
+
 bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
 {
