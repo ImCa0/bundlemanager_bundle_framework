@@ -33,6 +33,15 @@ public:
     explicit BundleMgrProxy(const sptr<IRemoteObject> &impl);
     virtual ~BundleMgrProxy() override;
     /**
+     * @brief Obtains the AbilityInfo based on a given bundle name through the proxy object.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param abilityName Indicates the application ability name to be queried.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    virtual bool GetAbilityInfo(
+        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo) override;
+    /**
      * @brief Obtains the ApplicationInfo based on a given bundle name through the proxy object.
      * @param appName Indicates the application bundle name to be queried.
      * @param flag Indicates the flag used to specify information contained

@@ -405,17 +405,18 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
         RemoveInfo(bundleName_, "");
         return;
     }
-    InnerBundleInfo preInfo;
-    bool isExist = false;
-    if (!GetInnerBundleInfo(preInfo, isExist) || !isExist) {
-        APP_LOGI("finish rollback due to install failed");
-        return;
-    }
+    InnerBundleInfo preInfo = oldInfo;
     for (const auto &info : newInfos) {
         RollBack(info.second, oldInfo);
     }
     // need delete definePermissions and requestPermissions
-    ErrCode ret = UpdateDefineAndRequestPermissions(preInfo, oldInfo);
+    InnerBundleInfo innerBundleInfo;
+    bool isExist = false;
+    if (!GetInnerBundleInfo(innerBundleInfo, isExist) || !isExist) {
+        APP_LOGI("finish rollback due to install failed");
+        return;
+    }
+    ErrCode ret = UpdateDefineAndRequestPermissions(preInfo, innerBundleInfo);
     if (ret != ERR_OK) {
         return;
     }
