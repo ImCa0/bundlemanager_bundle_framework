@@ -59,7 +59,6 @@ ohos_shared_library("appexecfwk_base") {
 
   external_deps = [
     "hiviewdfx_hilog_native:libhilog",
-    "ipc:ipc_core",
     "utils_base:utils",
   ]
 
