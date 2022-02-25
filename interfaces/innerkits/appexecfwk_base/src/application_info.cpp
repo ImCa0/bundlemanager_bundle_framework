@@ -20,7 +20,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "message_parcel.h"
 #include "nlohmann/json.hpp"
 #include "parcel_macro.h"
 #include "string_ex.h"
