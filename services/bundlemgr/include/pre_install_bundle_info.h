@@ -92,6 +92,17 @@ public:
         }
     }
     /**
+     * @brief Add bundle path.
+     * @param bundlePath bundle path.
+     */
+    void DeleteBundlePath(const std::string &bundlePath)
+    {
+        auto iter = std::find(bundlePaths_.begin(), bundlePaths_.end(), bundlePath);
+        if (iter != bundlePaths_.end()) {
+            bundlePaths_.erase(iter);
+        }
+    }
+    /**
      * @brief Get AppType.
      * @return Returns the AppType.
      */

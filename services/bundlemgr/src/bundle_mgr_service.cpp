@@ -117,7 +117,6 @@ bool BundleMgrService::Init()
     }
 
     APP_LOGI("init begin");
-
     if (!runner_) {
         runner_ = EventRunner::Create(Constants::BMS_SERVICE_NAME);
         if (!runner_) {
@@ -170,6 +169,7 @@ bool BundleMgrService::Init()
         handler_->SendEvent(BMSEventHandler::BUNDLE_SCAN_START);
         needToScan_ = true;
     } else {
+        CheckAllUser();
         APP_LOGD("Reboot start scan");
         handler_->SendEvent(BMSEventHandler::BUNDLE_REBOOT_SCAN_START);
     }
@@ -179,11 +179,12 @@ bool BundleMgrService::Init()
         cloneMgr_ = std::make_shared<BundleCloneMgr>();
     }
     APP_LOGI("create BundleCloneMgr success");
+
     if (!deviceManager_) {
         APP_LOGI("Create device manager");
         deviceManager_ = std::make_shared<BmsDeviceManager>();
     }
-    CheckAllUser();
+
     ready_ = true;
     APP_LOGI("init end success");
     return true;
