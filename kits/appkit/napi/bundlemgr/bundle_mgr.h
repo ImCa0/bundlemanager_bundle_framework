@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -44,6 +44,7 @@ struct QueryParameter {
 
 struct BundleOptions {
     int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::string networkId;
 };
 
 struct AsyncAbilityInfoCallbackInfo {
@@ -71,6 +72,7 @@ struct AsyncAbilityInfosCallbackInfo {
     bool ret = false;
     int32_t err = 0;
     std::string message;
+    napi_callback_info info;
 };
 
 struct AsyncBundleInfoCallbackInfo {
@@ -81,6 +83,7 @@ struct AsyncBundleInfoCallbackInfo {
     std::string param;
     int32_t flags = 0;
     OHOS::AppExecFwk::BundleInfo bundleInfo;
+    OHOS::AppExecFwk::DistributedBundleInfo distributedBundleInfo;
     bool ret = false;
     int32_t err = 0;
     std::string message;
@@ -147,18 +150,6 @@ struct AsyncAbilityLabelCallbackInfo {
     std::string bundleName;
     std::string className;
     std::string abilityLabel;
-    int32_t err = 0;
-    std::string message;
-};
-
-struct AsyncAbilityIconCallbackInfo {
-    napi_env env;
-    napi_async_work asyncWork;
-    napi_deferred deferred;
-    napi_ref callback = 0;
-    std::string bundleName;
-    std::string className;
-    std::string abilityIcon;
     int32_t err = 0;
     std::string message;
 };
@@ -348,6 +339,7 @@ struct AppPrivilegeLevel {
 };
 
 extern thread_local napi_ref g_classBundleInstaller;
+napi_value WrapVoidToJS(napi_env env);
 
 napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
@@ -368,8 +360,14 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info);
 napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info);
 napi_value GetShortcutInfos(napi_env env, napi_callback_info info);
 napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info);
+/**
+ * @brief Gets the specified ability label
+ *
+ * @param env env of napi
+ * @param info callback info of napi
+ * @return napi_value
+ */
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info);
-napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
 napi_value RegisterAllPermissionsChanged(napi_env env, napi_callback_info info);
 napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info);
 napi_value ClearBundleCache(napi_env env, napi_callback_info info);
@@ -378,10 +376,31 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value GetAppPrivilegeLevel(napi_env env, napi_callback_info info);
 napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info);
 napi_value GetNameForUid(napi_env env, napi_callback_info info);
+/**
+ * @brief Get  the gids list by bundleName
+ *
+ * @param env env of napi
+ * @param info callback info of napi
+ * @return napi_value
+ */
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
+/**
+ * @brief Get whether to enable a specified ability
+ *
+ * @param env env of napi
+ * @param info callback info of napi
+ * @return napi_value
+ */     
 napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
+/**
+ * @brief Get whether to enable a specified application
+ *
+ * @param env env of napi
+ * @param info callback info of napi
+ * @return napi_value
+ */
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
-bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo &abilityInfo);
+bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 void CreateAbilityTypeObject(napi_env env, napi_value value);
 void CreateAbilitySubTypeObject(napi_env env, napi_value value);
 void CreateDisplayOrientationObject(napi_env env, napi_value value);
@@ -398,6 +417,6 @@ void CreateBundleFlagObject(napi_env env, napi_value value);
 void CreateInstallErrorCodeObject(napi_env env, napi_value value);
 void CreateExtensionAbilityTypeObject(napi_env env, napi_value value);
 void CreateExtensionFlagObject(napi_env env, napi_value value);
-} // namespace AppExecFwk
-} // namespace OHOS
+}  // namespace AppExecFwk
+}  // namespace OHOS
 #endif /* BUNDLE_MGR_H */

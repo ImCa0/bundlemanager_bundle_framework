@@ -38,6 +38,7 @@
 #include "module_usage_record.h"
 #include "on_permission_changed_callback_interface.h"
 #include "preinstall_data_storage.h"
+#include "resource_manager.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -72,8 +73,7 @@ public:
      * @param abilityInfo Indicates the obtained AbilityInfo object.
      * @return Returns true if the application is successfully obtained; returns false otherwise.
      */
-    bool GetAbilityInfo(
-        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo);
+    bool GetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo);
     /**
      * @brief Boot query persistent storage.
      * @return Returns true if this function is successfully called; returns false otherwise.
@@ -295,12 +295,19 @@ public:
      */
     bool QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInfos) const;
     /**
+     * @brief Obtains the BundleInfo of all keep-alive applications in the system.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @return Returns true if the BundleInfos is successfully obtained; returns false otherwise.
+     */
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> GetResourceManager(
+        const AppExecFwk::BundleInfo &bundleInfos);
+    /**
      * @brief Obtains the label of a specified ability.
      * @param bundleName Indicates the bundle name.
      * @param className Indicates the ability class name.
      * @return Returns the label of the ability if exist; returns empty string otherwise.
      */
-    std::string GetAbilityLabel(const std::string &bundleName, const std::string &className) const;
+    std::string GetAbilityLabel(const std::string &bundleName, const std::string &className);
     /**
      * @brief Obtains the Want for starting the main ability of an application based on the given bundle name.
      * @param bundleName Indicates the bundle name.
@@ -768,6 +775,9 @@ private:
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
     void GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &einfos) const;
+
+    void MakeHmdfsConfig(const std::string &bundleName, int32_t bundleId) const;
+    void RemoveHmdfsConfig(const std::string &bundleName) const;
 
 private:
     mutable std::mutex bundleInfoMutex_;
