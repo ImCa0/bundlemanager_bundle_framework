@@ -193,7 +193,8 @@ public:
      * @param abilityName Indicates the ability name
      * @return Returns the AbilityInfo object if find it; returns null otherwise.
      */
-    std::optional<AbilityInfo> FindAbilityInfoByName(const std::string &bundleName, const std::string &abilityName) const;
+    std::optional<AbilityInfo> FindAbilityInfoByName(
+        const std::string &bundleName, const std::string &abilityName) const;
     /**
      * @brief Find abilityInfo by bundle name and ability name.
      * @param bundleName Indicates the bundle name.

@@ -30,7 +30,8 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-bool BundleMgrHostImpl::GetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+bool BundleMgrHostImpl::GetAbilityInfo(
+    const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -500,12 +501,11 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
         return false;
     }
     ApplicationInfo applicationInfo;
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+    if (!GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO,
+        userId, applicationInfo)) {
+        APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
         return false;
     }
-    dataMgr->GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, applicationInfo);
     std::string rootDir = applicationInfo.dataDir;
     auto cleanCache = [this, rootDir, cleanCacheCallback]() {
         std::vector<std::string> caches;

@@ -17,6 +17,10 @@
 
 #include <chrono>
 #include <cinttypes>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -34,6 +38,13 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+constexpr std::string_view ABILTY_NAME = "abilityName";
+const std::string HMDFS_CONFIG_PATH {"/config/hmdfs/"};
+const std::string BUNDLE_ID_FILE = { "bid" };
+const std::string PATH_SEPERATE {"/"};
+}
+
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -318,25 +329,40 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
     return false;
 }
 
-bool BundleDataMgr::ExplicitGetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+bool BundleDataMgr::ExplicitGetAbilityInfo(
+    const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
 {
-    APP_LOGD("bundleName:%{public}s, abilityName:%{public}s", bundleName.c_str(), abilityName.c_str());
+    APP_LOGD("%{public}s is start", __func__);
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, innerBundleInfo)) {
-        APP_LOGE("GetInnerBundleInfo failed");
+    if (bundleName.empty() || abilityName.empty()) {
+        APP_LOGE("bundleName or abilityName empty");
         return false;
     }
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
+    if (infoWithIdItem == infoItem->second.end()) {
+        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
+        return false;
+    }
+    infoWithIdItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+    innerBundleInfo = infoWithIdItem->second;
     auto ability = innerBundleInfo.FindAbilityInfoByName(bundleName, abilityName);
     if (!ability) {
         APP_LOGE("ability not found");
         return false;
     }
     abilityInfo = (*ability);
+    APP_LOGD("%{public}s is end", __func__);
     return true;
 }
 
-bool BundleDataMgr::GetAbilityInfo(const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+bool BundleDataMgr::GetAbilityInfo(
+    const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
 {
     APP_LOGI("Service BundleDataMgr GetAbilityInfo start");
     if (bundleName.empty() || abilityName.empty()) {
@@ -347,6 +373,7 @@ bool BundleDataMgr::GetAbilityInfo(const std::string &bundleName, const std::str
         APP_LOGE("explicit getAbilityInfo error");
         return false;
     }
+    APP_LOGI("Service BundleDataMgr GetAbilityInfo end");
     return true;
 }
 
@@ -1162,7 +1189,36 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
     return !(bundleInfos.empty());
 }
 
-std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &className) const
+std::shared_ptr<OHOS::Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
+    const AppExecFwk::BundleInfo &bundleInfo)
+{
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager(
+        OHOS::Global::Resource::CreateResourceManager());
+    APP_LOGD("BundleDataMgr::InitResourceManager moduleResPaths count: %{public}zu", bundleInfo.moduleResPaths.size());
+    for (auto moduleResPath : bundleInfo.moduleResPaths) {
+        if (!moduleResPath.empty()) {
+            APP_LOGE("BundleDataMgr::InitResourceManager length: %{public}zu, moduleResPath: %{public}s",
+                moduleResPath.length(), moduleResPath.c_str());
+            if (!resourceManager->AddResource(moduleResPath.c_str())) {
+                APP_LOGE("BundleDataMgr::InitResourceManager AddResource failed");
+            }
+        }
+    }
+
+    std::unique_ptr<OHOS::Global::Resource::ResConfig> resConfig(OHOS::Global::Resource::CreateResConfig());
+    resConfig->SetLocaleInfo("zh", "Hans", "CN");
+    if (resConfig->GetLocaleInfo() != nullptr) {
+        APP_LOGD("BundleDataMgr::InitResourceManager language: %{public}s, script: %{public}s, region: %{public}s,",
+            resConfig->GetLocaleInfo()->getLanguage(), resConfig->GetLocaleInfo()->getScript(),
+            resConfig->GetLocaleInfo()->getCountry());
+    } else {
+        APP_LOGE("BundleDataMgr::InitResourceManager language: GetLocaleInfo is null.");
+    }
+    resourceManager->UpdateResConfig(*resConfig);
+    return resourceManager;
+}
+
+std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &className) 
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
@@ -1402,6 +1458,8 @@ bool BundleDataMgr::GetInnerBundleInfo(
         APP_LOGE("bundleName or deviceId empty");
         return false;
     }
+    
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
@@ -1663,7 +1721,7 @@ bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bun
             APP_LOGI("the %{public}d app install", i);
             bundleId = i;
             bundleIdMap_.emplace(bundleId, bundleName);
-            BundleUtil::MakeHmdfsConfig(bundleName, bundleId);
+            MakeHmdfsConfig(bundleName, bundleId);
             return true;
         }
     }
@@ -1675,8 +1733,37 @@ bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bun
 
     bundleId = bundleIdMap_.rbegin()->first + 1;
     bundleIdMap_.emplace(bundleId, bundleName);
-    BundleUtil::MakeHmdfsConfig(bundleName, bundleId);
+    MakeHmdfsConfig(bundleName, bundleId);
     return true;
+}
+
+void BundleDataMgr::MakeHmdfsConfig(const std::string &bundleName, int32_t bundleId) const
+{
+    std::string bundleDir = HMDFS_CONFIG_PATH + PATH_SEPERATE + bundleName;
+    if (::access(bundleDir.c_str(), F_OK) != 0) {
+        if (::mkdir(bundleDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH) != 0) {
+            APP_LOGE("make bundle dir error");
+            return;
+        }
+    }
+
+    std::string bundleIdFile = bundleDir + PATH_SEPERATE + BUNDLE_ID_FILE;
+    int bundleIdFd = ::open(bundleIdFile.c_str(), O_WRONLY | O_WRONLY | O_TRUNC);
+    if (bundleIdFd > 0) {
+        std::string bundleIdStr = std::to_string(bundleId);
+        if (::write(bundleIdFd, bundleIdStr.c_str(), bundleIdStr.size()) < 0) {
+            APP_LOGE("write bundleId error");
+        }
+    }
+    ::close(bundleIdFd);
+}
+
+void BundleDataMgr::RemoveHmdfsConfig(const std::string &bundleName) const
+{
+    std::string bundleDir = HMDFS_CONFIG_PATH + PATH_SEPERATE + bundleName;
+    if (::rmdir(bundleDir.c_str()) != 0) {
+        APP_LOGE("remove hmdfs bundle dir error");
+    }
 }
 
 void BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
@@ -1696,7 +1783,7 @@ void BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
     }
 
     bundleIdMap_.erase(bundleId);
-    BundleUtil::RemoveHmdfsConfig(innerBundleUserInfo.bundleName);
+    RemoveHmdfsConfig(innerBundleUserInfo.bundleName);
 }
 
 bool BundleDataMgr::GenerateCloneUid(InnerBundleInfo &info)
@@ -1750,7 +1837,7 @@ bool BundleDataMgr::GetUsageRecords(const int32_t maxNum, std::vector<ModuleUsag
         item.descriptionId = innerModuleInfo->descriptionId;
         item.installationFreeSupported = innerModuleInfo->installationFree;
         auto appInfo = bundleInfo->second.GetBaseApplicationInfo();
-        item.appLabelId = static_cast<uint32_t>(appInfo.labelId);
+        item.appLabelId = appInfo.labelId;
         auto ability = bundleInfo->second.FindAbilityInfo(item.bundleName, item.abilityName, GetUserId());
         if (!ability) {
             APP_LOGW("ability:%{public}s not find", item.abilityName.c_str());
@@ -1788,7 +1875,7 @@ bool BundleDataMgr::RestoreUidAndGid()
                     } else {
                         bundleIdMap_[bundleId] = innerBundleUserInfo.bundleName;
                     }
-                    BundleUtil::MakeHmdfsConfig(innerBundleUserInfo.bundleName, bundleId);
+                    MakeHmdfsConfig(innerBundleUserInfo.bundleName, bundleId);
                 }
             }
         }
@@ -1848,7 +1935,7 @@ bool BundleDataMgr::NotifyBundleStatus(const std::string& bundleName, const std:
     want.SetElement(element);
     want.SetParam(Constants::UID, uid);
     want.SetParam(Constants::USER_ID, GetUserIdByUid(uid));
-    want.SetParam(Constants::ABILTY_NAME.data(), abilityName);
+    want.SetParam(ABILTY_NAME.data(), abilityName);
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventManager::PublishCommonEvent(commonData);
     return true;
@@ -2235,10 +2322,6 @@ bool BundleDataMgr::AddDeathRecipient(const sptr<OnPermissionChangedCallback> &c
     }
     // add callback death recipient.
     sptr<PermissionChangedDeathRecipient> deathRecipient = new PermissionChangedDeathRecipient();
-    if (deathRecipient == nullptr) {
-        APP_LOGE("create PermissionChangedDeathRecipient failed");
-        return false;
-    }
     object->AddDeathRecipient(deathRecipient);
     return true;
 }

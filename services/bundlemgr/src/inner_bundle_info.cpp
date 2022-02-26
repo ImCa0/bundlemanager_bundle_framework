@@ -1264,7 +1264,7 @@ std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfoByName(
 {
     for (const auto &ability : baseAbilityInfos_) {
         auto abilityInfo = ability.second;
-        if (abilityInfo.bundleName == bundleName && abilityInfo.name == abilityName) {
+        if ((abilityInfo.bundleName == bundleName) && (abilityInfo.name == abilityName)) {
             return abilityInfo;
         }
     }
