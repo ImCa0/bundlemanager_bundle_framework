@@ -445,7 +445,7 @@ public:
      * @param className Indicates the ability class name.
      * @return Returns the icon resource string of the ability if exist; returns empty string otherwise.
      */
-    virtual std::string GetAbilityIcon(const std::string &bundleName, const std::string &className) override;
+    virtual bool GetAbilityIcon(const std::string &bundleName, const std::string &abilityName, Media::PixelMap &pixelMap) override;
     /**
      * @brief Obtains the interface used to install and uninstall bundles through the proxy object.
      * @return Returns a pointer to IBundleInstaller class if exist; returns nullptr otherwise.

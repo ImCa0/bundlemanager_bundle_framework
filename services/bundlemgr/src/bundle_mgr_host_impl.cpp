@@ -873,14 +873,14 @@ bool BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool i
     return true;
 }
 
-std::string BundleMgrHostImpl::GetAbilityIcon(const std::string &bundleName, const std::string &className)
+bool BundleMgrHostImpl::GetAbilityIcon(const std::string &bundleName, const std::string &abilityName, Media::PixelMap &pixelMap)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
-        return Constants::EMPTY_STRING;
+        return false;
     }
-    return dataMgr->GetAbilityIcon(bundleName, className);
+    return dataMgr->GetAbilityIcon(bundleName, abilityName, pixelMap);
 }
 
 sptr<IBundleInstaller> BundleMgrHostImpl::GetBundleInstaller()

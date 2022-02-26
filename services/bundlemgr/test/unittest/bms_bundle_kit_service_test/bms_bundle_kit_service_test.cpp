@@ -2665,9 +2665,9 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_0600, Function | SmallTest
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0100, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    std::string icon = GetBundleDataMgr()->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
-    EXPECT_EQ(ICON_PATH, icon);
+	Media::PixelMap pixelMap;
+    bool ret = bundleMgrProxy->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, pixelMap);
+    EXPECT_TRUE(ret);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -2680,8 +2680,9 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0100, Function | SmallTest | Le
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0200, Function | SmallTest | Level1)
 {
-    std::string icon = GetBundleDataMgr()->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
-    EXPECT_EQ(EMPTY_STRING, icon);
+    Media::PixelMap pixelMap;
+    bool ret = bundleMgrProxy->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, pixelMap);
+    EXPECT_TRUE(!ret);
 }
 
 /**
@@ -2693,9 +2694,9 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0200, Function | SmallTest | Le
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0300, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    std::string icon = GetBundleDataMgr()->GetAbilityIcon(BUNDLE_NAME_DEMO, ABILITY_NAME_TEST);
-    EXPECT_EQ(EMPTY_STRING, icon);
+    Media::PixelMap pixelMap;
+    bool ret = bundleMgrProxy->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, pixelMap);
+    EXPECT_TRUE(!ret);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -2709,9 +2710,9 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0300, Function | SmallTest | Le
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityIcon_0400, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    std::string icon = GetBundleDataMgr()->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_DEMO);
-    EXPECT_EQ(EMPTY_STRING, icon);
+    Media::PixelMap pixelMap;
+    bool ret = bundleMgrProxy->GetAbilityIcon(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, pixelMap);
+    EXPECT_TRUE(!ret);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }

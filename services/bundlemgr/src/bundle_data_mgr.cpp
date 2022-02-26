@@ -26,6 +26,7 @@
 #include "common_event_manager.h"
 #include "common_event_support.h"
 #include "ipc_skeleton.h"
+#include "image_source.h"
 #include "json_serializer.h"
 #include "nlohmann/json.hpp"
 #include "permission/permission_kit.h"
@@ -1537,27 +1538,46 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
     return false;
 }
 
-std::string BundleDataMgr::GetAbilityIcon(const std::string &bundleName, const std::string &className) const
+bool BundleDataMgr::GetAbilityIcon(const std::string &bundleName, const std::string &abilityName, Media::PixelMap &pixelMap) const
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ data is empty");
-        return Constants::EMPTY_STRING;
+        return false;
     }
     APP_LOGD("GetAbilityIcon %{public}s", bundleName.c_str());
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
-        return Constants::EMPTY_STRING;
+        return false;
     }
     auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
     if (innerBundleInfo == infoItem->second.end()) {
-        return Constants::EMPTY_STRING;
+        return false;
     }
-    auto ability = innerBundleInfo->second.FindAbilityInfo(bundleName, className, GetUserId());
+    auto ability = innerBundleInfo->second.FindAbilityInfo(bundleName, abilityName, GetUserId());
     if (!ability) {
-        return Constants::EMPTY_STRING;
+        return false;
     }
-    return (*ability).iconPath;
+    BundleInfo bundleInfo;
+    int32_t flags = 0;
+    innerBundleInfo->second.GetBundleInfo(flags, bundleInfo, GetUserId());
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return false;
+    }
+    std::string iconPath;
+    OHOS::Global::Resource::RState iconPathErrval =
+        resourceManager->GetMediaById(static_cast<uint32_t>((*ability).iconId), iconPath);
+    if (iconPathErrval != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetMediaById iconPath failed");
+        return false;
+    }
+    if (!LoadImageFile(iconPath, pixelMap)) {
+        APP_LOGE("LoadImageFile failed");
+        return false;
+    }
+    return true;
 }
 
 bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
@@ -2870,6 +2890,53 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
     }
     APP_LOGE("QueryExtensionAbilityInfoByUri (%{public}s) failed.", uri.c_str());
     return false;
+}
+
+std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
+    const AppExecFwk::BundleInfo &bundleInfo) const
+{
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
+    for (auto moduleResPath : bundleInfo.moduleResPaths) {
+        if (!moduleResPath.empty()) {
+            APP_LOGE("DistributedBms::InitResourceManager length: %{public}zu, moduleResPath: %{public}s",
+                moduleResPath.length(),
+                moduleResPath.c_str());
+            if (!resourceManager->AddResource(moduleResPath.c_str())) {
+                APP_LOGE("DistributedBms::InitResourceManager AddResource failed");
+            }
+        }
+    }
+
+    std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
+    resConfig->SetLocaleInfo("zh", "Hans", "CN");
+    resourceManager->UpdateResConfig(*resConfig);
+    return resourceManager;
+}
+
+bool BundleDataMgr::LoadImageFile(std::string &path, Media::PixelMap &pixelMap) const
+{
+    APP_LOGD("BundleDataMgr::LoadImageFile IN");
+    uint32_t errorCode = 0;
+    Media::SourceOptions opts;
+    std::unique_ptr<Media::ImageSource> imageSource = Media::ImageSource::CreateImageSource(path,
+                                                                                            opts,
+                                                                                            errorCode);
+    if (errorCode != 0) {
+        APP_LOGE("Failed to create image source path %{public}s err %{public}d",
+            path.c_str(), errorCode);
+        return false;
+    }
+
+    Media::DecodeOptions decodeOpts;
+    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+    if (errorCode != 0) {
+        APP_LOGE("Failed to create pixelmap path %{public}s err %{public}d",
+            path.c_str(), errorCode);
+        return false;
+    }
+    pixelMap = *pixelMapPtr;
+    APP_LOGD("BundleDataMgr::LoadImageFile OUT");
+    return true;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
