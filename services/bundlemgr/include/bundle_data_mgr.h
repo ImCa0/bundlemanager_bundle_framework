@@ -37,7 +37,9 @@
 #include "module_usage_data_storage.h"
 #include "module_usage_record.h"
 #include "on_permission_changed_callback_interface.h"
+#include "pixel_map.h"
 #include "preinstall_data_storage.h"
+#include "resource_manager.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -369,7 +371,7 @@ public:
      * @param className Indicates the ability class name.
      * @return Returns the icon resource string of the ability if exist; returns empty string otherwise.
      */
-    std::string GetAbilityIcon(const std::string &bundleName, const std::string &className) const;
+    bool GetAbilityIcon(const std::string &bundleName, const std::string &className, Media::PixelMap &pixelMap) const;
     /**
      * @brief Register the bundle status callback function.
      * @param bundleStatusCallback Indicates the callback object that using for notifing the bundle status.
@@ -757,6 +759,8 @@ private:
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
     void GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &einfos) const;
+    std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(const AppExecFwk::BundleInfo &bundleInfo) const;
+    bool LoadImageFile(std::string &path, Media::PixelMap &pixelMap) const;
 
 private:
     mutable std::mutex bundleInfoMutex_;

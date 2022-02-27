@@ -1242,13 +1242,17 @@ ErrCode BundleMgrHost::HandleGetAbilityIcon(Parcel &data, Parcel &reply)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
-    std::string className = data.ReadString();
-
-    APP_LOGI("bundleName %{public}s, className %{public}s", bundleName.c_str(), className.c_str());
-    BundleInfo info;
-    std::string icon = GetAbilityIcon(bundleName, className);
-    if (!reply.WriteString(icon)) {
+    std::string abilityName = data.ReadString();
+    
+    APP_LOGI("bundleName %{public}s, abilityName %{public}s", bundleName.c_str(), abilityName.c_str());
+    Media::PixelMap pixelMap;
+    bool ret = GetAbilityIcon(bundleName, abilityName, pixelMap);
+    if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!reply.WriteParcelable(&pixelMap)) {
+        APP_LOGE("pixelMap write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

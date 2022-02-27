@@ -1488,35 +1488,35 @@ bool BundleMgrProxy::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEn
     return reply.ReadBool();
 }
 
-std::string BundleMgrProxy::GetAbilityIcon(const std::string &bundleName, const std::string &className)
+bool BundleMgrProxy::GetAbilityIcon(const std::string &bundleName, const std::string &abilityName, Media::PixelMap &pixelMap)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGE("fail to GetAbilityIcon due to params empty");
-        return Constants::EMPTY_STRING;
+        return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to GetAbilityIcon due to write InterfaceToken fail");
-        return Constants::EMPTY_STRING;
+        return false;
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("fail to GetAbilityIcon due to write bundleName fail");
-        return Constants::EMPTY_STRING;
+        return false;
     }
-    if (!data.WriteString(className)) {
-        APP_LOGE("fail to GetAbilityIcon due to write className fail");
-        return Constants::EMPTY_STRING;
+    if (!data.WriteString(abilityName)) {
+        APP_LOGE("fail to GetAbilityIcon due to write abilityName fail");
+        return false;
+    }
+    
+    if (!GetParcelableInfo<Media::PixelMap>(IBundleMgr::Message::GET_ABILITY_ICON, data, pixelMap)) {
+        APP_LOGE("fail to GetAbilityIcon from server");
+        return false;
     }
 
-    MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_ICON, data, reply)) {
-        APP_LOGE("fail to GetAbilityIcon from server");
-        return Constants::EMPTY_STRING;
-    }
-    return reply.ReadString();
+    return true;
 }
 
 sptr<IBundleInstaller> BundleMgrProxy::GetBundleInstaller()

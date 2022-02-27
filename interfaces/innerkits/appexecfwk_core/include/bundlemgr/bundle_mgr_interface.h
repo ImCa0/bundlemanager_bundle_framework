@@ -25,14 +25,15 @@
 #include "bundle_user_mgr_interface.h"
 #include "clean_cache_callback_interface.h"
 #include "common_event_info.h"
+#include "distributed_bundle_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "module_usage_record.h"
 #include "on_permission_changed_callback_interface.h"
 #include "ohos/aafwk/content/want.h"
 #include "permission_def.h"
+#include "pixel_map.h"
 #include "shortcut_info.h"
-#include "distributed_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -489,10 +490,13 @@ public:
     /**
      * @brief Obtains the icon of a specified ability.
      * @param bundleName Indicates the bundle name.
-     * @param className Indicates the ability class name.
+     * @param abilityName Indicates the ability class name.
      * @return Returns the icon resource string of the ability if exist; returns empty string otherwise.
      */
-    virtual std::string GetAbilityIcon(const std::string &bundleName, const std::string &className) = 0;
+    virtual bool GetAbilityIcon(const std::string &bundleName, const std::string &abilityName, Media::PixelMap &pixelMap)
+    {
+        return true;
+    }
     /**
      * @brief Confirms with the permission management module to check whether a request prompt is required for granting
      * a certain permission.

@@ -5089,13 +5089,14 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityIcon_0100, Function | MediumTest | Leve
             APP_LOGE("bundle mgr proxy is nullptr.");
             EXPECT_EQ(bundleMgrProxy, nullptr);
         }
-        std::string icon = bundleMgrProxy->GetAbilityIcon(appName, abilityName);
-        EXPECT_EQ(icon, "$media:snowball");
+	    Media::PixelMap pixelMap;
+        bool ret = bundleMgrProxy->GetAbilityIcon(appName, abilityName, pixelMap);
+        EXPECT_TRUE(ret);
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-        if (icon.compare("$media:snowball") != 0) {
+        if (!ret) {
             APP_LOGI("GetAbilityIcon_0100 failed - cycle count: %{public}d", i);
             break;
         }
@@ -5128,9 +5129,10 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityIcon_0200, Function | MediumTest | Leve
             APP_LOGE("bundle mgr proxy is nullptr.");
             EXPECT_EQ(bundleMgrProxy, nullptr);
         }
-        std::string icon = bundleMgrProxy->GetAbilityIcon(appName, abilityName);
-        EXPECT_EQ(icon, "$media:icon");
-        if (icon.compare("$media:icon") != 0) {
+	    Media::PixelMap pixelMap;
+        bool ret = bundleMgrProxy->GetAbilityIcon(appName, abilityName, pixelMap);
+        EXPECT_TRUE(ret);
+        if (!ret) {
             APP_LOGI("GetAbilityIcon_0200 failed - cycle count: %{public}d", i);
             break;
         }
@@ -5170,12 +5172,13 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityIcon_0300, Function | MediumTest | Leve
             APP_LOGE("bundle mgr proxy is nullptr.");
             EXPECT_EQ(bundleMgrProxy, nullptr);
         }
-        std::string icon = bundleMgrProxy->GetAbilityIcon(appName2, abilityName);
-        EXPECT_EQ(icon, Constants::EMPTY_STRING);
+	    Media::PixelMap pixelMap;
+        bool ret = bundleMgrProxy->GetAbilityIcon(appName, abilityName, pixelMap);
+        EXPECT_TRUE(ret);
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-        if (icon.compare(Constants::EMPTY_STRING) != 0) {
+        if (!ret) {
             APP_LOGI("GetAbilityIcon_0300 failed - cycle count: %{public}d", i);
             break;
         }
@@ -5214,13 +5217,14 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityIcon_0400, Function | MediumTest | Leve
             APP_LOGE("bundle mgr proxy is nullptr.");
             EXPECT_EQ(bundleMgrProxy, nullptr);
         }
-        std::string icon = bundleMgrProxy->GetAbilityIcon(appName, abilityName);
-        EXPECT_EQ(icon, Constants::EMPTY_STRING);
+	    Media::PixelMap pixelMap;
+        bool ret = bundleMgrProxy->GetAbilityIcon(appName, abilityName, pixelMap);
+        EXPECT_TRUE(ret);
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-        if (icon.compare(Constants::EMPTY_STRING) != 0) {
+        if (!ret) {
             APP_LOGI("GetAbilityIcon_0400 failed - cycle count: %{public}d", i);
             break;
         }
