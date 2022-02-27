@@ -4650,7 +4650,7 @@ napi_value WrapUndefinedToJS(napi_env env)
 AsyncGetBundleGidsCallbackInfo *CreateAsyncGetBundleGidsCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = new AsyncGetBundleGidsCallbackInfo{
+    AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = new AsyncGetBundleGidsCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -5068,7 +5068,7 @@ static bool InnerIsAbilityEnabled(napi_env env, const OHOS::AppExecFwk::AbilityI
 EnabledInfo *CreateAsyncIsAbilityEnabledCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    EnabledInfo *asyncCallbackInfo = new EnabledInfo{
+    EnabledInfo *asyncCallbackInfo = new EnabledInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -5271,7 +5271,7 @@ static bool InnerIsApplicationEnabled(napi_env env, const std::string &bundleNam
 EnabledInfo *CreateAsyncIsApplicationEnabledCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    EnabledInfo *asyncCallbackInfo = new EnabledInfo{
+    EnabledInfo *asyncCallbackInfo = new EnabledInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -5459,7 +5459,7 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
 AsyncAbilityLabelCallbackInfo *CreateAbilityLabelCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = new AsyncAbilityLabelCallbackInfo{
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = new AsyncAbilityLabelCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
