@@ -1218,7 +1218,7 @@ std::shared_ptr<OHOS::Global::Resource::ResourceManager> BundleDataMgr::GetResou
     return resourceManager;
 }
 
-std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &className) 
+std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &className)
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {

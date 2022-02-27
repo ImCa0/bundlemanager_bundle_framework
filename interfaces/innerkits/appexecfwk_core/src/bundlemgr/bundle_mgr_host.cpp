@@ -647,7 +647,6 @@ ErrCode BundleMgrHost::HandleGetAbilityInfo(Parcel &data, Parcel &reply)
     std::string bundleName = data.ReadString();
     std::string abilityName = data.ReadString();
     bool ret = GetAbilityInfo(bundleName, abilityName, info);
-
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

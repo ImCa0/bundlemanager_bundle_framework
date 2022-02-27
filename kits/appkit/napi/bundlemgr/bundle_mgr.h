@@ -390,7 +390,7 @@ napi_value GetBundleGids(napi_env env, napi_callback_info info);
  * @param env env of napi
  * @param info callback info of napi
  * @return napi_value
- */     
+ */
 napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
 /**
  * @brief Get whether to enable a specified application

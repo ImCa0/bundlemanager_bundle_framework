@@ -56,7 +56,10 @@ public:
      * @return Returns true if the application is successfully obtained; returns false otherwise.
      */
     virtual bool GetAbilityInfo(
-        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo) = 0;
+        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+    {
+        return false;
+    }
     /**
      * @brief Obtains the ApplicationInfo based on a given bundle name.
      * @param appName Indicates the application bundle name to be queried.
