@@ -1259,18 +1259,6 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     return hapInfo;
 }
 
-std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfoByName(
-    const std::string &bundleName, const std::string &abilityName) const
-{
-    for (const auto &ability : baseAbilityInfos_) {
-        auto abilityInfo = ability.second;
-        if ((abilityInfo.bundleName == bundleName) && (abilityInfo.name == abilityName)) {
-            return abilityInfo;
-        }
-    }
-    return std::nullopt;
-}
-
 std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfo(
     const std::string &bundleName, const std::string &abilityName, int32_t userId) const
 {

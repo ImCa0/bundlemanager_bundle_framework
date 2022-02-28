@@ -24,6 +24,7 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
 #include "directory_ex.h"
+#include "element_name.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
@@ -33,12 +34,10 @@ namespace AppExecFwk {
 bool BundleMgrHostImpl::GetAbilityInfo(
     const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
 {
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    return dataMgr->GetAbilityInfo(bundleName, abilityName, abilityInfo);
+    ElementName elementName(Constants::CURRENT_DEVICE_ID, bundleName, abilityName);
+    Want want;
+    want.SetElement(elementName);
+    return QueryAbilityInfo(want, abilityInfo);
 }
 
 bool BundleMgrHostImpl::GetApplicationInfo(
@@ -329,6 +328,10 @@ bool BundleMgrHostImpl::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundl
 
 std::string BundleMgrHostImpl::GetAbilityLabel(const std::string &bundleName, const std::string &className)
 {
+    if (!VerifyQueryPermission(bundleName)) {
+        APP_LOGE("verify permission failed");
+        return Constants::EMPTY_STRING;
+    }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");

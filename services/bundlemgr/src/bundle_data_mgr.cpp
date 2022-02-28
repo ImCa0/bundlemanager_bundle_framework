@@ -35,6 +35,7 @@
 #include "permission/permission_kit.h"
 #include "permission_changed_death_recipient.h"
 #include "singleton.h"
+#include "resource_manager.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -327,54 +328,6 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         }
     }
     return false;
-}
-
-bool BundleDataMgr::ExplicitGetAbilityInfo(
-    const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
-{
-    APP_LOGD("%{public}s is start", __func__);
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    InnerBundleInfo innerBundleInfo;
-    if (bundleName.empty() || abilityName.empty()) {
-        APP_LOGE("bundleName or abilityName empty");
-        return false;
-    }
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
-        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
-        return false;
-    }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    infoWithIdItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
-    innerBundleInfo = infoWithIdItem->second;
-    auto ability = innerBundleInfo.FindAbilityInfoByName(bundleName, abilityName);
-    if (!ability) {
-        APP_LOGE("ability not found");
-        return false;
-    }
-    abilityInfo = (*ability);
-    APP_LOGD("%{public}s is end", __func__);
-    return true;
-}
-
-bool BundleDataMgr::GetAbilityInfo(
-    const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
-{
-    APP_LOGI("Service BundleDataMgr GetAbilityInfo start");
-    if (bundleName.empty() || abilityName.empty()) {
-        return false;
-    }
-    bool ret = ExplicitGetAbilityInfo(bundleName, abilityName, abilityInfo);
-    if (ret == false) {
-        APP_LOGE("explicit getAbilityInfo error");
-        return false;
-    }
-    APP_LOGI("Service BundleDataMgr GetAbilityInfo end");
-    return true;
 }
 
 bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo) const
@@ -1242,7 +1195,22 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
     if (!ability) {
         return Constants::EMPTY_STRING;
     }
-    return (*ability).label;
+
+    if ((*ability).labelId == 0) {
+        return (*ability).label;
+    }
+    std::string remoteLabel;
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager = nullptr;
+    BundleInfo bundleInfo;
+    innerBundleInfo->second.GetBundleInfo(0, bundleInfo, GetUserIdByCallingUid());
+    resourceManager = GetResourceManager(bundleInfo);
+    OHOS::Global::Resource::RState errval =
+        resourceManager->GetStringById(static_cast<uint32_t>((*ability).labelId), remoteLabel);
+    if (errval != OHOS::Global::Resource::RState::SUCCESS) {
+        return Constants::EMPTY_STRING;
+    } else {
+        return remoteLabel;
+    }
 }
 
 bool BundleDataMgr::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo) const
