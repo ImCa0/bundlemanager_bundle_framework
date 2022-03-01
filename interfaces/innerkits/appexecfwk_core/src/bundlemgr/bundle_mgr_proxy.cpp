@@ -40,8 +40,7 @@ bool BundleMgrProxy::GetAbilityInfo(
     const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to GetAbilityInfo of %{public}s", bundleName.c_str());
-    APP_LOGD("begin to GetAbilityInfo of %{public}s", abilityName.c_str());
+    APP_LOGD("bundleName :%{public}s, abilityName :%{public}s", bundleName.c_str(), abilityName.c_str());
     if (bundleName.empty() || abilityName.empty()) {
         APP_LOGE("fail to GetAbilityInfo due to params empty");
         return false;

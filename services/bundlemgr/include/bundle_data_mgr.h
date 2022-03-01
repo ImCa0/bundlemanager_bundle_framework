@@ -750,8 +750,6 @@ private:
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags,
         const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
-    bool ExplicitGetAbilityInfo(
-        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo);
     bool ExplicitQueryAbilityInfo(const std::string &bundleName, const std::string &abilityName,
         int32_t flags, int32_t userId, AbilityInfo &abilityInfo) const;
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
@@ -767,9 +765,6 @@ private:
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
     void GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &einfos) const;
-
-    void MakeHmdfsConfig(const std::string &bundleName, int32_t bundleId) const;
-    void RemoveHmdfsConfig(const std::string &bundleName) const;
 
 private:
     mutable std::mutex bundleInfoMutex_;
