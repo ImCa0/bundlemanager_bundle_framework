@@ -32,6 +32,7 @@
 #include "permission/permission_kit.h"
 #include "permission_changed_death_recipient.h"
 #include "singleton.h"
+#include "resource_manager.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -1131,7 +1132,36 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
     return !(bundleInfos.empty());
 }
 
-std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &className) const
+std::shared_ptr<OHOS::Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
+    const AppExecFwk::BundleInfo &bundleInfo)
+{
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager(
+        OHOS::Global::Resource::CreateResourceManager());
+    APP_LOGD("BundleDataMgr::InitResourceManager moduleResPaths count: %{public}zu", bundleInfo.moduleResPaths.size());
+    for (auto moduleResPath : bundleInfo.moduleResPaths) {
+        if (!moduleResPath.empty()) {
+            APP_LOGE("BundleDataMgr::InitResourceManager length: %{public}zu, moduleResPath: %{public}s",
+                moduleResPath.length(), moduleResPath.c_str());
+            if (!resourceManager->AddResource(moduleResPath.c_str())) {
+                APP_LOGE("BundleDataMgr::InitResourceManager AddResource failed");
+            }
+        }
+    }
+
+    std::unique_ptr<OHOS::Global::Resource::ResConfig> resConfig(OHOS::Global::Resource::CreateResConfig());
+    resConfig->SetLocaleInfo("zh", "Hans", "CN");
+    if (resConfig->GetLocaleInfo() != nullptr) {
+        APP_LOGD("BundleDataMgr::InitResourceManager language: %{public}s, script: %{public}s, region: %{public}s,",
+            resConfig->GetLocaleInfo()->getLanguage(), resConfig->GetLocaleInfo()->getScript(),
+            resConfig->GetLocaleInfo()->getCountry());
+    } else {
+        APP_LOGE("BundleDataMgr::InitResourceManager language: GetLocaleInfo is null.");
+    }
+    resourceManager->UpdateResConfig(*resConfig);
+    return resourceManager;
+}
+
+std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &className)
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
@@ -1155,7 +1185,22 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
     if (!ability) {
         return Constants::EMPTY_STRING;
     }
-    return (*ability).label;
+
+    if ((*ability).labelId == 0) {
+        return (*ability).label;
+    }
+    std::string remoteLabel;
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager = nullptr;
+    BundleInfo bundleInfo;
+    innerBundleInfo->second.GetBundleInfo(0, bundleInfo, GetUserIdByCallingUid());
+    resourceManager = GetResourceManager(bundleInfo);
+    OHOS::Global::Resource::RState errval =
+        resourceManager->GetStringById(static_cast<uint32_t>((*ability).labelId), remoteLabel);
+    if (errval != OHOS::Global::Resource::RState::SUCCESS) {
+        return Constants::EMPTY_STRING;
+    } else {
+        return remoteLabel;
+    }
 }
 
 bool BundleDataMgr::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo) const

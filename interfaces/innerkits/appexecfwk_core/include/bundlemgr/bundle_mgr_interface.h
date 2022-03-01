@@ -50,6 +50,18 @@ public:
 
     using Want = OHOS::AAFwk::Want;
     /**
+     * @brief Obtains the AbilityInfo based on a given bundle name.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param abilityName Indicates the application ability name to be queried.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    virtual bool GetAbilityInfo(
+        const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+    {
+        return false;
+    }
+    /**
      * @brief Obtains the ApplicationInfo based on a given bundle name.
      * @param appName Indicates the application bundle name to be queried.
      * @param flag Indicates the flag used to specify information contained
@@ -776,6 +788,7 @@ public:
         QUERY_EXTENSION_INFO_WITHOUT_TYPE,
         QUERY_EXTENSION_INFO,
         QUERY_EXTENSION_INFO_BY_TYPE,
+        GET_ABILITY_INFO,
         VERIFY_CALLING_PERMISSION,
         GET_ACCESSIBLE_APP_CODE_PATH,
         QUERY_EXTENSION_ABILITY_INFO_BY_URI,

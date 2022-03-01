@@ -36,6 +36,37 @@ BundleMgrProxy::~BundleMgrProxy()
     APP_LOGI("destroy create bundle mgr proxy instance");
 }
 
+bool BundleMgrProxy::GetAbilityInfo(
+    const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("bundleName :%{public}s, abilityName :%{public}s", bundleName.c_str(), abilityName.c_str());
+    if (bundleName.empty() || abilityName.empty()) {
+        APP_LOGE("fail to GetAbilityInfo due to params empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetAbilityInfo due to write MessageParcel fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetAbilityInfo due to write bundleName fail");
+        return false;
+    }
+    if (!data.WriteString(abilityName)) {
+        APP_LOGE("fail to GetAbilityInfo due to write flag fail");
+        return false;
+    }
+
+    if (!GetParcelableInfo<AbilityInfo>(IBundleMgr::Message::GET_ABILITY_INFO, data, abilityInfo)) {
+        APP_LOGE("fail to GetAbilityInfo from server");
+        return false;
+    }
+    return true;
+}
+
 bool BundleMgrProxy::GetApplicationInfo(
     const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
 {

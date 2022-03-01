@@ -288,12 +288,19 @@ public:
      */
     bool QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInfos) const;
     /**
+     * @brief Obtains the BundleInfo of all keep-alive applications in the system.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @return Returns true if the BundleInfos is successfully obtained; returns false otherwise.
+     */
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> GetResourceManager(
+        const AppExecFwk::BundleInfo &bundleInfos);
+    /**
      * @brief Obtains the label of a specified ability.
      * @param bundleName Indicates the bundle name.
      * @param className Indicates the ability class name.
      * @return Returns the label of the ability if exist; returns empty string otherwise.
      */
-    std::string GetAbilityLabel(const std::string &bundleName, const std::string &className) const;
+    std::string GetAbilityLabel(const std::string &bundleName, const std::string &className);
     /**
      * @brief Obtains the Want for starting the main ability of an application based on the given bundle name.
      * @param bundleName Indicates the bundle name.
