@@ -177,7 +177,7 @@ HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0100, Functi
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0200, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH + "bmsGrantPermission2.hap");
-    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED);
+    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_ALREADY_EXIST);
 }
 
 /**
@@ -226,7 +226,7 @@ HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0400, Functi
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0500, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH + "bmsGrantPermission5.hap");
-    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED);
+    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_ALREADY_EXIST);
 }
 
 /**
