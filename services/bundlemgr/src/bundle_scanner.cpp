@@ -46,6 +46,9 @@ const std::list<std::string> &BundleScanner::Scan(const std::string &dirPath)
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     PerfProfile::GetInstance().SetBundleScanStartTime(GetTickCount());
 
+    if (!entries_.empty()) {
+        entries_.clear();
+    }
     APP_LOGD("path:%{private}s", dirPath.c_str());
     if (!dirPath.empty()) {
         if (!ScanImpl(dirPath)) {
