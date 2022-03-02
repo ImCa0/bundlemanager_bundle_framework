@@ -46,7 +46,7 @@ const std::list<std::string> &BundleScanner::Scan(const std::string &dirPath)
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     PerfProfile::GetInstance().SetBundleScanStartTime(GetTickCount());
 
-    APP_LOGD("path:%{private}s", dirPath.c_str());
+    APP_LOGD("path:%{public}s", dirPath.c_str());
     if (!dirPath.empty()) {
         if (!ScanImpl(dirPath)) {
             APP_LOGW("BundleScanner::Scan scan error");
@@ -55,7 +55,7 @@ const std::list<std::string> &BundleScanner::Scan(const std::string &dirPath)
 
     APP_LOGD("scan result num:%{public}zu", entries_.size());
     for (const auto &item : entries_) {
-        APP_LOGD("app item:%{private}s", item.c_str());
+        APP_LOGD("app item:%{public}s", item.c_str());
     }
 
     PerfProfile::GetInstance().SetBundleScanEndTime(GetTickCount());
@@ -78,7 +78,7 @@ bool BundleScanner::ScanImpl(const std::string &dirPath)
         }
 
         std::string currentName(dirent->d_name);
-        APP_LOGD("folder found:'%{private}s'", dirent->d_name);
+        APP_LOGD("folder found:'%{public}s'", dirent->d_name);
         if (currentName.compare(".") == 0 || currentName.compare("..") == 0) {
             continue;
         }

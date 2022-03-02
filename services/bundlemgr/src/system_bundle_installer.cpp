@@ -93,5 +93,27 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName)
     }
     return true;
 }
+
+bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName, const std::string &modulePackage)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return false;
+    }
+
+    InstallParam installParam;
+    for (auto userId : dataMgr->GetAllUser()) {
+        installParam.userId = userId;
+        installParam.needSavePreInstallInfo = true;
+        installParam.noSkipsKill = false;
+        ErrCode result = UninstallBundle(bundleName, modulePackage, installParam);
+        if (result != ERR_OK) {
+            APP_LOGW("uninstall system bundle fail, error: %{public}d", result);
+        }
+        ResetInstallProperties();
+    }
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
