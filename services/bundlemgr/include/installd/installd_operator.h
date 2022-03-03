@@ -55,10 +55,16 @@ public:
     /**
      * @brief Extract the files of a compressed package to a specific directory.
      * @param srcModulePath Indicates the package file path.
-     * @param targetPath Indicates the destination directory path that to be extracted to.
+     * @param targetPath normal files decompression path.
+     * @param targetSoPath so files decompression path.
+     * @param cpuAbi cpuAbi.
      * @return Returns true if the package extracted successfully; returns false otherwise.
      */
-    static bool ExtractFiles(const std::string &sourcePath, const std::string &targetPath);
+    static bool ExtractFiles(const std::string &sourcePath, const std::string &targetPath,
+        const std::string &targetSoPath, const std::string &cpuAbi);
+
+    static bool ExtractSo(const std::string &srcLibPath, const std::string &targetLibPath);
+
     /**
      * @brief Rename a directory from old path to new path.
      * @param oldPath Indicates the old path name.

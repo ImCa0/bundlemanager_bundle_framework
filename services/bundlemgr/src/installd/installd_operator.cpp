@@ -81,7 +81,8 @@ bool InstalldOperator::DeleteDir(const std::string &path)
     return true;
 }
 
-bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::string &targetPath)
+bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::string &targetPath,
+    const std::string &targetSoPath, const std::string &cpuAbi)
 {
     BundleExtractor extractor(sourcePath);
     if (!extractor.Init()) {
@@ -106,6 +107,11 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
         if (entryName.back() == Constants::PATH_SEPARATOR[0]) {
             continue;
         }
+        // handle native so
+        bool isNativeSo = ExtractSo(extractor, entryName, targetSoPath, cpuAbi);
+        if (isNativeSo) {
+            continue;
+        }
         const std::string dir = GetPathDir(entryName);
         std::string filePath = targetDir + dir;
         if (!dir.empty()) {
@@ -122,6 +128,49 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
             APP_LOGE("change mode failed");
         }
         filePath.clear();
+    }
+    return true;
+}
+
+bool InstalldOperator::ExtractSo(const BundleExtractor &extractor, const std::string &entryName,
+    const std::string &targetSoPath, const std::string &cpuAbi)
+{
+    if (targetSoPath.empty()) {
+        // hap not include so
+        return false;
+    }
+    std::string soDir = Constants::PATH_SEPARATOR + cpuAbi + Constants::PATH_SEPARATOR;
+    if (entryName.find(soDir) == std::string::npos) {
+        return false;
+    }
+    size_t len = entryName.length();
+    if (len <= Constants::SO_SUFFIX_LEN) {
+        return false;
+    }
+    std::string suffix = entryName.substr(len - Constants::SO_SUFFIX_LEN, len);
+    if (suffix != Constants::SO_SUFFIX) {
+        return false;
+    }
+
+    // create dir if not exist
+    if (!IsExistDir(targetSoPath)) {
+        if (!MkRecursiveDir(targetSoPath, true)) {
+            APP_LOGE("create targetSoPath %{public}s failed", targetSoPath.c_str());
+            //
+            return false;
+        }
+    }
+    std::string targetSoName;
+    std::string targetSo = targetSoPath + targetSoName;
+    bool ret = extractor.ExtractFile(entryName, targetSo);
+    if (!ret) {
+        APP_LOGE("ExtractFile failed");
+        //
+        return false;
+    }
+    if (!OHOS::ChangeModeFile(targetSo, mode)) {
+        APP_LOGE("change mode failed, targetSo : %{public}s", targetSo.c_str());
+        return false;
     }
     return true;
 }

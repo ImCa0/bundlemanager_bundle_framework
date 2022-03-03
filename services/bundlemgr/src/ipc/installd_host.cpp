@@ -85,8 +85,10 @@ bool InstalldHost::HandleExtractModuleFiles(MessageParcel &data, MessageParcel &
 {
     std::string srcModulePath = Str16ToStr8(data.ReadString16());
     std::string targetPath = Str16ToStr8(data.ReadString16());
+    std::string targetSoPath = Str16ToStr8(data.ReadString16());
+    std::string cpuAbi = Str16ToStr8(data.ReadString16());
     APP_LOGI("extract module %{public}s", targetPath.c_str());
-    ErrCode result = ExtractModuleFiles(srcModulePath, targetPath);
+    ErrCode result = ExtractModuleFiles(srcModulePath, targetPath, targetSoPath, cpuAbi);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
