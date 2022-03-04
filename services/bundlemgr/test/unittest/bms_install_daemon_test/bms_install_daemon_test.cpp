@@ -502,7 +502,7 @@ HWTEST_F(BmsInstallDaemonTest, ExtractBundleFile_0100, Function | SmallTest | Le
     auto bundleFile = BUNDLE_FILE;
     int result = ExtractModuleFiles(bundleFile, TEMP_DIR, "", "");
     EXPECT_EQ(result, 0);
-    int result1 = RenameModuleDir(TEMP_DIR, MODULE_DIR, "", "");
+    int result1 = RenameModuleDir(TEMP_DIR, MODULE_DIR);
     EXPECT_EQ(result1, 0);
 }
 
