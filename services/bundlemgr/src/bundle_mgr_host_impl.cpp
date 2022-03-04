@@ -403,7 +403,7 @@ int BundleMgrHostImpl::CheckPublicKeys(const std::string &firstBundleName, const
 
 int BundleMgrHostImpl::CheckPermission(const std::string &bundleName, const std::string &permission)
 {
-    return true;
+    return 0;
 }
 
 int BundleMgrHostImpl::CheckPermissionByUid(
