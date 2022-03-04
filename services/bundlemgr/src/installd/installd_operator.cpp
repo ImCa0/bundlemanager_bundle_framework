@@ -27,7 +27,6 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
-#include "bundle_extractor.h"
 #include "directory_ex.h"
 
 namespace OHOS {
@@ -141,7 +140,7 @@ bool InstalldOperator::isNativeSo(const std::string &entryName,
     }
     std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
     if (entryName.find(prefix) == std::string::npos) {
-        APP_LOGD("entryName not start with %{public}s", prefix);
+        APP_LOGD("entryName not start with %{public}s", prefix.c_str());
         return false;
     }
     size_t len = entryName.length();
@@ -176,6 +175,7 @@ void InstalldOperator::ExtractSo(const BundleExtractor &extractor, const std::st
         APP_LOGE("extract so failed, entryName : %{public}s", entryName.c_str());
         return;
     }
+    mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
     if (!OHOS::ChangeModeFile(targetSo, mode)) {
         APP_LOGE("change mode failed, targetSo : %{public}s", targetSo.c_str());
         return;

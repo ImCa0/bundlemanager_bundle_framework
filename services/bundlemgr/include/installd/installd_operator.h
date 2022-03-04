@@ -22,6 +22,7 @@
 
 #include "nocopyable.h"
 #include "appexecfwk_errors.h"
+#include "bundle_extractor.h"
 
 namespace OHOS {
 namespace AppExecFwk {
