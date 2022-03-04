@@ -118,7 +118,7 @@ const std::map<std::string, std::string> ABI_MAP = {
     {X86, "x86"},
     {X86_64, "x86_64"},
 };
-constexpr std::string SO_SUFFIX = ".so";
+const std::string SO_SUFFIX = ".so";
 constexpr unsigned int SO_SUFFIX_LEN = 3;
 
 // uid and gid
