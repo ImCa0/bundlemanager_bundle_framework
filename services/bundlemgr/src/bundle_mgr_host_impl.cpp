@@ -403,12 +403,7 @@ int BundleMgrHostImpl::CheckPublicKeys(const std::string &firstBundleName, const
 
 int BundleMgrHostImpl::CheckPermission(const std::string &bundleName, const std::string &permission)
 {
-    if (bundleName.empty() || permission.empty()) {
-        APP_LOGE("fail to CheckPermission due to params empty");
-        return Constants::PERMISSION_NOT_GRANTED;
-    }
-    int32_t userId = BundleUtil::GetUserIdByCallingUid();
-    return BundlePermissionMgr::VerifyPermission(bundleName, permission, userId);
+    return 0;
 }
 
 int BundleMgrHostImpl::CheckPermissionByUid(
