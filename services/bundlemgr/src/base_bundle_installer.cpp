@@ -934,13 +934,13 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
     }
     std::string modulePath = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_;
     std::string targetSoPath;
-    std::string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
+    std::string nativeLibraryPath = newInfo.GetBaseApplicationInfo().nativeLibraryPath;
     if (!nativeLibraryPath.empty()) {
         targetSoPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-            .append(info.GetBundleName()).append(Constants::PATH_SEPARATOR)
+            .append(newInfo.GetBundleName()).append(Constants::PATH_SEPARATOR)
             .append(nativeLibraryPath).append(Constants::PATH_SEPARATOR);
     }
-    std::string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
+    std::string cpuAbi = newInfo.GetBaseApplicationInfo().cpuAbi;
     ErrCode result = ExtractModule(newInfo, modulePath, targetSoPath, cpuAbi);
     if (result != ERR_OK) {
         APP_LOGE("extract module and rename failed");
@@ -1034,13 +1034,13 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     }
     moduleTmpDir_ = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_ + Constants::TMP_SUFFIX;
     std::string targetSoPath;
-    std::string nativeLibraryPath = info.GetBaseApplicationInfo().nativeLibraryPath;
+    std::string nativeLibraryPath = newInfo.GetBaseApplicationInfo().nativeLibraryPath;
     if (!nativeLibraryPath.empty()) {
         targetSoPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-            .append(info.GetBundleName()).append(Constants::PATH_SEPARATOR)
+            .append(newInfo.GetBundleName()).append(Constants::PATH_SEPARATOR)
             .append(nativeLibraryPath).append(Constants::PATH_SEPARATOR);
     }
-    std::string cpuAbi = info.GetBaseApplicationInfo().cpuAbi;
+    std::string cpuAbi = newInfo.GetBaseApplicationInfo().cpuAbi;
     ErrCode result = ExtractModule(newInfo, moduleTmpDir_, targetSoPath, cpuAbi);
     if (result != ERR_OK) {
         APP_LOGE("extract module and rename failed");
