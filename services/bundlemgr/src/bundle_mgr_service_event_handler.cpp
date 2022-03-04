@@ -15,6 +15,7 @@
 
 #include "bundle_mgr_service_event_handler.h"
 
+#include <atomic>
 #include <future>
 
 #include "app_log_wrapper.h"
@@ -40,8 +41,6 @@ void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
     switch (event->GetInnerEventId()) {
         case BUNDLE_SCAN_START: {
             OnStartScanning(Constants::DEFAULT_USERID);
-            SetAllInstallFlag();
-            DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
             break;
         }
         case BUNDLE_SCAN_FINISHED:
@@ -51,7 +50,7 @@ void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
         case BUNDLE_REBOOT_SCAN_START: {
             RebootStartScanning();
             SetAllInstallFlag();
-            DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
+            RegisterBundleManagerService();
             break;
         }
         default:
@@ -62,36 +61,60 @@ void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
 
 void BMSEventHandler::OnStartScanning(int32_t userId)
 {
-    auto future = std::async(std::launch::async, [this, userId] {
-        ProcessSystemBundleInstall(Constants::AppType::SYSTEM_APP, userId);
-        ProcessSystemBundleInstall(Constants::AppType::THIRD_SYSTEM_APP, userId);
-    });
-    future.get();
-}
-
-void BMSEventHandler::ProcessSystemBundleInstall(Constants::AppType appType, int32_t userId) const
-{
     APP_LOGD("scan thread start");
     auto scanner = std::make_unique<BundleScanner>();
     if (!scanner) {
         APP_LOGE("make scanner failed");
         return;
     }
-    std::string scanDir = (appType == Constants::AppType::SYSTEM_APP) ? Constants::SYSTEM_APP_SCAN_PATH
-                                                                      : Constants::THIRD_SYSTEM_APP_SCAN_PATH;
-    APP_LOGD("scanDir: %{public}s and userId: %{public}d", scanDir.c_str(), userId);
-    std::list<std::string> bundleList = scanner->Scan(scanDir);
-    auto iter = std::find(bundleList.begin(), bundleList.end(), Constants::SYSTEM_RESOURCES_APP_PATH);
-    if (iter != bundleList.end()) {
-        bundleList.erase(iter);
-        bundleList.insert(bundleList.begin(), Constants::SYSTEM_RESOURCES_APP_PATH);
+    // scan direction /system/app
+    std::list<std::string> appBundleList = scanner->Scan(Constants::SYSTEM_APP_SCAN_PATH);
+    auto iter = std::find(appBundleList.begin(), appBundleList.end(), Constants::SYSTEM_RESOURCES_APP_PATH);
+    if (iter != appBundleList.end()) {
+        appBundleList.erase(iter);
+        appBundleList.insert(appBundleList.begin(), Constants::SYSTEM_RESOURCES_APP_PATH);
     }
+    // scan direction /system/vendor
+    std::list<std::string> vendorBundleList = scanner->Scan(Constants::THIRD_SYSTEM_APP_SCAN_PATH);
+
+    SystemBundleInstaller installer(appBundleList.front());
+    if (!installer.InstallSystemBundle(Constants::AppType::SYSTEM_APP, userId)) {
+        APP_LOGW("install system resource bundle failed");
+    }
+
+    std::atomic<int32_t> count(0);
+    int32_t totalBundleSize = static_cast<int32_t>(appBundleList.size() + vendorBundleList.size());
+    APP_LOGD("size of appBundleList and vendorBundleList are %{public}zu, %{public}zu", appBundleList.size(),
+        vendorBundleList.size());
+
+    ProcessSystemBundleInstall(appBundleList, Constants::AppType::SYSTEM_APP, count, totalBundleSize, userId);
+    //ProcessSystemBundleInstall(vendorBundleList, Constants::AppType::THIRD_SYSTEM_APP, count, totalBundleSize, userId);
+}
+
+void BMSEventHandler::RegisterBundleManagerService()
+{
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
+}
+
+void BMSEventHandler::ProcessSystemBundleInstall(
+    const std::list<std::string> &bundleList, const Constants::AppType &appType, std::atomic<int32_t> &count,
+    int32_t size, int32_t userId)
+{
+    APP_LOGD("ProcessSystemBundleInstall start");
     for (const auto &item : bundleList) {
-        SystemBundleInstaller installer(item);
-        APP_LOGD("scan item %{public}s", item.c_str());
-        if (!installer.InstallSystemBundle(appType, userId)) {
-            APP_LOGW("Install System app:%{public}s error", item.c_str());
-        }
+        APP_LOGD("sytem app is %{public}s", item.c_str());
+        auto installer = std::make_shared<SystemBundleInstaller>(item);
+        auto install = [this, installer, userId, appType, size](std::atomic<int32_t> &count) {
+            installer->InstallSystemBundle(appType, userId);
+            count++;
+            int32_t cnt = count.load(std::memory_order_seq_cst);
+            if (cnt == size) {
+                this->SetAllInstallFlag();
+                this->RegisterBundleManagerService();
+            }
+        };
+        std::thread th(install, std::ref(count));
+        th.detach();
     }
     PerfProfile::GetInstance().Dump();
 }

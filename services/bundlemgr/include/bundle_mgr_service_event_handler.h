@@ -49,8 +49,8 @@ private:
      * @param userId Indicates userId.
      * @return
      */
-    void ProcessSystemBundleInstall(
-        Constants::AppType appType, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    void ProcessSystemBundleInstall(const std::list<std::string> &bundleList, const Constants::AppType &appType,
+        std::atomic<int32_t> &count, int32_t size, int32_t userId = Constants::UNSPECIFIED_USERID);
     /**
      * @brief Set the flag indicates that all system and vendor applications installed.
      * @return
@@ -95,6 +95,8 @@ private:
      * @return
      */
     void RebootBundleUninstall();
+
+    void RegisterBundleManagerService();
 
     std::map<std::string, std::string> bundleInfoMap_;
     std::map<std::string, BundleInfo> loadExistData_;
