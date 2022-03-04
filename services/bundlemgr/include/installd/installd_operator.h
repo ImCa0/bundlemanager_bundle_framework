@@ -63,7 +63,10 @@ public:
     static bool ExtractFiles(const std::string &sourcePath, const std::string &targetPath,
         const std::string &targetSoPath, const std::string &cpuAbi);
 
-    static bool ExtractSo(const std::string &srcLibPath, const std::string &targetLibPath);
+    static bool isNativeSo(const std::string &entryName, const std::string &targetSoPath, const std::string &cpuAbi);
+
+    static void ExtractSo(const BundleExtractor &extractor, const std::string &entryName,
+        const std::string &targetSoPath, const std::string &cpuAbi);
 
     /**
      * @brief Rename a directory from old path to new path.

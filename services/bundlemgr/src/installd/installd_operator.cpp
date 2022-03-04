@@ -108,8 +108,8 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
             continue;
         }
         // handle native so
-        bool isNativeSo = ExtractSo(extractor, entryName, targetSoPath, cpuAbi);
-        if (isNativeSo) {
+        if (isNativeSo(entryName, targetSoPath, cpuAbi)) {
+            ExtractSo(extractor, entryName, targetSoPath, cpuAbi);
             continue;
         }
         const std::string dir = GetPathDir(entryName);
@@ -132,47 +132,56 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
     return true;
 }
 
-bool InstalldOperator::ExtractSo(const BundleExtractor &extractor, const std::string &entryName,
+bool InstalldOperator::isNativeSo(const std::string &entryName,
     const std::string &targetSoPath, const std::string &cpuAbi)
 {
+    APP_LOGD("isNativeSo, entryName : %{public}s", entryName.c_str());
     if (targetSoPath.empty()) {
-        // hap not include so
+        APP_LOGD("current hap not include so");
         return false;
     }
-    std::string soDir = Constants::PATH_SEPARATOR + cpuAbi + Constants::PATH_SEPARATOR;
-    if (entryName.find(soDir) == std::string::npos) {
+    std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+    if (entryName.find(prefix) == std::string::npos) {
+        APP_LOGD("entryName not start with %{public}s", prefix);
         return false;
     }
     size_t len = entryName.length();
     if (len <= Constants::SO_SUFFIX_LEN) {
+        APP_LOGD("entryName length invalid");
         return false;
     }
     std::string suffix = entryName.substr(len - Constants::SO_SUFFIX_LEN, len);
     if (suffix != Constants::SO_SUFFIX) {
+        APP_LOGD("entryName suffix not .so");
         return false;
     }
+    APP_LOGD("find native so, entryName : %{public}s", entryName.c_str());
+    return true;
+}
 
+void InstalldOperator::ExtractSo(const BundleExtractor &extractor, const std::string &entryName,
+    const std::string &targetSoPath, const std::string &cpuAbi)
+{
     // create dir if not exist
     if (!IsExistDir(targetSoPath)) {
         if (!MkRecursiveDir(targetSoPath, true)) {
             APP_LOGE("create targetSoPath %{public}s failed", targetSoPath.c_str());
-            //
-            return false;
+            return;
         }
     }
-    std::string targetSoName;
+    std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+    std::string targetSoName = entryName.substr(prefix.length());
     std::string targetSo = targetSoPath + targetSoName;
     bool ret = extractor.ExtractFile(entryName, targetSo);
     if (!ret) {
-        APP_LOGE("ExtractFile failed");
-        //
-        return false;
+        APP_LOGE("extract so failed, entryName : %{public}s", entryName.c_str());
+        return;
     }
     if (!OHOS::ChangeModeFile(targetSo, mode)) {
         APP_LOGE("change mode failed, targetSo : %{public}s", targetSo.c_str());
-        return false;
+        return;
     }
-    return true;
+    APP_LOGD("extract so success, targetSo : %{public}s", targetSo.c_str());
 }
 
 bool InstalldOperator::RenameDir(const std::string &oldPath, const std::string &newPath)
