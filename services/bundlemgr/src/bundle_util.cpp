@@ -203,7 +203,13 @@ bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath,
             return false;
         }
     }
+
     closedir(dir);
+    if (hapFileList.empty()) {
+        APP_LOGE("hapFileList is empty when path is %{public}s", currentBundlePath.c_str());
+        return false;
+    }
+
     return true;
 }
 
