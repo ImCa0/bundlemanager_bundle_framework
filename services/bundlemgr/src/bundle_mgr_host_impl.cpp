@@ -1363,10 +1363,40 @@ int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const i
 bool BundleMgrHostImpl::GetAbilityInfo(
     const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
 {
+    APP_LOGD("bundleName : %{public}s, abilityName : %{public}s", bundleName.c_str(), abilityName.c_str());
+    if (!IsRootOrSystemCalled() && !CheckCallingIsCurrentUid(bundleName)) {
+        APP_LOGE("verify GetAbilityInfo permission failed");
+        return false;
+    }
     ElementName elementName(Constants::CURRENT_DEVICE_ID, bundleName, abilityName);
     Want want;
     want.SetElement(elementName);
-    return QueryAbilityInfo(want, abilityInfo);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, Constants::UNSPECIFIED_USERID, abilityInfo);
+}
+
+bool BundleMgrHostImpl::IsRootOrSystemCalled()
+{
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (callingUid == Constants::SYSTEM_UID || callingUid == Constants::ROOT_UID) {
+        return true;
+    }
+    return false;
+}
+
+bool BundleMgrHostImpl::CheckCallingIsCurrentUid(const std::string &queryBundleName)
+{
+    std::string callingBundleName;
+    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
+    if (ret && (queryBundleName == callingBundleName)) {
+        APP_LOGD("query own info, verify success");
+        return true;
+    }
+    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
