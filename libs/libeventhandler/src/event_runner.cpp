@@ -23,6 +23,7 @@
 #include <vector>
 
 #include <sys/prctl.h>
+#include <unistd.h>
 
 #include "event_handler.h"
 #include "event_handler_utils.h"
@@ -559,6 +560,10 @@ bool EventRunner::IsCurrentRunnerThread()
 std::shared_ptr<EventRunner> EventRunner::GetMainEventRunner()
 {
     if (!mainRunner_) {
+        if (getpid() != gettid()) {
+            HILOGE("mainRunner_ does not exist");
+            return nullptr;
+        }
         mainRunner_ = Create(false);
         if (!mainRunner_) {
             HILOGE("mainRunner_ create fail");
