@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include <stddef.h>
-#include <stdint.h>
+#include <cstddef.h>
+#include <cstdint.h>
 
 #include "message_parcel.h"
 #include "message_option.h"

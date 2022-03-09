@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include <stddef.h>
-#include <stdint.h>
+#include <cstddef.h>
+#include <cstdint.h>
 
 #include "message_parcel.h"
 #include "message_option.h"
@@ -44,6 +44,6 @@ namespace OHOS {
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
     // Run your code on data.
-    OHOS::fuzzelShortcutInfo(data , size);
+    OHOS::fuzzelShortcutInfo(data, size);
     return 0;
 }
