@@ -25,20 +25,22 @@ namespace OHOS {
     void fuzzelementname(const uint8_t* data, size_t size)
     {
         Parcel dataMessageParcel;
+        ElementName elementName;
+        elementName.Marshalling(dataMessageParcel);
         int ret = dataMessageParcel.WriteBuffer(data, size);
+        dataMessageParcel.RewindRead(0);
         if (ret) {
-            ElementName* elname = ElementName::Unmarshalling(dataMessageParcel);
-            if (elname != NULL) {
-                delete elname;
-            }
+           ElementName* elname =  ElementName::Unmarshalling(dataMessageParcel);
+           if (elname != NULL) {
+               delete elname;
+           }
         }
     }
 }
 
 // Fuzzer entry point.
-extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
-{
+extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     // Run your code on data.
-    OHOS::fuzzelementname(data, size);
+    OHOS::fuzzelementname(data , size);
     return 0;
 }

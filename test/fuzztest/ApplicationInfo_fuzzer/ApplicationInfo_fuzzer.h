@@ -12,10 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef TEST_FUZZTEST_APPLICATIONINFO_H
-#define TEST_FUZZTEST_APPLICATIONINFO_H
+#ifndef TEST_FUZZTEST_APPLICATIONINFO_FUZZER_H
+#define TEST_FUZZTEST_APPLICATIONINFO_FUZZER_H
 
-#include <cstdint>
 #include <unistd.h>
 #include <cstdlib>
 #include <fcntl.h>

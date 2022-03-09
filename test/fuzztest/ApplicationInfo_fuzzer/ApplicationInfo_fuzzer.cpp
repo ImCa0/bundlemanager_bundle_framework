@@ -12,9 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include <stddef.h>
+#include <stdint.h>
 
-#include "message_parcel.h"
-#include "message_option.h"
+
 #include "application_info.h"
 #include "parcel.h"
 
