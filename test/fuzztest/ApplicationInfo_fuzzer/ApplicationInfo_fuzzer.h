@@ -15,8 +15,6 @@
 #ifndef TEST_FUZZTEST_APPLICATIONINFO_FUZZER_H
 #define TEST_FUZZTEST_APPLICATIONINFO_FUZZER_H
 
-#include <unistd.h>
-#include <cstdlib>
-#include <fcntl.h>
+#define FUZZ_PROJECT_NAME "ApplicationInfo_fuzzer"
 
 #endif

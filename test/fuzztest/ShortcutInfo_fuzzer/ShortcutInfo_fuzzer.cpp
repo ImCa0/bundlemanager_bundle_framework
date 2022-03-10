@@ -42,6 +42,6 @@ namespace OHOS {
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
     // Run your code on data.
-    OHOS::fuzzelShortcutInfo(data , size);
+    OHOS::fuzzelShortcutInfo(data, size);
     return 0;
 }

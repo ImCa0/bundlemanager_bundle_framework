@@ -16,8 +16,6 @@
 #ifndef TEST_FUZZTEST_AbilityInfoUnMarShalling_FUZZER_H
 #define TEST_FUZZTEST_AbilityInfoUnMarShalling_FUZZER_H
 
-#include <unistd.h>
-#include <cstdlib>
-#include <fcntl.h>
+#define FUZZ_PROJECT_NAME "AbilityInfoUnmarshalling_fuzzer"
 
 #endif

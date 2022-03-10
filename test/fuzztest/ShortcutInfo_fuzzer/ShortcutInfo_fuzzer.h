@@ -16,8 +16,6 @@
 #ifndef TEST_FUZZTEST_ShortcutInfo_FUZZER_H
 #define TEST_FUZZTEST_ShortcutInfo_FUZZER_H
 
-#include <unistd.h>
-#include <cstdlib>
-#include <fcntl.h>
+#define FUZZ_PROJECT_NAME "ShortcutInfo_fuzzer"
 
 #endif
