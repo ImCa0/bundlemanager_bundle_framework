@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include <cstddef.h>
-#include <cstdint.h>
+#include <cstddef>
+#include <cstdint>
 
 #include "message_parcel.h"
 #include "message_option.h"
@@ -25,16 +25,13 @@
 
 using namespace OHOS::AppExecFwk;
 namespace OHOS {
-    void fuzzabilityinfounmarshalling(const uint8_t* data, size_t size)
+    bool fuzzabilityinfounmarshalling(const uint8_t* data, size_t size)
     {
         Parcel dataMessageParcel;
         AbilityInfo abilityInfo;
+        abilityInfo.bundleName = reinterpret_cast<const char*>(data);
         abilityInfo.Marshalling(dataMessageParcel);
-        int ret = dataMessageParcel.WriteBuffer(data, size);
-        dataMessageParcel.RewindRead(0);
-        if (ret) {
-            AbilityInfo::Unmarshalling(dataMessageParcel);
-        }
+        return AbilityInfo::Unmarshalling(dataMessageParcel);
     }
 }
 

@@ -19,27 +19,4 @@
 #include <cstdlib>
 #include <fcntl.h>
 
-int makeUniqFile(const uint8_t *data, size_t size, char* file_name_uniq, const char* ext)
-{
-    int UNIQ_ID = 0;
-    int fd = open(file_name_uniq, O_CREAT | O_RDWR, 0666);
-    if (fd == -1) {
-        return -1;
-    }
-
-    write(fd, data, size);
-    close(fd);
-    UNIQ_ID++;
-    return 0;
-}
-
-uint16_t U16_AT(const uint8_t *ptr)
-{
-    return ((ptr[0] << 8) | ptr[1]);
-}
-
-uint32_t U32_AT(const uint8_t *ptr)
-{
-    return ((ptr[0] << 24) | (ptr[1] << 16) | (ptr[2] << 8) | ptr[3]);
-}
 #endif

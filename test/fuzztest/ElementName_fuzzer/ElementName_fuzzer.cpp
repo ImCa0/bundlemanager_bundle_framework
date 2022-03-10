@@ -26,14 +26,12 @@ namespace OHOS {
     {
         Parcel dataMessageParcel;
         ElementName elementName;
+        elementName.SetBundleName(reinterpret_cast<const char*>(data));
         elementName.Marshalling(dataMessageParcel);
-        int ret = dataMessageParcel.WriteBuffer(data, size);
         dataMessageParcel.RewindRead(0);
-        if (ret) {
-            ElementName* elname = ElementName::Unmarshalling(dataMessageParcel);
-            if (elname != NULL) {
-                delete elname;
-            }
+        ElementName* elname = ElementName::Unmarshalling(dataMessageParcel);
+        if (elname != NULL) {
+            delete elname;
         }
     }
 }

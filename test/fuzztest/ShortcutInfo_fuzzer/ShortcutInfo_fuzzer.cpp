@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include <cstddef.h>
-#include <cstdint.h>
+#include <cstddef>
+#include <cstdint>
 
 #include "message_parcel.h"
 #include "message_option.h"
@@ -25,18 +25,16 @@
 
 using namespace OHOS::AppExecFwk;
 namespace OHOS {
-    void fuzzelShortcutInfo(const uint8_t* data, size_t size)
+    bool fuzzelShortcutInfo(const uint8_t* data, size_t size)
     {
         if (size <= 4) {
-            return;
+            return false;
         }
         Parcel dataMessageParcel;
         ShortcutInfo shortcutInfo;
+        shortcutInfo.bundleName = reinterpret_cast<const char*>(data);
         shortcutInfo.Marshalling(dataMessageParcel);
-        int ret = dataMessageParcel.WriteBuffer(data, size);
-        if (ret) {
-            ShortcutInfo::Unmarshalling(dataMessageParcel);
-        }
+        return ShortcutInfo::Unmarshalling(dataMessageParcel);
     }
 }
 
@@ -44,6 +42,6 @@ namespace OHOS {
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
     // Run your code on data.
-    OHOS::fuzzelShortcutInfo(data, size);
+    OHOS::fuzzelShortcutInfo(data , size);
     return 0;
 }

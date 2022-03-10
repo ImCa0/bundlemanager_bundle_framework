@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#include <cstddef.h>
-#include <cstdint.h>
+#include <cstddef>
+#include <cstdint>
 
 #include "message_parcel.h"
 #include "message_option.h"
@@ -28,9 +28,8 @@ namespace OHOS {
     {
         Parcel dataMessageParcel;
         AbilityInfo abilityInfo;
-        abilityInfo.Marshalling(dataMessageParcel);
-        dataMessageParcel.WriteBuffer(data, size);
-        return true;
+        abilityInfo.bundleName = reinterpret_cast<const char*>(data);
+        return abilityInfo.Marshalling(dataMessageParcel);
     }
 }
 
