@@ -16,10 +16,6 @@
 #ifndef TEST_FUZZTEST_INSTALLPARAMUNMARSHALLING_FUZZER_H
 #define TEST_FUZZTEST_INSTALLPARAMUNMARSHALLING_FUZZER_H
 
-#include <cstddef>
-#include <cstdint>
-#include <unistd.h>
-#include <cstdlib>
-#include <fcntl.h>
+#define FUZZ_PROJECT_NAME "InstallParamUnmarshallingFuzzTest"
 
 #endif
