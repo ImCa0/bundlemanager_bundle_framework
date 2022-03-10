@@ -42,6 +42,8 @@ group("fuzztest") {
 
   deps += [
     # deps file
+    "AbilityInfoMarshalling_fuzzer:AbilityInfoMarshallingFuzzTest",
+    "AbilityInfoUnmarshalling_fuzzer:AbilityInfoUnmarshallingFuzzTest",
     "ApplicationInfo_fuzzer:ApplicationInfoFuzzTest",
     "BundleInfo_fuzzer:BundleInfoFuzzTest",
     "BundleSysCap_fuzzer:BundleSysCapFuzzTest",
@@ -54,6 +56,7 @@ group("fuzztest") {
     "InstallParamUnmarshalling_fuzzer:InstallParamUnmarshallingFuzzTest",
     "ParseSysCap_fuzzer:ParseSysCapFuzzTest",
     "Parse_fuzzer:ParseFuzzTest",
+    "ShortcutInfo_fuzzer:ShortcutInfoFuzzTest",
     "VerifyCallingPermission_fuzzer:VerifyCallingPermissionFuzzTest",
   ]
 }
