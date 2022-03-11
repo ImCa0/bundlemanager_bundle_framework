@@ -28,7 +28,8 @@ namespace OHOS {
         Parcel dataMessageParcel;
         ApplicationInfo applicationInfo;
         applicationInfo.bundleName = reinterpret_cast<const char*>(data);
-        return ApplicationInfo::Unmarshalling(dataMessageParcel);
+        auto application = ApplicationInfo::Unmarshalling(dataMessageParcel);
+        return application != nullptr;
     }
 }
 

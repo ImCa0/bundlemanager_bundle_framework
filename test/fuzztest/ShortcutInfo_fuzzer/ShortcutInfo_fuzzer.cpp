@@ -33,8 +33,11 @@ namespace OHOS {
         Parcel dataMessageParcel;
         ShortcutInfo shortcutInfo;
         shortcutInfo.bundleName = reinterpret_cast<const char*>(data);
-        shortcutInfo.Marshalling(dataMessageParcel);
-        return ShortcutInfo::Unmarshalling(dataMessageParcel);
+        if (!shortcutInfo.Marshalling(dataMessageParcel)) {
+            return false;
+        };
+        auto shortCut = ShortcutInfo::Unmarshalling(dataMessageParcel);
+        return shortCut != nullptr;
     }
 }
 

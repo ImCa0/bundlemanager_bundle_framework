@@ -30,8 +30,11 @@ namespace OHOS {
         Parcel dataMessageParcel;
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = reinterpret_cast<const char*>(data);
-        abilityInfo.Marshalling(dataMessageParcel);
-        return AbilityInfo::Unmarshalling(dataMessageParcel);
+        if (!abilityInfo.Marshalling(dataMessageParcel)) {
+            return false;
+        }
+        auto ability = AbilityInfo::Unmarshalling(dataMessageParcel);
+        return ability != nullptr;
     }
 }
 

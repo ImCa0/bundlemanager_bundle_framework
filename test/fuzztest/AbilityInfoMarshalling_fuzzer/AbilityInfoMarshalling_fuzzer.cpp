@@ -29,7 +29,10 @@ namespace OHOS {
         Parcel dataMessageParcel;
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = reinterpret_cast<const char*>(data);
-        return abilityInfo.Marshalling(dataMessageParcel);
+        if (!abilityInfo.Marshalling(dataMessageParcel)) {
+            return false;
+        }
+        return true;
     }
 }
 
