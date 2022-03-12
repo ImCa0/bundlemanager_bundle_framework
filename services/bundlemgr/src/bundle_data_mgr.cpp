@@ -334,8 +334,8 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
                     APP_LOGI("find launcher app %{public}s", info.second.GetBundleName().c_str());
                     info.second.GetMainAbilityInfo(abilityInfo);
                     int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
-                    info.second.GetApplicationInfo(
-                        ApplicationFlag::GET_BASIC_APPLICATION_INFO, responseUserId, abilityInfo.applicationInfo);
+                    info.second.GetApplicationInfo(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION,
+                        responseUserId, abilityInfo.applicationInfo);
                     return true;
                 }
             }
