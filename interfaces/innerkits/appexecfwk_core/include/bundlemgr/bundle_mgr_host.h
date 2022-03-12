@@ -392,7 +392,6 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleSetAbilityEnabled(Parcel &data, Parcel &reply);
-#ifdef SUPPORT_GRAPHICS
     /**
      * @brief Handles the GetAbilityIcon function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -400,7 +399,6 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleGetAbilityIcon(Parcel &data, Parcel &reply);
-#endif
     /**
      * @brief Handles the CanRequestPermission function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
