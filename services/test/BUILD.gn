@@ -21,4 +21,8 @@ group("moduletest") {
     # Temporary disable bms because build error.
     #"moduletest/common/bms:moduletest",
   ]
+
+  if (bundle_framework) {
+    defines += [ "SUPPORT_GRAPHICS" ]
+  }
 }
