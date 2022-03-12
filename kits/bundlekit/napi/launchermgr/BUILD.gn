@@ -16,6 +16,7 @@ import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 ohos_shared_library("innerbundlemanager") {
   include_dirs = [
+    "include",
     "//third_party/libuv/include",
     "//third_party/node/src",
   ]
@@ -26,9 +27,9 @@ ohos_shared_library("innerbundlemanager") {
   ]
 
   sources = [
-    "bundle_status_callback.cpp",
-    "js_launcher.cpp",
-    "js_launcher_mgr.cpp",
+    "src/bundle_status_callback.cpp",
+    "src/js_launcher.cpp",
+    "src/js_launcher_mgr.cpp",
   ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]

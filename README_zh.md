@@ -29,7 +29,7 @@
 ```
 foundation/appexecfwk/standard
 ├── kits
-│   └── appkit						   # Appkit实现的核心代码
+│   └── bundlekit					   # bundlekit实现的核心代码
 ├── common
 │   └── log							   # 日志组件目录
 ├── interfaces
