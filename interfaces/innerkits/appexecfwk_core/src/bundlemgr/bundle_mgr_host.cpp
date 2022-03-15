@@ -1215,7 +1215,7 @@ ErrCode BundleMgrHost::HandleSetApplicationEnabled(Parcel &data, Parcel &reply)
 ErrCode BundleMgrHost::HandleIsAbilityEnabled(Parcel &data, Parcel &reply)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::unique_ptr<AbilityInfo> abilityInfo(data.ReadParcelable<AbilityInfo>());
+    std::unique_ptr<AbilityInfo> abilityInfo(data.ReadRemoteObject<AbilityInfo>());
     if (!abilityInfo) {
         APP_LOGE("ReadParcelable<abilityInfo> failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
