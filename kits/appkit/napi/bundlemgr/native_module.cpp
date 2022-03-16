@@ -209,7 +209,6 @@ static napi_module _packageModule = {
 extern "C" __attribute__((constructor)) void RegisterModule(void)
 {
     napi_module_register(&_module);
-    napi_module_register(&_packageModule);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
