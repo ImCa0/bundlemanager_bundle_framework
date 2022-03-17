@@ -21,8 +21,11 @@
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "common_profile.h"
-#include "parameter.h"
 #include "string_ex.h"
+
+#ifdef STARTUP_ENABLE
+#include "parameter.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -1933,7 +1936,10 @@ bool ToApplicationInfo(const ProfileReader::ConfigJson &configJson,
     applicationInfo.vendor = configJson.app.vendor;
 
     // handle native so
-    std::string abis = GetAbiList();
+    std::string abis = Constants::ABI_DEFAULT;
+#ifdef STARTUP_ENABLE
+        abis = GetAbiList();
+#endif
     bool isDefault = abis == Constants::ABI_DEFAULT;
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
 
