@@ -1,0 +1,37 @@
+# Copyright (c) 2022 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+group("unittest") {
+  testonly = true
+
+  deps = [
+    "ability_info_test:unittest",
+    "application_info_test:unittest",
+    "bundle_info_test:unittest",
+    "bundle_user_info_test:unittest",
+    "common_event_info_test:unittest",
+    "distributed_bundle_info_test:unittest",
+    "extension_ability_info_test:unittest",
+    "extension_form_profile_test:unittest",
+    "form_info_test:unittest",
+    "hap_module_info_test:unittest",
+    "install_param_test:unittest",
+    "json_serializer_test:unittest",
+    "module_info_test:unittest",
+    "module_usage_record_test:unittest",
+    "permission_def_test:unittest",
+    "remote_ability_info_test:unittest",
+    "shortcut_info_test:unittest",
+    "installer_proxy_test:unittest"
+  ]
+}
