@@ -26,9 +26,6 @@ BundleStatusCallback::BundleStatusCallback(napi_env env, napi_ref addedCallback,
 
 BundleStatusCallback::~BundleStatusCallback()
 {
-    napi_delete_reference(env_, addedCallback_);
-    napi_delete_reference(env_, updatedCallback_);
-    napi_delete_reference(env_, removeCallback_);
 }
 
 void BundleStatusCallback::OnBundleAdded(const std::string& bundleName, const int userId)
