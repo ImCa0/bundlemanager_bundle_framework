@@ -2180,10 +2180,12 @@ void InnerBundleInfo::GetUriPrefixList(std::vector<std::string> &uriPrefixList,
             continue;
         }
         size_t cutPos = uri.find(Constants::SEPARATOR, schemePos + Constants::URI_SEPARATOR_LEN);
+        std::string uriPrefix;
         if (cutPos == uri.npos) {
-            continue;
+            uriPrefix = uri;
+        } else {
+            uriPrefix = uri.substr(0, cutPos);
         }
-        std::string uriPrefix = uri.substr(0, cutPos);
         uriPrefixList.emplace_back(uriPrefix);
     }
 }
