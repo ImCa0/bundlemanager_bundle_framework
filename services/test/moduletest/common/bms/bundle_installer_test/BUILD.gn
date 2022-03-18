@@ -67,6 +67,7 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
   ]
 
   sources += [ "bms_bundle_installer_module_test.cpp" ]
+
   cflags = []
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
@@ -114,6 +115,7 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
 
 group("moduletest") {
   testonly = true
-
-  deps = [ ":BmsBundleInstallerModuleTest" ]
+  if (use_distributed_db) {
+    deps = [ ":BmsBundleInstallerModuleTest" ]
+  }
 }

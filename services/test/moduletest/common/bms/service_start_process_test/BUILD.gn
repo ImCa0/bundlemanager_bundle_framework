@@ -31,7 +31,6 @@ ohos_moduletest("BmsServiceStartModuleTest") {
     "${services_path}/bundlemgr/src/bms_device_manager.cpp",
     "${services_path}/bundlemgr/src/bundle_clone_mgr.cpp",
     "${services_path}/bundlemgr/src/bundle_data_mgr.cpp",
-    "${services_path}/bundlemgr/src/bundle_data_storage_database.cpp",
     "${services_path}/bundlemgr/src/bundle_mgr_host_impl.cpp",
     "${services_path}/bundlemgr/src/bundle_mgr_service.cpp",
     "${services_path}/bundlemgr/src/bundle_mgr_service_event_handler.cpp",
@@ -51,6 +50,15 @@ ohos_moduletest("BmsServiceStartModuleTest") {
   sources += bundle_install_sources
 
   sources += [ "bms_service_start_module_test.cpp" ]
+
+  if (use_distributed_db) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/bundle_data_storage_database.cpp" ]
+
+    defines = [ "USE_DISTRIBUTED_DB" ]
+  } else {
+    sources += [ "${services_path}/bundlemgr/src/bundle_data_storage.cpp" ]
+  }
 
   configs = [
     "${services_path}/test/moduletest/common/bms:bms_module_test_config",
