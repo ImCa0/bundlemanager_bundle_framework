@@ -1688,7 +1688,7 @@ bool BaseBundleInstaller::verifyUri(const InnerBundleInfo &info) const
     }
     // verify extension uri
     for (const auto &extensionInfoPair : info.GetInnerExtensionInfos()) {
-        std::string uri = abilityInfoPair.second.uri;
+        std::string uri = extensionInfoPair.second.uri;
         if (uri.empty()) {
             continue;
         }
