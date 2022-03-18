@@ -15,6 +15,7 @@
 
 #include "bundle_data_storage.h"
 
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 
@@ -25,6 +26,19 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+BundleDataStorage::BundleDataStorage()
+{
+    auto file = fopen(Constants::BUNDLE_DATA_BASE_FILE.c_str(), "r");
+    if (file == nullptr) {
+        file = fopen(Constants::BUNDLE_DATA_BASE_FILE.c_str(), "at+");
+    }
+
+    auto ret = fclose(file);
+    if (ret != 0) {
+        APP_LOGD("ret: %{public}d", ret);
+    }
+}
+
 bool BundleDataStorage::KeyToDeviceAndName(const std::string &key, std::string &deviceId, std::string &bundleName) const
 {
     bool ret = false;
@@ -91,6 +105,7 @@ bool BundleDataStorage::LoadAllData(std::map<std::string, std::map<std::string, 
 bool BundleDataStorage::SaveStorageBundleInfo(const std::string &deviceId, const InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGI("save bundle data");
+    std::lock_guard<std::mutex> lock(dBMutex_);
     bool ret = true;
     std::string appName = innerBundleInfo.GetApplicationName();
     std::fstream f(Constants::BUNDLE_DATA_BASE_FILE);
@@ -111,15 +126,16 @@ bool BundleDataStorage::SaveStorageBundleInfo(const std::string &deviceId, const
             nlohmann::json jsonFile;
             f >> jsonFile;
             if (jsonFile.find(appName) != jsonFile.end()) {
-                if (jsonFile[appName].find(deviceId) != jsonFile[appName].end()) {
+                auto it = jsonFile[appName].find(deviceId);
+                if (it != jsonFile[appName].end()) {
                     // appName and device id is exist
-                    APP_LOGE("appName = %{public}s is exist", appName.c_str());
-                    ret = false;
-                } else {
-                    jsonFile[appName][deviceId] = innerInfo;
-                    f.seekp(0, std::ios::beg);
-                    f << std::setw(Constants::DUMP_INDENT) << jsonFile << std::endl;
+                    APP_LOGD("appName = %{public}s is exist", appName.c_str());
+                    jsonFile[appName].erase(it);
                 }
+
+                jsonFile[appName][deviceId] = innerInfo;
+                f.seekp(0, std::ios::beg);
+                f << std::setw(Constants::DUMP_INDENT) << jsonFile << std::endl;
             } else {
                 nlohmann::json app;
                 app[deviceId] = innerInfo;
@@ -139,6 +155,7 @@ bool BundleDataStorage::SaveStorageBundleInfo(const std::string &deviceId, const
 bool BundleDataStorage::DeleteStorageBundleInfo(const std::string &deviceId, const InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGI("delete bundle data");
+    std::lock_guard<std::mutex> lock(dBMutex_);
     bool ret = false;
     bool isEmpty = false;
     std::string appName = innerBundleInfo.GetApplicationName();
