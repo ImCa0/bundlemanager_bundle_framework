@@ -104,9 +104,13 @@ ohos_source_set("bundle_parser") {
     "bundle_framework:appexecfwk_base",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
-    "startup_l2:syspara",
     "utils_base:utils",
   ]
+
+  if (startup_enable) {
+    defines = [ "STARTUP_ENABLE" ]
+    external_deps += [ "startup_l2:syspara" ]
+  }
 
   part_name = "bundle_framework"
 }
@@ -219,7 +223,6 @@ ohos_executable("installs") {
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "samgr_standard:samgr_proxy",
-    "startup_l2:syspara",
   ]
 
   if (build_selinux) {

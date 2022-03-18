@@ -33,7 +33,10 @@
 #include "hap_restorecon.h"
 #endif // WITH_SELINUX
 #include "installd/installd_operator.h"
-#include "parameters.h"
+
+#ifdef STARTUP_ENABLE
+#include "parameter.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -137,6 +140,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
             return ret;
         }
     }
+#ifdef STARTUP_ENABLE
     if (system::GetBoolParameter(Constants::DISTRIBUTED_FILE_PROPERTY, false)) {
         std::string distributedfile = Constants::DISTRIBUTED_FILE;
         distributedfile = distributedfile.replace(distributedfile.find("%"), 1, std::to_string(userid));
@@ -153,6 +157,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
     }
+#endif
     return ERR_OK;
 }
 
