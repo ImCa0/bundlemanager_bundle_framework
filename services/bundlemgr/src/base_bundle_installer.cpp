@@ -1670,8 +1670,8 @@ bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, bool isUp
     std::set<std::string> set;
     for (const std::string &currentUriPrefix : currentUriPrefixList) {
         if (!set.insert(currentUriPrefix).second) {
-            APP_LOGE("current module contains duplicate uriPrefix,
-                bundleName : %{public}s, moduleName : %{public}s, uriPrefix : %{public}s",
+            APP_LOGE("current module contains duplicate uriPrefix, verify uriPrefix failed");
+            APP_LOGE("bundleName : %{public}s, moduleName : %{public}s, uriPrefix : %{public}s",
                 info.GetBundleName().c_str(), info.GetCurrentModulePackage().c_str(), currentUriPrefix.c_str());
             return false;
         }
@@ -1679,7 +1679,7 @@ bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, bool isUp
     set.clear();
     // verify exist bundle uriPrefix
     if (dataMgr_ == nullptr) {
-        APP_LOGE("dataMgr_ is null");
+        APP_LOGE("dataMgr_ is null, verify uriPrefix failed");
         return false;
     }
     std::vector<std::string> uriPrefixList;
@@ -1696,6 +1696,7 @@ bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, bool isUp
         auto iter = std::find(uriPrefixList.cbegin(), uriPrefixList.cend(), currentUriPrefix);
         if (iter != uriPrefixList.cend()) {
             APP_LOGE("uriPrefix alread exist in device, uriPrefix : %{public}s", currentUriPrefix.c_str());
+            APP_LOGE("verify uriPrefix failed");
             return false;
         }
     }
