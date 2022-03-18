@@ -38,7 +38,43 @@ namespace {
             info.ReadFromParcel(parcel);
         }
     }
+
+    /**
+     * @tc.name: BenchmarkTestForMarshalling
+     * @tc.desc: Testcase for testing 'Marshalling' function.
+     * @tc.type: FUNC
+     * @tc.require: Issue Number
+     */
+    static void BenchmarkTestForMarshalling(benchmark::State &state)
+    {
+        AbilityInfo info;
+        Parcel parcel;
+        for (auto _ : state) {
+            /* @tc.steps: step1.call Marshalling in loop */
+            info.Marshalling(parcel);
+        }
+    }
+
+    /**
+     * @tc.name: BenchmarkTestForUnmarshalling
+     * @tc.desc: Testcase for testing 'Unmarshalling' function.
+     * @tc.type: FUNC
+     * @tc.require: Issue Number
+     */
+    static void BenchmarkTestForUnmarshalling(benchmark::State &state)
+    {
+        AbilityInfo info;
+        Parcel parcel;
+        info.Marshalling(parcel);
+        for (auto _ : state) {
+            /* @tc.steps: step1.call Unmarshalling in loop */
+            info.Unmarshalling(parcel);
+        }
+    }
+
     BENCHMARK(BenchmarkTestForReadFromParcel)->Iterations(1000);
+    BENCHMARK(BenchmarkTestForMarshalling)->Iterations(1000);
+    BENCHMARK(BenchmarkTestForUnmarshalling)->Iterations(1000);
 }
 
 BENCHMARK_MAIN();

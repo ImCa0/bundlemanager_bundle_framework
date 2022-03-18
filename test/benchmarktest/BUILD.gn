@@ -14,5 +14,26 @@
 group("unittest") {
   testonly = true
 
-  deps = [ "ability_info_test:unittest" ]
+  deps = [
+    "ability_info_test:unittest",
+    "application_info_test:unittest",
+    "bundle_info_test:unittest",
+    "bundle_mgr_client_test:unittest",
+    "bundle_monitor_test:unittest",
+    "bundle_user_info_test:unittest",
+    "common_event_info_test:unittest",
+    "distributed_bundle_info_test:unittest",
+    "extension_ability_info_test:unittest",
+    "extension_form_profile_test:unittest",
+    "form_info_test:unittest",
+    "hap_module_info_test:unittest",
+    "install_param_test:unittest",
+    "json_serializer_test:unittest",
+    "launcher_service_test:unittest",
+    "module_info_test:unittest",
+    "module_usage_record_test:unittest",
+    "permission_def_test:unittest",
+    "remote_ability_info_test:unittest",
+    "shortcut_info_test:unittest",
+  ]
 }
