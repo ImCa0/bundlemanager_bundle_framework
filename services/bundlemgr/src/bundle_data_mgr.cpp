@@ -2938,6 +2938,32 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
     return false;
 }
 
+void BundleDataMgr::GetAllUri(std::vector<std::string> &uriList) const
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    APP_LOGD("begin to GetAllUri");
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ is empty");
+        return;
+    }
+    for (const auto &item : bundleInfos_) {
+        auto infoWithIdItem = item.second.find(Constants::CURRENT_DEVICE_ID);
+        if (infoWithIdItem == item.second.end()) {
+            continue;
+        }
+        for (const auto &abilityInfoPair : infoWithIdItem.second.GetInnerAbilityInfos()) {
+            if (!abilityInfoPair.second.uri.empty()) {
+                uriList.emplace_back(abilityInfoPair.second.uri);
+            }
+        }
+        for (const auto &extensionInfoPair : infoWithIdItem.second.GetInnerExtensionInfos()) {
+            if (!extensionInfoPair.second.uri.empty()) {
+                uriList.emplace_back(extensionInfoPair.second.uri);
+            }
+        }
+    }
+}
+
 std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
     const AppExecFwk::BundleInfo &bundleInfo) const
 {
