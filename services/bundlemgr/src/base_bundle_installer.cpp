@@ -826,6 +826,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     if (result != ERR_OK) {
         return result;
     }
+    if (!verifyUri(info)) {
+        APP_LOGE("verifyUri failed");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
     if (!dataMgr_->AddInnerBundleInfo(bundleName_, info)) {
         APP_LOGE("add bundle %{public}s info failed", bundleName_.c_str());
         dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UNINSTALL_START);
@@ -937,6 +941,10 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
     }
 
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
+    if (!verifyUri(newInfo)) {
+        APP_LOGE("verifyUri failed");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
     if (!dataMgr_->AddNewModuleInfo(bundleName_, newInfo, oldInfo)) {
         APP_LOGE(
             "add module %{public}s to innerBundleInfo %{public}s failed", modulePackage_.c_str(), bundleName_.c_str());
@@ -1005,6 +1013,10 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_FINISH);
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
     auto noUpdateInfo = oldInfo;
+    if (!verifyUri(newInfo)) {
+        APP_LOGE("verifyUri failed");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
     if (!dataMgr_->UpdateInnerBundleInfo(bundleName_, newInfo, oldInfo)) {
         APP_LOGE("update innerBundleInfo %{public}s failed", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -1646,6 +1658,50 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
 
     innerBundleInfo.RemoveInnerBundleUserInfo(userId_);
     return UpdateUserInfoToDb(innerBundleInfo, true);
+}
+
+bool BaseBundleInstaller::verifyUri(const InnerBundleInfo &info) const
+{
+    if (dataMgr_ == nullptr) {
+        APP_LOGE("dataMgr_ is null");
+        return false;
+    }
+    std::vector<std::string> uriList;
+    if (uriList.empty()) {
+        APP_LOGD("uriList empty, verify uri success");
+        return true;
+    }
+    dataMgr_->GetAllUri(uriList);
+    // verify ability uri
+    for (const auto &abilityInfoPair : info.GetInnerAbilityInfos()) {
+        std::string uri = abilityInfoPair.second.uri;
+        if (uri.empty()) {
+            continue;
+        }
+        std::string uriPrefix;
+        for (const std::string &existUri : uriList) {
+            if (existUri.find(uriPrefix) == 0) {
+                APP_LOGE("ability uri alread exist in device, uri : %{public}s", uri.c_str());
+                return false;
+            }
+        }
+    }
+    // verify extension uri
+    for (const auto &extensionInfoPair : info.GetInnerExtensionInfos()) {
+        std::string uri = extensionInfoPair.second.uri;
+        if (uri.empty()) {
+            continue;
+        }
+        std::string uriPrefix;
+        for (const std::string &existUri : uriList) {
+            if (existUri.find(uriPrefix) == 0) {
+                APP_LOGE("extension uri alread exist in device, uri : %{public}s", uri.c_str());
+                return false;
+            }
+        }
+    }
+    APP_LOGD("verify uri success");
+    return true;
 }
 
 void BaseBundleInstaller::ResetInstallProperties()
