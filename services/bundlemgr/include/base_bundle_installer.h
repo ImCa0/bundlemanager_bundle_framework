@@ -387,7 +387,7 @@ private:
     ErrCode UpdateUserInfoToDb(
         InnerBundleInfo &innerBundleInfo, bool needResetInstallState = true);
 
-    bool verifyUri(const InnerBundleInfo &info) const;
+    bool verifyUriPrefix(const InnerBundleInfo &info, bool isUpdate = false) const;
 
 private:
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
