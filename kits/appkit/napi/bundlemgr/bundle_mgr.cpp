@@ -1252,11 +1252,13 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
     napi_value thisArg = nullptr;
     void *data = nullptr;
-    AsyncApplicationInfosCallbackInfo *asyncCallbackInfo = new AsyncApplicationInfosCallbackInfo();
-
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGI("argc = [%{public}zu]", argc);
 
+    AsyncApplicationInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncApplicationInfosCallbackInfo();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -1549,7 +1551,7 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
     APP_LOGI("argc = [%{public}zu]", argc);
     Want want;
 
-    AsyncAbilityInfoCallbackInfo *asyncCallbackInfo = new AsyncAbilityInfoCallbackInfo {
+    AsyncAbilityInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityInfoCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -1739,7 +1741,7 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
-    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo = new AsyncAbilityInfosCallbackInfo();
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityInfosCallbackInfo();
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
         return nullptr;
@@ -1766,10 +1768,10 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
         napi_get_undefined(env, &promise);
     }
     napi_value resource = nullptr;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resource));
-    NAPI_CALL(env, napi_create_async_work(env, nullptr, resource, StartGetAbilityInfoExecuteCB,
-                       StartGetAbilityInfoCompletedCB, (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resource);
+    napi_create_async_work(env, nullptr, resource, StartGetAbilityInfoExecuteCB,
+        StartGetAbilityInfoCompletedCB, (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork);
+    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
     return promise;
 }
 
@@ -1783,12 +1785,14 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
     napi_value argv[ARGS_SIZE_FOUR] = {nullptr};
     napi_value thisArg = nullptr;
     void *data = nullptr;
-
-    AsyncApplicationInfoCallbackInfo *asyncCallbackInfo = new AsyncApplicationInfoCallbackInfo();
-
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGD("argc = [%{public}zu]", argc);
 
+    AsyncApplicationInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncApplicationInfoCallbackInfo();
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -1925,7 +1929,11 @@ napi_value GetBundleInfos(napi_env env, napi_callback_info info)
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGD("argc = [%{public}zu]", argc);
-    AsyncBundleInfosCallbackInfo *asyncCallbackInfo = new AsyncBundleInfosCallbackInfo();
+    AsyncBundleInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfosCallbackInfo();
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -2030,7 +2038,11 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGD("argc = [%{public}zu]", argc);
-    AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new AsyncBundleInfoCallbackInfo();
+    AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfoCallbackInfo();
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -2060,7 +2072,7 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
     if (asyncCallbackInfo->callback == nullptr) {
         napi_create_promise(env, &asyncCallbackInfo->deferred, &promise);
     } else {
-        napi_get_undefined(env,  &promise);
+        napi_get_undefined(env, &promise);
     }
 
     napi_value resource = nullptr;
@@ -2086,7 +2098,6 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
                     napi_create_uint32(env, 0, &result[0]);
                     napi_create_object(env, &result[1]);
                     ConvertBundleInfo(env, result[1], asyncCallbackInfo->bundleInfo);
-                   
                 } else {
                     napi_create_int32(env, 1, &result[0]);
                     napi_get_undefined(env, &result[1]);
@@ -2140,7 +2151,11 @@ napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGD("argc = [%{public}zu]", argc);
-    AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new AsyncBundleInfoCallbackInfo();
+    AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfoCallbackInfo();
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -2360,7 +2375,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
     napi_value argv[ARGS_SIZE_TWO] = {nullptr};
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     APP_LOGD("argc = [%{public}zu]", argc);
-    AsyncPermissionDefCallbackInfo *asyncCallbackInfo = new AsyncPermissionDefCallbackInfo();
+    AsyncPermissionDefCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncPermissionDefCallbackInfo();
     if (asyncCallbackInfo == nullptr) {
         return nullptr;
     }
@@ -2454,13 +2469,13 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
         return;
     }
     installParam.installFlag = InstallFlag::REPLACE_EXISTING;
-    OHOS::sptr<InstallerCallback> callback = new InstallerCallback();
+    OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
     if (!callback) {
         APP_LOGE("callback nullptr");
         return;
     }
 
-    sptr<BundleDeathRecipient> recipient(new BundleDeathRecipient(callback));
+    sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
     iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
     iBundleInstaller->Install(bundleFilePath, installParam, callback);
     installResult.resultMsg = callback->GetResultMsg();
@@ -2487,7 +2502,7 @@ static void InnerRecover(napi_env env, const std::string &bundleName, InstallPar
         return;
     }
 
-    OHOS::sptr<InstallerCallback> callback = new InstallerCallback();
+    OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
     if (!callback) {
         APP_LOGE("callback nullptr");
         return;
@@ -2510,7 +2525,7 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
     APP_LOGI("argc = [%{public}zu]", argc);
 
     AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
-        new AsyncGetBundleInstallerCallbackInfo {
+        new (std::nothrow) AsyncGetBundleInstallerCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr
@@ -2521,8 +2536,13 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_ONE - CALLBACK_SIZE)) {
         APP_LOGI("GetBundleInstaller asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
-        NAPI_CALL(env, napi_typeof(env, argv[PARAM0], &valuetype));
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
+        napi_typeof(env, argv[PARAM0], &valuetype);
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
         napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_value resourceName;
@@ -2554,22 +2574,14 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
             },
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
-        NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
+        napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
         napi_value result;
-        NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
+        napi_create_int32(env, NAPI_RETURN_ONE, &result);
         return result;
     } else {
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -2594,15 +2606,6 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -2851,6 +2854,8 @@ napi_value Install(napi_env env, napi_callback_info info)
     APP_LOGI("Install called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
+    APP_LOGI("argc = [%{public}zu]", argc);
     AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
@@ -2860,8 +2865,6 @@ napi_value Install(napi_env env, napi_callback_info info)
     if (asyncCallbackInfo == nullptr) {
         return nullptr;
     }
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    APP_LOGI("argc = [%{public}zu]", argc);
 
     std::vector<std::string> bundleFilePaths;
     InstallParam installParam;
@@ -2878,9 +2881,11 @@ napi_value Install(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         APP_LOGI("Install asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
-        NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
+        napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
         if (valuetype != napi_function) {
             APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
             return nullptr;
         }
         napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
@@ -2939,21 +2944,13 @@ napi_value Install(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
     } else {
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -2990,15 +2987,6 @@ napi_value Install(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3008,6 +2996,8 @@ napi_value Recover(napi_env env, napi_callback_info info)
     APP_LOGD("Recover by bundleName called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
+    APP_LOGD("argc = [%{public}zu]", argc);
     AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
@@ -3018,8 +3008,6 @@ napi_value Recover(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    APP_LOGD("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
@@ -3033,8 +3021,13 @@ napi_value Recover(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         APP_LOGD("Recover by bundleName asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
-        NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
+        napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
         napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_value resourceName;
@@ -3091,21 +3084,13 @@ napi_value Recover(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
     } else {
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -3141,15 +3126,6 @@ napi_value Recover(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3168,13 +3144,13 @@ static void InnerUninstall(
         return;
     }
     installParam.installFlag = InstallFlag::NORMAL;
-    OHOS::sptr<InstallerCallback> callback = new InstallerCallback();
+    OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
     if (!callback) {
         APP_LOGE("callback nullptr");
         return;
     }
 
-    sptr<BundleDeathRecipient> recipient(new BundleDeathRecipient(callback));
+    sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
     iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
     iBundleInstaller->Uninstall(bundleName, installParam, callback);
     installResult.resultMsg = callback->GetResultMsg();
@@ -3190,6 +3166,8 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
     APP_LOGI("Uninstall called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
+    APP_LOGI("argc = [%{public}zu]", argc);
     AsyncInstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncInstallCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
@@ -3200,8 +3178,6 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    APP_LOGI("argc = [%{public}zu]", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
@@ -3215,8 +3191,13 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         APP_LOGI("Uninstall asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
-        NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
+        napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
         napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_value resourceName;
@@ -3273,22 +3254,13 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
     } else {
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -3323,15 +3295,6 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3383,7 +3346,7 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGI("ARGCSIZE is =%{public}zu.", argc);
 
-    AsyncFormInfosCallbackInfo *asyncCallbackInfo = new AsyncFormInfosCallbackInfo {
+    AsyncFormInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncFormInfosCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr
@@ -3394,11 +3357,16 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_ONE - CALLBACK_SIZE)) {
         APP_LOGI("GetAllFormsInfo asyncCallback.");
         napi_value resourceName;
-        NAPI_CALL(env, napi_create_string_latin1(env, "GetAllFormsInfo", NAPI_AUTO_LENGTH, &resourceName));
+        napi_create_string_latin1(env, "GetAllFormsInfo", NAPI_AUTO_LENGTH, &resourceName);
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[PARAM0], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_create_async_work(
             env,
@@ -3430,24 +3398,15 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
             },
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
-        NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
+        napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
         napi_value result;
-        NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
+        napi_create_int32(env, NAPI_RETURN_ONE, &result);
         return result;
     } else {
         APP_LOGI("GetFormInfos promise.");
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -3474,15 +3433,6 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3526,11 +3476,16 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
         APP_LOGI("GetFormsInfoByModule asyncCallback.");
         napi_value resourceName;
-        NAPI_CALL(env, napi_create_string_latin1(env, "GetFormsInfoByModule", NAPI_AUTO_LENGTH, &resourceName));
+        napi_create_string_latin1(env, "GetFormsInfoByModule", NAPI_AUTO_LENGTH, &resourceName);
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_create_async_work(
             env,
@@ -3563,23 +3518,15 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
             },
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
-        NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
+        napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
         napi_value result;
-        NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
+        napi_create_int32(env, NAPI_RETURN_ONE, &result);
         return result;
     } else {
         APP_LOGI("GetFormsInfoByModule promise.");
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -3607,15 +3554,6 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3656,11 +3594,16 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_TWO - CALLBACK_SIZE)) {
         APP_LOGI("GetFormsInfoByApp asyncCallback.");
         napi_value resourceName;
-        NAPI_CALL(env, napi_create_string_latin1(env, "GetFormsInfoByApp", NAPI_AUTO_LENGTH, &resourceName));
+        napi_create_string_latin1(env, "GetFormsInfoByApp", NAPI_AUTO_LENGTH, &resourceName);
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_ONE], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_create_async_work(
             env,
@@ -3693,23 +3636,15 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
             },
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
-        NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
+        napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
         napi_value result;
-        NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
+        napi_create_int32(env, NAPI_RETURN_ONE, &result);
         return result;
     } else {
         APP_LOGI("GetFormsInfoByApp promise.");
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -3736,15 +3671,6 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3804,11 +3730,16 @@ napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info)
     if (argc > (ARGS_SIZE_TWO - CALLBACK_SIZE)) {
         APP_LOGI("GetModuleUsageRecords asyncCallback.");
         napi_value resourceName;
-        NAPI_CALL(env, napi_create_string_latin1(env, "GetModuleUsageRecords", NAPI_AUTO_LENGTH, &resourceName));
+        napi_create_string_latin1(env, "GetModuleUsageRecords", NAPI_AUTO_LENGTH, &resourceName);
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_ONE], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_create_async_work(
             env,
@@ -3842,14 +3773,6 @@ napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
@@ -3857,7 +3780,7 @@ napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info)
         APP_LOGI("GetModuleUsageRecords promise.");
         napi_deferred deferred;
         napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+        napi_create_promise(env, &deferred, &promise);
         asyncCallbackInfo->deferred = deferred;
 
         napi_value resourceName;
@@ -3884,15 +3807,6 @@ napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         return promise;
     }
 }
@@ -3905,7 +3819,7 @@ static bool InnerRegisterAllPermissionsChanged(napi_env env, napi_ref callbackRe
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    OHOS::sptr<PermissionCallback> callback = new PermissionCallback(env, callbackRef);
+    OHOS::sptr<PermissionCallback> callback = new (std::nothrow) PermissionCallback(env, callbackRef);
     if (!callback) {
         APP_LOGE("callback nullptr");
         return false;
@@ -3959,7 +3873,7 @@ static bool InnerRegisterPermissionsChanged(napi_env env, const std::vector<int3
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    OHOS::sptr<PermissionCallback> callback = new PermissionCallback(env, callbackRef);
+    OHOS::sptr<PermissionCallback> callback = new (std::nothrow) PermissionCallback(env, callbackRef);
     if (!callback) {
         APP_LOGE("callback nullptr");
         return false;
@@ -4009,8 +3923,13 @@ napi_value RegisterAllPermissionsChanged(napi_env env, napi_callback_info info)
         APP_LOGI("RegisterAllPermissionsChanged permissionChange asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
 
         napi_value resourceName;
         napi_create_string_latin1(env, "NAPI_RegisterPermissionsChanged", NAPI_AUTO_LENGTH, &resourceName);
@@ -4029,16 +3948,6 @@ napi_value RegisterAllPermissionsChanged(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
-
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
@@ -4053,8 +3962,13 @@ napi_value RegisterAllPermissionsChanged(napi_env env, napi_callback_info info)
         APP_LOGI("RegisterAllPermissionsChanged anyPermissionChange asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_ONE], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
         napi_value resourceName;
         napi_create_string_latin1(env, "NAPI_RegisterAllPermissionsChanged", NAPI_AUTO_LENGTH, &resourceName);
         napi_create_async_work(
@@ -4072,16 +3986,6 @@ napi_value RegisterAllPermissionsChanged(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
-
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
@@ -4192,8 +4096,13 @@ napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info)
         APP_LOGI("UnregisterAnyPermissionsChanged asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_ONE], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
         napi_value resourceName;
         napi_create_string_latin1(env, "NAPI_UnreegisterAnyPermissionsChanged", NAPI_AUTO_LENGTH, &resourceName);
         napi_create_async_work(
@@ -4221,22 +4130,13 @@ napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
     } else if (permissionEvent == PERMISSION_CHANGE && argc == ARGS_SIZE_THREE) {
         std::vector<int32_t> uids;
         ParseInt32Array(env, uids, argv[ARGS_SIZE_ONE]);
-        AsyncUnregisterPermissions *asyncCallbackInfo = new AsyncUnregisterPermissions {
+        AsyncUnregisterPermissions *asyncCallbackInfo = new (std::nothrow) AsyncUnregisterPermissions {
             .env = env,
             .asyncWork = nullptr,
             .uids = uids
@@ -4247,8 +4147,13 @@ napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info)
         APP_LOGI("UnregisterPermissionsChanged asyncCallback.");
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype);
-        NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        if (valuetype != napi_function) {
+            APP_LOGE("Wrong argument type. Function expected.");
+            delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
+            return nullptr;
+        }
+        napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
         napi_value resourceName;
         napi_create_string_latin1(env, "NAPI_UnreegisterPermissionsChanged", NAPI_AUTO_LENGTH, &resourceName);
         napi_create_async_work(
@@ -4277,16 +4182,6 @@ napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info)
             (void *)asyncCallbackInfo,
             &asyncCallbackInfo->asyncWork);
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-
-        napi_value ret = nullptr;
-        NAPI_CALL(env, napi_get_null(env, &ret));
-        if (ret == nullptr) {
-            if (asyncCallbackInfo != nullptr) {
-                delete asyncCallbackInfo;
-                asyncCallbackInfo = nullptr;
-            }
-        }
-
         napi_value result;
         NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
         return result;
@@ -4341,7 +4236,7 @@ napi_value WrapUndefinedToJS(napi_env env)
 AsyncGetBundleGidsCallbackInfo *CreateAsyncGetBundleGidsCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = new AsyncGetBundleGidsCallbackInfo {
+    AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncGetBundleGidsCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -4380,24 +4275,22 @@ void GetBundleGidsAsyncComplete(napi_env env, napi_status status, void *data)
     napi_value undefined = nullptr;
     napi_value result[ARGS_SIZE_TWO] = {nullptr};
     napi_value callResult = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
+    napi_get_undefined(env, &undefined);
     result[PARAM0] = GetCallbackErrorValue(env, asyncCallbackInfo->err);
 
     if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[PARAM1]));
+        napi_create_array(env, &result[PARAM1]);
         ProcessGids(env, result[PARAM1], asyncCallbackInfo->gids);
     } else {
         result[PARAM1] = WrapUndefinedToJS(env);
     }
 
-    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
-
+    napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
+    napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult);
     if (asyncCallbackInfo->callback != nullptr) {
-        NAPI_CALL_RETURN_VOID(env, napi_delete_reference(env, asyncCallbackInfo->callback));
+        napi_delete_reference(env, asyncCallbackInfo->callback);
     }
-    NAPI_CALL_RETURN_VOID(env, napi_delete_async_work(env, asyncCallbackInfo->asyncWork));
+    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
     delete asyncCallbackInfo;
     asyncCallbackInfo = nullptr;
     APP_LOGI("NAPI_GetApplicationInfo, main event thread complete end.");
@@ -4409,7 +4302,7 @@ void GetBundleGidsPromiseComplete(napi_env env, napi_status status, void *data)
     AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = static_cast<AsyncGetBundleGidsCallbackInfo *>(data);
     napi_value result = nullptr;
     if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result));
+        napi_create_array(env, &result);
         ProcessGids(env, result, asyncCallbackInfo->gids);
         napi_resolve_deferred(env, asyncCallbackInfo->deferred, result);
     } else {
@@ -4429,6 +4322,8 @@ napi_value GetBundleGidsAsync(
     APP_LOGI("%{public}s, asyncCallback.", __func__);
     if (args == nullptr || asyncCallbackInfo == nullptr) {
         APP_LOGE("%{public}s, param == nullptr.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -4436,10 +4331,12 @@ napi_value GetBundleGidsAsync(
     napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
 
     napi_valuetype valuetype = napi_undefined;
-    NAPI_CALL(env, napi_typeof(env, args[argCallback], &valuetype));
+    napi_typeof(env, args[argCallback], &valuetype);
     if (valuetype == napi_function) {
-        NAPI_CALL(env, napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
     } else {
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -4460,10 +4357,10 @@ napi_value GetBundleGidsPromise(napi_env env, AsyncGetBundleGidsCallbackInfo *as
         return nullptr;
     }
     napi_value resourceName = nullptr;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
     napi_deferred deferred;
     napi_value promise = nullptr;
-    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+    napi_create_promise(env, &deferred, &promise);
     asyncCallbackInfo->deferred = deferred;
 
     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, GetBundleGidsExecute,
@@ -4487,9 +4384,11 @@ napi_value GetBundleGidsWrap(napi_env env, napi_callback_info info, AsyncGetBund
     napi_value args[ARGS_MAX_COUNT] = {nullptr};
     napi_value ret = nullptr;
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
+    napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr);
     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
         APP_LOGE("%{public}s, Wrong argument count.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -4521,10 +4420,6 @@ napi_value GetBundleGids(napi_env env, napi_callback_info info)
     napi_value ret = GetBundleGidsWrap(env, info, asyncCallbackInfo);
     if (ret == nullptr) {
         APP_LOGE("%{public}s ret == nullptr", __func__);
-        if (asyncCallbackInfo != nullptr) {
-            delete asyncCallbackInfo;
-            asyncCallbackInfo = nullptr;
-        }
         ret = WrapVoidToJS(env);
     }
     APP_LOGI("%{public}s end.", __func__);
@@ -4591,7 +4486,10 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
 
-    EnabledInfo *asyncCallbackInfo = new EnabledInfo();
+    EnabledInfo *asyncCallbackInfo = new (std::nothrow) EnabledInfo();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -4600,7 +4498,7 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
             ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
         } else if ((i == PARAM1) && (valueType == napi_boolean)) {
             bool isEnable = false;
-            NAPI_CALL(env, napi_get_value_bool(env, argv[i], &isEnable));
+            napi_get_value_bool(env, argv[i], &isEnable);
             asyncCallbackInfo->isEnable = isEnable;
         } else if ((i == PARAM2) && (valueType == napi_function)) {
             napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
@@ -4671,7 +4569,10 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
 
-    EnabledInfo* asyncCallbackInfo = new EnabledInfo();
+    EnabledInfo* asyncCallbackInfo = new (std::nothrow) EnabledInfo();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -4683,7 +4584,7 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
             }
         } else if ((i == PARAM1) && (valueType == napi_boolean)) {
             bool isEnable = false;
-            NAPI_CALL(env, napi_get_value_bool(env, argv[i], &isEnable));
+            napi_get_value_bool(env, argv[i], &isEnable);
             asyncCallbackInfo->isEnable = isEnable;
         } else if ((i == PARAM2) && (valueType == napi_function)) {
             napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
@@ -4761,7 +4662,7 @@ static bool InnerIsAbilityEnabled(napi_env env, const OHOS::AppExecFwk::AbilityI
 EnabledInfo *CreateAsyncIsAbilityEnabledCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    EnabledInfo *asyncCallbackInfo = new EnabledInfo {
+    EnabledInfo *asyncCallbackInfo = new (std::nothrow) EnabledInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -4795,25 +4696,24 @@ void IsAbilityEnabledAsyncComplete(napi_env env, napi_status status, void *data)
     napi_value undefined = nullptr;
     napi_value result[ARGS_SIZE_TWO] = {nullptr};
     napi_value callResult = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
+    napi_get_undefined(env, &undefined);
     if (asyncCallbackInfo->errCode) {
         napi_create_int32(env, asyncCallbackInfo->errCode, &result[PARAM0]);
     }
 
     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]));
+        napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]);
     } else {
         result[PARAM1] = WrapUndefinedToJS(env);
     }
 
-    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
+    napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
+    napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult);
 
     if (asyncCallbackInfo->callbackRef != nullptr) {
-        NAPI_CALL_RETURN_VOID(env, napi_delete_reference(env, asyncCallbackInfo->callbackRef));
+        napi_delete_reference(env, asyncCallbackInfo->callbackRef);
     }
-    NAPI_CALL_RETURN_VOID(env, napi_delete_async_work(env, asyncCallbackInfo->asyncWork));
+    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
     delete asyncCallbackInfo;
     asyncCallbackInfo = nullptr;
     APP_LOGI("NAPI_IsAbilityEnabled, main event thread complete end.");
@@ -4825,7 +4725,7 @@ void IsAbilityEnabledPromiseComplete(napi_env env, napi_status status, void *dat
     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
     napi_value result = nullptr;
     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result));
+        napi_get_boolean(env, asyncCallbackInfo->result, &result);
         napi_resolve_deferred(env, asyncCallbackInfo->deferred, result);
     } else {
         napi_create_int32(env, asyncCallbackInfo->errCode, &result);
@@ -4851,10 +4751,12 @@ napi_value IsAbilityEnabledAsync(
     napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
 
     napi_valuetype valuetype = napi_undefined;
-    NAPI_CALL(env, napi_typeof(env, args, &valuetype));
+    napi_typeof(env, args, &valuetype);
     if (valuetype == napi_function) {
-        NAPI_CALL(env, napi_create_reference(env, args, NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef));
+        napi_create_reference(env, args, NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
     } else {
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -4875,10 +4777,10 @@ napi_value IsAbilityEnabledPromise(napi_env env, EnabledInfo *asyncCallbackInfo)
         return nullptr;
     }
     napi_value resourceName = nullptr;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
     napi_deferred deferred;
     napi_value promise = nullptr;
-    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+    napi_create_promise(env, &deferred, &promise);
     asyncCallbackInfo->deferred = deferred;
 
     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, IsAbilityEnabledExecute,
@@ -4902,9 +4804,11 @@ napi_value IsAbilityEnabledWrap(napi_env env, napi_callback_info info, EnabledIn
     napi_value args[ARGS_MAX_COUNT] = {nullptr};
     napi_value ret = nullptr;
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
+    napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr);
     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
         APP_LOGE("%{public}s, Wrong argument count.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -4936,13 +4840,8 @@ napi_value IsAbilityEnabled(napi_env env, napi_callback_info info)
     }
 
     napi_value ret = IsAbilityEnabledWrap(env, info, asyncCallbackInfo);
-
     if (ret == nullptr) {
         APP_LOGE("%{public}s ret == nullptr", __func__);
-        if (asyncCallbackInfo != nullptr) {
-            delete asyncCallbackInfo;
-            asyncCallbackInfo = nullptr;
-        }
         ret = WrapVoidToJS(env);
     }
     APP_LOGI("%{public}s end.", __func__);
@@ -4966,7 +4865,7 @@ static bool InnerIsApplicationEnabled(napi_env env, const std::string &bundleNam
 EnabledInfo *CreateAsyncIsApplicationEnabledCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    EnabledInfo *asyncCallbackInfo = new EnabledInfo {
+    EnabledInfo *asyncCallbackInfo = new (std::nothrow) EnabledInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -5000,25 +4899,24 @@ void IsApplicationEnabledAsyncComplete(napi_env env, napi_status status, void *d
     napi_value undefined = nullptr;
     napi_value result[ARGS_SIZE_TWO] = {nullptr};
     napi_value callResult = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
+    napi_get_undefined(env, &undefined);
     if (asyncCallbackInfo->errCode) {
         napi_create_int32(env, asyncCallbackInfo->errCode, &result[PARAM0]);
     }
 
     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]));
+        napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]);
     } else {
         result[PARAM1] = WrapUndefinedToJS(env);
     }
 
-    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
+    napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
+    napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult);
 
     if (asyncCallbackInfo->callbackRef != nullptr) {
-        NAPI_CALL_RETURN_VOID(env, napi_delete_reference(env, asyncCallbackInfo->callbackRef));
+        napi_delete_reference(env, asyncCallbackInfo->callbackRef);
     }
-    NAPI_CALL_RETURN_VOID(env, napi_delete_async_work(env, asyncCallbackInfo->asyncWork));
+    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
     delete asyncCallbackInfo;
     asyncCallbackInfo = nullptr;
     APP_LOGI("NAPI_ApplicationEnabled, main event thread complete end.");
@@ -5030,7 +4928,7 @@ void IsApplicationEnabledPromiseComplete(napi_env env, napi_status status, void 
     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
     napi_value result = nullptr;
     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result));
+        napi_get_boolean(env, asyncCallbackInfo->result, &result);
         napi_resolve_deferred(env, asyncCallbackInfo->deferred, result);
     } else {
         napi_create_int32(env, asyncCallbackInfo->errCode, &result);
@@ -5049,6 +4947,8 @@ napi_value IsApplicationEnabledAsync(
     APP_LOGI("%{public}s, asyncCallback.", __func__);
     if (args == nullptr || asyncCallbackInfo == nullptr) {
         APP_LOGE("%{public}s, param == nullptr.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -5056,10 +4956,12 @@ napi_value IsApplicationEnabledAsync(
     napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
 
     napi_valuetype valuetype = napi_undefined;
-    NAPI_CALL(env, napi_typeof(env, args[argCallback], &valuetype));
+    napi_typeof(env, args[argCallback], &valuetype);
     if (valuetype == napi_function) {
-        NAPI_CALL(env, napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef));
+        napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
     } else {
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -5080,10 +4982,10 @@ napi_value IsApplicationEnabledPromise(napi_env env, EnabledInfo *asyncCallbackI
         return nullptr;
     }
     napi_value resourceName = nullptr;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
     napi_deferred deferred;
     napi_value promise = nullptr;
-    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+    napi_create_promise(env, &deferred, &promise);
     asyncCallbackInfo->deferred = deferred;
 
     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, IsApplicationEnabledExecute,
@@ -5107,9 +5009,11 @@ napi_value IsApplicationEnabledWrap(napi_env env, napi_callback_info info, Enabl
     napi_value args[ARGS_MAX_COUNT] = {nullptr};
     napi_value ret = nullptr;
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
+    napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr);
     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
         APP_LOGE("%{public}s, Wrong argument count.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -5143,10 +5047,6 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
 
     if (ret == nullptr) {
         APP_LOGE("%{public}s ret == nullptr", __func__);
-        if (asyncCallbackInfo != nullptr) {
-            delete asyncCallbackInfo;
-            asyncCallbackInfo = nullptr;
-        }
         ret = WrapVoidToJS(env);
     }
     APP_LOGI("%{public}s end.", __func__);
@@ -5156,7 +5056,7 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
 AsyncAbilityLabelCallbackInfo *CreateAbilityLabelCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
-    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = new AsyncAbilityLabelCallbackInfo {
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityLabelCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,
@@ -5196,7 +5096,7 @@ void GetAbilityLabelAsyncComplete(napi_env env, napi_status status, void *data)
     napi_value undefined = nullptr;
     napi_value result[ARGS_SIZE_TWO] = {nullptr};
     napi_value callResult = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
+    napi_get_undefined(env, &undefined);
     if (asyncCallbackInfo->err) {
         napi_create_int32(env, asyncCallbackInfo->err, &result[PARAM0]);
     }
@@ -5207,14 +5107,13 @@ void GetAbilityLabelAsyncComplete(napi_env env, napi_status status, void *data)
         result[PARAM1] = WrapUndefinedToJS(env);
     }
 
-    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
+    napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
+    napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult);
 
     if (asyncCallbackInfo->callback != nullptr) {
-        NAPI_CALL_RETURN_VOID(env, napi_delete_reference(env, asyncCallbackInfo->callback));
+        napi_delete_reference(env, asyncCallbackInfo->callback);
     }
-    NAPI_CALL_RETURN_VOID(env, napi_delete_async_work(env, asyncCallbackInfo->asyncWork));
+    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
     delete asyncCallbackInfo;
     asyncCallbackInfo = nullptr;
     APP_LOGI("NAPI_GetAbilityLabel, main event thread complete end.");
@@ -5226,8 +5125,7 @@ void GetAbilityLabelPromiseComplete(napi_env env, napi_status status, void *data
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
     napi_value result = nullptr;
     if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(
-            env, napi_create_string_utf8(env, asyncCallbackInfo->abilityLabel.c_str(), NAPI_AUTO_LENGTH, &result));
+        napi_create_string_utf8(env, asyncCallbackInfo->abilityLabel.c_str(), NAPI_AUTO_LENGTH, &result);
         napi_resolve_deferred(env, asyncCallbackInfo->deferred, result);
     } else {
         napi_create_int32(env, asyncCallbackInfo->err, &result);
@@ -5246,6 +5144,8 @@ napi_value GetAbilityLabelAsync(
     APP_LOGI("%{public}s, asyncCallback.", __func__);
     if (args == nullptr || asyncCallbackInfo == nullptr) {
         APP_LOGE("%{public}s, param == nullptr.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -5253,10 +5153,12 @@ napi_value GetAbilityLabelAsync(
     napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
 
     napi_valuetype valuetype = napi_undefined;
-    NAPI_CALL(env, napi_typeof(env, args[argCallback], &valuetype));
+    napi_typeof(env, args[argCallback], &valuetype);
     if (valuetype == napi_function) {
-        NAPI_CALL(env, napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
     } else {
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -5277,10 +5179,10 @@ napi_value GetAbilityLabelPromise(napi_env env, AsyncAbilityLabelCallbackInfo *a
         return nullptr;
     }
     napi_value resourceName = nullptr;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
     napi_deferred deferred;
     napi_value promise = nullptr;
-    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+    napi_create_promise(env, &deferred, &promise);
     asyncCallbackInfo->deferred = deferred;
 
     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, GetAbilityLabelExecute,
@@ -5304,9 +5206,11 @@ napi_value GetAbilityLabelWrap(napi_env env, napi_callback_info info, AsyncAbili
     napi_value args[ARGS_MAX_COUNT] = {nullptr};
     napi_value ret = nullptr;
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
+    napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr);
     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
         APP_LOGE("%{public}s, Wrong argument count.", __func__);
+        delete asyncCallbackInfo;
+        asyncCallbackInfo = nullptr;
         return nullptr;
     }
 
@@ -5346,11 +5250,7 @@ napi_value GetAbilityLabel(napi_env env, napi_callback_info info)
     napi_value ret = GetAbilityLabelWrap(env, info, asyncCallbackInfo);
 
     if (ret == nullptr) {
-        APP_LOGD("%{public}s ret == nullptr", __func__);
-        if (asyncCallbackInfo != nullptr) {
-            delete asyncCallbackInfo;
-            asyncCallbackInfo = nullptr;
-        }
+        APP_LOGE("%{public}s ret == nullptr", __func__);
         ret = WrapVoidToJS(env);
     }
     APP_LOGI("%{public}s end.", __func__);
@@ -5368,7 +5268,10 @@ napi_value GetAppPrivilegeLevel(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
 
-    AppPrivilegeLevel *asyncCallbackInfo = new AppPrivilegeLevel();
+    AppPrivilegeLevel *asyncCallbackInfo = new (std::nothrow) AppPrivilegeLevel();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -5494,7 +5397,10 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
 
-    AsyncAbilityInfo *asyncCallbackInfo = new AsyncAbilityInfo();
+    AsyncAbilityInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityInfo();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -5584,7 +5490,10 @@ napi_value GetNameForUid(napi_env env, napi_callback_info info)
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
-    AsyncGetNameByUidInfo *asyncCallbackInfo = new AsyncGetNameByUidInfo();
+    AsyncGetNameByUidInfo *asyncCallbackInfo = new (std::nothrow) AsyncGetNameByUidInfo();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->commonNapiInfo.env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -5665,7 +5574,10 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
 
-    AsyncHandleBundleContext *asyncCallbackInfo = new AsyncHandleBundleContext();
+    AsyncHandleBundleContext *asyncCallbackInfo = new (std::nothrow) AsyncHandleBundleContext();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -5693,7 +5605,7 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
         [](napi_env env, void* data) {
             AsyncHandleBundleContext* asyncCallbackInfo = (AsyncHandleBundleContext*)data;
             if (asyncCallbackInfo->cleanCacheCallback == nullptr) {
-                asyncCallbackInfo->cleanCacheCallback = new CleanCacheCallback(UNDEFINED_ERROR);
+                asyncCallbackInfo->cleanCacheCallback = new (std::nothrow) CleanCacheCallback(UNDEFINED_ERROR);
             }
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret =
@@ -6236,7 +6148,7 @@ napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     APP_LOGD("the count of input arguments is [%{public}zu]", argc);
 
-    AsyncExtensionInfoCallbackInfo *callBackInfo = new AsyncExtensionInfoCallbackInfo {
+    AsyncExtensionInfoCallbackInfo *callBackInfo = new (std::nothrow) AsyncExtensionInfoCallbackInfo {
         .env = env,
         .asyncWork = nullptr,
         .deferred = nullptr,

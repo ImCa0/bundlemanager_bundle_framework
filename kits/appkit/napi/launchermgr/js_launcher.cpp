@@ -779,6 +779,9 @@ static napi_value JSGetLauncherAbilityInfos(napi_env env, napi_callback_info inf
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
     AsyncHandleBundleContext *asyncCallbackInfo = new AsyncHandleBundleContext();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
 
     for (size_t i = 0; i < argc; ++i) {
@@ -885,6 +888,9 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
     AsyncHandleBundleContext *asyncCallbackInfo = new AsyncHandleBundleContext();
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
 
     for (size_t i = 0; i < argc; ++i) {

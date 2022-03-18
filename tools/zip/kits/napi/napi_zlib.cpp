@@ -669,11 +669,6 @@ napi_value NAPI_UnzipFile(napi_env env, napi_callback_info info)
             g_unzipAceCallbackInfo.reset();
             g_unzipAceCallbackInfo = nullptr;
         }
-        if (asyncZipCallbackInfo != nullptr) {
-            napi_delete_async_work(env, asyncZipCallbackInfo->asyncWork);
-            delete asyncZipCallbackInfo;
-            asyncZipCallbackInfo = nullptr;
-        }
     }
     APP_LOGI("%{public}s,end", __func__);
     return ret;
@@ -686,10 +681,10 @@ napi_value UnzipFilePromise(napi_env env, AsyncZipCallbackInfo *asyncZipCallback
         return nullptr;
     }
     napi_value resourceName = 0;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
     napi_deferred deferred;
     napi_value promise = 0;
-    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+    napi_create_promise(env, &deferred, &promise);
     g_unzipAceCallbackInfo->deferred = deferred;
     napi_create_async_work(
         env,
@@ -724,6 +719,8 @@ napi_value UnzipFileAsync(napi_env env, napi_value *args, size_t argcAsync, Asyn
 {
     APP_LOGI("%{public}s, asyncCallback.", __func__);
     if (args == nullptr || asyncZipCallbackInfo == nullptr) {
+        delete asyncZipCallbackInfo;
+        asyncZipCallbackInfo = nullptr;
         APP_LOGE("%{public}s, param == nullptr.", __func__);
         return nullptr;
     }
@@ -731,12 +728,14 @@ napi_value UnzipFileAsync(napi_env env, napi_value *args, size_t argcAsync, Asyn
     napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
     if (argcAsync > PARAM3) {
         napi_valuetype valuetype = napi_undefined;
-        NAPI_CALL_BASE(env, napi_typeof(env, args[PARAM3], &valuetype), nullptr);
+        napi_typeof(env, args[PARAM3], &valuetype);
         if (valuetype == napi_function) {
             // resultCallback: AsyncCallback<ZipRestult>
             napi_create_reference(env, args[PARAM3], 1, &g_unzipAceCallbackInfo->callback);
         } else {
             APP_LOGE("%{public}s, args[3] error. It should be a function type.", __func__);
+            delete asyncZipCallbackInfo;
+            asyncZipCallbackInfo = nullptr;
             return nullptr;
         }
     }
@@ -760,6 +759,7 @@ napi_value UnzipFileAsync(napi_env env, napi_value *args, size_t argcAsync, Asyn
             AsyncZipCallbackInfo *asyncCallbackInfo = (AsyncZipCallbackInfo *)data;
             napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
             delete asyncCallbackInfo;
+            asyncCallbackInfo = nullptr;
         },
         (void *)asyncZipCallbackInfo,
         &asyncZipCallbackInfo->asyncWork);
