@@ -25,23 +25,9 @@ declare_args() {
 
   startup_enable = true
 
-  if (defined(global_parts_info) && !defined(global_parts_info.startup_l2)) {
+  if (defined(global_parts_info) && !defined(global_parts_info.startup_startup_l2)) {
     startup_enable = false
   }
-
-  # for test
-  if (defined(global_parts_info)) {
-    print("global_parts_info = true")
-  } else {
-    print("global_parts_info = false")
-  }
-
-  if (defined(global_parts_info.startup_l2)) {
-    print("global_parts_info.startup_l2 = true")
-  } else {
-    print("global_parts_info.startup_l2 = false")
-  }
-  startup_enable = true
 
   print("bundle_framework_graphics = " + "$bundle_framework_graphics")
   print("startup_enable = " + "$startup_enable")
