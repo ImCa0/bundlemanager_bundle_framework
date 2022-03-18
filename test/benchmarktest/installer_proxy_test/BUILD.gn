@@ -16,7 +16,7 @@ import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 module_output_path = "bundle_framework/benchmark/bundle_framework"
 
-ohos_unittest("InstallerProxyInfo") {
+ohos_unittest("BenchmarkTestInstallerProxy") {
   module_out_path = module_output_path
   include_dirs = [ "//foundation/aafwk/standard/interfaces/innerkits/want/include/ohos/aafwk/content/" ]
 
@@ -46,11 +46,7 @@ ohos_unittest("InstallerProxyInfo") {
     "bundle_framework:appexecfwk_core",
     "ces_standard:cesfwk_innerkits",
     "eventhandler:libeventhandler",
-    "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
-    "napi:ace_napi",
-    "safwk:system_ability_fwk",
-    "samgr_standard:samgr_proxy",
     "utils_base:utils",
   ]
 }
@@ -61,6 +57,6 @@ group("unittest") {
 
   deps += [
     # deps file
-    ":InstallerProxyInfo",
+    ":BenchmarkTestInstallerProxy",
   ]
 }
