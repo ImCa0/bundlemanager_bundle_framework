@@ -20,7 +20,11 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#ifdef USE_DISTRIBUTED_DB
 #include "bundle_data_storage_database.h"
+#else
+#include "bundle_data_storage.h"
+#endif
 #include "bundle_mgr_service.h"
 #include "bundle_status_callback_death_recipient.h"
 #include "common_event_manager.h"
@@ -37,7 +41,11 @@ namespace AppExecFwk {
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
+#ifdef USE_DISTRIBUTED_DB
     dataStorage_ = std::make_shared<BundleDataStorageDatabase>();
+#else
+    dataStorage_ = std::make_shared<BundleDataStorage>();
+#endif
     usageRecordStorage_ = std::make_shared<ModuleUsageRecordStorage>();
     // register distributed data process death listener.
     usageRecordStorage_->RegisterKvStoreDeathListener();

@@ -19,6 +19,7 @@
         <name>401</name>
         <libpath>/system/lib64/libbms.z.so</libpath>
         <depend>1301</depend>
+        <depend>511</depend>
         <depend-time-out>60000</depend-time-out>
         <run-on-create>true</run-on-create>
         <distributed>false</distributed>

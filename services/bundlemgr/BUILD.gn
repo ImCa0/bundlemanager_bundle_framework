@@ -130,8 +130,6 @@ ohos_shared_library("libbms") {
     "src/bms_device_manager.cpp",
     "src/bundle_clone_mgr.cpp",
     "src/bundle_data_mgr.cpp",
-    "src/bundle_data_storage.cpp",
-    "src/bundle_data_storage_database.cpp",
     "src/bundle_mgr_host_impl.cpp",
     "src/bundle_mgr_service.cpp",
     "src/bundle_mgr_service_event_handler.cpp",
@@ -150,6 +148,14 @@ ohos_shared_library("libbms") {
   sources += bundle_install_sources
 
   defines = [ "APP_LOG_TAG = \"BundleMgrService\"" ]
+
+  if (use_distributed_db) {
+    sources += [ "src/bundle_data_storage_database.cpp" ]
+
+    defines += [ "USE_DISTRIBUTED_DB" ]
+  } else {
+    sources += [ "src/bundle_data_storage.cpp" ]
+  }
 
   configs = [ ":bundlemgr_common_config" ]
   cflags = []
