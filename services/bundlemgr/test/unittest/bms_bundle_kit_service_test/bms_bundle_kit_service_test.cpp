@@ -2179,9 +2179,9 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0100, Function | SmallTes
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     bool testRet = hostImpl->CleanBundleDataFiles(BUNDLE_NAME_TEST, DEFAULT_USERID);
     EXPECT_TRUE(testRet);
-    CheckFileNonExist();
 
     CleanFileDir();
+    CheckFileNonExist();
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
