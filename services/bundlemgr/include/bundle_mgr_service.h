@@ -31,10 +31,11 @@
 #include "bundle_permissions_changed_monitor.h"
 #include "bundle_user_mgr_host_impl.h"
 #include "hidump_helper.h"
+#include "bundle_connect_ability_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class BundleMgrService : public SystemAbility {
+class BundleMgrService : public SystemAbility , public BundleMgrHostImpl {
     DECLARE_DELAYED_SINGLETON(BundleMgrService);
     DECLEAR_SYSTEM_ABILITY(BundleMgrService);
 
@@ -61,16 +62,23 @@ public:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgr() const;
 
     const std::shared_ptr<BundleDataMgr> GetDataMgr() const;
+
     /**
-     * @brief Get a IBundleInstaller object for IPC
-     * @return Returns the pointer of IBundleInstaller object.
+     * @brief Get a util object for FA  Distribution center
+     * @return Returns the pointer of BundleConnectAbility object.
      */
-    sptr<IBundleInstaller> GetBundleInstaller() const;
+    const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbility() const;
+
     /**
      * @brief Get a IBundleUserMgr object for IPC
      * @return Returns the pointer of IBundleUserMgr object.
      */
-    sptr<BundleUserMgrHostImpl> GetBundleUserMgr() const;
+   	sptr<IBundleInstaller> GetBundleInstaller() override;
+    /**
+     * @brief Obtains the interface used to create or delete user.
+     * @return Returns a pointer to IBundleUserMgr class if exist; returns nullptr otherwise.
+     */
+    sptr<IBundleUserMgr> GetBundleUserMgr() override;
     /**
      * @brief Check all user.
      */
@@ -120,6 +128,7 @@ private:
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
     std::shared_ptr<BundlePermissionsChangedMonitor> perChangeSub_;
+    std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
 };
