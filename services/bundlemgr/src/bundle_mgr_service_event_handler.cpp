@@ -20,6 +20,7 @@
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_scanner.h"
+#include "config_policy_utils.h"
 #include "perf_profile.h"
 #include "system_bundle_installer.h"
 
@@ -62,6 +63,18 @@ void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
 
 void BMSEventHandler::OnStartScanning(int32_t userId)
 {
+    auto cfgDirList = GetCfgDirList();
+    if (cfgDirList != nullptr) {
+        APP_LOGD("cfgDirList is not empty");
+        for (auto cfgDir : cfgDirList->paths) {
+            APP_LOGD("cfgDir: %{public}s ", cfgDir);
+        }
+    } else {
+        APP_LOGD("cfgDirList is empty");
+    }
+
+    
+
     auto future = std::async(std::launch::async, [this, userId] {
         ProcessSystemBundleInstall(Constants::AppType::SYSTEM_APP, userId);
         ProcessSystemBundleInstall(Constants::AppType::THIRD_SYSTEM_APP, userId);
