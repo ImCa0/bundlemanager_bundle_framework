@@ -26,21 +26,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-BundleDataStorage::BundleDataStorage()
-{
-    auto file = fopen(Constants::BUNDLE_DATA_BASE_FILE.c_str(), "r");
-    if (file == nullptr) {
-        file = fopen(Constants::BUNDLE_DATA_BASE_FILE.c_str(), "at+");
-    }
-
-    if (file) {
-        auto ret = fclose(file);
-        if (ret != 0) {
-            APP_LOGD("ret: %{public}d", ret);
-        }
-    }
-}
-
 bool BundleDataStorage::KeyToDeviceAndName(const std::string &key, std::string &deviceId, std::string &bundleName) const
 {
     bool ret = false;
@@ -70,140 +55,19 @@ void BundleDataStorage::DeviceAndNameToKey(
 bool BundleDataStorage::LoadAllData(std::map<std::string, std::map<std::string, InnerBundleInfo>> &infos)
 {
     APP_LOGI("load all installed bundle data to map");
-    std::fstream i(Constants::BUNDLE_DATA_BASE_FILE);
-    nlohmann::json jParse;
-    if (!i.is_open()) {
-        APP_LOGE("failed to open bundle database file");
-        // if file not exist, should create file here
-        std::ofstream o(Constants::BUNDLE_DATA_BASE_FILE);
-        o.close();
-        return false;
-    }
-    APP_LOGI("open bundle database file success");
-    i.seekg(0, std::ios::end);
-    int len = static_cast<int>(i.tellg());
-    if (len > 0) {
-        i.seekg(0, std::ios::beg);
-        jParse = nlohmann::json::parse(i, nullptr, false);
-        if (jParse.is_discarded()) {
-            APP_LOGE("bad bundle database file");
-            return false;
-        }
-        for (auto &app : jParse.items()) {
-            std::map<std::string, InnerBundleInfo> deviceMap;
-            for (auto &device : app.value().items()) {
-                InnerBundleInfo innerBundleInfo;
-                if (!innerBundleInfo.FromJson(device.value())) {
-                    deviceMap.try_emplace(device.key(), innerBundleInfo);
-                }
-            }
-            infos.try_emplace(app.key(), deviceMap);
-        }
-    }
-    i.close();
-    return true;
+    return DataStorage<InnerBundleInfo>::LoadAllData(infos);
 }
 
 bool BundleDataStorage::SaveStorageBundleInfo(const std::string &deviceId, const InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGI("save bundle data");
-    std::lock_guard<std::mutex> lock(dBMutex_);
-    bool ret = true;
-    std::string appName = innerBundleInfo.GetApplicationName();
-    std::fstream f(Constants::BUNDLE_DATA_BASE_FILE);
-    bool isExist = f.good();
-    if (isExist) {
-        nlohmann::json innerInfo;
-        innerBundleInfo.ToJson(innerInfo);
-        f.seekg(0, std::ios::end);
-        int len = static_cast<int>(f.tellg());
-        if (len == 0) {
-            nlohmann::json appRoot;
-            nlohmann::json app;
-            app[deviceId] = innerInfo;
-            appRoot[appName] = app;
-            f << std::setw(Constants::DUMP_INDENT) << appRoot << std::endl;
-        } else {
-            f.seekg(0, std::ios::beg);
-            nlohmann::json jsonFile;
-            f >> jsonFile;
-            if (jsonFile.find(appName) != jsonFile.end()) {
-                auto it = jsonFile[appName].find(deviceId);
-                if (it != jsonFile[appName].end()) {
-                    // appName and device id is exist
-                    APP_LOGD("appName = %{public}s is exist", appName.c_str());
-                    jsonFile[appName].erase(it);
-                }
-
-                jsonFile[appName][deviceId] = innerInfo;
-                f.seekp(0, std::ios::beg);
-                f << std::setw(Constants::DUMP_INDENT) << jsonFile << std::endl;
-            } else {
-                nlohmann::json app;
-                app[deviceId] = innerInfo;
-                jsonFile[appName] = app;
-                f.seekp(0, std::ios::beg);
-                f << std::setw(Constants::DUMP_INDENT) << jsonFile << std::endl;
-            }
-        }
-    } else {
-        APP_LOGI("bundle database file not exist");
-        ret = false;
-    }
-    f.close();
-    return ret;
+    return DataStorage::SaveData(deviceId, innerBundleInfo.GetApplicationName(), innerBundleInfo);
 }
 
 bool BundleDataStorage::DeleteStorageBundleInfo(const std::string &deviceId, const InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGI("delete bundle data");
-    std::lock_guard<std::mutex> lock(dBMutex_);
-    bool ret = false;
-    bool isEmpty = false;
-    std::string appName = innerBundleInfo.GetApplicationName();
-    std::ifstream i(Constants::BUNDLE_DATA_BASE_FILE);
-    nlohmann::json jParse;
-    if (!i.is_open()) {
-        APP_LOGE("failed to open bundle database file");
-        return false;
-    } else {
-        i.seekg(0, std::ios::end);
-        int len = static_cast<int>(i.tellg());
-        if (len != 0) {
-            i.seekg(0, std::ios::beg);
-            i >> jParse;
-            if (jParse.find(appName) != jParse.end()) {
-                auto it = jParse[appName].find(deviceId);
-                if (it != jParse[appName].end()) {
-                    jParse[appName].erase(it);
-                    if (jParse[appName].size() == 0) {
-                        jParse.erase(appName);
-                        if (jParse.size() == 0) {
-                            isEmpty = true;
-                        }
-                    }
-                    ret = true;
-                }
-            } else {
-                APP_LOGE("not find appName = %{public}s", appName.c_str());
-            }
-        } else {
-            APP_LOGE("file is empty appName = %{private}s", appName.c_str());
-        }
-    }
-    i.close();
-
-    std::ofstream o(Constants::BUNDLE_DATA_BASE_FILE);
-    if (!o.is_open()) {
-        APP_LOGE("failed to open bundle database file");
-        ret = false;
-    } else {
-        if (!isEmpty) {
-            o << std::setw(Constants::DUMP_INDENT) << jParse;
-        }
-    }
-    o.close();
-    return ret;
+    return DataStorage::DeleteData(deviceId, innerBundleInfo.GetApplicationName());
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

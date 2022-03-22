@@ -16,17 +16,18 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_STORAGE_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_STORAGE_H
 
-#include <map>
-
 #include "bundle_data_storage_interface.h"
+#include "data_storage.h"
 #include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 class BundleDataStorage :
-    public IBundleDataStorage, public std::enable_shared_from_this<BundleDataStorage> {
+    public IBundleDataStorage,
+    public DataStorage<InnerBundleInfo>,
+    public std::enable_shared_from_this<BundleDataStorage> {
 public:
-    BundleDataStorage();
+    BundleDataStorage() : DataStorage<InnerBundleInfo>(Constants::BUNDLE_DATA_BASE_FILE) {}
     ~BundleDataStorage() = default;
     /**
      * @brief Load all installed bundles data from KvStore to innerBundleInfos.
@@ -56,8 +57,6 @@ public:
 private:
     bool KeyToDeviceAndName(const std::string &key, std::string &deviceId, std::string &bundleName) const;
     void DeviceAndNameToKey(const std::string &deviceId, const std::string &bundleName, std::string &key) const;
-
-    mutable std::mutex dBMutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -53,7 +53,10 @@ ohos_unittest("BmsServiceStartupTest") {
 
     defines = [ "USE_DISTRIBUTED_DB" ]
   } else {
-    sources += [ "${services_path}/bundlemgr/src/bundle_data_storage.cpp" ]
+    sources += [
+      "${services_path}/bundlemgr/src/bundle_data_storage.cpp",
+      "${services_path}/bundlemgr/src/data_storage.cpp",
+    ]
   }
 
   configs = [

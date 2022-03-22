@@ -154,7 +154,10 @@ ohos_shared_library("libbms") {
 
     defines += [ "USE_DISTRIBUTED_DB" ]
   } else {
-    sources += [ "src/bundle_data_storage.cpp" ]
+    sources += [
+      "src/bundle_data_storage.cpp",
+      "src/data_storage.cpp",
+    ]
   }
 
   configs = [ ":bundlemgr_common_config" ]
