@@ -74,12 +74,12 @@ void PermissionCallback::OnChanged(const int32_t uid)
 
             napi_value callResult = nullptr;
             napi_value eCode = nullptr;
-            NAPI_CALL_RETURN_VOID(event->env, napi_create_int32(event->env, 0, &eCode));
+            napi_create_int32(event->env, 0, &eCode);
             napi_create_object(event->env, &callResult);
             napi_set_named_property(event->env, callResult, "code", eCode);
             result[0] = callResult;
             // create uid
-            NAPI_CALL_RETURN_VOID(event->env, napi_create_int32(event->env, event->uid, &result[1]));
+             napi_create_int32(event->env, event->uid, &result[1]);
 
             napi_value callback = 0;
             napi_value undefined = 0;
