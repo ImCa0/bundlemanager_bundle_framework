@@ -232,7 +232,7 @@ int ImageCompress::DecodePngFile(std::string fileName, std::shared_ptr<ImageBuff
     FILE* inFile = fopen(fileName.c_str(), "rb");
     if (inFile == nullptr) {
         APP_LOGE("open file %{private}s failed", fileName.c_str());
-        return false;
+        return -1;
     }
     imageBuffer->SetRatio(ratio);
     png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
