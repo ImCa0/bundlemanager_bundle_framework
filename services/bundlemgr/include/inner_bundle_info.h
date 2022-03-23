@@ -89,7 +89,6 @@ struct InnerModuleInfo {
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
-    bool isNeedUpdate = false;
 };
 
 struct SkillUri {
@@ -1111,23 +1110,6 @@ public:
      */
     bool SetAbilityEnabled(
         const std::string &bundleName, const std::string &abilityName, bool isEnabled, int32_t userId);
-    /**
-     * @brief Set the Application Need Recover object
-     *
-     * @param Indicates the moduleName.
-     * @param Indicates the isNeedUpdate.
-     * @return set successfully
-     */
-    bool SetApplicationNeedUpdate(std::string moduleName, bool isNeedUpdate);
-
-    /**
-     * @brief Get the Application Need Recover object
-     *
-   * @param Indicates the moduleName.
-     * @return get atomic service need update
-     */
-    bool GetApplicationNeedUpdate(std::string moduleName) const;
-
     /**
      * @brief Obtains configuration information about an application.
      * @param flags Indicates the flag used to specify information contained

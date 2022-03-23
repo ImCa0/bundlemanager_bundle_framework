@@ -20,12 +20,6 @@ config("bundlemgr_common_config") {
   include_dirs = [
     "include",
     "//utils/system/safwk/native/include",
-    "//foundation/multimedia/image_standard/interfaces/innerkits/include",
-    "//foundation/aafwk/standard/frameworks/kits/appkit/native/app/include/task",
-    "//foundation/aafwk/standard/common/task_dispatcher/include/dispatcher",
-    "//foundation/aafwk/standard/common/task_dispatcher/include/threading",
-    "//foundation/aafwk/standard/interfaces/innerkits/ability_manager/include",
-
   ]
 
   defines = [
@@ -58,8 +52,6 @@ ohos_source_set("parser_common") {
   deps = [
     "${common_path}:libappexecfwk_common",
     "//third_party/zlib:libz",
-    "//foundation/aafwk/standard/common/task_dispatcher:task_dispatcher",
-    "//foundation/aafwk/standard/interfaces/innerkits/ability_manager:ability_manager",
   ]
 
   external_deps = [
@@ -153,8 +145,6 @@ ohos_shared_library("libbms") {
     "src/permission_changed_death_recipient.cpp",
     "src/preinstall_data_storage.cpp",
     "src/system_ability_helper.cpp",
-    "src/bundle_connect_ability_mgr.cpp",
-    "src/fa_service_connection.cpp",
   ]
 
   sources += bundle_install_sources
@@ -223,11 +213,6 @@ ohos_executable("installs") {
     ":bundle_parser",
     ":parser_common",
     "${common_path}:libappexecfwk_common",
-    "//foundation/multimedia/image_standard/interfaces/innerkits:image_native",
-    "//foundation/aafwk/standard/services/abilitymgr:abilityms",
-    "//foundation/aafwk/standard/common/task_dispatcher:task_dispatcher",
-    "//foundation/aafwk/standard/interfaces/innerkits/ability_manager:ability_manager",
-
   ]
 
   external_deps = [
