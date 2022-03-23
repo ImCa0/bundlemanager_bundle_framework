@@ -19,6 +19,7 @@ import(
 config("bundlemgr_common_config") {
   include_dirs = [
     "include",
+    "include/free_install",
     "//utils/system/safwk/native/include",
   ]
 
@@ -145,6 +146,11 @@ ohos_shared_library("libbms") {
     "src/permission_changed_death_recipient.cpp",
     "src/preinstall_data_storage.cpp",
     "src/system_ability_helper.cpp",
+    "src/free_install/bundle_connect_ability_mgr.cpp",
+    "src/free_install/fa_service_connection.cpp",
+    "src/free_install/map_of_iremote_object_and_transact_id.cpp",
+    "src/free_install/fa_service_status_callback.cpp",
+    "src/free_install/fa_service_status_callback_stub.cpp",
   ]
 
   sources += bundle_install_sources
@@ -164,7 +170,9 @@ ohos_shared_library("libbms") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:ability_manager",
     "ability_runtime:app_manager",
+    "ability_runtime:task_dispatcher",
     "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
     "bundle_framework:appexecfwk_base",

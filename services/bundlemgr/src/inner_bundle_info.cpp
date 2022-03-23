@@ -1213,7 +1213,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.supportedModes = baseApplicationInfo_.supportedModes;
     hapInfo.reqCapabilities = it->second.reqCapabilities;
     hapInfo.colorMode = it->second.colorMode;
-
+    hapInfo.isNeedUpdate = it->second.isNeedUpdate;
     hapInfo.bundleName = baseApplicationInfo_.bundleName;
     hapInfo.mainElementName = it->second.mainAbility;
     hapInfo.pages = it->second.pages;
@@ -2029,6 +2029,19 @@ bool InnerBundleInfo::SetAbilityEnabled(const std::string &bundleName,
         }
     }
     return false;
+}
+
+bool InnerBundleInfo::SetApplicationNeedUpdate(std::string moduleName, bool isNeedUpdate)
+{
+    auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    innerModuleInfo->isNeedUpdate = isNeedUpdate;
+    return true;
+}
+
+bool InnerBundleInfo::GetApplicationNeedUpdate(std::string moduleName) const
+{
+    auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    return innerModuleInfo->isNeedUpdate;
 }
 
 void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const
