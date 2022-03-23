@@ -14,5 +14,9 @@
 group("unittest") {
   testonly = true
 
-  deps = [ "ability_info_test:unittest" ]
+  deps = [
+    "ability_info_test:unittest",
+    "bundlemgr_proxy_test:unittest",
+    "installer_proxy_test:unittest",
+  ]
 }
