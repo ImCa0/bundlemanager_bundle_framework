@@ -35,7 +35,7 @@ public:
     bool QueryStroageDistributeInfo(
         const std::string &bundleName, int32_t userId, const std::string &networkId,
         DistributedBundleInfo &info);
-    bool QueryAllDeviceIds(std::vector<std::string> &deviceIds);
+    bool SetDeviceId();
 
 private:
     void DeviceAndNameToKey(const std::string &udid, const std::string &bundleName, std::string &key) const;
