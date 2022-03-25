@@ -703,6 +703,13 @@ public:
     std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) const;
 #endif
+    void SaveSandboxAppInfo(const InnerBundleInfo &info, const int32_t &appIndex) const;
+    void DeleteSandboxAppInfo(const std::string &bundleName, const int32_t &appIndex) const;
+    bool GetSandboxAppBundleInfo(
+        const std::string &bundleName, const int32_t &appIndex, const int32_t &userId, BundleInfo &info) const;
+    int32_t GenerateSandboxAppIndex(const std::string &bundleName);
+    bool DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex);
+
 private:
     /**
      * @brief Init transferStates.
@@ -788,6 +795,8 @@ private:
     mutable std::mutex permissionsChangedLock_;
     mutable std::mutex multiUserIdSetMutex_;
     mutable std::mutex preInstallInfoMutex_;
+    mutable std::shared_mutex sandboxAppMutex_;
+    mutable std::mutex sandboxAppIndexMapMutex_;
     bool initialUserFlag_ = false;
     // using for locking by bundleName
     std::unordered_map<std::string, std::mutex> bundleMutexMap_;
@@ -816,6 +825,9 @@ private:
     // map<uid, callback>.
     std::map<int32_t, std::set<sptr<OnPermissionChangedCallback>>> permissionsCallbacks_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
+    // key: bundleName_appindex
+    std::unordered_map<std::string, InnerBundleInfo> sandboxAppInfos_;
+    std::unordered_map<std::string, std::unordered_set<int32_t>> sandboxAppIndexMap_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
