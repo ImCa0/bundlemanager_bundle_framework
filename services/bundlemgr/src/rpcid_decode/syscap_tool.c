@@ -142,7 +142,7 @@ int32_t RPCIDStreamDecodeToBuffer(
         return ERROR;
     }
 
-    syscapBufLen = sysCapLength / SINGLE_FEAT_LENGTH * SINGLE_SYSCAP_LENGTH;
+    syscapBufLen = sysCapLength / SINGLE_FEAT_LENGTH * SINGLE_SYSCAP_LENGTH + 1;
     syscapBuf = (char *)malloc(syscapBufLen);
     if (syscapBuf == NULL) {
         HILOG_ERROR(LOG_CORE, "malloc syscapBuf failed, size = %u, errno = %d\n", syscapBufLen, errno);
