@@ -142,6 +142,12 @@ int32_t RPCIDStreamDecodeToBuffer(
         return ERROR;
     }
 
+    if (sysCapLength == 0) {
+        *syscapSetBuf = NULL;
+        *syscapSetLength = 0;
+        return OK;
+    }
+
     syscapBufLen = sysCapLength / SINGLE_FEAT_LENGTH * SINGLE_SYSCAP_LENGTH;
     syscapBuf = (char *)malloc(syscapBufLen);
     if (syscapBuf == NULL) {

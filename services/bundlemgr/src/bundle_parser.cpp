@@ -121,6 +121,11 @@ ErrCode BundleParser::ParseSysCap(const std::string &pathName, std::vector<std::
         return ERR_APPEXECFWK_PARSE_RPCID_FAILED;
     }
 
+    if (outLen == 0) {
+        APP_LOGD("Parse sysCaps str success, sysCaps is empty");
+        return ERR_OK;
+    }
+
     if (!ParseStr(outBuffer, SINGLE_SYSCAP_LENGTH, outLen, sysCaps)) {
         APP_LOGE("Parse syscaps str failed");
         free(outBuffer);
