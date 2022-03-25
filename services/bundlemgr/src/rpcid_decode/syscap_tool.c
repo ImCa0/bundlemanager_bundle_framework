@@ -143,13 +143,13 @@ int32_t RPCIDStreamDecodeToBuffer(
     }
 
     syscapBufLen = sysCapLength / SINGLE_FEAT_LENGTH * SINGLE_SYSCAP_LENGTH;
-    syscapBuf = (char *)malloc(syscapBufLen);
+    syscapBuf = (char *)malloc(syscapBufLen + 1);
     if (syscapBuf == NULL) {
         HILOG_ERROR(LOG_CORE, "malloc syscapBuf failed, size = %u, errno = %d\n", syscapBufLen, errno);
         return ERROR;
     }
 
-    (void)memset_s(syscapBuf, syscapBufLen, 0, syscapBufLen);
+    (void)memset_s(syscapBuf, syscapBufLen + 1, 0, syscapBufLen + 1);
     char *bufferPtr = syscapBuf;
     for (int32_t i = 0; i < ((int32_t)sysCapLength / SINGLE_FEAT_LENGTH); i++) {
         if (*(sysCapArrayPtr + (i + 1) * SINGLE_FEAT_LENGTH - 1) != '\0') {
