@@ -575,7 +575,6 @@ public:
     bool SavePreInstallBundleInfo(const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo);
     /**
      * @brief Obtains the PreInstallBundleInfo objects provided by bundleName.
-     * @param bundleName Indicates the bundle name of the application.
      * @param preInstallBundleInfo Indicates information about the PreInstallBundleInfo.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */

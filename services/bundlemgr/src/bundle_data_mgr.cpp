@@ -2365,8 +2365,7 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
     return false;
 }
 
-bool BundleDataMgr::LoadAllPreInstallBundleInfos(
-    std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
+bool BundleDataMgr::LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
     if (!preInstallDataStorage_) {
         return false;
