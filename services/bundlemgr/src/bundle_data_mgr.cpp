@@ -275,7 +275,7 @@ bool BundleDataMgr::AddInnerBundleUserInfo(
 
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto& info = bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID);
-    info.AddInnerBundleUserInfo(newUserInfo);
+    // info.AddInnerBundleUserInfo(newUserInfo);
     info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
     if (!dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info)) {
         APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
