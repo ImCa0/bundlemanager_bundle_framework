@@ -260,7 +260,6 @@ protected:
             "moduleSourceDir": ""
         }
     )"_json;
-    const std::string deviceId_ = Constants::CURRENT_DEVICE_ID;
     const std::string BASE_ABILITY_INFO = "baseAbilityInfos";
     // need modify with innerBundleInfoJson_
     const std::string abilityName = "com.ohos.launchercom.ohos.launchercom.ohos.launcher.MainAbility";
@@ -277,7 +276,7 @@ BmsBundleDataStorageTest::~BmsBundleDataStorageTest()
 void BmsBundleDataStorageTest::CheckBundleSaved(const InnerBundleInfo &innerBundleInfo) const
 {
     BundleDataStorage bundleDataStorage;
-    EXPECT_TRUE(bundleDataStorage.SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+    EXPECT_TRUE(bundleDataStorage.SaveStorageBundleInfo(innerBundleInfo));
     std::map<std::string, std::map<std::string, InnerBundleInfo>> bundleData;
     EXPECT_TRUE(bundleDataStorage.LoadAllData(bundleData));
 
@@ -286,19 +285,14 @@ void BmsBundleDataStorageTest::CheckBundleSaved(const InnerBundleInfo &innerBund
     auto bundleDataIter = bundleData.find(bundleName);
     EXPECT_TRUE(bundleDataIter != bundleData.end());
 
-    // search InnerBundleInfo by device id
-    auto allDeviceInfos = bundleDataIter->second;
-    auto devicesInfosIter = allDeviceInfos.find(deviceId_);
-    EXPECT_TRUE(devicesInfosIter != allDeviceInfos.end());
-
-    InnerBundleInfo afterLoadInfo = devicesInfosIter->second;
+    InnerBundleInfo afterLoadInfo = bundleDataIter->second;
     EXPECT_TRUE(innerBundleInfo.ToString() == afterLoadInfo.ToString());
 }
 
 void BmsBundleDataStorageTest::CheckBundleDeleted(const InnerBundleInfo &innerBundleInfo) const
 {
     BundleDataStorage bundleDataStorage;
-    EXPECT_TRUE(bundleDataStorage.DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+    EXPECT_TRUE(bundleDataStorage.DeleteStorageBundleInfo(innerBundleInfo));
     std::map<std::string, std::map<std::string, InnerBundleInfo>> bundleDates;
     EXPECT_TRUE(bundleDataStorage.LoadAllData(bundleDates));
 }
@@ -601,7 +595,7 @@ HWTEST_F(BmsBundleDataStorageTest, LoadAllData_0100, Function | SmallTest | Leve
         baseApp.name = NORMAL_BUNDLE_NAME + std::to_string(i);
         baseApp.bundleName = baseApp.name;
         innerBundleInfo.SetBaseApplicationInfo(baseApp);
-        EXPECT_TRUE(bundleDataStorage.SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+        EXPECT_TRUE(bundleDataStorage.SaveStorageBundleInfo(innerBundleInfo));
     }
 
     std::map<std::string, std::map<std::string, InnerBundleInfo>> bundleDates;
@@ -638,7 +632,7 @@ HWTEST_F(BmsBundleDataStorageTest, DeleteBundleData_0100, Function | SmallTest |
     innerBundleInfo.FromJson(innerBundleInfoJson_);
 
     BundleDataStorage bundleDataStorage;
-    EXPECT_TRUE(bundleDataStorage.SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+    EXPECT_TRUE(bundleDataStorage.SaveStorageBundleInfo(innerBundleInfo));
 
     CheckBundleDeleted(innerBundleInfo);
 }
@@ -654,7 +648,7 @@ HWTEST_F(BmsBundleDataStorageTest, DeleteBundleData_0200, Function | SmallTest |
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.FromJson(innerBundleInfoJson_);
     BundleDataStorage bundleDataStorage;
-    EXPECT_FALSE(bundleDataStorage.DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+    EXPECT_FALSE(bundleDataStorage.DeleteStorageBundleInfo(innerBundleInfo));
 }
 
 /**
@@ -670,9 +664,9 @@ HWTEST_F(BmsBundleDataStorageTest, DeleteBundleData_0300, Function | SmallTest |
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.FromJson(innerBundleInfoJson_);
     BundleDataStorage bundleDataStorage;
-    EXPECT_FALSE(bundleDataStorage.DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+    EXPECT_FALSE(bundleDataStorage.DeleteStorageBundleInfo(innerBundleInfo));
 
     std::map<std::string, std::map<std::string, InnerBundleInfo>> bundleDates;
-    EXPECT_FALSE(bundleDataStorage.SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo));
+    EXPECT_FALSE(bundleDataStorage.SaveStorageBundleInfo(innerBundleInfo));
     EXPECT_FALSE(bundleDataStorage.LoadAllData(bundleDates));
 }
