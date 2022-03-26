@@ -443,30 +443,6 @@ int BundleMgrHostImpl::CheckPermissionByUid(
     return BundlePermissionMgr::VerifyPermission(bundleName, permission, userId);
 }
 
-bool BundleMgrHostImpl::GetPermissionDef(const std::string &permissionName, PermissionDef &permissionDef)
-{
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("verify GET_BUNDLE_INFO_PRIVILEGED failed");
-        return false;
-    }
-    if (permissionName.empty()) {
-        APP_LOGE("fail to GetPermissionDef due to params empty");
-        return false;
-    }
-    return BundlePermissionMgr::GetPermissionDef(permissionName, permissionDef);
-}
-
-bool BundleMgrHostImpl::GetAllPermissionGroupDefs(std::vector<PermissionDef> &permissionDefs)
-{
-    return true;
-}
-
-bool BundleMgrHostImpl::GetAppsGrantedPermissions(
-    const std::vector<std::string> &permissions, std::vector<std::string> &appNames)
-{
-    return true;
-}
-
 bool BundleMgrHostImpl::HasSystemCapability(const std::string &capName)
 {
     return true;
@@ -950,49 +926,6 @@ sptr<IBundleInstaller> BundleMgrHostImpl::GetBundleInstaller()
 sptr<IBundleUserMgr> BundleMgrHostImpl::GetBundleUserMgr()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
-}
-
-bool BundleMgrHostImpl::CanRequestPermission(
-    const std::string &bundleName, const std::string &permissionName, const int userId)
-{
-    return true;
-}
-
-bool BundleMgrHostImpl::RequestPermissionFromUser(
-    const std::string &bundleName, const std::string &permissionName, const int userId)
-{
-    return true;
-}
-
-bool BundleMgrHostImpl::RegisterAllPermissionsChanged(const sptr<OnPermissionChangedCallback> &callback)
-{
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    return dataMgr->RegisterAllPermissionsChanged(callback);
-}
-
-bool BundleMgrHostImpl::RegisterPermissionsChanged(
-    const std::vector<int> &uids, const sptr<OnPermissionChangedCallback> &callback)
-{
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    return dataMgr->RegisterPermissionsChanged(uids, callback);
-}
-
-bool BundleMgrHostImpl::UnregisterPermissionsChanged(const sptr<OnPermissionChangedCallback> &callback)
-{
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    return dataMgr->UnregisterPermissionsChanged(callback);
 }
 
 bool BundleMgrHostImpl::GetAllFormsInfo(std::vector<FormInfo> &formInfos)

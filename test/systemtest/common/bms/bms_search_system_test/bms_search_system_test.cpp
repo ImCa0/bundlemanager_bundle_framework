@@ -1164,21 +1164,6 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2900, Function | MediumTest | Level1)
 }
 
 /**
- * @tc.number: BMS_Search_3000
- * @tc.name: test GetAllPermissionGroupDefs interface
- * @tc.desc: 1.call GetAllPermissionGroupDefs
- */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_3000, Function | MediumTest | Level1)
-{
-    std::cout << "START BMS_SEARCH_3000" << std::endl;
-    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
-    std::vector<PermissionDef> permissionDefs;
-    bool result = bundleMgrProxy->GetAllPermissionGroupDefs(permissionDefs);
-    EXPECT_TRUE(result);
-    std::cout << "END BMS_SEARCH_3000" << std::endl;
-}
-
-/**
  * @tc.number: BMS_Search_3100
  * @tc.name: test GetAbilityLabel interface
  * @tc.desc: 1.under '/data/test/bms_bundle',there is an app
