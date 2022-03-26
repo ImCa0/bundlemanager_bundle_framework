@@ -1456,7 +1456,7 @@ bool BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool is
     InnerBundleInfo newInfo = infoItem->second;
     newInfo.SetApplicationEnabled(isEnable, GetUserId(userId));
     if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
-        infoWithIdItem->second.SetApplicationEnabled(isEnable, GetUserId(userId));
+        newInfo.SetApplicationEnabled(isEnable, GetUserId(userId));
         return true;
     } else {
         APP_LOGE("bundle:%{private}s SetApplicationEnabled failed", bundleName.c_str());
@@ -1914,12 +1914,12 @@ bool BundleDataMgr::GetAllFormsInfo(std::vector<FormInfo> &formInfos) const
         return false;
     }
     auto result = false;
-    for (const auto &info : bundleInfos_) {
-        if (info.second.IsDisabled()) {
-            APP_LOGW("app %{public}s is disabled", info.second.GetBundleName().c_str());
+    for (const auto &item : bundleInfos_) {
+        if (item.second.IsDisabled()) {
+            APP_LOGW("app %{public}s is disabled", item.second.GetBundleName().c_str());
             continue;
         }
-        info.second.GetFormsInfoByApp(formInfos);
+        item.second.GetFormsInfoByApp(formInfos);
         result = true;
     }
     APP_LOGD("all the form infos find success");
@@ -1993,8 +1993,7 @@ bool BundleDataMgr::NotifyAbilityLifeStatus(
     std::string cloneBundleName = bundleName;
     for (auto it = bundleInfos_.begin(); it != bundleInfos_.end();) {
         if (it->first.find(cloneBundleName) != std::string::npos) {
-            auto bundleInfo = it->second;
-            if (bundleInfo->second.GetUid(userId) == uid) {
+            if (it->second.GetUid(userId) == uid) {
                 cloneBundleName = it->first;
                 break;
             }
@@ -2082,12 +2081,13 @@ bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
         APP_LOGI("bundleInfos_ data is empty");
         return false;
     }
-    for (auto infoItem : bundleInfos_) {
-        if (infoItem->second.IsDisabled()) {
-            APP_LOGI("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
+    for (const auto &item : bundleInfos_) {
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGI("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
         }
-        infoItem->second.GetCommonEvents(eventKey, commonEventInfos);
+        info.GetCommonEvents(eventKey, commonEventInfos);
     }
     if (commonEventInfos.size() == 0) {
         APP_LOGE("commonEventInfos is empty");
@@ -2734,13 +2734,13 @@ std::vector<std::string> BundleDataMgr::GetAccessibleAppCodePaths(int32_t userId
         return vec;
     }
 
-    for (const auto &info : bundleInfos_) {
-        InnerBundleInfo innerBundleInfo = info->second;
-        auto userInfoMap = innerBundleInfo.GetInnerBundleUserInfos();
+    for (const auto &item : bundleInfos_) {
+        InnerBundleInfo info = item.second;
+        auto userInfoMap = info.GetInnerBundleUserInfos();
         for (const auto &userInfo : userInfoMap) {
             auto innerUserId = userInfo.second.bundleUserInfo.userId;
-            if (((innerUserId == 0) || (innerUserId == userId)) && innerBundleInfo.IsAccessible()) {
-                vec.emplace_back(innerBundleInfo.GetAppCodePath());
+            if (((innerUserId == 0) || (innerUserId == userId)) && info.IsAccessible()) {
+                vec.emplace_back(info.GetAppCodePath());
             }
         }
     }
@@ -2784,22 +2784,22 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
         return false;
     }
     for (const auto &item : bundleInfos_) {
-        auto infoWithIdItem = item.second;
-        if (infoWithIdItem->second.IsDisabled()) {
-            APP_LOGE("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
+        InnerBundleInfo info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
         }
 
-        int32_t responseUserId = infoWithIdItem->second.GetResponseUserId(requestUserId);
-        if (!infoWithIdItem->second.GetApplicationEnabled(responseUserId)) {
+        int32_t responseUserId = info.GetResponseUserId(requestUserId);
+        if (!info.GetApplicationEnabled(responseUserId)) {
             continue;
         }
 
-        bool ret = infoWithIdItem->second.FindExtensionAbilityInfoByUri(convertUri, extensionAbilityInfo);
+        bool ret = info.FindExtensionAbilityInfoByUri(convertUri, extensionAbilityInfo);
         if (!ret) {
             continue;
         }
-        infoWithIdItem->second.GetApplicationInfo(
+        info.GetApplicationInfo(
             ApplicationFlag::GET_BASIC_APPLICATION_INFO, responseUserId, extensionAbilityInfo.applicationInfo);
         return true;
     }
@@ -2818,9 +2818,8 @@ void BundleDataMgr::GetAllUriPrefix(std::vector<std::string> &uriPrefixList, int
         return;
     }
     for (const auto &item : bundleInfos_) {
-        auto infoWithIdItem = item.second;
-        infoWithIdItem->second.GetUriPrefixList(uriPrefixList, userId, excludeModule);
-        infoWithIdItem->second.GetUriPrefixList(uriPrefixList, Constants::DEFAULT_USERID, excludeModule);
+        item.second.GetUriPrefixList(uriPrefixList, userId, excludeModule);
+        item.second.GetUriPrefixList(uriPrefixList, Constants::DEFAULT_USERID, excludeModule);
     }
 }
 
