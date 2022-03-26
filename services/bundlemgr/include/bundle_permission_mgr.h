@@ -34,22 +34,6 @@ public:
      */
     static int32_t VerifyPermission(const std::string &bundleName, const std::string &permissionName,
         const int32_t userId);
-    /**
-     * @brief Obtains detailed information about a specified permission.
-     * @param permissionName Indicates the name of the permission.
-     * @param permissionDef Indicates the object containing detailed information about the given permission.
-     * @return Returns true if the PermissionDef object is successfully obtained; returns false otherwise.
-     */
-    static bool GetPermissionDef(const std::string &permissionName, PermissionDef &permissionDef);
-    /**
-     * @brief Requests a certain permission from user.
-     * @param bundleName Indicates the name of the bundle.
-     * @param permission Indicates the permission to request.
-     * @param userId Indicates the userId of the bundle.
-     * @return Returns true if the permission request successfully; returns false otherwise.
-     */
-    static bool RequestPermissionFromUser(
-        const std::string &bundleName, const std::string &permissionName, const int32_t userId);
 
     static Security::AccessToken::AccessTokenID CreateAccessTokenId(
         const InnerBundleInfo &innerBundleInfo, const std::string bundleName, const int32_t userId);

@@ -499,31 +499,6 @@ public:
      */
     bool GetUsageRecords(int32_t maxNum, std::vector<ModuleUsageRecord> &records);
     /**
-     * @brief Registers a callback for listening for permission changes of all UIDs.
-     * @param callback Indicates the callback method to register.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool RegisterAllPermissionsChanged(const sptr<OnPermissionChangedCallback> &callback);
-    /**
-     * @brief Registers a callback for listening for permission changes of specified UIDs.
-     * @param uids Indicates the list of UIDs whose permission changes will be monitored.
-     * @param callback Indicates the callback method to register.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool RegisterPermissionsChanged(const std::vector<int> &uids, const sptr<OnPermissionChangedCallback> &callback);
-    /**
-     * @brief Add death recipient for specified callback registerd.
-     * @param callback Indicates the callback for death recipient.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool AddDeathRecipient(const sptr<OnPermissionChangedCallback> &callback);
-    /**
-     * @brief Unregisters a specified callback for listening for permission changes.
-     * @param callback Indicates the callback method to unregister.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool UnregisterPermissionsChanged(const sptr<OnPermissionChangedCallback> &callback);
-    /**
      * @brief Call callback for listening the uid permission changes.
      * @param uid Indicates the bundle uid whose permission changes.
      * @return Returns true if this function is successfully called; returns false otherwise.

@@ -267,27 +267,6 @@ private:
      */
     ErrCode HandleCheckPermissionByUid(Parcel &data, Parcel &reply);
     /**
-     * @brief Handles the GetPermissionDef function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetPermissionDef(Parcel &data, Parcel &reply);
-    /**
-     * @brief Handles the GetAllPermissionGroupDefs function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetAllPermissionGroupDefs(Parcel &data, Parcel &reply);
-    /**
-     * @brief Handles the GetAppsGrantedPermissions function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetAppsGrantedPermissions(Parcel &data, Parcel &reply);
-    /**
      * @brief Handles the HasSystemCapability function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -401,41 +380,6 @@ private:
      */
     ErrCode HandleGetAbilityIcon(Parcel &data, Parcel &reply);
 #endif
-    /**
-     * @brief Handles the CanRequestPermission function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleCanRequestPermission(Parcel &data, Parcel &reply);
-    /**
-     * @brief Handles the RequestPermissionFromUser function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleRequestPermissionFromUser(Parcel &data, Parcel &reply);
-    /**
-     * @brief Handles the RegisterAllPermissionsChanged function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleRegisterAllPermissionsChanged(Parcel &data, Parcel &reply);
-    /**
-     * @brief Handles the RegisterPermissionsChanged function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleRegisterPermissionsChanged(Parcel &data, Parcel &reply);
-    /**
-     * @brief Handles the UnregisterPermissionsChanged function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleUnregisterPermissionsChanged(Parcel &data, Parcel &reply);
     /**
      * @brief Handles the GetAllFormsInfo function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
