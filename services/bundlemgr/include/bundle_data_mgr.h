@@ -630,6 +630,11 @@ public:
      */
     std::set<int32_t> GetAllUser() const;
     /**
+     * @brief Get active user.
+     * @return Returns active userId.
+     */
+    int32_t GetActiveUserId() const;
+    /**
      * @brief Obtains the DistributedBundleInfo based on a given bundle name and networkId.
      * @param networkId Indicates the networkId of remote device.
      * @param userId Indicates the user id.
@@ -697,10 +702,44 @@ public:
         const std::string &excludeModule = "") const;
     bool AddInnerBundleUserInfo(const std::string &bundleName, const InnerBundleUserInfo& newUserInfo);
     bool RemoveInnerBundleUserInfo(const std::string &bundleName, int32_t userId);
+    bool GetRemovableBundleNameVec(std::vector<std::string>& bundlenames);
 #ifdef SUPPORT_GRAPHICS
     std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) const;
 #endif
+
+    /**
+     * @brief Set Module isRemovable by bundleName & moduleName.
+     * @param bundleName Indicates the bundleName.
+     * @param moduleName Indicates the moduleName.
+     * @param isEnable Set module isRemovable is enable.
+     * @return Returns true if the module isRemovable is set success; returns false otherwise.
+     */
+    bool SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable);
+    /**
+     * @brief Get Module isRemovable by bundleName & moduleName.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param moduleName Indicates the moduleName.
+     * @return Returns true if the module isRemovable is successfully obtained; returns false otherwise.
+     */
+    bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) const;
+    /**
+     * @brief Get bundle isRemovable by innerBundleInfo.
+     * @param innerBundleInfo Indicates the map of deviced id and InnerBundleInfo.
+     * @return Returns true if the bunlde isRemovable is successfully obtained; returns false otherwise.
+     */
+    bool IsBundleRemovable(std::map<std::string, InnerBundleInfo> &innerBundleInfo) const;
+    /**
+     * @brief Get bundle space size by bundleName.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @return Returns the space size of a bundle by bundleName.
+     */
+    int64_t GetBundleSpaceSize(const std::string &bundleName) const;
+    /**
+     * @brief Get all free install bundle space size.
+     * @return Returns the space size of all free install bundles.
+     */
+    int64_t GetAllFreeInstallBundleSpaceSize() const;
 private:
     /**
      * @brief Init transferStates.

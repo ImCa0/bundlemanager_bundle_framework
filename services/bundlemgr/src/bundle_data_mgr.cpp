@@ -25,10 +25,13 @@
 #include "bundle_status_callback_death_recipient.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
-#include "ipc_skeleton.h"
 #include "image_source.h"
+#include "installd/installd_operator.h"
+#include "ipc_skeleton.h"
 #include "json_serializer.h"
 #include "nlohmann/json.hpp"
+#include "os_account_info.h"
+#include "os_account_manager.h"
 #include "permission_changed_death_recipient.h"
 #include "singleton.h"
 
@@ -1034,6 +1037,63 @@ bool BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &inne
     return false;
 }
 
+int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
+{
+    int32_t userId;
+    int64_t curSize = 0;
+    int64_t spaceSize = 0;
+    BundleInfo bundleInfo;
+
+    if (Constants::INVALID_USERID != (userId = GetActiveUserId())
+        && true == GetBundleInfo(bundleName, GET_ALL_APPLICATION_INFO, bundleInfo, userId)) {
+        if (!bundleInfo.applicationInfo.codePath.empty()) {
+            curSize = InstalldOperator::GetDiskUsage(bundleInfo.applicationInfo.codePath);
+            spaceSize += curSize;
+            APP_LOGI("Code %{public}s:%{public}lld", bundleInfo.applicationInfo.codePath.c_str(), curSize);
+        }
+        if (!bundleInfo.applicationInfo.dataDir.empty()) {
+            curSize = InstalldOperator::GetDiskUsage(bundleInfo.applicationInfo.dataDir);
+            spaceSize += curSize;
+            APP_LOGI("Data %{public}s:%{public}lld", bundleInfo.applicationInfo.dataDir.c_str(), curSize);
+        }
+    }
+
+    APP_LOGI("%{public}s spaceSize:%{public}lld", bundleName.c_str(), spaceSize);
+    return spaceSize;
+}
+
+int64_t BundleDataMgr::GetAllFreeInstallBundleSpaceSize() const
+{
+    int32_t userId;
+    std::vector<BundleInfo> bundleInfos;
+    if (Constants::INVALID_USERID == (userId = GetActiveUserId())
+        || true != GetBundleInfos(GET_ALL_APPLICATION_INFO, bundleInfos, userId)) {
+        APP_LOGE("GetAllBundleInfos failed");
+        return 0;
+    }
+
+    int64_t allSize = 0;
+    int64_t curSize = 0;
+    for (const auto &item : bundleInfos) {
+        APP_LOGI("%{public}s freeInstall:%{public}d", item.name.c_str(), item.applicationInfo.isFreeInstallApp);
+        if (item.applicationInfo.isFreeInstallApp) {
+            if (!item.applicationInfo.codePath.empty()) {
+                curSize = InstalldOperator::GetDiskUsage(item.applicationInfo.codePath);
+                allSize += curSize;
+                APP_LOGI("Code %{public}s:%{public}lld", item.applicationInfo.codePath.c_str(), curSize);
+            }
+            if (!item.applicationInfo.dataDir.empty()) {
+                curSize = InstalldOperator::GetDiskUsage(item.applicationInfo.dataDir);
+                allSize += curSize;
+                APP_LOGI("Data %{public}s:%{public}lld", item.applicationInfo.dataDir.c_str(), curSize);
+            }
+        }
+    }
+
+    APP_LOGI("All sfreeInstall:%{public}lld", allSize);
+    return allSize;
+}
+
 bool BundleDataMgr::GetBundlesForUid(const int uid, std::vector<std::string> &bundleNames) const
 {
     InnerBundleInfo innerBundleInfo;
@@ -1428,6 +1488,79 @@ bool BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool is
         APP_LOGE("bundle:%{private}s SetApplicationEnabled failed", bundleName.c_str());
         return false;
     }
+}
+
+bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+{
+    APP_LOGD("bundleName:%{public}s, moduleName:%{public}s", bundleName.c_str(), moduleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("bundleName or moduleName is empty");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+
+    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
+    if (infoWithIdItem == infoItem->second.end()) {
+        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
+        return false;
+    }
+
+    InnerBundleInfo newInfo = infoWithIdItem->second;
+    bool ret = newInfo.SetModuleRemovable(moduleName, isEnable);
+    if (ret && dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, newInfo)) {
+        ret = infoWithIdItem->second.SetModuleRemovable(moduleName, isEnable);
+        if (isEnable) {
+            // call clean task
+            APP_LOGD("bundle:%{public}s isEnable:%{public}d ret:%{public}d call clean task",
+                bundleName.c_str(), isEnable, ret);
+            DelayedSingleton<BundleMgrService>::GetInstance()->GetAgingMgr()->Start(
+                BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
+        }
+        return ret;
+    } else {
+        APP_LOGE("bundle:%{public}s SetModuleRemoved failed", bundleName.c_str());
+        return false;
+    }
+}
+
+bool BundleDataMgr::IsModuleRemovable(const std::string &packageName, const std::string &moduleName) const
+{
+    APP_LOGD("packageName is bundleName:%{public}s, moduleName:%{public}s", packageName.c_str(), moduleName.c_str());
+    if (packageName.empty() || moduleName.empty()) {
+        APP_LOGE("packageName or moduleName is empty");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+
+    auto infoItem = bundleInfos_.find(packageName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", packageName.c_str());
+        return false;
+    }
+
+    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
+    if (infoWithIdItem == infoItem->second.end()) {
+        APP_LOGE("bundle:%{public}s device id not find", packageName.c_str());
+        return false;
+    }
+
+    return infoWithIdItem->second.isModuleRemovable(moduleName);
+}
+
+bool BundleDataMgr::IsBundleRemovable(std::map<std::string, InnerBundleInfo> &innerBundleInfo) const
+{
+    auto infoWithIdItem = innerBundleInfo.find(Constants::CURRENT_DEVICE_ID);
+    if (infoWithIdItem == innerBundleInfo.end()) {
+        APP_LOGE("bundle device id not find");
+        return false;
+    }
+    APP_LOGD("IsBundleRemovable:%{public}d ", infoWithIdItem->second.IsBundleRemovable());
+    return infoWithIdItem->second.IsBundleRemovable();
 }
 
 bool BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo) const
@@ -2449,6 +2582,18 @@ int32_t BundleDataMgr::GetUserIdByCallingUid() const
     return BundleUtil::GetUserIdByCallingUid();
 }
 
+int32_t BundleDataMgr::GetActiveUserId() const
+{
+    std::vector<int> activeIds;
+    int32_t ret = AccountSA::OsAccountManager::QueryActiveOsAccountIds(activeIds);
+    if (ret != 0 || activeIds.empty()) {
+        APP_LOGE("QueryActiveOsAccountIds ret = %{public}d. activeIds empty:%{public}d",
+            ret, activeIds.empty());
+        return Constants::INVALID_USERID;
+    }
+    return activeIds[0];
+}
+
 std::set<int32_t> BundleDataMgr::GetAllUser() const
 {
     std::lock_guard<std::mutex> lock(multiUserIdSetMutex_);
@@ -2801,6 +2946,32 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
     resConfig->SetLocaleInfo("zh", "Hans", "CN");
     resourceManager->UpdateResConfig(*resConfig);
     return resourceManager;
+}
+
+bool BundleDataMgr::GetRemovableBundleNameVec(std::vector<std::string>& bundlenames)
+{
+    if (bundleInfos_.empty()) {
+        APP_LOGD("bundleInfos_ is data is empty.");
+    }
+    for (auto & it : bundleInfos_) {
+        APP_LOGD("bundleName: %{public}s", it.first.c_str());
+        auto infoWithIdItem = it.second.find(Constants::CURRENT_DEVICE_ID);
+        if (infoWithIdItem == it.second.end()) {
+            APP_LOGE("bundle device id not find");
+            continue;
+        }
+
+        int32_t userId = GetActiveUserId();
+        APP_LOGD("bundle userId is %{public}d, userId= %{public}d",
+            infoWithIdItem->second.GetUserId(), userId);
+        if (infoWithIdItem->second.GetUserId() != userId) {
+            continue;
+        }
+        if (IsBundleRemovable(it.second)) {
+            bundlenames.emplace_back(it.first);
+        }
+    }
+    return true;
 }
 
 bool BundleDataMgr::QueryAllDeviceIds(std::vector<std::string> &deviceIds)
