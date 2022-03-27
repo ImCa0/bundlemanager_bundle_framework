@@ -54,9 +54,6 @@ BundleMgrService::~BundleMgrService()
     if (cloneMgr_) {
         cloneMgr_.reset();
     }
-    if (connectAbilityMgr_ != nullptr) {
-        connectAbilityMgr_.reset();
-    }
     if (perChangeSub_) {
         perChangeSub_.reset();
     }
@@ -194,12 +191,7 @@ bool BundleMgrService::Init()
         APP_LOGI("Create hidump helper");
         hidumpHelper_ = std::make_shared<HidumpHelper>(dataMgr_);
     }
-    APP_LOGI("create BmsDeviceManager success");
-    if (!connectAbilityMgr_) {
-        APP_LOGI("Create BundleConnectAbility");
-        connectAbilityMgr_ = std::make_shared<BundleConnectAbilityMgr>();
-    }
-    APP_LOGI("create BundleConnectAbility success");
+
     CheckAllUser();
     ready_ = true;
     APP_LOGI("init end success");
@@ -219,11 +211,6 @@ const std::shared_ptr<BundleDataMgr> BundleMgrService::GetDataMgr() const
 const std::shared_ptr<BundleCloneMgr> BundleMgrService::GetCloneMgr() const
 {
     return cloneMgr_;
-}
-
-const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrService::GetConnectAbility() const
-{
-     return connectAbilityMgr_;
 }
 
 void BundleMgrService::SelfClean()

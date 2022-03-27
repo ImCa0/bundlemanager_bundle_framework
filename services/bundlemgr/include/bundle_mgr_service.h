@@ -31,7 +31,6 @@
 #include "bundle_permissions_changed_monitor.h"
 #include "bundle_user_mgr_host_impl.h"
 #include "hidump_helper.h"
-#include "bundle_connect_ability_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -62,13 +61,6 @@ public:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgr() const;
 
     const std::shared_ptr<BundleDataMgr> GetDataMgr() const;
-
-    /**
-     * @brief Get a util object for FA  Distribution center
-     * @return Returns the pointer of BundleConnectAbility object.
-     */
-    const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbility() const;
-
     /**
      * @brief Get a IBundleInstaller object for IPC
      * @return Returns the pointer of IBundleInstaller object.
@@ -128,7 +120,6 @@ private:
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
     std::shared_ptr<BundlePermissionsChangedMonitor> perChangeSub_;
-    std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
 };

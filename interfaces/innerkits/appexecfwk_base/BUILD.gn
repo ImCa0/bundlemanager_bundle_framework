@@ -42,9 +42,6 @@ ohos_shared_library("appexecfwk_base") {
     "src/permission_def.cpp",
     "src/remote_ability_info.cpp",
     "src/shortcut_info.cpp",
-    "src/target_ability_Info.cpp",
-    "src/target_Info.cpp",
-    "src/install_result.cpp",
   ]
 
   public_configs = [ ":appexecfwk_base_sdk_config" ]
