@@ -95,6 +95,25 @@ void BundleInstaller::Install(const std::vector<std::string> &bundleFilePaths, c
     SendRemoveEvent();
 }
 
+void BundleInstaller::InstallByBundleName(const std::string &bundleName, const InstallParam &installParam)
+{
+    ErrCode resultCode = ERR_OK;
+    if (installParam.userId == Constants::ALL_USERID) {
+        auto userInstallParam = installParam;
+        for (auto userId : GetExistsCommonUserIs()) {
+            userInstallParam.userId = userId;
+            userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+            resultCode = InstallBundleByBundleName(bundleName, userInstallParam);
+            ResetInstallProperties();
+        }
+    } else {
+        resultCode = InstallBundleByBundleName(bundleName, installParam);
+    }
+
+    statusReceiver_->OnFinished(resultCode, "");
+    SendRemoveEvent();
+}
+
 void BundleInstaller::Uninstall(const std::string &bundleName, const InstallParam &installParam)
 {
     ErrCode resultCode = ERR_OK;
