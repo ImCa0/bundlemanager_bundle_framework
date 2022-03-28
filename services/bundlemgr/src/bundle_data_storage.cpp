@@ -48,10 +48,10 @@ bool BundleDataStorage::LoadAllData(std::map<std::string, InnerBundleInfo> &info
             i.close();
             return false;
         }
-        for (auto &infoWithId : jParse.items()) {
+        for (auto &item : jParse.items()) {
             InnerBundleInfo innerBundleInfo;
-            if (!innerBundleInfo.FromJson(infoWithId.value())) {
-                infos.try_emplace(infoWithId.key(), innerBundleInfo);
+            if (!innerBundleInfo.FromJson(item.value())) {
+                infos.try_emplace(item.key(), innerBundleInfo);
             }
         }
     }

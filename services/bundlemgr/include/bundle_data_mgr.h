@@ -799,7 +799,7 @@ private:
     std::vector<sptr<IBundleStatusCallback>> callbackList_;
     // all installed bundles
     // key:bundleName
-    // value:innerbundleinfo
+    // value:innerbundleInfo
     std::map<std::string, InnerBundleInfo> bundleInfos_;
     // key:bundle name
     std::map<std::string, InstallState> installStates_;
