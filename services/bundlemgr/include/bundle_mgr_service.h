@@ -30,6 +30,7 @@
 #include "bundle_permissions_changed_monitor.h"
 #include "bundle_user_mgr_host_impl.h"
 #include "bms_device_manager.h"
+#include "distributed_monitor.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -111,6 +112,7 @@ private:
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
     std::shared_ptr<BundlePermissionsChangedMonitor> perChangeSub_;
+    std::shared_ptr<DistributedMonitor> distributedSub_;
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
 };
