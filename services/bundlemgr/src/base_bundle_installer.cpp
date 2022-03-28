@@ -95,6 +95,9 @@ ErrCode BaseBundleInstaller::InstallBundle(
             isAppExist_ ? NotifyType::UPDATE : NotifyType::INSTALL,
             uid);
     }
+    if (result == ERR_OK) {
+        SaveStorageDistributeInfo();
+    }
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process bundle install");
@@ -117,6 +120,9 @@ ErrCode BaseBundleInstaller::Recover(
             isAppExist_ ? NotifyType::UPDATE : NotifyType::INSTALL,
             uid);
     }
+    if (result == ERR_OK) {
+        SaveStorageDistributeInfo();
+    }
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s bundle install", bundleName.c_str());
@@ -133,6 +139,9 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     if (installParam.needSendEvent && dataMgr_) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_BUNDLE, uid);
+    }
+    if (result == ERR_OK) {
+        DeleteStorageDistributeInfo(bundleName);
     }
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
@@ -155,6 +164,10 @@ ErrCode BaseBundleInstaller::UninstallBundle(
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+
+    if (result == ERR_OK) {
+        DeleteStorageDistributeInfo(bundleName);
+    }
     return result;
 }
 
@@ -387,6 +400,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     if (!uninstallModuleVec_.empty()) {
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
+
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install");
     return result;
@@ -1848,6 +1862,37 @@ void BaseBundleInstaller::ResetInstallProperties()
     uninstallModuleVec_.clear();
     installedModules_.clear();
     state_ = InstallerState::INSTALL_START;
+}
+
+void BaseBundleInstaller::SaveStorageDistributeInfo()
+{
+    int32_t currentUserId = 100;
+    if (currentUserId == Constants::INVALID_USERID) {
+        currentUserId = Constants::START_USERID;
+    }
+    if (userId_ != currentUserId) {
+        APP_LOGW("install userid:%{public}d is not currentUserId:%{public}d", userId_, currentUserId);
+        return;
+    }
+    BundleInfo bundleInfo;
+    bool ret = dataMgr_->GetBundleInfo(
+        bundleName_, BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, currentUserId);
+    if (ret) {
+        DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleInfo);
+    }
+}
+
+void BaseBundleInstaller::DeleteStorageDistributeInfo(const std::string &bundleName)
+{
+    int32_t currentUserId = 100;
+    if (userId_ != currentUserId) {
+        APP_LOGW("uninstall userid:%{public}d is not currentUserId:%{public}d", userId_, currentUserId);
+        return;
+    }
+    bool ret = DistributedDataStorage::GetInstance()->DeleteStorageDistributeInfo(bundleName);
+    if (!ret) {
+        APP_LOGW("bundleName:%{public}s, deleteStorageDistributeInfo failed", bundleName.c_str());
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
