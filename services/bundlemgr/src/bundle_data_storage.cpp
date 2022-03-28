@@ -25,7 +25,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-bool BundleDataStorage::LoadAllData(std::map<std::string, std::map<std::string, InnerBundleInfo>> &infos)
+bool BundleDataStorage::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
     APP_LOGI("load all installed bundle data to map");
     std::fstream i(Constants::BUNDLE_DATA_BASE_FILE);
@@ -48,15 +48,11 @@ bool BundleDataStorage::LoadAllData(std::map<std::string, std::map<std::string, 
             i.close();
             return false;
         }
-        for (auto &app : jParse.items()) {
-            std::map<std::string, InnerBundleInfo> deviceMap;
-            for (auto &device : app.value().items()) {
-                InnerBundleInfo innerBundleInfo;
-                if (!innerBundleInfo.FromJson(device.value())) {
-                    deviceMap.try_emplace(device.key(), innerBundleInfo);
-                }
+        for (auto &infoWithId : jParse.items()) {
+            InnerBundleInfo innerBundleInfo;
+            if (!innerBundleInfo.FromJson(infoWithId.value())) {
+                infos.try_emplace(infoWithId.key(), innerBundleInfo);
             }
-            infos.try_emplace(app.key(), deviceMap);
         }
     }
     i.close();
