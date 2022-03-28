@@ -17,6 +17,7 @@ import("//foundation/appexecfwk/standard/appexecfwk.gni")
 config("appexecfwk_base_sdk_config") {
   include_dirs = [
     "include",
+    "include/free_install",
     "//third_party/json/include",
   ]
 }
@@ -44,6 +45,9 @@ ohos_shared_library("appexecfwk_base") {
     "src/permission_def.cpp",
     "src/remote_ability_info.cpp",
     "src/shortcut_info.cpp",
+    "src/free_install/target_ability_Info.cpp",
+    "src/free_install/target_Info.cpp",
+    "src/free_install/install_result.cpp",
   ]
 
   public_configs = [ ":appexecfwk_base_sdk_config" ]
