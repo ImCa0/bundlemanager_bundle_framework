@@ -916,8 +916,8 @@ bool BundleDataMgr::GetBundleInfosByMetaData(
 
     bool find = false;
     int32_t requestUserId = GetUserId();
-    for (const auto &info : bundleInfos_) {
-        InnerBundleInfo &info = info.second;
+    for (const auto &item : bundleInfos_) {
+        const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
             APP_LOGW("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
@@ -1149,7 +1149,7 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
     if (item == bundleInfos_.end()) {
         return Constants::EMPTY_STRING;
     }
-    InnerBundleInfo &innerBundleInfo = item->second;
+    const InnerBundleInfo &innerBundleInfo = item->second;
     if (innerBundleInfo.IsDisabled()) {
         APP_LOGW("app %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return Constants::EMPTY_STRING;
@@ -1192,7 +1192,7 @@ bool BundleDataMgr::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleIn
         return false;
     }
 
-    InnerBundleInfo &innerBundleInfo = infoItem->second;
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
     if (innerBundleInfo.IsDisabled()) {
         APP_LOGE("app %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
@@ -1354,7 +1354,7 @@ bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
         APP_LOGE("GetInnerBundleInfoWithFlags: bundleName not find");
         return false;
     }
-    InnerBundleInfo &innerBundleInfo = item->second;
+    const InnerBundleInfo &innerBundleInfo = item->second;
     if (innerBundleInfo.IsDisabled()) {
         APP_LOGE("bundleName: %{public}s status is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
