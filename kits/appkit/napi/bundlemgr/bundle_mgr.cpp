@@ -3878,7 +3878,13 @@ napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info)
                 napi_value result;
                 napi_create_array(env, &result);
                 ProcessModuleUsageRecords(env, result, asyncCallbackInfo->moduleUsageRecords);
-                napi_resolve_deferred(asyncCallbackInfo->env, asyncCallbackInfo->deferred, result);
+                if (asyncCallbackInfo->ret) {
+                    napi_resolve_deferred(asyncCallbackInfo->env, asyncCallbackInfo->deferred, result);
+                } else {
+                    napi_value errRet;
+                    napi_create_int32(env, CODE_FAILED, &errRet);
+                    napi_reject_deferred(env, asyncCallbackInfo->deferred, errRet);
+                }
                 napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
                 delete asyncCallbackInfo;
                 asyncCallbackInfo = nullptr;
