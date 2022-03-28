@@ -533,13 +533,13 @@ bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<Abil
             APP_LOGI("bundle:%{public}s not find", bundleName.c_str());
             return false;
         }
-        auto infoWithIdItemClone = itemClone->second;
-        if (infoWithIdItemClone->second.IsDisabled()) {
+        auto infoClone = itemClone->second;
+        if (infoClone.IsDisabled()) {
             return false;
         }
 
-        int32_t responseUserId = infoWithIdItemClone->second.GetResponseUserId(GetUserId());
-        infoWithIdItemClone->second.FindAbilityInfosForClone(bundleName, abilityName, responseUserId, abilityInfo);
+        int32_t responseUserId = infoClone.GetResponseUserId(GetUserId());
+        infoClone.FindAbilityInfosForClone(bundleName, abilityName, responseUserId, abilityInfo);
     }
 
     auto item = bundleInfos_.find(bundleName);
@@ -1487,7 +1487,7 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
     InnerBundleInfo newInfo = infoItem->second;
     newInfo.SetAbilityEnabled(abilityInfo.bundleName, abilityInfo.name, isEnabled, GetUserId(userId));
     if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
-        return innerBundleInfo->second.SetAbilityEnabled(
+        return newInfo.SetAbilityEnabled(
             abilityInfo.bundleName, abilityInfo.name, isEnabled, GetUserId(userId));
     }
     APP_LOGD("dataStorage SetAbilityEnabled %{public}s failed", abilityInfo.bundleName.c_str());
@@ -1535,7 +1535,7 @@ std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std
     }
     BundleInfo bundleInfo;
     int32_t flags = 0;
-    innerBundleInfo->second.GetBundleInfo(flags, bundleInfo, GetUserId());
+    infoItem->second.GetBundleInfo(flags, bundleInfo, GetUserId());
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
