@@ -334,6 +334,36 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
     };
 }
 
+void to_json(nlohmann::json &jsonObject, const BundleInfo2 &bundleInfo)
+{
+    jsonObject = nlohmann::json {
+        {BUNDLE_INFO_NAME, bundleInfo.name},
+        {BUNDLE_INFO_VERSION_CODE, bundleInfo.versionCode}
+    };
+}
+
+void from_json(const nlohmann::json &jsonObject, BundleInfo2 &bundleInfo)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_INFO_NAME,
+        bundleInfo.name,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_INFO_VERSION_CODE,
+        bundleInfo.versionCode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
 void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
 {
     const auto &jsonObjectEnd = jsonObject.end();

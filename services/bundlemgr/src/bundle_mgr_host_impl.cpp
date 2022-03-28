@@ -28,6 +28,8 @@
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
+#include "json_util.h"
+#include "bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -203,6 +205,21 @@ bool BundleMgrHostImpl::GetBundleGidsByUid(const std::string &bundleName, const 
 bool BundleMgrHostImpl::CheckIsSystemAppByUid(const int uid)
 {
     APP_LOGD("start CheckIsSystemAppByUid, uid : %{public}d", uid);
+
+    APP_LOGD("testtest 11111111111111");
+    BundleInfo2 bundleInfo2;
+    bundleInfo2.name = "name";
+    bundleInfo2.versionCode = 66;
+    BundleInfo2 str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
+    APP_LOGD("json = %{public}s", str.c_str());
+
+    BundleInfo2 info;
+    if (!ParseInfoFromJsonStr(str.c_str(), info)) {
+        APP_LOGE("Parse info from json fail");
+    }
+    APP_LOGD("json info.name = %{public}s", info.name.c_str());
+    APP_LOGD("json info.versionCode = %{public}d", info.versionCode);
+
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");

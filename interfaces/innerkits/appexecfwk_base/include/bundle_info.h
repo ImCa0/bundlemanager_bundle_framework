@@ -119,6 +119,12 @@ struct BundleInfo : public Parcelable {
     virtual bool Marshalling(Parcel &parcel) const override;
     static BundleInfo *Unmarshalling(Parcel &parcel);
 };
+
+struct BundleInfo2 {
+    std::string name;
+    uint32_t versionCode = 0;
+};
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_BUNDLE_INFO_H
