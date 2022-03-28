@@ -3884,7 +3884,6 @@ napi_value GetModuleUsageRecords(napi_env env, napi_callback_info info)
                     napi_value errRet;
                     napi_create_int32(env, CODE_FAILED, &errRet);
                     napi_reject_deferred(env, asyncCallbackInfo->deferred, errRet);
-                    
                 }
                 napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
                 delete asyncCallbackInfo;
