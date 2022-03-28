@@ -110,9 +110,7 @@ bool BundleDataStorage::DeleteStorageBundleInfo(const InnerBundleInfo &innerBund
             i >> jParse;
             if (jParse.find(appName) != jParse.end()) {
                 jParse.erase(appName);
-                if (jParse.size() == 0) {
-                    isEmpty = true;
-                }
+                isEmpty = (jParse.size() == 0) ? true : false;
                 ret = true;
             } else {
                 APP_LOGE("not find appName = %{public}s", appName.c_str());

@@ -221,7 +221,7 @@ bool PreInstallDataStorage::DeletePreInstallStorageBundleInfo(const PreInstallBu
     }
     std::string keyInfo = preInstallBundleInfo.GetBundleName();
     Key key(keyInfo);
-    APP_LOGD("delete PreInstallStorageBundleInfo, key: %{public}s",keyInfo.c_str());
+    APP_LOGD("delete PreInstallStorageBundleInfo, key: %{public}s", keyInfo.c_str());
     Status status;
 
     {
