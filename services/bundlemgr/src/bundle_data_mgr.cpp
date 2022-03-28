@@ -378,7 +378,7 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     if (want.HasEntity(Want::FLAG_HOME_INTENT_FROM_SYSTEM)) {
         std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         for (const auto &item : bundleInfos_) {
-            InnerBundleInfo &info = item.second;
+            const InnerBundleInfo &info = item.second;
             if (HasInitialUserCreated() && info.GetIsLauncherApp()) {
                 APP_LOGI("find launcher app %{public}s", info.GetBundleName().c_str());
                 info.GetMainAbilityInfo(abilityInfo);
@@ -693,7 +693,7 @@ bool BundleDataMgr::QueryLauncherAbilityInfos(
     if (bundleName.empty()) {
         // query all launcher ability
         for (const auto &item : bundleInfos_) {
-            auto &info = item.second;
+            const InnerBundleInfo &info = item.second;
             if (info.IsDisabled()) {
                 APP_LOGI("app %{public}s is disabled", info.GetBundleName().c_str());
                 continue;
@@ -747,7 +747,7 @@ bool BundleDataMgr::QueryAbilityInfoByUri(
     }
 
     for (const auto &item : bundleInfos_) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
             APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
@@ -851,7 +851,7 @@ bool BundleDataMgr::GetApplicationInfos(
 
     bool find = false;
     for (const auto &item : bundleInfos_) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
             APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
@@ -1009,7 +1009,7 @@ bool BundleDataMgr::GetAllBundleInfos(int32_t flags, std::vector<BundleInfo> &bu
 
     bool find = false;
     for (const auto &item : bundleInfos_) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
             APP_LOGD("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
@@ -1051,7 +1051,7 @@ bool BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &inne
     }
 
     for (const auto &item : bundleInfos_) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
             APP_LOGW("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
@@ -2738,7 +2738,7 @@ std::vector<std::string> BundleDataMgr::GetAccessibleAppCodePaths(int32_t userId
     }
 
     for (const auto &item : bundleInfos_) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         auto userInfoMap = info.GetInnerBundleUserInfos();
         for (const auto &userInfo : userInfoMap) {
             auto innerUserId = userInfo.second.bundleUserInfo.userId;
@@ -2787,7 +2787,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
         return false;
     }
     for (const auto &item : bundleInfos_) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
             APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
