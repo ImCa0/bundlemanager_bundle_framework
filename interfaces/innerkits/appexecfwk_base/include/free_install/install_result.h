@@ -18,6 +18,7 @@
 
 #include <string>
 
+#include "nlohmann/json.hpp"
 #include "parcel.h"
 
 namespace OHOS {

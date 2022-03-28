@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef OHOS_APPEXECFWK_FA_SERVICE_STATUS_CALLBACK_INTERFACE_H
-#define OHOS_APPEXECFWK_FA_SERVICE_STATUS_CALLBACK_INTERFACE_H
+#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_STATUS_CALLBACK_INTERFACE_H
+#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_STATUS_CALLBACK_INTERFACE_H
 
 #include <iremote_broker.h>
 
@@ -38,8 +38,8 @@ class IFAServiceStatusCallback : public IRemoteBroker {
      * 
      * @param installResult the json of InstallResult
      */
-    virtual void OnInstallFinished(InstallResult installResult) = 0;
+    virtual void OnInstallFinished(std::string installResult) = 0;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // OHOS_APPEXECFWK_FA_SERVICE_STATUS_CALLBACK_INTERFACE_H
+#endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_STATUS_CALLBACK_INTERFACE_H

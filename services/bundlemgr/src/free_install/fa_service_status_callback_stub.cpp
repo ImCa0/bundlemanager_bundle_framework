@@ -27,19 +27,14 @@ FAServiceStatusCallbackStub::FAServiceStatusCallbackStub()
     APP_LOGI("FAServiceStatusCallbackStub is created");
 }
 
-int FAServiceStatusCallbackStub::OnInstallFinishedInner(MessageParcel &data, MessageParcel &reply)
+int32_t FAServiceStatusCallbackStub::OnInstallFinishedInner(MessageParcel &data, MessageParcel &reply)
 {
     auto result = data.ReadString();
-    InstallResult installResult;
-    //  if (!ParseInfoFromJsonStr(result.c_str(), installResult)) {
-    //         APP_LOGE("Parse info from json fail");
-    //         return ERR_INVALID_STATE;
-    //     }
-    OnInstallFinished(installResult);
+    OnInstallFinished(result);
     return NO_ERROR;
 }
 
-int FAServiceStatusCallbackStub::OnRemoteRequest(
+int32_t FAServiceStatusCallbackStub::OnRemoteRequest(
     uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
     std::u16string descriptor = FAServiceStatusCallbackStub::GetDescriptor();

@@ -230,7 +230,7 @@ public:
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
     virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
-        const sptr<IRemoteObject> &callBack) 
+        const sptr<IRemoteObject> &callBack)
     {
         return false;
     }

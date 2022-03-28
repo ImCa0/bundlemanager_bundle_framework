@@ -13,27 +13,27 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H
-#define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H
+#ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_DISPATCH_INFO_H
+#define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_DISPATCH_INFO_H
 
 #include <string>
 
+#include "nlohmann/json.hpp"
 #include "parcel.h"
-#include "target_Info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-struct TargetAbilityInfo : public Parcelable {
-    std::string  version;
-    TargetInfo targetInfo;
-    std::string targetExtSetting;
+
+struct DispatcherInfo : public Parcelable {
+    std::string version;
+    std::string dispatchAPI;
+    std::string moudleXXX;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
-    static TargetAbilityInfo *Unmarshalling(Parcel &parcel);
-
+    static DispatcherInfo *Unmarshalling(Parcel &parcel);
 };
 
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H
+#endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_DISPATCH_INFO_H

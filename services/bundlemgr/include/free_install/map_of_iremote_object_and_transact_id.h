@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,14 +13,14 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_APPEXECFWK_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
-#define FOUNDATION_APPEXECFWK_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
+#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
+#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
 
 #include <map>
 #include <string>
 
 #include "singleton.h"
-#include "iremote_object.h"
+#include "free_install_params.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -32,12 +32,39 @@ public:
     * @brief Start the bundle manager service.
     * @return
     */
-    std::map<std::string, sptr<IRemoteObject>> GetMap() ;
+    std::map<std::string, FreeInstallParams> GetFreeInstallParamsMap();
+
+    int GetFreeInstallParamsMapSize();
+
+    /**
+     * @brief Set freeInstallParams into the designated map, key is transactId.
+     * @param transactId random number
+     * @param callback AMS callback
+     */
+    void putFreeInstallParamsMap(std::string transactId, const FreeInstallParams &freeInstallParams);
+
+
+    /**
+     * @brief Get the freeInstallParams with transactId
+     * @param transactId random number
+     * @param callback AMS callback
+     * @return Returns true if create async task successfully called; returns false otherwise.
+     */
+    bool GetFreeInstallParams(std::string transactId, FreeInstallParams &freeInstallParams);
+
+
+    /**
+     * @brief Delete the freeInstallParams  with transactId
+     * @param transactId key of  the AMS callback
+     * @return Returns true if create async task successfully called; returns false otherwise.
+     */
+    bool RemoveFreeInstallParamsMap(std::string transactId);
 
 private:
-    std::map<std::string, sptr<IRemoteObject>> metaData;
+    std::map<std::string, FreeInstallParams> freeInstallParamsMap;
+
     DISALLOW_COPY_AND_MOVE(MapOfIRemoteObjectAndTransatId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // #ifndef FOUNDATION_APPEXECFWK_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
+#endif  // #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H

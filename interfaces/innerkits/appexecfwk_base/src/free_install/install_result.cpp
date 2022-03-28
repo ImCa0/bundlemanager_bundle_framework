@@ -16,11 +16,132 @@
 #include "install_result.h"
 
 #include "app_log_wrapper.h"
+#include "json_util.h"
 #include "parcel_macro.h"
 #include "string_ex.h"
 
-namespace OHOS{
-namespace AppExecFwk{
+namespace OHOS {
+namespace AppExecFwk {
+namespace {
+const std::string JSON_KEY_RESULT_TRANSACTID = "transactId";
+const std::string JSON_KEY_RESULT_RESULTMSG = "resultMsg";
+const std::string JSON_KEY_RESULT_RETCODE = "retCode";
+
+const std::string JSON_KEY_PROGRESS_DOWNLOADSIZE = "downloadSize";
+const std::string JSON_KEY_PROGRESS_TOTALSIZE = "totalSize";
+
+const std::string JSON_KEY_INSTALLRESULT_VERSION = "version";
+const std::string JSON_KEY_INSTALLRESULT_RESULT = "result";
+const std::string JSON_KEY_INSTALLRESULT_PROGRESS = "progress";
+}//  namespace
+
+void to_json(nlohmann::json &jsonObject, const Result &result)
+{
+    jsonObject = nlohmann::json {
+        {JSON_KEY_RESULT_TRANSACTID, result.transactId},
+        {JSON_KEY_RESULT_RESULTMSG, result.resultMsg},
+        {JSON_KEY_RESULT_RETCODE, result.retCode}
+    };
+}
+
+void from_json(const nlohmann::json &jsonObject, Result &result)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_RESULT_TRANSACTID,
+        result.transactId,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_RESULT_RESULTMSG,
+        result.resultMsg,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_RESULT_RETCODE,
+        result.retCode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void to_json(nlohmann::json &jsonObject, const Progress &progress)
+{
+    jsonObject = nlohmann::json {
+        {JSON_KEY_PROGRESS_DOWNLOADSIZE, progress.downloadSize},
+        {JSON_KEY_PROGRESS_TOTALSIZE, progress.totalSize}
+    };
+}
+
+void from_json(const nlohmann::json &jsonObject, Progress &progress)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::uint32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_PROGRESS_DOWNLOADSIZE,
+        progress.downloadSize,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_PROGRESS_TOTALSIZE,
+        progress.totalSize,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void to_json(nlohmann::json &jsonObject, const InstallResult &installResult)
+{
+    jsonObject = nlohmann::json {
+        {JSON_KEY_INSTALLRESULT_VERSION, installResult.version},
+        {JSON_KEY_INSTALLRESULT_RESULT, installResult.result},
+        {JSON_KEY_INSTALLRESULT_PROGRESS, installResult.progress}
+    };
+}
+
+void from_json(const nlohmann::json &jsonObject, InstallResult &installResult)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_INSTALLRESULT_VERSION,
+        installResult.version,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Result>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_INSTALLRESULT_RESULT,
+        installResult.result,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Progress>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_INSTALLRESULT_PROGRESS,
+        installResult.progress,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
 
 bool Result::ReadFromParcel(Parcel &parcel)
 {

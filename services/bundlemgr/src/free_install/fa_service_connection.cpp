@@ -24,17 +24,20 @@ namespace OHOS{
 namespace AppExecFwk{
 
 const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.aafwk.IAtomicServiceStatusCallback";
-constexpr uint32_t IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE = 0;
 
-FAServiceConnection::FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo, 
-    const sptr<IRemoteObject> &FARemoteObject, const AAFwk::Want &want, int32_t userId,
-    int32_t *connectState )
+FAServiceConnection::FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo,
+    const AAFwk::Want &want, int32_t userId, int32_t *connectState )
 {
     targetAbilityInfo_ = targetAbilityInfo;
-    FARemoteObject_ = FARemoteObject;
     want_ = want;
     userId_ = userId;
-    connectState_=connectState;
+    connectState_ = connectState;
+}
+
+FAServiceConnection::FAServiceConnection(int32_t *connectState, sem_t *connectStateSem )
+{
+    connectState_ = connectState;
+    connectStateSem_ = connectStateSem;
 }
 
 FAServiceConnection::~FAServiceConnection()
@@ -42,58 +45,37 @@ FAServiceConnection::~FAServiceConnection()
 }
 
 void FAServiceConnection::OnAbilityConnectDone(
-    const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int resultCode)
+    const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int32_t resultCode)
 {
+    APP_LOGI("OnAbilityConnectDone start");
     if (resultCode != ERR_OK) {
         APP_LOGE("OnAbilityConnectDone resultCode = %{public}d", resultCode);
-        // SendCallBack(FREE_INSTALL_UNDEFINED_ERROR, want_, userId_, callBack_);
         return;
     }
 
     if (remoteObject == nullptr) {
         APP_LOGE("OnAbilityConnectDone resultCode is nullptr");
-        // SendCallBack(FREE_INSTALL_UNDEFINED_ERROR, want_, userId_, callBack_);
         return;
     }
-    FARemoteObject_ =  remoteObject;
+    faRemoteObject =  remoteObject;
     *connectState_ = FAServiceConnectState::FA_SERVICE_CONNECTED;
+
+    sem_post(connectStateSem_);
+    APP_LOGI("OnAbilityConnectDone end");
 }
 
-void FAServiceConnection::OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int resultCode)
-{   
+void FAServiceConnection::OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int32_t resultCode)
+{
     *connectState_ = FAServiceConnectState::FA_SERVICE_DISCONNECTED;
-    FARemoteObject_ = nullptr;
+    faRemoteObject = nullptr;
+
+    sem_post(connectStateSem_);
     APP_LOGI("OnAbilityDisconnectDone end");
 }
 
-bool FAServiceConnection::SendCallBack(int resultCode, const AAFwk::Want &want,
-                                       int32_t userId, const sptr<IRemoteObject> &callBack)
+sptr<IRemoteObject> FAServiceConnection::GetIRemoteObject()
 {
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN)) {
-        APP_LOGE("Write interface token failed.");
-        return false;
-    }
-    if (!data.WriteInt32(resultCode)) {
-        APP_LOGE("Write result code error.");
-        return false;
-    }
-    if (!data.WriteParcelable(&want)) {
-        APP_LOGE("want write failed.");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("Write userId error.");
-        return false;
-    }
-    if (!data.WriteInt32(resultCode)) {
-        APP_LOGE("Write resultCode error.");
-        return false;
-    }
-    MessageParcel reply;
-    MessageOption option;
-    callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
-    return true;
+    return faRemoteObject;
 }
 
 }  // namespace AppExecFwk

@@ -42,7 +42,7 @@
 #endif
 #include "preinstall_data_storage.h"
 #include "resource_manager.h"
-#include "target_ability_Info.h"
+#include "target_ability_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -231,7 +231,16 @@ public:
      */
     bool GetBundleInfos(int32_t flags,
         std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID) const;
-
+    /**
+     * @brief Get the Calling Info object
+     * 
+     * @param uid uid
+     * @param bundleNames bundleNames
+     * @param callingAppids callingAppids
+     * @return get callingInfo successfully 
+     */
+    bool GetCallingInfo(const int uid, std::vector<std::string> &bundleNames,
+        std::vector<std::string>& callingAppIds) const;
     /**
      * @brief Query the AbilityInfo by the given Want.
      * @param want Indicates the information of the ability.

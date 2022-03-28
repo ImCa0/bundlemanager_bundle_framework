@@ -24,6 +24,7 @@
 #include "bms_device_manager.h"
 #include "bundle_clone_mgr.h"
 #include "bundle_constants.h"
+#include "bundle_connect_ability_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_host_impl.h"
@@ -31,7 +32,6 @@
 #include "bundle_permissions_changed_monitor.h"
 #include "bundle_user_mgr_host_impl.h"
 #include "hidump_helper.h"
-#include "bundle_connect_ability_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {

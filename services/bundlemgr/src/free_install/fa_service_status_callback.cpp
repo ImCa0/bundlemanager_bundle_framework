@@ -25,13 +25,15 @@ FAServiceStatusCallback::FAServiceStatusCallback(const std::weak_ptr<BundleConne
     HILOG_INFO("%{public}s", __func__);
 }
 
-void FAServiceStatusCallback::OnInstallFinished(InstallResult installResult)
+void FAServiceStatusCallback::OnInstallFinished(std::string installResult)
 {
     HILOG_INFO("%{public}s", __func__);
     auto server = server_.lock();
- //   CHECK_POINTER(server);
+    if (!server) {
+        HILOG_ERROR("pointer is nullptr.");
+        return;
+    }
     server->OnFACall(installResult);
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -148,9 +148,9 @@ ohos_shared_library("libbms") {
     "src/system_ability_helper.cpp",
     "src/free_install/bundle_connect_ability_mgr.cpp",
     "src/free_install/fa_service_connection.cpp",
-    "src/free_install/map_of_iremote_object_and_transact_id.cpp",
     "src/free_install/fa_service_status_callback.cpp",
     "src/free_install/fa_service_status_callback_stub.cpp",
+    "src/free_install/map_of_iremote_object_and_transact_id.cpp",
   ]
 
   sources += bundle_install_sources

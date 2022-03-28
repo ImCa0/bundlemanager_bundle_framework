@@ -13,20 +13,23 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_APPEXECFWK_SERVICES_FA_SERVICE_CONNECTION_H
-#define FOUNDATION_APPEXECFWK_SERVICES_FA_SERVICE_CONNECTION_H
+#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_CONNECTION_H
+#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_CONNECTION_H
+
+#include <semaphore.h>
 
 #include "ability_connect_callback_stub.h"
 #include "ohos/aafwk/content/want.h"
-#include "target_ability_Info.h"
+#include "target_ability_info.h"
 
 namespace OHOS{
 namespace AppExecFwk{
 class FAServiceConnection : public AAFwk::AbilityConnectionStub
 {
 public:
-    FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo, const sptr<IRemoteObject> &FARemoteObject,
-                        const AAFwk::Want &want, int32_t userId,int32_t *connectState);
+    FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo, const AAFwk::Want &want,
+            int32_t userId, int32_t *connectState);
+    FAServiceConnection(int32_t *connectState, sem_t *connectStateSem);
     virtual ~FAServiceConnection();
     /**
     * OnAbilityConnectDone, AbilityMs notify caller ability the result of connect.
@@ -36,7 +39,7 @@ public:
     * @param resultCode, ERR_OK on success, others on failure.
     */
     void OnAbilityConnectDone(
-        const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int resultCode) override;
+        const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int32_t resultCode) override;
 
     /**
     * OnAbilityDisconnectDone, AbilityMs notify caller ability the result of disconnect.
@@ -44,35 +47,20 @@ public:
     * @param element, service ability's ElementName.
     * @param resultCode, ERR_OK on success, others on failure.
     */
-    void OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int resultCode) override;
+    void OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int32_t resultCode) override;
 
-    /**
-    * @brief Send  atomic service status callback to AMS
-    * @param resultCode resultCode
-    * @param want want
-    * @param flags flags
-    * @param userId userId
-    * @return Returns  true if successfully  send message.
-    */
-    bool SendCallBack(int resultCode, const AAFwk::Want &want, int32_t userId, const sptr<IRemoteObject> &callBack);
-
-    /**
-     * @brief Convert FA service center code to installation free code
-     * 
-     * @param resultCode  FA service result code
-     * @return Free install result code
-     */
-    // int TransformFACode(int resultCode);
+    sptr<IRemoteObject> GetIRemoteObject();
 
 private:
     TargetAbilityInfo targetAbilityInfo_;
-    sptr<IRemoteObject> FARemoteObject_;
+    sptr<IRemoteObject> faRemoteObject;
     AAFwk::Want want_;
     int32_t userId_;
     int32_t *connectState_;
+    sem_t *connectStateSem_;
 };
 
 }  //  namespace AppExecFwk
 }  //  namespace OHOS
 
-#endif  //  FOUNDATION_APPEXECFWK_SERVICES_FA_SERVICE_CONNECTION_H
+#endif  //  FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_CONNECTION_H

@@ -13,12 +13,13 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_INFO_H
-#define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_INFO_H
+#ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H
+#define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H
 
 #include <string>
-#include <vector>
+#include <map>
 
+#include "nlohmann/json.hpp"
 #include "parcel.h"
 
 namespace OHOS {
@@ -40,6 +41,18 @@ struct TargetInfo : public Parcelable {
     static TargetInfo *Unmarshalling(Parcel &parcel);
 
 };
+
+struct TargetAbilityInfo : public Parcelable {
+    std::string  version;
+    TargetInfo targetInfo;
+    std::string targetExtSetting;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static TargetAbilityInfo *Unmarshalling(Parcel &parcel);
+
+};
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_INFO_H
+#endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H

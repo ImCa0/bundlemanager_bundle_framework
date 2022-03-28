@@ -28,13 +28,13 @@ enum FAServiceFunction{
 enum FAServiceResultCode{
     FREE_INSTALL_UNDEFINED_ERROR = -1,
     FREE_INSTALL_OK = 0,
-    FREE_INSTALL_DOWNLOADING= 1,
+    FREE_INSTALL_DOWNLOADING = 1,
 };
 
 enum FAServiceConnectState{
-    FA_SERVICE_CONNECTED= 0,
+    FA_SERVICE_CONNECTED = 0,
     FA_SERVICE_CONNECTING = 1,
-    FA_SERVICE_DISCONNECTED= 2,
+    FA_SERVICE_DISCONNECTED = 2,
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
