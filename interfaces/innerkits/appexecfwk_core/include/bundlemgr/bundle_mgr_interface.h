@@ -709,7 +709,6 @@ public:
      * @param abilityName Indicates the ability name to be queried.
      * @param abilityInfo Indicates the obtained AbilityInfo object.
      * @return Returns true if the abilityInfo is successfully obtained; returns false otherwise.
-
      */
     virtual bool GetAbilityInfo(
         const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo)
@@ -717,7 +716,20 @@ public:
         return false;
     }
 
-    enum class Message {
+    /**
+     * @brief Obtain sandbox application bundleInfo.
+     * @param bundleName Indicates the bundle name of the sandbox application to be install.
+     * @param appIndex Indicates application index of the sandbox application.
+     * @param userId Indicates the sandbox application is installed under which user id.
+     * @return Returns true if the get sandbox application budnelInfo successfully; returns false otherwise.
+     */
+    virtual bool GetSandboxAppBundleInfo(
+        const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info)
+    {
+        return false;
+    }
+
+    enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
         GET_BUNDLE_INFO,
@@ -798,6 +810,7 @@ public:
         VERIFY_CALLING_PERMISSION,
         GET_ACCESSIBLE_APP_CODE_PATH,
         QUERY_EXTENSION_ABILITY_INFO_BY_URI,
+        GET_SANDBOX_APP_BUNDLE_INFO,
     };
 };
 }  // namespace AppExecFwk

@@ -629,6 +629,9 @@ public:
     virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) override;
 #endif
+    virtual bool GetSandboxAppBundleInfo(
+        const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info) override;
+
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

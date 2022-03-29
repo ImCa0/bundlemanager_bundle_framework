@@ -93,9 +93,9 @@ AccessToken::AccessTokenID BundlePermissionMgr::CreateAccessTokenId(
     APP_LOGD("BundlePermissionMgr::CreateAccessTokenId bundleName = %{public}s, userId = %{public}d",
         bundleName.c_str(), userId);
     AccessToken::HapInfoParams hapInfo;
-    hapInfo.userID = userId;
+    hapInfo.userID = userId; 
     hapInfo.bundleName = bundleName;
-    hapInfo.instIndex = 0;
+    hapInfo.instIndex = innerBundleInfo.GetAppIndex();
     hapInfo.appIDDesc = innerBundleInfo.GetProvisionId();
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
     AccessToken::AccessTokenIDEx accessToken = AccessToken::AccessTokenKit::AllocHapToken(hapInfo, hapPolicy);

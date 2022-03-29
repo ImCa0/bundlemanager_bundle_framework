@@ -22,24 +22,27 @@
 #include "ability_manager_interface.h"
 #include "account_helper.h"
 #include "app_log_wrapper.h"
+#include "bundle_clone_mgr.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
+#include "bundle_verify_mgr.h"
 #include "bytrace.h"
+#include "common_event_manager.h"
+#include "common_event_support.h"
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "nlohmann/json.hpp"
 #include "perf_profile.h"
+#include "scope_guard.h"
 #include "string_ex.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
 #include "systemcapability.h"
-#include "bundle_clone_mgr.h"
-#include "scope_guard.h"
-#include "bundle_verify_mgr.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
@@ -333,7 +336,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         }
     }
 
-    userId_ = GetUserId(installParam);
+    userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
@@ -522,7 +525,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    userId_ = GetUserId(installParam);
+    userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
@@ -616,7 +619,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    userId_ = GetUserId(installParam);
+    userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
@@ -729,7 +732,7 @@ ErrCode BaseBundleInstaller::ProcessRecover(
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    userId_ = GetUserId(installParam);
+    userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
@@ -1087,7 +1090,7 @@ ErrCode BaseBundleInstaller::CreateBundleAndDataDir(InnerBundleInfo &info) const
         return result;
     }
     ScopeGuard codePathGuard([&] { InstalldClient::GetInstance()->RemoveDir(info.GetAppCodePath()); });
-    result = CreateBundleDataDir(info);
+    result = CreateBundleDataDir(info, false);
     if (result != ERR_OK) {
         APP_LOGE("fail to create bundle data dir, error is %{public}d", result);
         return result;
@@ -1124,14 +1127,14 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         return ERR_APPEXECFWK_INSTALL_GENERATE_UID_ERROR;
     }
 
-    auto result = InstalldClient::GetInstance()->CreateBundleDataDir(info.GetBundleName(), userId_,
+    auto result = InstalldClient::GetInstance()->CreateBundleDataDir(bundleName_, userId_,
         newInnerBundleUserInfo.uid, newInnerBundleUserInfo.uid, info.GetAppPrivilegeLevel());
     if (result != ERR_OK) {
         APP_LOGE("fail to create bundle data dir, error is %{public}d", result);
         return result;
     }
     std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
-        Constants::DATABASE + info.GetBundleName();
+        Constants::DATABASE + bundleName_;
     info.SetAppDataBaseDir(dataBaseDir);
     info.AddInnerBundleUserInfo(newInnerBundleUserInfo);
     return ERR_OK;
@@ -1585,9 +1588,8 @@ ErrCode BaseBundleInstaller::CheckSystemSize(const std::string &bundlePath, cons
     return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
 }
 
-int32_t BaseBundleInstaller::GetUserId(const InstallParam& installParam) const
+int32_t BaseBundleInstaller::GetUserId(int32_t &userId) const
 {
-    int32_t userId = installParam.userId;
     if (userId < Constants::DEFAULT_USERID) {
         APP_LOGE("userId(%{public}d) is invalid.", userId);
         return Constants::INVALID_USERID;
@@ -1668,7 +1670,177 @@ ErrCode BaseBundleInstaller::UpdateUserInfoToDb(
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool needRemoveData)
+ErrCode BaseBundleInstaller::InstallSandboxApp(const std::string &bundleName, int32_t userId)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("the bundle name is empty");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
+    }
+    bundleName_ = bundleName;
+
+    // 1. check whether original application installed or not
+    InnerBundleInfo info;
+    bool isExist = false;
+    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+        APP_LOGE("the bundle is not installed");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_FAILED_APP_NOT_EXISTED;
+    }
+
+    // 2. obtain userId
+    userId_ = GetUserId(userId);
+    if (userId_ == Constants::INVALID_USERID) {
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
+    }
+    if (!dataMgr_->HasUserId(userId_)) {
+        APP_LOGE("the user %{public}d does not exist when when install sandbox application.", userId_);
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
+    }
+
+    // 3. check whether original application installed at current userId or not
+    InnerBundleUserInfo userInfo;
+    if (!info.GetInnerBundleUserInfo(userId_, userInfo) {
+        APP_LOGE("the origin application is not installed at current user");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
+    }
+
+    // 4. generate the accesstoken id
+    auto newAppIndex = dataMgr_->GenerateSandboxAppIndex(bundleName_);
+    if (newAppIndex == Constants::INITIAL_APP_INDEX) {
+        APP_LOGE("invalid app index generated");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
+    }
+    info.SetAppIndex(newAppIndex);
+    uint32_t newTokenId = CreateAccessTokenId(info);
+
+    // 5. grant permission
+    auto result = GrantRequestPermissions(info, newTokenId);
+    if (result != ERR_OK) {
+        return result;
+    }
+
+    // 6. create data dir and generate uid and gid
+    userInfo.bundleName = bundleName_ + Constants::FILE_UNDERLINE + newAppIndex;
+    dataMgr_->GenerateUidAndGid(userInfo);
+    userInfo.bundleName = bundleName_;
+    info.AddInnerBundleUserInfo(userInfo);
+    info.SetAccessTokenId(newTokenId, userId_);
+
+    result = CreateSandboxDataDir(info, userInfo.uid, newAppIndex);
+    if (result != ERR_OK) {
+        return result;
+    }
+
+    // 7. store new bundleInfo to data manager
+    dataMgr_->SaveSandboxAppInfo(info, newAppIndex);
+    dataMgr_->EnableBundle(bundleName_);
+
+    // 8. publish common event
+    result = NotifySandboxAppStatus(info, userInfo.uid, SandboxInstallType::INSTALL);
+    if (result != ERR_OK) {
+        APP_LOGE("NotifySandboxAppStatus failed due to error : %{public}d", result);
+    }
+    return result;
+}
+
+ErrCode BaseBundleInstaller::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId)
+{
+    // 1. check userId
+    if (!dataMgr_) {
+        dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+        if (!dataMgr_) {
+            APP_LOGE("Get dataMgr shared_ptr nullptr");
+            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+        }
+    }
+    userId_ = GetUserId(userId);
+    if (userId_ == Constants::INVALID_USERID) {
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
+    }
+    if (!dataMgr_->HasUserId(userId_)) {
+        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application.", userId_);
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
+    }
+
+    // 2. check whether sandbox appinfo can be found from data manager or not
+    InnerBundleInfo info;
+    if (!dataMgr_->GetSandboxAppInfo(bundleName, appIndex, info)) {
+        APP_LOGE("UninstallSandboxApp no sandbox app info can be found");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_NO_SANDBOX_APP_INFO;
+    }
+
+    // 3. check whether sandbox app is installed at current user
+    InnerBundleUserInfo userInfo;
+    if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
+        APP_LOGE("the sandbox app is not installed at this user %{public}d", userId_);
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
+    }
+
+    // 4. delete accesstoken id
+    if (BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId_)) !=
+        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+        APP_LOGE("delete accessToken failed");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_DELETE_ACCESSTOKEN_FAILED;
+    }
+
+    // 5. remove data dir
+    std::string innerBundleName = bundleName + Constants::FILE_UNDERLINE + appIndex;
+    ErrCode result = InstalldClient::GetInstance()->RemoveBundleDataDir(innerBundleName, userId_);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", innerBundleName.c_str(), result);
+        return result;
+    }
+
+    // 6. remove new innerBundleInfo from data manager
+    dataMgr_->DeleteSandboxAppInfo(bundleName, appIndex);
+
+    // 7 publish common event
+    result = NotifySandboxAppStatus(info, userInfo.uid, SandboxInstallType::UNINSTALL);
+    if (result != ERR_OK) {
+        APP_LOGE("NotifySandboxAppStatus failed due to error : %{public}d", result);
+    }
+    return result;
+}
+
+ErrCode BaseBundleInstaller::CreateSandboxDataDir(InnerBundleInfo &info, int32_t uid, int32_t appIndex) const
+{
+    std::string innerDataDir = info.GetBundleName() + Constants::FILE_UNDERLINE + appIndex;
+    auto result = InstalldClient::GetInstance()->CreateBundleDataDir(innerDataDir, userId_, uid, uid,
+        info.GetAppPrivilegeLevel());
+    if (result != ERR_OK) {
+        APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
+        return result;
+    }
+    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
+        Constants::DATABASE + innerDataDir;
+    info.SetAppDataBaseDir(dataBaseDir);
+    return result;
+}
+
+ErrCode BaseBundleInstaller::NotifySandboxAppStatus(const InnerBundleInfo &info, const int32_t uid,
+    const SandboxInstallType &type)
+{
+    Want want;
+    if (type == SandboxInstallType::INSTALL) {
+        want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_SANDBOX_PACKAGE_ADDED);
+    } else if () {
+        want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_SANDBOX_PACKAGE_REMOVED);
+    } else {
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_UNKNOWN_INSTALL_TYPE;
+    }
+    ElementName element;
+    element.SetBundleName(info.GetBundleName());
+    element.SetAbilityName(info.GetMainAbility());
+    want.SetElement(element);
+    want.SetParam(Constants::UID, uid);
+    want.SetParam(Constants::USER_ID, GetUserIdByUid(uid));
+    want.SetParam(Constants::ABILTY_NAME.data(), info.GetMainAbility());
+    want.SetParam(Constants::SANDBOX_APP_INDEX, info.GetAppIndex());
+    EventFwk::CommonEventData commonData { want };
+    EventFwk::CommonEventManager::PublishCommonEvent(commonData);
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo)
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     APP_LOGD("remove user(%{public}d) in bundle(%{public}s).", userId_, bundleName.c_str());
