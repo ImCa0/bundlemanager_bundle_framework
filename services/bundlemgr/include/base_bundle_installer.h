@@ -52,6 +52,11 @@ protected:
         INSTALL_FAILED,
     };
 
+    enum class SandboxInstallType : uint32_t {
+        INSTALL = 0,
+        UNINSTALL,
+    };
+
     /**
      * @brief The main function for system and normal bundle install.
      * @param bundlePath Indicates the path for storing the HAP file of the application
@@ -363,7 +368,7 @@ private:
      * @param installParam Indicates the installParam of the bundle.
      * @return Returns userId.
      */
-    int32_t GetUserId(const InstallParam& installParam) const;
+    int32_t GetUserId(int32_t userId) const;
     /**
      * @brief Remove bundle user data.
      * @param innerBundleInfo Indicates the innerBundleInfo of the bundle.
@@ -387,6 +392,12 @@ private:
      */
     ErrCode UpdateUserInfoToDb(
         InnerBundleInfo &innerBundleInfo, bool needResetInstallState = true);
+    /**
+     * @brief Install sandbox application.
+     * @param bundleName Indicates bundle name of the sandbox application to be installed.
+     * @return Returns ERR_OK if result is ok; returns error code otherwise.
+     */
+    ErrCode InstallSandboxApp(const std::string &bundleName);
 
     bool verifyUriPrefix(const InnerBundleInfo &info, int32_t userId, bool isUpdate = false) const;
 
@@ -403,6 +414,9 @@ private:
     ErrCode GrantRequestPermissions(const InnerBundleInfo &info, const uint32_t tokenId);
     ErrCode UpdateDefineAndRequestPermissions(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo);
     ErrCode SetDirApl(const InnerBundleInfo &info);
+    ErrCode CreateSandboxDataDir(InnerBundleInfo &info, int32_t uid, int32_t appIndex) const;
+    ErrCode BaseBundleInstaller::NotifySandboxAppStatus(const InnerBundleInfo &info, const int32_t uid,
+        const SandboxInstallType &type);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
