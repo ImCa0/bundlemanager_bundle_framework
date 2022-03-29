@@ -46,6 +46,12 @@ constexpr uint32_t BIT_THREE_CUSTOM = 0;
 constexpr uint32_t BIT_ONE_FIVE_AZ_DEVICE = 0;
 constexpr uint32_t BIT_ONE_SEVEN_SAME_BUNDLE = 0;
 constexpr int32_t QUERY_ABILITY_FAILED = -1;
+constexpr uint32_t BIT_TWO = 2;
+constexpr uint32_t BIT_THREE = 4;
+constexpr uint32_t BIT_FOUR = 8;
+constexpr uint32_t BIT_FIVE = 16;
+constexpr uint32_t BIT_SIX = 32;
+constexpr uint32_t BIT_SEVEN = 64;
 
 BundleDataMgr::BundleDataMgr()
 {
@@ -1003,7 +1009,8 @@ int ExistBundleNameInCallingBundles(std::string bundlename, std::vector<std::str
 uint32_t GetFlagsByBits(uint32_t bit1, uint32_t bit2, uint32_t bit3,
     uint32_t bit4, uint32_t bit5, uint32_t bit6, uint32_t bit7)
 {
-    return bit1+bit2*2+bit3*4+bit4*8+bit5*16+bit6*32+bit7*64;
+    return bit1 + bit2 * BIT_TWO + bit3 * BIT_THREE + bit4 * BIT_FOUR +
+        bit5 * BIT_FIVE + bit6 * BIT_SIX + bit7 * BIT_SEVEN;
 }
 
 bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
