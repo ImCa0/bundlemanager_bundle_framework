@@ -16,6 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_MGR_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_MGR_H
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -41,6 +42,7 @@
 #endif
 #include "preinstall_data_storage.h"
 #include "resource_manager.h"
+#include "target_ability_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -229,6 +231,35 @@ public:
     bool GetBundleInfos(int32_t flags,
         std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
+     * @brief Get the Calling Info object
+     * @param uid uid
+     * @param bundleNames bundleNames
+     * @param callingAppids callingAppids
+     * @return get callingInfo successfully
+     */
+    bool GetCallingInfo(const int uid, std::vector<std::string> &bundleNames,
+        std::vector<std::string>& callingAppIds) const;
+    /**
+     * @brief Query the AbilityInfo by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback object for ability manager service.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+        AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack) const;
+    /**
+     * @brief Upgrade atomic service status
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback object for ability manager service.
+     * @param userId Indicates the user ID.
+     */
+    void UpgradeAtomicService(const AbilityInfo &abilityInfo,
+        const sptr<IRemoteObject> &callBack, int32_t userId) const;
+
+    /**
      * @brief Obtains the BundleInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
@@ -365,6 +396,17 @@ public:
      */
     bool SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled,
         int32_t userId = Constants::UNSPECIFIED_USERID);
+
+    /**
+     * @brief Set the Application Need Recover object
+     *
+     * @param bundleName Indicates the bundle name.
+     * @param moduleName Indicates the module name.
+     * @param isNeedUpdate need update atomic service.
+     * @return set status successfully
+     */
+    bool SetApplicationNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate);
+
     /**
      * @brief Obtains the icon of a specified ability through the proxy object.
      * @param bundleName Indicates the bundle name.
@@ -372,6 +414,12 @@ public:
      * @return Returns the icon resource string of the ability if exist; returns empty string otherwise.
      */
     std::string GetAbilityIcon(const std::string &bundleName, const std::string &className) const;
+
+    int GetTransactId() const
+    {
+        transactId++;
+        return transactId;
+    }
     /**
      * @brief Register the bundle status callback function.
      * @param bundleStatusCallback Indicates the callback object that using for notifing the bundle status.
@@ -765,6 +813,8 @@ private:
     mutable std::mutex permissionsChangedLock_;
     mutable std::mutex multiUserIdSetMutex_;
     mutable std::mutex preInstallInfoMutex_;
+    mutable int transactId = 0;
+
     bool initialUserFlag_ = false;
     // using for locking by bundleName
     std::unordered_map<std::string, std::mutex> bundleMutexMap_;
