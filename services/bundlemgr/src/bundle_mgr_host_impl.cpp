@@ -210,7 +210,7 @@ bool BundleMgrHostImpl::CheckIsSystemAppByUid(const int uid)
     BundleInfo2 bundleInfo2;
     bundleInfo2.name = "name";
     bundleInfo2.versionCode = 66;
-    BundleInfo2 str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
+    auto str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
     APP_LOGD("json = %{public}s", str.c_str());
 
     BundleInfo2 info;
