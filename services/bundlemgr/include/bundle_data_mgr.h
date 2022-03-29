@@ -865,6 +865,7 @@ private:
     // map<uid, callback>.
     std::map<int32_t, std::set<sptr<OnPermissionChangedCallback>>> permissionsCallbacks_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
+    int transactId = 0;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
