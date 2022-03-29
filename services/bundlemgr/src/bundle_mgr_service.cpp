@@ -196,6 +196,19 @@ bool BundleMgrService::Init()
         hidumpHelper_ = std::make_shared<HidumpHelper>(dataMgr_);
     }
 
+     if (!agingMgr_) {
+        APP_LOGI("Create aging manager");
+        agingMgr_ = DelayedSingleton<BundleAgingMgr>::GetInstance();
+        if (!agingMgr_) {
+            APP_LOGI("Create aging manager faild.");
+        }
+        if (agingMgr_) {
+            APP_LOGI("Create aging manager success.");
+            agingMgr_->InitAgingRunner();
+            agingMgr_->InitAgingtTimer();
+        }
+    }
+
     CheckAllUser();
     ready_ = true;
     APP_LOGI("init end success");
@@ -210,6 +223,11 @@ sptr<IBundleInstaller> BundleMgrService::GetBundleInstaller() const
 const std::shared_ptr<BundleDataMgr> BundleMgrService::GetDataMgr() const
 {
     return dataMgr_;
+}
+
+const std::shared_ptr<BundleAgingMgr> BundleMgrService::GetAgingMgr() const
+{
+    return agingMgr_;
 }
 
 const std::shared_ptr<BundleCloneMgr> BundleMgrService::GetCloneMgr() const
