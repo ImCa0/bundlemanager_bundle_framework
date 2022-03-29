@@ -164,6 +164,7 @@ struct ApplicationInfo : public Parcelable {
     std::string entryModuleName;
     bool isCompressNativeLibs = true;
     std::string signatureKey;
+    std::vector<std::string> targetBundleList;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);
