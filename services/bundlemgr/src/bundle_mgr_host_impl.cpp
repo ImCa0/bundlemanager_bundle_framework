@@ -231,8 +231,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_
     AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
 {
     auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr)
-    {
+    if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return false;
     }

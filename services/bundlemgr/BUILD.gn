@@ -149,7 +149,7 @@ ohos_shared_library("libbms") {
     "src/free_install/fa_service_connection.cpp",
     "src/free_install/fa_service_status_callback.cpp",
     "src/free_install/fa_service_status_callback_stub.cpp",
-    "src/free_install/ams_transaction_id.cpp",
+    "src/free_install/free_install_params_map.cpp",
   ]
 
   sources += bundle_install_sources

@@ -13,19 +13,19 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_AMS_TRANSACTION_ID_H
-#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_AMS_TRANSACTION_ID_H
+#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_PARAMS_H
+#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_PARAMS_H
 
 #include <map>
 #include <string>
 
-#include "singleton.h"
 #include "free_install_params.h"
+#include "singleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class AmsTransactionId  {
-    DECLARE_DELAYED_SINGLETON(AmsTransactionId);
+class FreeInstallParamsMap  {
+    DECLARE_DELAYED_SINGLETON(FreeInstallParamsMap);
 
 public:
     /**
@@ -60,8 +60,8 @@ public:
 
 private:
     std::map<std::string, FreeInstallParams> freeInstallParamsMap;
-    DISALLOW_COPY_AND_MOVE(AmsTransactionId);
+    DISALLOW_COPY_AND_MOVE(FreeInstallParamsMap);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_AMS_TRANSACTION_ID_H
+#endif  // #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_PARAMS_H

@@ -20,8 +20,8 @@
 #include "fa_service_code.h"
 #include "parcel.h"
 
-namespace OHOS{
-namespace AppExecFwk{
+namespace OHOS {
+namespace AppExecFwk {
 const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.aafwk.IAtomicServiceStatusCallback";
 FAServiceConnection::FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo,
     const AAFwk::Want &want, int32_t userId, int32_t *connectState)

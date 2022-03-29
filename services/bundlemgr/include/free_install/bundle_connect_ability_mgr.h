@@ -25,7 +25,7 @@
 #include "ability_connect_callback_interface.h"
 #include "fa_service_connection.h"
 #include "install_result.h"
-#include "ams_transaction_id.h"
+#include "free_install_params_map.h"
 #include "ohos/aafwk/content/want.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
@@ -85,7 +85,7 @@ public:
      * @brief  Connecte FA service center
      * @param callerToken Caller ability token.
      * @param callBack Indicates the callback to be invoked for return ability manager service the operation result.
-     * @return Returns true if successfully connected to FA service center; returns false otherwise. 
+     * @return Returns true if successfully connected to FA service center; returns false otherwise.
      */
     bool ConnectAbility(const sptr<OHOS::AAFwk::IAbilityConnection> &connect,
         const sptr<IRemoteObject> &callerToken);
@@ -159,7 +159,7 @@ public:
      * @brief Get the ability manager service Call Back Map object
      * @return Return a map ,key is transactId,value is ability manager service callBack
      */
-    std::shared_ptr<MapOfIRemoteObjectAndTransatId>  GetAmsCallBackMap();
+    std::shared_ptr<FreeInstallParamsMap>  GetAmsCallBackMap();
 
    /**
     * @brief Get the ability manager service Call Back with transactId
@@ -172,7 +172,7 @@ public:
 
 private:
     std::mutex mutex_;
-    std::shared_ptr<MapOfIRemoteObjectAndTransatId> freeInstallParamsMap_;
+    std::shared_ptr<FreeInstallParamsMap> freeInstallParamsMap_;
     sptr<FAServiceConnection> mFAServiceConnection_;
     sem_t connectStateSem_;
 };

@@ -28,7 +28,7 @@
 #include "ipc_skeleton.h"
 #include "image_source.h"
 #include "json_serializer.h"
-#include "ams_transaction_id.h"
+#include "free_install_params_map.h"
 #include "nlohmann/json.hpp"
 #include "permission_changed_death_recipient.h"
 #include "singleton.h"
@@ -1055,8 +1055,8 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     targetInfo->callingAppIds = callingAppids;
     targetInfo->callingAppType = CALLING_TYPE_HARMONY;
     targetAbilityInfo->targetInfo = *targetInfo;
-    std::shared_ptr<MapOfIRemoteObjectAndTransatId> freeInstallParamsMap =
-    DelayedSingleton<MapOfIRemoteObjectAndTransatId>::GetInstance();
+    std::shared_ptr<FreeInstallParamsMap> freeInstallParamsMap =
+    DelayedSingleton<FreeInstallParamsMap>::GetInstance();
     sptr<FreeInstallParams> freeInstallParams = new FreeInstallParams();
     freeInstallParams->callback = callBack;
     freeInstallParams->want = want;

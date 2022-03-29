@@ -222,7 +222,7 @@ sptr<FAServiceConnection> BundleConnectAbilityMgr::CreateConnection(const Target
 bool BundleConnectAbilityMgr::SendCallBack(
     int32_t resultCode, const AAFwk::Want &want, int32_t userId, std::string transactId)
 {
-    APP_LOGD("SendCallBack : send result to ams");
+    APP_LOGD("SendCallBack : send result to ability manager service");
     sptr<IRemoteObject> amsCallBack = GetAMSCallBack(transactId);
     if (amsCallBack == nullptr) {
         APP_LOGW("failed to SendCallBack , amsCallBack is null .");
@@ -287,8 +287,8 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
         return;
     }
 
-    std::shared_ptr<MapOfIRemoteObjectAndTransatId> freeInstallParamsMap =
-    DelayedSingleton<MapOfIRemoteObjectAndTransatId>::GetInstance();
+    std::shared_ptr<FreeInstallParamsMap> freeInstallParamsMap =
+    DelayedSingleton<FreeInstallParamsMap>::GetInstance();
     FreeInstallParams freeInstallParams;
     freeInstallParamsMap->GetFreeInstallParams(installResult.result.transactId, freeInstallParams);
     int32_t resultCode = installResult.result.retCode;
@@ -302,7 +302,7 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
     if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
      (freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL||
-     freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL)){
+     freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL)) {
         bms->GetDataMgr()->SetApplicationNeedUpdate(bundleName, moduleName, false);
         SendCallBack(FAServiceResultCode::FREE_INSTALL_OK, freeInstallParams.want,
             freeInstallParams.userId, installResult.result.transactId);
@@ -314,7 +314,7 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
         return;
     }
     if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
-    freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_CHECK){
+    freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_CHECK) {
         bms->GetDataMgr()->SetApplicationNeedUpdate(bundleName, moduleName, false);
     }
 }
@@ -374,14 +374,14 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
     }
 }
 
-std::shared_ptr<MapOfIRemoteObjectAndTransatId>  BundleConnectAbilityMgr::GetAmsCallBackMap()
+std::shared_ptr<FreeInstallParamsMap>  BundleConnectAbilityMgr::GetAmsCallBackMap()
 {
     APP_LOGI("start to GetAmsCallBackMap");
     if (freeInstallParamsMap_ == nullptr) {
         std::lock_guard<std::mutex> lock(mutex_);
         if (freeInstallParamsMap_ == nullptr) {
-            std::shared_ptr<MapOfIRemoteObjectAndTransatId> freeInstallParamsMap =
-            DelayedSingleton<MapOfIRemoteObjectAndTransatId>::GetInstance();
+            std::shared_ptr<FreeInstallParamsMap> freeInstallParamsMap =
+            DelayedSingleton<FreeInstallParamsMap>::GetInstance();
             if (freeInstallParamsMap == nullptr) {
                 APP_LOGE("failed to GetFreeInstallParamsMap");
             }

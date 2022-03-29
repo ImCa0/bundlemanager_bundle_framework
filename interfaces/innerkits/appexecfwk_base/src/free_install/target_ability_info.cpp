@@ -211,7 +211,7 @@ void from_json(const nlohmann::json &jsonObject, TargetAbilityInfo &targetAbilit
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-   GetValueIfFindKey<std::string>(jsonObject,
+    GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         JSON_KEY_TARGETEXTSETTING,
         targetAbilityInfo.targetExtSetting,
