@@ -30,12 +30,11 @@ namespace AppExecFwk {
  * IFAServiceStatusCallback is used to notify caller ability that free install is complete.
  */
 class IFAServiceStatusCallback : public IRemoteBroker {
- public:
+public:
     DECLARE_INTERFACE_DESCRIPTOR(u"ohos.appexecfwk.FAServiceStatusCallback");
 
     /**
      * @brief  free install is complete.
-     * 
      * @param installResult the json of InstallResult
      */
     virtual void OnInstallFinished(std::string installResult) = 0;

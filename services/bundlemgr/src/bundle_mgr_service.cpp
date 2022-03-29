@@ -15,10 +15,10 @@
 
 #include "bundle_mgr_service.h"
 
+#include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "datetime_ex.h"
-#include "os_account_manager.h"
 #include "perf_profile.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
@@ -78,8 +78,10 @@ void BundleMgrService::OnStart()
     if (!needToScan_) {
         PerfProfile::GetInstance().Dump();
     }
+#ifdef DEVICE_MANAGER_ENABLE
     AddSystemAbilityListener(DISTRIBUTED_HARDWARE_DEVICEMANAGER_SA_ID);
     AddSystemAbilityListener(DISTRIBUTED_BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+#endif
 }
 
 void BundleMgrService::AfterRegisterToService()
@@ -185,10 +187,12 @@ bool BundleMgrService::Init()
     }
     APP_LOGI("create BundleCloneMgr success");
 
+#ifdef DEVICE_MANAGER_ENABLE
     if (!deviceManager_) {
         APP_LOGI("Create device manager");
         deviceManager_ = std::make_shared<BmsDeviceManager>();
     }
+#endif
 
     if (!hidumpHelper_) {
         APP_LOGI("Create hidump helper");
@@ -224,7 +228,7 @@ const std::shared_ptr<BundleCloneMgr> BundleMgrService::GetCloneMgr() const
 
 const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrService::GetConnectAbility() const
 {
-     return connectAbilityMgr_;
+    return connectAbilityMgr_;
 }
 
 void BundleMgrService::SelfClean()
@@ -255,7 +259,7 @@ void BundleMgrService::CheckAllUser()
     std::set<int32_t> userIds = dataMgr_->GetAllUser();
     for (auto userId : userIds) {
         bool isExists = false;
-        if (AccountSA::OsAccountManager::IsOsAccountExists(userId, isExists) != ERR_OK) {
+        if (AccountHelper::IsOsAccountExists(userId, isExists) != ERR_OK) {
             APP_LOGE("Failed to query whether the user(%{public}d) exists.", userId);
             continue;
         }
@@ -280,6 +284,7 @@ void BundleMgrService::RegisterService()
     AfterRegisterToService();
 }
 
+#ifdef DEVICE_MANAGER_ENABLE
 void BundleMgrService::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
     APP_LOGD("OnAddSystemAbility systemAbilityId:%{public}d added!", systemAbilityId);
@@ -295,6 +300,7 @@ void BundleMgrService::OnRemoveSystemAbility(int32_t systemAbilityId, const std:
         deviceManager_->OnRemoveSystemAbility(systemAbilityId, deviceId);
     }
 }
+#endif
 
 bool BundleMgrService::Hidump(const std::vector<std::string> &args, std::string& result) const
 {

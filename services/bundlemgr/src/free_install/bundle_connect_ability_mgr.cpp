@@ -27,7 +27,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.aafwk.IAtomicServiceStatusCallback";
 const std::string FABundleName = "com.example.myapplication";
 const std::string FAAbilityName = "com.example.myapplication.ServiceAbility";
@@ -72,7 +71,7 @@ bool BundleConnectAbilityMgr::SilentInstallSafely(const TargetAbilityInfo &targe
     if (!task) {
         APP_LOGE("BundleConnectAbilityMgr::UpgradeCheckSafely Asunc task is nullptr");
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return false;
     }
     return true;
@@ -89,7 +88,7 @@ bool BundleConnectAbilityMgr::UpgradeCheckSafely(const TargetAbilityInfo &target
     if (!ptrGlobalTaskDispatcher) {
         APP_LOGE("BundleConnectAbilityMgr::UpgradeCheckSafely ptrGlobalTaskDispatcher is nullptr");
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return false;
     }
 
@@ -103,7 +102,7 @@ bool BundleConnectAbilityMgr::UpgradeCheckSafely(const TargetAbilityInfo &target
     if (!task) {
         APP_LOGE("BundleConnectAbilityMgr::UpgradeCheckSafely Asunc task is nullptr");
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return false;
     }
     return true;
@@ -120,7 +119,7 @@ bool BundleConnectAbilityMgr::UpgradeInstallSafely(const TargetAbilityInfo &targ
     if (!ptrGlobalTaskDispatcher) {
         APP_LOGE("BundleConnectAbilityMgr::UpgradeCheckSafely ptrGlobalTaskDispatcher is nullptr");
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return false;
     }
 
@@ -133,7 +132,7 @@ bool BundleConnectAbilityMgr::UpgradeInstallSafely(const TargetAbilityInfo &targ
     if (!task) {
         APP_LOGE("BundleConnectAbilityMgr::UpgradeInstallSafely Asunc task is nullptr");
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return false;
     }
     return true;
@@ -142,20 +141,20 @@ bool BundleConnectAbilityMgr::UpgradeInstallSafely(const TargetAbilityInfo &targ
 bool BundleConnectAbilityMgr::RunnableFun(int32_t flag, const TargetAbilityInfo &targetAbilityInfo,
     const Want &want, int32_t userId, const sptr<IRemoteObject> &callerToken)
     {
-       if (!FARemoteObjectSendRequest(flag, targetAbilityInfo, want, userId)) {
+        if (!FARemoteObjectSendRequest(flag, targetAbilityInfo, want, userId)) {
             sptr<FAServiceConnection> mFAServiceConnection = CreateConnection(targetAbilityInfo,
                 want, userId);
             if (!mFAServiceConnection) {
                 APP_LOGE("fail to create FAServiceConnection");
                 SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-                want, userId, targetAbilityInfo.targetInfo.transactId);
+                    want, userId, targetAbilityInfo.targetInfo.transactId);
                 return false;
             }
             bool isConnectSuccess = ConnectAbility(mFAServiceConnection, callerToken);
             if (!isConnectSuccess) {
                 APP_LOGE("fail to connect FAService");
                 SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-                want, userId, targetAbilityInfo.targetInfo.transactId);
+                    want, userId, targetAbilityInfo.targetInfo.transactId);
                 return false;
             }
 
@@ -169,7 +168,7 @@ bool BundleConnectAbilityMgr::RunnableFun(int32_t flag, const TargetAbilityInfo 
                 SendRequest(flag, targetAbilityInfo, want, userId);
                 return true;
             }
-           return false;
+            return false;
         }
         return true;
     }
@@ -278,7 +277,8 @@ bool BundleConnectAbilityMgr::FARemoteObjectSendRequest(int32_t flag,
     return false;
 }
 
-void BundleConnectAbilityMgr::OnFACall(std::string installResultStr){
+void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
+{
     APP_LOGD("OnFACall  start ");
     APP_LOGD("OnFACall , installResultStr = %{public}s ", installResultStr.c_str());
     InstallResult installResult;
@@ -294,19 +294,18 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr){
     int32_t resultCode = installResult.result.retCode;
     if (resultCode == FAServiceResultCode::FREE_INSTALL_DOWNLOADING) {
         APP_LOGD("FAService is downloading, downloadSize = %{public}d ,totalSize = %{public}d ",
-        installResult.progress.downloadSize, installResult.progress.totalSize);
+            installResult.progress.downloadSize, installResult.progress.totalSize);
             return;
     }
     std::string bundleName = freeInstallParams.want.GetElement().GetBundleName();
     std::string moduleName = freeInstallParams.want.GetStringParam("moduleName");
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
-     if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
+    if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
      (freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL||
-     freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL))
-     {
+     freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL)){
         bms->GetDataMgr()->SetApplicationNeedUpdate(bundleName, moduleName, false);
         SendCallBack(FAServiceResultCode::FREE_INSTALL_OK, freeInstallParams.want,
-        freeInstallParams.userId, installResult.result.transactId);
+            freeInstallParams.userId, installResult.result.transactId);
         freeInstallParamsMap->RemoveFreeInstallParamsMap(installResult.result.transactId);
         if (freeInstallParamsMap->GetFreeInstallParamsMapSize() == 0) {
             APP_LOGD("Disconnect Ability.");
@@ -315,8 +314,7 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr){
         return;
     }
     if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
-    freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_CHECK)
-    {
+    freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_CHECK){
         bms->GetDataMgr()->SetApplicationNeedUpdate(bundleName, moduleName, false);
     }
 }
@@ -333,7 +331,7 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
     if (!data.WriteString(dataString)) {
         APP_LOGE("%{public}s failed to WriteParcelable targetAbilityInfo ", __func__);
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return;
     }
 
@@ -345,7 +343,7 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
         if (!data.WriteParcelable(fACallback)) {
             APP_LOGE("%{public}s failed to WriteParcelable callbcak ", __func__);
             SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-            want, userId, targetAbilityInfo.targetInfo.transactId);
+                want, userId, targetAbilityInfo.targetInfo.transactId);
             return;
         }
     }
@@ -363,12 +361,10 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
     if (result != ERR_OK) {
         APP_LOGE("failed to sendRequest, result = %{public}d", result);
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
-        want, userId, targetAbilityInfo.targetInfo.transactId);
+            want, userId, targetAbilityInfo.targetInfo.transactId);
         return;
     }
-
     if (flag == FAServiceFunction::FA_SERVICE_CONNECT_DISPATCHER_INFO) {
-        
         std::string resultObj = reply.ReadString();
         DispatcherInfo dispatcherInfo;
         if (!ParseInfoFromJsonStr(resultObj.c_str(), dispatcherInfo)) {
@@ -399,12 +395,11 @@ sptr<IRemoteObject> BundleConnectAbilityMgr::GetAMSCallBack(std::string transact
 {
     APP_LOGI("start to GetAMSCallBack");
     if (freeInstallParamsMap_ == nullptr) {
-      GetAmsCallBackMap();
+        GetAmsCallBackMap();
     }
     FreeInstallParams freeInstallParams;
-     freeInstallParamsMap_->GetFreeInstallParams(transactId, freeInstallParams);
+    freeInstallParamsMap_->GetFreeInstallParams(transactId, freeInstallParams);
     return freeInstallParams.callback;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

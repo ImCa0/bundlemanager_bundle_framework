@@ -18,20 +18,20 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-enum FAServiceFunction{
+enum FAServiceFunction {
     FA_SERVICE_CONNECT_DISPATCHER_INFO = 1,
     FA_SERVICE_CONNECT_SILENT_INSTALL = 2,
     FA_SERVICE_CONNECT_UPGRADE_CHECK = 3,
     FA_SERVICE_CONNECT_UPGRADE_INSTALL = 4,
 };
 
-enum FAServiceResultCode{
+enum FAServiceResultCode {
     FREE_INSTALL_UNDEFINED_ERROR = -1,
     FREE_INSTALL_OK = 0,
     FREE_INSTALL_DOWNLOADING = 1,
 };
 
-enum FAServiceConnectState{
+enum FAServiceConnectState {
     FA_SERVICE_CONNECTED = 0,
     FA_SERVICE_CONNECTING = 1,
     FA_SERVICE_DISCONNECTED = 2,

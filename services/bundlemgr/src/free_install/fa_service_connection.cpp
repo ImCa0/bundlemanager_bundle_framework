@@ -22,11 +22,9 @@
 
 namespace OHOS{
 namespace AppExecFwk{
-
 const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.aafwk.IAtomicServiceStatusCallback";
-
 FAServiceConnection::FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo,
-    const AAFwk::Want &want, int32_t userId, int32_t *connectState )
+    const AAFwk::Want &want, int32_t userId, int32_t *connectState)
 {
     targetAbilityInfo_ = targetAbilityInfo;
     want_ = want;
@@ -34,7 +32,7 @@ FAServiceConnection::FAServiceConnection(const TargetAbilityInfo &targetAbilityI
     connectState_ = connectState;
 }
 
-FAServiceConnection::FAServiceConnection(int32_t *connectState, sem_t *connectStateSem )
+FAServiceConnection::FAServiceConnection(int32_t *connectState, sem_t *connectStateSem)
 {
     connectState_ = connectState;
     connectStateSem_ = connectStateSem;
@@ -77,6 +75,5 @@ sptr<IRemoteObject> FAServiceConnection::GetIRemoteObject()
 {
     return faRemoteObject;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

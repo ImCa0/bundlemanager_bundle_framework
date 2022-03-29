@@ -13,30 +13,29 @@
  * limitations under the License.
  */
 
-#include "map_of_iremote_object_and_transact_id.h"
+#include "ams_transaction_id.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-MapOfIRemoteObjectAndTransatId::MapOfIRemoteObjectAndTransatId()
+AmsTransactionId::AmsTransactionId()
 {
 }
 
-MapOfIRemoteObjectAndTransatId::~MapOfIRemoteObjectAndTransatId()
+AmsTransactionId::~AmsTransactionId()
 {
 }
-std::map<std::string, FreeInstallParams> MapOfIRemoteObjectAndTransatId::
-MapOfIRemoteObjectAndTransatId::GetFreeInstallParamsMap()
+std::map<std::string, FreeInstallParams> AmsTransactionId::AmsTransactionId::GetFreeInstallParamsMap()
 {
     return freeInstallParamsMap;
 }
 
-void MapOfIRemoteObjectAndTransatId::putFreeInstallParamsMap
+void AmsTransactionId::putFreeInstallParamsMap
 (std::string transactId, const FreeInstallParams &freeInstallParams)
 {
     freeInstallParamsMap.emplace(transactId, freeInstallParams);
 }
 
-bool MapOfIRemoteObjectAndTransatId::GetFreeInstallParams(std::string transactId, FreeInstallParams &freeInstallParams)
+bool AmsTransactionId::GetFreeInstallParams(std::string transactId, FreeInstallParams &freeInstallParams)
 {
     auto amsNode  = freeInstallParamsMap.find(transactId);
     if (amsNode != freeInstallParamsMap.end()) {
@@ -46,13 +45,13 @@ bool MapOfIRemoteObjectAndTransatId::GetFreeInstallParams(std::string transactId
     return false;
 }
 
-bool MapOfIRemoteObjectAndTransatId::RemoveFreeInstallParamsMap(std::string transactId)
+bool AmsTransactionId::RemoveFreeInstallParamsMap(std::string transactId)
 {
     return freeInstallParamsMap.erase(transactId);
 }
 
 
-int MapOfIRemoteObjectAndTransatId::GetFreeInstallParamsMapSize()
+int AmsTransactionId::GetFreeInstallParamsMapSize()
 {
     return freeInstallParamsMap.size();
 }

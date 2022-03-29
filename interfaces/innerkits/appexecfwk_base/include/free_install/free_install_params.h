@@ -24,14 +24,12 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 struct FreeInstallParams : public virtual RefBase {
     sptr<IRemoteObject> callback;
     OHOS::AAFwk::Want want;
     int32_t userId;
     FAServiceFunction faServiceFunction;
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_FREE_INSTALL_PARAMS_H

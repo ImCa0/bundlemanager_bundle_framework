@@ -306,7 +306,7 @@ bool BundleMgrHostImpl::QueryAllAbilityInfos(const Want &want, int32_t userId, s
 
 bool BundleMgrHostImpl::QueryAbilityInfoByUri(const std::string &abilityUri, AbilityInfo &abilityInfo)
 {
-    APP_LOGD("start QueryAbilityInfoByUri, uri : %{public}s", abilityUri.c_str());
+    APP_LOGD("start QueryAbilityInfoByUri, uri : %{private}s", abilityUri.c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -317,7 +317,7 @@ bool BundleMgrHostImpl::QueryAbilityInfoByUri(const std::string &abilityUri, Abi
 
 bool BundleMgrHostImpl::QueryAbilityInfosByUri(const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos)
 {
-    APP_LOGD("start QueryAbilityInfosByUri, uri : %{public}s", abilityUri.c_str());
+    APP_LOGD("start QueryAbilityInfosByUri, uri : %{private}s", abilityUri.c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -329,7 +329,7 @@ bool BundleMgrHostImpl::QueryAbilityInfosByUri(const std::string &abilityUri, st
 bool BundleMgrHostImpl::QueryAbilityInfoByUri(
     const std::string &abilityUri, int32_t userId, AbilityInfo &abilityInfo)
 {
-    APP_LOGD("start QueryAbilityInfoByUri, uri : %{public}s, userId : %{public}d", abilityUri.c_str(), userId);
+    APP_LOGD("start QueryAbilityInfoByUri, uri : %{private}s, userId : %{public}d", abilityUri.c_str(), userId);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -543,6 +543,10 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
     if (!dataMgr->GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO,
         userId, applicationInfo)) {
         APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
+        return false;
+    }
+    if (applicationInfo.isSystemApp && !applicationInfo.userDataClearable) {
+        APP_LOGE("can not clean cacheFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
         return false;
     }
     std::string rootDir = applicationInfo.dataDir;
@@ -1079,26 +1083,13 @@ bool BundleMgrHostImpl::GetAllCommonEventInfo(const std::string &eventKey,
 
 bool BundleMgrHostImpl::GetModuleUsageRecords(const int32_t number, std::vector<ModuleUsageRecord> &moduleUsageRecords)
 {
-    APP_LOGD("start GetModuleUsageRecords, number : %{public}d", number);
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    return dataMgr->GetUsageRecords(number, moduleUsageRecords);
+    return false;
 }
 
 bool BundleMgrHostImpl::NotifyAbilityLifeStatus(
     const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid)
 {
-    APP_LOGI("NotifyAbilityLifeStatus begin");
-    auto task = [this, bundleName, abilityName, launchTime, uid] {
-        auto dataMgr = GetDataMgrFromService();
-        dataMgr->NotifyAbilityLifeStatus(bundleName, abilityName, launchTime, uid);
-    };
-    handler_->PostTask(task);
-    APP_LOGI("NotifyAbilityLifeStatus end");
-    return true;
+    return false;
 }
 
 bool BundleMgrHostImpl::RemoveClonedBundle(const std::string &bundleName, const int32_t uid)
@@ -1172,7 +1163,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const int32
         APP_LOGE("verify permission failed");
         return false;
     }
-    APP_LOGD("want uri is %{public}s", want.GetUriString().c_str());
+    APP_LOGD("want uri is %{private}s", want.GetUriString().c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -1326,7 +1317,7 @@ std::vector<std::string> BundleMgrHostImpl::GetAccessibleAppCodePaths(int32_t us
 bool BundleMgrHostImpl::QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
     ExtensionAbilityInfo &extensionAbilityInfo)
 {
-    APP_LOGD("uri : %{public}s, userId : %{public}d", uri.c_str(), userId);
+    APP_LOGD("uri : %{private}s, userId : %{public}d", uri.c_str(), userId);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -1349,7 +1340,7 @@ std::string BundleMgrHostImpl::GetAppIdByBundleName(const std::string &bundleNam
         APP_LOGE("get bundleInfo failed");
         return Constants::EMPTY_STRING;
     }
-    APP_LOGD("appId is %{public}s", bundleInfo.appId.c_str());
+    APP_LOGD("appId is %{private}s", bundleInfo.appId.c_str());
     return bundleInfo.appId;
 }
 
@@ -1387,12 +1378,12 @@ int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const i
     if (ret) {
         for (auto bundleInfo : bundleInfos) {
             if (userId == Constants::C_UESRID) {
-                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == true) {
+                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned) {
                     uid = bundleInfo.uid;
                     break;
                 }
             } else {
-                if (bundleInfo.name == bundleName && bundleInfo.applicationInfo.isCloned == false) {
+                if (bundleInfo.name == bundleName && !bundleInfo.applicationInfo.isCloned) {
                     uid = bundleInfo.uid;
                     break;
                 }
@@ -1411,7 +1402,7 @@ bool BundleMgrHostImpl::GetAbilityInfo(
 {
     APP_LOGD("start GetAbilityInfo, bundleName : %{public}s, abilityName : %{public}s",
         bundleName.c_str(), abilityName.c_str());
-    ElementName elementName(Constants::CURRENT_DEVICE_ID, bundleName, abilityName);
+    ElementName elementName("", bundleName, abilityName);
     Want want;
     want.SetElement(elementName);
     return QueryAbilityInfo(want, abilityInfo);

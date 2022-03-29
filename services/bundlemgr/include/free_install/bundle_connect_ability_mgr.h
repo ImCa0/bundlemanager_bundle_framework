@@ -25,14 +25,14 @@
 #include "ability_connect_callback_interface.h"
 #include "fa_service_connection.h"
 #include "install_result.h"
-#include "map_of_iremote_object_and_transact_id.h"
+#include "ams_transaction_id.h"
 #include "ohos/aafwk/content/want.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class BundleConnectAbilityMgr : public std::enable_shared_from_this<BundleConnectAbilityMgr>{
+class BundleConnectAbilityMgr : public std::enable_shared_from_this<BundleConnectAbilityMgr> {
 public:
     BundleConnectAbilityMgr();
     ~BundleConnectAbilityMgr();
@@ -48,7 +48,7 @@ public:
     bool GetDispatcherVersion(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
         const sptr<IRemoteObject> &callerToken, int32_t userId);
 
-    /** 
+    /**
      * @brief Notify the FA service center to start the installation free process.
      * @param targetAbilityInfo  Indicates the information of the FAability.
      * @param want  Indicates the information of the need start ability.
@@ -84,7 +84,7 @@ public:
     /**
      * @brief  Connecte FA service center
      * @param callerToken Caller ability token.
-     * @param callBack Indicates the callback to be invoked for return ams the operation result.
+     * @param callBack Indicates the callback to be invoked for return ability manager service the operation result.
      * @return Returns true if successfully connected to FA service center; returns false otherwise. 
      */
     bool ConnectAbility(const sptr<OHOS::AAFwk::IAbilityConnection> &connect,
@@ -100,18 +100,18 @@ public:
      * @param targetAbilityInfo  Indicates the information of the FAability.
      * @param want  Indicates the information of the need start ability.
      * @param userId Designation User ID.
-     * @param callBack Indicates the callback to be invoked for return ams the operation result.
+     * @param callBack Indicates the callback to be invoked for return ability manager service the operation result.
      * @return FAServiceConnection
      */
     sptr<FAServiceConnection>  CreateConnection(const TargetAbilityInfo &targetAbilityInfo,
         const Want &want, int32_t userId);
 
     /**
-     * @brief Send  atomic service status callback to AMS
+     * @brief Send  atomic service status callback to ability manager service
      * @param resultCode
      * @param want Indicates the information of the need start ability.
      * @param userId Designation User ID.
-     * @param transactId the key of  Ams Call Back Map
+     * @param transactId the key of  ability manager service Call Back Map
      * @return Returns  true if successfully  send message.
      */
     bool SendCallBack(int32_t resultCode, const Want &want, int32_t userId,  std::string transactId);
@@ -128,8 +128,7 @@ public:
         const Want &want, int32_t userId);
 
     /**
-     * @brief 
-     * 
+     * @brief on fa call
      * @param installResult the json od InstallResult
      */
     void OnFACall(std::string installResult);
@@ -157,14 +156,14 @@ public:
         int32_t userId);
 
     /**
-     * @brief Get the Ams Call Back Map object
-     * @return Return a map ,key is transactId,value is ams callBack
+     * @brief Get the ability manager service Call Back Map object
+     * @return Return a map ,key is transactId,value is ability manager service callBack
      */
     std::shared_ptr<MapOfIRemoteObjectAndTransatId>  GetAmsCallBackMap();
 
    /**
-    * @brief Get the Ams Call Back with transactId
-    * @return Return  the Indicates callback to be invoked for return ams the operation result.
+    * @brief Get the ability manager service Call Back with transactId
+    * @return Return  the Indicates callback to be invoked for return ability manager service the operation result.
     */
     sptr<IRemoteObject> GetAMSCallBack(std::string transactId);
 

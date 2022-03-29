@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
-#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
+#ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_AMS_TRANSACTION_ID_H
+#define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_AMS_TRANSACTION_ID_H
 
 #include <map>
 #include <string>
@@ -24,8 +24,8 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-class MapOfIRemoteObjectAndTransatId  {
-    DECLARE_DELAYED_SINGLETON(MapOfIRemoteObjectAndTransatId);
+class AmsTransactionId  {
+    DECLARE_DELAYED_SINGLETON(AmsTransactionId);
 
 public:
     /**
@@ -39,32 +39,29 @@ public:
     /**
      * @brief Set freeInstallParams into the designated map, key is transactId.
      * @param transactId random number
-     * @param callback AMS callback
+     * @param callback ability manager service callback
      */
     void putFreeInstallParamsMap(std::string transactId, const FreeInstallParams &freeInstallParams);
-
 
     /**
      * @brief Get the freeInstallParams with transactId
      * @param transactId random number
-     * @param callback AMS callback
+     * @param callback ability manager service callback
      * @return Returns true if create async task successfully called; returns false otherwise.
      */
     bool GetFreeInstallParams(std::string transactId, FreeInstallParams &freeInstallParams);
 
-
     /**
      * @brief Delete the freeInstallParams  with transactId
-     * @param transactId key of  the AMS callback
+     * @param transactId key of  the ability manager service callback
      * @return Returns true if create async task successfully called; returns false otherwise.
      */
     bool RemoveFreeInstallParamsMap(std::string transactId);
 
 private:
     std::map<std::string, FreeInstallParams> freeInstallParamsMap;
-
-    DISALLOW_COPY_AND_MOVE(MapOfIRemoteObjectAndTransatId);
+    DISALLOW_COPY_AND_MOVE(AmsTransactionId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_IREMOTEOBJECT_AND_TRANSACTID_H
+#endif  // #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_MAP_OF_AMS_TRANSACTION_ID_H

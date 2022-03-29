@@ -38,7 +38,6 @@ public:
 
     /**
      * @brief  free install is complete.
-     * 
      * @param installResult install result
      */
     void OnInstallFinished(std::string installResult);

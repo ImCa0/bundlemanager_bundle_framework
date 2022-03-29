@@ -35,13 +35,9 @@ public:
 
     /**
      * @brief OnRemoteInstallFinished, Download hap is complete.
-     * 
-     * @param installResult 
+     * @param installResult result of install
      */
-
     void OnRemoteInstallFinished(std::string installResult) override;
-
-
 private:
     void SendRequestCommon(int32_t errcode);
 

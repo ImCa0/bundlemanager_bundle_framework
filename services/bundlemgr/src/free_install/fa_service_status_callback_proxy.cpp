@@ -50,6 +50,5 @@ void FAServiceStatusCallbackProxy::OnRemoteInstallFinished(std::string installRe
         return;
     }
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

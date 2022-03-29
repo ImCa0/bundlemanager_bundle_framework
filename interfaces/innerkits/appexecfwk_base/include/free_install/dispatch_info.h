@@ -23,7 +23,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 struct DispatcherInfo : public Parcelable {
     std::string version;
     std::string dispatchAPI;
@@ -33,7 +32,6 @@ struct DispatcherInfo : public Parcelable {
     virtual bool Marshalling(Parcel &parcel) const override;
     static DispatcherInfo *Unmarshalling(Parcel &parcel);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_DISPATCH_INFO_H

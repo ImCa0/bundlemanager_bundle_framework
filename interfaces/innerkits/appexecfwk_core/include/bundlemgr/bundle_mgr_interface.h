@@ -226,7 +226,7 @@ public:
      * @param flags Indicates the information contained in the AbilityInfo object to be returned.
      * @param userId Indicates the user ID.
      * @param abilityInfo Indicates the obtained AbilityInfo object.
-     * @param callBack Indicates the callback to be invoked for return ams the operation result.
+     * @param callBack Indicates the callback to be invoked for return ability manager service the operation result.
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
     virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
@@ -788,11 +788,9 @@ public:
         GET_ALL_FORMS_INFO,
         GET_FORMS_INFO_BY_APP,
         GET_FORMS_INFO_BY_MODULE,
-        GET_MODULE_USAGE_RECORD,
         GET_SHORTCUT_INFO,
         GET_ALL_COMMON_EVENT_INFO,
         GET_BUNDLE_INSTALLER,
-        NOTIFY_ABILITY_LIFE_STATUS,
         REMOVE_CLONED_BUNDLE,
         BUNDLE_CLONE,
         CHECK_BUNDLE_NAME_IN_ALLOWLIST,

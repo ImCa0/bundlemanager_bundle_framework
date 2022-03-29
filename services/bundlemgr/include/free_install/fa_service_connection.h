@@ -22,10 +22,9 @@
 #include "ohos/aafwk/content/want.h"
 #include "target_ability_info.h"
 
-namespace OHOS{
-namespace AppExecFwk{
-class FAServiceConnection : public AAFwk::AbilityConnectionStub
-{
+namespace OHOS {
+namespace AppExecFwk {
+class FAServiceConnection : public AAFwk::AbilityConnectionStub {
 public:
     FAServiceConnection(const TargetAbilityInfo &targetAbilityInfo, const AAFwk::Want &want,
             int32_t userId, int32_t *connectState);
@@ -59,8 +58,6 @@ private:
     int32_t *connectState_;
     sem_t *connectStateSem_;
 };
-
 }  //  namespace AppExecFwk
 }  //  namespace OHOS
-
 #endif  //  FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FA_SERVICE_CONNECTION_H

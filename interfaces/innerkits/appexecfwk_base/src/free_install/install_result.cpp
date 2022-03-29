@@ -236,6 +236,5 @@ InstallResult *InstallResult::Unmarshalling(Parcel &parcel)
     }
     return installResult;
 }
-
 }  //  namespace AppExecFwk
 }  //  namespace OHOS

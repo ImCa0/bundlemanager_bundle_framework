@@ -106,7 +106,7 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-     GetValueIfFindKey<std::uint32_t>(jsonObject,
+    GetValueIfFindKey<std::uint32_t>(jsonObject,
         jsonObjectEnd,
         JSON_KEY_CALLINGAPPTYPE,
         targetInfo.callingAppType,
@@ -224,7 +224,7 @@ void from_json(const nlohmann::json &jsonObject, TargetAbilityInfo &targetAbilit
 bool TargetAbilityInfo::ReadFromParcel(Parcel &parcel)
 {
     version = Str16ToStr8(parcel.ReadString16());
-   auto params = parcel.ReadParcelable<TargetInfo>();
+    auto params = parcel.ReadParcelable<TargetInfo>();
     if (params != nullptr) {
         targetInfo = *params;
         delete params;

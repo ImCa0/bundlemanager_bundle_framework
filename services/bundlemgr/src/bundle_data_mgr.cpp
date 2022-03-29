@@ -28,7 +28,7 @@
 #include "ipc_skeleton.h"
 #include "image_source.h"
 #include "json_serializer.h"
-#include "map_of_iremote_object_and_transact_id.h"
+#include "ams_transaction_id.h"
 #include "nlohmann/json.hpp"
 #include "permission_changed_death_recipient.h"
 #include "singleton.h"
@@ -51,12 +51,8 @@ BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
     dataStorage_ = std::make_shared<BundleDataStorageDatabase>();
-    usageRecordStorage_ = std::make_shared<ModuleUsageRecordStorage>();
-    // register distributed data process death listener.
-    usageRecordStorage_->RegisterKvStoreDeathListener();
     preInstallDataStorage_ = std::make_shared<PreInstallDataStorage>();
-    distributedDataStorage_ = std::make_shared<DistributedDataStorage>();
-    distributedDataStorage_->SetDeviceId();
+    distributedDataStorage_ = DistributedDataStorage::GetInstance();
     APP_LOGI("BundleDataMgr instance is created");
 }
 
@@ -149,16 +145,9 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
     }
     if (statusItem->second == InstallState::INSTALL_START) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info)) {
+        if (dataStorage_->SaveStorageBundleInfo(info)) {
             APP_LOGI("write storage success bundle:%{public}s", bundleName.c_str());
-            std::map<std::string, InnerBundleInfo> infoWithId;
-            infoWithId.emplace(Constants::CURRENT_DEVICE_ID, info);
-            bundleInfos_.emplace(bundleName, infoWithId);
-            DistributedBundleInfo DistributedBundleInfo;
-            info.GetDistributedBundleInfo(DistributedBundleInfo);
-            if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
-                APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
-            }
+            bundleInfos_.emplace(bundleName, info);
             return true;
         }
     }
@@ -185,16 +174,9 @@ bool BundleDataMgr::SaveNewInfoToDB(const std::string &bundleName, InnerBundleIn
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     APP_LOGI("the clone newinfo bundle install time is %{public}" PRId64, time);
     info.SetBundleInstallTime(time);
-    if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info)) {
+    if (dataStorage_->SaveStorageBundleInfo(info)) {
         APP_LOGI("clone newinfo write storage success bundle:%{public}s", Newbundlename.c_str());
-        std::map<std::string, InnerBundleInfo> infoWithId;
-        infoWithId.emplace(Constants::CURRENT_DEVICE_ID, info);
-        bundleInfos_.emplace(Newbundlename, infoWithId);
-        DistributedBundleInfo DistributedBundleInfo;
-        info.GetDistributedBundleInfo(DistributedBundleInfo);
-        if (!distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo)) {
-            APP_LOGW("write DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
-        }
+        bundleInfos_.emplace(Newbundlename, info);
         return true;
     }
     APP_LOGD("SaveNewInfoToDB finish");
@@ -225,14 +207,10 @@ bool BundleDataMgr::AddNewModuleInfo(
         oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
         oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
-            if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
+        if (dataStorage_->DeleteStorageBundleInfo(oldInfo)) {
+            if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
                 APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
-                bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID) = oldInfo;
-                DistributedBundleInfo DistributedBundleInfo;
-                oldInfo.GetDistributedBundleInfo(DistributedBundleInfo);
-                bool ret = distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo);
-                APP_LOGI("write DistributedBundleInfo bundle:%{public}s result:%{public}d", bundleName.c_str(), ret);
+                bundleInfos_.at(bundleName) = oldInfo;
                 return true;
             }
         }
@@ -260,18 +238,58 @@ bool BundleDataMgr::RemoveModuleInfo(
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
         oldInfo.RemoveModuleInfo(modulePackage);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
-            if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
+        if (dataStorage_->DeleteStorageBundleInfo(oldInfo)) {
+            if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
                 APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
-                bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID) = oldInfo;
-                DistributedBundleInfo DistributedBundleInfo;
-                oldInfo.GetDistributedBundleInfo(DistributedBundleInfo);
-                bool ret = distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo);
-                APP_LOGI("write DistributedBundleInfo bundle:%{public}s result:%{public}d", bundleName.c_str(), ret);
+                bundleInfos_.at(bundleName) = oldInfo;
                 return true;
             }
         }
         APP_LOGD("after delete modulePackage:%{public}s info", modulePackage.c_str());
+    }
+    return true;
+}
+
+bool BundleDataMgr::AddInnerBundleUserInfo(
+    const std::string &bundleName, const InnerBundleUserInfo& newUserInfo)
+{
+    APP_LOGD("AddInnerBundleUserInfo:%{public}s", bundleName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("bundle info not exist");
+        return false;
+    }
+
+    std::lock_guard<std::mutex> stateLock(stateMutex_);
+    auto& info = bundleInfos_.at(bundleName);
+    info.AddInnerBundleUserInfo(newUserInfo);
+    info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
+    if (!dataStorage_->SaveStorageBundleInfo(info)) {
+        APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
+        return false;
+    }
+    return true;
+}
+
+bool BundleDataMgr::RemoveInnerBundleUserInfo(
+    const std::string &bundleName, int32_t userId)
+{
+    APP_LOGD("RemoveInnerBundleUserInfo:%{public}s", bundleName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("bundle info not exist");
+        return false;
+    }
+
+    std::lock_guard<std::mutex> stateLock(stateMutex_);
+    auto& info = bundleInfos_.at(bundleName);
+    info.RemoveInnerBundleUserInfo(userId);
+    info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
+    if (!dataStorage_->SaveStorageBundleInfo(info)) {
+        APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
+        return false;
     }
     return true;
 }
@@ -316,14 +334,10 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         oldInfo.updateCommonHapInfo(newInfo);
         oldInfo.UpdateModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
-            if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, oldInfo)) {
+        if (dataStorage_->DeleteStorageBundleInfo(oldInfo)) {
+            if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
                 APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
-                bundleInfos_.at(bundleName).at(Constants::CURRENT_DEVICE_ID) = oldInfo;
-                DistributedBundleInfo DistributedBundleInfo;
-                oldInfo.GetDistributedBundleInfo(DistributedBundleInfo);
-                bool ret = distributedDataStorage_->SaveStorageDistributeInfo(DistributedBundleInfo);
-                APP_LOGI("write DistributedBundleInfo bundle:%{public}s result:%{public}d", bundleName.c_str(), ret);
+                bundleInfos_.at(bundleName) = oldInfo;
                 return true;
             }
         }
@@ -342,15 +356,14 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     if (want.HasEntity(Want::FLAG_HOME_INTENT_FROM_SYSTEM)) {
         std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         for (const auto &item : bundleInfos_) {
-            for (const auto &info : item.second) {
-                if (HasInitialUserCreated() && info.second.GetIsLauncherApp()) {
-                    APP_LOGI("find launcher app %{public}s", info.second.GetBundleName().c_str());
-                    info.second.GetMainAbilityInfo(abilityInfo);
-                    int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
-                    info.second.GetApplicationInfo(
-                        ApplicationFlag::GET_BASIC_APPLICATION_INFO, responseUserId, abilityInfo.applicationInfo);
-                    return true;
-                }
+            const InnerBundleInfo &info = item.second;
+            if (HasInitialUserCreated() && info.GetIsLauncherApp()) {
+                APP_LOGI("find launcher app %{public}s", info.GetBundleName().c_str());
+                info.GetMainAbilityInfo(abilityInfo);
+                int32_t responseUserId = info.GetResponseUserId(requestUserId);
+                info.GetApplicationInfo(
+                    ApplicationFlag::GET_BASIC_APPLICATION_INFO, responseUserId, abilityInfo.applicationInfo);
+                return true;
             }
         }
         return false;
@@ -363,7 +376,7 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     // explicit query
     if (!bundleName.empty() && !abilityName.empty()) {
         bool ret = ExplicitQueryAbilityInfo(bundleName, abilityName, flags, requestUserId, abilityInfo);
-        if (ret == false) {
+        if (!ret) {
             APP_LOGE("explicit queryAbilityInfo error");
             return false;
         }
@@ -371,7 +384,7 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     }
     std::vector<AbilityInfo> abilityInfos;
     bool ret = ImplicitQueryAbilityInfos(want, flags, requestUserId, abilityInfos);
-    if (ret == false) {
+    if (!ret) {
         APP_LOGE("implicit queryAbilityInfos error");
         return false;
     }
@@ -400,7 +413,7 @@ bool BundleDataMgr::QueryAbilityInfos(
         AbilityInfo abilityInfo;
         bool ret = ExplicitQueryAbilityInfo(
             bundleName, abilityName, flags, requestUserId, abilityInfo);
-        if (ret == false) {
+        if (!ret) {
             APP_LOGE("explicit queryAbilityInfo error");
             return false;
         }
@@ -409,7 +422,7 @@ bool BundleDataMgr::QueryAbilityInfos(
     }
     // implicit query
     bool ret = ImplicitQueryAbilityInfos(want, flags, requestUserId, abilityInfos);
-    if (ret == false) {
+    if (!ret) {
         APP_LOGE("implicit queryAbilityInfos error");
         return false;
     }
@@ -432,8 +445,7 @@ bool BundleDataMgr::ExplicitQueryAbilityInfo(const std::string &bundleName, cons
 
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfoWithFlags(
-        bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
         APP_LOGE("ExplicitQueryAbilityInfo failed");
         return false;
     }
@@ -500,16 +512,13 @@ bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<Abil
             APP_LOGI("bundle:%{public}s not find", bundleName.c_str());
             return false;
         }
-        auto infoWithIdItemClone = itemClone->second.find(Constants::CURRENT_DEVICE_ID);
-        if (infoWithIdItemClone == itemClone->second.end()) {
-            return false;
-        }
-        if (infoWithIdItemClone->second.IsDisabled()) {
+        InnerBundleInfo &infoClone = itemClone->second;
+        if (infoClone.IsDisabled()) {
             return false;
         }
 
-        int32_t responseUserId = infoWithIdItemClone->second.GetResponseUserId(GetUserId());
-        infoWithIdItemClone->second.FindAbilityInfosForClone(bundleName, abilityName, responseUserId, abilityInfo);
+        int32_t responseUserId = infoClone.GetResponseUserId(GetUserId());
+        infoClone.FindAbilityInfosForClone(bundleName, abilityName, responseUserId, abilityInfo);
     }
 
     auto item = bundleInfos_.find(bundleName);
@@ -517,9 +526,9 @@ bool BundleDataMgr::QueryAbilityInfosForClone(const Want &want, std::vector<Abil
         APP_LOGI("bundle:%{public}s not find", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = item->second.find(Constants::CURRENT_DEVICE_ID);
-    int32_t responseUserId = infoWithIdItem->second.GetResponseUserId(GetUserId());
-    infoWithIdItem->second.FindAbilityInfosForClone(bundleName, abilityName, responseUserId, abilityInfo);
+    InnerBundleInfo &info = item->second;
+    int32_t responseUserId = info.GetResponseUserId(GetUserId());
+    info.FindAbilityInfosForClone(bundleName, abilityName, responseUserId, abilityInfo);
     if (abilityInfo.size() == 0) {
         return false;
     }
@@ -539,7 +548,7 @@ bool BundleDataMgr::ImplicitQueryAbilityInfos(
         APP_LOGE("param invalid");
         return false;
     }
-    APP_LOGD("action:%{public}s, uri:%{public}s, type:%{public}s",
+    APP_LOGD("action:%{public}s, uri:%{private}s, type:%{public}s",
         want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
     APP_LOGD("flags:%{public}d, userId:%{public}d", flags, userId);
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -551,8 +560,7 @@ bool BundleDataMgr::ImplicitQueryAbilityInfos(
     // query in current bundleName
     if (!bundleName.empty()) {
         InnerBundleInfo innerBundleInfo;
-        if (!GetInnerBundleInfoWithFlags(
-            bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+        if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
             APP_LOGE("ImplicitQueryAbilityInfos failed");
             return false;
         }
@@ -564,7 +572,7 @@ bool BundleDataMgr::ImplicitQueryAbilityInfos(
     for (const auto &item : bundleInfos_) {
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(
-            item.first, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+            item.first, flags, innerBundleInfo, requestUserId)) {
             APP_LOGE("ImplicitQueryAbilityInfos failed");
             continue;
         }
@@ -663,14 +671,12 @@ bool BundleDataMgr::QueryLauncherAbilityInfos(
     if (bundleName.empty()) {
         // query all launcher ability
         for (const auto &item : bundleInfos_) {
-            auto infoWithIdItem = item.second.find(Constants::CURRENT_DEVICE_ID);
-            if (infoWithIdItem != item.second.end() && infoWithIdItem->second.IsDisabled()) {
-                APP_LOGI("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
+            const InnerBundleInfo &info = item.second;
+            if (info.IsDisabled()) {
+                APP_LOGI("app %{public}s is disabled", info.GetBundleName().c_str());
                 continue;
             }
-            if (infoWithIdItem != item.second.end()) {
-                GetMatchLauncherAbilityInfos(want, infoWithIdItem->second, abilityInfos, requestUserId);
-            }
+            GetMatchLauncherAbilityInfos(want, info, abilityInfos, requestUserId);
         }
         return true;
     } else {
@@ -680,10 +686,7 @@ bool BundleDataMgr::QueryLauncherAbilityInfos(
             APP_LOGE("no bundleName %{public}s found", bundleName.c_str());
             return false;
         }
-        auto infoWithIdItem = item->second.find(Constants::CURRENT_DEVICE_ID);
-        if (infoWithIdItem != item->second.end()) {
-            GetMatchLauncherAbilityInfos(want, infoWithIdItem->second, abilityInfos, requestUserId);
-        }
+        GetMatchLauncherAbilityInfos(want, item->second, abilityInfos, requestUserId);
         return true;
     }
 }
@@ -691,7 +694,7 @@ bool BundleDataMgr::QueryLauncherAbilityInfos(
 bool BundleDataMgr::QueryAbilityInfoByUri(
     const std::string &abilityUri, int32_t userId, AbilityInfo &abilityInfo) const
 {
-    APP_LOGD("abilityUri is %{public}s", abilityUri.c_str());
+    APP_LOGD("abilityUri is %{private}s", abilityUri.c_str());
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -721,46 +724,36 @@ bool BundleDataMgr::QueryAbilityInfoByUri(
         uri = noPpefixUri.substr(posFirstSeparator + 1, posSecondSeparator - posFirstSeparator - 1);
     }
 
-    std::string deviceId = noPpefixUri.substr(0, posFirstSeparator);
-    if (deviceId.empty()) {
-        deviceId = Constants::CURRENT_DEVICE_ID;
-    }
-
     for (const auto &item : bundleInfos_) {
-        auto infoWithIdItem = item.second.find(deviceId);
-        if (infoWithIdItem == item.second.end()) {
-            APP_LOGE("bundle device id:%{public}s not find", deviceId.c_str());
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
         }
 
-        if (infoWithIdItem->second.IsDisabled()) {
-            APP_LOGE("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
+        int32_t responseUserId = info.GetResponseUserId(requestUserId);
+        if (!info.GetApplicationEnabled(responseUserId)) {
             continue;
         }
 
-        int32_t responseUserId = infoWithIdItem->second.GetResponseUserId(requestUserId);
-        if (!infoWithIdItem->second.GetApplicationEnabled(responseUserId)) {
-            continue;
-        }
-
-        auto ability = infoWithIdItem->second.FindAbilityInfoByUri(uri);
+        auto ability = info.FindAbilityInfoByUri(uri);
         if (!ability) {
             continue;
         }
 
         abilityInfo = (*ability);
-        infoWithIdItem->second.GetApplicationInfo(
+        info.GetApplicationInfo(
             ApplicationFlag::GET_BASIC_APPLICATION_INFO, responseUserId, abilityInfo.applicationInfo);
         return true;
     }
 
-    APP_LOGE("query abilityUri(%{public}s) failed.", abilityUri.c_str());
+    APP_LOGE("query abilityUri(%{private}s) failed.", abilityUri.c_str());
     return false;
 }
 
 bool BundleDataMgr::QueryAbilityInfosByUri(const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos)
 {
-    APP_LOGI("abilityUri is %{public}s", abilityUri.c_str());
+    APP_LOGI("abilityUri is %{private}s", abilityUri.c_str());
     if (abilityUri.empty()) {
         return false;
     }
@@ -785,21 +778,13 @@ bool BundleDataMgr::QueryAbilityInfosByUri(const std::string &abilityUri, std::v
         uri = noPpefixUri.substr(posFirstSeparator + 1, posSecondSeparator - posFirstSeparator - 1);
     }
 
-    std::string deviceId = noPpefixUri.substr(0, posFirstSeparator);
-    if (deviceId.empty()) {
-        deviceId = Constants::CURRENT_DEVICE_ID;
-    }
     for (auto &item : bundleInfos_) {
-        auto infoWithIdItem = item.second.find(deviceId);
-        if (infoWithIdItem == item.second.end()) {
-            APP_LOGI("bundle device id:%{public}s not find", deviceId.c_str());
-            return false;
-        }
-        if (infoWithIdItem->second.IsDisabled()) {
-            APP_LOGI("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
+        InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGI("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
         }
-        infoWithIdItem->second.FindAbilityInfosByUri(uri, abilityInfos, GetUserId());
+        info.FindAbilityInfosByUri(uri, abilityInfos, GetUserId());
     }
     if (abilityInfos.size() == 0) {
         return false;
@@ -818,8 +803,7 @@ bool BundleDataMgr::GetApplicationInfo(
 
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfoWithFlags(
-        appName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+    if (!GetInnerBundleInfoWithFlags(appName, flags, innerBundleInfo, requestUserId)) {
         APP_LOGE("GetApplicationInfo failed");
         return false;
     }
@@ -845,24 +829,21 @@ bool BundleDataMgr::GetApplicationInfos(
 
     bool find = false;
     for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            if (info.second.IsDisabled()) {
-                APP_LOGE("app %{public}s is disabled", info.second.GetBundleName().c_str());
-                continue;
-            }
-
-            int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
-            if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
-                && !info.second.GetApplicationEnabled(responseUserId)) {
-                APP_LOGD("bundleName: %{public}s is disabled", info.second.GetBundleName().c_str());
-                continue;
-            }
-
-            ApplicationInfo appInfo;
-            info.second.GetApplicationInfo(flags, responseUserId, appInfo);
-            appInfos.emplace_back(appInfo);
-            find = true;
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
+            continue;
         }
+        int32_t responseUserId = info.GetResponseUserId(requestUserId);
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
+            && !info.GetApplicationEnabled(responseUserId)) {
+            APP_LOGD("bundleName: %{public}s is disabled", info.GetBundleName().c_str());
+            continue;
+        }
+        ApplicationInfo appInfo;
+        info.GetApplicationInfo(flags, responseUserId, appInfo);
+        appInfos.emplace_back(appInfo);
+        find = true;
     }
     APP_LOGD("get installed bundles success");
     return find;
@@ -886,8 +867,7 @@ bool BundleDataMgr::GetBundleInfo(
     }
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfoWithFlags(
-        bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
         APP_LOGE("GetBundleInfo failed");
         return false;
     }
@@ -915,19 +895,18 @@ bool BundleDataMgr::GetBundleInfosByMetaData(
     bool find = false;
     int32_t requestUserId = GetUserId();
     for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            if (info.second.IsDisabled()) {
-                APP_LOGW("app %{public}s is disabled", info.second.GetBundleName().c_str());
-                continue;
-            }
-            if (info.second.CheckSpecialMetaData(metaData)) {
-                BundleInfo bundleInfo;
-                int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
-                info.second.GetBundleInfo(
-                    BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, responseUserId);
-                bundleInfos.emplace_back(bundleInfo);
-                find = true;
-            }
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGW("app %{public}s is disabled", info.GetBundleName().c_str());
+            continue;
+        }
+        if (info.CheckSpecialMetaData(metaData)) {
+            BundleInfo bundleInfo;
+            int32_t responseUserId = info.GetResponseUserId(requestUserId);
+            info.GetBundleInfo(
+                BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, responseUserId);
+            bundleInfos.emplace_back(bundleInfo);
+            find = true;
         }
     }
     return find;
@@ -951,7 +930,7 @@ bool BundleDataMgr::GetBundleList(
     for (const auto &infoItem : bundleInfos_) {
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(infoItem.first, BundleFlag::GET_BUNDLE_DEFAULT,
-            Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+            innerBundleInfo, requestUserId)) {
             continue;
         }
 
@@ -984,7 +963,7 @@ bool BundleDataMgr::GetBundleInfos(
     for (const auto &item : bundleInfos_) {
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(
-            item.first, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+            item.first, flags, innerBundleInfo, requestUserId)) {
             continue;
         }
 
@@ -999,7 +978,7 @@ bool BundleDataMgr::GetBundleInfos(
 }
 
 bool BundleDataMgr::GetCallingInfo(const int uid,
-std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds) const
+    std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds) const
 {
     InnerBundleInfo innerBundleInfo;
     if (!this->GetInnerBundleInfoByUid(uid, innerBundleInfo)) {
@@ -1013,8 +992,8 @@ std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds) 
 
 int ExistBundleNameInCallingBundles(std::string bundlename, std::vector<std::string>& callingBundleNames)
 {
-    for (auto bundleNameItem : callingBundleNames){
-        if (bundleNameItem == bundlename){
+    for (auto bundleNameItem : callingBundleNames) {
+        if (bundleNameItem == bundlename) {
             return EXIST_BUNDLE_NAME;
         }
     }
@@ -1022,7 +1001,7 @@ int ExistBundleNameInCallingBundles(std::string bundlename, std::vector<std::str
 }
 
 uint32_t GetFlagsByBits(uint32_t bit1, uint32_t bit2, uint32_t bit3,
-uint32_t bit4, uint32_t bit5, uint32_t bit6, uint32_t bit7)
+    uint32_t bit4, uint32_t bit5, uint32_t bit6, uint32_t bit7)
 {
     return bit1+bit2*2+bit3*4+bit4*8+bit5*16+bit6*32+bit7*64;
 }
@@ -1041,24 +1020,22 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     data.WriteInt32(QUERY_ABILITY_FAILED);
     data.WriteParcelable(&want);
     data.WriteInt32(userId);
-    APP_LOGD("AbilityManagerService bundle name:%{public}s, ability name:%{public}s",
-        bundleName.c_str(), abilityName.c_str());
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
     std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_ = bms->GetConnectAbility();
     InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfoWithFlags(bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, userId)){
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, userId)) {
         callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
         return false;
     }
     std::vector<std::string> callingBundleNames;
     std::vector<std::string> callingAppids;
-    if (!GetCallingInfo(IPCSkeleton::GetCallingUid(), callingBundleNames, callingAppids)){
+    if (!GetCallingInfo(IPCSkeleton::GetCallingUid(), callingBundleNames, callingAppids)) {
         callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
         return false;
     }
     sptr<TargetAbilityInfo> targetAbilityInfo = new TargetAbilityInfo();
 
-    if (targetAbilityInfo != nullptr){
+    if (targetAbilityInfo != nullptr) {
         callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
         return false;
     }
@@ -1086,19 +1063,14 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     freeInstallParams->userId = userId;
     freeInstallParamsMap->putFreeInstallParamsMap(targetInfo->transactId, *freeInstallParams);
     int size = freeInstallParamsMap->GetFreeInstallParamsMapSize();
-    APP_LOGD("AbilityManagerService amsParamsMap size is:%{public}d", size);
-    if (!(this->QueryAbilityInfo(want, flags, userId, abilityInfo)))
-    {
+    if (!(this->QueryAbilityInfo(want, flags, userId, abilityInfo))) {
         freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL;
-        APP_LOGD("QueryAbilityInfo SilentInstallSafely");
         connectAbilityMgr_->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
         return false;
     }
 
-    if (innerBundleInfo.GetApplicationNeedUpdate(abilityInfo.moduleName))
-    {
+    if (innerBundleInfo.GetApplicationNeedUpdate(abilityInfo.moduleName)) {
         freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL;
-        APP_LOGD("QueryAbilityInfo UpgradeInstallSafely");
         connectAbilityMgr_->UpgradeInstallSafely(*targetAbilityInfo, want, nullptr, userId);
         return true;
     }
@@ -1110,13 +1082,11 @@ void BundleDataMgr::UpgradeAtomicService(const AbilityInfo &abilityInfo,
 {
     APP_LOGD("start UpgradeAtomicService");
     auto infoItem = bundleInfos_.find(abilityInfo.bundleName);
-    if (infoItem == bundleInfos_.end())
-    {
+    if (infoItem == bundleInfos_.end()) {
         return;
     }
     auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end())
-    {
+    if (innerBundleInfo == infoItem->second.end()) {
         return;
     }
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -1130,6 +1100,7 @@ void BundleDataMgr::UpgradeAtomicService(const AbilityInfo &abilityInfo,
 
 bool BundleDataMgr::GetAllBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos) const
+bool BundleDataMgr::GetAllBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos) const
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
@@ -1139,17 +1110,15 @@ bool BundleDataMgr::GetAllBundleInfos(
 
     bool find = false;
     for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            if (info.second.IsDisabled()) {
-                APP_LOGD("app %{public}s is disabled", info.second.GetBundleName().c_str());
-                continue;
-            }
-
-            BundleInfo bundleInfo;
-            info.second.GetBundleInfo(flags, bundleInfo, Constants::ALL_USERID);
-            bundleInfos.emplace_back(bundleInfo);
-            find = true;
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGD("app %{public}s is disabled", info.GetBundleName().c_str());
+            continue;
         }
+        BundleInfo bundleInfo;
+        info.GetBundleInfo(flags, bundleInfo, Constants::ALL_USERID);
+        bundleInfos.emplace_back(bundleInfo);
+        find = true;
     }
 
     APP_LOGD("get all bundleInfos result(%{public}d).", find);
@@ -1183,16 +1152,14 @@ bool BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &inne
     }
 
     for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            if (info.second.IsDisabled()) {
-                APP_LOGW("app %{public}s is disabled", info.second.GetBundleName().c_str());
-                continue;
-            }
-
-            if (info.second.GetUid(userId) == uid) {
-                innerBundleInfo = info.second;
-                return true;
-            }
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGW("app %{public}s is disabled", info.GetBundleName().c_str());
+            continue;
+        }
+        if (info.GetUid(userId) == uid) {
+            innerBundleInfo = info;
+            return true;
         }
     }
 
@@ -1253,21 +1220,19 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
     }
 
     int32_t requestUserId = GetUserId();
-    for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            if (info.second.IsDisabled()) {
-                APP_LOGW("app %{public}s is disabled", info.second.GetBundleName().c_str());
+    for (const auto &info : bundleInfos_) {
+        if (info.second.IsDisabled()) {
+            APP_LOGW("app %{public}s is disabled", info.second.GetBundleName().c_str());
+            continue;
+        }
+        if (info.second.GetIsKeepAlive()) {
+            BundleInfo bundleInfo;
+            int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
+            info.second.GetBundleInfo(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, responseUserId);
+            if (bundleInfo.name == "") {
                 continue;
             }
-            if (info.second.GetIsKeepAlive()) {
-                BundleInfo bundleInfo;
-                int32_t responseUserId = info.second.GetResponseUserId(requestUserId);
-                info.second.GetBundleInfo(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, responseUserId);
-                if (bundleInfo.name == "") {
-                    continue;
-                }
-                bundleInfos.emplace_back(bundleInfo);
-            }
+            bundleInfos.emplace_back(bundleInfo);
         }
     }
     return !(bundleInfos.empty());
@@ -1281,19 +1246,16 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
         return Constants::EMPTY_STRING;
     }
     APP_LOGI("GetAbilityLabel %{public}s", bundleName.c_str());
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
         return Constants::EMPTY_STRING;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    if (innerBundleInfo.IsDisabled()) {
+        APP_LOGW("app %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return Constants::EMPTY_STRING;
     }
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGW("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-        return Constants::EMPTY_STRING;
-    }
-    auto ability = innerBundleInfo->second.FindAbilityInfo(bundleName, className, GetUserId());
+    auto ability = innerBundleInfo.FindAbilityInfo(bundleName, className, GetUserId());
     if (!ability) {
         return Constants::EMPTY_STRING;
     }
@@ -1302,7 +1264,7 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
     }
     std::string abilityLabel;
     BundleInfo bundleInfo;
-    innerBundleInfo->second.GetBundleInfo(0, bundleInfo, GetUserIdByCallingUid());
+    innerBundleInfo.GetBundleInfo(0, bundleInfo, GetUserIdByCallingUid());
     std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
@@ -1331,18 +1293,14 @@ bool BundleDataMgr::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleIn
         return false;
     }
 
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+    if (innerBundleInfo.IsDisabled()) {
+        APP_LOGE("app %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
 
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGE("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-        return false;
-    }
-
-    int32_t responseUserId = innerBundleInfo->second.GetResponseUserId(GetUserId());
-    auto module = innerBundleInfo->second.FindHapModuleInfo(abilityInfo.package, responseUserId);
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(GetUserId());
+    auto module = innerBundleInfo.FindHapModuleInfo(abilityInfo.package, responseUserId);
     if (!module) {
         APP_LOGE("can not find module %{public}s", abilityInfo.package.c_str());
         return false;
@@ -1356,7 +1314,7 @@ bool BundleDataMgr::GetLaunchWantForBundle(const std::string &bundleName, Want &
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
 
-    if (!GetInnerBundleInfoWithFlags(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, Constants::CURRENT_DEVICE_ID,
+    if (!GetInnerBundleInfoWithFlags(bundleName, BundleFlag::GET_BUNDLE_DEFAULT,
         innerBundleInfo, GetUserIdByCallingUid())) {
         APP_LOGE("GetLaunchWantForBundle failed");
         return false;
@@ -1366,7 +1324,7 @@ bool BundleDataMgr::GetLaunchWantForBundle(const std::string &bundleName, Want &
         APP_LOGE("no main ability in the bundle %{public}s", bundleName.c_str());
         return false;
     }
-    want.SetElementName(Constants::CURRENT_DEVICE_ID, bundleName, mainAbility);
+    want.SetElementName("", bundleName, mainAbility);
     want.SetAction(Constants::INTENT_ACTION_HOME);
     want.AddEntity(Constants::INTENT_ENTITY_HOME);
     return true;
@@ -1442,23 +1400,13 @@ void BundleDataMgr::DeleteBundleInfo(const std::string &bundleName, const Instal
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem != bundleInfos_.end()) {
         APP_LOGD("del bundle name:%{public}s", bundleName.c_str());
-        const InnerBundleInfo &innerBundleInfo = infoItem->second[Constants::CURRENT_DEVICE_ID];
+        const InnerBundleInfo &innerBundleInfo = infoItem->second;
         RecycleUidAndGid(innerBundleInfo);
-        bool ret = dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo);
+        bool ret = dataStorage_->DeleteStorageBundleInfo(innerBundleInfo);
         if (!ret) {
             APP_LOGW("delete storage error name:%{public}s", bundleName.c_str());
-        } else {
-            DistributedBundleInfo DistributedBundleInfo;
-            if (!distributedDataStorage_->DeleteStorageDistributeInfo(innerBundleInfo.GetBundleName())) {
-                APP_LOGW("delete DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
-            }
         }
-        // only delete self-device bundle
-        infoItem->second.erase(Constants::CURRENT_DEVICE_ID);
-        if (infoItem->second.empty()) {
-            APP_LOGD("now only store current device installed info, delete all");
-            bundleInfos_.erase(bundleName);
-        }
+        bundleInfos_.erase(bundleName);
     }
 }
 
@@ -1485,7 +1433,7 @@ bool BundleDataMgr::IsAppOrAbilityInstalled(const std::string &bundleName) const
 }
 
 bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
-    const int32_t flags, const std::string &deviceId, InnerBundleInfo &info, int32_t userId) const
+    const int32_t flags, InnerBundleInfo &info, int32_t userId) const
 {
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
@@ -1497,37 +1445,32 @@ bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
         return false;
     }
     APP_LOGD("GetInnerBundleInfoWithFlags: %{public}s", bundleName.c_str());
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
         APP_LOGE("GetInnerBundleInfoWithFlags: bundleName not find");
         return false;
     }
-    auto innerBundleInfo = infoItem->second.find(deviceId);
-    if (innerBundleInfo == infoItem->second.end()) {
-        APP_LOGE("GetInnerBundleInfoWithFlags: deviceid not find");
-        return false;
-    }
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGE("bundleName: %{public}s status is disabled", innerBundleInfo->second.GetBundleName().c_str());
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    if (innerBundleInfo.IsDisabled()) {
+        APP_LOGE("bundleName: %{public}s status is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
 
-    int32_t responseUserId = innerBundleInfo->second.GetResponseUserId(requestUserId);
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
     if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
-        && !innerBundleInfo->second.GetApplicationEnabled(responseUserId)) {
-        APP_LOGE("bundleName: %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
+        && !innerBundleInfo.GetApplicationEnabled(responseUserId)) {
+        APP_LOGE("bundleName: %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
-    info = innerBundleInfo->second;
+    info = innerBundleInfo;
     return true;
 }
 
-bool BundleDataMgr::GetInnerBundleInfo(
-    const std::string &bundleName, const std::string &deviceId, InnerBundleInfo &info)
+bool BundleDataMgr::GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
 {
     APP_LOGD("GetInnerBundleInfo %{public}s", bundleName.c_str());
-    if (bundleName.empty() || deviceId.empty()) {
-        APP_LOGE("bundleName or deviceId empty");
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
         return false;
     }
 
@@ -1537,13 +1480,8 @@ bool BundleDataMgr::GetInnerBundleInfo(
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(deviceId);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    infoWithIdItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
-    info = infoWithIdItem->second;
+    infoItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+    info = infoItem->second;
     return true;
 }
 
@@ -1561,12 +1499,7 @@ bool BundleDataMgr::DisableBundle(const std::string &bundleName)
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    infoWithIdItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+    infoItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
     return true;
 }
 
@@ -1584,12 +1517,7 @@ bool BundleDataMgr::EnableBundle(const std::string &bundleName)
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    infoWithIdItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
+    infoItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
     return true;
 }
 
@@ -1607,14 +1535,8 @@ bool BundleDataMgr::IsApplicationEnabled(const std::string &bundleName) const
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-
-    int32_t responseUserId = infoWithIdItem->second.GetResponseUserId(GetUserId());
-    return infoWithIdItem->second.GetApplicationEnabled(responseUserId);
+    int32_t responseUserId = infoItem->second.GetResponseUserId(GetUserId());
+    return infoItem->second.GetApplicationEnabled(responseUserId);
 }
 
 bool BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
@@ -1630,15 +1552,10 @@ bool BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool is
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    InnerBundleInfo newInfo = infoWithIdItem->second;
+    InnerBundleInfo newInfo = infoItem->second;
     newInfo.SetApplicationEnabled(isEnable, GetUserId(userId));
-    if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, newInfo)) {
-        infoWithIdItem->second.SetApplicationEnabled(isEnable, GetUserId(userId));
+    if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
+        infoItem->second.SetApplicationEnabled(isEnable, GetUserId(userId));
         return true;
     } else {
         APP_LOGE("bundle:%{private}s SetApplicationEnabled failed", bundleName.c_str());
@@ -1666,14 +1583,10 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
-        return false;
-    }
-    InnerBundleInfo newInfo = innerBundleInfo->second;
+    InnerBundleInfo newInfo = infoItem->second;
     newInfo.SetAbilityEnabled(abilityInfo.bundleName, abilityInfo.name, isEnabled, GetUserId(userId));
-    if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, newInfo)) {
-        return innerBundleInfo->second.SetAbilityEnabled(
+    if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
+        return infoItem->second.SetAbilityEnabled(
             abilityInfo.bundleName, abilityInfo.name, isEnabled, GetUserId(userId));
     }
     APP_LOGD("dataStorage SetAbilityEnabled %{public}s failed", abilityInfo.bundleName.c_str());
@@ -1685,19 +1598,16 @@ bool BundleDataMgr::SetApplicationNeedUpdate(std::string bundleName, std::string
     APP_LOGD("SetAbilityEnabled %{public}d", isNeedUpdate);
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end())
-    {
+    if (infoItem == bundleInfos_.end()) {
         return false;
     }
     auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end())
-    {
+    if (innerBundleInfo == infoItem->second.end()) {
         return false;
     }
     InnerBundleInfo newInfo = innerBundleInfo->second;
     newInfo.SetApplicationNeedUpdate(moduleName, isNeedUpdate);
-    if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, newInfo))
-    {
+    if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, newInfo)) {
         return innerBundleInfo->second.SetApplicationNeedUpdate(moduleName, isNeedUpdate);
     }
     APP_LOGD("dataStorage SetAbilityEnabled %{public}s failed", bundleName.c_str());
@@ -1716,11 +1626,7 @@ std::string BundleDataMgr::GetAbilityIcon(const std::string &bundleName, const s
     if (infoItem == bundleInfos_.end()) {
         return Constants::EMPTY_STRING;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
-        return Constants::EMPTY_STRING;
-    }
-    auto ability = innerBundleInfo->second.FindAbilityInfo(bundleName, className, GetUserId());
+    auto ability = infoItem->second.FindAbilityInfo(bundleName, className, GetUserId());
     if (!ability) {
         return Constants::EMPTY_STRING;
     }
@@ -1742,19 +1648,14 @@ std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return nullptr;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return nullptr;
-    }
-    auto ability = innerBundleInfo->second.FindAbilityInfo(bundleName, abilityName, GetUserId());
+    auto ability = infoItem->second.FindAbilityInfo(bundleName, abilityName, GetUserId());
     if (!ability) {
         APP_LOGE("abilityName:%{public}s not find", abilityName.c_str());
         return nullptr;
     }
     BundleInfo bundleInfo;
     int32_t flags = 0;
-    innerBundleInfo->second.GetBundleInfo(flags, bundleInfo, GetUserId());
+    infoItem->second.GetBundleInfo(flags, bundleInfo, GetUserId());
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
@@ -1896,92 +1797,25 @@ bool BundleDataMgr::GenerateCloneUid(InnerBundleInfo &info)
     return true;
 }
 
-bool BundleDataMgr::GetUsageRecords(const int32_t maxNum, std::vector<ModuleUsageRecord> &records)
-{
-    APP_LOGD("GetUsageRecords, maxNum: %{public}d", maxNum);
-    if ((maxNum <= 0) || (maxNum > ProfileReader::MAX_USAGE_RECORD_SIZE)) {
-        APP_LOGE("maxNum illegal");
-        return false;
-    }
-    records.clear();
-    std::vector<ModuleUsageRecord> usageRecords;
-    bool result = usageRecordStorage_->QueryRecordByNum(maxNum, usageRecords, GetUserId());
-    if (!result) {
-        APP_LOGE("GetUsageRecords error");
-        return false;
-    }
-    for (ModuleUsageRecord &item : usageRecords) {
-        APP_LOGD("GetUsageRecords item:%{public}s,%{public}s,%{public}s",
-            item.bundleName.c_str(),
-            item.name.c_str(),
-            item.abilityName.c_str());
-
-        std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-        if (bundleInfos_.empty()) {
-            APP_LOGW("bundleInfos_ data is empty");
-            break;
-        }
-        auto infoItem = bundleInfos_.find(item.bundleName);
-        if (infoItem == bundleInfos_.end()) {
-            continue;
-        }
-        APP_LOGD("GetUsageRecords %{public}s", infoItem->first.c_str());
-        auto bundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-        if (bundleInfo == infoItem->second.end()) {
-            continue;
-        }
-        if (bundleInfo->second.IsDisabled()) {
-            APP_LOGW("app %{public}s is disabled", bundleInfo->second.GetBundleName().c_str());
-            continue;
-        }
-        auto innerModuleInfo = bundleInfo->second.GetInnerModuleInfoByModuleName(item.name);
-        if (!innerModuleInfo) {
-            continue;
-        }
-        item.labelId = innerModuleInfo->labelId;
-        item.descriptionId = innerModuleInfo->descriptionId;
-        item.installationFreeSupported = innerModuleInfo->installationFree;
-        auto appInfo = bundleInfo->second.GetBaseApplicationInfo();
-        item.appLabelId = static_cast<uint32_t>(appInfo.labelId);
-        auto ability = bundleInfo->second.FindAbilityInfo(item.bundleName, item.abilityName, GetUserId());
-        if (!ability) {
-            APP_LOGW("ability:%{public}s not find", item.abilityName.c_str());
-            continue;
-        }
-        if (ability->type != AbilityType::PAGE) {
-            APP_LOGW("ability:%{public}s type is not PAGE", item.abilityName.c_str());
-            continue;
-        }
-        item.abilityName = ability->name;
-        item.abilityLabelId = ability->labelId;
-        item.abilityDescriptionId = ability->descriptionId;
-        item.abilityIconId = ability->iconId;
-        records.emplace_back(item);
-    }
-    return true;
-}
-
 bool BundleDataMgr::RestoreUidAndGid()
 {
-    for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            bool onlyInsertOne = false;
-            for (auto infoItem : info.second.GetInnerBundleUserInfos()) {
-                auto innerBundleUserInfo = infoItem.second;
-                AddUserId(innerBundleUserInfo.bundleUserInfo.userId);
-                if (!onlyInsertOne) {
-                    onlyInsertOne = true;
-                    int32_t bundleId = innerBundleUserInfo.uid -
-                        innerBundleUserInfo.bundleUserInfo.userId * Constants::BASE_USER_RANGE;
-                    std::lock_guard<std::mutex> lock(bundleIdMapMutex_);
-                    auto infoItem = bundleIdMap_.find(bundleId);
-                    if (infoItem == bundleIdMap_.end()) {
-                        bundleIdMap_.emplace(bundleId, innerBundleUserInfo.bundleName);
-                    } else {
-                        bundleIdMap_[bundleId] = innerBundleUserInfo.bundleName;
-                    }
-                    BundleUtil::MakeHmdfsConfig(innerBundleUserInfo.bundleName, bundleId);
+    for (const auto &info : bundleInfos_) {
+        bool onlyInsertOne = false;
+        for (auto infoItem : info.second.GetInnerBundleUserInfos()) {
+            auto innerBundleUserInfo = infoItem.second;
+            AddUserId(innerBundleUserInfo.bundleUserInfo.userId);
+            if (!onlyInsertOne) {
+                onlyInsertOne = true;
+                int32_t bundleId = innerBundleUserInfo.uid -
+                    innerBundleUserInfo.bundleUserInfo.userId * Constants::BASE_USER_RANGE;
+                std::lock_guard<std::mutex> lock(bundleIdMapMutex_);
+                auto infoItem = bundleIdMap_.find(bundleId);
+                if (infoItem == bundleIdMap_.end()) {
+                    bundleIdMap_.emplace(bundleId, innerBundleUserInfo.bundleName);
+                } else {
+                    bundleIdMap_[bundleId] = innerBundleUserInfo.bundleName;
                 }
+                BundleUtil::MakeHmdfsConfig(innerBundleUserInfo.bundleName, bundleId);
             }
         }
     }
@@ -2072,12 +1906,7 @@ bool BundleDataMgr::GetProvisionId(const std::string &bundleName, std::string &p
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    provisionId = infoWithIdItem->second.GetProvisionId();
+    provisionId = infoItem->second.GetProvisionId();
     return true;
 }
 
@@ -2094,12 +1923,7 @@ bool BundleDataMgr::GetAppFeature(const std::string &bundleName, std::string &ap
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    auto infoWithIdItem = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (infoWithIdItem == infoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", bundleName.c_str());
-        return false;
-    }
-    appFeature = infoWithIdItem->second.GetAppFeature();
+    appFeature = infoItem->second.GetAppFeature();
     return true;
 }
 
@@ -2131,18 +1955,8 @@ int BundleDataMgr::CheckPublicKeys(const std::string &firstBundleName, const std
         APP_LOGE("can not find bundle %{public}s", secondBundleName.c_str());
         return Constants::SIGNATURE_UNKNOWN_BUNDLE;
     }
-    auto firstInfoWithIdItem = firstInfoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (firstInfoWithIdItem == firstInfoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", firstBundleName.c_str());
-        return Constants::SIGNATURE_UNKNOWN_BUNDLE;
-    }
-    auto secondInfoWithIdItem = secondInfoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (secondInfoWithIdItem == secondInfoItem->second.end()) {
-        APP_LOGE("bundle:%{public}s device id not find", secondBundleName.c_str());
-        return Constants::SIGNATURE_UNKNOWN_BUNDLE;
-    }
-    auto firstProvisionId = secondInfoWithIdItem->second.GetProvisionId();
-    auto secondProvisionId = secondInfoWithIdItem->second.GetProvisionId();
+    auto firstProvisionId = firstInfoItem->second.GetProvisionId();
+    auto secondProvisionId = secondInfoItem->second.GetProvisionId();
     return (firstProvisionId == secondProvisionId) ? Constants::SIGNATURE_MATCHED : Constants::SIGNATURE_NOT_MATCHED;
 }
 
@@ -2160,16 +1974,14 @@ bool BundleDataMgr::GetAllFormsInfo(std::vector<FormInfo> &formInfos) const
     }
     auto result = false;
     for (const auto &item : bundleInfos_) {
-        for (const auto &info : item.second) {
-            if (info.second.IsDisabled()) {
-                APP_LOGW("app %{public}s is disabled", info.second.GetBundleName().c_str());
-                continue;
-            }
-            info.second.GetFormsInfoByApp(formInfos);
-            result = true;
+        if (item.second.IsDisabled()) {
+            APP_LOGW("app %{public}s is disabled", item.second.GetBundleName().c_str());
+            continue;
         }
+        item.second.GetFormsInfoByApp(formInfos);
+        result = true;
     }
-    APP_LOGE("all the form infos find success");
+    APP_LOGD("all the form infos find success");
     return result;
 }
 
@@ -2189,15 +2001,11 @@ bool BundleDataMgr::GetFormsInfoByModule(
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
+    if (infoItem->second.IsDisabled()) {
+        APP_LOGE("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
         return false;
     }
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGE("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-        return false;
-    }
-    innerBundleInfo->second.GetFormsInfoByModule(moduleName, formInfos);
+    infoItem->second.GetFormsInfoByModule(moduleName, formInfos);
     if (formInfos.empty()) {
         return false;
     }
@@ -2220,98 +2028,13 @@ bool BundleDataMgr::GetFormsInfoByApp(const std::string &bundleName, std::vector
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
+    if (infoItem->second.IsDisabled()) {
+        APP_LOGE("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
         return false;
     }
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGE("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-        return false;
-    }
-    innerBundleInfo->second.GetFormsInfoByApp(formInfos);
+    infoItem->second.GetFormsInfoByApp(formInfos);
     APP_LOGE("App forminfo find success");
     return true;
-}
-
-bool BundleDataMgr::NotifyAbilityLifeStatus(
-    const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) const
-{
-    if (bundleName.empty() || abilityName.empty()) {
-        return false;
-    }
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    if (bundleInfos_.empty()) {
-        return false;
-    }
-
-    int userId = GetUserIdByUid(uid);
-    std::string cloneBundleName = bundleName;
-    for (auto it = bundleInfos_.begin(); it != bundleInfos_.end();) {
-        if (it->first.find(cloneBundleName) != std::string::npos) {
-            auto bundleInfo = it->second.find(Constants::CURRENT_DEVICE_ID);
-            if (bundleInfo != it->second.end() && bundleInfo->second.GetUid(userId) == uid) {
-                cloneBundleName = it->first;
-                break;
-            }
-            ++it;
-        } else {
-            ++it;
-        }
-    }
-    auto infoItem = bundleInfos_.find(cloneBundleName);
-    if (infoItem == bundleInfos_.end()) {
-        return false;
-    }
-    auto bundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (bundleInfo == infoItem->second.end()) {
-        return false;
-    }
-    if (bundleInfo->second.IsDisabled()) {
-        return false;
-    }
-    auto ability = bundleInfo->second.FindAbilityInfo(bundleName, abilityName, GetUserId(userId));
-    if (!ability) {
-        return false;
-    }
-    if (ability->applicationInfo.isCloned == true) {
-        userId = Constants::C_UESRID;
-    }
-    if (ability->type != AbilityType::PAGE) {
-        return false;
-    }
-    ModuleUsageRecord moduleUsageRecord;
-    moduleUsageRecord.bundleName = bundleName;
-    moduleUsageRecord.name = ability->moduleName;
-    moduleUsageRecord.abilityName = abilityName;
-    moduleUsageRecord.lastLaunchTime = launchTime;
-    moduleUsageRecord.launchedCount = 1;
-    return usageRecordStorage_->AddOrUpdateRecord(moduleUsageRecord, Constants::CURRENT_DEVICE_ID, userId);
-}
-
-bool BundleDataMgr::UpdateUsageRecordOnBundleRemoved(
-    bool keepUsage, const int userId, const std::string &bundleName) const
-{
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    if (bundleInfos_.empty()) {
-        APP_LOGE("bundleInfos_ data is empty");
-        return false;
-    }
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
-        return false;
-    }
-    APP_LOGD("UpdateUsageRecordOnBundleRemoved %{public}s", infoItem->first.c_str());
-    auto bundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (bundleInfo == infoItem->second.end()) {
-        return false;
-    }
-    if (bundleInfo->second.IsDisabled()) {
-        APP_LOGE("app %{public}s is disabled", bundleInfo->second.GetBundleName().c_str());
-        return false;
-    }
-    std::vector<std::string> moduleNames;
-    return keepUsage ? usageRecordStorage_->MarkUsageRecordRemoved(bundleInfo->second, GetUserId(userId))
-                     : usageRecordStorage_->DeleteUsageRecord(bundleInfo->second, GetUserId(userId));
 }
 
 bool BundleDataMgr::GetShortcutInfos(
@@ -2325,7 +2048,7 @@ bool BundleDataMgr::GetShortcutInfos(
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
     if (!GetInnerBundleInfoWithFlags(
-        bundleName, BundleFlag::GET_BUNDLE_DEFAULT, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+        bundleName, BundleFlag::GET_BUNDLE_DEFAULT, innerBundleInfo, requestUserId)) {
         APP_LOGE("GetLaunchWantForBundle failed");
         return false;
     }
@@ -2345,16 +2068,13 @@ bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
         APP_LOGI("bundleInfos_ data is empty");
         return false;
     }
-    for (auto infoItem : bundleInfos_) {
-        auto innerBundleInfo = infoItem.second.find(Constants::CURRENT_DEVICE_ID);
-        if (innerBundleInfo == infoItem.second.end()) {
+    for (const auto &item : bundleInfos_) {
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGI("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
         }
-        if (innerBundleInfo->second.IsDisabled()) {
-            APP_LOGI("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-            continue;
-        }
-        innerBundleInfo->second.GetCommonEvents(eventKey, commonEventInfos);
+        info.GetCommonEvents(eventKey, commonEventInfos);
     }
     if (commonEventInfos.size() == 0) {
         APP_LOGE("commonEventInfos is empty");
@@ -2534,24 +2254,14 @@ bool BundleDataMgr::RemoveClonedBundleInfo(const std::string &bundleName)
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem != bundleInfos_.end()) {
         APP_LOGI("del bundle name:%{public}s", bundleName.c_str());
-        const InnerBundleInfo &innerBundleInfo = infoItem->second[Constants::CURRENT_DEVICE_ID];
+        const InnerBundleInfo &innerBundleInfo = infoItem->second;
         RecycleUidAndGid(innerBundleInfo);
-        bool ret = dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, innerBundleInfo);
+        bool ret = dataStorage_->DeleteStorageBundleInfo(innerBundleInfo);
         if (!ret) {
             APP_LOGW("delete storage error name:%{public}s", bundleName.c_str());
             return false;
-        } else {
-            DistributedBundleInfo DistributedBundleInfo;
-            if (!distributedDataStorage_->DeleteStorageDistributeInfo(innerBundleInfo.GetBundleName())) {
-                APP_LOGW("delete DistributedBundleInfo fail bundle:%{public}s", bundleName.c_str());
-            }
         }
-        // only delete self-device bundle
-        infoItem->second.erase(Constants::CURRENT_DEVICE_ID);
-        if (infoItem->second.empty()) {
-            APP_LOGI("now only store current device cloned info, delete all");
-            bundleInfos_.erase(bundleName);
-        }
+        bundleInfos_.erase(bundleName);
     }
     return true;
 }
@@ -2570,7 +2280,6 @@ bool BundleDataMgr::GetClonedBundleName(const std::string &bundleName, std::stri
         }
     }
     return false;
-    APP_LOGI("GetCloneBundleName finish");
 }
 
 bool BundleDataMgr::SavePreInstallBundleInfo(
@@ -2581,8 +2290,7 @@ bool BundleDataMgr::SavePreInstallBundleInfo(
         return false;
     }
 
-    if (preInstallDataStorage_->SavePreInstallStorageBundleInfo(
-        Constants::PRE_INSTALL_DEVICE_ID, preInstallBundleInfo)) {
+    if (preInstallDataStorage_->SavePreInstallStorageBundleInfo(preInstallBundleInfo)) {
         auto info = std::find_if(
             preInstallBundleInfos_.begin(), preInstallBundleInfos_.end(), preInstallBundleInfo);
         if (info != preInstallBundleInfos_.end()) {
@@ -2605,8 +2313,7 @@ bool BundleDataMgr::DeletePreInstallBundleInfo(
         return false;
     }
 
-    if (preInstallDataStorage_->DeletePreInstallStorageBundleInfo(
-        Constants::PRE_INSTALL_DEVICE_ID, preInstallBundleInfo)) {
+    if (preInstallDataStorage_->DeletePreInstallStorageBundleInfo(preInstallBundleInfo)) {
         auto info = std::find_if(
             preInstallBundleInfos_.begin(), preInstallBundleInfos_.end(), preInstallBundleInfo);
         if (info != preInstallBundleInfos_.end()) {
@@ -2624,7 +2331,7 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
 {
     std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName or deviceId empty");
+        APP_LOGE("bundleName is empty");
         return false;
     }
 
@@ -2640,8 +2347,7 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
     return false;
 }
 
-bool BundleDataMgr::LoadAllPreInstallBundleInfos(
-    std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
+bool BundleDataMgr::LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
     if (!preInstallDataStorage_) {
         return false;
@@ -2659,15 +2365,15 @@ bool BundleDataMgr::SaveInstallMark(const InnerBundleInfo &info, bool isAppExist
 {
     APP_LOGD("write install mark to storage with bundle:%{public}s", info.GetBundleName().c_str());
     if (!isAppExisted) {
-        if (dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info)) {
+        if (dataStorage_->SaveStorageBundleInfo(info)) {
             APP_LOGD("save install mark successfully");
             return true;
         }
         APP_LOGE("save install mark failed!");
         return false;
     }
-    if (dataStorage_->DeleteStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info) &&
-        dataStorage_->SaveStorageBundleInfo(Constants::CURRENT_DEVICE_ID, info)) {
+    if (dataStorage_->DeleteStorageBundleInfo(info) &&
+        dataStorage_->SaveStorageBundleInfo(info)) {
         APP_LOGD("save install mark successfully");
         return true;
     }
@@ -2700,18 +2406,12 @@ bool BundleDataMgr::GetInnerBundleUserInfoByUserId(const std::string &bundleName
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
-
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
+    if (infoItem->second.IsDisabled()) {
+        APP_LOGE("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
         return false;
     }
 
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGE("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-        return false;
-    }
-
-    return innerBundleInfo->second.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo);
+    return infoItem->second.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo);
 }
 
 int32_t BundleDataMgr::GetUserId(int32_t userId) const
@@ -2806,18 +2506,12 @@ bool BundleDataMgr::GetInnerBundleUserInfos(
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
-
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
+    if (infoItem->second.IsDisabled()) {
+        APP_LOGE("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
         return false;
     }
 
-    if (innerBundleInfo->second.IsDisabled()) {
-        APP_LOGE("app %{public}s is disabled", innerBundleInfo->second.GetBundleName().c_str());
-        return false;
-    }
-
-    for (auto userInfo : innerBundleInfo->second.GetInnerBundleUserInfos()) {
+    for (auto userInfo : infoItem->second.GetInnerBundleUserInfos()) {
         innerBundleUserInfos.emplace_back(userInfo.second);
     }
 
@@ -2829,7 +2523,7 @@ std::string BundleDataMgr::GetAppPrivilegeLevel(const std::string &bundleName, i
     APP_LOGD("GetAppPrivilegeLevel:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo info;
-    if (!GetInnerBundleInfoWithFlags(bundleName, 0, Constants::CURRENT_DEVICE_ID, info, userId)) {
+    if (!GetInnerBundleInfoWithFlags(bundleName, 0, info, userId)) {
         return Constants::EMPTY_STRING;
     }
 
@@ -2852,7 +2546,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfos(const Want &want, int32_t flags, 
     if (!bundleName.empty() && !extensionName.empty()) {
         ExtensionAbilityInfo info;
         bool ret = ExplicitQueryExtensionInfo(bundleName, extensionName, flags, requestUserId, info);
-        if (ret == false) {
+        if (!ret) {
             APP_LOGE("explicit queryExtensionInfo error");
             return false;
         }
@@ -2861,7 +2555,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfos(const Want &want, int32_t flags, 
     }
 
     bool ret = ImplicitQueryExtensionInfos(want, flags, requestUserId, extensionInfos);
-    if (ret == false) {
+    if (!ret) {
         APP_LOGE("implicit queryExtensionAbilityInfos error");
         return false;
     }
@@ -2884,8 +2578,7 @@ bool BundleDataMgr::ExplicitQueryExtensionInfo(const std::string &bundleName, co
     }
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfoWithFlags(
-        bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
         APP_LOGE("ExplicitQueryExtensionInfo failed");
         return false;
     }
@@ -2917,7 +2610,7 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
         APP_LOGE("param invalid");
         return false;
     }
-    APP_LOGD("action:%{public}s, uri:%{public}s, type:%{public}s",
+    APP_LOGD("action:%{public}s, uri:%{private}s, type:%{public}s",
         want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
     APP_LOGD("flags:%{public}d, userId:%{public}d", flags, userId);
 
@@ -2930,8 +2623,7 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
     if (!bundleName.empty()) {
         std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         InnerBundleInfo innerBundleInfo;
-        if (!GetInnerBundleInfoWithFlags(
-            bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+        if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
             APP_LOGE("ExplicitQueryExtensionAbilityInfo failed");
             return false;
         }
@@ -2944,8 +2636,7 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     for (const auto &item : bundleInfos_) {
         InnerBundleInfo innerBundleInfo;
-        if (!GetInnerBundleInfoWithFlags(
-            item.first, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+        if (!GetInnerBundleInfoWithFlags(item.first, flags, innerBundleInfo, requestUserId)) {
             APP_LOGE("ImplicitQueryExtensionAbilityInfos failed");
             continue;
         }
@@ -2998,8 +2689,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfos(const ExtensionAbilityType &exten
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     for (const auto &item : bundleInfos_) {
         InnerBundleInfo innerBundleInfo;
-        if (!GetInnerBundleInfoWithFlags(
-            item.first, 0, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+        if (!GetInnerBundleInfoWithFlags(item.first, 0, innerBundleInfo, requestUserId)) {
             APP_LOGE("QueryExtensionAbilityInfos failed");
             continue;
         }
@@ -3026,18 +2716,13 @@ std::vector<std::string> BundleDataMgr::GetAccessibleAppCodePaths(int32_t userId
         return vec;
     }
 
-    for (const auto &info : bundleInfos_) {
-        auto item = info.second.find(Constants::CURRENT_DEVICE_ID);
-        if (item == info.second.end()) {
-            continue;
-        }
-
-        InnerBundleInfo innerBundleInfo = item->second;
-        auto userInfoMap = innerBundleInfo.GetInnerBundleUserInfos();
+    for (const auto &item : bundleInfos_) {
+        const InnerBundleInfo &info = item.second;
+        auto userInfoMap = info.GetInnerBundleUserInfos();
         for (const auto &userInfo : userInfoMap) {
             auto innerUserId = userInfo.second.bundleUserInfo.userId;
-            if (((innerUserId == 0) || (innerUserId == userId)) && innerBundleInfo.IsAccessible()) {
-                vec.emplace_back(innerBundleInfo.GetAppCodePath());
+            if (((innerUserId == 0) || (innerUserId == userId)) && info.IsAccessible()) {
+                vec.emplace_back(info.GetAppCodePath());
             }
         }
     }
@@ -3073,39 +2758,34 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
     // 2. replace :/// with ://
     convertUri.replace(schemePos, Constants::PARAM_URI_SEPARATOR_LEN,
         Constants::URI_SEPARATOR);
-    APP_LOGD("convertUri : %{public}s", convertUri.c_str());
+    APP_LOGD("convertUri : %{private}s", convertUri.c_str());
 
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGE("bundleInfos_ data is empty");
         return false;
     }
-    std::string deviceId = Constants::CURRENT_DEVICE_ID;
     for (const auto &item : bundleInfos_) {
-        auto infoWithIdItem = item.second.find(deviceId);
-        if (infoWithIdItem == item.second.end()) {
+        const InnerBundleInfo &info = item.second;
+        if (info.IsDisabled()) {
+            APP_LOGE("app %{public}s is disabled", info.GetBundleName().c_str());
             continue;
         }
 
-        if (infoWithIdItem->second.IsDisabled()) {
-            APP_LOGE("app %{public}s is disabled", infoWithIdItem->second.GetBundleName().c_str());
+        int32_t responseUserId = info.GetResponseUserId(requestUserId);
+        if (!info.GetApplicationEnabled(responseUserId)) {
             continue;
         }
 
-        int32_t responseUserId = infoWithIdItem->second.GetResponseUserId(requestUserId);
-        if (!infoWithIdItem->second.GetApplicationEnabled(responseUserId)) {
-            continue;
-        }
-
-        bool ret = infoWithIdItem->second.FindExtensionAbilityInfoByUri(convertUri, extensionAbilityInfo);
+        bool ret = info.FindExtensionAbilityInfoByUri(convertUri, extensionAbilityInfo);
         if (!ret) {
             continue;
         }
-        infoWithIdItem->second.GetApplicationInfo(
+        info.GetApplicationInfo(
             ApplicationFlag::GET_BASIC_APPLICATION_INFO, responseUserId, extensionAbilityInfo.applicationInfo);
         return true;
     }
-    APP_LOGE("QueryExtensionAbilityInfoByUri (%{public}s) failed.", uri.c_str());
+    APP_LOGE("QueryExtensionAbilityInfoByUri (%{private}s) failed.", uri.c_str());
     return false;
 }
 
@@ -3120,12 +2800,8 @@ void BundleDataMgr::GetAllUriPrefix(std::vector<std::string> &uriPrefixList, int
         return;
     }
     for (const auto &item : bundleInfos_) {
-        auto infoWithIdItem = item.second.find(Constants::CURRENT_DEVICE_ID);
-        if (infoWithIdItem == item.second.end()) {
-            continue;
-        }
-        infoWithIdItem->second.GetUriPrefixList(uriPrefixList, userId, excludeModule);
-        infoWithIdItem->second.GetUriPrefixList(uriPrefixList, Constants::DEFAULT_USERID, excludeModule);
+        item.second.GetUriPrefixList(uriPrefixList, userId, excludeModule);
+        item.second.GetUriPrefixList(uriPrefixList, Constants::DEFAULT_USERID, excludeModule);
     }
 }
 
@@ -3151,6 +2827,12 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
 bool BundleDataMgr::QueryAllDeviceIds(std::vector<std::string> &deviceIds)
 {
     return distributedDataStorage_->QueryAllDeviceIds(deviceIds);
+}
+
+const std::vector<PreInstallBundleInfo>& BundleDataMgr::GetAllPreInstallBundleInfos()
+{
+    std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
+    return preInstallBundleInfos_;
 }
 
 #ifdef SUPPORT_GRAPHICS

@@ -93,6 +93,5 @@ DispatcherInfo *DispatcherInfo::Unmarshalling(Parcel &parcel)
     }
     return dispatcherInfo;
 }
-
 }  //  namespace AppExecFwk
 }  //  namespace OHOS

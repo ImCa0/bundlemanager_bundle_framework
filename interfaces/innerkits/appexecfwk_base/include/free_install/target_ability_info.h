@@ -24,7 +24,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 struct TargetInfo : public Parcelable {
     std::string transactId;
     std::string bundleName;
@@ -50,7 +49,6 @@ struct TargetAbilityInfo : public Parcelable {
     virtual bool Marshalling(Parcel &parcel) const override;
     static TargetAbilityInfo *Unmarshalling(Parcel &parcel);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_TARGET_ABILITY_INFO_H

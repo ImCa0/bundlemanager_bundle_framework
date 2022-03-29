@@ -23,7 +23,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 struct Result : public Parcelable {
     std::string transactId;
     std::string resultMsg;
@@ -52,7 +51,6 @@ struct InstallResult : public Parcelable {
     virtual bool Marshalling(Parcel &parcel) const override;
     static InstallResult *Unmarshalling(Parcel &parcel);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_INSTALL_RESULT_H
