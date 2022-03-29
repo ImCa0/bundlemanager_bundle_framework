@@ -175,7 +175,7 @@ bool BundleCloneMgr::CreateCloneBundleInfo(const std::string &bundleName)
         APP_LOGE("datamgr is nullptr");
         return false;
     }
-    auto result = dataMgr_->GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, cloneInfo_);
+    auto result = dataMgr_->GetInnerBundleInfo(bundleName, cloneInfo_);
     if (!result) {
         APP_LOGE("Clone AppName BundleInfo fail");
         return false;
@@ -300,7 +300,7 @@ bool BundleCloneMgr::RemoveClonedBundle(const std::string &oldName, const std::s
         return false;
     }
     InnerBundleInfo newcloneInfo_;
-    if (!dataMgr_->GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, newcloneInfo_)) {
+    if (!dataMgr_->GetInnerBundleInfo(bundleName, newcloneInfo_)) {
         APP_LOGE("remove bundle info missing");
         return false;
     }
@@ -339,16 +339,14 @@ bool BundleCloneMgr::CheckBundleNameInAllowList(const std::string &bundleName)
     std::ifstream ifs("/data/clonefile/BundleNameAllowList.json", std::ifstream::in);
     if (ifs.is_open()) {
         jsonObject=nlohmann::json::parse(ifs);
-        if (jsonObject.empty()) {
-            ifs.close();
-            return false;
-        }
         for (auto item : jsonObject) {
             if (item ["bundlename"] == bundleName) {
                 ifs.close();
                 return true;
             }
         }
+        ifs.close();
+        return false;
     }
     return false;
 }

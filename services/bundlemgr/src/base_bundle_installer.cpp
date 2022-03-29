@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "ability_manager_interface.h"
+#include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
@@ -95,31 +96,56 @@ ErrCode BaseBundleInstaller::InstallBundle(
             isAppExist_ ? NotifyType::UPDATE : NotifyType::INSTALL,
             uid);
     }
+    if (result == ERR_OK) {
+        SaveStorageDistributeInfo();
+    }
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process bundle install");
     return result;
 }
 
-ErrCode BaseBundleInstaller::Recover(
+ErrCode BaseBundleInstaller::InstallBundleByBundleName(
     const std::string &bundleName, const InstallParam &installParam)
 {
     APP_LOGD("begin to process bundle install by bundleName, which is %{public}s.", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
-    ErrCode result = ProcessRecover(bundleName, installParam, uid);
-    if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty() && !modulePackage_.empty()) {
-        dataMgr_->NotifyBundleStatus(bundleName_,
-            modulePackage_,
-            mainAbility_,
-            result,
-            isAppExist_ ? NotifyType::UPDATE : NotifyType::INSTALL,
-            uid);
+    ErrCode result = ProcessInstallBundleByBundleName(bundleName, installParam, uid);
+    if (installParam.needSendEvent && dataMgr_ && !bundleName.empty()) {
+        dataMgr_->NotifyBundleStatus(
+            bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
+    }
+
+    if (result == ERR_OK) {
+        SaveStorageDistributeInfo();
     }
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s bundle install", bundleName.c_str());
+    return result;
+}
+
+ErrCode BaseBundleInstaller::Recover(
+    const std::string &bundleName, const InstallParam &installParam)
+{
+    APP_LOGD("begin to process bundle recover by bundleName, which is %{public}s.", bundleName.c_str());
+    PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
+
+    int32_t uid = Constants::INVALID_UID;
+    ErrCode result = ProcessRecover(bundleName, installParam, uid);
+    if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty() && !modulePackage_.empty()) {
+        dataMgr_->NotifyBundleStatus(
+            bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
+    }
+
+    if (result == ERR_OK) {
+        SaveStorageDistributeInfo();
+    }
+
+    PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
+    APP_LOGD("finish to process %{public}s bundle recover", bundleName.c_str());
     return result;
 }
 
@@ -133,6 +159,9 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     if (installParam.needSendEvent && dataMgr_) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_BUNDLE, uid);
+    }
+    if (result == ERR_OK) {
+        DeleteStorageDistributeInfo(bundleName);
     }
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
@@ -155,6 +184,10 @@ ErrCode BaseBundleInstaller::UninstallBundle(
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+
+    if (result == ERR_OK) {
+        DeleteStorageDistributeInfo(bundleName);
+    }
     return result;
 }
 
@@ -183,10 +216,10 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     }
 
     // singleton app can only be installed in U0 and U0 can only install singleton app.
-    bool isSingleton = newInfos.begin()->second.IsSingleUser();
+    bool isSingleton = newInfos.begin()->second.IsSingleton();
     if ((isSingleton && (userId_ != Constants::DEFAULT_USERID)) ||
         (!isSingleton && (userId_ == Constants::DEFAULT_USERID))) {
-        APP_LOGI("singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched.",
+        APP_LOGW("singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched.",
             isSingleton, bundleName_.c_str(), userId_);
         return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
     }
@@ -221,16 +254,20 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
             newInnerBundleUserInfo.bundleName = bundleName_;
             oldInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
+            ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             uint32_t tokenId = CreateAccessTokenId(oldInfo);
             oldInfo.SetAccessTokenId(tokenId, userId_);
             result = GrantRequestPermissions(oldInfo, tokenId);
             if (result != ERR_OK) {
                 return result;
             }
-            result = CreateBundleUserData(oldInfo, false);
+
+            result = CreateBundleUserData(oldInfo);
             if (result != ERR_OK) {
                 return result;
             }
+
+            userGuard.Dismiss();
         }
 
         for (auto &info : newInfos) {
@@ -245,11 +282,6 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     if (!isAppExist_) {
         APP_LOGI("app is not exist");
         InnerBundleInfo &newInfo = it->second;
-        if (newInfo.IsSingleUser() && (userId_ != Constants::DEFAULT_USERID)) {
-            APP_LOGE("singleton app(%{public}s) must be installed in user 0.", bundleName_.c_str());
-            return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
-        }
-
         modulePath_ = it->first;
         InnerBundleUserInfo newInnerBundleUserInfo;
         newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
@@ -276,6 +308,12 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
+    ScopeGuard userGuard([&] {
+        if (!hasInstalledInUser_ || (!isAppExist_)) {
+            RemoveBundleUserData(oldInfo, true);
+        }
+    });
+
     // update haps
     for (; it != newInfos.end(); ++it) {
         modulePath_ = it->first;
@@ -289,6 +327,10 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         }
     }
 
+    if (result == ERR_OK) {
+        userGuard.Dismiss();
+    }
+
     uid = bundleInfo.GetUid(userId_);
     mainAbility_ = bundleInfo.GetMainAbility();
     return result;
@@ -296,7 +338,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
 uint32_t BaseBundleInstaller::CreateAccessTokenId(const InnerBundleInfo &info)
 {
-    return BundlePermissionMgr::CreateAccessTokenId(info, bundleName_, userId_);
+    return BundlePermissionMgr::CreateAccessTokenId(info, info.GetBundleName(), userId_);
 }
 
 ErrCode BaseBundleInstaller::GrantRequestPermissions(const InnerBundleInfo &info, const uint32_t tokenId)
@@ -384,6 +426,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     if (!uninstallModuleVec_.empty()) {
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
+
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install");
     return result;
@@ -521,7 +564,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     auto &mtx = dataMgr_->GetBundleMutex(bundleName);
     std::lock_guard lock {mtx};
     InnerBundleInfo oldInfo;
-    if (!dataMgr_->GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, oldInfo)) {
+    if (!dataMgr_->GetInnerBundleInfo(bundleName, oldInfo)) {
         APP_LOGE("uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
@@ -615,7 +658,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     auto &mtx = dataMgr_->GetBundleMutex(bundleName);
     std::lock_guard lock {mtx};
     InnerBundleInfo oldInfo;
-    if (!dataMgr_->GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, oldInfo)) {
+    if (!dataMgr_->GetInnerBundleInfo(bundleName, oldInfo)) {
         APP_LOGE("uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
@@ -705,10 +748,23 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     return ERR_OK;
 }
 
+ErrCode BaseBundleInstaller::ProcessInstallBundleByBundleName(
+    const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
+{
+    APP_LOGD("Process Install Bundle(%{public}s) start", bundleName.c_str());
+    return InnerProcessInstallByPreInstallInfo(bundleName, installParam, uid, false);
+}
+
 ErrCode BaseBundleInstaller::ProcessRecover(
     const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
-    APP_LOGD("Install Bundle by bundleName start, bundleName: %{public}s.", bundleName.c_str());
+    APP_LOGD("Process Recover Bundle(%{public}s) start", bundleName.c_str());
+    return InnerProcessInstallByPreInstallInfo(bundleName, installParam, uid, true);
+}
+
+ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
+    const std::string &bundleName, const InstallParam &installParam, int32_t &uid, bool recoverMode)
+{
     dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr_) {
         APP_LOGE("Get dataMgr shared_ptr nullptr.");
@@ -721,7 +777,7 @@ ErrCode BaseBundleInstaller::ProcessRecover(
     }
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when recover.", userId_);
+        APP_LOGE("The user %{public}d does not exist.", userId_);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
@@ -729,43 +785,63 @@ ErrCode BaseBundleInstaller::ProcessRecover(
         auto &mtx = dataMgr_->GetBundleMutex(bundleName);
         std::lock_guard lock {mtx};
         InnerBundleInfo oldInfo;
-        bool isAppExist = dataMgr_->GetInnerBundleInfo(bundleName, Constants::CURRENT_DEVICE_ID, oldInfo);
+        bool isAppExist = dataMgr_->GetInnerBundleInfo(bundleName, oldInfo);
         if (isAppExist) {
             dataMgr_->EnableBundle(bundleName);
             if (oldInfo.HasInnerBundleUserInfo(userId_)) {
-                APP_LOGE("App is exist in user(%{public}d) when recover.", userId_);
+                APP_LOGE("App is exist in user(%{public}d).", userId_);
                 return ERR_APPEXECFWK_INSTALL_ALREADY_EXIST;
+            }
+
+            bool isSingleton = oldInfo.IsSingleton();
+            if ((isSingleton && (userId_ != Constants::DEFAULT_USERID)) ||
+                (!isSingleton && (userId_ == Constants::DEFAULT_USERID))) {
+                APP_LOGW("singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched.",
+                    isSingleton, bundleName_.c_str(), userId_);
+                return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
             }
 
             InnerBundleUserInfo curInnerBundleUserInfo;
             curInnerBundleUserInfo.bundleUserInfo.userId = userId_;
             curInnerBundleUserInfo.bundleName = bundleName;
             oldInfo.AddInnerBundleUserInfo(curInnerBundleUserInfo);
+            ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             uint32_t tokenId = CreateAccessTokenId(oldInfo);
             oldInfo.SetAccessTokenId(tokenId, userId_);
             ErrCode result = GrantRequestPermissions(oldInfo, tokenId);
             if (result != ERR_OK) {
                 return result;
             }
-            return CreateBundleUserData(oldInfo, true);
+
+            result = CreateBundleUserData(oldInfo);
+            if (result != ERR_OK) {
+                return result;
+            }
+
+            userGuard.Dismiss();
+            uid = oldInfo.GetUid(userId_);
+            return ERR_OK;
         }
     }
 
     PreInstallBundleInfo preInstallBundleInfo;
     preInstallBundleInfo.SetBundleName(bundleName);
     if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)
-        || preInstallBundleInfo.GetBundlePaths().empty()
-        || preInstallBundleInfo.GetAppType() != Constants::AppType::SYSTEM_APP) {
+        || preInstallBundleInfo.GetBundlePaths().empty()) {
         APP_LOGE("Get PreInstallBundleInfo faile, bundleName: %{public}s.", bundleName.c_str());
+        return ERR_APPEXECFWK_INSTALL_INVALID_BUNDLE_FILE;
+    }
+
+    if (recoverMode && preInstallBundleInfo.GetAppType() != Constants::AppType::SYSTEM_APP) {
+        APP_LOGE("recover failed due to not system app");
         return ERR_APPEXECFWK_RECOVER_GET_BUNDLEPATH_ERROR;
     }
 
-    APP_LOGD("Get bundlePath success when recover.");
+    APP_LOGD("Get preInstall bundlePath success.");
     std::vector<std::string> pathVec { preInstallBundleInfo.GetBundlePaths() };
-    auto recoverInstallParam = installParam;
-    recoverInstallParam.isPreInstallApp = true;
-    return ProcessBundleInstall(
-        pathVec, recoverInstallParam, Constants::AppType::SYSTEM_APP, uid);
+    auto innerInstallParam = installParam;
+    innerInstallParam.isPreInstallApp = true;
+    return ProcessBundleInstall(pathVec, innerInstallParam, preInstallBundleInfo.GetAppType(), uid);
 }
 
 ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info)
@@ -889,20 +965,9 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
 {
     APP_LOGD("ProcessNewModuleInstall %{public}s, userId: %{public}d.",
         newInfo.GetBundleName().c_str(), userId_);
-    ScopeGuard userGuard([&] {
-        if (!hasInstalledInUser_) {
-            RemoveBundleUserData(oldInfo);
-        }
-    });
-
     if (!verifyUriPrefix(newInfo, userId_)) {
         APP_LOGE("verifyUriPrefix failed");
         return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
-    }
-
-    if (newInfo.IsSingleUser() && (userId_ != Constants::DEFAULT_USERID)) {
-        APP_LOGE("singleton app(%{public}s) must be installed in user 0.", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
     }
 
     if (newInfo.HasEntry() && oldInfo.HasEntry()) {
@@ -954,7 +1019,6 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
     }
 
     moduleGuard.Dismiss();
-    userGuard.Dismiss();
     return ERR_OK;
 }
 
@@ -963,20 +1027,9 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 {
     APP_LOGD("ProcessModuleUpdate, bundleName : %{public}s, moduleName : %{public}s, userId: %{public}d.",
         newInfo.GetBundleName().c_str(), newInfo.GetCurrentModulePackage().c_str(), userId_);
-    ScopeGuard userGuard([&] {
-        if (!hasInstalledInUser_) {
-            RemoveBundleUserData(oldInfo);
-        }
-    });
-
     if (!verifyUriPrefix(newInfo, userId_, true)) {
         APP_LOGE("verifyUriPrefix failed");
         return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
-    }
-
-    if (newInfo.IsSingleUser() && (userId_ != Constants::DEFAULT_USERID)) {
-        APP_LOGE("singleton app(%{public}s) must be installed in user 0.", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
     }
 
     if (!isReplace && versionCode_ == oldInfo.GetVersionCode()) {
@@ -988,9 +1041,14 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         // app versionCode equals to the old and do not need to update module
         // and only need to update userInfo
         newInfo.SetOnlyCreateBundleUser(true);
-        userGuard.Dismiss();
+        if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_SUCCESS)) {
+            APP_LOGE("update already start");
+            return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
+        }
+
         return ERR_OK;
     }
+
     APP_LOGE("ProcessModuleUpdate noSkipsKill = %{public}d", noSkipsKill);
     // reboot scan case will not kill the bundle
     if (noSkipsKill) {
@@ -998,19 +1056,22 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         if (!UninstallApplicationProcesses(oldInfo.GetApplicationName(), oldInfo.GetUid(userId_))) {
             APP_LOGE("fail to kill running application");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+        }
     }
-    }
+
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_EXISTED_START);
     if (!dataMgr_->SaveInstallMark(oldInfo, true)) {
         APP_LOGE("save install mark failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
+
     moduleTmpDir_ = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_ + Constants::TMP_SUFFIX;
     ErrCode result = ExtractModule(newInfo, moduleTmpDir_);
     if (result != ERR_OK) {
         APP_LOGE("extract module and rename failed");
         return result;
     }
+
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_SUCCESS)) {
         APP_LOGE("old module update state failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -1024,28 +1085,32 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         APP_LOGE("update innerBundleInfo %{public}s failed", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
+
     auto bundleUserInfos = oldInfo.GetInnerBundleUserInfos();
     for (const auto &info : bundleUserInfos) {
         if (info.second.accessTokenId == 0) {
             continue;
         }
+
         std::vector<std::string> newRequestPermName;
         if (!BundlePermissionMgr::UpdateDefineAndRequestPermissions(info.second.accessTokenId, noUpdateInfo,
             oldInfo, newRequestPermName)) {
             APP_LOGE("UpdateDefineAndRequestPermissions %{public}s failed", bundleName_.c_str());
             return ERR_APPEXECFWK_INSTALL_UPDATE_HAP_TOKEN_FAILED;
         }
+
         if (!BundlePermissionMgr::GrantRequestPermissions(oldInfo, newRequestPermName, info.second.accessTokenId)) {
             APP_LOGE("BundlePermissionMgr::GrantRequestPermissions failed %{public}s", bundleName_.c_str());
             return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
         }
     }
+
     ErrCode ret = SetDirApl(newInfo);
     if (ret != ERR_OK) {
         APP_LOGE("SetDirApl failed");
         return ret;
     }
-    userGuard.Dismiss();
+
     return ERR_OK;
 }
 
@@ -1126,6 +1191,7 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         APP_LOGE("fail to create bundle data dir, error is %{public}d", result);
         return result;
     }
+
     std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
         Constants::DATABASE + info.GetBundleName();
     info.SetAppDataBaseDir(dataBaseDir);
@@ -1344,9 +1410,9 @@ ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::st
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
     }
     auto appId = hapVerifyRes[0].GetProvisionInfo().appId;
-    APP_LOGD("bundle appid is %{public}s", appId.c_str());
+    APP_LOGD("bundle appid is %{private}s", appId.c_str());
     auto isValid = std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(), [&](auto &hapVerifyResult) {
-        APP_LOGD("module appid is %{public}s", hapVerifyResult.GetProvisionInfo().appId.c_str());
+        APP_LOGD("module appid is %{private}s", hapVerifyResult.GetProvisionInfo().appId.c_str());
         return appId != hapVerifyResult.GetProvisionInfo().appId;
     });
     if (isValid) {
@@ -1356,7 +1422,7 @@ ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::st
     auto apl = hapVerifyRes[0].GetProvisionInfo().bundleInfo.apl;
     APP_LOGD("bundle apl is %{public}s", apl.c_str());
     isValid = std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(), [&](auto &hapVerifyResult) {
-        APP_LOGD("module appid is %{public}s", hapVerifyResult.GetProvisionInfo().bundleInfo.apl.c_str());
+        APP_LOGD("module appid is %{private}s", hapVerifyResult.GetProvisionInfo().bundleInfo.apl.c_str());
         return apl != hapVerifyResult.GetProvisionInfo().bundleInfo.apl;
     });
     if (isValid) {
@@ -1379,7 +1445,7 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
         InnerBundleInfo newInfo;
         newInfo.SetAppType(appType);
         Security::Verify::ProvisionInfo provisionInfo;
-        if (installParam.noCheckSignature == false) {
+        if (!installParam.noCheckSignature) {
             provisionInfo = hapVerifyRes[i].GetProvisionInfo();
             bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
                 provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP);
@@ -1404,7 +1470,7 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
             }
         }
 
-        if (installParam.noCheckSignature == false) {
+        if (!installParam.noCheckSignature) {
             newInfo.SetProvisionId(provisionInfo.appId);
             newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
             newInfo.SetAppPrivilegeLevel(provisionInfo.bundleInfo.apl);
@@ -1432,7 +1498,7 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     std::string versionName = (infos.begin()->second).GetVersionName();
     uint32_t target = (infos.begin()->second).GetTargetVersion();
     uint32_t compatible = (infos.begin()->second).GetCompatibleVersion();
-    bool singleUser = (infos.begin()->second).IsSingleUser();
+    bool singleton = (infos.begin()->second).IsSingleton();
     Constants::AppType appType = (infos.begin()->second).GetAppType();
 
     for (const auto &info :infos) {
@@ -1458,7 +1524,7 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
         if (compatible != info.second.GetCompatibleVersion()) {
             return ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME;
         }
-        if (singleUser != info.second.IsSingleUser()) {
+        if (singleton != info.second.IsSingleton()) {
             return ERR_APPEXECFWK_INSTALL_SINGLETON_NOT_SAME;
         }
         if (appType != info.second.GetAppType()) {
@@ -1480,7 +1546,7 @@ bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppE
     }
     auto &mtx = dataMgr_->GetBundleMutex(bundleName_);
     std::lock_guard lock { mtx };
-    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName_, Constants::CURRENT_DEVICE_ID, info);
+    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName_, info);
     return true;
 }
 
@@ -1593,8 +1659,7 @@ int32_t BaseBundleInstaller::GetUserId(const InstallParam& installParam) const
     return userId;
 }
 
-ErrCode BaseBundleInstaller::CreateBundleUserData(
-    InnerBundleInfo &innerBundleInfo, bool needResetInstallState)
+ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGD("CreateNewUserData %{public}s userId: %{public}d.",
         innerBundleInfo.GetBundleName().c_str(), userId_);
@@ -1604,43 +1669,27 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(
 
     ErrCode result = CreateBundleDataDir(innerBundleInfo);
     if (result != ERR_OK) {
+        RemoveBundleDataDir(innerBundleInfo);
         return result;
     }
 
     innerBundleInfo.SetBundleInstallTime(BundleUtil::GetCurrentTime(), userId_);
-    return UpdateUserInfoToDb(innerBundleInfo, needResetInstallState);
-}
-
-ErrCode BaseBundleInstaller::UpdateUserInfoToDb(
-    InnerBundleInfo &innerBundleInfo, bool needResetInstallState)
-{
-    APP_LOGD("update user(%{public}d) in bundle(%{public}s) to Db start.",
-        userId_, innerBundleInfo.GetBundleName().c_str());
-    if (!dataMgr_->UpdateBundleInstallState(innerBundleInfo.GetBundleName(), InstallState::USER_CHANGE)) {
-        APP_LOGE("update bundleinfo when user change failed.");
-        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!innerBundleInfo.GetInnerBundleUserInfo(userId_, innerBundleUserInfo)) {
+        APP_LOGE("oldInfo do not have user");
+        return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
-    ScopeGuard stateGuard([&] {
-        dataMgr_->UpdateBundleInstallState(innerBundleInfo.GetBundleName(), InstallState::INSTALL_SUCCESS);
-    });
-    auto newBundleInfo = innerBundleInfo;
-    if (!dataMgr_->UpdateInnerBundleInfo(innerBundleInfo.GetBundleName(), newBundleInfo, innerBundleInfo)) {
+    if (!dataMgr_->AddInnerBundleUserInfo(innerBundleInfo.GetBundleName(), innerBundleUserInfo)) {
         APP_LOGE("update bundle user info to db failed %{public}s when createNewUser",
             innerBundleInfo.GetBundleName().c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    if (!needResetInstallState) {
-        stateGuard.Dismiss();
-    }
-
-    APP_LOGD("update user(%{public}d) in bundle(%{public}s) to Db end.",
-        userId_, innerBundleInfo.GetBundleName().c_str());
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo)
+ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool needRemoveData)
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     APP_LOGD("remove user(%{public}d) in bundle(%{public}s).", userId_, bundleName.c_str());
@@ -1648,11 +1697,14 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
-    ErrCode result = RemoveBundleDataDir(innerBundleInfo);
-    if (result != ERR_OK) {
-        APP_LOGE("remove user data directory failed.");
-        return result;
+    if (needRemoveData) {
+        ErrCode result = RemoveBundleDataDir(innerBundleInfo);
+        if (result != ERR_OK) {
+            APP_LOGE("remove user data directory failed.");
+            return result;
+        }
     }
+
     // delete accessTokenId
     if (BundlePermissionMgr::DeleteAccessTokenId(innerBundleInfo.GetAccessTokenId(userId_)) !=
         AccessToken::AccessTokenKitRet::RET_SUCCESS) {
@@ -1660,7 +1712,13 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
     }
 
     innerBundleInfo.RemoveInnerBundleUserInfo(userId_);
-    return UpdateUserInfoToDb(innerBundleInfo, true);
+    if (!dataMgr_->RemoveInnerBundleUserInfo(bundleName, userId_)) {
+        APP_LOGE("update bundle user info to db failed %{public}s when remove user",
+            bundleName.c_str());
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+
+    return ERR_OK;
 }
 
 bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, int32_t userId, bool isUpdate) const
@@ -1720,6 +1778,37 @@ void BaseBundleInstaller::ResetInstallProperties()
     uninstallModuleVec_.clear();
     installedModules_.clear();
     state_ = InstallerState::INSTALL_START;
+}
+
+void BaseBundleInstaller::SaveStorageDistributeInfo()
+{
+    int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
+    if (currentUserId == Constants::INVALID_USERID) {
+        currentUserId = Constants::START_USERID;
+    }
+    if (userId_ != currentUserId) {
+        APP_LOGW("install userid:%{public}d is not currentUserId:%{public}d", userId_, currentUserId);
+        return;
+    }
+    BundleInfo bundleInfo;
+    bool ret = dataMgr_->GetBundleInfo(
+        bundleName_, BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, currentUserId);
+    if (ret) {
+        DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleInfo);
+    }
+}
+
+void BaseBundleInstaller::DeleteStorageDistributeInfo(const std::string &bundleName)
+{
+    int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
+    if (userId_ != currentUserId) {
+        APP_LOGW("uninstall userid:%{public}d is not currentUserId:%{public}d", userId_, currentUserId);
+        return;
+    }
+    bool ret = DistributedDataStorage::GetInstance()->DeleteStorageDistributeInfo(bundleName);
+    if (!ret) {
+        APP_LOGW("bundleName:%{public}s, deleteStorageDistributeInfo failed", bundleName.c_str());
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

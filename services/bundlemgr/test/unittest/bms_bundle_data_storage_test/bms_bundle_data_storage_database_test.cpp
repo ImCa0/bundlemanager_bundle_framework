@@ -297,7 +297,7 @@ protected:
                 "process": "",
                 "removable": false,
                 "signatureKey": "",
-                "singleUser": false,
+                "singleton": false,
                 "supportedModes": 0,
                 "uid": -1,
                 "userDataClearable": true,
@@ -358,7 +358,7 @@ protected:
                     "process": "",
                     "removable": true,
                     "signatureKey": "",
-                    "singleUser": false,
+                    "singleton": false,
                     "supportedModes": 0,
                     "uid": -1,
                     "userDataClearable": true,
@@ -408,7 +408,7 @@ protected:
                 "reqPermissions": [
                 ],
                 "seInfo": "",
-                "singleUser": false,
+                "singleton": false,
                 "targetVersion": 8,
                 "uid": -1,
                 "updateTime": 0,
@@ -714,7 +714,6 @@ protected:
             "moduleSourceDir": ""
         }
     )"_json;
-    const std::string deviceId_ = Constants::CURRENT_DEVICE_ID;
     const std::string BASE_ABILITY_INFO = "baseAbilityInfos";
     // need modify with innerBundleInfoJson_
     const std::string abilityName = "com.ohos.launcher.com.ohos.launcher.com.ohos.launcher.MainAbility";

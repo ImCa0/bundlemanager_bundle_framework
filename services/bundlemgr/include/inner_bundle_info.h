@@ -1289,12 +1289,12 @@ public:
         onlyCreateBundleUser_ = onlyCreateBundleUser;
     }
     /**
-     * @brief Check whether isSingleUser.
-     * @return Return isSingleUser.
+     * @brief Check whether isSingleton.
+     * @return Return isSingleton.
      */
-    bool IsSingleUser() const
+    bool IsSingleton() const
     {
-        return baseApplicationInfo_.singleUser;
+        return baseApplicationInfo_.singleton;
     }
     /**
      * @brief Get response userId.
@@ -1333,10 +1333,9 @@ public:
         return isNewVersion_;
     }
 
-    void GetDistributedBundleInfo(DistributedBundleInfo &distributedBundleInfo) const;
-
     void SetAllowedAcls(const std::vector<std::string> &allowedAcls)
     {
+        allowedAcls_.clear();
         for (const auto &acl : allowedAcls) {
             allowedAcls_.emplace_back(acl);
         }
