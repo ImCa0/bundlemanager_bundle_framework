@@ -1065,7 +1065,8 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
     targetAbilityInfo->targetExtSetting = want.GetStringParam("targetExtSetting");
     sptr<TargetInfo> targetInfo = new TargetInfo();
-    targetInfo->transactId = std::to_string(this->GetTransactId());
+    int transactId = this->GetTransactId();
+    targetInfo->transactId = std::to_string(transactId);
     targetInfo->bundleName = bundleName;
     targetInfo->moduleName =  want.GetStringParam("moduleName");
     targetInfo->abilityName = abilityName;
