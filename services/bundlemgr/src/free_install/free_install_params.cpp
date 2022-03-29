@@ -55,6 +55,5 @@ int FreeInstallParamsMap::GetFreeInstallParamsMapSize()
 {
     return freeInstallParamsMap.size();
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

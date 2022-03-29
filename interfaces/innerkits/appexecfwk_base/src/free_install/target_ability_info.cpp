@@ -254,6 +254,5 @@ TargetAbilityInfo *TargetAbilityInfo::Unmarshalling(Parcel &parcel)
     }
     return targetAbilityInfo;
 }
-
 }  //  namespace AppExecFwk
 }  //  namespace OHOS
