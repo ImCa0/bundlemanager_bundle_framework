@@ -35,7 +35,6 @@
 #include "distributed_data_storage.h"
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
-#include "module_usage_data_storage.h"
 #include "module_usage_record.h"
 #include "on_permission_changed_callback_interface.h"
 #ifdef SUPPORT_GRAPHICS
@@ -117,11 +116,10 @@ public:
     /**
      * @brief Get an InnerBundleInfo if exist (will change the status to DISABLED).
      * @param bundleName Indicates the bundle name.
-     * @param deviceId Indicates this device Id corresponding to the bundle name.
      * @param info Indicates the obtained InnerBundleInfo object.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool GetInnerBundleInfo(const std::string &bundleName, const std::string &deviceId, InnerBundleInfo &info);
+    bool GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
     /**
      * @brief Generate UID and GID for a bundle.
      * @param innerBundleUserInfo Indicates the InnerBundleUserInfo object.
@@ -531,23 +529,6 @@ public:
      */
     bool GetAllCommonEventInfo(const std::string &eventKey, std::vector<CommonEventInfo> &commonEventInfos) const;
     /**
-     * @brief Notify a specified ability for ability.
-     * @param bundleName Indicates the bundle name of the ability to ability.
-     * @param abilityName Indicates the name of the ability to ability.
-     * @param launchTime Indicates the ability launchTime.
-     * @param uid Indicates the uid.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool NotifyAbilityLifeStatus(
-        const std::string &bundleName, const std::string &abilityName, const int64_t launchTime, const int uid) const;
-    /**
-     * @brief Query ModuleUsageRecord objects ordered by lastLaunchTime desc
-     * @param maxNum Indicates the max number ShortcutInfo objects to get.
-     * @param records List of ModuleUsageRecord objects if obtained.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool GetUsageRecords(int32_t maxNum, std::vector<ModuleUsageRecord> &records);
-    /**
      * @brief Registers a callback for listening for permission changes of all UIDs.
      * @param callback Indicates the callback method to register.
      * @return Returns true if this function is successfully called; returns false otherwise.
@@ -578,14 +559,6 @@ public:
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool NotifyPermissionsChanged(int32_t uid);
-    /**
-     * @brief Update bundle usage record on bundle removed.
-     * @param keepUsage Indicates the flag record is remove on bundle removed.
-     * @param userId Indicates the user Id of the application.
-     * @param bundleName Indicates the bundle name of the application.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool UpdateUsageRecordOnBundleRemoved(bool keepUsage, const int userId, const std::string &bundleName) const;
     /**
      * @brief Update bundle usage record on module removed.
      * @param keepUsage Indicates the flag record is remove on module removed.
@@ -625,7 +598,6 @@ public:
     bool SavePreInstallBundleInfo(const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo);
     /**
      * @brief Obtains the PreInstallBundleInfo objects provided by bundleName.
-     * @param bundleName Indicates the bundle name of the application.
      * @param preInstallBundleInfo Indicates information about the PreInstallBundleInfo.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
@@ -733,6 +705,11 @@ public:
      */
     bool QueryExtensionAbilityInfos(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
+    /**
+     * @brief Obtains the PreInstallBundleInfo objects in Cache.
+     * @return Returns PreInstallBundleInfos.
+     */
+    const std::vector<PreInstallBundleInfo>& GetAllPreInstallBundleInfos();
 
     bool QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
@@ -746,6 +723,8 @@ public:
 
     void GetAllUriPrefix(std::vector<std::string> &uriPrefixList, int32_t userId,
         const std::string &excludeModule = "") const;
+    bool AddInnerBundleUserInfo(const std::string &bundleName, const InnerBundleUserInfo& newUserInfo);
+    bool RemoveInnerBundleUserInfo(const std::string &bundleName, int32_t userId);
 #ifdef SUPPORT_GRAPHICS
     std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) const;
@@ -807,7 +786,7 @@ private:
     bool ExplicitQueryAbilityInfo(const std::string &bundleName, const std::string &abilityName,
         int32_t flags, int32_t userId, AbilityInfo &abilityInfo) const;
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
-        const std::string &deviceId, InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     int32_t GetUserId(int32_t userId = Constants::UNSPECIFIED_USERID) const;
     bool GenerateBundleId(const std::string &bundleName, int32_t &bundleId);
     int32_t GetUserIdByUid(int32_t uid) const;
@@ -850,14 +829,13 @@ private:
     std::vector<sptr<IBundleStatusCallback>> callbackList_;
     // all installed bundles
     // key:bundleName
-    // value:deviceId-innerbundleinfo pair
-    std::map<std::string, std::map<std::string, InnerBundleInfo>> bundleInfos_;
+    // value:innerbundleInfo
+    std::map<std::string, InnerBundleInfo> bundleInfos_;
     // key:bundle name
     std::map<std::string, InstallState> installStates_;
     // current-status:previous-statue pair
     std::multimap<InstallState, InstallState> transferStates_;
     std::shared_ptr<IBundleDataStorage> dataStorage_;
-    std::shared_ptr<ModuleUsageRecordStorage> usageRecordStorage_;
     std::shared_ptr<PreInstallDataStorage> preInstallDataStorage_;
     std::shared_ptr<DistributedDataStorage> distributedDataStorage_;
     std::set<sptr<OnPermissionChangedCallback>> allPermissionsCallbacks_;

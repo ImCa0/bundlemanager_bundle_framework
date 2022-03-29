@@ -31,6 +31,27 @@ namespace {
     static void BenchmarkTestForReadFromParcel(benchmark::State &state)
     {
         AbilityInfo info;
+        info.name = "allLogAbility";
+        info.description = "dataability_description";
+        info.iconPath = "$media:icon";
+        info.labelId = 0;
+        info.descriptionId = 0;
+        info.iconId = 0;
+        info.kind = "data";
+        info.deviceTypes = {"smartVision"};
+        info.uri = "dataability://com.ohos.callogability";
+        info.readPermission = "ohos.permission.READ_CALL_LOG";
+        info.writePermission = "ohos.permission.WRITE_CALL_LOG";
+        info.package = "com.ohos.contactsdataability";
+        info.bundleName = "com.ohos.contactsdataability";
+        info.moduleName = "entry";
+        info.applicationName = "com.ohos.contactsdataability";
+        info.resourcePath = "/data/app/el1/budle/public/com.ohos.contactsdataability"\
+            "/com.ohos.contactsdataability/assets/entry/resources.index";
+        info.versionName = "1.0";
+        info.applicationInfo.name = "com.ohos.contactsdataability";
+        info.applicationInfo.description = "dataability_description";
+        info.applicationInfo.cpuAbi = "armeabi";
         Parcel parcel;
         info.Marshalling(parcel);
         for (auto _ : state) {
@@ -38,7 +59,85 @@ namespace {
             info.ReadFromParcel(parcel);
         }
     }
+
+    /**
+     * @tc.name: BenchmarkTestForMarshalling
+     * @tc.desc: Testcase for testing 'Marshalling' function.
+     * @tc.type: FUNC
+     * @tc.require: Issue Number
+     */
+    static void BenchmarkTestForMarshalling(benchmark::State &state)
+    {
+        AbilityInfo info;
+        info.name = "allLogAbility";
+        info.description = "dataability_description";
+        info.iconPath = "$media:icon";
+        info.labelId = 0;
+        info.descriptionId = 0;
+        info.iconId = 0;
+        info.kind = "data";
+        info.deviceTypes = {"smartVision"};
+        info.uri = "dataability://com.ohos.callogability";
+        info.readPermission = "ohos.permission.READ_CALL_LOG";
+        info.writePermission = "ohos.permission.WRITE_CALL_LOG";
+        info.package = "com.ohos.contactsdataability";
+        info.bundleName = "com.ohos.contactsdataability";
+        info.moduleName = "entry";
+        info.applicationName = "com.ohos.contactsdataability";
+        info.resourcePath = "/data/app/el1/budle/public/com.ohos.contactsdataability"\
+            "/com.ohos.contactsdataability/assets/entry/resources.index";
+        info.versionName = "1.0";
+        info.applicationInfo.name = "com.ohos.contactsdataability";
+        info.applicationInfo.description = "dataability_description";
+        info.applicationInfo.cpuAbi = "armeabi";
+        Parcel parcel;
+        for (auto _ : state) {
+            /* @tc.steps: step1.call Marshalling in loop */
+            info.Marshalling(parcel);
+        }
+    }
+
+    /**
+     * @tc.name: BenchmarkTestForUnmarshalling
+     * @tc.desc: Testcase for testing 'Unmarshalling' function.
+     * @tc.type: FUNC
+     * @tc.require: Issue Number
+     */
+    static void BenchmarkTestForUnmarshalling(benchmark::State &state)
+    {
+        AbilityInfo info;
+        info.name = "allLogAbility";
+        info.description = "dataability_description";
+        info.iconPath = "$media:icon";
+        info.labelId = 0;
+        info.descriptionId = 0;
+        info.iconId = 0;
+        info.kind = "data";
+        info.deviceTypes = {"smartVision"};
+        info.uri = "dataability://com.ohos.callogability";
+        info.readPermission = "ohos.permission.READ_CALL_LOG";
+        info.writePermission = "ohos.permission.WRITE_CALL_LOG";
+        info.package = "com.ohos.contactsdataability";
+        info.bundleName = "com.ohos.contactsdataability";
+        info.moduleName = "entry";
+        info.applicationName = "com.ohos.contactsdataability";
+        info.resourcePath = "/data/app/el1/budle/public/com.ohos.contactsdataability"\
+            "/com.ohos.contactsdataability/assets/entry/resources.index";
+        info.versionName = "1.0";
+        info.applicationInfo.name = "com.ohos.contactsdataability";
+        info.applicationInfo.description = "dataability_description";
+        info.applicationInfo.cpuAbi = "armeabi";
+        Parcel parcel;
+        info.Marshalling(parcel);
+        for (auto _ : state) {
+            /* @tc.steps: step1.call Unmarshalling in loop */
+            info.Unmarshalling(parcel);
+        }
+    }
+
     BENCHMARK(BenchmarkTestForReadFromParcel)->Iterations(1000);
+    BENCHMARK(BenchmarkTestForMarshalling)->Iterations(1000);
+    BENCHMARK(BenchmarkTestForUnmarshalling)->Iterations(1000);
 }
 
 BENCHMARK_MAIN();

@@ -19,6 +19,8 @@
 #include "bundle_info.h"
 #include "bundle_user_info.h"
 #include "common_event_info.h"
+#include "distributed_ability_info.h"
+#include "distributed_module_info.h"
 #include "form_info.h"
 #include "free_install/dispatch_info.h"
 #include "free_install/install_result.h"
@@ -78,6 +80,10 @@ void to_json(nlohmann::json &jsonObject, const InstallResult &installResult);
 void from_json(const nlohmann::json &jsonObject, InstallResult &installResult);
 void to_json(nlohmann::json &jsonObject, const DispatcherInfo &dispatcherInfo);
 void from_json(const nlohmann::json &jsonObject, DispatcherInfo &dispatcherInfo);
+void to_json(nlohmann::json& jsonObject, const DistributedAbilityInfo& distributedAbilityInfo);
+void from_json(const nlohmann::json& jsonObject, DistributedAbilityInfo& distributedAbilityInfo);
+void to_json(nlohmann::json& jsonObject, const DistributedModuleInfo& distributedModuleInfo);
+void from_json(const nlohmann::json& jsonObject, DistributedModuleInfo& distributedModuleInfo);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_JSON_SERIALIZER_H
