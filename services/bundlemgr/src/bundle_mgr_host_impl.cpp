@@ -102,6 +102,21 @@ bool BundleMgrHostImpl::GetBundleInfo(
     return dataMgr->GetBundleInfo(bundleName, flags, bundleInfo, userId);
 }
 
+bool BundleMgrHostImpl::GetBundlePackInfo(
+    const std::string &bundleName, const BundleFlag flag, BundlePackInfo &bundlePackInfo)
+{
+    return GetBundlePackInfo(bundleName, static_cast<int32_t>(flag), bundlePackInfo);
+}
+bool BundleMgrHostImpl::GetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->GetBundlePackInfo(bundleName, flags, bundlePackInfo);
+}
+
 bool BundleMgrHostImpl::GetBundleUserInfo(
     const std::string &bundleName, int32_t userId, InnerBundleUserInfo &innerBundleUserInfo)
 {
@@ -225,6 +240,17 @@ bool BundleMgrHostImpl::GetBundleInfosByMetaData(const std::string &metaData, st
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo)
 {
     return QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, Constants::UNSPECIFIED_USERID, abilityInfo);
+}
+
+bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+    AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->QueryAbilityInfo(want, flags, userId, abilityInfo, callBack);
 }
 
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
@@ -839,6 +865,26 @@ bool BundleMgrHostImpl::IsApplicationEnabled(const std::string &bundleName)
         return false;
     }
     return dataMgr->IsApplicationEnabled(bundleName);
+}
+
+bool BundleMgrHostImpl::IsModuleRemovable(const std::string &bundleName, const std::string &moduleName)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->IsModuleRemovable(bundleName, moduleName);
+}
+
+bool BundleMgrHostImpl::SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->SetModuleRemovable(bundleName, moduleName, isEnable);
 }
 
 bool BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
