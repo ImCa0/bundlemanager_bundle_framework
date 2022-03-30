@@ -38,26 +38,25 @@ const std::string JSON_KEY_DESCRIPTION = "description";
 const std::string JSON_KEY_ICON_PATH = "iconPath";
 const std::string JSON_KEY_THEME = "theme";
 const std::string JSON_KEY_VISIBLE = "visible";
-const std::string JSON_KEY_ABILITY_CONTINUABLE = "continuable";
 const std::string JSON_KEY_KIND = "kind";
 const std::string JSON_KEY_TYPE = "type";
+const std::string JSON_KEY_EXTENSION_ABILITY_TYPE = "extensionAbilityType";
 const std::string JSON_KEY_ORIENTATION = "orientation";
 const std::string JSON_KEY_LAUNCH_MODE = "launchMode";
 const std::string JSON_KEY_CODE_PATH = "codePath";
 const std::string JSON_KEY_RESOURCE_PATH = "resourcePath";
-const std::string JSON_KEY_LIB_PATH = "libPath";
 const std::string JSON_KEY_PERMISSIONS = "permissions";
 const std::string JSON_KEY_PROCESS = "process";
 const std::string JSON_KEY_DEVICE_TYPES = "deviceTypes";
 const std::string JSON_KEY_DEVICE_CAPABILITIES = "deviceCapabilities";
 const std::string JSON_KEY_URI = "uri";
 const std::string JSON_KEY_MODULE_NAME = "moduleName";
-const std::string JSON_KEY_DEVICE_ID = "deviceId";
 const std::string JSON_KEY_IS_LAUNCHER_ABILITY = "isLauncherAbility";
 const std::string JSON_KEY_IS_NATIVE_ABILITY = "isNativeAbility";
 const std::string JSON_KEY_ENABLED = "enabled";
 const std::string JSON_KEY_SUPPORT_PIP_MODE = "supportPipMode";
 const std::string JSON_KEY_TARGET_ABILITY = "targetAbility";
+const std::string APPLICATION_INFO = "applicationInfo";
 const std::string JSON_KEY_READ_PERMISSION = "readPermission";
 const std::string JSON_KEY_WRITE_PERMISSION = "writePermission";
 const std::string JSON_KEY_CONFIG_CHANGES = "configChanges";
@@ -75,7 +74,6 @@ const std::string JSON_KEY_META_EXTRA = "extra";
 const std::string JSON_KEY_LABEL_ID = "labelId";
 const std::string JSON_KEY_DESCRIPTION_ID = "descriptionId";
 const std::string JSON_KEY_ICON_ID = "iconId";
-const std::string PRIORITY = "priority";
 const std::string JSON_KEY_FORM_ENABLED = "formEnabled";
 const std::string JSON_KEY_SRC_PATH = "srcPath";
 const std::string JSON_KEY_SRC_LANGUAGE = "srcLanguage";
@@ -86,6 +84,8 @@ const std::string META_DATA_RESOURCE = "resource";
 const std::string SRC_ENTRANCE = "srcEntrance";
 const std::string IS_MODULE_JSON = "isModuleJson";
 const std::string IS_STAGE_BASED_MODEL = "isStageBasedModel";
+const std::string CONTINUABLE = "continuable";
+const std::string PRIORITY = "priority";
 }  // namespace
 
 bool AbilityInfo::ReadFromParcel(Parcel &parcel)
@@ -199,57 +199,58 @@ void to_json(nlohmann::json &jsonObject, const Metadata &metadata)
 
 void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
 {
+    APP_LOGD("AbilityInfo to_json begin");
     jsonObject = nlohmann::json {
         {JSON_KEY_NAME, abilityInfo.name},
         {JSON_KEY_LABEL, abilityInfo.label},
         {JSON_KEY_DESCRIPTION, abilityInfo.description},
         {JSON_KEY_ICON_PATH, abilityInfo.iconPath},
-        {JSON_KEY_THEME, abilityInfo.theme},
-        {JSON_KEY_VISIBLE, abilityInfo.visible},
-        {JSON_KEY_ABILITY_CONTINUABLE, abilityInfo.continuable},
-        {JSON_KEY_IS_LAUNCHER_ABILITY, abilityInfo.isLauncherAbility},
-        {JSON_KEY_IS_NATIVE_ABILITY, abilityInfo.isNativeAbility},
-        {JSON_KEY_ENABLED, abilityInfo.enabled},
-        {JSON_KEY_SUPPORT_PIP_MODE, abilityInfo.supportPipMode},
-        {JSON_KEY_READ_PERMISSION, abilityInfo.readPermission},
-        {JSON_KEY_WRITE_PERMISSION, abilityInfo.writePermission},
-        {JSON_KEY_SRC_PATH, abilityInfo.srcPath},
-        {JSON_KEY_SRC_LANGUAGE, abilityInfo.srcLanguage},
-        {JSON_KEY_CONFIG_CHANGES, abilityInfo.configChanges},
-        {JSON_KEY_FORM_ENTITY, abilityInfo.formEntity},
-        {JSON_KEY_MIN_FORM_HEIGHT, abilityInfo.minFormHeight},
-        {JSON_KEY_DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight},
-        {JSON_KEY_BACKGROUND_MODES, abilityInfo.backgroundModes},
-        {JSON_KEY_MIN_FORM_WIDTH, abilityInfo.minFormWidth},
-        {JSON_KEY_DEFAULT_FORM_WIDTH, abilityInfo.defaultFormWidth},
         {JSON_KEY_LABEL_ID, abilityInfo.labelId},
         {JSON_KEY_DESCRIPTION_ID, abilityInfo.descriptionId},
         {JSON_KEY_ICON_ID, abilityInfo.iconId},
-        {PRIORITY, abilityInfo.priority},
+        {JSON_KEY_THEME, abilityInfo.theme},
+        {JSON_KEY_VISIBLE, abilityInfo.visible},
         {JSON_KEY_KIND, abilityInfo.kind},
         {JSON_KEY_TYPE, abilityInfo.type},
+        {JSON_KEY_EXTENSION_ABILITY_TYPE, abilityInfo.extensionAbilityType},
         {JSON_KEY_ORIENTATION, abilityInfo.orientation},
         {JSON_KEY_LAUNCH_MODE, abilityInfo.launchMode},
+        {JSON_KEY_SRC_PATH, abilityInfo.srcPath},
+        {JSON_KEY_SRC_LANGUAGE, abilityInfo.srcLanguage},
         {JSON_KEY_PERMISSIONS, abilityInfo.permissions},
         {JSON_KEY_PROCESS, abilityInfo.process},
         {JSON_KEY_DEVICE_TYPES, abilityInfo.deviceTypes},
         {JSON_KEY_DEVICE_CAPABILITIES, abilityInfo.deviceCapabilities},
         {JSON_KEY_URI, abilityInfo.uri},
         {JSON_KEY_TARGET_ABILITY, abilityInfo.targetAbility},
+        {APPLICATION_INFO, abilityInfo.applicationInfo},
+        {JSON_KEY_IS_LAUNCHER_ABILITY, abilityInfo.isLauncherAbility},
+        {JSON_KEY_IS_NATIVE_ABILITY, abilityInfo.isNativeAbility},
+        {JSON_KEY_ENABLED, abilityInfo.enabled},
+        {JSON_KEY_SUPPORT_PIP_MODE, abilityInfo.supportPipMode},
+        {JSON_KEY_FORM_ENABLED, abilityInfo.formEnabled},
+        {JSON_KEY_READ_PERMISSION, abilityInfo.readPermission},
+        {JSON_KEY_WRITE_PERMISSION, abilityInfo.writePermission},
+        {JSON_KEY_CONFIG_CHANGES, abilityInfo.configChanges},
+        {JSON_KEY_FORM_ENTITY, abilityInfo.formEntity},
+        {JSON_KEY_MIN_FORM_HEIGHT, abilityInfo.minFormHeight},
+        {JSON_KEY_DEFAULT_FORM_HEIGHT, abilityInfo.defaultFormHeight},
+        {JSON_KEY_MIN_FORM_WIDTH, abilityInfo.minFormWidth},
+        {JSON_KEY_DEFAULT_FORM_WIDTH, abilityInfo.defaultFormWidth},
+        {JSON_KEY_META_DATA, abilityInfo.metaData},
+        {JSON_KEY_BACKGROUND_MODES, abilityInfo.backgroundModes},
         {JSON_KEY_PACKAGE, abilityInfo.package},
         {JSON_KEY_BUNDLE_NAME, abilityInfo.bundleName},
         {JSON_KEY_MODULE_NAME, abilityInfo.moduleName},
         {JSON_KEY_APPLICATION_NAME, abilityInfo.applicationName},
-        {JSON_KEY_DEVICE_ID, abilityInfo.deviceId},
         {JSON_KEY_CODE_PATH, abilityInfo.codePath},
         {JSON_KEY_RESOURCE_PATH, abilityInfo.resourcePath},
-        {JSON_KEY_LIB_PATH, abilityInfo.libPath},
-        {JSON_KEY_META_DATA, abilityInfo.metaData},
-        {JSON_KEY_FORM_ENABLED, abilityInfo.formEnabled},
         {SRC_ENTRANCE, abilityInfo.srcEntrance},
         {META_DATA, abilityInfo.metadata},
         {IS_MODULE_JSON, abilityInfo.isModuleJson},
-        {IS_STAGE_BASED_MODEL, abilityInfo.isStageBasedModel}
+        {IS_STAGE_BASED_MODEL, abilityInfo.isStageBasedModel},
+        {CONTINUABLE, abilityInfo.continuable},
+        {PRIORITY, abilityInfo.priority}
     };
 }
 
@@ -332,6 +333,7 @@ void from_json(const nlohmann::json &jsonObject, Metadata &metadata)
 
 void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
 {
+    APP_LOGD("AbilityInfo from_json begin");
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
     GetValueIfFindKey<std::string>(jsonObject,
@@ -347,14 +349,6 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         JSON_KEY_LABEL,
         abilityInfo.label,
         JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<uint32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BACKGROUND_MODES,
-        abilityInfo.backgroundModes,
-        JsonType::NUMBER,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -374,6 +368,30 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_LABEL_ID,
+        abilityInfo.labelId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_DESCRIPTION_ID,
+        abilityInfo.descriptionId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_ICON_ID,
+        abilityInfo.iconId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         JSON_KEY_THEME,
@@ -390,11 +408,115 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
+    GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        JSON_KEY_ABILITY_CONTINUABLE,
-        abilityInfo.continuable,
-        JsonType::BOOLEAN,
+        JSON_KEY_KIND,
+        abilityInfo.kind,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<AbilityType>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_TYPE,
+        abilityInfo.type,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ExtensionAbilityType>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_EXTENSION_ABILITY_TYPE,
+        abilityInfo.extensionAbilityType,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<DisplayOrientation>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_ORIENTATION,
+        abilityInfo.orientation,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<LaunchMode>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_LAUNCH_MODE,
+        abilityInfo.launchMode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_SRC_PATH,
+        abilityInfo.srcPath,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_SRC_LANGUAGE,
+        abilityInfo.srcLanguage,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_PERMISSIONS,
+        abilityInfo.permissions,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_PROCESS,
+        abilityInfo.process,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_DEVICE_TYPES,
+        abilityInfo.deviceTypes,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_DEVICE_CAPABILITIES,
+        abilityInfo.deviceCapabilities,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_URI,
+        abilityInfo.uri,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_TARGET_ABILITY,
+        abilityInfo.targetAbility,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ApplicationInfo>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_INFO,
+        abilityInfo.applicationInfo,
+        JsonType::OBJECT,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -430,6 +552,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_FORM_ENABLED,
+        abilityInfo.formEnabled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         JSON_KEY_READ_PERMISSION,
@@ -442,22 +572,6 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         jsonObjectEnd,
         JSON_KEY_WRITE_PERMISSION,
         abilityInfo.writePermission,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SRC_PATH,
-        abilityInfo.srcPath,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SRC_LANGUAGE,
-        abilityInfo.srcLanguage,
         JsonType::STRING,
         false,
         parseResult,
@@ -510,115 +624,19 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
+    GetValueIfFindKey<MetaData>(jsonObject,
         jsonObjectEnd,
-        JSON_KEY_LABEL_ID,
-        abilityInfo.labelId,
+        JSON_KEY_META_DATA,
+        abilityInfo.metaData,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_BACKGROUND_MODES,
+        abilityInfo.backgroundModes,
         JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DESCRIPTION_ID,
-        abilityInfo.descriptionId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_ICON_ID,
-        abilityInfo.iconId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        PRIORITY,
-        abilityInfo.priority,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_KIND,
-        abilityInfo.kind,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<AbilityType>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_TYPE,
-        abilityInfo.type,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<DisplayOrientation>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_ORIENTATION,
-        abilityInfo.orientation,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<LaunchMode>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_LAUNCH_MODE,
-        abilityInfo.launchMode,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PERMISSIONS,
-        abilityInfo.permissions,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PROCESS,
-        abilityInfo.process,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DEVICE_TYPES,
-        abilityInfo.deviceTypes,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_DEVICE_CAPABILITIES,
-        abilityInfo.deviceCapabilities,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_URI,
-        abilityInfo.uri,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_TARGET_ABILITY,
-        abilityInfo.targetAbility,
-        JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -656,14 +674,6 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        JSON_KEY_DEVICE_ID,
-        abilityInfo.deviceId,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
         JSON_KEY_CODE_PATH,
         abilityInfo.codePath,
         JsonType::STRING,
@@ -675,30 +685,6 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         JSON_KEY_RESOURCE_PATH,
         abilityInfo.resourcePath,
         JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_LIB_PATH,
-        abilityInfo.libPath,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<MetaData>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_META_DATA,
-        abilityInfo.metaData,
-        JsonType::OBJECT,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_FORM_ENABLED,
-        abilityInfo.formEnabled,
-        JsonType::BOOLEAN,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -734,8 +720,24 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        CONTINUABLE,
+        abilityInfo.continuable,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        PRIORITY,
+        abilityInfo.priority,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read Ability from database error, error code : %{public}d", parseResult);
+        APP_LOGE("AbilityInfo from_json error, error code : %{public}d", parseResult);
     }
 }
 

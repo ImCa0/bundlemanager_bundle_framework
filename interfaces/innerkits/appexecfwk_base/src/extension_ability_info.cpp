@@ -46,6 +46,7 @@ const std::string WRITE_PERMISSION = "writePermission";
 const std::string URI = "uri";
 const std::string VISIBLE = "visible";
 const std::string META_DATA = "metadata";
+const std::string APPLICATION_INFO = "applicationInfo";
 const std::string RESOURCE_PATH = "resourcePath";
 const std::string ENABLED = "enabled";
 const std::string PROCESS = "process";
@@ -130,6 +131,7 @@ void to_json(nlohmann::json &jsonObject, const ExtensionAbilityInfo &extensionIn
         {PERMISSIONS, extensionInfo.permissions},
         {VISIBLE, extensionInfo.visible},
         {META_DATA, extensionInfo.metadata},
+        {APPLICATION_INFO, extensionInfo.applicationInfo},
         {RESOURCE_PATH, extensionInfo.resourcePath},
         {ENABLED, extensionInfo.enabled},
         {PROCESS, extensionInfo.process}
@@ -281,6 +283,14 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extension
         jsonObjectEnd,
         META_DATA,
         extensionInfo.metadata,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<ApplicationInfo>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_INFO,
+        extensionInfo.applicationInfo,
         JsonType::ARRAY,
         false,
         parseResult,

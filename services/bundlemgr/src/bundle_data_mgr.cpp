@@ -2525,7 +2525,7 @@ void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, cons
         }
     }
     // sort by priority, descending order.
-    if (abilityInfos.size() > 1) {
+    if (infos.size() > 1) {
         std::sort(infos.begin(), infos.end(),
             [](ExtensionAbilityInfo a, ExtensionAbilityInfo b){ return a.priority > b.priority; });
     }

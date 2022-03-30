@@ -305,6 +305,7 @@ const std::string SRC_ENTRANCE = "srcEntrance";
 const std::string PERMISSIONS = "permissions";
 const std::string VISIBLE = "visible";
 const std::string SRC_LANGUAGE = "srcLanguage";
+const std::string PRIORITY = "priority";
 // module.json
 const std::string APP = "app";
 const std::string MODULE = "module";
