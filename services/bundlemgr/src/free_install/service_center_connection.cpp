@@ -40,8 +40,8 @@ void ServiceCenterConnection::OnAbilityConnectDone(
     }
     data.WriteInt32(666);
     BundleInfo2 bundleInfo2;
-    bundleInfo2.name = "name2222222";
-    bundleInfo2.versionCode = 66;
+    bundleInfo2.name = "name";
+    bundleInfo2.versionCode = 1;
     auto str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
     APP_LOGD("json = %{public}s", str.c_str());
     data.WriteString16(Str8ToStr16(str));
