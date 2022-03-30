@@ -261,6 +261,67 @@ bool BundleMgrProxy::GetBundleInfo(
     return true;
 }
 
+bool BundleMgrProxy::GetBundlePackInfo(
+    const std::string &bundleName, const BundleFlag flag, BundlePackInfo &bundlePackInfo)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetBundleInfo due to params empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundleInfo due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetBundleInfo due to write bundleName fail");
+        return false;
+    }
+    if (!data.WriteInt32(static_cast<int>(flag))) {
+        APP_LOGE("fail to GetBundleInfo due to write flag fail");
+        return false;
+    }
+
+    if (!GetParcelableInfo<BundlePackInfo>(IBundleMgr::Message::GET_BUNDLE_PACK_INFO, data, bundlePackInfo)) {
+        APP_LOGE("fail to GetBundleInfo from server");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrProxy::GetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetBundlePackInfo due to params empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundlePackInfo due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetBundlePackInfo due to write bundleName fail");
+        return false;
+    }
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to GetBundlePackInfo due to write flag fail");
+        return false;
+    }
+    if (!GetParcelableInfo<BundlePackInfo>(
+            IBundleMgr::Message::GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS, data, bundlePackInfo)) {
+        APP_LOGE("fail to GetBundlePackInfo from server");
+        return false;
+    }
+    return true;
+}
+
 bool BundleMgrProxy::GetBundleInfos(
     const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
@@ -620,6 +681,42 @@ bool BundleMgrProxy::QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo
     }
 
     if (!GetParcelableInfo<AbilityInfo>(IBundleMgr::Message::QUERY_ABILITY_INFO, data, abilityInfo)) {
+        APP_LOGE("fail to query ability info from server");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrProxy::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+    AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to QueryAbilityInfo due to write MessageParcel fail");
+        return false;
+    }
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("fail to QueryAbilityInfo due to write want fail");
+        return false;
+    }
+
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        return false;
+    }
+
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        return false;
+    }
+
+    if (!data.WriteParcelable(callBack)) {
+        APP_LOGE("fail to callBack, for write parcel failed");
+        return false;
+    }
+
+    if (!GetParcelableInfo<AbilityInfo>(IBundleMgr::Message::QUERY_ABILITY_INFO_WITH_CALLBACK, data, abilityInfo)) {
         APP_LOGE("fail to query ability info from server");
         return false;
     }
@@ -1450,6 +1547,72 @@ bool BundleMgrProxy::IsApplicationEnabled(const std::string &bundleName)
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::IS_APPLICATION_ENABLED, data, reply)) {
         APP_LOGE("fail to IsApplicationEnabled from server");
+        return false;
+    }
+    return reply.ReadBool();
+}
+
+bool BundleMgrProxy::IsModuleRemovable(const std::string &bundleName, const std::string &moduleName)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("begin to IsModuleRemovable of %{public}s", bundleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("fail to IsModuleRemovable due to params empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to IsModuleRemovable due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to IsModuleRemovable due to write bundleName fail");
+        return false;
+    }
+
+    if (!data.WriteString(moduleName)) {
+        APP_LOGE("fail to IsModuleRemovable due to write moduleName fail");
+        return false;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::IS_MODULE_REMOVABLE, data, reply)) {
+        APP_LOGE("fail to IsModuleRemovable from server");
+        return false;
+    }
+    return reply.ReadBool();
+}
+
+bool BundleMgrProxy::SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("begin to SetModuleRemovable of %{public}s", bundleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("fail to SetModuleRemovable due to params empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to SetModuleRemovable due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to SetModuleRemovable due to write bundleName fail");
+        return false;
+    }
+
+    if (!data.WriteString(moduleName)) {
+        APP_LOGE("fail to SetModuleRemovable due to write moduleName fail");
+        return false;
+    }
+    if (!data.WriteBool(isEnable)) {
+        APP_LOGE("fail to SetModuleRemovable due to write isEnable fail");
+        return false;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::SET_MODULE_REMOVABLE, data, reply)) {
+        APP_LOGE("fail to SetModuleRemovable from server");
         return false;
     }
     return reply.ReadBool();

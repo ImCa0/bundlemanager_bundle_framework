@@ -20,6 +20,7 @@
 #include "application_info.h"
 #include "bundle_constants.h"
 #include "bundle_info.h"
+#include "bundle_pack_info.h"
 #include "bundle_installer_interface.h"
 #include "bundle_status_callback_interface.h"
 #include "bundle_user_mgr_interface.h"
@@ -122,6 +123,19 @@ public:
     {
         return false;
     }
+
+    virtual bool GetBundlePackInfo(const std::string &bundleName, const BundleFlag flag,
+        BundlePackInfo &bundlePackInfo)
+    {
+        return false;
+    }
+
+    virtual bool GetBundlePackInfo(const std::string &bundleName, int32_t flags,
+        BundlePackInfo &bundlePackInfo)
+    {
+        return false;
+    }
+
     /**
      * @brief Obtains BundleInfo of all bundles available in the system.
      * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.
@@ -219,6 +233,22 @@ public:
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
     virtual bool QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo) = 0;
+
+    /**
+     * @brief Query the AbilityInfo by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback to be invoked for return ams the operation result.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
+        const sptr<IRemoteObject> &callBack)
+    {
+        return false;
+    }
+
     /**
      * @brief Query the AbilityInfo by the given Want.
      * @param want Indicates the information of the ability.
@@ -727,11 +757,29 @@ public:
     {
         return false;
     }
+    /**
+     * @brief Obtains the value of isRemovable based on a given bundle name and module name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param moduleName Indicates the module name to be queried.
+     * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
+     */
+    virtual bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) = 0;
+    /**
+     * @brief Set the value of isRemovable based on a given bundle name and module name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param moduleName Indicates the module name to be queried.
+     * @param isEnable Specifies whether to enable the isRemovable of InnerModuleInfo.
+     *                 The value true means to enable it, and the value false means to disable it
+     * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
+     */
+    virtual bool SetModuleRemovable(
+        const std::string &bundleName, const std::string &moduleName, bool isEnable) = 0;
 
     enum class Message {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
         GET_BUNDLE_INFO,
+        GET_BUNDLE_PACK_INFO,
         GET_BUNDLE_INFOS,
         GET_UID_BY_BUNDLE_NAME,
         GET_APPID_BY_BUNDLE_NAME,
@@ -795,6 +843,7 @@ public:
         GET_APPLICATION_INFO_WITH_INT_FLAGS,
         GET_APPLICATION_INFOS_WITH_INT_FLAGS,
         GET_BUNDLE_INFO_WITH_INT_FLAGS,
+        GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS,
         GET_BUNDLE_INFOS_WITH_INT_FLAGS,
         GET_BUNDLE_ARCHIVE_INFO_WITH_INT_FLAGS,
         GET_BUNDLE_USER_MGR,
@@ -807,6 +856,9 @@ public:
         VERIFY_CALLING_PERMISSION,
         GET_ACCESSIBLE_APP_CODE_PATH,
         QUERY_EXTENSION_ABILITY_INFO_BY_URI,
+        QUERY_ABILITY_INFO_WITH_CALLBACK,
+        IS_MODULE_REMOVABLE,
+        SET_MODULE_REMOVABLE,
         GET_HAP_MODULE_INFO_WITH_USERID,
     };
 };

@@ -24,8 +24,10 @@
 #ifdef DEVICE_MANAGER_ENABLE
 #include "bms_device_manager.h"
 #endif
+#include "aging/bundle_aging_mgr.h"
 #include "bundle_clone_mgr.h"
 #include "bundle_constants.h"
+#include "bundle_connect_ability_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_host_impl.h"
@@ -63,6 +65,14 @@ public:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgr() const;
 
     const std::shared_ptr<BundleDataMgr> GetDataMgr() const;
+
+    /**
+     * @brief Get a util object for FA  Distribution center
+     * @return Returns the pointer of BundleConnectAbility object.
+     */
+    const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbility() const;
+
+    const std::shared_ptr<BundleAgingMgr> GetAgingMgr() const;
     /**
      * @brief Get a IBundleInstaller object for IPC
      * @return Returns the pointer of IBundleInstaller object.
@@ -87,12 +97,14 @@ public:
      * @param result Indicates the result.
      * @return Returns whether the interface is called successfully.
      */
-    bool Hidump(const std::vector<std::string> &args, std::string& result) const;
+    bool Hidump(const std::vector<std::string> &args, std::string &result) const;
+
 protected:
 #ifdef DEVICE_MANAGER_ENABLE
-    void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
-    void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
+    void OnAddSystemAbility(int32_t systemAbilityId, const std::string &deviceId) override;
+    void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string &deviceId) override;
 #endif
+
 private:
     /**
      * @brief Initialize the bundle manager service context.
@@ -122,10 +134,12 @@ private:
     std::shared_ptr<BmsDeviceManager> deviceManager_;
 #endif
     std::shared_ptr<HidumpHelper> hidumpHelper_;
+    std::shared_ptr<BundleAgingMgr> agingMgr_;
     sptr<BundleMgrHostImpl> host_;
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
     std::shared_ptr<BundlePermissionsChangedMonitor> perChangeSub_;
+    std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
 };

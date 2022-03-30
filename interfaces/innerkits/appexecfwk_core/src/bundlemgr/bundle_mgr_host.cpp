@@ -80,6 +80,12 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::GET_BUNDLE_INFO):
             errCode = HandleGetBundleInfo(data, reply);
             break;
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_BUNDLE_PACK_INFO):
+            errCode = HandleGetBundlePackInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS):
+            errCode = HandleGetBundlePackInfoWithIntFlags(data, reply);
+            break;
         case static_cast<uint32_t>(IBundleMgr::Message::GET_BUNDLE_INFO_WITH_INT_FLAGS):
             errCode = HandleGetBundleInfoWithIntFlags(data, reply);
             break;
@@ -301,6 +307,14 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::GET_UID_BY_BUNDLE_NAME):
             errCode = HandleGetUidByBundleName(data, reply);
             break;
+        case static_cast<uint32_t>(IBundleMgr::Message::QUERY_ABILITY_INFO_WITH_CALLBACK):
+             errCode = HandleQueryAbilityInfoWithCallback(data, reply);
+             break;
+        case static_cast<uint32_t>(IBundleMgr::Message::IS_MODULE_REMOVABLE):
+            errCode = HandleIsModuleRemovable(data, reply);
+            break;
+        case static_cast<uint32_t>(IBundleMgr::Message::SET_MODULE_REMOVABLE):
+            errCode = HandleSetModuleRemovable(data, reply);
         case static_cast<uint32_t>(IBundleMgr::Message::GET_HAP_MODULE_INFO_WITH_USERID):
             errCode = HandleGetHapModuleInfoWithUserId(data, reply);
             break;
@@ -428,6 +442,48 @@ ErrCode BundleMgrHost::HandleGetBundleInfoWithIntFlags(Parcel &data, Parcel &rep
     APP_LOGD("name %{public}s, flags %{public}d", name.c_str(), flags);
     BundleInfo info;
     bool ret = GetBundleInfo(name, flags, info, userId);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret) {
+        if (!reply.WriteParcelable(&info)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetBundlePackInfo(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string name = data.ReadString();
+    BundleFlag flag = static_cast<BundleFlag>(data.ReadInt32());
+    APP_LOGI("name %{public}s, flag %{public}d", name.c_str(), flag);
+    BundlePackInfo info;
+    bool ret = GetBundlePackInfo(name, flag, info);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret) {
+        if (!reply.WriteParcelable(&info)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetBundlePackInfoWithIntFlags(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string name = data.ReadString();
+    int flags = data.ReadInt32();
+    APP_LOGD("name %{public}s, flags %{public}d", name.c_str(), flags);
+    BundlePackInfo info;
+    bool ret = GetBundlePackInfo(name, flags, info);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1814,6 +1870,36 @@ ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
+ErrCode BundleMgrHost::HandleIsModuleRemovable(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+
+    APP_LOGD("bundleName %{public}s, moduleName %{public}s", bundleName.c_str(), moduleName.c_str());
+    bool ret = IsModuleRemovable(bundleName, moduleName);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSetModuleRemovable(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+    bool isEnable = data.ReadBool();
+    APP_LOGD("bundleName %{public}s, moduleName %{public}s", bundleName.c_str(), moduleName.c_str());
+    bool ret = SetModuleRemovable(bundleName, moduleName, isEnable);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
 template<typename T>
 bool BundleMgrHost::WriteParcelableVector(std::vector<T> &parcelableVector, Parcel &reply)
 {
@@ -1921,6 +2007,32 @@ int32_t BundleMgrHost::AllocatAshmemNum()
 {
     std::lock_guard<std::mutex> lock(bundleAshmemMutex_);
     return ashmemNum_++;
+}
+
+ErrCode BundleMgrHost::HandleQueryAbilityInfoWithCallback(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::unique_ptr<Want> want(data.ReadParcelable<Want>());
+    if (!want) {
+        APP_LOGE("ReadParcelable<want> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    int32_t flags = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    sptr<IRemoteObject> object = data.ReadParcelable<IRemoteObject>();
+    AbilityInfo info;
+    bool ret = QueryAbilityInfo(*want, flags, userId, info, object);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret) {
+        if (!reply.WriteParcelable(&info)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

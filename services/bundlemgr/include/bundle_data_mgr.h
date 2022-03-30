@@ -16,6 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_MGR_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_DATA_MGR_H
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -41,6 +42,7 @@
 #endif
 #include "preinstall_data_storage.h"
 #include "resource_manager.h"
+#include "target_ability_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -229,6 +231,37 @@ public:
     bool GetBundleInfos(int32_t flags,
         std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
+     * @brief Get the Calling Info object
+     * 
+     * @param uid uid
+     * @param bundleNames bundleNames
+     * @param callingAppids callingAppids
+     * @return get callingInfo successfully 
+     */
+    bool GetCallingInfo(const int uid, std::vector<std::string> &bundleNames,
+        std::vector<std::string>& callingAppIds) const;
+    /**
+     * @brief Query the AbilityInfo by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback object for ams.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+        AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack) const;
+    /**
+     * @brief Upgrade atomic service status
+     * 
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback object for ams.
+     * @param userId Indicates the user ID.
+     */
+    void UpgradeAtomicService(const AbilityInfo &abilityInfo,
+        const sptr<IRemoteObject> &callBack, int32_t userId) const;
+
+    /**
      * @brief Obtains the BundleInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
@@ -238,6 +271,8 @@ public:
      */
     bool GetBundleInfo(const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo,
         int32_t userId = Constants::UNSPECIFIED_USERID) const;
+
+    bool GetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundleInfo) const;
     /**
      * @brief Obtains the BundleInfo of application bundles based on the specified metaData.
      * @param metaData Indicates the metadata to get in the bundle.
@@ -367,6 +402,17 @@ public:
      */
     bool SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled,
         int32_t userId = Constants::UNSPECIFIED_USERID);
+
+    /**
+     * @brief Set the Application Need Recover object
+     *
+     * @param bundleName Indicates the bundle name.
+     * @param moduleName Indicates the module name.
+     * @param isNeedUpdate need update atomic service.
+     * @return set status successfully
+     */
+    bool SetApplicationNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate);
+
     /**
      * @brief Obtains the icon of a specified ability through the proxy object.
      * @param bundleName Indicates the bundle name.
@@ -374,6 +420,11 @@ public:
      * @return Returns the icon resource string of the ability if exist; returns empty string otherwise.
      */
     std::string GetAbilityIcon(const std::string &bundleName, const std::string &className) const;
+
+    int GetTransactId() const {
+        transactId++;
+        return transactId;
+    }
     /**
      * @brief Register the bundle status callback function.
      * @param bundleStatusCallback Indicates the callback object that using for notifing the bundle status.
@@ -606,6 +657,11 @@ public:
      */
     std::set<int32_t> GetAllUser() const;
     /**
+     * @brief Get active user.
+     * @return Returns active userId.
+     */
+    int32_t GetActiveUserId() const;
+    /**
      * @brief Obtains the DistributedBundleInfo based on a given bundle name and networkId.
      * @param networkId Indicates the networkId of remote device.
      * @param userId Indicates the user id.
@@ -678,10 +734,40 @@ public:
         const std::string &excludeModule = "") const;
     bool AddInnerBundleUserInfo(const std::string &bundleName, const InnerBundleUserInfo& newUserInfo);
     bool RemoveInnerBundleUserInfo(const std::string &bundleName, int32_t userId);
+    bool GetRemovableBundleNameVec(std::vector<std::string>& bundlenames);
 #ifdef SUPPORT_GRAPHICS
     std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) const;
 #endif
+
+    /**
+     * @brief Set Module isRemovable by bundleName and moduleName.
+     * @param bundleName Indicates the bundleName.
+     * @param moduleName Indicates the moduleName.
+     * @param isEnable Set module isRemovable is enable.
+     * @return Returns true if the module isRemovable is set success; returns false otherwise.
+     */
+    bool SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable);
+    /**
+     * @brief Get Module isRemovable by bundleName and moduleName.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param moduleName Indicates the moduleName.
+     * @return Returns true if the module isRemovable is successfully obtained; returns false otherwise.
+     */
+    bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) const;
+
+    /**
+     * @brief Get bundle space size (Bytes) by bundleName.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @return Returns the space size of a bundle by bundleName.
+     */
+    int64_t GetBundleSpaceSize(const std::string &bundleName) const;
+    /**
+     * @brief Get all free install bundle space size (Bytes).
+     * @return Returns the space size of all free install bundles.
+     */
+    int64_t GetAllFreeInstallBundleSpaceSize() const;
+
 private:
     /**
      * @brief Init transferStates.
@@ -757,6 +843,13 @@ private:
     std::shared_ptr<Media::PixelMap> LoadImageFile(const std::string &path) const;
 #endif
 
+    bool StructureBundlePackInfo(BundlePackInfo &bundlePackInfo, InnerBundleInfo &innerBundleInfo) const;
+    void StructurePackageAndModules(InnerBundleInfo &innerBundleInfo, BundlePackInfo &bundlePackInfo,
+        std::vector<AbilityFormInfo> &abilityFormInfos, ApiVersion &apiVersion) const;
+    void StructureModuleDistroInfo(
+        InnerBundleInfo &innerBundleInfo, const std::string &package, ModuleDistroInfo &moduleDistroInfo) const;
+    void StructureModuleType(PackageConfig &packageConfig, HapModuleInfo &hapModuleInfo) const;
+
 private:
     mutable std::mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;
@@ -767,6 +860,7 @@ private:
     mutable std::mutex permissionsChangedLock_;
     mutable std::mutex multiUserIdSetMutex_;
     mutable std::mutex preInstallInfoMutex_;
+    mutable int transactId = 0; 
     bool initialUserFlag_ = false;
     // using for locking by bundleName
     std::unordered_map<std::string, std::mutex> bundleMutexMap_;
