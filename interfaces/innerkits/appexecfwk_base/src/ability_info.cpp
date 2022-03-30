@@ -75,6 +75,7 @@ const std::string JSON_KEY_META_EXTRA = "extra";
 const std::string JSON_KEY_LABEL_ID = "labelId";
 const std::string JSON_KEY_DESCRIPTION_ID = "descriptionId";
 const std::string JSON_KEY_ICON_ID = "iconId";
+const std::string PRIORITY = "priority";
 const std::string JSON_KEY_FORM_ENABLED = "formEnabled";
 const std::string JSON_KEY_SRC_PATH = "srcPath";
 const std::string JSON_KEY_SRC_LANGUAGE = "srcLanguage";
@@ -89,114 +90,27 @@ const std::string IS_STAGE_BASED_MODEL = "isStageBasedModel";
 
 bool AbilityInfo::ReadFromParcel(Parcel &parcel)
 {
-    name = Str16ToStr8(parcel.ReadString16());
-    label = Str16ToStr8(parcel.ReadString16());
-    description = Str16ToStr8(parcel.ReadString16());
-    iconPath = Str16ToStr8(parcel.ReadString16());
-    theme = Str16ToStr8(parcel.ReadString16());
-    kind = Str16ToStr8(parcel.ReadString16());
-    uri = Str16ToStr8(parcel.ReadString16());
-    package = Str16ToStr8(parcel.ReadString16());
-    bundleName = Str16ToStr8(parcel.ReadString16());
-    moduleName = Str16ToStr8(parcel.ReadString16());
-    applicationName = Str16ToStr8(parcel.ReadString16());
-    process = Str16ToStr8(parcel.ReadString16());
-    deviceId = Str16ToStr8(parcel.ReadString16());
-    codePath = Str16ToStr8(parcel.ReadString16());
-    resourcePath = Str16ToStr8(parcel.ReadString16());
-    libPath = Str16ToStr8(parcel.ReadString16());
-    targetAbility = Str16ToStr8(parcel.ReadString16());
-    readPermission = Str16ToStr8(parcel.ReadString16());
-    writePermission = Str16ToStr8(parcel.ReadString16());
-    srcPath = Str16ToStr8(parcel.ReadString16());
-    srcLanguage = Str16ToStr8(parcel.ReadString16());
-    visible = parcel.ReadBool();
-    continuable = parcel.ReadBool();
-    isLauncherAbility = parcel.ReadBool();
-    isNativeAbility = parcel.ReadBool();
-    enabled = parcel.ReadBool();
-    supportPipMode = parcel.ReadBool();
-    formEnabled = parcel.ReadBool();
-    int32_t configChangesSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, configChangesSize);
-    for (int32_t i = 0; i < configChangesSize; i++) {
-        configChanges.emplace_back(Str16ToStr8(parcel.ReadString16()));
-    }
-    formEntity = parcel.ReadInt32();
-    minFormHeight = parcel.ReadInt32();
-    defaultFormHeight = parcel.ReadInt32();
-    minFormWidth = parcel.ReadInt32();
-    defaultFormWidth = parcel.ReadInt32();
-    backgroundModes = parcel.ReadInt32();
-    labelId = parcel.ReadInt32();
-    descriptionId = parcel.ReadInt32();
-    iconId = parcel.ReadInt32();
-
-    int32_t typeData;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, typeData);
-    type = static_cast<AbilityType>(typeData);
-
-    int32_t extensionTypeData;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, extensionTypeData);
-    extensionAbilityType = static_cast<ExtensionAbilityType>(extensionTypeData);
-
-    int32_t orientationData;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, orientationData);
-    orientation = static_cast<DisplayOrientation>(orientationData);
-
-    int32_t launchModeData;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, launchModeData);
-    launchMode = static_cast<LaunchMode>(launchModeData);
-
-    int32_t permissionsSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissionsSize);
-    for (int32_t i = 0; i < permissionsSize; i++) {
-        permissions.emplace_back(Str16ToStr8(parcel.ReadString16()));
-    }
-
-    uint32_t deviceTypesSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, deviceTypesSize);
-    for (uint32_t i = 0; i < deviceTypesSize; i++) {
-        deviceTypes.emplace_back(Str16ToStr8(parcel.ReadString16()));
-    }
-
-    int32_t deviceCapabilitiesSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, deviceCapabilitiesSize);
-    for (int32_t i = 0; i < deviceCapabilitiesSize; i++) {
-        deviceCapabilities.emplace_back(Str16ToStr8(parcel.ReadString16()));
-    }
-
-    int32_t customizeDataSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, customizeDataSize);
-    for (auto i = 0; i < customizeDataSize; i++) {
-        std::unique_ptr<CustomizeData> customizeData(parcel.ReadParcelable<CustomizeData>());
-        if (!customizeData) {
-            APP_LOGE("ReadParcelable<CustomizeData> failed");
-            return false;
-        }
-        metaData.customizeData.emplace_back(*customizeData);
-    }
-
-    std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
-    if (!appInfo) {
-        APP_LOGE("ReadParcelable<ApplicationInfo> failed");
+    MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&parcel);
+    if (!messageParcel) {
+        APP_LOGE("Type conversion failed");
         return false;
     }
-    applicationInfo = *appInfo;
-
-    srcEntrance = Str16ToStr8(parcel.ReadString16());
-    int32_t metadataSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadataSize);
-    for (auto i = 0; i < metadataSize; ++i) {
-        std::unique_ptr<Metadata> data(parcel.ReadParcelable<Metadata>());
-        if (!data) {
-            APP_LOGE("ReadParcelable<CustomizeData> failed");
-            return false;
-        }
-        metadata.emplace_back(*data);
+    uint32_t length = messageParcel->ReadUint32();
+    if (length == 0) {
+        APP_LOGE("Invalid data length");
+        return false;
     }
-    isModuleJson = parcel.ReadBool();
-    isStageBasedModel = parcel.ReadBool();
+    const char *data = reinterpret_cast<const char *>(messageParcel->ReadRawData(length));
+    if (!data) {
+        APP_LOGE("Fail to read raw data, length = %{public}d", length);
+        return false;
+    }
+    nlohmann::json jsonObject = nlohmann::json::parse(data, nullptr, false);
+    if (jsonObject.is_discarded()) {
+        APP_LOGE("failed to parse ApplicationInfo");
+        return false;
+    }
+    *this = jsonObject.get<AbilityInfo>();
     return true;
 }
 
@@ -213,83 +127,21 @@ AbilityInfo *AbilityInfo::Unmarshalling(Parcel &parcel)
 
 bool AbilityInfo::Marshalling(Parcel &parcel) const
 {
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(name));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(label));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(description));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(iconPath));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(theme));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(kind));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(package));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(applicationName));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(process));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceId));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(codePath));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(resourcePath));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(libPath));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(targetAbility));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(readPermission));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(writePermission));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(srcPath));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(srcLanguage));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, visible);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, continuable);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isLauncherAbility);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isNativeAbility);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, enabled);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, supportPipMode);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, formEnabled);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, configChanges.size());
-    for (auto &configChange : configChanges) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(configChange));
+    MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&parcel);
+    if (!messageParcel) {
+        APP_LOGE("Type conversion failed");
+        return false;
     }
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, formEntity);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, minFormHeight);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, defaultFormHeight);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, minFormWidth);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, defaultFormWidth);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, backgroundModes);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, labelId);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, descriptionId);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, iconId);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(type));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(extensionAbilityType));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(orientation));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(launchMode));
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissions.size());
-    for (auto &permission : permissions) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(permission));
+    nlohmann::json json = *this;
+    std::string str = json.dump();
+    if (!messageParcel->WriteUint32(str.size() + 1)) {
+        APP_LOGE("Failed to write data size");
+        return false;
     }
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, deviceTypes.size());
-    for (auto &deviceType : deviceTypes) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceType));
+    if (!messageParcel->WriteRawData(str.c_str(), str.size() + 1)) {
+        APP_LOGE("Failed to write data");
+        return false;
     }
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, deviceCapabilities.size());
-    for (auto &deviceCapability : deviceCapabilities) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceCapability));
-    }
-
-    const auto customizeDataSize = static_cast<int32_t>(metaData.customizeData.size());
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, customizeDataSize);
-    for (auto i = 0; i < customizeDataSize; i++) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &metaData.customizeData[i]);
-    }
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &applicationInfo);
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(srcEntrance));
-    const auto metadataSize = static_cast<int32_t>(metadata.size());
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadataSize);
-    for (auto i = 0; i < metadataSize; i++) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &metadata[i]);
-    }
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isModuleJson);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isStageBasedModel);
     return true;
 }
 
@@ -373,6 +225,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_LABEL_ID, abilityInfo.labelId},
         {JSON_KEY_DESCRIPTION_ID, abilityInfo.descriptionId},
         {JSON_KEY_ICON_ID, abilityInfo.iconId},
+        {PRIORITY, abilityInfo.priority},
         {JSON_KEY_KIND, abilityInfo.kind},
         {JSON_KEY_TYPE, abilityInfo.type},
         {JSON_KEY_ORIENTATION, abilityInfo.orientation},
@@ -677,6 +530,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         jsonObjectEnd,
         JSON_KEY_ICON_ID,
         abilityInfo.iconId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        PRIORITY,
+        abilityInfo.priority,
         JsonType::NUMBER,
         false,
         parseResult,

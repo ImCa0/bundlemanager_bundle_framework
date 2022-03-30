@@ -34,6 +34,7 @@ const std::string PROFILE_KEY_DESCRIPTION_ID = "descriptionId";
 const std::string PROFILE_KEY_TYPE = "type";
 const std::string PROFILE_KEY_SRCPATH = "srcPath";
 const std::string PROFILE_KEY_SRCLANGUAGE = "srcLanguage";
+const std::string PRIORITY = "priority";
 
 // bundle profile tag
 const std::string BUNDLE_PROFILE_KEY_APP = "app";

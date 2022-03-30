@@ -152,6 +152,7 @@ struct AbilityInfo : public Parcelable {
     int32_t labelId;
     int32_t descriptionId;
     int32_t iconId;
+    int32_t priority = 0;
     std::string theme;
     bool visible = false;
     std::string kind;  // ability category
