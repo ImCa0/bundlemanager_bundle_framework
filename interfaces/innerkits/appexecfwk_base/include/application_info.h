@@ -120,6 +120,7 @@ struct ApplicationInfo : public Parcelable {
 
     bool isSystemApp = false;
     bool isLauncherApp = false;
+    bool isFreeInstallApp = false;
 
     std::string codePath;
     std::string dataDir;
@@ -163,6 +164,7 @@ struct ApplicationInfo : public Parcelable {
     std::string entryModuleName;
     bool isCompressNativeLibs = true;
     std::string signatureKey;
+    std::vector<std::string> targetBundleList;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

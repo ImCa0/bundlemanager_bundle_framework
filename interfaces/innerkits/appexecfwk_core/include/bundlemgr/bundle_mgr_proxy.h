@@ -94,6 +94,11 @@ public:
      */
     virtual bool GetBundleInfo(const std::string &bundleName, int32_t flags,
         BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    virtual bool GetBundlePackInfo(const std::string &bundleName, const BundleFlag flags,
+        BundlePackInfo &bundlePackInfo) override;
+    virtual bool GetBundlePackInfo(const std::string &bundleName, int32_t flags,
+        BundlePackInfo &bundlePackInfo) override;
     /**
      * @brief Obtains BundleInfo of all bundles available in the system through the proxy object.
      * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.
@@ -188,6 +193,17 @@ public:
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
     virtual bool QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo) override;
+    /**
+     * @brief Query the AbilityInfo by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback to be invoked for return ams the operation result.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+        AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack) override;
     /**
      * @brief Query the AbilityInfo by the given Want.
      * @param want Indicates the information of the ability.
@@ -647,6 +663,22 @@ public:
      */
     virtual bool GetAbilityInfo(
         const std::string &bundleName, const std::string &abilityName, AbilityInfo &abilityInfo) override;
+    /**
+     * @brief Obtains the value of isRemovable based on a given bundle name through the proxy object.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param moduleName Indicates the module name to be queried.
+     * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
+     */
+    virtual bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) override;
+    /**
+     * @brief Sets whether to enable isRemovable based on a given bundle name through the proxy object.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param moduleName Indicates the module name to be queried.
+     * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
+     */
+    virtual bool SetModuleRemovable(
+        const std::string &bundleName, const std::string &moduleName, bool isEnable) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.

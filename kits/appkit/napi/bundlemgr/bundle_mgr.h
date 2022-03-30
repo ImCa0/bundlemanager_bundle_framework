@@ -111,8 +111,25 @@ struct AsyncBundleInfosCallbackInfo : public AsyncWorkData {
     int32_t userId = Constants::UNSPECIFIED_USERID;
 };
 
+struct AsyncBundlePackInfoCallbackInfo {
+    napi_env env;
+    napi_async_work asyncWork;
+    napi_deferred deferred;
+    napi_ref callback = 0;
+    int32_t flags = 0;
+    std::string bundleName;
+    OHOS::AppExecFwk::BundlePackInfo bundlePackInfo;
+    bool ret = false;
+    int32_t err = 0;
+    std::string message;
+};
+
 struct AsyncApplicationInfosCallbackInfo : public AsyncWorkData {
     explicit AsyncApplicationInfosCallbackInfo(napi_env env) : AsyncWorkData(env) {}
+    napi_env env;
+    napi_async_work asyncWork;
+    napi_deferred deferred;
+    napi_ref callback = 0;
     int32_t flags = 0;
     int32_t userId = 0;
     std::vector<OHOS::AppExecFwk::ApplicationInfo> appInfos;
@@ -128,6 +145,18 @@ struct AsyncAbilityLabelCallbackInfo : public AsyncWorkData {
     std::string abilityLabel;
     int32_t err = 0;
     std::string message;
+};
+
+struct AsyncModuleRemovableCallbackInfo {
+    napi_env env;
+    napi_async_work asyncWork;
+    napi_deferred deferred;
+    napi_ref callback = 0;
+    std::string bundleName;
+    std::string moduleName;
+    bool result = false;
+    int32_t err = 0;
+    std::string errMssage;
 };
 
 struct InstallResult {
@@ -273,6 +302,7 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetBundlePackInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
@@ -298,6 +328,7 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
+napi_value IsModuleRemovable(napi_env env, napi_callback_info info);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 void CreateAbilityTypeObject(napi_env env, napi_value value);
 void CreateAbilitySubTypeObject(napi_env env, napi_value value);
@@ -315,6 +346,10 @@ void CreateBundleFlagObject(napi_env env, napi_value value);
 void CreateInstallErrorCodeObject(napi_env env, napi_value value);
 void CreateExtensionAbilityTypeObject(napi_env env, napi_value value);
 void CreateExtensionFlagObject(napi_env env, napi_value value);
+
+void GetBundlePackInfoWrap(napi_env env, AsyncBundlePackInfoCallbackInfo *callbackInfo);
+void GetBundlePackInfoAsyncCallback(napi_env env, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo);
+void GetBundlePackInfoPromise(napi_env env, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* BUNDLE_MGR_H */

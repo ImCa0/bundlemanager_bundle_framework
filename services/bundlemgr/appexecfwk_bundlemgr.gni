@@ -40,6 +40,15 @@ bundle_install_sources = [
   "${services_path}/bundlemgr/src/pre_install_bundle_info.cpp",
   "${services_path}/bundlemgr/src/system_bundle_installer.cpp",
   "${services_path}/bundlemgr/src/xcollie_helper.cpp",
+  "${services_path}/bundlemgr/src/aging/aging_handler_chain.cpp",
+  "${services_path}/bundlemgr/src/aging/aging_request.cpp",
+  "${services_path}/bundlemgr/src/aging/aging_util.cpp",
+  "${services_path}/bundlemgr/src/aging/bundle_aging_mgr.cpp",
+  "${services_path}/bundlemgr/src/aging/bundle_data_size_aging_handler.cpp",
+  "${services_path}/bundlemgr/src/aging/over_10days_unused_bundle_aging_handler.cpp",
+  "${services_path}/bundlemgr/src/aging/over_20days_unused_bundle_aging_handler.cpp",
+  "${services_path}/bundlemgr/src/aging/over_30days_unused_bundle_aging_handler.cpp",
+  "${services_path}/bundlemgr/src/aging/recently_unused_bundle_aging_handler.cpp",
 ]
 
 bundle_install_deps = [
