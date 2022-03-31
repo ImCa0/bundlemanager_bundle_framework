@@ -612,7 +612,8 @@ void BundleDataMgr::GetMatchAbilityInfos(const Want &want, int32_t flags,
     }
     // sort by priority, descending order.
     if (abilityInfos.size() > 1) {
-        std::sort(abilityInfos.begin(), abilityInfos.end(), [](AbilityInfo a, AbilityInfo b){ return a.priority > b.priority; });
+        std::sort(abilityInfos.begin(), abilityInfos.end(),
+            [](AbilityInfo a, AbilityInfo b) { return a.priority > b.priority; });
     }
 }
 
@@ -2527,7 +2528,7 @@ void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, cons
     // sort by priority, descending order.
     if (infos.size() > 1) {
         std::sort(infos.begin(), infos.end(),
-            [](ExtensionAbilityInfo a, ExtensionAbilityInfo b){ return a.priority > b.priority; });
+            [](ExtensionAbilityInfo a, ExtensionAbilityInfo b) { return a.priority > b.priority; });
     }
 }
 
