@@ -2471,7 +2471,7 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
         std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
-            APP_LOGE("ExplicitQueryExtensionAbilityInfo failed");
+            APP_LOGE("ImplicitQueryExtensionAbilityInfos failed");
             return false;
         }
         int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
