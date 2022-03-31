@@ -70,7 +70,7 @@ bool BundleConnectAbilityMgr::SilentInstallSafely(const TargetAbilityInfo &targe
     });
     auto task = ptrGlobalTaskDispatcher->AsyncDispatch(func);
     if (!task) {
-        APP_LOGE("BundleConnectAbilityMgr::UpgradeCheckSafely Asunc task is nullptr");
+        APP_LOGE("BundleConnectAbilityMgr::UpgradeCheckSafely Async task is nullptr");
         SendCallBack(FAServiceResultCode::FREE_INSTALL_UNDEFINED_ERROR,
             want, userId, targetAbilityInfo.targetInfo.transactId);
         return false;
@@ -160,9 +160,7 @@ bool BundleConnectAbilityMgr::RunnableFun(int32_t flag, const TargetAbilityInfo 
             }
 
             if (connectState == FAServiceConnectState::FA_SERVICE_CONNECTING) {
-                APP_LOGD("FAServiceConnectState : FAServiceConnectState::FA_SERVICE_CONNECTING");
                 sem_wait(&connectStateSem_);
-                APP_LOGD("FAServiceConnectState : change from CONNECTING");
             }
 
             if (connectState == FAServiceConnectState::FA_SERVICE_CONNECTED) {
@@ -203,7 +201,7 @@ void BundleConnectAbilityMgr::DisconnectAbility()
         if ((abilityMgrProxy == nullptr) || (abilityMgrProxy->AsObject() == nullptr)) {
             APP_LOGE("fail to find the app mgr service to connect ability");
         }
-        APP_LOGI("DisconnectAbility .");
+        APP_LOGI("DisconnectAbility.");
         abilityMgrProxy->DisconnectAbility(mFAServiceConnection_);
     }
 }
@@ -280,7 +278,6 @@ bool BundleConnectAbilityMgr::FARemoteObjectSendRequest(int32_t flag,
 void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
 {
     APP_LOGD("OnFACall start ");
-    APP_LOGD("OnFACall , installResultStr = %{public}s ", installResultStr.c_str());
     InstallResult installResult;
     if (!ParseInfoFromJsonStr(installResultStr.c_str(), installResult)) {
         APP_LOGE("Parse info from json fail ");
@@ -350,16 +347,12 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
             return;
         }
     }
-
     APP_LOGI("FARemoteObject->SendRequest");
-
     FARemoteObject = mFAServiceConnection_ -> GetIRemoteObject();
     int32_t result = FARemoteObject->SendRequest(flag, data, reply, option);
-
     if (FARemoteObject == nullptr) {
         APP_LOGE("FARemoteObject is null");
     }
-
     APP_LOGI("SendRequest result = %{public}d", result);
     if (result != ERR_OK) {
         APP_LOGE("failed to sendRequest, result = %{public}d", result);
@@ -367,7 +360,6 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
             want, userId, targetAbilityInfo.targetInfo.transactId);
         return;
     }
-
     if (flag == FAServiceFunction::FA_SERVICE_CONNECT_DISPATCHER_INFO) {
         std::string resultObj = reply.ReadString();
         DispatcherInfo dispatcherInfo;
