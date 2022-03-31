@@ -23,20 +23,19 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-    const std::string JSON_KEY_VERSION = "version";
-    const std::string JSON_KEY_TARGETINFO = "targetInfo";
-    const std::string JSON_KEY_TARGETEXTSETTING = "targetExtSetting";
-    const std::string JSON_KEY_EXTINFO = "extInfo";
-
-    const std::string JSON_KEY_TRANSACTID = "transactId";
-    const std::string JSON_KEY_BUNDLENAME = "bundleName";
-    const std::string JSON_KEY_MODULENAME = "moduleName";
-    const std::string JSON_KEY_ABILITYNAME = "abilityName";
-    const std::string JSON_KEY_FLAGS = "flags";
-    const std::string JSON_KEY_CALLINGUID = "callingUid";
-    const std::string JSON_KEY_CALLINGAPPTYPE = "callingAppType";
-    const std::string JSON_KEY_CALLINGBUNDLENAMES = "callingBundleNames";
-    const std::string JSON_KEY_CALLINGAPPIDS = "callingAppIds";
+const std::string JSON_KEY_VERSION = "version";
+const std::string JSON_KEY_TARGETINFO = "targetInfo";
+const std::string JSON_KEY_TARGETEXTSETTING = "targetExtSetting";
+const std::string JSON_KEY_EXTINFO = "extInfo";
+const std::string JSON_KEY_TRANSACTID = "transactId";
+const std::string JSON_KEY_BUNDLENAME = "bundleName";
+const std::string JSON_KEY_MODULENAME = "moduleName";
+const std::string JSON_KEY_ABILITYNAME = "abilityName";
+const std::string JSON_KEY_FLAGS = "flags";
+const std::string JSON_KEY_CALLINGUID = "callingUid";
+const std::string JSON_KEY_CALLINGAPPTYPE = "callingAppType";
+const std::string JSON_KEY_CALLINGBUNDLENAMES = "callingBundleNames";
+const std::string JSON_KEY_CALLINGAPPIDS = "callingAppIds";
 }  // namespace
 
 void to_json(nlohmann::json &jsonObject, const TargetInfo &targetInfo)
