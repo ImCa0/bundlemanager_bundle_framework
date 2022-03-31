@@ -15,6 +15,7 @@
 
 #include "bundle_data_storage.h"
 
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 
@@ -25,6 +26,21 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+BundleDataStorage::BundleDataStorage()
+{
+    auto file = fopen(Constants::BUNDLE_DATA_BASE_FILE.c_str(), "r");
+    if (file == nullptr) {
+        file = fopen(Constants::BUNDLE_DATA_BASE_FILE.c_str(), "at+");
+    }
+
+    if (file) {
+        auto ret = fclose(file);
+        if (ret != 0) {
+            APP_LOGD("ret: %{public}d", ret);
+        }
+    }
+}
+
 bool BundleDataStorage::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
     APP_LOGI("load all installed bundle data to map");
@@ -62,6 +78,7 @@ bool BundleDataStorage::LoadAllData(std::map<std::string, InnerBundleInfo> &info
 bool BundleDataStorage::SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGI("save bundle data");
+    std::lock_guard<std::mutex> lock(dBMutex_);
     bool ret = true;
     std::string appName = innerBundleInfo.GetApplicationName();
     std::fstream f(Constants::BUNDLE_DATA_BASE_FILE);
@@ -94,6 +111,7 @@ bool BundleDataStorage::SaveStorageBundleInfo(const InnerBundleInfo &innerBundle
 bool BundleDataStorage::DeleteStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGI("delete bundle data");
+    std::lock_guard<std::mutex> lock(dBMutex_);
     bool ret = false;
     bool isEmpty = false;
     std::string appName = innerBundleInfo.GetApplicationName();

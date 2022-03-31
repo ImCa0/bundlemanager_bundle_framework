@@ -95,9 +95,11 @@ ErrCode BaseBundleInstaller::InstallBundle(
             isAppExist_ ? NotifyType::UPDATE : NotifyType::INSTALL,
             uid);
     }
+#ifdef DISTRIBUTED_DB_ENABLE
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName_, userId_);
     }
+#endif
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process bundle install");
@@ -117,9 +119,11 @@ ErrCode BaseBundleInstaller::InstallBundleByBundleName(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
     }
 
+#ifdef DISTRIBUTED_DB_ENABLE
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName_, userId_);
     }
+#endif
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s bundle install", bundleName.c_str());
@@ -139,9 +143,11 @@ ErrCode BaseBundleInstaller::Recover(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
     }
 
+#ifdef DISTRIBUTED_DB_ENABLE
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName_, userId_);
     }
+#endif
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s bundle recover", bundleName.c_str());
@@ -159,9 +165,12 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_BUNDLE, uid);
     }
+
+#ifdef DISTRIBUTED_DB_ENABLE
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->DeleteStorageDistributeInfo(bundleName_, userId_);
     }
+#endif
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s bundle uninstall", bundleName.c_str());
@@ -184,9 +193,11 @@ ErrCode BaseBundleInstaller::UninstallBundle(
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
 
+#ifdef DISTRIBUTED_DB_ENABLE
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->DeleteStorageDistributeInfo(bundleName_, userId_);
     }
+#endif
     return result;
 }
 

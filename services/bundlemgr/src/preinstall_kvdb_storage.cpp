@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "preinstall_data_storage.h"
+#include "preinstall_kvdb_storage.h"
 
 #include <unistd.h>
 #include "app_log_wrapper.h"
@@ -28,19 +28,19 @@ const int32_t MAX_TIMES = 600;             // 1 min
 const int32_t SLEEP_INTERVAL = 100 * 1000;  // 100ms
 }  // namespace
 
-PreInstallDataStorage::PreInstallDataStorage()
+PreInstallKvDbStorage::PreInstallKvDbStorage()
 {
     APP_LOGD("PreInstall instance is created");
     TryTwice([this] { return GetKvStore(); });
 }
 
-PreInstallDataStorage::~PreInstallDataStorage()
+PreInstallKvDbStorage::~PreInstallKvDbStorage()
 {
     APP_LOGD("PreInstall instance is destroyed");
     dataManager_.CloseKvStore(appId_, kvStorePtr_);
 }
 
-Status PreInstallDataStorage::GetKvStore()
+Status PreInstallKvDbStorage::GetKvStore()
 {
     Options options = {
         .createIfMissing = true,
@@ -58,7 +58,7 @@ Status PreInstallDataStorage::GetKvStore()
     return status;
 }
 
-void PreInstallDataStorage::TryTwice(const std::function<Status()> &func) const
+void PreInstallKvDbStorage::TryTwice(const std::function<Status()> &func) const
 {
     Status status = func();
     if (status == Status::IPC_ERROR) {
@@ -67,7 +67,7 @@ void PreInstallDataStorage::TryTwice(const std::function<Status()> &func) const
     }
 }
 
-bool PreInstallDataStorage::CheckKvStore()
+bool PreInstallKvDbStorage::CheckKvStore()
 {
     if (kvStorePtr_ != nullptr) {
         return true;
@@ -85,7 +85,7 @@ bool PreInstallDataStorage::CheckKvStore()
     return kvStorePtr_ != nullptr;
 }
 
-bool PreInstallDataStorage::ResetKvStore()
+bool PreInstallKvDbStorage::ResetKvStore()
 {
     std::lock_guard<std::mutex> lock(kvStorePtrMutex_);
     kvStorePtr_ = nullptr;
@@ -97,7 +97,7 @@ bool PreInstallDataStorage::ResetKvStore()
     return false;
 }
 
-void PreInstallDataStorage::SaveEntries(
+void PreInstallKvDbStorage::SaveEntries(
     const std::vector<Entry> &allEntries, std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
     APP_LOGD("PreInstall SaveEntries start.");
@@ -129,7 +129,7 @@ void PreInstallDataStorage::SaveEntries(
     APP_LOGD("PreInstall SaveEntries end");
 }
 
-bool PreInstallDataStorage::LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
+bool PreInstallKvDbStorage::LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
     APP_LOGD("load all preInstallBundleInfo data to vector start.");
     {
@@ -160,7 +160,7 @@ bool PreInstallDataStorage::LoadAllPreInstallBundleInfos(std::vector<PreInstallB
     return true;
 }
 
-Status PreInstallDataStorage::GetEntries(std::vector<Entry> &allEntries) const
+Status PreInstallKvDbStorage::GetEntries(std::vector<Entry> &allEntries) const
 {
     Status status = Status::ERROR;
     Key token;
@@ -174,7 +174,7 @@ Status PreInstallDataStorage::GetEntries(std::vector<Entry> &allEntries) const
     return status;
 }
 
-bool PreInstallDataStorage::SavePreInstallStorageBundleInfo(const PreInstallBundleInfo &preInstallBundleInfo)
+bool PreInstallKvDbStorage::SavePreInstallStorageBundleInfo(const PreInstallBundleInfo &preInstallBundleInfo)
 {
     APP_LOGD("save PreInstall bundle data.");
     {
@@ -209,7 +209,7 @@ bool PreInstallDataStorage::SavePreInstallStorageBundleInfo(const PreInstallBund
     return true;
 }
 
-bool PreInstallDataStorage::DeletePreInstallStorageBundleInfo(const PreInstallBundleInfo &preInstallBundleInfo)
+bool PreInstallKvDbStorage::DeletePreInstallStorageBundleInfo(const PreInstallBundleInfo &preInstallBundleInfo)
 {
     APP_LOGD("delete PreInstall bundle data");
     {

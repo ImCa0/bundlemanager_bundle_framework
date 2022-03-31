@@ -31,7 +31,9 @@
 #include "bundle_promise.h"
 #include "bundle_status_callback_interface.h"
 #include "common_event_manager.h"
+#ifdef DISTRIBUTED_DB_ENABLE
 #include "distributed_data_storage.h"
+#endif
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
 #include "module_usage_record.h"
@@ -39,7 +41,7 @@
 #ifdef SUPPORT_GRAPHICS
 #include "pixel_map.h"
 #endif
-#include "preinstall_data_storage.h"
+#include "preinstall_data_storage_interface.h"
 #include "resource_manager.h"
 
 namespace OHOS {
@@ -787,13 +789,15 @@ private:
     // current-status:previous-statue pair
     std::multimap<InstallState, InstallState> transferStates_;
     std::shared_ptr<IBundleDataStorage> dataStorage_;
-    std::shared_ptr<PreInstallDataStorage> preInstallDataStorage_;
-    std::shared_ptr<DistributedDataStorage> distributedDataStorage_;
+    std::shared_ptr<IPreInstallDataStorage> preInstallDataStorage_;
     std::set<sptr<OnPermissionChangedCallback>> allPermissionsCallbacks_;
     std::vector<PreInstallBundleInfo> preInstallBundleInfos_;
     // map<uid, callback>.
     std::map<int32_t, std::set<sptr<OnPermissionChangedCallback>>> permissionsCallbacks_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
+#ifdef DISTRIBUTED_DB_ENABLE
+    std::shared_ptr<DistributedDataStorage> distributedDataStorage_;
+#endif
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

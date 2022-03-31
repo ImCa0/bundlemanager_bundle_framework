@@ -21,7 +21,9 @@
 #include "common_event_support.h"
 #include "common_event_subscriber.h"
 #include "common_event_subscribe_info.h"
+#ifdef DISTRIBUTED_DB_ENABLE
 #include "distributed_data_storage.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -49,7 +51,9 @@ public:
             std::vector<BundleInfo> bundleInfos;
             bool ret = bundleDataMgr_->GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos, userId);
             if (ret) {
+#ifdef DISTRIBUTED_DB_ENABLE
                 DistributedDataStorage::GetInstance()->UpdateDistributedData(bundleInfos);
+#endif
             } else {
                 APP_LOGW("OnReceiveEvent GetBundleInfos failed");
             }

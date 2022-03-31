@@ -23,8 +23,11 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-class BundleDataStorage : public IBundleDataStorage {
+class BundleDataStorage :
+    public IBundleDataStorage, public std::enable_shared_from_this<BundleDataStorage> {
 public:
+    BundleDataStorage();
+    ~BundleDataStorage() = default;
     /**
      * @brief Load all installed bundles data from KvStore to innerBundleInfos.
      * @param infos Indicates the map to save all installed bundles.
@@ -48,6 +51,9 @@ public:
     {
         return true;
     }
+
+private:
+    mutable std::mutex dBMutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

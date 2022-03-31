@@ -63,5 +63,8 @@ ohos_unittest("BmsBundleDataStorageDatabaseTest") {
 
 group("unittest") {
   testonly = true
-  deps = [ ":BmsBundleDataStorageDatabaseTest" ]
+  deps = []
+  if (use_distributed_db) {
+    deps += [ ":BmsBundleDataStorageDatabaseTest" ]
+  }
 }

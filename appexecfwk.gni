@@ -20,6 +20,8 @@ services_path = "${appexecfwk_path}/services"
 kits_path = "${appexecfwk_path}/kits"
 innerkits_path = "${appexecfwk_path}/interfaces/innerkits"
 tools_path = "${appexecfwk_path}/tools"
+use_distributed_db = true
+compatible_old_db = true
 declare_args() {
   bundle_framework_graphics = true
 
@@ -27,6 +29,7 @@ declare_args() {
   configpolicy_enable = true
   device_manager_enable = true
   hicollie_enable = true
+  distributed_db_enable = true
 
   if (defined(global_parts_info) &&
       !defined(global_parts_info.account_os_account_standard)) {
@@ -48,10 +51,18 @@ declare_args() {
     hicollie_enable = false
   }
 
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.distributeddatamgr_datamgr)) {
+    distributed_db_enable = false
+    use_distributed_db = false
+    compatible_old_db = false
+  }
+
   print("bundle_framework_graphics = " + "$bundle_framework_graphics")
   print("account_enable = " + "$account_enable")
   print("configpolicy_enable = " + "$configpolicy_enable")
   print("device_manager_enable = " + "$device_manager_enable")
   print("hicollie_enable = " + "$hicollie_enable")
   print("support_jsapi = " + "$support_jsapi")
+  print("distributed_db_enable = " + "$distributed_db_enable")
 }

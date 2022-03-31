@@ -20,7 +20,21 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#ifdef USE_DISTRIBUTED_DB
 #include "bundle_data_storage_database.h"
+#include "preinstall_kvdb_storage.h"
+#ifdef COMPATIBLE_OLD_DB
+#include "bundle_data_storage.h"
+#include "preinstall_localdb_storage.h"
+#endif
+#else
+#include "bundle_data_storage.h"
+#include "preinstall_localdb_storage.h"
+#ifdef COMPATIBLE_OLD_DB
+#include "bundle_data_storage_database.h"
+#include "preinstall_kvdb_storage.h"
+#endif
+#endif
 #include "bundle_mgr_service.h"
 #include "bundle_status_callback_death_recipient.h"
 #include "common_event_manager.h"
@@ -37,9 +51,16 @@ namespace AppExecFwk {
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
+#ifdef USE_DISTRIBUTED_DB
     dataStorage_ = std::make_shared<BundleDataStorageDatabase>();
-    preInstallDataStorage_ = std::make_shared<PreInstallDataStorage>();
+    preInstallDataStorage_ = std::make_shared<PreInstallKvDbStorage>();
+#else
+    dataStorage_ = std::make_shared<BundleDataStorage>();
+    preInstallDataStorage_ = std::make_shared<PreInstallLocalDbStorage>();
+#endif
+#ifdef DISTRIBUTED_DB_ENABLE
     distributedDataStorage_ = DistributedDataStorage::GetInstance();
+#endif
     APP_LOGI("BundleDataMgr instance is created");
 }
 
@@ -55,11 +76,7 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     bool ret = dataStorage_->LoadAllData(bundleInfos_);
-    if (ret) {
-        if (bundleInfos_.empty()) {
-            APP_LOGW("persistent data is empty");
-            return false;
-        }
+    if (ret && !bundleInfos_.empty()) {
         for (const auto &item : bundleInfos_) {
             std::lock_guard<std::mutex> lock(stateMutex_);
             installStates_.emplace(item.first, InstallState::INSTALL_SUCCESS);
@@ -68,8 +85,51 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
         LoadAllPreInstallBundleInfos(preInstallBundleInfos_);
         RestoreUidAndGid();
         SetInitialUserFlag(true);
+        return true;
     }
-    return ret;
+
+#ifdef COMPATIBLE_OLD_DB
+    // If the current database has no data and supports database compatibility,
+    // go to the old database to judge whether there is data
+#ifdef USE_DISTRIBUTED_DB
+    APP_LOGD("compatible old db");
+    auto oldDbStorage = std::make_unique<BundleDataStorageDatabase>();
+    ret = oldDbStorage->LoadAllData(bundleInfos_);
+    if (!ret || bundleInfos_.empty()) {
+        APP_LOGW("old db has no data");
+        return false;
+    }
+
+    auto oldpreInstalDbStorage = std::make_unique<PreInstallKvDbStorage>();
+    if (!oldpreInstalDbStorage->LoadAllPreInstallBundleInfos(preInstallBundleInfos_)) {
+        APP_LOGE("load all preInstall storage failed");
+        return false;
+    }
+
+    for (const auto &item : bundleInfos_) {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        installStates_.emplace(item.first, InstallState::INSTALL_SUCCESS);
+        if (!dataStorage_->SaveStorageBundleInfo(item.second)) {
+            APP_LOGW("save old info to db failed bundle:%{public}s", item.first.c_str());
+        }
+    }
+
+    for (const auto &item : preInstallBundleInfos_) {
+        std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
+        if (!preInstallDataStorage_->SavePreInstallStorageBundleInfo(item.second)) {
+            APP_LOGW("save old preInstall info to db failed bundle:%{public}s", item.first.c_str());
+        }
+    }
+
+    RestoreUidAndGid();
+    SetInitialUserFlag(true);
+    return true;
+#else
+    return false;
+#endif // USE_DISTRIBUTED_DB
+#else
+    return false;
+#endif // COMPATIBLE_OLD_DB
 }
 
 bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, const InstallState state)
@@ -2329,11 +2389,16 @@ bool BundleDataMgr::GetDistributedBundleInfo(
     const std::string &networkId, int32_t userId, const std::string &bundleName,
     DistributedBundleInfo &distributedBundleInfo)
 {
+#ifdef DISTRIBUTED_DB_ENABLE
     if (userId == Constants::INVALID_USERID) {
         return false;
     }
+
     return distributedDataStorage_->QueryStroageDistributeInfo(
         bundleName, userId, networkId, distributedBundleInfo);
+#else
+    return false;
+#endif
 }
 
 bool BundleDataMgr::GetInnerBundleUserInfos(
@@ -2675,7 +2740,11 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
 
 bool BundleDataMgr::QueryAllDeviceIds(std::vector<std::string> &deviceIds)
 {
+#ifdef DISTRIBUTED_DB_ENABLE
     return distributedDataStorage_->QueryAllDeviceIds(deviceIds);
+#else
+    return false;
+#endif
 }
 
 const std::vector<PreInstallBundleInfo>& BundleDataMgr::GetAllPreInstallBundleInfos()
