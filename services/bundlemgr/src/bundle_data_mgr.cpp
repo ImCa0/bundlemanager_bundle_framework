@@ -1042,7 +1042,6 @@ bool BundleDataMgr::GetTargetAbilityInfo(const Want &want, InnerBundleInfo &inne
 bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
     const sptr<IRemoteObject> &callBack) const
 {
-    APP_LOGE("QueryAbilityInfo start");
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     std::string abilityName = element.GetAbilityName();
