@@ -123,7 +123,7 @@ bool BundleMgrProxy::GetApplicationInfo(
         return false;
     }
     if (!data.WriteInt32(flags)) {
-        APP_LOGE("fail to GetApplicationInfo due to write flag fail");
+        APP_LOGE("fail to GetApplicationInfo due to write flags fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
@@ -620,6 +620,42 @@ bool BundleMgrProxy::QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo
     }
 
     if (!GetParcelableInfo<AbilityInfo>(IBundleMgr::Message::QUERY_ABILITY_INFO, data, abilityInfo)) {
+        APP_LOGE("fail to query ability info from server");
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrProxy::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+    AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to QueryAbilityInfo due to write MessageParcel fail");
+        return false;
+    }
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("fail to QueryAbilityInfo due to write want fail");
+        return false;
+    }
+
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        return false;
+    }
+
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        return false;
+    }
+
+    if (!data.WriteParcelable(callBack)) {
+        APP_LOGE("fail to callBack, for write parcel failed");
+        return false;
+    }
+
+    if (!GetParcelableInfo<AbilityInfo>(IBundleMgr::Message::QUERY_ABILITY_INFO_WITH_CALLBACK, data, abilityInfo)) {
         APP_LOGE("fail to query ability info from server");
         return false;
     }
