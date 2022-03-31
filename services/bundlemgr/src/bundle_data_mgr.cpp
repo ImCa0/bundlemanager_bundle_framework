@@ -25,15 +25,45 @@
 #include "bundle_status_callback_death_recipient.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
-#include "ipc_skeleton.h"
+#include "free_install_params_map.h"
 #include "image_source.h"
+#include "installd/installd_operator.h"
+#include "ipc_skeleton.h"
 #include "json_serializer.h"
 #include "nlohmann/json.hpp"
+#include "os_account_info.h"
+#include "os_account_manager.h"
 #include "permission_changed_death_recipient.h"
 #include "singleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+constexpr int MODULETYPE_ZERO = 0;
+constexpr int MODULETYPE_ONE = 1;
+constexpr int MODULETYPE_TWO = 2;
+constexpr int MODULETYPE_THREE = 3;
+const std::vector<std::string> moduleTypeArray = {"unkown", "entry", "feature", "har"};
+constexpr int FORMTYPE_ZERO = 0;
+constexpr int FORMTYPE_ONE = 1;
+const std::vector<std::string> formTypeArray = {"JAVA", "JS"};
+const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.aafwk.IAtomicServiceStatusCallback";
+constexpr uint32_t IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE = 0;
+constexpr uint32_t CALLING_TYPE_HARMONY = 2;
+constexpr uint32_t EXIST_BUNDLE_NAME = 0;
+constexpr uint32_t NO_EXIST_BUNDLE_NAME = 1;
+constexpr uint32_t BIT_ONE_COMPATIBLE = 0;
+constexpr uint32_t BIT_TWO_BACK_MODE = 1;
+constexpr uint32_t BIT_THREE_CUSTOM = 0;
+constexpr uint32_t BIT_ONE_FIVE_AZ_DEVICE = 0;
+constexpr uint32_t BIT_ONE_SEVEN_SAME_BUNDLE = 0;
+constexpr int32_t QUERY_ABILITY_FAILED = -1;
+constexpr uint32_t BIT_TWO = 2;
+constexpr uint32_t BIT_THREE = 4;
+constexpr uint32_t BIT_FOUR = 8;
+constexpr uint32_t BIT_FIVE = 16;
+constexpr uint32_t BIT_SIX = 32;
+constexpr uint32_t BIT_SEVEN = 64;
+
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -865,6 +895,158 @@ bool BundleDataMgr::GetBundleInfo(
     return true;
 }
 
+bool BundleDataMgr::GetBundlePackInfo(
+    const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo) const
+{
+    APP_LOGI("Service BundleDataMgr GetBundlePackInfo start");
+    int32_t requestUserId = GetUserIdByCallingUid();
+    APP_LOGI("Service BundleDataMgr GetBundlePackInfo userId = %{public}d", requestUserId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
+        APP_LOGE("GetBundlePackInfo failed");
+        return false;
+    }
+    StructureBundlePackInfo(bundlePackInfo, innerBundleInfo);
+    return true;
+}
+
+bool BundleDataMgr::StructureBundlePackInfo(BundlePackInfo &bundlePackInfo, InnerBundleInfo &innerBundleInfo) const
+{
+    Version version;
+    version.name = innerBundleInfo.GetVersionName();
+    version.code = innerBundleInfo.GetVersionCode();
+    version.minCompatibleVersionCode = innerBundleInfo.GetBaseApplicationInfo().minCompatibleVersionCode;
+    ApiVersion apiVersion;
+    apiVersion.compatible = innerBundleInfo.GetBaseBundleInfo().compatibleVersion;
+    apiVersion.target = innerBundleInfo.GetBaseBundleInfo().targetVersion;
+    apiVersion.releaseType = innerBundleInfo.GetBaseBundleInfo().releaseType;
+    BundleConfigInfo bundleConfigInfo;
+    bundleConfigInfo.version = version;
+    bundleConfigInfo.bundleName = innerBundleInfo.GetBundleName();
+    std::vector<AbilityFormInfo> abilityFormInfos;
+    std::vector<FormInfo> formInfos;
+    innerBundleInfo.GetFormsInfoByApp(formInfos);
+    APP_LOGI("StructureBundlePackInfo abilityFormInfos formInfos size %{public}d ++", formInfos.size());
+    for (const auto &form : formInfos) {
+        AbilityFormInfo abilityFormInfo;
+        abilityFormInfo.name = form.name;
+        switch (static_cast<int>(form.type)) {
+            case FORMTYPE_ZERO:
+                abilityFormInfo.type = formTypeArray[FORMTYPE_ZERO];
+                break;
+            case FORMTYPE_ONE:
+                abilityFormInfo.type = formTypeArray[FORMTYPE_ONE];
+                break;
+            default:
+                APP_LOGE("StructureFormType case error");
+                break;
+        }
+        abilityFormInfo.updateEnabled = form.updateEnabled;
+        abilityFormInfo.scheduledUpdateTime = form.scheduledUpdateTime;
+        abilityFormInfo.updateDuration = form.updateDuration;
+        for (const auto &supportDimension : form.supportDimensions) {
+            APP_LOGI("StructureBundlePackInfo abilityFormInfos abilityFormInfos ++");
+            abilityFormInfo.supportDimensions.emplace_back(supportDimension);
+        }
+        abilityFormInfo.defaultDimension = form.defaultDimension;
+        abilityFormInfos.emplace_back(abilityFormInfo);
+    }
+    APP_LOGI("StructureBundlePackInfo abilityFormInfos abilityFormInfos size %{public}d ++", abilityFormInfos.size());
+    StructurePackageAndModules(innerBundleInfo, bundlePackInfo, abilityFormInfos, apiVersion);
+    bundlePackInfo.summary.app = bundleConfigInfo;
+    return true;
+}
+
+void BundleDataMgr::StructureModuleDistroInfo(
+    InnerBundleInfo &innerBundleInfo, const std::string &package, ModuleDistroInfo &moduleDistroInfo) const
+{
+    std::map<std::string, InnerModuleInfo> &innerModuleInfos = innerBundleInfo.FetchInnerModuleInfos();
+    for (const auto &data : innerModuleInfos) {
+        if (data.first == package) {
+            moduleDistroInfo.deliveryWithInstall = data.second.distro.deliveryWithInstall;
+            moduleDistroInfo.installationFree = data.second.distro.installationFree;
+            moduleDistroInfo.moduleName = data.second.distro.moduleName;
+            moduleDistroInfo.moduleType = data.second.distro.moduleType;
+            moduleDistroInfo.mainAbility = data.second.mainAbility;
+        }
+    }
+}
+
+void BundleDataMgr::StructurePackageAndModules(InnerBundleInfo &innerBundleInfo, BundlePackInfo &bundlePackInfo,
+    std::vector<AbilityFormInfo> &abilityFormInfos, ApiVersion &apiVersion) const
+{
+    std::vector<PackageConfig> packages;
+    ModuleDistroInfo moduleDistroInfo;
+    std::vector<ModuleConfigInfo> modules;
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(GetUserIdByCallingUid());
+    std::vector<ModuleAbilityInfo> abilities;
+    std::map<std::string, AbilityInfo> AbilityInfos = innerBundleInfo.GetInnerAbilityInfos();
+    for (const auto &data : AbilityInfos) {
+        ModuleAbilityInfo moduleAbilityInfo;
+        // data.second =  abilityinfo
+        moduleAbilityInfo.name = data.second.name;
+        moduleAbilityInfo.label = data.second.label;
+        moduleAbilityInfo.visible = data.second.visible;
+        for (const auto &abilityFormInfo : abilityFormInfos) {
+            moduleAbilityInfo.forms.emplace_back(abilityFormInfo);
+        }
+        abilities.emplace_back(moduleAbilityInfo);
+        ModuleConfigInfo moduleConfigInfo;
+        for (const auto &type : data.second.deviceTypes) {
+            moduleConfigInfo.deviceType.emplace_back(type);
+        }
+        moduleConfigInfo.apiVersion = apiVersion;
+        StructureModuleDistroInfo(innerBundleInfo, data.second.package, moduleDistroInfo);
+        moduleConfigInfo.distro = moduleDistroInfo;
+        for (const auto &ability : abilities) {
+            moduleConfigInfo.abilities.emplace_back(ability);
+        }
+        modules.emplace_back(moduleConfigInfo);
+
+        auto module = innerBundleInfo.FindHapModuleInfo(data.second.package, responseUserId);
+        HapModuleInfo hapModuleInfo = *module;
+        PackageConfig packageConfig;
+        StructureModuleType(packageConfig, hapModuleInfo);
+        packages.emplace_back(packageConfig);
+    }
+    for (const auto &module : modules) {
+        bundlePackInfo.summary.modules.emplace_back(module);
+    }
+    for (const auto &package : packages) {
+        bundlePackInfo.packages.emplace_back(package);
+    }
+}
+
+void BundleDataMgr::StructureModuleType(PackageConfig &packageConfig, HapModuleInfo &hapModuleInfo) const
+{
+    packageConfig.deliveryWithInstall = hapModuleInfo.deliveryWithInstall;
+    for (const auto &type : hapModuleInfo.deviceTypes) {
+        packageConfig.deviceType.emplace_back(type);
+    }
+    switch (static_cast<int>(hapModuleInfo.moduleType)) {
+        case MODULETYPE_ZERO:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_ZERO];
+            break;
+        case MODULETYPE_ONE:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_ONE];
+            break;
+        case MODULETYPE_TWO:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_TWO];
+            break;
+        case MODULETYPE_THREE:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_THREE];
+            break;
+        default:
+            APP_LOGE("StructureMoudelType case error");
+            break;
+    }
+    packageConfig.name = hapModuleInfo.moduleName;
+}
+
 bool BundleDataMgr::GetBundleInfosByMetaData(
     const std::string &metaData, std::vector<BundleInfo> &bundleInfos) const
 {
@@ -964,6 +1146,131 @@ bool BundleDataMgr::GetBundleInfos(
     return find;
 }
 
+bool BundleDataMgr::GetCallingInfo(const int uid, InnerBundleInfo &innerBundleInfo,
+    std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds) const
+{
+    bundleNames.emplace_back(innerBundleInfo.GetBundleName());
+    callingAppIds.emplace_back(innerBundleInfo.GetBaseBundleInfo().appId);
+    return true;
+}
+
+int ExistBundleNameInCallingBundles(std::string bundlename, std::vector<std::string>& callingBundleNames)
+{
+    for (auto bundleNameItem : callingBundleNames) {
+        if (bundleNameItem == bundlename) {
+            return EXIST_BUNDLE_NAME;
+        }
+    }
+    return NO_EXIST_BUNDLE_NAME;
+}
+
+uint32_t GetFlagsByBits(uint32_t bit1, uint32_t bit2, uint32_t bit3,
+    uint32_t bit4, uint32_t bit5, uint32_t bit6, uint32_t bit7)
+{
+    return bit1 + bit2 * BIT_TWO + bit3 * BIT_THREE + bit4 * BIT_FOUR +
+        bit5 * BIT_FIVE + bit6 * BIT_SIX + bit7 * BIT_SEVEN;
+}
+
+bool BundleDataMgr::GetTargetAbilityInfo(const Want &want, InnerBundleInfo &innerBundleInfo,
+    sptr<TargetAbilityInfo> &targetAbilityInfo, sptr<TargetInfo> &targetInfo) const
+{
+    if (targetAbilityInfo == nullptr) {
+        APP_LOGE("QueryAbilityInfo targetAbilityInfo is nullptr");
+        return false;
+    }
+    ElementName element = want.GetElement();
+    std::string bundleName = element.GetBundleName();
+    std::string abilityName = element.GetAbilityName();
+    std::string deviceId = element.GetDeviceID();
+    std::vector<std::string> callingBundleNames;
+    std::vector<std::string> callingAppids;
+    if (!this->GetCallingInfo(IPCSkeleton::GetCallingUid(), innerBundleInfo, callingBundleNames, callingAppids)) {
+        return false;
+    }
+    targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
+    targetAbilityInfo->targetExtSetting = want.GetStringParam("targetExtSetting");
+    targetInfo->transactId = std::to_string(this->GetTransactId());
+    targetInfo->bundleName = bundleName;
+    targetInfo->moduleName = want.GetStringParam("moduleName");
+    targetInfo->abilityName = abilityName;
+    targetInfo->flags = GetFlagsByBits(BIT_ONE_COMPATIBLE, BIT_TWO_BACK_MODE, BIT_THREE_CUSTOM, deviceId.empty(),
+        BIT_ONE_FIVE_AZ_DEVICE, ExistBundleNameInCallingBundles(bundleName, callingBundleNames),
+        BIT_ONE_SEVEN_SAME_BUNDLE);
+    targetInfo->callingUid = IPCSkeleton::GetCallingUid();
+    targetInfo->callingBundleNames = callingBundleNames;
+    targetInfo->callingAppIds = callingAppids;
+    targetInfo->callingAppType = CALLING_TYPE_HARMONY;
+    targetAbilityInfo->targetInfo = *targetInfo;
+    return true;
+}
+
+bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
+    const sptr<IRemoteObject> &callBack) const
+{
+    ElementName element = want.GetElement();
+    std::string bundleName = element.GetBundleName();
+    std::string abilityName = element.GetAbilityName();
+    std::string deviceId = element.GetDeviceID();
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    data.WriteInterfaceToken(ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN);
+    data.WriteInt32(QUERY_ABILITY_FAILED);
+    data.WriteParcelable(&want);
+    data.WriteInt32(userId);
+    std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
+    std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_ = bms->GetConnectAbility();
+    InnerBundleInfo innerBundleInfo;
+    sptr<TargetAbilityInfo> targetAbilityInfo = new TargetAbilityInfo();
+    sptr<TargetInfo> targetInfo = new TargetInfo();
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, userId) ||
+        !GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo)) {
+        callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
+        return false;
+    }
+    std::shared_ptr<FreeInstallParamsMap> freeInstallParamsMap =
+        DelayedSingleton<FreeInstallParamsMap>::GetInstance();
+    sptr<FreeInstallParams> freeInstallParams = new FreeInstallParams();
+    freeInstallParams->callback = callBack;
+    freeInstallParams->want = want;
+    freeInstallParams->userId = userId;
+    if (!(this->QueryAbilityInfo(want, flags, userId, abilityInfo))) {
+        freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL;
+        freeInstallParamsMap->PutFreeInstallParamsMap(targetInfo->transactId, *freeInstallParams);
+        APP_LOGD("QueryAbilityInfo SilentInstallSafely");
+        connectAbilityMgr_->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
+        return false;
+    }
+    if (innerBundleInfo.GetApplicationNeedUpdate(abilityInfo.moduleName)) {
+        freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL;
+        freeInstallParamsMap->PutFreeInstallParamsMap(targetInfo->transactId, *freeInstallParams);
+        APP_LOGD("QueryAbilityInfo UpgradeInstallSafely");
+        connectAbilityMgr_->UpgradeInstallSafely(*targetAbilityInfo, want, nullptr, userId);
+        return true;
+    }
+    callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
+    return true;
+}
+
+void BundleDataMgr::UpgradeAtomicService(
+    const AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack, int32_t userId) const
+{
+    APP_LOGD("start UpgradeAtomicService");
+    auto infoItem = bundleInfos_.find(abilityInfo.bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", abilityInfo.bundleName.c_str());
+        return;
+    }
+    InnerBundleInfo innerBundleInfo = infoItem->second;
+    std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
+    std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_ = bms->GetConnectAbility();
+    sptr<TargetAbilityInfo> targetAbilityInfo = new TargetAbilityInfo();
+    targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
+    Want want;
+    connectAbilityMgr_->UpgradeCheckSafely(*targetAbilityInfo, want, nullptr, userId);
+    return;
+}
+
 bool BundleDataMgr::GetAllBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos) const
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -1029,6 +1336,63 @@ bool BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &inne
 
     APP_LOGD("the uid(%{public}d) is not exists.", uid);
     return false;
+}
+
+int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
+{
+    int32_t userId;
+    int64_t curSize = 0;
+    int64_t spaceSize = 0;
+    BundleInfo bundleInfo;
+
+    if (Constants::INVALID_USERID != (userId = GetActiveUserId()) &&
+        GetBundleInfo(bundleName, GET_ALL_APPLICATION_INFO, bundleInfo, userId) == true) {
+        if (!bundleInfo.applicationInfo.codePath.empty()) {
+            curSize = InstalldOperator::GetDiskUsage(bundleInfo.applicationInfo.codePath);
+            spaceSize += curSize;
+            APP_LOGI("Code %{public}s:%{public}lld", bundleInfo.applicationInfo.codePath.c_str(), curSize);
+        }
+        if (!bundleInfo.applicationInfo.dataDir.empty()) {
+            curSize = InstalldOperator::GetDiskUsage(bundleInfo.applicationInfo.dataDir);
+            spaceSize += curSize;
+            APP_LOGI("Data %{public}s:%{public}lld", bundleInfo.applicationInfo.dataDir.c_str(), curSize);
+        }
+    }
+
+    APP_LOGI("%{public}s spaceSize:%{public}lld", bundleName.c_str(), spaceSize);
+    return spaceSize;
+}
+
+int64_t BundleDataMgr::GetAllFreeInstallBundleSpaceSize() const
+{
+    int32_t userId;
+    std::vector<BundleInfo> bundleInfos;
+    if (Constants::INVALID_USERID == (userId = GetActiveUserId()) ||
+        GetBundleInfos(GET_ALL_APPLICATION_INFO, bundleInfos, userId) != true) {
+        APP_LOGE("GetAllBundleInfos failed");
+        return 0;
+    }
+
+    int64_t allSize = 0;
+    int64_t curSize = 0;
+    for (const auto &item : bundleInfos) {
+        APP_LOGI("%{public}s freeInstall:%{public}d", item.name.c_str(), item.applicationInfo.isFreeInstallApp);
+        if (item.applicationInfo.isFreeInstallApp) {
+            if (!item.applicationInfo.codePath.empty()) {
+                curSize = InstalldOperator::GetDiskUsage(item.applicationInfo.codePath);
+                allSize += curSize;
+                APP_LOGI("Code %{public}s:%{public}lld", item.applicationInfo.codePath.c_str(), curSize);
+            }
+            if (!item.applicationInfo.dataDir.empty()) {
+                curSize = InstalldOperator::GetDiskUsage(item.applicationInfo.dataDir);
+                allSize += curSize;
+                APP_LOGI("Data %{public}s:%{public}lld", item.applicationInfo.dataDir.c_str(), curSize);
+            }
+        }
+    }
+
+    APP_LOGI("All sfreeInstall:%{public}lld", allSize);
+    return allSize;
 }
 
 bool BundleDataMgr::GetBundlesForUid(const int uid, std::vector<std::string> &bundleNames) const
@@ -1433,6 +1797,55 @@ bool BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool is
     }
 }
 
+bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+{
+    APP_LOGD("bundleName:%{public}s, moduleName:%{public}s", bundleName.c_str(), moduleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("bundleName or moduleName is empty");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+    InnerBundleInfo newInfo = infoItem->second;
+    bool ret = newInfo.SetModuleRemovable(moduleName, isEnable);
+    if (ret && dataStorage_->SaveStorageBundleInfo(newInfo)) {
+        ret = infoItem->second.SetModuleRemovable(moduleName, isEnable);
+        if (isEnable) {
+            // call clean task
+            APP_LOGD("bundle:%{public}s isEnable:%{public}d ret:%{public}d call clean task",
+                bundleName.c_str(), isEnable, ret);
+            DelayedSingleton<BundleMgrService>::GetInstance()->GetAgingMgr()->Start(
+                BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
+        }
+        return ret;
+    } else {
+        APP_LOGE("bundle:%{public}s SetModuleRemoved failed", bundleName.c_str());
+        return false;
+    }
+}
+
+bool BundleDataMgr::IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) const
+{
+    APP_LOGD("bundleName is bundleName:%{public}s, moduleName:%{public}s", bundleName.c_str(), moduleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("bundleName or moduleName is empty");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+    InnerBundleInfo newInfo = infoItem->second;
+
+    return newInfo.isModuleRemovable(moduleName);
+}
+
 bool BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo) const
 {
     int32_t flags = GET_ABILITY_INFO_DEFAULT;
@@ -1460,6 +1873,23 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
             abilityInfo.bundleName, abilityInfo.name, isEnabled, GetUserId(userId));
     }
     APP_LOGD("dataStorage SetAbilityEnabled %{public}s failed", abilityInfo.bundleName.c_str());
+    return false;
+}
+
+bool BundleDataMgr::SetApplicationNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate)
+{
+    APP_LOGD("SetAbilityEnabled %{public}d", isNeedUpdate);
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        return false;
+    }
+    InnerBundleInfo newInfo = infoItem->second;
+    newInfo.SetApplicationNeedUpdate(moduleName, isNeedUpdate);
+    if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
+        return newInfo.SetApplicationNeedUpdate(moduleName, isNeedUpdate);
+    }
+    APP_LOGD("dataStorage SetAbilityEnabled %{public}s failed", bundleName.c_str());
     return false;
 }
 
@@ -2319,6 +2749,18 @@ int32_t BundleDataMgr::GetUserIdByCallingUid() const
     return BundleUtil::GetUserIdByCallingUid();
 }
 
+int32_t BundleDataMgr::GetActiveUserId() const
+{
+    std::vector<int> activeIds;
+    int32_t ret = AccountSA::OsAccountManager::QueryActiveOsAccountIds(activeIds);
+    if (ret != 0 || activeIds.empty()) {
+        APP_LOGE("QueryActiveOsAccountIds ret = %{public}d. activeIds empty:%{public}d",
+            ret, activeIds.empty());
+        return Constants::INVALID_USERID;
+    }
+    return activeIds[0];
+}
+
 std::set<int32_t> BundleDataMgr::GetAllUser() const
 {
     std::lock_guard<std::mutex> lock(multiUserIdSetMutex_);
@@ -2671,6 +3113,25 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
     resConfig->SetLocaleInfo("zh", "Hans", "CN");
     resourceManager->UpdateResConfig(*resConfig);
     return resourceManager;
+}
+
+bool BundleDataMgr::GetRemovableBundleNameVec(std::vector<std::string>& bundlenames)
+{
+    if (bundleInfos_.empty()) {
+        APP_LOGD("bundleInfos_ is data is empty.");
+    }
+    for (auto &it : bundleInfos_) {
+        APP_LOGD("bundleName: %{public}s", it.first.c_str());
+        int32_t userId = GetActiveUserId();
+        APP_LOGD("bundle userId is %{public}d, userId= %{public}d", it.second.GetUserId(), userId);
+        if (it.second.GetUserId() != userId) {
+            continue;
+        }
+        if (it.second.IsBundleRemovable()) {
+            bundlenames.emplace_back(it.first);
+        }
+    }
+    return true;
 }
 
 bool BundleDataMgr::QueryAllDeviceIds(std::vector<std::string> &deviceIds)

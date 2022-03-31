@@ -51,6 +51,7 @@ const std::string APPLICATION_SINGLETON = "singleton";
 const std::string APPLICATION_USER_DATA_CLEARABLE = "userDataClearable";
 const std::string APPLICATION_IS_SYSTEM_APP = "isSystemApp";
 const std::string APPLICATION_IS_LAUNCHER_APP = "isLauncherApp";
+const std::string APPLICATION_IS_FREEINSTALL_APP = "isFreeInstallApp";
 const std::string APPLICATION_CODE_PATH = "codePath";
 const std::string APPLICATION_DATA_DIR = "dataDir";
 const std::string APPLICATION_DATA_BASE_DIR = "dataBaseDir";
@@ -82,7 +83,8 @@ const std::string APPLICATION_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
 const std::string APPLICATION_CPU_ABI = "cpuAbi";
 const std::string APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
 const std::string APPLICATION_SIGNATURE_KEY = "signatureKey";
-}
+const std::string APPLICATION_TARGET_BUNDLE_LIST = "targetBundleList";
+}  // namespace
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
     : name(paramName), value(paramValue), resource(paramResource)
@@ -275,6 +277,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_ACCESSIBLE, applicationInfo.accessible},
         {APPLICATION_IS_SYSTEM_APP, applicationInfo.isSystemApp},
         {APPLICATION_IS_LAUNCHER_APP, applicationInfo.isLauncherApp},
+        {APPLICATION_IS_FREEINSTALL_APP, applicationInfo.isFreeInstallApp},
         {APPLICATION_CODE_PATH, applicationInfo.codePath},
         {APPLICATION_DATA_DIR, applicationInfo.dataDir},
         {APPLICATION_DATA_BASE_DIR, applicationInfo.dataBaseDir},
@@ -304,7 +307,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_NATIVE_LIBRARY_PATH, applicationInfo.nativeLibraryPath},
         {APPLICATION_CPU_ABI, applicationInfo.cpuAbi},
         {APPLICATION_IS_COMPRESS_NATIVE_LIBS, applicationInfo.isCompressNativeLibs},
-        {APPLICATION_SIGNATURE_KEY, applicationInfo.signatureKey}
+        {APPLICATION_SIGNATURE_KEY, applicationInfo.signatureKey},
+        {APPLICATION_TARGET_BUNDLE_LIST, applicationInfo.targetBundleList}
     };
 }
 
@@ -468,6 +472,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         jsonObjectEnd,
         APPLICATION_IS_LAUNCHER_APP,
         applicationInfo.isLauncherApp,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_IS_FREEINSTALL_APP,
+        applicationInfo.isFreeInstallApp,
         JsonType::BOOLEAN,
         false,
         parseResult,
@@ -712,6 +724,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_TARGET_BUNDLE_LIST,
+        applicationInfo.targetBundleList,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
     if (parseResult != ERR_OK) {
         APP_LOGE("from_json error, error code : %{public}d", parseResult);
     }

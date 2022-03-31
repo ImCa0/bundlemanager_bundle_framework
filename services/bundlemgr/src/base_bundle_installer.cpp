@@ -236,6 +236,18 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         }
     }
 
+    // set newInfos all haps isRemovable is true
+    if (!isAppExist_ && (InstallFlag::FREE_INSTALL == installParam.installFlag)) {
+        for (auto &item : newInfos) {
+            std::map<std::string, InnerModuleInfo> &moduleInfo = item.second.FetchInnerModuleInfos();
+            for (auto iter = moduleInfo.begin(); iter != moduleInfo.end(); iter++) {
+                APP_LOGD("set bundleName:(%{public}s) hap modulePackage:(%{public}s) isRemovable true.",
+                    bundleName_.c_str(), iter->second.modulePackage.c_str());
+                iter->second.isRemovable = true;
+            }
+        }
+    }
+
     ErrCode result = ERR_OK;
     if (isAppExist_) {
         // to guarantee that the hap version can be compatible.
@@ -286,6 +298,8 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
         newInnerBundleUserInfo.bundleName = bundleName_;
         newInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
+        APP_LOGI("SetIsFreeInstallApp(%{public}d)", InstallFlag::FREE_INSTALL == installParam.installFlag);
+        newInfo.SetIsFreeInstallApp(InstallFlag::FREE_INSTALL == installParam.installFlag);
         result = ProcessBundleInstallStatus(newInfo, uid);
         if (result != ERR_OK) {
             return result;

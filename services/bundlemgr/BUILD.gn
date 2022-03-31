@@ -18,7 +18,10 @@ import(
 
 config("bundlemgr_common_config") {
   include_dirs = [
+    "//base/powermgr/display_manager/utils/native/include",
+    "//base/sensors/sensor/interfaces/native/include",
     "include",
+    "include/free_install",
     "//utils/system/safwk/native/include",
   ]
 
@@ -139,11 +142,18 @@ ohos_shared_library("libbms") {
     "src/bundle_status_callback_death_recipient.cpp",
     "src/bundle_user_mgr_host_impl.cpp",
     "src/distributed_data_storage.cpp",
+    "src/free_install/bundle_connect_ability_mgr.cpp",
+    "src/free_install/fa_service_connection.cpp",
+    "src/free_install/fa_service_status_callback.cpp",
+    "src/free_install/fa_service_status_callback_stub.cpp",
+    "src/free_install/free_install_params_map.cpp",
     "src/hidump_helper.cpp",
+    "src/installd/installd_operator.cpp",
     "src/kvstore_death_recipient_callback.cpp",
     "src/permission_changed_death_recipient.cpp",
     "src/preinstall_data_storage.cpp",
     "src/system_ability_helper.cpp",
+
   ]
 
   sources += bundle_install_sources
@@ -159,6 +169,7 @@ ohos_shared_library("libbms") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "//base/powermgr/display_manager/service:displaymgrservice",
     ":bundle_parser",
     ":parser_common",
     "${common_path}:libappexecfwk_common",
@@ -166,22 +177,30 @@ ohos_shared_library("libbms") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:ability_manager",
     "ability_runtime:app_manager",
+    "ability_runtime:task_dispatcher",
     "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
+    "battery_manager_native:batterysrv_client",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_core",
     "ces_standard:cesfwk_innerkits",
+    "device_manager_base:devicemanagersdk",
+    "display_manager_native:displaymgr",
     "distributeddatamgr:distributeddata_inner",
     "eventhandler:libeventhandler",
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "os_account_standard:os_account_innerkits",
+    "power_manager_native:powermgr_client",
     "resmgr_standard:global_resmgr",
     "safwk:system_ability_fwk",
     "samgr_standard:samgr_proxy",
+    "sensor:sensor_interface_native",
     "startup_l2:syspara",
   ]
 
