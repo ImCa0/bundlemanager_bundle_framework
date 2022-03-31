@@ -304,6 +304,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::GET_HAP_MODULE_INFO_WITH_USERID):
             errCode = HandleGetHapModuleInfoWithUserId(data, reply);
             break;
+        case static_cast<uint32_t>(IBundleMgr::Message::QUERY_ABILITY_INFO_WITH_CALLBACK):
+             errCode = HandleQueryAbilityInfoWithCallback(data, reply);
+             break;
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
@@ -1921,6 +1924,32 @@ int32_t BundleMgrHost::AllocatAshmemNum()
 {
     std::lock_guard<std::mutex> lock(bundleAshmemMutex_);
     return ashmemNum_++;
+}
+
+ErrCode BundleMgrHost::HandleQueryAbilityInfoWithCallback(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::unique_ptr<Want> want(data.ReadParcelable<Want>());
+    if (!want) {
+        APP_LOGE("ReadParcelable<want> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    int32_t flags = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    sptr<IRemoteObject> object = data.ReadParcelable<IRemoteObject>();
+    AbilityInfo info;
+    bool ret = QueryAbilityInfo(*want, flags, userId, info, object);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret) {
+        if (!reply.WriteParcelable(&info)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -168,6 +168,15 @@ public:
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
     virtual bool QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo) override;
+
+    /**
+     * @brief Query the AbilityInfo by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+        AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack) override;
     /**
      * @brief Obtains the AbilityInfo based on a given bundle name through the proxy object.
      * @param bundleName Indicates the application bundle name to be queried.
