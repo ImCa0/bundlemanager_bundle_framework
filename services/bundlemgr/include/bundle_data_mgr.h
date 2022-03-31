@@ -740,7 +740,6 @@ public:
     std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) const;
 #endif
-
 private:
     /**
      * @brief Init transferStates.
