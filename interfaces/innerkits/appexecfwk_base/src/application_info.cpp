@@ -82,7 +82,7 @@ const std::string APPLICATION_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
 const std::string APPLICATION_CPU_ABI = "cpuAbi";
 const std::string APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
 const std::string APPLICATION_SIGNATURE_KEY = "signatureKey";
-}
+}  // namespace
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
     : name(paramName), value(paramValue), resource(paramResource)
@@ -304,7 +304,6 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_NATIVE_LIBRARY_PATH, applicationInfo.nativeLibraryPath},
         {APPLICATION_CPU_ABI, applicationInfo.cpuAbi},
         {APPLICATION_IS_COMPRESS_NATIVE_LIBS, applicationInfo.isCompressNativeLibs},
-        {APPLICATION_SIGNATURE_KEY, applicationInfo.signatureKey}
     };
 }
 
