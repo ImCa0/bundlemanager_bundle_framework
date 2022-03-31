@@ -22,23 +22,49 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-int AbilityManagerHelper::ConnectAbility(const Want &want, const sptr<IRemoteObject> &callerToken)
+bool AbilityManagerHelper::ConnectAbility(const Want &want, const sptr<IRemoteObject> &callerToken)
 {
     count++;
     APP_LOGI("testtest count = %{public}d", count);
     if (count != 20) {
         APP_LOGI("testtest flag == true");
-        return -1;
+        return false;
     }
     APP_LOGI("enter, target bundle = %{public}s", want.GetBundle().c_str());
     std::lock_guard<std::mutex> lock(mutex_);
-
-    if (!GetAbilityMgrProxy()) {
-        APP_LOGE("failed to get ability manager proxy!");
-        return -1;
+    sem_init(&sem_, 0, 0);
+    if (connectState_ == ConnectState::CONNECTING) {
+        sem_wait(&sem_);
+        APP_LOGI("ConnectAbility await end ConnectState::CONNECTING");
+    } else if (connectState_ == ConnectState::DISCONNECTED) {
+        connectState_ = ConnectState::CONNECTING;
+        if (!GetAbilityMgrProxy()) {
+            APP_LOGE("failed to get ability manager proxy!");
+            return false;
+        }
+        sptr<ServiceCenterConnection> connection(new (std::nothrow) ServiceCenterConnection(connectState_, sem_));
+        int result = abilityMgr_->ConnectAbility(want, connection, callerToken);
+        if (result == ERR_OK) {
+            if (connectState_ != ConnectState::CONNECTED) {
+                APP_LOGI("ConnectAbility await start ConnectState::DISCONNECTED");
+                sem_wait(&sem_);
+                remoteObject_ = connection->GetRemoteObject();
+                if (remoteObject_ == nullptr) {
+                    APP_LOGE("remoteObject_ is nullptr");
+                }
+                APP_LOGI("ConnectAbility await end ConnectState::DISCONNECTED");
+            }
+        } else {
+            APP_LOGE("ConnectAbility fail result = %{public}d", result);
+        }
     }
-    sptr<ServiceCenterConnection> connection(new (std::nothrow) ServiceCenterConnection());
-    return abilityMgr_->ConnectAbility(want, connection, callerToken);
+
+    if (connectState_ == ConnectState::CONNECTED) {
+        return true;
+    } else {
+        connectState_ = ConnectState::DISCONNECTED;
+        return false;
+    }
 }
 
 bool AbilityManagerHelper::GetAbilityMgrProxy()

@@ -16,14 +16,18 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_SERVICE_CENTER_CONNECTION_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_SERVICE_CENTER_CONNECTION_H
 
+#include <semaphore.h>
 #include <string>
 
 #include "ability_connect_callback_stub.h"
+#include "ability_manager_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 class ServiceCenterConnection : public AAFwk::AbilityConnectionStub {
 public:
+    ServiceCenterConnection(ConnectState& connectState, sem_t& sem): connectState_(connectState), sem_(sem) {}
+
     void OnAbilityConnectDone(
         const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int resultCode) override;
 
@@ -32,7 +36,9 @@ public:
     sptr<IRemoteObject> GetRemoteObject();
 
 private:
-    sptr<IRemoteObject> remoteObject_ = nullptr;
+    sptr<IRemoteObject> remoteObject_;
+    ConnectState& connectState_;
+    sem_t& sem_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

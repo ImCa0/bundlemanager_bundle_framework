@@ -16,6 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_ABILITY_MANAGER_HELPER_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_ABILITY_MANAGER_HELPER_H
 
+#include <semaphore.h>
 #include <string>
 
 #include "ability_connect_callback_interface.h"
@@ -25,22 +26,35 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+enum ConnectState {
+    DISCONNECTED = 0,
+    CONNECTING = 1,
+    CONNECTED = 2
+};
+
 class AbilityManagerHelper : public DelayedSingleton<AbilityManagerHelper> {
 public:
     AbilityManagerHelper() {}
 
     virtual ~AbilityManagerHelper() {}
 
-    int ConnectAbility(const AAFwk::Want &want, const sptr<IRemoteObject> &callerToken);
+    bool ConnectAbility(const AAFwk::Want &want, const sptr<IRemoteObject> &callerToken);
 
     void Clear();
+
+    sptr<IRemoteObject> GetRemoteObject() {
+        return remoteObject_;
+    }
 private:
     bool GetAbilityMgrProxy();
+    ConnectState connectState_ = ConnectState::DISCONNECTED;
+    sem_t sem_;
 
     int count = 0;
 
     std::mutex mutex_;
     sptr<AAFwk::IAbilityManager> abilityMgr_;
+    sptr<IRemoteObject> remoteObject_ = nullptr;
     // sptr<AbilityManagerDeathRecipient> deathRecipient_;
 };
 }  // namespace AppExecFwk

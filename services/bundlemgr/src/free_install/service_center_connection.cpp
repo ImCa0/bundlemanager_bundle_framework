@@ -15,6 +15,8 @@
 
 #include "service_center_connection.h"
 
+#include <semaphore.h>
+
 #include "app_log_wrapper.h"
 #include "parcel.h"
 #include "json_util.h"
@@ -28,34 +30,18 @@ namespace AppExecFwk {
 void ServiceCenterConnection::OnAbilityConnectDone(
     const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int resultCode)
 {
-    APP_LOGD("enter");
+    APP_LOGD("enter OnAbilityConnectDone");
     remoteObject_ = remoteObject;
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option(MessageOption::TF_SYNC);
-    if (!data.WriteInterfaceToken(Str8ToStr16("token test"))) {
-        APP_LOGE("fail to WriteInterfaceToken due to write MessageParcel fail");
-        return;
-    }
-    data.WriteInt32(666);
-    BundleInfo2 bundleInfo2;
-    bundleInfo2.name = "name";
-    bundleInfo2.versionCode = 1;
-    auto str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
-    APP_LOGD("json = %{public}s", str.c_str());
-    data.WriteString16(Str8ToStr16(str));
-
-    sptr<ServiceCenterCallback> callback(new (std::nothrow) ServiceCenterCallback());
-    data.WriteRemoteObject(callback);
-
-    int32_t ret = remoteObject_->SendRequest(1, data, reply, option);
-    
-    APP_LOGD("end, resultCode = %{public}d", ret);
+    APP_LOGD("remoteObject_ = remoteObject");
+    connectState_ = ConnectState::CONNECTED;
+    APP_LOGD("connectState_ = ConnectState::CONNECTED");
+    sem_post(&sem_);
+    APP_LOGD("sem_post");
 }
 
 void ServiceCenterConnection::OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int resultCode)
 {
+    APP_LOGD("enter OnAbilityDisconnectDone");
     remoteObject_ = nullptr;
 }
 

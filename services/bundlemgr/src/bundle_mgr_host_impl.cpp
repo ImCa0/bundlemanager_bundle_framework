@@ -31,6 +31,9 @@
 #include "json_util.h"
 #include "bundle_info.h"
 #include "ability_manager_helper.h"
+#include "service_center_callback.h"
+#include "string_ex.h"
+#include "service_center_connection.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -207,23 +210,53 @@ bool BundleMgrHostImpl::CheckIsSystemAppByUid(const int uid)
 {
     APP_LOGD("start CheckIsSystemAppByUid, uid : %{public}d", uid);
 
-    BundleInfo2 bundleInfo2;
-    bundleInfo2.name = "name";
-    bundleInfo2.versionCode = 1;
-    auto str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
-    APP_LOGD("json = %{public}s", str.c_str());
+    // BundleInfo2 bundleInfo2;
+    // bundleInfo2.name = "name";
+    // bundleInfo2.versionCode = 1;
+    // auto str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
+    // APP_LOGD("json = %{public}s", str.c_str());
 
-    BundleInfo2 info;
-    if (!ParseInfoFromJsonStr(str.c_str(), info)) {
-        APP_LOGE("Parse info from json fail");
-    }
-    APP_LOGD("json info.name = %{public}s", info.name.c_str());
-    APP_LOGD("json info.versionCode = %{public}d", info.versionCode);
+    // BundleInfo2 info;
+    // if (!ParseInfoFromJsonStr(str.c_str(), info)) {
+    //     APP_LOGE("Parse info from json fail");
+    // }
+    // APP_LOGD("json info.name = %{public}s", info.name.c_str());
+    // APP_LOGD("json info.versionCode = %{public}d", info.versionCode);
 
     Want want;
     want.SetElementName("com.huawei.myetsservice", "com.huawei.myetsservice.ServiceAbility");
     APP_LOGD("ConnectAbility start");
-    AbilityManagerHelper::GetInstance()->ConnectAbility(want, nullptr);
+    bool result = AbilityManagerHelper::GetInstance()->ConnectAbility(want, nullptr);
+    if (result) {
+        APP_LOGD("ConnectAbility success");
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option(MessageOption::TF_SYNC);
+        if (!data.WriteInterfaceToken(Str8ToStr16("token test"))) {
+            APP_LOGE("fail to WriteInterfaceToken due to write MessageParcel fail");
+        }
+        data.WriteInt32(666);
+        BundleInfo2 bundleInfo2;
+        bundleInfo2.name = "name";
+        bundleInfo2.versionCode = 1;
+        auto str = GetJsonStrFromInfo<BundleInfo2>(bundleInfo2);
+        APP_LOGD("json = %{public}s", str.c_str());
+        data.WriteString16(Str8ToStr16(str));
+
+        sptr<ServiceCenterCallback> callback(new (std::nothrow) ServiceCenterCallback());
+        data.WriteRemoteObject(callback);
+
+        sptr<IRemoteObject> remoteObject = AbilityManagerHelper::GetInstance()->GetRemoteObject();
+        if (remoteObject != nullptr) {
+            APP_LOGD("remoteObject SendRequest");
+            int32_t ret = remoteObject->SendRequest(1, data, reply, option);
+            APP_LOGD("end, resultCode = %{public}d", ret);
+        } else {
+            APP_LOGD("remoteObject is nullptr");
+        }
+    } else {
+        APP_LOGD("ConnectAbility false");
+    }
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
