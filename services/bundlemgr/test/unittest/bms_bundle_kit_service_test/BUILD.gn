@@ -94,14 +94,17 @@ ohos_unittest("BmsBundleKitServiceTest") {
   deps += bundle_install_deps
 
   external_deps = [
+    "ability_base:want",
     "ability_runtime:app_manager",
-    "bundle_framework:appexecfwk_base",
+    "appverify:libhapverify",
     "bundle_framework:appexecfwk_core",
     "battery_manager_native:batterysrv_client",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",
     "device_manager_base:devicemanagersdk",
     "display_manager_native:displaymgr",
+    "distributeddatamgr:distributeddata_inner",
+    "eventhandler:libeventhandler",
     "hicollie_native:libhicollie",
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
@@ -109,6 +112,8 @@ ohos_unittest("BmsBundleKitServiceTest") {
     "os_account_standard:os_account_innerkits",
     "power_manager_native:powermgr_client",
     "resmgr_standard:global_resmgr",
+    "safwk:system_ability_fwk",
+    "samgr_standard:samgr_proxy",
     "sensor:sensor_interface_native",
     "startup_l2:syspara",
   ]
