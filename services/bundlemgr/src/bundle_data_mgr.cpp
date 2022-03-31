@@ -994,10 +994,10 @@ bool BundleDataMgr::GetCallingInfo(const int uid, InnerBundleInfo &innerBundleIn
     return true;
 }
 
-int ExistBundleNameInCallingBundles(std::string bundlename, std::vector<std::string> &callingBundleNames)
+int ExistBundleNameInCallingBundles(std::string &bundleName, std::vector<std::string> &callingBundleNames)
 {
     for (auto bundleNameItem : callingBundleNames) {
-        if (bundleNameItem == bundlename) {
+        if (bundleNameItem == bundleName) {
             return EXIST_BUNDLE_NAME;
         }
     }
