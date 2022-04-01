@@ -125,6 +125,11 @@ public:
      */
     bool GenerateUidAndGid(InnerBundleUserInfo &innerBundleUserInfo);
     /**
+     * @brief Recycle uid and gid .
+     * @param info Indicates the InnerBundleInfo object.
+     */
+    void RecycleUidAndGid(const InnerBundleInfo &info);
+    /**
      * @brief Generate cloned uid by cloned bundle.
      * @param info Indicates the InnerBundleInfo object.
      * @return Returns true if this function is successfully called; returns false otherwise.
@@ -682,6 +687,16 @@ public:
     std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) const;
 #endif
+    void SaveSandboxAppInfo(const InnerBundleInfo &info, const int32_t &appIndex);
+    void DeleteSandboxAppInfo(const std::string &bundleName, const int32_t &appIndex);
+    bool GetSandboxAppBundleInfo(
+        const std::string &bundleName, const int32_t &appIndex, const int32_t &userId, BundleInfo &info) const;
+    int32_t GenerateSandboxAppIndex(const std::string &bundleName);
+    bool DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex);
+    std::unordered_map<std::string, InnerBundleInfo> GetSandboxAppInfoMap() const;
+    bool GetSandboxAppInfo(
+        const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info) const;
+
 private:
     /**
      * @brief Init transferStates.
@@ -719,11 +734,6 @@ private:
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool RestoreUidAndGid();
-    /**
-     * @brief Recycle uid and gid .
-     * @param info Indicates the InnerBundleInfo object.
-     */
-    void RecycleUidAndGid(const InnerBundleInfo &info);
     /**
      * @brief Implicit query abilityInfos by the given Want.
      * @param want Indicates the information of the ability.
@@ -767,6 +777,8 @@ private:
     mutable std::mutex permissionsChangedLock_;
     mutable std::mutex multiUserIdSetMutex_;
     mutable std::mutex preInstallInfoMutex_;
+    mutable std::shared_mutex sandboxAppMutex_;
+    mutable std::mutex sandboxAppIndexMapMutex_;
     bool initialUserFlag_ = false;
     // using for locking by bundleName
     std::unordered_map<std::string, std::mutex> bundleMutexMap_;
@@ -794,6 +806,9 @@ private:
     // map<uid, callback>.
     std::map<int32_t, std::set<sptr<OnPermissionChangedCallback>>> permissionsCallbacks_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
+    // key: bundleName_appindex
+    std::unordered_map<std::string, InnerBundleInfo> sandboxAppInfos_;
+    std::unordered_map<std::string, std::set<int32_t>> sandboxAppIndexMap_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

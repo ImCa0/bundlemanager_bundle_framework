@@ -223,6 +223,10 @@ constexpr std::string_view ABILTY_NAME = "abilityName";
 const std::string HMDFS_CONFIG_PATH {"/config/hmdfs/"};
 const std::string BUNDLE_ID_FILE = { "bid" };
 const std::string PATH_SEPERATE {"/"};
+
+// sandbox application
+const std::string SANDBOX_APP_INDEX = "sandbox_app_index";
+const int32_t INITIAL_APP_INDEX = 0;
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

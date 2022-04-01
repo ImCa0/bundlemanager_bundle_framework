@@ -544,6 +544,9 @@ private:
     ErrCode HandleGetAbilityPixelMapIcon(Parcel &data, Parcel &reply);
 #endif
     ErrCode HandleGetAbilityInfo(Parcel &data, Parcel &reply);
+
+    ErrCode HandleGetSandboxAppBundleInfo(Parcel &data, Parcel &reply);
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

@@ -35,6 +35,21 @@ public:
     BaseBundleInstaller();
     virtual ~BaseBundleInstaller();
 
+    /**
+     * @brief The main function for sandbox app installing.
+     * @param bundleName Indicates the bundleName of the sandbox application to install.
+     * @param userId Indicates the sandbox app will be installed under which user id.
+     * @return Returns ERR_OK if the sandbox app install successfully; returns error code otherwise.
+     */
+    ErrCode InstallSandboxApp(const std::string &bundleName, const int32_t &userId);
+    /**
+     * @brief The main function for sandbox app uninstalling.
+     * @param bundleName Indicates the bundleName of the sandbox application to uninstall.
+     * @param userId Indicates the sandbox app will be uninstalled under which user id.
+     * @return Returns ERR_OK if the sandbox app uninstall successfully; returns error code otherwise.
+     */
+    ErrCode UninstallSandboxApp(const std::string &bundleName, const int32_t &appIndex, const int32_t &userId);
+
 protected:
     enum class InstallerState {
         INSTALL_START,
@@ -45,11 +60,17 @@ protected:
         INSTALL_PERMS_REQ = 25,
         INSTALL_VERSION_AND_BUNDLENAME_CHECKED = 30,
         INSTALL_CREATDIR = 40,
+        INSTALL_REMOVE_SANDBOX_APP = 50,
         INSTALL_EXTRACTED = 60,
         INSTALL_INFO_SAVED = 80,
         INSTALL_RENAMED = 90,
         INSTALL_SUCCESS = 100,
         INSTALL_FAILED,
+    };
+
+    enum class SandboxInstallType : uint32_t {
+        INSTALL = 0,
+        UNINSTALL,
     };
 
     /**
@@ -130,6 +151,7 @@ protected:
      * @brief Reset install properties.
      */
     void ResetInstallProperties();
+
 private:
     /**
      * @brief The real procedure for system and normal bundle install.
@@ -389,7 +411,7 @@ private:
      * @param installParam Indicates the installParam of the bundle.
      * @return Returns userId.
      */
-    int32_t GetUserId(const InstallParam& installParam) const;
+    int32_t GetUserId(const int32_t &userId) const;
     /**
      * @brief Remove bundle user data.
      * @param innerBundleInfo Indicates the innerBundleInfo of the bundle.
@@ -403,7 +425,9 @@ private:
      * @return Returns ERR_OK if result is ok; returns error code otherwise.
      */
     ErrCode CreateBundleUserData(InnerBundleInfo &innerBundleInfo);
+
     bool verifyUriPrefix(const InnerBundleInfo &info, int32_t userId, bool isUpdate = false) const;
+
 private:
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
@@ -415,6 +439,11 @@ private:
     ErrCode GrantRequestPermissions(const InnerBundleInfo &info, const uint32_t tokenId);
     ErrCode UpdateDefineAndRequestPermissions(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo);
     ErrCode SetDirApl(const InnerBundleInfo &info);
+    ErrCode CreateSandboxDataDir(InnerBundleInfo &info, const int32_t &uid, const int32_t &appIndex) const;
+    ErrCode NotifySandboxAppStatus(const InnerBundleInfo &info, const int32_t &uid,
+        const SandboxInstallType &type) const;
+    void SandboxAppRollBack(InnerBundleInfo &info, const int32_t &userId);
+    ErrCode UninstallAllSandboxApps(const std::string &bundleName);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called

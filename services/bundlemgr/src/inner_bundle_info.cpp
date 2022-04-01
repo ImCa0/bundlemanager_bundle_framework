@@ -25,7 +25,6 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-
 const std::string IS_SUPPORT_BACKUP = "isSupportBackup";
 const std::string APP_TYPE = "appType";
 const std::string UID = "uid";
@@ -93,6 +92,7 @@ const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos_";
 const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos_";
 const std::string ALLOWED_ACLS = "allowedAcls";
 const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
+const std::string APP_INDEX = "appIndex";
 
 const std::string NameAndUserIdToKey(const std::string &bundleName, int32_t userId)
 {
@@ -422,6 +422,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[BUNDLE_IS_NEW_VERSION] = isNewVersion_;
     jsonObject[BUNDLE_BASE_EXTENSION_INFOS] = baseExtensionInfos_;
     jsonObject[BUNDLE_EXTENSION_SKILL_INFOS] = extensionSkillInfos_;
+    jsonObject[APP_INDEX] = appIndex_;
 }
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
@@ -1177,6 +1178,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int>(jsonObject,
+        jsonObjectEnd,
+        APP_INDEX,
+        appIndex_,
+        JsonType::NUMBER,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerBundleInfo from database error, error code : %{public}d", parseResult);
         return parseResult;
@@ -1595,32 +1604,7 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 std::string InnerBundleInfo::ToString() const
 {
     nlohmann::json j;
-    j[IS_SUPPORT_BACKUP] = isSupportBackup_;
-    j[APP_TYPE] = appType_;
-    j[UID] = uid_;
-    j[GID] = gid_;
-    j[BASE_DATA_DIR] = baseDataDir_;
-    j[BUNDLE_STATUS] = bundleStatus_;
-    j[ALLOWED_ACLS] = allowedAcls_;
-    j[BASE_APPLICATION_INFO] = baseApplicationInfo_;
-    j[BASE_BUNDLE_INFO] = baseBundleInfo_;
-    j[BASE_ABILITY_INFO] = baseAbilityInfos_;
-    j[INNER_MODULE_INFO] = innerModuleInfos_;
-    j[SKILL_INFOS] = skillInfos_;
-    j[USER_ID] = userId_;
-    j[MAIN_ABILITY] = mainAbility_;
-    j[MAIN_ABILITY_NAME] = mainAbilityName_;
-    j[APP_FEATURE] = appFeature_;
-    j[HAS_ENTRY] = hasEntry_;
-    j[MODULE_FORMS] = formInfos_;
-    j[MODULE_SHORTCUT] = shortcutInfos_;
-    j[NEW_BUNDLE_NAME] = newBundleName_;
-    j[MODULE_COMMON_EVENT] = commonEvents_;
-    j[INSTALL_MARK] = mark_;
-    j[INNER_BUNDLE_USER_INFOS] = innerBundleUserInfos_;
-    j[BUNDLE_IS_NEW_VERSION] = isNewVersion_;
-    j[BUNDLE_BASE_EXTENSION_INFOS] = baseExtensionInfos_;
-    j[BUNDLE_EXTENSION_SKILL_INFOS] = extensionSkillInfos_;
+    ToJson(j);
     return j.dump();
 }
 

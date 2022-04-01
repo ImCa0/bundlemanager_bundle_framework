@@ -52,6 +52,11 @@ public:
      * @param info Indicates the bundle info of the application.
      */
     void DeleteBundleInfoFromStorage(const InnerBundleInfo &info);
+    /**
+     * @brief to remove the sandbox data dir when the bms service inits
+     * @param bundleName indicates the bundle name of the application.
+     */
+    void RemoveSandboxAppDataDir(const std::string &bundleName);
 private:
     std::weak_ptr<BundleDataStorageDatabase> dataStorage_;
 };

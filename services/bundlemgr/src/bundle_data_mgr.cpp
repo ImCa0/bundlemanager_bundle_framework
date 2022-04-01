@@ -321,13 +321,13 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         oldInfo.updateCommonHapInfo(newInfo);
         oldInfo.UpdateModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (dataStorage_->DeleteStorageBundleInfo(oldInfo)) {
-            if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-                APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
-                bundleInfos_.at(bundleName) = oldInfo;
-                return true;
-            }
+        if (!dataStorage_->SaveStorageBundleInfo(oldInfo)) {
+            APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
+            return false;
         }
+        APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
+        bundleInfos_.at(bundleName) = oldInfo;
+        return true;
     }
     return false;
 }
@@ -1527,6 +1527,160 @@ std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std
 }
 #endif
 
+void BundleDataMgr::SaveSandboxAppInfo(const InnerBundleInfo &info, const int32_t &appIndex)
+{
+    APP_LOGD("SaveSandboxAppInfo begin");
+    std::string bundleName = info.GetBundleName();
+    if (bundleName.empty()) {
+        APP_LOGE("SaveSandboxAppInfo bundleName is empty");
+        return;
+    }
+    std::string key = bundleName + Constants::FILE_UNDERLINE + std::to_string(appIndex);
+    std::unique_lock<std::shared_mutex> lock(sandboxAppMutex_);
+    if (sandboxAppInfos_.find(key) == sandboxAppInfos_.end()) {
+        sandboxAppInfos_.emplace(key, info);
+        APP_LOGD("save sandbox app %{public}s info successfully", key.c_str());
+        return;
+    }
+    sandboxAppInfos_[key] = info;
+    APP_LOGD("save sandbox app %{public}s info successfully", key.c_str());
+}
+
+void BundleDataMgr::DeleteSandboxAppInfo(const std::string &bundleName, const int32_t &appIndex)
+{
+    APP_LOGD("DeleteSandboxAppInfo begin");
+    if (bundleName.empty()) {
+        APP_LOGE("DeleteSandboxAppInfo bundleName is empty");
+        return;
+    }
+    auto key = bundleName + Constants::FILE_UNDERLINE + std::to_string(appIndex);
+    std::unique_lock<std::shared_mutex> lock(sandboxAppMutex_);
+    auto it = sandboxAppInfos_.find(key);
+    if (it == sandboxAppInfos_.end()) {
+        APP_LOGE("delete sandbox app info failed due to no sandbox app in the dataMgr");
+        return;
+    }
+    sandboxAppInfos_.erase(it);
+    APP_LOGD("delete sandbox app %{public}s info successfully", key.c_str());
+}
+
+bool BundleDataMgr::GetSandboxAppInfo(
+    const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info) const
+{
+    APP_LOGD("GetSandboxAppInfo begin");
+    if (bundleName.empty()) {
+        APP_LOGE("GetSandboxAppInfo bundleName is empty");
+        return false;
+    }
+    if (appIndex <= Constants::INITIAL_APP_INDEX) {
+        APP_LOGE("GetSandboxAppInfo appIndex is invalid");
+        return false;
+    }
+    userId = GetUserId(userId);
+    if (userId == Constants::INVALID_USERID) {
+        APP_LOGE("GetSandboxAppInfo userId is invalid");
+        return false;
+    }
+    auto key = bundleName + Constants::FILE_UNDERLINE + std::to_string(appIndex);
+
+    {
+        std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
+        auto it = sandboxAppInfos_.find(key);
+        if (it == sandboxAppInfos_.end()) {
+            APP_LOGE("GetSandboxAppInfo no sandbox app info can be found");
+            return false;
+        }
+        info = it->second;
+    }
+
+    APP_LOGD("GetSandboxAppInfo finish");
+    return true;
+}
+
+bool BundleDataMgr::GetSandboxAppBundleInfo(
+    const std::string &bundleName, const int32_t &appIndex, const int32_t &userId, BundleInfo &info) const
+{
+    APP_LOGD("GetSandboxAppBundleInfo begin");
+    InnerBundleInfo innerBundleInfo;
+    int32_t requestUserId = userId;
+    if (!GetSandboxAppInfo(bundleName, appIndex, requestUserId, innerBundleInfo)) {
+        APP_LOGE("GetSandboxAppBundleInfo get sandbox app info failed");
+        return false;
+    }
+    InnerBundleUserInfo userInfo;
+    if (!innerBundleInfo.GetInnerBundleUserInfo(requestUserId, userInfo)) {
+        APP_LOGE("the origin application is not installed at current user");
+        return false;
+    }
+
+    innerBundleInfo.GetBundleInfo(
+        BundleFlag::GET_BUNDLE_DEFAULT |
+        BundleFlag::GET_BUNDLE_WITH_ABILITIES |
+        BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION |
+        BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO, info, requestUserId);
+    APP_LOGD("GetSandboxAppBundleInfo successfully");
+    return true;
+}
+
+int32_t BundleDataMgr::GenerateSandboxAppIndex(const std::string &bundleName)
+{
+    APP_LOGD("GenerateSandboxAppIndex begin");
+    if (bundleName.empty()) {
+        APP_LOGE("GenerateSandboxAppIndex bundleName is empty");
+        return Constants::INITIAL_APP_INDEX;
+    }
+    std::unique_lock<std::mutex> lock(sandboxAppIndexMapMutex_);
+    auto it = sandboxAppIndexMap_.find(bundleName);
+    if (it == sandboxAppIndexMap_.end() || it->second.empty()) {
+        std::set<int32_t> innerSet { Constants::INITIAL_APP_INDEX + 1 };
+        sandboxAppIndexMap_.emplace(bundleName, innerSet);
+        APP_LOGD("GenerateSandboxAppIndex successfully");
+        return Constants::INITIAL_APP_INDEX + 1;
+    }
+
+    int32_t pre = Constants::INITIAL_APP_INDEX;
+    for (auto index = it->second.begin(); index != it->second.end(); ++index) {
+        if (*index == pre + 1) {
+            pre++;
+            continue;
+        }
+        break;
+    }
+
+    it->second.insert(pre + 1);
+    APP_LOGD("GenerateSandboxAppIndex successfully");
+    return pre + 1;
+}
+
+bool BundleDataMgr::DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex)
+{
+    APP_LOGD("DeleteSandboxAppIndex begin");
+    if (bundleName.empty()) {
+        APP_LOGE("DeleteSandboxAppIndex bundleName is empty");
+        return false;
+    }
+    std::unique_lock<std::mutex> lock(sandboxAppIndexMapMutex_);
+    auto it = sandboxAppIndexMap_.find(bundleName);
+    if (it == sandboxAppIndexMap_.end() || it->second.empty()) {
+        APP_LOGE("no sandbox app can be found %{public}s", bundleName.c_str());
+        return false;
+    }
+    auto itt = it->second.find(appIndex);
+    if (itt == it->second.end()) {
+        APP_LOGE("no sandbox app index can be found %{public}d", appIndex);
+        return false;
+    }
+    it->second.erase(itt);
+    APP_LOGD("DeleteSandboxAppIndex successfully");
+    return true;
+}
+
+std::unordered_map<std::string, InnerBundleInfo> BundleDataMgr::GetSandboxAppInfoMap() const
+{
+    std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
+    return sandboxAppInfos_;
+}
+
 bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
     APP_LOGD("RegisterBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
@@ -2660,7 +2814,7 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
     for (auto moduleResPath : bundleInfo.moduleResPaths) {
         if (!moduleResPath.empty()) {
-            APP_LOGE("DistributedBms::InitResourceManager, moduleResPath: %{private}s", moduleResPath.c_str());
+            APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{private}s", moduleResPath.c_str());
             if (!resourceManager->AddResource(moduleResPath.c_str())) {
                 APP_LOGE("DistributedBms::InitResourceManager AddResource failed");
             }
