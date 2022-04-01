@@ -25,6 +25,7 @@
 #include "bundle_status_callback_death_recipient.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
+#include "fa_service_code.h"
 #include "free_install_params_map.h"
 #include "installd/installd_operator.h"
 #include "ipc_skeleton.h"
@@ -36,7 +37,7 @@
 namespace OHOS {
 namespace AppExecFwk {
 const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.aafwk.IAtomicServiceStatusCallback";
-constexpr uint32_t IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE = 0;
+constexpr uint32_t IATOMIC_SERVICE_STATUS_CALLBACK_ON_FREE_INSTALL_DONE = 0;
 constexpr uint32_t CALLING_TYPE_HARMONY = 2;
 constexpr uint32_t EXIST_BUNDLE_NAME = 0;
 constexpr uint32_t NO_EXIST_BUNDLE_NAME = 1;
@@ -1047,7 +1048,7 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     MessageParcel reply;
     MessageOption option;
     data.WriteInterfaceToken(ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN);
-    data.WriteInt32(QUERY_ABILITY_FAILED);
+    data.WriteInt32(FAServiceResultCode::FREE_INSTALL_OK);
     data.WriteParcelable(&want);
     data.WriteInt32(userId);
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -1083,7 +1084,7 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
         connectAbilityMgr_->UpgradeInstallSafely(*targetAbilityInfo, want, nullptr, userId);
         return true;
     }
-    callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
+    callBack->SendRequest(IATOMIC_SERVICE_STATUS_CALLBACK_ON_FREE_INSTALL_DONE, data, reply, option);
     return true;
 }
 
