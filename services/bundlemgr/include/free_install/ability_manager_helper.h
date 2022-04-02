@@ -16,6 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_ABILITY_MANAGER_HELPER_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_ABILITY_MANAGER_HELPER_H
 
+#include <list>
 #include <semaphore.h>
 #include <string>
 
@@ -47,12 +48,15 @@ public:
     }
 private:
     bool GetAbilityMgrProxy();
+    void PostAll();
     ConnectState connectState_ = ConnectState::DISCONNECTED;
-    sem_t sem_;
+    std::list<sem_t> semList_;
+    // sem_t sem_;
 
     int count = 0;
 
     std::mutex mutex_;
+    std::mutex semListmutex_;
     sptr<AAFwk::IAbilityManager> abilityMgr_;
     sptr<IRemoteObject> remoteObject_ = nullptr;
     // sptr<AbilityManagerDeathRecipient> deathRecipient_;

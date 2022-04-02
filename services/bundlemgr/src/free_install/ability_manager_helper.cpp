@@ -26,15 +26,20 @@ bool AbilityManagerHelper::ConnectAbility(const Want &want, const sptr<IRemoteOb
 {
     count++;
     APP_LOGI("testtest count = %{public}d", count);
-    if (count != 20) {
+    if (count < 20) {
         APP_LOGI("testtest flag == true");
         return false;
     }
-    APP_LOGI("enter, target bundle = %{public}s", want.GetBundle().c_str());
+    APP_LOGI("ConnectAbility start target bundle = %{public}s", want.GetBundle().c_str());
     std::lock_guard<std::mutex> lock(mutex_);
-    sem_init(&sem_, 0, 0);
+    APP_LOGI("ConnectAbility lock");
+
     if (connectState_ == ConnectState::CONNECTING) {
-        sem_wait(&sem_);
+        APP_LOGI("ConnectAbility await start ConnectState::CONNECTING");
+        sem_t sem;
+        sem_init(&sem, 0, 0);
+        semList_.emplace_back(sem);
+        sem_wait(&sem);
         APP_LOGI("ConnectAbility await end ConnectState::CONNECTING");
     } else if (connectState_ == ConnectState::DISCONNECTED) {
         connectState_ = ConnectState::CONNECTING;
@@ -42,12 +47,15 @@ bool AbilityManagerHelper::ConnectAbility(const Want &want, const sptr<IRemoteOb
             APP_LOGE("failed to get ability manager proxy!");
             return false;
         }
-        sptr<ServiceCenterConnection> connection(new (std::nothrow) ServiceCenterConnection(connectState_, sem_));
+        sem_t sem;
+        sem_init(&sem, 0, 0);
+        sptr<ServiceCenterConnection> connection(new (std::nothrow) ServiceCenterConnection(connectState_, sem));
         int result = abilityMgr_->ConnectAbility(want, connection, callerToken);
         if (result == ERR_OK) {
             if (connectState_ != ConnectState::CONNECTED) {
                 APP_LOGI("ConnectAbility await start ConnectState::DISCONNECTED");
-                sem_wait(&sem_);
+                sem_wait(&sem);
+                semList_.emplace_back(sem);
                 remoteObject_ = connection->GetRemoteObject();
                 if (remoteObject_ == nullptr) {
                     APP_LOGE("remoteObject_ is nullptr");
@@ -59,12 +67,23 @@ bool AbilityManagerHelper::ConnectAbility(const Want &want, const sptr<IRemoteOb
         }
     }
 
+    PostAll();
+
+    APP_LOGI("ConnectAbility end");
     if (connectState_ == ConnectState::CONNECTED) {
         return true;
     } else {
         connectState_ = ConnectState::DISCONNECTED;
         return false;
     }
+}
+
+void AbilityManagerHelper::PostAll()
+{
+    for (auto sem : semList_) {
+        sem_post(&sem);
+    }
+    semList_.clear();
 }
 
 bool AbilityManagerHelper::GetAbilityMgrProxy()
