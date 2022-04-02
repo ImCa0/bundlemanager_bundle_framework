@@ -1027,7 +1027,7 @@ bool BundleDataMgr::GetTargetAbilityInfo(const Want &want, InnerBundleInfo &inne
     targetInfo->callingUid = IPCSkeleton::GetCallingUid();
     targetInfo->callingAppType = CALLING_TYPE_HARMONY;
     targetAbilityInfo->targetInfo = *targetInfo;
-    this->GetCallingInfo(IPCSkeleton::GetCallingUid(), innerBundleInfo, callingBundleNames, callingAppids);
+    this->GetCallingInfo(innerBundleInfo, callingBundleNames, callingAppids);
     targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
     targetInfo->callingBundleNames = callingBundleNames;
     targetInfo->callingAppIds = callingAppids;
