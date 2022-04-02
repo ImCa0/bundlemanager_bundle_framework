@@ -632,26 +632,26 @@ bool BundleMgrProxy::QueryAbilityInfo(const Want &want, int32_t flags, int32_t u
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to QueryAbilityInfo due to write MessageParcel fail");
+        APP_LOGE("fail to QueryAbilityInfo due to write MessageParcel");
         return false;
     }
     if (!data.WriteParcelable(&want)) {
-        APP_LOGE("fail to QueryAbilityInfo due to write want fail");
+        APP_LOGE("fail to QueryAbilityInfo due to write want");
         return false;
     }
 
     if (!data.WriteInt32(flags)) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        APP_LOGE("fail to QueryAbilityInfo due to write userId");
         return false;
     }
 
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        APP_LOGE("fail to QueryAbilityInfo due to write userId");
         return false;
     }
 
-    if (!data.WriteParcelable(callBack)) {
-        APP_LOGE("fail to callBack, for write parcel failed");
+    if (!data.WriteObject(callBack)) {
+        APP_LOGE("fail to QueryAbilityInfo due to write callBack");
         return false;
     }
 

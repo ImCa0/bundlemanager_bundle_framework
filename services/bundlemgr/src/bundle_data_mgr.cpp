@@ -984,12 +984,11 @@ bool BundleDataMgr::GetBundleInfos(
     return find;
 }
 
-bool BundleDataMgr::GetCallingInfo(const int uid, InnerBundleInfo &innerBundleInfo,
+void BundleDataMgr::GetCallingInfo(InnerBundleInfo &innerBundleInfo,
     std::vector<std::string> &bundleNames, std::vector<std::string> &callingAppIds) const
 {
     bundleNames.emplace_back(innerBundleInfo.GetBundleName());
     callingAppIds.emplace_back(innerBundleInfo.GetBaseBundleInfo().appId);
-    return true;
 }
 
 int ExistBundleNameInCallingBundles(std::string &bundleName, std::vector<std::string> &callingBundleNames)
@@ -1028,9 +1027,7 @@ bool BundleDataMgr::GetTargetAbilityInfo(const Want &want, InnerBundleInfo &inne
     targetInfo->callingUid = IPCSkeleton::GetCallingUid();
     targetInfo->callingAppType = CALLING_TYPE_HARMONY;
     targetAbilityInfo->targetInfo = *targetInfo;
-    if (!this->GetCallingInfo(IPCSkeleton::GetCallingUid(), innerBundleInfo, callingBundleNames, callingAppids)) {
-        return false;
-    }
+    this->GetCallingInfo(IPCSkeleton::GetCallingUid(), innerBundleInfo, callingBundleNames, callingAppids);
     targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
     targetInfo->callingBundleNames = callingBundleNames;
     targetInfo->callingAppIds = callingAppids;
@@ -1063,21 +1060,15 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     freeInstallParams->userId = userId;
     bool getInnerBundleInfoWithFlags = GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, userId);
     bool getTargetAbilityInfo = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
-    if (!getInnerBundleInfoWithFlags || !getTargetAbilityInfo) {
+    bool QueryAbilityInfo = this->QueryAbilityInfo(want, flags, userId, abilityInfo);
+    if (!getInnerBundleInfoWithFlags || !getTargetAbilityInfo || QueryAbilityInfo) {
         freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL;
         freeInstallParamsMap->PutFreeInstallParamsMap(targetInfo->transactId, *freeInstallParams);
         APP_LOGD("QueryAbilityInfo SilentInstallSafely");
         connectAbilityMgr_->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
         return false;
     }
-    if (!(this->QueryAbilityInfo(want, flags, userId, abilityInfo))) {
-        freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL;
-        freeInstallParamsMap->PutFreeInstallParamsMap(targetInfo->transactId, *freeInstallParams);
-        APP_LOGD("QueryAbilityInfo SilentInstallSafely");
-        connectAbilityMgr_->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
-        return false;
-    }
-    if (innerBundleInfo.GetApplicationNeedUpdate(abilityInfo.moduleName)) {
+    if (innerBundleInfo.GetModuleNeedUpdate(abilityInfo.moduleName)) {
         freeInstallParams->faServiceFunction = FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL;
         freeInstallParamsMap->PutFreeInstallParamsMap(targetInfo->transactId, *freeInstallParams);
         APP_LOGD("QueryAbilityInfo UpgradeInstallSafely");
@@ -1088,23 +1079,21 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     return true;
 }
 
-void BundleDataMgr::UpgradeAtomicService(const AbilityInfo &abilityInfo,
-    const sptr<IRemoteObject> &callBack, int32_t userId) const
+void BundleDataMgr::UpgradeAtomicService(const Want want, int32_t userId) const
 {
     APP_LOGD("start UpgradeAtomicService");
-    auto infoItem = bundleInfos_.find(abilityInfo.bundleName);
+    ElementName element = want.GetElement();
+    std::string bundleName = element.GetBundleName();
+    auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return;
     }
-    auto innerBundleInfo = infoItem->second.find(Constants::CURRENT_DEVICE_ID);
-    if (innerBundleInfo == infoItem->second.end()) {
-        return;
-    }
+    InnerBundleInfo innerBundleInfo = infoItem->second;
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
     std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_ = bms->GetConnectAbility();
     sptr<TargetAbilityInfo> targetAbilityInfo = new TargetAbilityInfo();
-    targetAbilityInfo->version = (innerBundleInfo->second).GetVersionCode();
-    Want want;
+    targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
     connectAbilityMgr_->UpgradeCheckSafely(*targetAbilityInfo, want, nullptr, userId);
     return;
 }
@@ -1609,7 +1598,7 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
     return false;
 }
 
-bool BundleDataMgr::SetApplicationNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate)
+bool BundleDataMgr::SetModuleNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate)
 {
     APP_LOGD("SetAbilityEnabled %{public}d", isNeedUpdate);
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -1618,9 +1607,9 @@ bool BundleDataMgr::SetApplicationNeedUpdate(std::string bundleName, std::string
         return false;
     }
     InnerBundleInfo newInfo = infoItem->second;
-    newInfo.SetApplicationNeedUpdate(moduleName, isNeedUpdate);
+    newInfo.SetModuleNeedUpdate(moduleName, isNeedUpdate);
     if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
-        return newInfo.SetApplicationNeedUpdate(moduleName, isNeedUpdate);
+        return newInfo.SetModuleNeedUpdate(moduleName, isNeedUpdate);
     }
     APP_LOGD("dataStorage SetAbilityEnabled %{public}s failed", bundleName.c_str());
     return false;

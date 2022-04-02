@@ -1936,7 +1936,7 @@ ErrCode BundleMgrHost::HandleQueryAbilityInfoWithCallback(Parcel &data, Parcel &
     }
     int32_t flags = data.ReadInt32();
     int32_t userId = data.ReadInt32();
-    sptr<IRemoteObject> object = data.ReadParcelable<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
     AbilityInfo info;
     bool ret = QueryAbilityInfo(*want, flags, userId, info, object);
     if (!reply.WriteBool(ret)) {

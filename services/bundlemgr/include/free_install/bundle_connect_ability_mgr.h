@@ -17,8 +17,8 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_BUNDLE_CONNECT_ABILITY_H
 
 #include <iremote_broker.h>
-#include <semaphore.h>
 #include <mutex>
+#include <semaphore.h>
 #include <string>
 
 #include "ability_connect_callback_interface.h"

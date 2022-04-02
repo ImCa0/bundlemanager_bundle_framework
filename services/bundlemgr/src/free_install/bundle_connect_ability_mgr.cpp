@@ -302,7 +302,7 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
     if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
         (freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_SILENT_INSTALL||
         freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_INSTALL)) {
-        bms->GetDataMgr()->SetApplicationNeedUpdate(bundleName, moduleName, false);
+        bms->GetDataMgr()->SetModuleNeedUpdate(bundleName, moduleName, false);
         SendCallBack(FAServiceResultCode::FREE_INSTALL_OK, freeInstallParams.want,
             freeInstallParams.userId, installResult.result.transactId);
         freeInstallParamsMap->RemoveFreeInstallParamsMap(installResult.result.transactId);
@@ -314,7 +314,7 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
     }
     if (resultCode == FAServiceResultCode::FREE_INSTALL_OK&&
         freeInstallParams.faServiceFunction == FAServiceFunction::FA_SERVICE_CONNECT_UPGRADE_CHECK) {
-        bms->GetDataMgr()->SetApplicationNeedUpdate(bundleName, moduleName, true);
+        bms->GetDataMgr()->SetModuleNeedUpdate(bundleName, moduleName, true);
     }
     APP_LOGD("OnFACall, end ");
 }

@@ -238,7 +238,7 @@ public:
      * @param callingAppids Indicates the ids of teh calling app.
      * @return Returns true if get callingInfo successfully; returns false otherwise.
      */
-    bool GetCallingInfo(const int uid, InnerBundleInfo &innerBundleInfo,
+    void GetCallingInfo(InnerBundleInfo &innerBundleInfo,
         std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds) const;
     /**
      * @brief Obtains the target ability Info object which will be send to FA service center.
@@ -417,7 +417,7 @@ public:
      * @param isNeedUpdate need update atomic service.
      * @return set status successfully
      */
-    bool SetApplicationNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate);
+    bool SetModuleNeedUpdate(std::string bundleName, std::string moduleName, bool isNeedUpdate);
 
     /**
      * @brief Obtains the icon of a specified ability through the proxy object.

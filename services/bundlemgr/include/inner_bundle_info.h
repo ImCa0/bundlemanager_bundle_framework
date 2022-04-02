@@ -1117,14 +1117,14 @@ public:
      * @param isNeedUpdate Indicates the module is need update or not.
      * @return Return true if set data successfully.
      */
-    bool SetApplicationNeedUpdate(std::string moduleName, bool isNeedUpdate);
+    bool SetModuleNeedUpdate(std::string moduleName, bool isNeedUpdate);
 
     /**
      * @brief Get the Application Need Recover object
      * @param moduleName Indicates the module name of the application.
      * @return Return whether the application is need update.
      */
-    bool GetApplicationNeedUpdate(std::string moduleName) const;
+    bool GetModuleNeedUpdate(std::string moduleName) const;
 
     /**
      * @brief Obtains configuration information about an application.

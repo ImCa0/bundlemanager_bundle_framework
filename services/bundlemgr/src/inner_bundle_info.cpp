@@ -2046,14 +2046,14 @@ bool InnerBundleInfo::SetAbilityEnabled(const std::string &bundleName,
     return false;
 }
 
-bool InnerBundleInfo::SetApplicationNeedUpdate(std::string moduleName, bool isNeedUpdate)
+bool InnerBundleInfo::SetModuleNeedUpdate(std::string moduleName, bool isNeedUpdate)
 {
     auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
     innerModuleInfo->isNeedUpdate = isNeedUpdate;
     return true;
 }
 
-bool InnerBundleInfo::GetApplicationNeedUpdate(std::string moduleName) const
+bool InnerBundleInfo::GetModuleNeedUpdate(std::string moduleName) const
 {
     auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
     return innerModuleInfo->isNeedUpdate;
