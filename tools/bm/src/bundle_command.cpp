@@ -1584,10 +1584,10 @@ ErrCode BundleManagerShellCommand::RunAsSetRmCommand()
     }
 
     if (result == OHOS::ERR_OK) {
-        if (resultReceiver_ == "" && bundleName.size() == 0) {
+        if (resultReceiver_ == "" && (bundleName.size() == 0 || moduleName.size() == 0)) {
             // 'bm setrm ...' with no  option
             APP_LOGD("'bm setrm' with no option.");
-            resultReceiver_.append(HELP_MSG_NO_BUNDLE_NAME_OPTION + "\n");
+            resultReceiver_.append(HELP_MSG_NO_REMOVABLE_OPTION + "\n");
             result = OHOS::ERR_INVALID_VALUE;
         }
     }
@@ -1704,10 +1704,10 @@ ErrCode BundleManagerShellCommand::RunAsGetRmCommand()
     }
 
     if (result == OHOS::ERR_OK) {
-        if (resultReceiver_ == "" && bundleName.size() == 0) {
+        if (resultReceiver_ == "" && (bundleName.size() == 0 || moduleName.size() == 0)) {
             // 'bm getrm ...' with no  option
             APP_LOGD("'bm getrm' with no option.");
-            resultReceiver_.append(HELP_MSG_NO_BUNDLE_NAME_OPTION + "\n");
+            resultReceiver_.append(HELP_MSG_NO_REMOVABLE_OPTION + "\n");
             result = OHOS::ERR_INVALID_VALUE;
         }
     }
@@ -1733,11 +1733,11 @@ bool BundleManagerShellCommand::SetIsRemovableOperation(
     APP_LOGD("bundleName: %{public}s, moduleName:%{public}s, enable:%{public}d", bundleName.c_str(), moduleName.c_str(),
         enable);
     auto ret = bundleMgrProxy_->SetModuleRemovable(bundleName, moduleName, enable);
+    APP_LOGD("SetModuleRemovable end bundleName: %{public}d", ret);
     if (!ret) {
         APP_LOGE("SetIsRemovableOperation failed");
         return false;
     }
-    APP_LOGD("SetModuleRemovable end bundleName: %{public}s", bundleName.c_str());
     return ret;
 }
 

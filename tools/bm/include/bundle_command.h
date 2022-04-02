@@ -34,7 +34,9 @@ const std::string HELP_MSG = "usage: bm <command> <options>\n"
                              "  clean        clean the bundle data\n"
                              "  enable       enable the bundle\n"
                              "  disable      disable the bundle\n"
-                             "  get          obtain device udid\n";
+                             "  get          obtain device udid\n"
+                             "  getrm        obtain the value of isRemovable by given bundle name and module name\n"
+                             "  setrm        set module isRemovable by given bundle name and module name\n";
 
 const std::string HELP_MSG_INSTALL =
     "usage: bm install <options>\n"
@@ -99,6 +101,7 @@ const std::string HELP_MSG_GET =
 
 const std::string HELP_MSG_SET =
     "usage: bm setrm <options>\n"
+    "eg:bm setrm -m <module-name> -n <bundle-name> -i 1\n"
     "options list:\n"
     "  -h, --help                               list available commands\n"
     "  -n, --bundle-name  <bundle-name>         set isRemovable by moduleNmae and bundleName\n"
@@ -107,6 +110,7 @@ const std::string HELP_MSG_SET =
 
 const std::string HELP_MSG_GET_REMOVABLE =
     "usage: bm getrm <options>\n"
+    "eg:bm getrm -m <module-name> -n <bundle-name> \n"
     "options list:\n"
     "  -h, --help                             list available commands\n"
     "  -n, --bundle-name  <bundle-name>       get isRemovable by moduleNmae and bundleName\n"
@@ -147,6 +151,10 @@ const std::string STRING_GET_REMOVABLE_NG = "error: failed to get removable";
 
 const std::string STRING_SET_REMOVABLE_OK = "set removable is ok";
 const std::string STRING_SET_REMOVABLE_NG = "error: failed to set removable";
+
+const std::string HELP_MSG_NO_REMOVABLE_OPTION =
+    "error: you must specify a bundle name with '-n' or '--bundle-name' \n"
+    "and a module name with '-m' or '--module-name' \n";
 
 const std::string HELP_MSG_DUMP_FAILED = "error: failed to get information and the parameters may be wrong.";
 } // namespace
