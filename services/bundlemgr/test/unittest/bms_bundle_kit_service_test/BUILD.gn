@@ -99,9 +99,9 @@ ohos_unittest("BmsBundleKitServiceTest") {
     "power_manager_native:powermgr_client",
     "resmgr_standard:global_resmgr",
     "safwk:system_ability_fwk",
+    "samgr_standard:samgr_proxy",
     "sensor:sensor_interface_native",
     "startup_l2:syspara",
-    "samgr_standard:samgr_proxy",
     "startup_l2:syspara",
   ]
 
