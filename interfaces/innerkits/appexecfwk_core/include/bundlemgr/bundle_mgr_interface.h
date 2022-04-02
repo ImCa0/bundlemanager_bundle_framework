@@ -733,7 +733,10 @@ public:
      * @param moduleName Indicates the module name to be queried.
      * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
      */
-    virtual bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) = 0;
+    virtual bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName)
+    {
+        return false;
+    }
     /**
      * @brief Set the value of isRemovable based on a given bundle name and module name.
      * @param bundleName Indicates the bundle name to be queried.
@@ -743,7 +746,10 @@ public:
      * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
      */
     virtual bool SetModuleRemovable(
-        const std::string &bundleName, const std::string &moduleName, bool isEnable) = 0;
+        const std::string &bundleName, const std::string &moduleName, bool isEnable)
+    {
+        return false;
+    }
 
     enum class Message {
         GET_APPLICATION_INFO = 0,
