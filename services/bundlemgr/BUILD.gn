@@ -18,6 +18,9 @@ import(
 
 config("bundlemgr_common_config") {
   include_dirs = [
+    "//base/powermgr/display_manager/utils/native/include",
+    "//base/sensors/sensor/interfaces/native/include",
+    "//foundation/aafwk/standard/services/abilitymgr/include",
     "include",
     "//utils/system/safwk/native/include",
   ]
@@ -140,6 +143,7 @@ ohos_shared_library("libbms") {
     "src/bundle_user_mgr_host_impl.cpp",
     "src/distributed_data_storage.cpp",
     "src/hidump_helper.cpp",
+    "src/installd/installd_operator.cpp",
     "src/kvstore_death_recipient_callback.cpp",
     "src/permission_changed_death_recipient.cpp",
     "src/preinstall_data_storage.cpp",
@@ -147,6 +151,7 @@ ohos_shared_library("libbms") {
   ]
 
   sources += bundle_install_sources
+  sources += aging
 
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
@@ -161,24 +166,32 @@ ohos_shared_library("libbms") {
   deps = [
     ":bundle_parser",
     ":parser_common",
+    "${aafwk_path}/frameworks/kits/appkit:appkit_native",
     "${common_path}:libappexecfwk_common",
+    "//base/powermgr/display_manager/service:displaymgrservice",
   ]
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:ability_manager",
     "ability_runtime:app_manager",
+    "ability_runtime:task_dispatcher",
     "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
+    "battery_manager_native:batterysrv_client",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_core",
     "ces_standard:cesfwk_innerkits",
+    "display_manager_native:displaymgr",
     "distributeddatamgr:distributeddata_inner",
     "eventhandler:libeventhandler",
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "os_account_standard:os_account_innerkits",
+    "power_manager_native:powermgr_client",
     "resmgr_standard:global_resmgr",
     "safwk:system_ability_fwk",
     "samgr_standard:samgr_proxy",
