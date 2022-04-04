@@ -51,6 +51,7 @@ const std::string MODULE_DESCRIPTION_ID = "descriptionId";
 const std::string MODULE_LABEL = "label";
 const std::string MODULE_LABEL_ID = "labelId";
 const std::string MODULE_DESCRIPTION_INSTALLATION_FREE = "installationFree";
+const std::string MODULE_IS_NEED_UPDATE = "isNeedUpdate";
 const std::string MODULE_IS_ENTRY = "isEntry";
 const std::string MODULE_METADATA = "metaData";
 const std::string MODULE_COLOR_MODE = "colorMode";
@@ -343,6 +344,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_LABEL, info.label},
         {MODULE_LABEL_ID, info.labelId},
         {MODULE_DESCRIPTION_INSTALLATION_FREE, info.installationFree},
+        {MODULE_IS_NEED_UPDATE, info.isNeedUpdate},
         {MODULE_REQ_CAPABILITIES, info.reqCapabilities},
         {MODULE_ABILITY_KEYS, info.abilityKeys},
         {MODULE_SKILL_KEYS, info.skillKeys},
@@ -552,6 +554,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_DESCRIPTION_INSTALLATION_FREE,
         info.installationFree,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_NEED_UPDATE,
+        info.isNeedUpdate,
         JsonType::BOOLEAN,
         false,
         ProfileReader::parseResult,
@@ -1218,6 +1228,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.supportedModes = baseApplicationInfo_.supportedModes;
     hapInfo.reqCapabilities = it->second.reqCapabilities;
     hapInfo.colorMode = it->second.colorMode;
+    hapInfo.isNeedUpdate = it->second.isNeedUpdate;
 
     hapInfo.bundleName = baseApplicationInfo_.bundleName;
     hapInfo.mainElementName = it->second.mainAbility;
@@ -2099,6 +2110,19 @@ void InnerBundleInfo::SetApplicationEnabled(bool enabled, int32_t userId)
     }
 
     infoItem->second.bundleUserInfo.enabled = enabled;
+}
+
+bool InnerBundleInfo::SetModuleNeedUpdate(std::string moduleName, bool isNeedUpdate)
+{
+    auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    innerModuleInfo->isNeedUpdate = isNeedUpdate;
+    return true;
+}
+
+bool InnerBundleInfo::IsModuleNeedUpdate(std::string moduleName) const
+{
+    auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    return innerModuleInfo->isNeedUpdate;
 }
 
 int32_t InnerBundleInfo::GetResponseUserId(int32_t requestUserId) const
