@@ -954,16 +954,6 @@ public:
         return baseApplicationInfo_.isLauncherApp;
     }
 
-    void SetIsFreeInstallApp(bool isFreeInstall)
-    {
-        baseApplicationInfo_.isFreeInstallApp = isFreeInstall;
-    }
-
-    bool GetIsFreeInstallApp() const
-    {
-        return baseApplicationInfo_.isFreeInstallApp;
-    }
-
     void SetMainAbility(const std::string &mainAbility)
     {
         mainAbility_ = mainAbility;
