@@ -1622,6 +1622,42 @@ bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bun
     return true;
 }
 
+bool BundleDataMgr::SetModuleNeedUpdate(const std::string &bundleName,
+    const std::string &moduleName, const bool isNeedUpdate)
+{
+    APP_LOGD("SetModuleNeedUpdate %{public}d", isNeedUpdate);
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        return false;
+    }
+    InnerBundleInfo newInfo = infoItem->second;
+    newInfo.SetModuleNeedUpdate(moduleName, isNeedUpdate);
+    if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
+        return newInfo.SetModuleNeedUpdate(moduleName, isNeedUpdate);
+    }
+    APP_LOGD("dataStorage SetModuleNeedUpdate %{public}s failed", bundleName.c_str());
+    return false;
+}
+
+bool BundleDataMgr::IsModuleNeedUpdate(const std::string &bundleName, const std::string &moduleName) const
+{
+    APP_LOGD("bundleName is bundleName:%{public}s, moduleName:%{public}s", bundleName.c_str(), moduleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("bundleName or moduleName is empty");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+    InnerBundleInfo newInfo = infoItem->second;
+
+    return newInfo.IsModuleNeedUpdate(moduleName);
+}
+
 void BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
 {
     auto userInfos = info.GetInnerBundleUserInfos();
