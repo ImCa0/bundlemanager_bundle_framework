@@ -25,11 +25,12 @@
 #include "bundle_status_callback_death_recipient.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
-#include "ipc_skeleton.h"
 #include "image_source.h"
+#include "ipc_skeleton.h"
 #include "json_serializer.h"
 #include "nlohmann/json.hpp"
 #include "permission_changed_death_recipient.h"
+#include "service_center_code.h"
 #include "singleton.h"
 
 namespace OHOS {

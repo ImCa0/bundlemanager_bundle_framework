@@ -54,6 +54,7 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   sources += [ "bms_bundle_accesstokenid_test.cpp" ]
 
@@ -76,6 +77,7 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:task_dispatcher",
     "ability_runtime:app_manager",
     "appverify:libhapverify",
     "bundle_framework:appexecfwk_core",

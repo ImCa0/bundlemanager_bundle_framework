@@ -61,6 +61,7 @@ ohos_unittest("BmsBundleUpdaterTest") {
 
   sources += bundle_install_sources
 
+
   sources += [ "bms_bundle_updater_test.cpp" ]
 
   configs = [
@@ -82,8 +83,10 @@ ohos_unittest("BmsBundleUpdaterTest") {
   }
 
   deps += bundle_install_deps
+  sources += free_install
 
   external_deps = [
+  "ability_runtime:task_dispatcher",
     "ability_base:want",
     "ability_runtime:app_manager",
     "appverify:libhapverify",

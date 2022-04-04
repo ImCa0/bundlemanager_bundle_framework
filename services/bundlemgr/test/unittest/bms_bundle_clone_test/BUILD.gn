@@ -54,6 +54,7 @@ ohos_unittest("BmsBundleCloneTest") {
 
   sources += bundle_install_sources
 
+
   sources += [ "bms_bundle_clone_test.cpp" ]
 
   configs = [
@@ -84,6 +85,7 @@ ohos_unittest("BmsBundleCloneTest") {
   deps += bundle_install_deps
 
   external_deps = [
+    "ability_runtime:task_dispatcher",
     "ability_runtime:app_manager",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",

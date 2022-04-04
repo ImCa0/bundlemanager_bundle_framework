@@ -68,6 +68,7 @@ struct InnerModuleInfo {
     std::string srcPath;
     bool isEntry = false;
     bool installationFree = false;
+    bool isRemovable = false;
     MetaData metaData;
     ModuleColorMode colorMode = ModuleColorMode::AUTO;
     Distro distro;
@@ -89,6 +90,7 @@ struct InnerModuleInfo {
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
+    bool isNeedUpdate = false;
 };
 
 struct SkillUri {
@@ -952,6 +954,16 @@ public:
         return baseApplicationInfo_.isLauncherApp;
     }
 
+    void SetIsFreeInstallApp(bool isFreeInstall)
+    {
+        baseApplicationInfo_.isFreeInstallApp = isFreeInstall;
+    }
+
+    bool GetIsFreeInstallApp() const
+    {
+        return baseApplicationInfo_.isFreeInstallApp;
+    }
+
     void SetMainAbility(const std::string &mainAbility)
     {
         mainAbility_ = mainAbility;
@@ -1110,6 +1122,21 @@ public:
      */
     bool SetAbilityEnabled(
         const std::string &bundleName, const std::string &abilityName, bool isEnabled, int32_t userId);
+    /**
+     * @brief Set the Application Need Recover object
+     * @param moduleName Indicates the module name of the application.
+     * @param isNeedUpdate Indicates the module is need update or not.
+     * @return Return true if set data successfully.
+     */
+    bool SetModuleNeedUpdate(std::string moduleName, bool isNeedUpdate);
+
+    /**
+     * @brief Get the Application Need Recover object
+     * @param moduleName Indicates the module name of the application.
+     * @return Return whether the application is need update.
+     */
+    bool IsModuleNeedUpdate(std::string moduleName) const;
+
     /**
      * @brief Obtains configuration information about an application.
      * @param flags Indicates the flag used to specify information contained
