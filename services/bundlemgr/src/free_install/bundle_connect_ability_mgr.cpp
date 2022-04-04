@@ -296,7 +296,7 @@ void BundleConnectAbilityMgr::OnFACall(std::string installResultStr)
     int32_t resultCode = installResult.result.retCode;
     if (resultCode == ServiceCenterResultCode::FREE_INSTALL_DOWNLOADING) {
         APP_LOGD("ServiceCenter is downloading, downloadSize = %{public}d ,totalSize = %{public}d ",
-        installResult.progress.downloadSize, installResult.progress.totalSize);
+            installResult.progress.downloadSize, installResult.progress.totalSize);
         return;
     }
     std::string bundleName = freeInstallParams.want.GetElement().GetBundleName();
@@ -459,7 +459,7 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     freeInstallParams->want = want;
     freeInstallParams->userId = userId;
     bool getInnerBundleInfoWithFlags = bundleDataMgr_->GetInnerBundleInfoWithFlags(bundleName,
-                                           flags, innerBundleInfo, userId);
+        flags, innerBundleInfo, userId);
     bool getTargetAbilityInfo = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
     bool QueryAbilityInfo = bundleDataMgr_->QueryAbilityInfo(want, flags, userId, abilityInfo);
     if (!getInnerBundleInfoWithFlags || !getTargetAbilityInfo || !QueryAbilityInfo) {

@@ -50,6 +50,5 @@ void ServiceCenterStatusCallbackProxy::OnRemoteInstallFinished(std::string insta
         return;
     }
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
