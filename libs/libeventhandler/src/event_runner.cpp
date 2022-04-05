@@ -22,7 +22,9 @@
 #include <unordered_map>
 #include <vector>
 
+#ifndef OS_mingw
 #include <sys/prctl.h>
+#endif
 
 #include "event_handler.h"
 #include "event_handler_utils.h"
@@ -38,11 +40,13 @@ namespace {
 // Invoke system call to set name of current thread.
 inline void SystemCallSetThreadName(const std::string &name)
 {
+#ifndef OS_mingw
     if (prctl(PR_SET_NAME, name.c_str()) < 0) {
         char errmsg[MAX_ERRORMSG_LEN] = {0};
         GetLastErr(errmsg, MAX_ERRORMSG_LEN);
         HILOGE("SystemCallSetThreadName: Failed to set thread name, %{public}s", errmsg);
     }
+#endif
 }
 
 // Help to calculate hash code of object.

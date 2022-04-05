@@ -20,6 +20,11 @@
 #include "hichecker.h"
 #include "thread_local_data.h"
 
+#ifdef OS_mingw
+#define gettid getpid
+#define localtime_r(tm, time) localtime_s(time, tm)
+#endif
+
 DEFINE_HILOG_LABEL("EventHandler");
 
 using namespace OHOS::HiviewDFX;
