@@ -22,6 +22,9 @@
 #include "distributed_ability_info.h"
 #include "distributed_module_info.h"
 #include "form_info.h"
+#include "free_install/dispatch_info.h"
+#include "free_install/install_result.h"
+#include "free_install/target_ability_info.h"
 #include "shortcut_info.h"
 #include "common_event_info.h"
 
@@ -69,6 +72,18 @@ void to_json(nlohmann::json& jsonObject, const DistributedAbilityInfo& distribut
 void from_json(const nlohmann::json& jsonObject, DistributedAbilityInfo& distributedAbilityInfo);
 void to_json(nlohmann::json& jsonObject, const DistributedModuleInfo& distributedModuleInfo);
 void from_json(const nlohmann::json& jsonObject, DistributedModuleInfo& distributedModuleInfo);
+void to_json(nlohmann::json &jsonObject, const TargetInfo &targetInfo);
+void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo);
+void to_json(nlohmann::json &jsonObject, const Result &result);
+void from_json(const nlohmann::json &jsonObject, Result &result);
+void to_json(nlohmann::json &jsonObject, const Progress &progress);
+void from_json(const nlohmann::json &jsonObject, Progress &progress);
+void to_json(nlohmann::json &jsonObject, const TargetAbilityInfo &targetAbilityInfo);
+void from_json(const nlohmann::json &jsonObject, TargetAbilityInfo &targetAbilityInfo);
+void to_json(nlohmann::json &jsonObject, const InstallResult &installResult);
+void from_json(const nlohmann::json &jsonObject, InstallResult &installResult);
+void to_json(nlohmann::json &jsonObject, const DispatcherInfo &dispatcherInfo);
+void from_json(const nlohmann::json &jsonObject, DispatcherInfo &dispatcherInfo);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_JSON_SERIALIZER_H
