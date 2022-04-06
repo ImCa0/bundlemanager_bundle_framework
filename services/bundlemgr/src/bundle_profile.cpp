@@ -2113,6 +2113,7 @@ bool ToAbilityInfo(const ProfileReader::ConfigJson &configJson,
     if (iterType != ProfileReader::ABILITY_TYPE_MAP.end()) {
         abilityInfo.type = iterType->second;
     } else {
+        APP_LOGE("ability type invalid.");
         return false;
     }
 
@@ -2139,6 +2140,7 @@ bool ToAbilityInfo(const ProfileReader::ConfigJson &configJson,
     abilityInfo.deviceCapabilities = ability.deviceCapability;
     if (iterType->second == AbilityType::DATA &&
         ability.uri.find(Constants::DATA_ABILITY_URI_PREFIX) == std::string::npos) {
+        APP_LOGE("ability uri invalid.");
         return false;
     }
     abilityInfo.uri = ability.uri;
@@ -2225,7 +2227,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
     for (const auto &ability : configJson.module.abilities) {
         AbilityInfo abilityInfo;
         if (!ToAbilityInfo(configJson, ability, abilityInfo)) {
-            APP_LOGE("ability type is valid");
+            APP_LOGE("parse to abilityInfo failed");
             return false;
         }
         std::string keyName;

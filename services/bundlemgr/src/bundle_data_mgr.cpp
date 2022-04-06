@@ -544,8 +544,8 @@ bool BundleDataMgr::ImplicitQueryAbilityInfos(
         return false;
     }
     std::string bundleName = want.GetElement().GetBundleName();
-    // query in current bundleName
     if (!bundleName.empty()) {
+        // query in current bundleName
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
             APP_LOGE("ImplicitQueryAbilityInfos failed");
@@ -553,19 +553,24 @@ bool BundleDataMgr::ImplicitQueryAbilityInfos(
         }
         int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
         GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos);
-        return true;
-    }
-    // query all
-    for (const auto &item : bundleInfos_) {
-        InnerBundleInfo innerBundleInfo;
-        if (!GetInnerBundleInfoWithFlags(
-            item.first, flags, innerBundleInfo, requestUserId)) {
-            APP_LOGE("ImplicitQueryAbilityInfos failed");
-            continue;
-        }
+    } else {
+        // query all
+        for (const auto &item : bundleInfos_) {
+            InnerBundleInfo innerBundleInfo;
+            if (!GetInnerBundleInfoWithFlags(
+                item.first, flags, innerBundleInfo, requestUserId)) {
+                APP_LOGE("ImplicitQueryAbilityInfos failed");
+                continue;
+            }
 
-        int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-        GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos);
+            int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+            GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos);
+        }
+    }
+    // sort by priority, descending order.
+    if (abilityInfos.size() > 1) {
+        std::sort(abilityInfos.begin(), abilityInfos.end(),
+            [](AbilityInfo a, AbilityInfo b) { return a.priority > b.priority; });
     }
     return true;
 }
@@ -609,11 +614,6 @@ void BundleDataMgr::GetMatchAbilityInfos(const Want &want, int32_t flags,
                 break;
             }
         }
-    }
-    // sort by priority, descending order.
-    if (abilityInfos.size() > 1) {
-        std::sort(abilityInfos.begin(), abilityInfos.end(),
-            [](AbilityInfo a, AbilityInfo b) { return a.priority > b.priority; });
     }
 }
 
@@ -1201,12 +1201,6 @@ bool BundleDataMgr::GetLaunchWantForBundle(const std::string &bundleName, Want &
 
 bool BundleDataMgr::CheckIsSystemAppByUid(const int uid) const
 {
-    // If the value of uid is 0 (ROOT_UID) or 1000 (BMS_UID),
-    // the uid should be the system uid.
-    if (uid == Constants::ROOT_UID || uid == Constants::BMS_UID) {
-        return true;
-    }
-
     InnerBundleInfo innerBundleInfo;
     if (!GetInnerBundleInfoByUid(uid, innerBundleInfo)) {
         return false;
@@ -2467,8 +2461,8 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
         return false;
     }
     std::string bundleName = want.GetElement().GetBundleName();
-    // query at current bundle
     if (!bundleName.empty()) {
+        // query in current bundle
         std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
@@ -2477,19 +2471,23 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
         }
         int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
         GetMatchExtensionInfos(want, flags, responseUserId, innerBundleInfo, extensionInfos);
-        return true;
-    }
-
-    // query all
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    for (const auto &item : bundleInfos_) {
-        InnerBundleInfo innerBundleInfo;
-        if (!GetInnerBundleInfoWithFlags(item.first, flags, innerBundleInfo, requestUserId)) {
-            APP_LOGE("ImplicitQueryExtensionAbilityInfos failed");
-            continue;
+    } else {
+        // query all
+        std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+        for (const auto &item : bundleInfos_) {
+            InnerBundleInfo innerBundleInfo;
+            if (!GetInnerBundleInfoWithFlags(item.first, flags, innerBundleInfo, requestUserId)) {
+                APP_LOGE("ImplicitQueryExtensionAbilityInfos failed");
+                continue;
+            }
+            int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+            GetMatchExtensionInfos(want, flags, responseUserId, innerBundleInfo, extensionInfos);
         }
-        int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-        GetMatchExtensionInfos(want, flags, responseUserId, innerBundleInfo, extensionInfos);
+    }
+    // sort by priority, descending order.
+    if (extensionInfos.size() > 1) {
+        std::sort(extensionInfos.begin(), extensionInfos.end(),
+            [](ExtensionAbilityInfo a, ExtensionAbilityInfo b) { return a.priority > b.priority; });
     }
     return true;
 }
@@ -2524,11 +2522,6 @@ void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, cons
             infos.emplace_back(extensionInfo);
             break;
         }
-    }
-    // sort by priority, descending order.
-    if (infos.size() > 1) {
-        std::sort(infos.begin(), infos.end(),
-            [](ExtensionAbilityInfo a, ExtensionAbilityInfo b) { return a.priority > b.priority; });
     }
 }
 
