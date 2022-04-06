@@ -291,10 +291,10 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extension
         jsonObjectEnd,
         APPLICATION_INFO,
         extensionInfo.applicationInfo,
-        JsonType::ARRAY,
+        JsonType::OBJECT,
         false,
         parseResult,
-        ArrayType::OBJECT);
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         RESOURCE_PATH,
