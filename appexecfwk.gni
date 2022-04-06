@@ -55,3 +55,12 @@ declare_args() {
   print("hicollie_enable = " + "$hicollie_enable")
   print("support_jsapi = " + "$support_jsapi")
 }
+
+prebundle_inner_path = "rk3568"
+if (defined(product_name) && product_name == "m40") {
+  prebundle_inner_path = "m40"
+} else if (defined(product_name) && product_name == "watchos") {
+  prebundle_inner_path = "watchos"
+}
+
+prebundle_path = "${appexecfwk_path}/pre_bundle_profile/${prebundle_inner_path}"

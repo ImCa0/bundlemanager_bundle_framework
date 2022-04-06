@@ -1,0 +1,72 @@
+[
+    {
+        "bundleName" : "com.ohos.systemui",
+        "systemapi" : true,
+        "keepAlive" : true,
+        "singleton" : true,
+        "userDataClearable" : false,
+        "multiProcess" : true,
+        "bootable" : true,
+        "notification" : true,
+        "hideDesktopIcon" : true,
+        "queryPriority" : false,
+        "startStaticBroadcast" : false,
+        "startGuiAbilityBackground" : false
+    },
+    {
+        "bundleName" : "ohos.global.systemres",
+        "systemapi" : true,
+        "keepAlive" : true,
+        "singleton" : true,
+        "userDataClearable" : false,
+        "multiProcess" : true,
+        "bootable" : true,
+        "notification" : true,
+        "hideDesktopIcon" : true,
+        "queryPriority" : false,
+        "startStaticBroadcast" : false,
+        "startGuiAbilityBackground" : false
+    },
+    {
+        "bundleName" : "ohos.global.backgroundtaskres",
+        "systemapi" : true,
+        "keepAlive" : true,
+        "singleton" : true,
+        "userDataClearable" : false,
+        "multiProcess" : true,
+        "bootable" : true,
+        "notification" : true,
+        "hideDesktopIcon" : true,
+        "queryPriority" : false,
+        "startStaticBroadcast" : false,
+        "startGuiAbilityBackground" : false
+    },
+    {
+        "bundleName" : "com.example.kikakeyboard",
+        "systemapi" : true,
+        "keepAlive" : true,
+        "singleton" : true,
+        "userDataClearable" : false,
+        "multiProcess" : true,
+        "bootable" : true,
+        "notification" : true,
+        "hideDesktopIcon" : true,
+        "queryPriority" : false,
+        "startStaticBroadcast" : false,
+        "startGuiAbilityBackground" : false
+    },
+    {
+        "bundleName" : "com.ohos.settingsdata",
+        "systemapi" : true,
+        "keepAlive" : true,
+        "singleton" : true,
+        "userDataClearable" : false,
+        "multiProcess" : true,
+        "bootable" : true,
+        "notification" : true,
+        "hideDesktopIcon" : true,
+        "queryPriority" : false,
+        "startStaticBroadcast" : false,
+        "startGuiAbilityBackground" : false
+    }
+]
