@@ -1260,7 +1260,8 @@ uint32_t GetBackgroundModes(const std::vector<std::string> &backgroundModes)
     return backgroundMode;
 }
 
-bool ToAbilityInfo(const Profile::ModuleJson &moduleJson, const Profile::Ability &ability, AbilityInfo &abilityInfo)
+bool ToAbilityInfo(const Profile::ModuleJson &moduleJson, const Profile::Ability &ability,
+    AbilityInfo &abilityInfo, bool isSystemApp)
 {
     APP_LOGD("transform ModuleJson to AbilityInfo");
     abilityInfo.name = ability.name;
@@ -1271,7 +1272,9 @@ bool ToAbilityInfo(const Profile::ModuleJson &moduleJson, const Profile::Ability
     abilityInfo.iconId = ability.iconId;
     abilityInfo.label = ability.label;
     abilityInfo.labelId = ability.labelId;
-    abilityInfo.priority = ability.priority;
+    if (isSystemApp) {
+        abilityInfo.priority = ability.priority;
+    }
     abilityInfo.permissions = ability.permissions;
     abilityInfo.visible = ability.visible;
     abilityInfo.continuable = ability.continuable;
@@ -1322,9 +1325,9 @@ bool ToExtensionInfo(const Profile::ModuleJson &moduleJson, const Profile::Exten
     extensionInfo.labelId = extension.labelId;
     extensionInfo.description = extension.description;
     extensionInfo.descriptionId = extension.descriptionId;
-    extensionInfo.priority = extension.priority;
     extensionInfo.type = ConvertToExtensionAbilityType(extension.type);
     if (isSystemApp) {
+        extensionInfo.priority = extension.priority;
         extensionInfo.readPermission = extension.readPermission;
         extensionInfo.writePermission = extension.writePermission;
     }
@@ -1437,7 +1440,7 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, const BundleExtrac
     bool findEntry = false;
     for (const Profile::Ability &ability : moduleJson.module.abilities) {
         AbilityInfo abilityInfo;
-        ToAbilityInfo(moduleJson, ability, abilityInfo);
+        ToAbilityInfo(moduleJson, ability, abilityInfo, applicationInfo.isSystemApp);
         std::string key;
         key.append(moduleJson.app.bundleName).append(".")
             .append(moduleJson.module.name).append(".").append(abilityInfo.name);

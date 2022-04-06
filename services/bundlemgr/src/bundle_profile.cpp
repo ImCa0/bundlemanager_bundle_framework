@@ -2082,7 +2082,7 @@ bool ToInnerModuleInfo(const ProfileReader::ConfigJson &configJson, InnerModuleI
 }
 
 bool ToAbilityInfo(const ProfileReader::ConfigJson &configJson,
-    const ProfileReader::Ability &ability, AbilityInfo &abilityInfo)
+    const ProfileReader::Ability &ability, AbilityInfo &abilityInfo, bool isSystemApp)
 {
     abilityInfo.name = ability.name;
     if (ability.srcLanguage != "c++" && ability.name.substr(0, 1) == ".") {
@@ -2094,12 +2094,14 @@ bool ToAbilityInfo(const ProfileReader::ConfigJson &configJson,
     abilityInfo.labelId = ability.labelId;
     abilityInfo.descriptionId = ability.descriptionId;
     abilityInfo.iconId = ability.iconId;
-    abilityInfo.priority = ability.priority;
     abilityInfo.visible = ability.visible;
     abilityInfo.continuable = ability.continuable;
     abilityInfo.kind = ability.type;
     abilityInfo.srcPath = ability.srcPath;
     abilityInfo.srcLanguage = ability.srcLanguage;
+    if (isSystemApp) {
+        abilityInfo.priority = ability.priority;
+    }
 
     std::transform(
         abilityInfo.srcLanguage.begin(), abilityInfo.srcLanguage.end(), abilityInfo.srcLanguage.begin(), ::tolower);
@@ -2226,7 +2228,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
     bool find = false;
     for (const auto &ability : configJson.module.abilities) {
         AbilityInfo abilityInfo;
-        if (!ToAbilityInfo(configJson, ability, abilityInfo)) {
+        if (!ToAbilityInfo(configJson, ability, abilityInfo, applicationInfo.isSystemApp)) {
             APP_LOGE("parse to abilityInfo failed");
             return false;
         }
