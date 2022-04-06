@@ -51,6 +51,7 @@ const std::string MODULE_DESCRIPTION_ID = "descriptionId";
 const std::string MODULE_LABEL = "label";
 const std::string MODULE_LABEL_ID = "labelId";
 const std::string MODULE_DESCRIPTION_INSTALLATION_FREE = "installationFree";
+const std::string MODULE_IS_NEED_UPDATE = "isNeedUpdate";
 const std::string MODULE_IS_ENTRY = "isEntry";
 const std::string MODULE_METADATA = "metaData";
 const std::string MODULE_COLOR_MODE = "colorMode";
@@ -552,6 +553,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_DESCRIPTION_INSTALLATION_FREE,
         info.installationFree,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_NEED_UPDATE,
+        info.isNeedUpdate,
         JsonType::BOOLEAN,
         false,
         ProfileReader::parseResult,
@@ -1218,7 +1227,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.supportedModes = baseApplicationInfo_.supportedModes;
     hapInfo.reqCapabilities = it->second.reqCapabilities;
     hapInfo.colorMode = it->second.colorMode;
-
+    hapInfo.isNeedUpdate = it->second.isNeedUpdate;
     hapInfo.bundleName = baseApplicationInfo_.bundleName;
     hapInfo.mainElementName = it->second.mainAbility;
     hapInfo.pages = it->second.pages;
@@ -2035,6 +2044,19 @@ bool InnerBundleInfo::SetAbilityEnabled(const std::string &bundleName,
         }
     }
     return false;
+}
+
+bool InnerBundleInfo::SetModuleNeedUpdate(std::string moduleName, bool isNeedUpdate)
+{
+    auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    innerModuleInfo->isNeedUpdate = isNeedUpdate;
+    return true;
+}
+
+bool InnerBundleInfo::GetModuleNeedUpdate(std::string moduleName) const
+{
+    auto innerModuleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    return innerModuleInfo->isNeedUpdate;
 }
 
 void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const

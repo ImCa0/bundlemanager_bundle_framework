@@ -260,7 +260,21 @@ public:
      * @param abilityInfo Indicates the obtained AbilityInfo object.
      * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
      */
-    virtual bool QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo)
+    virtual bool QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo) = 0;
+    {
+        return false;
+    }
+    /**
+     * @brief Query the AbilityInfo by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param callBack Indicates the callback to be invoked for return ability manager service the operation result.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
+        const sptr<IRemoteObject> &callBack)
     {
         return false;
     }
@@ -985,6 +999,7 @@ public:
         GET_ACCESSIBLE_APP_CODE_PATH,
         QUERY_EXTENSION_ABILITY_INFO_BY_URI,
         GET_HAP_MODULE_INFO_WITH_USERID,
+        QUERY_ABILITY_INFO_WITH_CALLBACK,
     };
 };
 }  // namespace AppExecFwk
