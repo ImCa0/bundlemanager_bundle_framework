@@ -2460,10 +2460,10 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
     }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     std::string bundleName = want.GetElement().GetBundleName();
     if (!bundleName.empty()) {
         // query in current bundle
-        std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         InnerBundleInfo innerBundleInfo;
         if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, requestUserId)) {
             APP_LOGE("ImplicitQueryExtensionAbilityInfos failed");
@@ -2473,7 +2473,6 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(
         GetMatchExtensionInfos(want, flags, responseUserId, innerBundleInfo, extensionInfos);
     } else {
         // query all
-        std::lock_guard<std::mutex> lock(bundleInfoMutex_);
         for (const auto &item : bundleInfos_) {
             InnerBundleInfo innerBundleInfo;
             if (!GetInnerBundleInfoWithFlags(item.first, flags, innerBundleInfo, requestUserId)) {
