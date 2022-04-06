@@ -1201,6 +1201,12 @@ bool BundleDataMgr::GetLaunchWantForBundle(const std::string &bundleName, Want &
 
 bool BundleDataMgr::CheckIsSystemAppByUid(const int uid) const
 {
+    // If the value of uid is 0 (ROOT_UID) or 1000 (BMS_UID),
+    // the uid should be the system uid.
+    if (uid == Constants::ROOT_UID || uid == Constants::BMS_UID) {
+        return true;
+    }
+
     InnerBundleInfo innerBundleInfo;
     if (!GetInnerBundleInfoByUid(uid, innerBundleInfo)) {
         return false;
