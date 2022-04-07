@@ -304,6 +304,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(IBundleMgr::Message::GET_HAP_MODULE_INFO_WITH_USERID):
             errCode = HandleGetHapModuleInfoWithUserId(data, reply);
             break;
+        case static_cast<uint32_t>(IBundleMgr::Message::GET_ALL_DEPENDENT_MODULE_NAMES):
+            errCode = HandleGetAllDependentModuleNames(data, reply);
+            break;
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
@@ -1809,6 +1812,24 @@ ErrCode BundleMgrHost::HandleGetUidByBundleName(Parcel &data, Parcel &reply)
     APP_LOGD("uid is %{public}d", uid);
     if (!reply.WriteInt32(uid)) {
         APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetAllDependentModuleNames(Parcel &data, Parcel &reply)
+{
+    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+    std::vector<std::string> dependentModuleNames;
+    bool ret = GetAllDependentModuleNames(bundleName, moduleName, dependentModuleNames);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write result failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret && !reply.WriteStringVector(dependentModuleNames)) {
+        APP_LOGE("write dependentModuleNames failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
