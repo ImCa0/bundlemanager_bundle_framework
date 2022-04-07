@@ -2197,6 +2197,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
 
     InnerModuleInfo innerModuleInfo;
     ToInnerModuleInfo(configJson, innerModuleInfo);
+    innerModuleInfo.isHmService = innerBundleInfo.GetIsHmService();
 
     BundleInfo bundleInfo;
     ToBundleInfo(configJson, applicationInfo, innerModuleInfo, innerBundleInfo.IsPreInstallApp(), bundleInfo);

@@ -231,6 +231,8 @@ const std::string BUNDLE_MODULE_PROFILE_KEY_TARGET_BUNDLE = "targetBundle";
 const std::string BUNDLE_INSTALL_MARK_BUNDLE = "installMarkBundle";
 const std::string BUNDLE_INSTALL_MARK_PACKAGE = "installMarkPackage";
 const std::string BUNDLE_INSTALL_MARK_STATUS = "installMarkStatus";
+// BUNDLE_IS_HM_SERVICE
+const std::string BUNDLE_IS_HM_SERVICE = "isHmService";
 const uint32_t VALUE_HOME_SCREEN = 1 << 0;
 // 000010 represents supporting search box
 const uint32_t VALUE_SEARCHBOX = 1 << 1;

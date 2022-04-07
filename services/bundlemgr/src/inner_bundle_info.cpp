@@ -89,9 +89,10 @@ const std::string MODULE_EXTENSION_KEYS = "extensionKeys";
 const std::string MODULE_EXTENSION_SKILL_KEYS = "extensionSkillKeys";
 const std::string MODULE_IS_MODULE_JSON = "isModuleJson";
 const std::string MODULE_IS_STAGE_BASED_MODEL = "isStageBasedModel";
-const std::string BUNDLE_IS_NEW_VERSION = "isNewVersion_";
-const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos_";
-const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos_";
+const std::string MODULE_IS_HM_SERVICE = "isHmService";
+const std::string BUNDLE_IS_NEW_VERSION = "isNewVersion";
+const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos";
+const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos";
 const std::string ALLOWED_ACLS = "allowedAcls";
 const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 
@@ -364,6 +365,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_IS_MODULE_JSON, info.isModuleJson},
         {MODULE_IS_STAGE_BASED_MODEL, info.isStageBasedModel},
         {MODULE_DEPENDENCIES, info.dependencies},
+        {MODULE_IS_HM_SERVICE, info.isHmService}
     };
 }
 
@@ -422,6 +424,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[INSTALL_MARK] = mark_;
     jsonObject[INNER_BUNDLE_USER_INFOS] = innerBundleUserInfos_;
     jsonObject[BUNDLE_IS_NEW_VERSION] = isNewVersion_;
+    jsonObject[ProfileReader::BUNDLE_IS_HM_SERVICE] = isHmService_;
     jsonObject[BUNDLE_BASE_EXTENSION_INFOS] = baseExtensionInfos_;
     jsonObject[BUNDLE_EXTENSION_SKILL_INFOS] = extensionSkillInfos_;
 }
@@ -703,6 +706,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         ProfileReader::parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_HM_SERVICE,
+        info.isHmService,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerModuleInfo from database error, error code : %{public}d", parseResult);
     }
@@ -1171,6 +1182,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_IS_HM_SERVICE,
+        isHmService_,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::map<std::string, ExtensionAbilityInfo>>(jsonObject,
         jsonObjectEnd,
         BUNDLE_BASE_EXTENSION_INFOS,
@@ -1241,6 +1260,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.installationFree = it->second.distro.installationFree;
     hapInfo.isModuleJson = it->second.isModuleJson;
     hapInfo.isStageBasedModel = it->second.isStageBasedModel;
+    hapInfo.isHmService = it->second.isHmService;
     std::string moduleType = it->second.distro.moduleType;
     if (moduleType == Profile::MODULE_TYPE_ENTRY) {
         hapInfo.moduleType = ModuleType::ENTRY;
@@ -1606,32 +1626,7 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 std::string InnerBundleInfo::ToString() const
 {
     nlohmann::json j;
-    j[IS_SUPPORT_BACKUP] = isSupportBackup_;
-    j[APP_TYPE] = appType_;
-    j[UID] = uid_;
-    j[GID] = gid_;
-    j[BASE_DATA_DIR] = baseDataDir_;
-    j[BUNDLE_STATUS] = bundleStatus_;
-    j[ALLOWED_ACLS] = allowedAcls_;
-    j[BASE_APPLICATION_INFO] = baseApplicationInfo_;
-    j[BASE_BUNDLE_INFO] = baseBundleInfo_;
-    j[BASE_ABILITY_INFO] = baseAbilityInfos_;
-    j[INNER_MODULE_INFO] = innerModuleInfos_;
-    j[SKILL_INFOS] = skillInfos_;
-    j[USER_ID] = userId_;
-    j[MAIN_ABILITY] = mainAbility_;
-    j[MAIN_ABILITY_NAME] = mainAbilityName_;
-    j[APP_FEATURE] = appFeature_;
-    j[HAS_ENTRY] = hasEntry_;
-    j[MODULE_FORMS] = formInfos_;
-    j[MODULE_SHORTCUT] = shortcutInfos_;
-    j[NEW_BUNDLE_NAME] = newBundleName_;
-    j[MODULE_COMMON_EVENT] = commonEvents_;
-    j[INSTALL_MARK] = mark_;
-    j[INNER_BUNDLE_USER_INFOS] = innerBundleUserInfos_;
-    j[BUNDLE_IS_NEW_VERSION] = isNewVersion_;
-    j[BUNDLE_BASE_EXTENSION_INFOS] = baseExtensionInfos_;
-    j[BUNDLE_EXTENSION_SKILL_INFOS] = extensionSkillInfos_;
+    ToJson(j);
     return j.dump();
 }
 

@@ -769,6 +769,10 @@ static void ConvertHapModuleInfo(napi_env env, napi_value objHapModuleInfo, cons
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, index, innerMeta));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "metadata", nMetadata));
+
+    napi_value nIsHmService;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, hapModuleInfo.isHmService, &nIsHmService));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "isHmService", nIsHmService));
 }
 
 static void ConvertRequestPermissionUsedScene(napi_env env, napi_value result,
@@ -2712,6 +2716,7 @@ static void ConvertInstallResult(InstallResult &installResult)
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_APPTYPE_NOT_SAME):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_URI_DUPLICATE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_NOT_COMPATIBLE):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_TYPE_ERROR):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE_CONFLICT";
             break;

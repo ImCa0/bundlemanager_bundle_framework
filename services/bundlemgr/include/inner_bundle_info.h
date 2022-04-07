@@ -83,6 +83,7 @@ struct InnerModuleInfo {
     std::string virtualMachine;
     bool isModuleJson = false;
     bool isStageBasedModel = false;
+    bool isHmService = false;
     std::vector<DefinePermission> definePermissions;
     std::vector<RequestPermission> requestPermissions;
     std::vector<std::string> deviceTypes;
@@ -1339,6 +1340,17 @@ public:
     void GetUriPrefixList(std::vector<std::string> &uriPrefixList, const std::string &excludeModule = "") const;
     void GetUriPrefixList(std::vector<std::string> &uriPrefixList, int32_t userId,
         const std::string &excludeModule = "") const;
+
+    void SetIsHmService(bool isService)
+    {
+        isHmService_ = isService;
+    }
+
+    bool GetIsHmService() const
+    {
+        return isHmService_;
+    }
+ 
 private:
     void GetBundleWithAbilities(
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
@@ -1368,6 +1380,7 @@ private:
     // only using for install or update progress, doesn't need to save to database
     std::string currentPackage_;
     std::string newBundleName_;
+    bool isHmService_ = false;
     // Auxiliary property, which is used when the application
     // has been installed when the user is created.
     bool onlyCreateBundleUser_ = false;
