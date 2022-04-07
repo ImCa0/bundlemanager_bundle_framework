@@ -29,6 +29,8 @@
 #include "status_receiver_host.h"
 #include "system_ability_definition.h"
 #include "testConfigParser.h"
+#include "json_constants.h"
+#include "json_serializer.h"
 
 using OHOS::AAFwk::Want;
 using namespace testing::ext;
