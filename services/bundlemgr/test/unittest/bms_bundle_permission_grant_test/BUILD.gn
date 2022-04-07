@@ -79,21 +79,31 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
   }
 
   deps += bundle_install_deps
+  sources += aging
+  include_dirs += aging_include
+  deps += aging_deps
 
   external_deps = [
     "ability_base:want",
     "ability_runtime:app_manager",
+    "ability_runtime:task_dispatcher",
     "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
+    "battery_manager_native:batterysrv_client",
     "bundle_framework:appexecfwk_core",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",
+    "device_manager_base:devicemanagersdk",
+    "display_manager_native:displaymgr",
     "distributeddatamgr:distributeddata_inner",
     "eventhandler:libeventhandler",
     "init:libbegetutil",
+    "os_account_standard:os_account_innerkits",
+    "power_manager_native:powermgr_client",
     "resmgr_standard:global_resmgr",
     "safwk:system_ability_fwk",
     "samgr_standard:samgr_proxy",
+    "sensor:sensor_interface_native",
     "startup_l2:syspara",
   ]
   defines = []
