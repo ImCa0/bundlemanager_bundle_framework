@@ -82,8 +82,8 @@ const std::string APPLICATION_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
 const std::string APPLICATION_CPU_ABI = "cpuAbi";
 const std::string APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
 const std::string APPLICATION_SIGNATURE_KEY = "signatureKey";
-const std::string APPLICATION_TARGET_BUNDLE_LIST = "targetBundleList";
-}  // namespace
+const std::string APPLICATION_TARGETBUNDLELIST = "targetBundleList";
+} //namespace
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
     : name(paramName), value(paramValue), resource(paramResource)
@@ -306,7 +306,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_CPU_ABI, applicationInfo.cpuAbi},
         {APPLICATION_IS_COMPRESS_NATIVE_LIBS, applicationInfo.isCompressNativeLibs},
         {APPLICATION_SIGNATURE_KEY, applicationInfo.signatureKey},
-        {APPLICATION_TARGET_BUNDLE_LIST, applicationInfo.targetBundleList}
+        {APPLICATION_TARGETBUNDLELIST, applicationInfo.targetBundleList},
     };
 }
 
@@ -716,7 +716,7 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
-        APPLICATION_TARGET_BUNDLE_LIST,
+        APPLICATION_TARGETBUNDLELIST,
         applicationInfo.targetBundleList,
         JsonType::ARRAY,
         false,
