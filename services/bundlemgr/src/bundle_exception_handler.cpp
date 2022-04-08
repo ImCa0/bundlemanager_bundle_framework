@@ -125,5 +125,10 @@ void BundleExceptionHandler::DeleteBundleInfoFromStorage(const InnerBundleInfo &
         APP_LOGE(" fail to remove bundle info of %{public}s from the storage", info.GetBundleName().c_str());
     }
 }
+
+void BundleExceptionHandler::RemoveSandboxAppDataDir(const std::string &bundleName)
+{
+    
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
