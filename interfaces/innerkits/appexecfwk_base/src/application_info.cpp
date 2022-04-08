@@ -83,7 +83,7 @@ const std::string APPLICATION_CPU_ABI = "cpuAbi";
 const std::string APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
 const std::string APPLICATION_SIGNATURE_KEY = "signatureKey";
 const std::string APPLICATION_TARGETBUNDLELIST = "targetBundleList";
-}
+} //namespace
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
     : name(paramName), value(paramValue), resource(paramResource)
