@@ -57,6 +57,7 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   sources += [ "bms_bundle_permission_grant_test.cpp" ]
 
@@ -82,7 +83,9 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:ability_manager",
     "ability_runtime:app_manager",
+    "ability_runtime:task_dispatcher",
     "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
     "bundle_framework:appexecfwk_core",
