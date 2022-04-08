@@ -435,7 +435,7 @@ bool BundleConnectAbilityMgr::GetTargetAbilityInfo(const Want &want, InnerBundle
     return true;
 }
 
-void callAbilityManager(int32_t resultCode, Want &want, int32_t userId)
+void callAbilityManager(int32_t resultCode, Want &want, int32_t userId, const sptr<IRemoteObject> &callBack)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -464,7 +464,7 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
         if (bundleName == "" || abilityName == "" || want.GetStringParam("moduleName") == "") {
             resultCode = ServiceCenterResultCode::FREE_INSTALL_PARAMS_ERROR;
         }
-        callAbilityManager(resultCode, want, userId);
+        callAbilityManager(resultCode, want, userId, callback);
         return true;
     }
     sptr<FreeInstallParams> freeInstallParams = new FreeInstallParams();
@@ -475,7 +475,7 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     sptr<TargetInfo> targetInfo = new TargetInfo();
     bool getTargetAbilityInfo = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
     if (!getTargetAbilityInfo) {
-        callAbilityManager(ServiceCenterResultCode::FREE_INSTALL_PARAMS_ERROR, want, userId);
+        callAbilityManager(ServiceCenterResultCode::FREE_INSTALL_PARAMS_ERROR, want, userId, callback);
     }
     if (innerBundleInfo.IsModuleNeedUpdate(want.GetStringParam("moduleName"))) {
         freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_UPGRADE_INSTALL;
