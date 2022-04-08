@@ -438,17 +438,8 @@ bool BundleConnectAbilityMgr::GetTargetAbilityInfo(const Want &want, InnerBundle
 bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     int32_t userId, AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
 {
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    int32_t resultCode = ServiceCenterResultCode::FREE_INSTALL_OK;
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
-    std::string abilityName = element.GetAbilityName();
-    std::string deviceId = element.GetDeviceID();
-    if (bundleName == "" || abilityName == "" || want.GetStringParam("moduleName") == "") {
-        resultCode = ServiceCenterResultCode::FREE_INSTALL_PARAMS_ERROR;
-    }
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
     std::shared_ptr<BundleDataMgr> bundleDataMgr_ = bms->GetDataMgr();
     InnerBundleInfo innerBundleInfo;
@@ -458,16 +449,25 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     freeInstallParams->callback = callBack;
     freeInstallParams->want = want;
     freeInstallParams->userId = userId;
-    bool getInnerBundleInfoWithFlags = bundleDataMgr_->GetInnerBundleInfoWithFlags(bundleName,
+    bool innerBundleInfo = bundleDataMgr_->GetInnerBundleInfoWithFlags(bundleName,
         flags, innerBundleInfo, userId);
-    bool getTargetAbilityInfo = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
-    bool QueryAbilityInfo = bundleDataMgr_->QueryAbilityInfo(want, flags, userId, abilityInfo);
-    if (!getInnerBundleInfoWithFlags || !getTargetAbilityInfo || !QueryAbilityInfo) {
-        freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_SILENT_INSTALL;
-        freeInstallParamsMap_.emplace(targetInfo->transactId, *freeInstallParams);
-        APP_LOGD("QueryAbilityInfo SilentInstallSafely");
-        this->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
-        return false;
+    bool targetAbilityInfo = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
+    bool abilityInfo = bundleDataMgr_->QueryAbilityInfo(want, flags, userId, abilityInfo);
+    if (innerBundleInfo && targetAbilityInfo && abilityInfo) {
+        std::string abilityName = element.GetAbilityName();
+        int32_t resultCode = ServiceCenterResultCode::FREE_INSTALL_OK;
+        if (bundleName == "" || abilityName == "" || want.GetStringParam("moduleName") == "") {
+            resultCode = ServiceCenterResultCode::FREE_INSTALL_PARAMS_ERROR;
+        }
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+        data.WriteInterfaceToken(ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN);
+        data.WriteInt32(resultCode);
+        data.WriteParcelable(&want);
+        data.WriteInt32(userId);
+        callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
+        return true;
     }
     if (innerBundleInfo.IsModuleNeedUpdate(want.GetStringParam("moduleName"))) {
         freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_UPGRADE_INSTALL;
@@ -476,12 +476,11 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
         this->UpgradeInstallSafely(*targetAbilityInfo, want, nullptr, userId);
         return true;
     }
-    data.WriteInterfaceToken(ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN);
-    data.WriteInt32(resultCode);
-    data.WriteParcelable(&want);
-    data.WriteInt32(userId);
-    callBack->SendRequest(IAtomicServiceStatusCallback_ON_FREE_INSTALL_DONE, data, reply, option);
-    return true;
+    freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_SILENT_INSTALL;
+    freeInstallParamsMap_.emplace(targetInfo->transactId, *freeInstallParams);
+    APP_LOGD("QueryAbilityInfo SilentInstallSafely");
+    this->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
+    return false;
 }
 
 void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t userId)
