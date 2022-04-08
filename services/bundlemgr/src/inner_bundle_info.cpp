@@ -95,6 +95,14 @@ const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos_";
 const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos_";
 const std::string ALLOWED_ACLS = "allowedAcls";
 const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
+constexpr int MODULETYPE_ZERO = 0;
+constexpr int MODULETYPE_ONE = 1;
+constexpr int MODULETYPE_TWO = 2;
+constexpr int MODULETYPE_THREE = 3;
+const std::vector<std::string> moduleTypeArray = {"unkown", "entry", "feature", "har"};
+constexpr int FORMTYPE_ZERO = 0;
+constexpr int FORMTYPE_ONE = 1;
+const std::vector<std::string> formTypeArray = {"JAVA", "JS"};
 
 const std::string NameAndUserIdToKey(const std::string &bundleName, int32_t userId)
 {
@@ -1679,6 +1687,180 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+}
+
+void InnerBundleInfo::GetBundlePackInfo(int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId) const
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        APP_LOGE("can not find userId %{public}d when GetBundleInfo", userId);
+        return;
+    }
+    std::vector<PackageConfig> packages;
+    std::vector<ModuleConfigInfo> modules;
+    ApplicationInfo applicationInfo;
+    GetApplicationInfo(ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, applicationInfo);
+    GetBundlePackInfoApp(bundlePackInfo, applicationInfo);
+    ApiVersion apiVersion;
+    apiVersion.compatible = GetBaseBundleInfo().compatibleVersion;
+    apiVersion.target = GetBaseBundleInfo().targetVersion;
+    apiVersion.releaseType = GetBaseBundleInfo().releaseType;
+    ModuleConfigInfo moduleConfigInfo;
+    moduleConfigInfo.apiVersion = apiVersion;
+    ModuleDistroInfo moduleDistroInfo;
+    for (const auto &info : innerModuleInfos_) {
+        auto hapmoduleinfo = FindHapModuleInfo(info.second.modulePackage, userId);
+        if (hapmoduleinfo) {
+            moduleDistroInfo.deliveryWithInstall = hapmoduleinfo->deliveryWithInstall;
+            moduleDistroInfo.installationFree = hapmoduleinfo->installationFree;
+            moduleDistroInfo.moduleName = hapmoduleinfo->moduleName;
+            GetModuleTypeForDistro(moduleDistroInfo.moduleType, hapmoduleinfo);
+            moduleDistroInfo.mainAbility = hapmoduleinfo->mainAbility;
+            moduleConfigInfo.distro = moduleDistroInfo;
+            for (const auto &type : hapmoduleinfo->deviceTypes) {
+                moduleConfigInfo.deviceType.emplace_back(type);
+            }
+            PackageConfig packageConfig;
+            GetBundlePackInfoModuleType(packageConfig, hapmoduleinfo);
+            packages.emplace_back(packageConfig);
+        } else {
+            APP_LOGE("can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
+        }
+    }
+    GetBundlePackInfoWithAbilities(flags, bundlePackInfo, userId, moduleConfigInfo, modules);
+    for (const auto &package : packages) {
+        bundlePackInfo.packages.emplace_back(package);
+    }
+    for (const auto &module : modules) {
+        bundlePackInfo.summary.modules.emplace_back(module);
+    }
+}
+
+void InnerBundleInfo::GetBundlePackInfoWithAbilities(int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId,
+    ModuleConfigInfo &moduleConfigInfo, std::vector<ModuleConfigInfo> &modules) const
+{
+    APP_LOGI("GetBundlePackInfoWithAbilities start %{public}d", flags);
+    if (static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_ABILITIES) {
+        APP_LOGI("GetBundlePackInfoWithAbilities start %{public}u", static_cast<uint32_t>(flags));
+        std::vector<AbilityFormInfo> abilityFormInfos;
+        GetBundlePackInfoFormInfo(abilityFormInfos);
+        std::vector<ModuleAbilityInfo> abilities;
+        for (auto &ability : baseAbilityInfos_) {
+            bool isEnabled = IsAbilityEnabled(ability.second, userId);
+            if (!(static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_DISABLE) && !isEnabled) {
+                APP_LOGW("%{public}s is disabled,", ability.second.name.c_str());
+                continue;
+            }
+            AbilityInfo abilityInfo = ability.second;
+            ModuleAbilityInfo moduleAbilityInfo;
+            moduleAbilityInfo.name = abilityInfo.name;
+            moduleAbilityInfo.label = abilityInfo.label;
+            moduleAbilityInfo.visible = abilityInfo.visible;
+            for (const auto &abilityFormInfo : abilityFormInfos) {
+                moduleAbilityInfo.forms.emplace_back(abilityFormInfo);
+            }
+            abilities.emplace_back(moduleAbilityInfo);
+            for (const auto &ability : abilities) {
+                moduleConfigInfo.abilities.emplace_back(ability);
+            }
+            modules.emplace_back(moduleConfigInfo);
+        }
+    } else {
+        modules.emplace_back(moduleConfigInfo);
+    }
+}
+
+void InnerBundleInfo::GetBundlePackInfoApp(BundlePackInfo &bundlePackInfo, ApplicationInfo &applicationInfo) const
+{
+    Version version;
+    version.name = GetVersionName();
+    version.code = GetVersionCode();
+    version.minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
+    BundleConfigInfo bundleConfigInfo;
+    bundleConfigInfo.version = version;
+    bundleConfigInfo.bundleName = applicationInfo.bundleName;
+    bundlePackInfo.summary.app = bundleConfigInfo;
+}
+
+void InnerBundleInfo::GetBundlePackInfoFormInfo(std::vector<AbilityFormInfo> &abilityFormInfos) const
+{
+    std::vector<FormInfo> formInfos;
+    GetFormsInfoByApp(formInfos);
+    APP_LOGI("StructureBundlePackInfo abilityFormInfos formInfos size %{public}d ++", formInfos.size());
+    for (const auto &form : formInfos) {
+        AbilityFormInfo abilityFormInfo;
+        abilityFormInfo.name = form.name;
+        switch (static_cast<int>(form.type)) {
+            case FORMTYPE_ZERO:
+                abilityFormInfo.type = formTypeArray[FORMTYPE_ZERO];
+                break;
+            case FORMTYPE_ONE:
+                abilityFormInfo.type = formTypeArray[FORMTYPE_ONE];
+                break;
+            default:
+                APP_LOGE("StructureFormType case error");
+                break;
+        }
+        abilityFormInfo.updateEnabled = form.updateEnabled;
+        abilityFormInfo.scheduledUpdateTime = form.scheduledUpdateTime;
+        abilityFormInfo.updateDuration = form.updateDuration;
+        for (const auto &supportDimension : form.supportDimensions) {
+            APP_LOGI("StructureBundlePackInfo abilityFormInfos abilityFormInfos ++");
+            abilityFormInfo.supportDimensions.emplace_back(supportDimension);
+        }
+        abilityFormInfo.defaultDimension = form.defaultDimension;
+        abilityFormInfos.emplace_back(abilityFormInfo);
+    }
+    APP_LOGI("StructureBundlePackInfo abilityFormInfos abilityFormInfos size %{public}d ++", abilityFormInfos.size());
+}
+
+void InnerBundleInfo::GetModuleTypeForDistro(
+    std::string &moduleType, std::optional<HapModuleInfo> hapModuleInfo) const
+{
+    switch (static_cast<int>(hapModuleInfo->moduleType)) {
+        case MODULETYPE_ZERO:
+            moduleType = moduleTypeArray[MODULETYPE_ZERO];
+            break;
+        case MODULETYPE_ONE:
+            moduleType = moduleTypeArray[MODULETYPE_ONE];
+            break;
+        case MODULETYPE_TWO:
+            moduleType = moduleTypeArray[MODULETYPE_TWO];
+            break;
+        case MODULETYPE_THREE:
+            moduleType = moduleTypeArray[MODULETYPE_THREE];
+            break;
+        default:
+            APP_LOGE("StructureMoudelType case error");
+            break;
+    }
+}
+
+void InnerBundleInfo::GetBundlePackInfoModuleType(
+    PackageConfig &packageConfig, std::optional<HapModuleInfo> hapModuleInfo) const
+{
+    packageConfig.deliveryWithInstall = hapModuleInfo->deliveryWithInstall;
+    for (const auto &type : hapModuleInfo->deviceTypes) {
+        packageConfig.deviceType.emplace_back(type);
+    }
+    switch (static_cast<int>(hapModuleInfo->moduleType)) {
+        case MODULETYPE_ZERO:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_ZERO];
+            break;
+        case MODULETYPE_ONE:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_ONE];
+            break;
+        case MODULETYPE_TWO:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_TWO];
+            break;
+        case MODULETYPE_THREE:
+            packageConfig.moduleType = moduleTypeArray[MODULETYPE_THREE];
+            break;
+        default:
+            APP_LOGE("StructureMoudelType case error");
+            break;
+    }
+    packageConfig.name = hapModuleInfo->moduleName;
 }
 
 void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const

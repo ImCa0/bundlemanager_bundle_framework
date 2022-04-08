@@ -94,6 +94,11 @@ public:
      */
     virtual bool GetBundleInfo(const std::string &bundleName, int32_t flags,
         BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    virtual bool GetBundlePackInfo(const std::string &bundleName, const BundleFlag flags,
+        BundlePackInfo &bundlePackInfo) override;
+    virtual bool GetBundlePackInfo(const std::string &bundleName, int32_t flags,
+        BundlePackInfo &bundlePackInfo) override;
     /**
      * @brief Obtains BundleInfo of all bundles available in the system through the proxy object.
      * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.

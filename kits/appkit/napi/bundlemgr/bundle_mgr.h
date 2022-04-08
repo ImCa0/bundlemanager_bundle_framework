@@ -111,6 +111,16 @@ struct AsyncBundleInfosCallbackInfo : public AsyncWorkData {
     int32_t userId = Constants::UNSPECIFIED_USERID;
 };
 
+struct AsyncBundlePackInfoCallbackInfo : public AsyncWorkData {
+    explicit AsyncBundlePackInfoCallbackInfo(napi_env env) : AsyncWorkData(env) {}
+    int32_t flags = 0;
+    std::string bundleName;
+    OHOS::AppExecFwk::BundlePackInfo bundlePackInfo;
+    bool ret = false;
+    int32_t err = 0;
+    std::string message;
+};
+
 struct AsyncApplicationInfosCallbackInfo : public AsyncWorkData {
     explicit AsyncApplicationInfosCallbackInfo(napi_env env) : AsyncWorkData(env) {}
     int32_t flags = 0;
@@ -273,6 +283,7 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetBundlePackInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
@@ -315,6 +326,7 @@ void CreateBundleFlagObject(napi_env env, napi_value value);
 void CreateInstallErrorCodeObject(napi_env env, napi_value value);
 void CreateExtensionAbilityTypeObject(napi_env env, napi_value value);
 void CreateExtensionFlagObject(napi_env env, napi_value value);
+napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* BUNDLE_MGR_H */

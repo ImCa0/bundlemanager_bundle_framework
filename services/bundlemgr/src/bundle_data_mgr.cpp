@@ -34,6 +34,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -867,6 +868,26 @@ bool BundleDataMgr::GetBundleInfo(
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
     innerBundleInfo.GetBundleInfo(flags, bundleInfo, responseUserId);
     APP_LOGD("get bundleInfo(%{public}s) successfully in user(%{public}d)", bundleName.c_str(), userId);
+    return true;
+}
+
+bool BundleDataMgr::GetBundlePackInfo(
+    const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo) const
+{
+    APP_LOGI("Service BundleDataMgr GetBundlePackInfo start");
+    int32_t requestUserId = GetUserIdByCallingUid();
+    APP_LOGI("Service BundleDataMgr GetBundlePackInfo userId = %{public}d", requestUserId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+    if (!GetInnerBundleInfoWithFlags(bundleName, flags, Constants::CURRENT_DEVICE_ID, innerBundleInfo, requestUserId)) {
+        APP_LOGE("GetBundlePackInfo failed");
+        return false;
+    }
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+    innerBundleInfo.GetBundlePackInfo(flags, bundlePackInfo, responseUserId);
     return true;
 }
 

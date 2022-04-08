@@ -49,6 +49,11 @@ const std::string OPERATION_FAILED = "Failure";
 const std::string OPERATION_SUCCESS = "Success";
 const int COMPATIBLEVERSION = 3;
 const int TARGETVERSION = 3;
+const int DEVICETYPE_SIZE = 4;
+const int DEVICETYPE_SIZE_ZERO = 0;
+const int DEVICETYPE_SIZE_ONE = 1;
+const int DEVICETYPE_SIZE_TWO = 2;
+const int DEVICETYPE_SIZE_THREE = 3;
 }  // namespace
 
 namespace OHOS {
@@ -191,6 +196,7 @@ public:
     void CheckFileExist(const std::string &bundleName, const std::string &modulePackage) const;
     void CheckFileNonExist(const std::string &bundleName) const;
     void CheckFileNonExist(const std::string &bundleName, const std::string &modulePackage) const;
+    void CheckBundlePackInfo(const uint32_t index, BundlePackInfo &bundlePackInfo) const;
     static StressTestLevel stLevel_;
 };
 StressTestLevel ActsBmsKitSystemTest::stLevel_{};
@@ -379,6 +385,50 @@ void ActsBmsKitSystemTest::CheckBundleInfo(const uint32_t index, BundleInfo &bun
     std::cout << "applicationInfo-entryDir:" << applicationInfo.entryDir << std::endl;
 }
 
+void ActsBmsKitSystemTest::CheckBundlePackInfo(const uint32_t index, BundlePackInfo &bundlePackInfo) const
+{
+    for (auto package = bundlePackInfo.packages.begin(); package != bundlePackInfo.packages.end(); package++) {
+        int typeSize = package->deviceType.size();
+        EXPECT_EQ(typeSize, DEVICETYPE_SIZE);
+        EXPECT_EQ(package->deviceType[DEVICETYPE_SIZE_ZERO], "phone");
+        EXPECT_EQ(package->deviceType[DEVICETYPE_SIZE_ONE], "tablet");
+        EXPECT_EQ(package->deviceType[DEVICETYPE_SIZE_TWO], "tv");
+        EXPECT_EQ(package->deviceType[DEVICETYPE_SIZE_THREE], "wearable");
+        EXPECT_EQ(package->name, "entry");
+        EXPECT_EQ(package->moduleType, "entry");
+        EXPECT_EQ(package->deliveryWithInstall, true);
+    }
+    EXPECT_EQ(bundlePackInfo.summary.app.bundleName, "com.ohos.myapplication");
+    std::string strVersion = std::to_string(index) + ".0";
+    EXPECT_EQ(bundlePackInfo.summary.app.version.name, strVersion);
+    EXPECT_EQ(bundlePackInfo.summary.app.version.code, index);
+    EXPECT_EQ(bundlePackInfo.summary.app.version.minCompatibleVersionCode, 0);
+
+    for (auto module = bundlePackInfo.summary.modules.begin(); module != bundlePackInfo.summary.modules.end();
+        module++) {
+        EXPECT_EQ(module->apiVersion.releaseType, "Beta1");
+        EXPECT_EQ(module->apiVersion.compatible, 0);
+        EXPECT_EQ(module->apiVersion.target, 0);
+        int typeSize = module->deviceType.size();
+        EXPECT_EQ(typeSize, DEVICETYPE_SIZE);
+        EXPECT_EQ(module->deviceType[DEVICETYPE_SIZE_ZERO], "phone");
+        EXPECT_EQ(module->deviceType[DEVICETYPE_SIZE_ONE], "tablet");
+        EXPECT_EQ(module->deviceType[DEVICETYPE_SIZE_TWO], "tv");
+        EXPECT_EQ(module->deviceType[DEVICETYPE_SIZE_THREE], "wearable");
+        EXPECT_EQ(module->distro.deliveryWithInstall, true);
+        EXPECT_EQ(module->distro.installationFree, false);
+        EXPECT_EQ(module->distro.moduleName, "entry");
+        EXPECT_EQ(module->distro.moduleName, "entry");
+        EXPECT_EQ(module->distro.mainAbility, "com.ohos.myapplication.MainAbility");
+        std::vector<ModuleAbilityInfo> abilities = module->abilities;
+        for (auto ability = abilities.begin(); ability != abilities.end(); ability++) {
+            EXPECT_EQ(ability->name, "com.ohos.myapplication.MainAbility");
+            EXPECT_EQ(ability->label, "$string:entry_MainAbility");
+            EXPECT_EQ(ability->visible, true);
+        }
+    }
+}
+
 void ActsBmsKitSystemTest::CreateDir(const std::string &path) const
 {
     if (access(path.c_str(), F_OK) != 0) {
@@ -386,6 +436,52 @@ void ActsBmsKitSystemTest::CreateDir(const std::string &path) const
             APP_LOGE("CreateDir:%{private}s error", path.c_str());
         }
     }
+}
+
+/**
+ * @tc.number: GetBundleInfo_0100
+ * @tc.name: test query bundle information
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.query bundlePackInfo
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetBundlePackInfo_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START GetBundleInfo_0100" << std::endl;
+    bool result = false;
+    for (int i = 1; i <= stLevel_.BMSLevel; i++) {
+        std::vector<std::string> resvec;
+        std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle24.hap";
+        std::string appName = BASE_BUNDLE_NAME + "1";
+        Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+        CommonTool commonTool;
+        std::string installResult = commonTool.VectorToStr(resvec);
+        EXPECT_EQ(installResult, "Success") << "install fail!";
+        sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
+        if (!bundleMgrProxy) {
+            APP_LOGE("bundle mgr proxy is nullptr.");
+            EXPECT_EQ(bundleMgrProxy, nullptr);
+        }
+        BundlePackInfo bundlePackInfo;
+        bool getInfoResult = bundleMgrProxy->GetBundlePackInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundlePackInfo);
+        EXPECT_TRUE(getInfoResult);
+        CheckBundlePackInfo(1, bundlePackInfo);
+        resvec.clear();
+        Uninstall(appName, resvec);
+        std::string uninstallResult = commonTool.VectorToStr(resvec);
+        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+        if (!getInfoResult) {
+            APP_LOGI("GetBundleInfo_0100 failed - cycle count: %{public}d", i);
+            break;
+        }
+        result = true;
+    }
+
+    if (result && stLevel_.BMSLevel > 1) {
+        APP_LOGI("GetBundleInfo_0100 success - cycle count: %{public}d", stLevel_.BMSLevel);
+    }
+    EXPECT_TRUE(result);
+    std::cout << "END GetBundleInfo_0100" << std::endl;
 }
 
 /**

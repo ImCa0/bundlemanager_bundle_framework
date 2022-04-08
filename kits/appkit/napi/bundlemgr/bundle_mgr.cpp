@@ -1983,6 +1983,361 @@ static bool InnerGetBundleInfo(
     return ret;
 }
 
+static bool InnerGetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo)
+{
+    APP_LOGI("-----InnerGetBundlePackInfo flags is %{public}d-----", flags);
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    bool ret = iBundleMgr->GetBundlePackInfo(bundleName, flags, bundlePackInfo);
+    if (!ret) {
+        APP_LOGI("-----bundlePackInfo is not find-----");
+    }
+    return ret;
+}
+
+static void ConvertSummaryApp(napi_env env, napi_value &app, const OHOS::AppExecFwk::BundlePackInfo &bundleInPackfos)
+{
+    napi_value bundleName;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_string_utf8(env, bundleInPackfos.summary.app.bundleName.c_str(), NAPI_AUTO_LENGTH, &bundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, app, "bundleName", bundleName));
+    napi_value version;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &version));
+    napi_value versionName;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_string_utf8(env, bundleInPackfos.summary.app.version.name.c_str(), NAPI_AUTO_LENGTH, &versionName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, version, "name", versionName));
+    napi_value versionCode;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, bundleInPackfos.summary.app.version.code, &versionCode));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, version, "code", versionCode));
+    napi_value minCompatibleVersionCode;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, bundleInPackfos.summary.app.version.minCompatibleVersionCode,
+                                   &minCompatibleVersionCode));
+    NAPI_CALL_RETURN_VOID(
+        env, napi_set_named_property(env, version, "minCompatibleVersionCode", minCompatibleVersionCode));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, app, "version", version));
+}
+
+static void ConvertModulesApiVersion(
+    napi_env env, napi_value &modulesObject, const OHOS::AppExecFwk::ModuleConfigInfo &module)
+{
+    napi_value apiVersion;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &apiVersion));
+    napi_value releaseType;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, module.apiVersion.releaseType.c_str(), NAPI_AUTO_LENGTH, &releaseType));
+    napi_value compatible;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, module.apiVersion.compatible, &compatible));
+    napi_value target;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, module.apiVersion.target, &target));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, apiVersion, "releaseType", releaseType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, apiVersion, "compatible", compatible));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, apiVersion, "target", target));
+
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, modulesObject, "apiVersion", apiVersion));
+}
+
+static void ConvertDeviceType(napi_env env, napi_value &Object, std::vector<std::string> deviceTypes)
+{
+    napi_value deviceType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &deviceType));
+    size_t typeIndex = 0;
+    for (const auto &type : deviceTypes) {
+        napi_value typeValue;
+        APP_LOGD("NAPI ConvertDeviceType deviceType type = %{public}s", type.c_str());
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, type.c_str(), NAPI_AUTO_LENGTH, &typeValue));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, deviceType, typeIndex, typeValue));
+        typeIndex++;
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, Object, "deviceType", deviceType));
+}
+
+static void ConvertDistro(napi_env env, napi_value &modulesObject, const OHOS::AppExecFwk::ModuleConfigInfo &module)
+{
+    napi_value distro;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &distro));
+    napi_value deliveryWithInstall;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, module.distro.deliveryWithInstall, &deliveryWithInstall));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, distro, "deliveryWithInstall", deliveryWithInstall));
+    napi_value installationFree;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, module.distro.installationFree, &installationFree));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, distro, "installationFree", installationFree));
+    napi_value moduleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, module.distro.moduleName.c_str(), NAPI_AUTO_LENGTH, &moduleName));
+    napi_value moduleType;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, module.distro.moduleType.c_str(), NAPI_AUTO_LENGTH, &moduleType));
+    napi_value mainAbility;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, module.distro.mainAbility.c_str(), NAPI_AUTO_LENGTH, &mainAbility));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, distro, "moduleName", moduleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, distro, "moduleType", moduleType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, distro, "mainAbility", mainAbility));
+
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, modulesObject, "distro", distro));
+}
+
+
+const std::map<std::string, int32_t> DiMENSION_MAP = {
+    {"1*2", 1},
+    {"2*2", 2},
+    {"2*4", 3},
+    {"4*4", 4}
+};
+
+static void ConvertFormsDimension(napi_env env, const OHOS::AppExecFwk::AbilityFormInfo form,
+    napi_value &supportDimensions, napi_value &defaultDimension)
+{
+    size_t indexValue = 0;
+    for (const auto &dimensions : form.supportDimensions) {
+        auto dimension = std::find_if(std::begin(DiMENSION_MAP), std::end(DiMENSION_MAP),
+            [&dimensions](const auto &item) { return item.second == dimensions; });
+        if (dimension != DiMENSION_MAP.end()) {
+            napi_value value;
+            NAPI_CALL_RETURN_VOID(
+                env, napi_create_string_utf8(env, (dimension->first).c_str(), NAPI_AUTO_LENGTH, &value));
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, supportDimensions, indexValue, value));
+            indexValue++;
+        }
+    }
+    auto dimension = std::find_if(std::begin(DiMENSION_MAP), std::end(DiMENSION_MAP),
+        [&form](const auto &item) { return item.second == form.defaultDimension; });
+    if (dimension != DiMENSION_MAP.end()) {
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, (dimension->first).c_str(), NAPI_AUTO_LENGTH, &defaultDimension));
+    }
+}
+
+static void ConvertFormsInfo(napi_env env, napi_value &abilityObject,
+    const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms)
+{
+    napi_value formsArray;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &formsArray));
+    size_t index = 0;
+    for (const auto &form : forms) {
+        napi_value formObjdect;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &formObjdect));
+        napi_value name;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, form.name.c_str(), NAPI_AUTO_LENGTH, &name));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "name", name));
+        napi_value type;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, form.type.c_str(), NAPI_AUTO_LENGTH, &type));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "type", type));
+        napi_value updateEnabled;
+        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, form.updateEnabled, &updateEnabled));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "updateEnabled", updateEnabled));
+        napi_value scheduledUpdateTime;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, form.scheduledUpdateTime.c_str(),
+            NAPI_AUTO_LENGTH, &scheduledUpdateTime));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "scheduledUpdateTime",
+            scheduledUpdateTime));
+        napi_value updateDuration;
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, form.updateDuration, &updateDuration));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "updateDuration", updateDuration));
+        napi_value supportDimensions;
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &supportDimensions));
+        napi_value defaultDimension;
+        ConvertFormsDimension(env, form, supportDimensions, defaultDimension);
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "supportDimensions", supportDimensions));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "defaultDimension", defaultDimension));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, formsArray, index, formObjdect));
+        index++;
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, abilityObject, "forms", formsArray));
+}
+
+static void ConvertAbilities(napi_env env, napi_value &modulesObject,
+    const OHOS::AppExecFwk::ModuleConfigInfo &module)
+{
+    napi_value abilities;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &abilities));
+    size_t index = 0;
+    for (const auto &ability : module.abilities) {
+        napi_value abilityObject;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &abilityObject));
+        napi_value name;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, ability.name.c_str(), NAPI_AUTO_LENGTH, &name));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, abilityObject, "name", name));
+        napi_value label;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, ability.label.c_str(), NAPI_AUTO_LENGTH, &label));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, abilityObject, "label", label));
+        napi_value visible;
+        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, ability.visible, &visible));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, abilityObject, "visible", visible));
+        ConvertFormsInfo(env, abilityObject, ability.forms);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, abilities, index, abilityObject));
+        index++;
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, modulesObject, "abilities", abilities));
+}
+
+static void ConvertSummaryModules(
+    napi_env env, napi_value &modulesArray, const OHOS::AppExecFwk::BundlePackInfo &bundleInPackfos)
+{
+    size_t index = 0;
+    for (const auto &module : bundleInPackfos.summary.modules) {
+        napi_value modulesObject;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &modulesObject));
+        ConvertModulesApiVersion(env, modulesObject, module);
+        ConvertDeviceType(env, modulesObject, module.deviceType);
+        ConvertDistro(env, modulesObject, module);
+        ConvertAbilities(env, modulesObject, module);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, modulesArray, index, modulesObject));
+        index++;
+    }
+}
+
+static void ConvertPackageSummary(
+    napi_env env, napi_value &jsSummary, const OHOS::AppExecFwk::BundlePackInfo &bundleInPackfos)
+{
+    napi_value app;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &app));
+    ConvertSummaryApp(env, app, bundleInPackfos);
+    napi_value modules;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &modules));
+    ConvertSummaryModules(env, modules, bundleInPackfos);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, jsSummary, "app", app));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, jsSummary, "modules", modules));
+}
+
+
+static void ConvertPackages(
+    napi_env env, napi_value &jsPackagesArray, const OHOS::AppExecFwk::BundlePackInfo &bundleInPackfos)
+{
+    size_t index = 0;
+    for (const auto &package : bundleInPackfos.packages) {
+        napi_value jsPackagesObject;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &jsPackagesObject));
+        ConvertDeviceType(env, jsPackagesObject, package.deviceType);
+        napi_value packageName;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, package.name.c_str(), NAPI_AUTO_LENGTH, &packageName));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, jsPackagesObject, "name", packageName));
+        napi_value moduleType;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, package.moduleType.c_str(), NAPI_AUTO_LENGTH, &moduleType));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, jsPackagesObject, "moduleType", moduleType));
+        napi_value deliveryWithInstall;
+        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, package.deliveryWithInstall, &deliveryWithInstall));
+        NAPI_CALL_RETURN_VOID(
+            env, napi_set_named_property(env, jsPackagesObject, "deliveryWithInstall", deliveryWithInstall));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, jsPackagesArray, index, jsPackagesObject));
+        index++;
+    }
+}
+
+static void ConvertBundlePackInfo(
+    napi_env env, napi_value &result, const OHOS::AppExecFwk::BundlePackInfo &bundleInPackfos)
+{
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result));
+    napi_value jsSummary;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &jsSummary));
+    ConvertPackageSummary(env, jsSummary, bundleInPackfos);
+    napi_value jsPackagesArray;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &jsPackagesArray));
+    ConvertPackages(env, jsPackagesArray, bundleInPackfos);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "packages", jsPackagesArray));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "summary", jsSummary));
+}
+
+/**
+ * Promise and async callback
+ */
+napi_value GetBundlePackInfo(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI GetBundlePackInfo called");
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo = new AsyncBundlePackInfoCallbackInfo(env);
+     if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("type size is error");
+        return nullptr;
+    }
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
+        } else if ((i == PARAM1) && (valueType == napi_number)) {
+            ParseInt(env, asyncCallbackInfo->flags, argv[i]);
+        } else if ((i == PARAM2) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else {
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+            asyncCallbackInfo->message = "type mismatch";
+        }
+    }
+    napi_value promise = nullptr;
+    if (asyncCallbackInfo->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env,  &promise));
+    }
+    return GetBundlePackInfoWrap(env, promise, asyncCallbackInfo);
+}
+
+napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo)
+{
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "GetBundlePackInfoPromise", NAPI_AUTO_LENGTH, &resource));
+    std::unique_ptr<AsyncBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    NAPI_CALL(env, napi_create_async_work(
+        env, nullptr, resource,
+        [](napi_env env, void* data) {
+            AsyncBundlePackInfoCallbackInfo* asyncCallbackInfo = (AsyncBundlePackInfoCallbackInfo*)data;
+            if (!asyncCallbackInfo->err) {
+                asyncCallbackInfo->ret = InnerGetBundlePackInfo(asyncCallbackInfo->bundleName,
+                    asyncCallbackInfo->flags, asyncCallbackInfo->bundlePackInfo);
+            }
+        },
+        [](napi_env env, napi_status status, void* data) {
+            AsyncBundlePackInfoCallbackInfo* asyncCallbackInfo = (AsyncBundlePackInfoCallbackInfo*)data;
+            std::unique_ptr<AsyncBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+            napi_value result[2] = { 0 };
+            if (asyncCallbackInfo->err) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+                    &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+                    NAPI_AUTO_LENGTH, &result[1]));
+            } else {
+                if (asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
+                    ConvertBundlePackInfo(env, result[1], asyncCallbackInfo->bundlePackInfo);
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+                }
+            }
+            if (asyncCallbackInfo->deferred) {
+              if (asyncCallbackInfo->ret) {
+                  NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+              } else {
+                  NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+              }
+            } else {
+                napi_value callback = nullptr;
+                napi_value placeHolder = nullptr;
+                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                    sizeof(result) / sizeof(result[0]), result, &placeHolder));
+            }
+        },
+        (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    callbackPtr.release();
+    return promise;
+}
+
 /**
  * Promise and async callback
  */
