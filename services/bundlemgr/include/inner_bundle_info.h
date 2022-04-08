@@ -91,6 +91,7 @@ struct InnerModuleInfo {
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
     bool isNeedUpdate = false;
+    std::vector<std::string> dependencies;
 };
 
 struct SkillUri {
