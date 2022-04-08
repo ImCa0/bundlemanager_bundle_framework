@@ -13,9 +13,15 @@
 
 import("//build/ohos.gni")
 import("//build/ohos/sa_profile/sa_profile.gni")
+import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 ohos_sa_profile("appexecfwk_sa_profile") {
-  sources = [ "401.xml" ]
+  sources = []
+  if (distributed_db_enable) {
+    sources += [ "distributed_db_enable/401.xml" ]
+  } else {
+    sources += [ "distributed_db_disable/401.xml" ]
+  }
 
   part_name = "bundle_framework"
 }

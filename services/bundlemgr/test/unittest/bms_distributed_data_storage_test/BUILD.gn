@@ -89,6 +89,8 @@ ohos_unittest("BmsDistributedDataStorageTest") {
 
 group("unittest") {
   testonly = true
-
-  deps = [ ":BmsDistributedDataStorageTest" ]
+  deps = []
+  if (distributed_db_enable) {
+    deps += [ ":BmsDistributedDataStorageTest" ]
+  }
 }

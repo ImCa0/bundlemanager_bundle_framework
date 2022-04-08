@@ -130,19 +130,14 @@ ohos_shared_library("libbms") {
     "src/account_helper.cpp",
     "src/bundle_clone_mgr.cpp",
     "src/bundle_data_mgr.cpp",
-    "src/bundle_data_storage.cpp",
-    "src/bundle_data_storage_database.cpp",
     "src/bundle_mgr_host_impl.cpp",
     "src/bundle_mgr_service.cpp",
     "src/bundle_mgr_service_event_handler.cpp",
     "src/bundle_scanner.cpp",
     "src/bundle_status_callback_death_recipient.cpp",
     "src/bundle_user_mgr_host_impl.cpp",
-    "src/distributed_data_storage.cpp",
     "src/hidump_helper.cpp",
-    "src/kvstore_death_recipient_callback.cpp",
     "src/permission_changed_death_recipient.cpp",
-    "src/preinstall_data_storage.cpp",
     "src/system_ability_helper.cpp",
   ]
 
@@ -152,6 +147,29 @@ ohos_shared_library("libbms") {
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
   ]
+
+  if (use_distributed_db) {
+    sources += [
+      "src/bundle_data_storage_database.cpp",
+      "src/kvstore_death_recipient_callback.cpp",
+      "src/preinstall_kvdb_storage.cpp",
+    ]
+
+    defines += [ "USE_DISTRIBUTED_DB" ]
+  } else {
+    sources += [
+      "src/bundle_data_storage.cpp",
+      "src/preinstall_localdb_storage.cpp",
+    ]
+    if (compatible_old_db) {
+      sources += [
+        "src/bundle_data_storage_database.cpp",
+        "src/kvstore_death_recipient_callback.cpp",
+        "src/preinstall_kvdb_storage.cpp",
+      ]
+      defines += [ "COMPATIBLE_OLD_DB" ]
+    }
+  }
 
   configs = [ ":bundlemgr_common_config" ]
   cflags = []
@@ -173,7 +191,6 @@ ohos_shared_library("libbms") {
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_core",
     "ces_standard:cesfwk_innerkits",
-    "distributeddatamgr:distributeddata_inner",
     "eventhandler:libeventhandler",
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
@@ -213,6 +230,12 @@ ohos_shared_library("libbms") {
   if (hicollie_enable) {
     external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
+  }
+
+  if (distributed_db_enable) {
+    sources += [ "src/distributed_data_storage.cpp" ]
+    external_deps += [ "distributeddatamgr:distributeddata_inner" ]
+    defines += [ "DISTRIBUTED_DB_ENABLE" ]
   }
 
   subsystem_name = "appexecfwk"

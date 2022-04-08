@@ -33,21 +33,17 @@ ohos_unittest("BmsBundleUninstallerTest") {
     "${services_path}/bundlemgr/src/account_helper.cpp",
     "${services_path}/bundlemgr/src/bundle_clone_mgr.cpp",
     "${services_path}/bundlemgr/src/bundle_data_mgr.cpp",
-    "${services_path}/bundlemgr/src/bundle_data_storage_database.cpp",
     "${services_path}/bundlemgr/src/bundle_mgr_host_impl.cpp",
     "${services_path}/bundlemgr/src/bundle_mgr_service.cpp",
     "${services_path}/bundlemgr/src/bundle_mgr_service_event_handler.cpp",
     "${services_path}/bundlemgr/src/bundle_scanner.cpp",
     "${services_path}/bundlemgr/src/bundle_status_callback_death_recipient.cpp",
     "${services_path}/bundlemgr/src/bundle_user_mgr_host_impl.cpp",
-    "${services_path}/bundlemgr/src/distributed_data_storage.cpp",
     "${services_path}/bundlemgr/src/hidump_helper.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
-    "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
     "${services_path}/bundlemgr/src/permission_changed_death_recipient.cpp",
-    "${services_path}/bundlemgr/src/preinstall_data_storage.cpp",
   ]
 
   sources += [
@@ -58,6 +54,29 @@ ohos_unittest("BmsBundleUninstallerTest") {
   sources += bundle_install_sources
 
   sources += [ "bms_bundle_uninstaller_test.cpp" ]
+
+  if (use_distributed_db) {
+    sources += [
+      "${services_path}/bundlemgr/src/bundle_data_storage_database.cpp",
+      "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
+      "${services_path}/bundlemgr/src/preinstall_kvdb_storage.cpp",
+    ]
+
+    defines = [ "USE_DISTRIBUTED_DB" ]
+  } else {
+    sources += [
+      "${services_path}/bundlemgr/src/bundle_data_storage.cpp",
+      "${services_path}/bundlemgr/src/preinstall_localdb_storage.cpp",
+    ]
+    if (compatible_old_db) {
+      sources += [
+        "${services_path}/bundlemgr/src/bundle_data_storage_database.cpp",
+        "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
+        "${services_path}/bundlemgr/src/preinstall_kvdb_storage.cpp",
+      ]
+      defines += [ "COMPATIBLE_OLD_DB" ]
+    }
+  }
 
   configs = [
     ":private_config",
@@ -115,6 +134,11 @@ ohos_unittest("BmsBundleUninstallerTest") {
   if (hicollie_enable) {
     external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
+  }
+  if (distributed_db_enable) {
+    sources += [ "${services_path}/bundlemgr/src/distributed_data_storage.cpp" ]
+    external_deps += [ "distributeddatamgr:distributeddata_inner" ]
+    defines += [ "DISTRIBUTED_DB_ENABLE" ]
   }
   resource_config_file = "//foundation/appexecfwk/standard/test/resource/bundlemgrservice/ohos_test.xml"
 }

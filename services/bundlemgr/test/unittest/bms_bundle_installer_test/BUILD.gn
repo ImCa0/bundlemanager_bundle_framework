@@ -36,14 +36,13 @@ ohos_unittest("BmsBundleInstallerTest") {
     "${services_path}/bundlemgr/src/bundle_scanner.cpp",
     "${services_path}/bundlemgr/src/bundle_status_callback_death_recipient.cpp",
     "${services_path}/bundlemgr/src/bundle_user_mgr_host_impl.cpp",
-    "${services_path}/bundlemgr/src/distributed_data_storage.cpp",
     "${services_path}/bundlemgr/src/hidump_helper.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
     "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
     "${services_path}/bundlemgr/src/permission_changed_death_recipient.cpp",
-    "${services_path}/bundlemgr/src/preinstall_data_storage.cpp",
+    "${services_path}/bundlemgr/src/preinstall_kvdb_storage.cpp",
   ]
 
   sources += [
@@ -137,14 +136,13 @@ ohos_unittest("BmsMultipleBundleInstallerTest") {
     "${services_path}/bundlemgr/src/bundle_scanner.cpp",
     "${services_path}/bundlemgr/src/bundle_status_callback_death_recipient.cpp",
     "${services_path}/bundlemgr/src/bundle_user_mgr_host_impl.cpp",
-    "${services_path}/bundlemgr/src/distributed_data_storage.cpp",
     "${services_path}/bundlemgr/src/hidump_helper.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
     "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
     "${services_path}/bundlemgr/src/permission_changed_death_recipient.cpp",
-    "${services_path}/bundlemgr/src/preinstall_data_storage.cpp",
+    "${services_path}/bundlemgr/src/preinstall_kvdb_storage.cpp",
   ]
 
   sources += [
@@ -222,9 +220,11 @@ ohos_unittest("BmsMultipleBundleInstallerTest") {
 
 group("unittest") {
   testonly = true
-
-  deps = [
-    ":BmsBundleInstallerTest",
-    ":BmsMultipleBundleInstallerTest",
-  ]
+  deps = []
+  if (distributed_db_enable) {
+    deps += [
+      ":BmsBundleInstallerTest",
+      ":BmsMultipleBundleInstallerTest",
+    ]
+  }
 }

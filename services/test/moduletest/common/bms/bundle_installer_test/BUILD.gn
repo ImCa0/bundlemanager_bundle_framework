@@ -55,7 +55,7 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
     "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
     "${services_path}/bundlemgr/src/permission_changed_death_recipient.cpp",
-    "${services_path}/bundlemgr/src/preinstall_data_storage.cpp",
+    "${services_path}/bundlemgr/src/preinstall_kvdb_storage.cpp",
   ]
 
   sources += bundle_install_sources
@@ -66,6 +66,7 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
   ]
 
   sources += [ "bms_bundle_installer_module_test.cpp" ]
+
   cflags = []
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
@@ -123,11 +124,14 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
     external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
   }
+
   resource_config_file = "//foundation/appexecfwk/standard/test/resource/mstbundlemgrservice/ohos_test.xml"
 }
 
 group("moduletest") {
   testonly = true
-
-  deps = [ ":BmsBundleInstallerModuleTest" ]
+  deps = []
+  if (distributed_db_enable) {
+    deps += [ ":BmsBundleInstallerModuleTest" ]
+  }
 }
