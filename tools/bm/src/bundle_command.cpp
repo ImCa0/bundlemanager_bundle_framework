@@ -57,10 +57,11 @@ const struct option LONG_OPTIONS[] = {
     {nullptr, 0, nullptr, 0},
 };
 
-const std::string SHORT_OPTIONS_DUMP = "hn:aisu:d:";
+const std::string SHORT_OPTIONS_DUMP = "hn:m:aisu:d:";
 const struct option LONG_OPTIONS_DUMP[] = {
     {"help", no_argument, nullptr, 'h'},
     {"bundle-name", required_argument, nullptr, 'n'},
+    {"module-name", required_argument, nullptr, 'm'},
     {"all", no_argument, nullptr, 'a'},
     {"bundle-info", no_argument, nullptr, 'i'},
     {"shortcut-info", no_argument, nullptr, 's'},
@@ -843,11 +844,13 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
     int counter = 0;
     std::string dumpResults = "";
     std::string bundleName = "";
+    std::string moduleName = "";
     bool bundleDumpAll = false;
     bool bundleDumpInfos = false;
     bool bundleDumpInfo = false;
     bool bundleDumpShortcut = false;
     bool bundleDumpDistributedBundleInfo = false;
+    bool bundleDumpModuleNames = false;
     std::string deviceId = "";
     int32_t userId = Constants::ALL_USERID;
     while (true) {
@@ -876,6 +879,15 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
                     // 'bm dump -n' with no argument: bm dump -n
                     // 'bm dump --bundle-name' with no argument: bm dump --bundle-name
                     APP_LOGD("'bm dump -n' with no argument.");
+                    resultReceiver_.append("error: option ");
+                    resultReceiver_.append("requires a value.\n");
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'm': {
+                    // 'bm dump -n' with no argument: bm dump -n
+                    // 'bm dump --bundle-name' with no argument: bm dump --bundle-name
+                    APP_LOGD("'bm dump -m' with no argument.");
                     resultReceiver_.append("error: option ");
                     resultReceiver_.append("requires a value.\n");
                     result = OHOS::ERR_INVALID_VALUE;
@@ -942,6 +954,14 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
                 bundleDumpInfo = true;
                 break;
             }
+            case 'm': {
+                // 'bm dump -m xxx'
+                // 'bm dump --module-name xxx'
+                APP_LOGD("'bm dump %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                moduleName = optarg;
+                bundleDumpModuleNames = true;
+                break;
+            }
             case 's': {
                 // 'bm dump -n xxx -s'
                 // 'bm dump --bundle-name xxx --shortcut-info'
@@ -988,7 +1008,9 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
         resultReceiver_.append(HELP_MSG_DUMP);
     } else {
         APP_LOGD("dumpResults: %{public}s", dumpResults.c_str());
-        if (bundleDumpShortcut) {
+        if (bundleDumpModuleNames) {
+            dumpResults = DumpModuleNames(bundleName, moduleName);
+        } else if (bundleDumpShortcut) {
             dumpResults = DumpShortcutInfos(bundleName, userId);
         } else if (bundleDumpDistributedBundleInfo) {
             dumpResults = DumpDistributedBundleInfo(deviceId, userId, bundleName);
@@ -1518,6 +1540,22 @@ std::string BundleManagerShellCommand::DumpShortcutInfos(const std::string &bund
     if (!dumpRet) {
         APP_LOGE("failed to dump shortcut infos.");
     }
+    return dumpResults;
+}
+
+std::string BundleManagerShellCommand::DumpModuleNames(const std::string &bundleName,
+    const std::string &moduleName) const
+{
+    std::vector<std::string> dependentModuleNames;
+    bool dumpRet = bundleMgrProxy_->GetAllDependentModuleNames(bundleName, moduleName, dependentModuleNames);
+    if (!dumpRet) {
+        APP_LOGE("failed to dump module names.");
+    }
+    std::string dumpResults;
+    for (auto &st : dependentModuleNames) {
+        dumpResults.append(st + "\n");
+    }
+    dumpResults.append("\n");
     return dumpResults;
 }
 
