@@ -46,7 +46,8 @@ const std::string HELP_MSG_INSTALL =
     "                                                                     under which are some hap files\n"
     "  -r -p <bundle-file-path>                                   replace an existing bundle\n"
     "  -r --bundle-path <bundle-file-path>                        replace an existing bundle\n"
-    "  -u, --user-id <user-id>                                    specify a user id\n";
+    "  -u, --user-id <user-id>                                    specify a user id\n"
+    "  -s, --service                                              indicates to install a service\n";
 
 const std::string HELP_MSG_UNINSTALL =
     "usage: bm uninstall <options>\n"
@@ -128,6 +129,7 @@ const std::string STRING_GET_UDID_OK = "udid of current device is :";
 const std::string STRING_GET_UDID_NG = "error: failed to get udid";
 
 const std::string HELP_MSG_DUMP_FAILED = "error: failed to get information and the parameters may be wrong.";
+const std::string STRING_REQUIRE_CORRECT_VALUE = "error: option requires a correct value.\n";
 } // namespace
 
 class BundleManagerShellCommand : public ShellCommand {

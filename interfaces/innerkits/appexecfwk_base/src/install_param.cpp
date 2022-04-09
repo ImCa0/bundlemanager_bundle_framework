@@ -36,6 +36,7 @@ bool InstallParam::ReadFromParcel(Parcel &parcel)
     userId = parcel.ReadInt32();
     isKeepData = parcel.ReadBool();
     noCheckSignature = parcel.ReadBool();
+    isHmService = parcel.ReadBool();
     return true;
 }
 
@@ -57,6 +58,7 @@ bool InstallParam::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, userId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isKeepData);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, noCheckSignature);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isHmService);
     return true;
 }
 }  // namespace AppExecFwk

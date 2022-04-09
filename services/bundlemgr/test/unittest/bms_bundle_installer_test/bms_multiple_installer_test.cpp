@@ -74,6 +74,7 @@ const std::string FORMAT_ERROR_BUNDLE = "format_error_profile.hap";
 const std::string WRONG_BUNDLE_NAME = "wrong_bundle_name.ha";
 const std::string ERROR_BUNDLE_PROFILE_FILE = "error_bundle_profile.hap";
 const std::string RIGHT_DIFFERENT_RELEASE_TYPE = "first_diff_release_type.hap";
+const std::string RIGHT_SECOND_SERVICE = "second_right_service.hap";
 const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
 const std::string PACKAGE_NAME_FIRST = "com.example.l3jsdemo";
@@ -105,7 +106,8 @@ public:
     void TearDown();
     ErrCode InstallThirdPartyBundle(const std::string &filePath) const;
     ErrCode UpdateThirdPartyBundle(const std::string &filePath) const;
-    ErrCode InstallThirdPartyMultipleBundles(const std::vector<std::string> &filePaths, bool &&flag) const;
+    ErrCode InstallThirdPartyMultipleBundles(const std::vector<std::string> &filePaths, bool &&isHmService,
+        bool &&flag) const;
     void CheckFileExist() const;
     void CheckFileNonExist() const;
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
@@ -148,7 +150,7 @@ ErrCode BmsMultipleInstallerTest::InstallThirdPartyBundle(const std::string &fil
 }
 
 ErrCode BmsMultipleInstallerTest::InstallThirdPartyMultipleBundles(const std::vector<std::string> &filePaths,
-    bool &&flag) const
+    bool &&isHmService, bool &&flag) const
 {
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
     if (!installer) {
@@ -162,6 +164,7 @@ ErrCode BmsMultipleInstallerTest::InstallThirdPartyMultipleBundles(const std::ve
     }
     InstallParam installParam;
     installParam.userId = USERID;
+    installParam.isHmService = isHmService;
     installParam.installFlag = flag ? InstallFlag::NORMAL : InstallFlag::REPLACE_EXISTING;
     bool result = installer->Install(filePaths, installParam, receiver);
     EXPECT_TRUE(result);
@@ -243,7 +246,7 @@ void BmsMultipleInstallerTest::CheckFileNonExist() const
 
 void BmsMultipleInstallerTest::CheckModuleFileExist(const std::string &packageName) const
 {
-    for(auto i = 0;i < BUNDLE_DATA_DIR_PAGENAME.size();i++)
+    for (auto i = 0; i < BUNDLE_DATA_DIR_PAGENAME.size(); i++)
     {
         auto moduleDataExist = access((BUNDLE_DATA_DIR + "/" + BUNDLE_DATA_DIR_PAGENAME[i]).c_str(), F_OK);
         EXPECT_EQ(moduleDataExist, 0);
@@ -548,7 +551,7 @@ HWTEST_F(BmsMultipleInstallerTest, ThirdPartyUpdateData_0500, Function | SmallTe
 HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0100, Function | SmallTest | Level0)
 {
     std::vector<std::string> filePaths;
-    auto installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    auto installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) << "installation is successful";
 }
 
@@ -565,7 +568,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0200, Function | SmallTes
     auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     filePaths.emplace_back(bundleFile);
     filePaths.emplace_back("");
-    auto installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    auto installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) << "installation is successful";
 }
 
@@ -581,7 +584,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0300, Function | SmallTes
     std::vector<std::string> filePaths;
     auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     filePaths.emplace_back(bundleFile);
-    auto installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    auto installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK) << "installation is failed";
     CheckFileExist();
     ClearBundleInfo();
@@ -599,7 +602,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0400, Function | SmallTes
     std::vector<std::string> filePaths;
     std::string nonExistFile = RESOURCE_ROOT_PATH + INVALID_BUNDLE;
     filePaths.emplace_back(nonExistFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) << "installation is successful";
     CheckFileNonExist();
 }
@@ -616,7 +619,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0500, Function | SmallTes
     std::vector<std::string> filePaths;
     std::string wrongBundleName = RESOURCE_ROOT_PATH + WRONG_BUNDLE_NAME;
     filePaths.emplace_back(wrongBundleName);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_INVALID_HAP_NAME);
     CheckFileNonExist();
 }
@@ -633,7 +636,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0600, Function | SmallTes
     std::vector<std::string> filePaths;
     std::string errorFormat = RESOURCE_ROOT_PATH + FORMAT_ERROR_BUNDLE;
     filePaths.emplace_back(errorFormat);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_PARSE_NO_PROFILE);
     CheckFileNonExist();
 }
@@ -650,7 +653,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0700, Function | SmallTes
     std::vector<std::string> filePaths;
     std::string bundleFile = INVALID_PATH + RIGHT_BUNDLE_FIRST;
     filePaths.emplace_back(bundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
     CheckFileNonExist();
 }
@@ -668,7 +671,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0800, Function | SmallTes
     std::vector<std::string> filePaths;
     std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     filePaths.emplace_back(bundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
     CheckFileNonExist();
 }
@@ -687,7 +690,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_0900, Function | SmallTes
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRD;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_BUNDLENAME_NOT_SAME);
     CheckFileNonExist();
 }
@@ -706,7 +709,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1000, Function | SmallTes
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSIONCODE_NOT_SAME);
     CheckFileNonExist();
 }
@@ -718,14 +721,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1000, Function | SmallTes
  *           2.the installation result is fail
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1100, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1100, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_EIGHTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSIONNAME_NOT_SAME);
     CheckFileNonExist();
 }
@@ -737,14 +740,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1100, Function | SmallTes
  *           2.the installation result is fail
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1200, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1200, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_NINTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_TARGET_NOT_SAME);
     CheckFileNonExist();
 }
@@ -756,14 +759,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1200, Function | SmallTes
  *           2.the installation result is fail
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1300, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1300, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TENTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME);
     CheckFileNonExist();
 }
@@ -775,14 +778,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1300, Function | SmallTes
  *           2.the installation result is fail
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1400, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1400, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_ELEVENTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VENDOR_NOT_SAME);
     CheckFileNonExist();
 }
@@ -794,14 +797,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1400, Function | SmallTes
  *           2.the installation is failed
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1500, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1500, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIFTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP);
 }
 
@@ -812,7 +815,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1500, Function | SmallTes
  *           2.the installation is failed
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1600, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1600, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -821,7 +824,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1600, Function | SmallTes
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND_BACKUP;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -841,7 +844,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1600, Function | SmallTes
  *           2.the installation result is successful
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1700, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1700, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -850,7 +853,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1700, Function | SmallTes
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
 
@@ -873,7 +876,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1700, Function | SmallTes
  *           2.the installation is failed
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1800, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1800, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -882,7 +885,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1800, Function | SmallTes
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TWELFTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
 
@@ -906,14 +909,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1800, Function | SmallTes
  *           2.the installation is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1900, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1900, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TEST;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
     CheckFileNonExist();
 }
@@ -927,14 +930,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1900, Function | SmallTes
  *           4.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2000, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2000, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
 
     std::vector<std::string> filePaths;
     filePaths.emplace_back(RESOURCE_TEST_PATH);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -958,14 +961,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2000, Function | SmallTes
  *           4.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2100, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2100, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
 
     std::vector<std::string> filePaths;
     filePaths.emplace_back(RESOURCE_TEST1_PATH);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -987,14 +990,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2100, Function | SmallTes
  *           2.the installation result is failed
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2200, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2200, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_TEST1_PATH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_INVALID_HAP_NAME);
     CheckFileNonExist();
 }
@@ -1006,12 +1009,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2200, Function | SmallTes
  *           2.the installation result is failed
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2300, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2300, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_TEST2_PATH;
     filePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
     CheckFileNonExist();
 }
@@ -1023,12 +1026,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2300, Function | SmallTes
  *           2.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2400, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2400, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_TEST3_PATH;
     filePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP);
     CheckFileNonExist();
 }
@@ -1040,14 +1043,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2400, Function | SmallTes
  *           2.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2500, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2500, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_TEST4_PATH;
     filePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
 
@@ -1066,7 +1069,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2500, Function | SmallTes
  *           2.the installation result is failed
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2600, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2600, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -1075,7 +1078,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2600, Function | SmallTes
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SIXTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FAILED_NO_BUNDLE_SIGNATURE);
     CheckFileNonExist();
 
@@ -1091,14 +1094,14 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2600, Function | SmallTes
  *           2.the installation result is fail
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2700, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2700, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SEVENTH;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE);
     CheckFileNonExist();
 }
@@ -1110,16 +1113,411 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2700, Function | SmallTes
  *           2.the installation result is fail
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2800, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2800, Function | SmallTest | Level1)
 {
     std::vector<std::string> filePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_DIFFERENT_RELEASE_TYPE;
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME);
     CheckFileNonExist();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_2900
+ * @tc.name: test to install haps with different releaseType in the input file path array
+ * @tc.desc: 1.the releaseType is differnet in the input file path array
+ *           2.the installation result is fail
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2900, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(firstBundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_DIFFERENT_RELEASE_TYPE;
+    filePaths.clear();
+    filePaths.emplace_back(secondBundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, false);
+    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_TYPE_ERROR);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3000
+ * @tc.name: test to install service
+ * @tc.desc: 1.install entry service without service installed
+ *           2.entry service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3000, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3100
+ * @tc.name: test to install service
+ * @tc.desc: 1.install feature service without service installed
+ *           2.feature service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3200
+ * @tc.name: test to install service
+ * @tc.desc: 1.update entry service with entry service installed
+ *           2.updated entry service has higher version with the installed entry service
+ *           .entry service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3200, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTEENTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, false);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3300
+ * @tc.name: test to install service
+ * @tc.desc: 1.update entry service with entry service installed
+ *           2.updated entry service has same version with the installed entry service
+ *           3.entry service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3300, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, false);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3400
+ * @tc.name: test to install service
+ * @tc.desc: 1.update entry service with entry service installed
+ *           2.updated entry service has lower version with the installed entry service
+ *           3.entry service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3400, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIFTEENTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, false);
+    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3500
+ * @tc.name: test to install service
+ * @tc.desc: 1.update feature service with entry service installed
+ *           2.updated feature service has same version with the installed entry service
+ *           3.feature service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3500, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3600
+ * @tc.name: test to install service
+ * @tc.desc: 1.update feature service with entry service installed
+ *           2.updated feature service has higher version with the installed entry service
+ *           3.feature service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3600, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+    CheckModuleFileNonExist(PACKAGE_NAME_FIRST);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3700
+ * @tc.name: test to install service
+ * @tc.desc: 1.update feature service with entry service installed
+ *           2.updated feature service has lower version with the installed entry service
+ *           3.feature service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3700, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRTEENTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
+    CheckModuleFileNonExist(PACKAGE_NAME_SECOND);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3800
+ * @tc.name: test to install service
+ * @tc.desc: 1.update entry service with feature service installed
+ *           2.updated entry service has same version with the installed feature service
+ *           3.entry service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3800, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_3900
+ * @tc.name: test to install service
+ * @tc.desc: 1.update entry service with feature service installed
+ *           2.updated entry service has higher version with the installed feature service
+ *           3.entry service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_3900, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTEENTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckModuleFileExist(PACKAGE_NAME_FIRST);
+    CheckModuleFileNonExist(PACKAGE_NAME_SECOND);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_4000
+ * @tc.name: test to install service
+ * @tc.desc: 1.update entry service with feature service installed
+ *           2.updated entry service has lower version with the installed feature service
+ *           3.entry service install failed
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_4000, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIFTEENTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
+    CheckModuleFileNonExist(PACKAGE_NAME_FIRST);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_4100
+ * @tc.name: test to install service
+ * @tc.desc: 1.update feature service with feature service installed
+ *           2.updated feature service has same version with the installed feature service
+ *           3.feature service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_4100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TWELFTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckModuleFileExist(PACKAGE_NAME_THIRD);
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_4200
+ * @tc.name: test to install service
+ * @tc.desc: 1.update feature service with feature service installed
+ *           2.updated feature service has higher version with the installed feature service
+ *           3.feature service install successfully
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_4200, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: MultipleHapsInstall_4300
+ * @tc.name: test to install service
+ * @tc.desc: 1.update feature service with feature service installed
+ *           2.updated feature service has lower version with the installed feature service
+ *           3.feature service install failed
+ * @tc.require: AR000GJ4KF
+ */
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_4300, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
+    filePaths.emplace_back(bundleFile);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+    CheckModuleFileExist(PACKAGE_NAME_SECOND);
+
+    bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRTEENTH;
+    filePaths.clear();
+    filePaths.emplace_back(bundleFile);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, true, true);
+    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
+
+    ClearBundleInfo();
 }
 
 /**
@@ -1131,12 +1529,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2800, Function | SmallTes
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0100, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0100, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -1144,7 +1542,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0100, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1159,12 +1557,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0100, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0200, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0200, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -1172,7 +1570,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0200, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_NOT_COMPATIBLE);
 
     ClearBundleInfo();
@@ -1187,12 +1585,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0200, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0300, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0300, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -1200,7 +1598,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0300, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
 
     ClearBundleInfo();
@@ -1214,12 +1612,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0300, Function | Small
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0400, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0400, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -1227,7 +1625,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0400, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1242,12 +1640,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0400, Function | Small
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0500, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0500, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -1255,7 +1653,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0500, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1270,12 +1668,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0500, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0600, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0600, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_FIRST);
@@ -1283,7 +1681,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0600, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIFTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, false);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
 
     ClearBundleInfo();
@@ -1298,19 +1696,19 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0600, Function | Small
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0700, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0700, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
 
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1326,19 +1724,19 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0700, Function | Small
  *           4.the feature hap has been uninstalled after finishing the installation procedure.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0800, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0800, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
 
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileNonExist(PACKAGE_NAME_SECOND);
@@ -1355,12 +1753,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0800, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0900, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0900, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1368,7 +1766,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0900, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIFTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
 
     ClearBundleInfo();
@@ -1383,12 +1781,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0900, Function | Small
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1000, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1000, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1396,7 +1794,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1000, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1411,19 +1809,19 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1000, Function | Small
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1100, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1100, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
 
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1438,12 +1836,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1100, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1200, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1200, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1451,7 +1849,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1200, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
 
     ClearBundleInfo();
@@ -1466,12 +1864,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1200, Function | Small
  *           3.the installation result is successful.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1300, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1300, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1479,7 +1877,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1300, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TWELFTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileExist(PACKAGE_NAME_THIRD);
 
@@ -1496,12 +1894,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1300, Function | Small
  *           4.the feature with lower version code has been uninstalled after finishing the installation.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1400, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1400, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1509,7 +1907,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1400, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SIXTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileNonExist(PACKAGE_NAME_SECOND);
 
@@ -1525,12 +1923,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1400, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1500, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1500, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1538,7 +1936,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1500, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
 
     ClearBundleInfo();
@@ -1552,12 +1950,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1500, Function | Small
  *           3.the installation result is successfully.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1600, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1600, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1566,7 +1964,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1600, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1582,12 +1980,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1600, Function | Small
  *           4. hap A has been uninstalled after finishing installation.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1700, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1700, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1596,7 +1994,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1700, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileNonExist(PACKAGE_NAME_SECOND);
 
@@ -1611,12 +2009,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1700, Function | Small
  *           3.the installation result is successfully.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1800, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1800, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1625,7 +2023,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1800, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1639,12 +2037,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1800, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1900, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1900, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1653,7 +2051,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1900, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FOURTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_NOT_COMPATIBLE);
 
     ClearBundleInfo();
@@ -1667,12 +2065,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1900, Function | Small
  *           3.the installation result is successfully.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2000, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2000, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1681,7 +2079,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2000, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TWELFTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckModuleFileExist(PACKAGE_NAME_THIRD);
 
@@ -1696,12 +2094,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2000, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2100, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2100, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1710,7 +2108,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2100, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SIXTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_NOT_COMPATIBLE);
 
     ClearBundleInfo();
@@ -1724,12 +2122,12 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2100, Function | Small
  *           3.the installation result is failed.
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2200, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2200, Function | SmallTest | Level1)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;
     firstFilePaths.emplace_back(firstBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(firstFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
     CheckFileExist();
     CheckModuleFileExist(PACKAGE_NAME_SECOND);
@@ -1738,7 +2136,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2200, Function | Small
     std::vector<std::string> secondFilePaths;
     std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_THIRTEENTH;
     secondFilePaths.emplace_back(secondBundleFile);
-    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(secondFilePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE);
 
     ClearBundleInfo();
@@ -1751,7 +2149,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2200, Function | Small
  *           2.the haps can be installed and update their info to bms
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2300, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2300, Function | SmallTest | Level1)
 {
     ApplicationInfo info;
     auto dataMgr = GetBundleDataMgr();
@@ -1765,7 +2163,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2300, Function | Small
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
 
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     BundleInfo bundleInfo;
@@ -1786,7 +2184,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2300, Function | Small
  *           2.the wrong bundle can't be installed and its info will not updated to bms
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2400, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2400, Function | SmallTest | Level1)
 {
     ApplicationInfo info;
     auto dataMgr = GetBundleDataMgr();
@@ -1800,7 +2198,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2400, Function | Small
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(wrongBundleName);
 
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, false);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_INVALID_HAP_NAME);
 
     result = dataMgr->GetApplicationInfo(BUNDLE_NAME, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, info);
@@ -1814,7 +2212,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2400, Function | Small
  *           2.the already installed  bundle can't be reinstalled and update its info to bms
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2500, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2500, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -1830,7 +2228,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2500, Function | Small
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
 
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     BundleInfo bundleInfo;
@@ -1840,7 +2238,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2500, Function | Small
     IsContainModuleInfo(bundleInfo, PACKAGE_NAME_FIRST);
     IsContainModuleInfo(bundleInfo, PACKAGE_NAME_SECOND);
 
-    installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_ALREADY_EXIST);
 
     ClearBundleInfo();
@@ -1853,7 +2251,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2500, Function | Small
  *           2.the already installed  bundle can be reinstalled and update its info to bms
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2600, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2600, Function | SmallTest | Level1)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -1869,7 +2267,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2600, Function | Small
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
 
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installRes, ERR_OK);
 
     BundleInfo bundleInfo;
@@ -1879,7 +2277,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2600, Function | Small
     IsContainModuleInfo(bundleInfo, PACKAGE_NAME_FIRST);
     IsContainModuleInfo(bundleInfo, PACKAGE_NAME_SECOND);
 
-    installRes = InstallThirdPartyMultipleBundles(filePaths, false);
+    installRes = InstallThirdPartyMultipleBundles(filePaths, false, false);
     EXPECT_EQ(installRes, ERR_OK);
 
     ClearBundleInfo();
@@ -1892,7 +2290,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2600, Function | Small
  *           2.the haps are installed failed and their info will not update to bms
  * @tc.require: AR000GJ4KF
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2700, Function | SmallTest | Level0)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2700, Function | SmallTest | Level1)
 {
     // prepare already install information.
     auto dataMgr = GetBundleDataMgr();
@@ -1905,7 +2303,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2700, Function | Small
     filePaths.emplace_back(firstBundleFile);
     filePaths.emplace_back(secondBundleFile);
 
-    ErrCode installResult = InstallThirdPartyMultipleBundles(filePaths, true);
+    ErrCode installResult = InstallThirdPartyMultipleBundles(filePaths, false, true);
     EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_STATE_ERROR);
     // reset the install state
 
