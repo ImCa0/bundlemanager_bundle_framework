@@ -171,7 +171,7 @@ ohos_shared_library("libbms") {
     "ability_base:want",
     "ability_runtime:ability_manager",
     "ability_runtime:app_manager",
-    "ability_runtime:task_dispatcher",
+    "ability_base:task_dispatcher",
     "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
     "bundle_framework:appexecfwk_base",
