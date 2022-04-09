@@ -190,7 +190,6 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
         cv_.wait(lock);
         APP_LOGI("ConnectAbility await end ServiceCenterConnectState::CONNECTING");
     } else if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED) {
-        APP_LOGI("connectState_ == ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED");
         connectState_ = ServiceCenterConnectState::SERVICE_CENTER_CONNECTING;
         if (!GetAbilityMgrProxy()) {
             return false;
