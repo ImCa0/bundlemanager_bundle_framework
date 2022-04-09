@@ -4915,6 +4915,7 @@ AsyncModuleNeedUpdateCallbackInfo *CreateModuleNeedUpdateCallbackInfo(napi_env e
     };
 
     if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s, asyncCallbackInfo is nullptr.", __func__);
         return nullptr;
     }
 
@@ -5086,6 +5087,7 @@ napi_value GetAbilityLabelWrap(napi_env env, napi_callback_info info, AsyncAbili
 
     NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
+        APP_LOGE("%{public}s, Wrong argument count.", __func__);
         return nullptr;
     }
 

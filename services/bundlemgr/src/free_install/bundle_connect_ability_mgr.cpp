@@ -313,7 +313,7 @@ void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
                     freeInstallParams.want, freeInstallParams.userId, transactId);
         APP_LOGD("RegisterEventListenerFunc end");
      };
-    handler->PostTask(RegisterEventListenerFunc,OUT_TIME, AppExecFwk::EventQueue::Priority::LOW);
+    handler->PostTask(RegisterEventListenerFunc, OUT_TIME, AppExecFwk::EventQueue::Priority::LOW);
 }
 
 void BundleConnectAbilityMgr::SendRequest(
