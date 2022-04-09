@@ -196,7 +196,8 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
             return false;
         }
         APP_LOGI("Create mServiceCenterConnection");
-        mServiceCenterConnection_ = new (std::nothrow) ServiceCenterConnection(connectState_, cv_, freeInstallParamsMap_);
+        mServiceCenterConnection_ = new (std::nothrow) ServiceCenterConnection(connectState_,
+            cv_, freeInstallParamsMap_);
         if (!mServiceCenterConnection_) {
             APP_LOGE("mServiceCenterConnection_is nullptr");
             return false;
@@ -208,9 +209,6 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
                 APP_LOGI("ConnectAbility await start ServiceCenterConnectState::SERVICE_CENTER_CONNECTED");
                 cv_.wait(lock);
                 serviceCenterRemoteObject_ = mServiceCenterConnection_->GetIRemoteObject();
-                if (serviceCenterRemoteObject_ == nullptr) {
-                    APP_LOGE("serviceCenterRemoteObject_ is nullptr");
-                }
                 APP_LOGI("ConnectAbility await end ServiceCenterConnectState::SERVICE_CENTER_CONNECTED");
             }
         } else {
@@ -297,7 +295,7 @@ void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
     int32_t resultCode = installResult.result.retCode;
     if (resultCode == ServiceCenterResultCode::FREE_INSTALL_DOWNLOADING) {
         APP_LOGD("ServiceCenter is downloading, downloadSize = %{public}d ,totalSize = %{public}d",
-        installResult.progress.downloadSize, installResult.progress.totalSize);
+            installResult.progress.downloadSize, installResult.progress.totalSize);
         return;
     }
     std::string bundleName = freeInstallParams.want.GetElement().GetBundleName();
@@ -324,11 +322,11 @@ void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
         APP_LOGE("OutTimeMonitor, handler is nullptr");
         return;
     }
-    auto RegisterEventListenerFunc = [this,freeInstallParams, transactId]() {
+    auto RegisterEventListenerFunc = [this, freeInstallParams, transactId]() {
         this->SendCallBack(FreeInstallCode::FREE_INSTALL_SERVICE_CENTER_TIMEOUT,
-                    freeInstallParams.want, freeInstallParams.userId, transactId);
+            freeInstallParams.want, freeInstallParams.userId, transactId);
         APP_LOGD("RegisterEventListenerFunc end");
-     };
+    };
     handler->PostTask(RegisterEventListenerFunc, OUT_TIME, AppExecFwk::EventQueue::Priority::LOW);
 }
 
@@ -503,7 +501,7 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
         flags, innerBundleInfo, userId);
     bool abilityInfoResult = bundleDataMgr_->QueryAbilityInfo(want, flags, userId, abilityInfo);
     if (innerBundleInfoResult && abilityInfoResult) {
-        bool isModuleNeedUpdate = CheckIsModuleNeedUpdate(innerBundleInfo,want, userId, callBack);
+        bool isModuleNeedUpdate = CheckIsModuleNeedUpdate(innerBundleInfo, want, userId, callBack);
         if (!isModuleNeedUpdate) {
             CallAbilityManager(resultCode, want, userId, callBack);
         }
@@ -552,6 +550,5 @@ void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t use
     targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
     this->UpgradeCheckSafely(*targetAbilityInfo, want, nullptr, userId);
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
