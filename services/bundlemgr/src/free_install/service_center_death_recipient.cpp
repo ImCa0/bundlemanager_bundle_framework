@@ -44,7 +44,7 @@ void ServiceCenterDeathRecipient::OnRemoteDied(const wptr<IRemoteObject> &wptrDe
     for (itr = freeInstallParamsMap_.begin(); itr != freeInstallParamsMap_.end();) {
         std::string transactId = itr->first;
         FreeInstallParams freeInstallParams = itr->second;
-        SendCallBack(freeInstallParams,transactId);
+        SendCallBack(freeInstallParams, transactId);
     }
 }
 
