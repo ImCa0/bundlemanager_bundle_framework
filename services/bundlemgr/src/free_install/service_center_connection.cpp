@@ -51,13 +51,13 @@ void ServiceCenterConnection::OnAbilityConnectDone(
     APP_LOGI("Add death recipient for service center");
     if (!serviceCenterRemoteObject_->AddDeathRecipient(deathRecipient_)) {
         APP_LOGE("Failed to add AbilityManagerDeathRecipient");
-    }    
+    }
     cv_.notify_all();
     APP_LOGI("OnAbilityConnectDone end");
 }
 
 void ServiceCenterConnection::OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int32_t resultCode)
-{   
+{
     if (serviceCenterRemoteObject_ != nullptr && deathRecipient_ != nullptr) {
         serviceCenterRemoteObject_->RemoveDeathRecipient(deathRecipient_);
     }

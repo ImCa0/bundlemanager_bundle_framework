@@ -106,14 +106,14 @@ public:
         sptr<TargetAbilityInfo> &targetAbilityInfo, sptr<TargetInfo> &targetInfo);
     /**
      * @brief Send callback to ability manager service
-     * @param resultCode The result code to ability manager service call back 
+     * @param resultCode The result code to ability manager service call back
      * @param want Indicates the information of the ability.
      * @param userId Indicates the user ID.
      * @param callBack Indicates the callback object for ability manager service.
      */
     void CallAbilityManager(int32_t resultCode, const Want &want, int32_t userId, const sptr<IRemoteObject> &callBack);
     /**
-     * @brief 
+     * @brief Check is need update module.
      * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be using.
      * @param want Indicates the information of the ability.
      * @param userId Indicates the user ID.
