@@ -84,6 +84,7 @@ struct InnerModuleInfo {
     std::string virtualMachine;
     bool isModuleJson = false;
     bool isStageBasedModel = false;
+    bool isNeedUpdate = false;
     std::vector<DefinePermission> definePermissions;
     std::vector<RequestPermission> requestPermissions;
     std::vector<std::string> deviceTypes;
@@ -1110,6 +1111,21 @@ public:
     bool SetAbilityEnabled(
         const std::string &bundleName, const std::string &abilityName, bool isEnabled, int32_t userId);
     /**
+     * @brief Set the Application Need Recover object
+     * @param moduleName Indicates the module name of the application.
+     * @param isNeedUpdate Indicates the module is need update or not.
+     * @return Return true if set data successfully.
+     */
+    bool SetModuleNeedUpdate(std::string moduleName, bool isNeedUpdate);
+
+    /**
+     * @brief Get the Application Need Recover object
+     * @param moduleName Indicates the module name of the application.
+     * @return Return whether the application is need update.
+     */
+    bool IsModuleNeedUpdate(std::string moduleName) const;
+
+    /**
      * @brief Obtains configuration information about an application.
      * @param flags Indicates the flag used to specify information contained
      *             in the ApplicationInfo object that will be returned.
@@ -1384,6 +1400,7 @@ private:
     std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
     // new version fields
     bool isNewVersion_ = false;
+    bool isNeedUpdate_ = false;
     std::map<std::string, ExtensionAbilityInfo> baseExtensionInfos_;
     std::map<std::string, std::vector<Skill>> extensionSkillInfos_;
 };

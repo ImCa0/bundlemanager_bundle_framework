@@ -55,6 +55,7 @@ ohos_unittest("BmsBundleKitServiceTest") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   sources += [ "bms_bundle_kit_service_test.cpp" ]
 

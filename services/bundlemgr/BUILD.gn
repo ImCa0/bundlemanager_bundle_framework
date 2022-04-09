@@ -18,7 +18,9 @@ import(
 
 config("bundlemgr_common_config") {
   include_dirs = [
+    "//foundation/aafwk/standard/services/abilitymgr/include",
     "include",
+    "include/free_install",
     "//utils/system/safwk/native/include",
     "//foundation/multimedia/image_standard/interfaces/innerkits/include",
   ]
@@ -101,6 +103,8 @@ ohos_source_set("bundle_parser") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
     "access_token:libaccesstoken_sdk",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
@@ -148,6 +152,7 @@ ohos_shared_library("libbms") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   defines = [ "APP_LOG_TAG = \"BundleMgrService\"" ]
 
@@ -164,6 +169,7 @@ ohos_shared_library("libbms") {
   ]
 
   external_deps = [
+    "ability_base:task_dispatcher",
     "ability_base:want",
     "ability_runtime:app_manager",
     "access_token:libaccesstoken_sdk",

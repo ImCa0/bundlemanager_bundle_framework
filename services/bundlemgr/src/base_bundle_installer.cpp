@@ -1560,7 +1560,7 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     bool singleUser = (infos.begin()->second).IsSingleUser();
     Constants::AppType appType = (infos.begin()->second).GetAppType();
 
-    for (const auto &info :infos) {
+    for (const auto &info : infos) {
         // check bundleName
         if (bundleName != info.second.GetBundleName()) {
             return ERR_APPEXECFWK_INSTALL_BUNDLENAME_NOT_SAME;

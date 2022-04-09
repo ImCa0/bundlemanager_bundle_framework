@@ -33,6 +33,7 @@ ohos_unittest("BmsDistributedDataStorageTest") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   sources += [ "bms_distributed_data_storage_test.cpp" ]
 

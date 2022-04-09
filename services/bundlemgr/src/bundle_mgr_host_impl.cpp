@@ -223,6 +223,26 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, AbilityInfo &abilityI
     return QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, Constants::UNSPECIFIED_USERID, abilityInfo);
 }
 
+bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
+    AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
+{
+    auto connectAbilityMgr = GetConnectAbilityMgrFromService();
+    if (connectAbilityMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return connectAbilityMgr->QueryAbilityInfo(want, flags, userId, abilityInfo, callBack);
+}
+
+void BundleMgrHostImpl::UpgradeAtomicService(const Want &want, int32_t userId)
+{
+    auto connectAbilityMgr = GetConnectAbilityMgrFromService();
+    if (connectAbilityMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+    }
+    connectAbilityMgr->UpgradeAtomicService(want, userId);
+}
+
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
 {
     if (!VerifyQueryPermission(want.GetElement().GetBundleName())) {
@@ -811,6 +831,26 @@ bool BundleMgrHostImpl::IsApplicationEnabled(const std::string &bundleName)
     return dataMgr->IsApplicationEnabled(bundleName);
 }
 
+bool BundleMgrHostImpl::IsModuleNeedUpdate(const std::string &bundleName, const std::string &moduleName)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->IsModuleNeedUpdate(bundleName, moduleName);
+}
+
+bool BundleMgrHostImpl::SetModuleNeedUpdate(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->SetModuleNeedUpdate(bundleName, moduleName, isEnable);
+}
+
 bool BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE)) {
@@ -1212,6 +1252,11 @@ const std::shared_ptr<BundleCloneMgr> BundleMgrHostImpl::GetCloneMgrFromService(
 const std::shared_ptr<BundleDataMgr> BundleMgrHostImpl::GetDataMgrFromService()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+}
+
+const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrHostImpl::GetConnectAbilityMgrFromService()
+{
+    return DelayedSingleton<BundleMgrService>::GetInstance()->GetConnectAbility();
 }
 
 std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()

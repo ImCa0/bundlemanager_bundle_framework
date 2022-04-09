@@ -91,6 +91,7 @@ ohos_unittest("BmsBundleUpdaterTest") {
   ]
 
   deps += bundle_install_deps
+  sources += free_install
 
   external_deps = [
     "ability_runtime:app_manager",

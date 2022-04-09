@@ -55,6 +55,7 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   sources += [ "bms_bundle_accesstokenid_test.cpp" ]
 

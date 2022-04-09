@@ -55,6 +55,7 @@ ohos_unittest("BmsDataMgrTest") {
   ]
 
   sources += bundle_install_sources
+  sources += free_install
 
   sources += [ "bms_data_mgr_test.cpp" ]
 
