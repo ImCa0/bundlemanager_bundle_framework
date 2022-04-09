@@ -290,7 +290,6 @@ void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
         return;
     }
     freeInstallParams = node->second;
-    APP_LOGD("OnServiceCenterCall, freeInstallParamsMap_ size = %{public}d", freeInstallParamsMap_.size());
     freeInstallParams.handler.reset();
     int32_t resultCode = installResult.result.retCode;
     if (resultCode == ServiceCenterResultCode::FREE_INSTALL_DOWNLOADING) {
