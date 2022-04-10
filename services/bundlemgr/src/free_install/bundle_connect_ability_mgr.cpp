@@ -255,7 +255,7 @@ void BundleConnectAbilityMgr::SendCallBack(
         return;
     }
     if (!data.WriteParcelable(&want)) {
-        APP_LOGE("want write failed");
+        APP_LOGE("Write want failed");
         return;
     }
     if (!data.WriteInt32(userId)) {
