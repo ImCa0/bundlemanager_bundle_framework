@@ -33,7 +33,7 @@ public:
     explicit ServiceCenterStatusCallbackProxy(const sptr<IRemoteObject> &impl);
     /**
      * @brief OnRemoteInstallFinished, Download hap is complete.
-     * @param installResult result of install
+     * @param installResult Result of install
      */
     void OnRemoteInstallFinished(std::string installResult) override;
 
