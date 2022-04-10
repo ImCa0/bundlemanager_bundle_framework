@@ -1119,7 +1119,7 @@ public:
     /**
      * @brief Get the Application Need Recover object
      * @param moduleName Indicates the module name of the application.
-     * @return Return whether the application is need update.
+     * @return Returns true if the isNeedUpdate is successfully obtained; returns false otherwise.
      */
     bool IsModuleNeedUpdate(std::string moduleName) const;
 
