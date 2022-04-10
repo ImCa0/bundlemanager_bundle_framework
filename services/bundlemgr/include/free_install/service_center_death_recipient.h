@@ -16,8 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_SERVICE_CENTER_DEATH_RECIPIENT_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_FREE_INSTALL_SERVICE_CENTER_DEATH_RECIPIENT_H
 
-#include <string>
 #include <map>
+#include <string>
 
 #include "free_install_params.h"
 #include "iremote_object.h"
