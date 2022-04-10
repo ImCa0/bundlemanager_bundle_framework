@@ -197,7 +197,7 @@ public:
      */
     virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo) override;
     /**
-     * @brief upgrade atomic service
+     * @brief Upgrade atomic service
      * @param want Indicates the information of the ability.
      * @param userId Indicates the user ID.
      */
