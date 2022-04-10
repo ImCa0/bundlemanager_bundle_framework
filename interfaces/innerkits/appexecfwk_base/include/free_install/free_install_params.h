@@ -18,9 +18,8 @@
 
 #include <string>
 
-#include "service_center_code.h"
-#include "iremote_object.h"
 #include "event_handler.h"
+#include "iremote_object.h"
 #include "service_center_code.h"
 #include "want.h"
 
