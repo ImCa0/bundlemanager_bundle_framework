@@ -62,7 +62,7 @@ void ServiceCenterDeathRecipient::SendCallBack(FreeInstallParams &freeInstallPar
     }
     OHOS::AAFwk::Want want = freeInstallParams.want;
     if (!data.WriteParcelable(&want)) {
-        APP_LOGE("want write failed");
+        APP_LOGE("Write want failed");
         return;
     }
     int32_t userId = freeInstallParams.userId;
