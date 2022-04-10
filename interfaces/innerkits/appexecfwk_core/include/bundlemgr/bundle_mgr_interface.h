@@ -279,7 +279,7 @@ public:
         return false;
     }
     /**
-     * @brief upgrade atomic service
+     * @brief Upgrade atomic service
      * @param want Indicates the information of the ability.
      * @param userId Indicates the user ID.
      */
