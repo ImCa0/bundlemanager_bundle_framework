@@ -292,7 +292,7 @@ void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
     freeInstallParams.handler.reset();
     int32_t resultCode = installResult.result.retCode;
     if (resultCode == ServiceCenterResultCode::FREE_INSTALL_DOWNLOADING) {
-        APP_LOGD("ServiceCenter is downloading, downloadSize = %{public}d ,totalSize = %{public}d",
+        APP_LOGD("ServiceCenter is downloading, downloadSize = %{public}d, totalSize = %{public}d",
             installResult.progress.downloadSize, installResult.progress.totalSize);
         return;
     }
