@@ -65,6 +65,8 @@ declare_args() {
     bundle_framework_free_install = false
   }
 
+  bundle_framework_free_install = false
+
   print("bundle_framework_graphics = " + "$bundle_framework_graphics")
   print("bundle_framework_free_install = " + "$bundle_framework_free_install")
   print("ability_runtime_enable = " + "$ability_runtime_enable")
