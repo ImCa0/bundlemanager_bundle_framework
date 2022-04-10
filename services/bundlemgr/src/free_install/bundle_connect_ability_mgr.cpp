@@ -276,7 +276,7 @@ void BundleConnectAbilityMgr::SendCallBack(
 
 void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
 {
-    APP_LOGD("OnServiceCenterCall , installResultStr = %{public}s", installResultStr.c_str());
+    APP_LOGD("OnServiceCenterCall, installResultStr = %{public}s", installResultStr.c_str());
     InstallResult installResult;
     if (!ParseInfoFromJsonStr(installResultStr.c_str(), installResult)) {
         APP_LOGE("Parse info from json fail");
