@@ -80,7 +80,7 @@ bool BundleMgrProxy::GetApplicationInfo(
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetApplicationInfo due to write MessageParcel fail");
+        APP_LOGE("fail to GetApplicationInfo due to write descriptor fail");
         return false;
     }
     if (!data.WriteString(appName)) {
@@ -145,7 +145,7 @@ bool BundleMgrProxy::GetApplicationInfos(
     APP_LOGD("begin to get GetApplicationInfos of specific userId id %{private}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetApplicationInfo due to write MessageParcel fail");
+        APP_LOGE("fail to GetApplicationInfo due to write descriptor fail");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
@@ -667,7 +667,7 @@ void BundleMgrProxy::UpgradeAtomicService(const Want &want, int32_t userId)
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to QueryAbilityInfo due to write MessageParcel");
+        APP_LOGE("fail to QueryAbilityInfo due to write descriptor");
         return;
     }
     if (!data.WriteParcelable(&want)) {
