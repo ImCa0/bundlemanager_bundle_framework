@@ -10,7 +10,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-
 import("//build/test.gni")
 import("//foundation/appexecfwk/standard/appexecfwk.gni")
 import(
@@ -25,9 +24,34 @@ ohos_unittest("BmsDistributedDataStorageTest") {
     "//third_party/jsoncpp/include",
     "//base/startup/syspara_lite/interfaces/innerkits/native/syspara/include",
   ]
-  sources = [ "${services_path}/bundlemgr/src/distributed_data_storage.cpp" ]
+  sources = [
+    "${innerkits_path}/appexecfwk_base/src/ability_info.cpp",
+    "${innerkits_path}/appexecfwk_base/src/application_info.cpp",
+    "${innerkits_path}/appexecfwk_base/src/bundle_info.cpp",
+    "${innerkits_path}/appexecfwk_base/src/bundle_user_info.cpp",
+    "${services_path}/bundlemgr/src/account_helper.cpp",
+    "${services_path}/bundlemgr/src/bundle_clone_mgr.cpp",
+    "${services_path}/bundlemgr/src/bundle_data_mgr.cpp",
+    "${services_path}/bundlemgr/src/bundle_data_storage_database.cpp",
+    "${services_path}/bundlemgr/src/bundle_mgr_host_impl.cpp",
+    "${services_path}/bundlemgr/src/bundle_mgr_service.cpp",
+    "${services_path}/bundlemgr/src/bundle_mgr_service_event_handler.cpp",
+    "${services_path}/bundlemgr/src/bundle_scanner.cpp",
+    "${services_path}/bundlemgr/src/bundle_status_callback_death_recipient.cpp",
+    "${services_path}/bundlemgr/src/bundle_user_mgr_host_impl.cpp",
+    "${services_path}/bundlemgr/src/distributed_data_storage.cpp",
+    "${services_path}/bundlemgr/src/hidump_helper.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_service.cpp",
+    "${services_path}/bundlemgr/src/kvstore_death_recipient_callback.cpp",
+    "${services_path}/bundlemgr/src/permission_changed_death_recipient.cpp",
+    "${services_path}/bundlemgr/src/preinstall_data_storage.cpp",
+  ]
 
   sources += [
+    "${services_path}/bundlemgr/test/mock/src/mock_bundle_status.cpp",
+    "${services_path}/bundlemgr/test/mock/src/mock_clean_cache.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
@@ -37,8 +61,9 @@ ohos_unittest("BmsDistributedDataStorageTest") {
   sources += [ "bms_distributed_data_storage_test.cpp" ]
 
   configs = [
-    "${libs_path}/libeventhandler:libeventhandler_config",
     "${services_path}/bundlemgr/test:bundlemgr_test_config",
+    "${libs_path}/libeventhandler:libeventhandler_config",
+    "${innerkits_path}/appexecfwk_base:appexecfwk_base_sdk_config",
   ]
   cflags = []
   if (target_cpu == "arm") {
@@ -46,11 +71,18 @@ ohos_unittest("BmsDistributedDataStorageTest") {
   }
   deps = []
 
-  deps += bundle_install_deps
+  if (bundle_framework_graphics) {
+    include_dirs += [
+      "//foundation/multimedia/image_standard/interfaces/innerkits/include",
+    ]
+    deps += [ "//foundation/multimedia/image_standard/interfaces/innerkits:image_native" ]
+  }
 
+  deps += bundle_install_deps
   external_deps = [
     "ability_base:want",
     "ability_runtime:app_manager",
+    "access_token:libaccesstoken_sdk",
     "appverify:libhapverify",
     "bundle_framework:appexecfwk_core",
     "bytrace_standard:bytrace_core",
@@ -65,8 +97,15 @@ ohos_unittest("BmsDistributedDataStorageTest") {
     "samgr_standard:samgr_proxy",
     "startup_l2:syspara",
   ]
-
   defines = []
+  if (configpolicy_enable) {
+    external_deps += [ "config_policy:configpolicy_util" ]
+    defines += [ "CONFIG_POLOCY_ENABLE" ]
+  }
+  if (build_selinux) {
+    external_deps += [ "selinux:libhap_restorecon" ]
+    cflags += [ "-DWITH_SELINUX" ]
+  }
   if (bundle_framework_graphics) {
     external_deps += [ "resmgr_standard:global_resmgr" ]
   }
