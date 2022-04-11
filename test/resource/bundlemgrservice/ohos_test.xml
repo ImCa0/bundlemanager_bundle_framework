@@ -235,4 +235,10 @@
      <option name="push" value="permission_bundle/unsign.hap -> /data/test/resource/bms/bundle_permission/" src="res" />
     </preparer>
   </target>
+  <target name="BmsDistributedDataStorageTest">
+  <preparer>
+      <option name="push" value="test_bundle/storage.hap -> /data/test/resource/bms/bundle_distributed/"
+              src="res"/>
+    </preparer>
+  </target>
 </configuration>
