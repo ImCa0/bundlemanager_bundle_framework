@@ -90,5 +90,7 @@ ohos_unittest("BmsDistributedDataStorageTest") {
 group("unittest") {
   testonly = true
 
-  deps = [ ":BmsDistributedDataStorageTest" ]
+  if (ability_runtime_enable) {
+    deps = [ ":BmsDistributedDataStorageTest" ]
+  }
 }
