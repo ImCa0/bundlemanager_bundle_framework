@@ -78,7 +78,7 @@ void BundleDataStorageDatabase::SaveEntries(
         infos.emplace(innerBundleInfo.GetBundleName(), innerBundleInfo);
         // database update
         std::string key = item.key.ToString();
-        if (key.find(Constants::CURRENT_DEVICE_ID) == 0) {
+        if (key != innerBundleInfo.GetBundleName()) {
             updateInfos.emplace(key, innerBundleInfo);
         }
     }

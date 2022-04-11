@@ -127,7 +127,7 @@ void PreInstallDataStorage::SaveEntries(
         preInstallBundleInfos.emplace_back(preInstallBundleInfo);
         // database update
         std::string key = item.key.ToString();
-        if (key.find(Constants::PRE_INSTALL_DEVICE_ID) == 0) {
+        if (key != preInstallBundleInfo.GetBundleName()) {
             updateInfos.emplace(key, preInstallBundleInfo);
         }
     }
