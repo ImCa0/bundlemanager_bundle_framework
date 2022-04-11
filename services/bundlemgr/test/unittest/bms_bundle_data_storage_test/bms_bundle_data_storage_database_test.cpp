@@ -87,6 +87,7 @@ protected:
                         "isCloned": false,
                         "isCompressNativeLibs": true,
                         "isLauncherApp": false,
+                        "isFreeInstallApp": false,
                         "isSystemApp": false,
                         "keepAlive": false,
                         "label": "",
@@ -96,6 +97,7 @@ protected:
                         "minCompatibleVersionCode": 0,
                         "moduleInfos": [],
                         "moduleSourceDirs": [],
+                        "targetBundleList": [],
                         "name": "",
                         "nativeLibraryPath": "",
                         "permissions": [],
@@ -329,6 +331,7 @@ protected:
                 "isCloned": false,
                 "isCompressNativeLibs": true,
                 "isLauncherApp": true,
+                "isFreeInstallApp": false,
                 "isSystemApp": true,
                 "keepAlive": false,
                 "label": "$string: entry_MainAbility",
@@ -341,6 +344,8 @@ protected:
                 "moduleInfos": [
                 ],
                 "moduleSourceDirs": [
+                ],
+                "targetBundleList": [
                 ],
                 "name": "com.ohos.launcher",
                 "nativeLibraryPath": "",
@@ -390,6 +395,7 @@ protected:
                     "isCloned": false,
                     "isCompressNativeLibs": true,
                     "isLauncherApp": false,
+                    "isFreeInstallApp": false,
                     "isSystemApp": false,
                     "keepAlive": false,
                     "label": "",
@@ -402,6 +408,8 @@ protected:
                     "moduleInfos": [
                     ],
                     "moduleSourceDirs": [
+                    ],
+                    "targetBundleList": [
                     ],
                     "name": "",
                     "nativeLibraryPath": "",
