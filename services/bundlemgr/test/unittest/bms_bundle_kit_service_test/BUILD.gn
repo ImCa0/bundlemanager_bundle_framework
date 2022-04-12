@@ -135,5 +135,7 @@ ohos_unittest("BmsBundleKitServiceTest") {
 group("unittest") {
   testonly = true
 
-  deps = [ ":BmsBundleKitServiceTest" ]
+  if (ability_runtime_enable) {
+    deps = [ ":BmsBundleKitServiceTest" ]
+  }
 }

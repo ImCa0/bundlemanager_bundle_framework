@@ -84,7 +84,6 @@ ohos_unittest("BmsBundleCloneTest") {
   deps += bundle_install_deps
 
   external_deps = [
-    "ability_runtime:app_manager",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",
     "hiviewdfx_hilog_native:libhilog",
@@ -93,6 +92,11 @@ ohos_unittest("BmsBundleCloneTest") {
   ]
 
   defines = []
+  if (ability_runtime_enable) {
+    external_deps += [ "ability_runtime:ability_manager" ]
+    defines += [ "ABILITY_RUNTIME_ENABLE" ]
+  }
+
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]

@@ -61,5 +61,7 @@ ohos_unittest("BmsInstallDaemonTest") {
 group("unittest") {
   testonly = true
 
-  deps = [ ":BmsInstallDaemonTest" ]
+  if (ability_runtime_enable) {
+    deps = [ ":BmsInstallDaemonTest" ]
+  }
 }
