@@ -58,7 +58,7 @@ void ServiceCenterConnection::OnAbilityConnectDone(
 
 void ServiceCenterConnection::OnAbilityDisconnectDone(const AppExecFwk::ElementName &element, int32_t resultCode)
 {
-    PP_LOGI("OnAbilityDisconnectDone start");
+    APP_LOGI("OnAbilityDisconnectDone start");
     if (serviceCenterRemoteObject_ != nullptr && deathRecipient_ != nullptr) {
         serviceCenterRemoteObject_->RemoveDeathRecipient(deathRecipient_);
     }
