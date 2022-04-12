@@ -70,7 +70,7 @@ ohos_unittest("bm_command_dump_test") {
     "//third_party/json:nlohmann_json_single_static",
   ]
 
-  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
@@ -123,7 +123,7 @@ ohos_unittest("bm_command_install_test") {
     "//third_party/json:nlohmann_json_single_static",
   ]
 
-  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
@@ -176,7 +176,7 @@ ohos_unittest("bm_command_test") {
     "//third_party/json:nlohmann_json_single_static",
   ]
 
-  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
@@ -229,7 +229,7 @@ ohos_unittest("bm_command_uninstall_test") {
     "//third_party/json:nlohmann_json_single_static",
   ]
 
-  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
