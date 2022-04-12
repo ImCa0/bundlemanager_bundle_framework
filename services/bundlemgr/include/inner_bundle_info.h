@@ -21,6 +21,7 @@
 #include "ability_info.h"
 #include "bundle_constants.h"
 #include "bundle_info.h"
+#include "bundle_pack_info.h"
 #include "common_event_info.h"
 #include "common_profile.h"
 #include "extension_ability_info.h"
@@ -1132,6 +1133,15 @@ public:
      * @param userId Indicates the user ID.
      */
     void GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+
+    /**
+     * @brief Obtains PackInfo about an bundle.
+     * @param flags Indicates the flag used to specify information contained in the BundleInfo that will be returned.
+     * @param bundlePackInfo Indicates all of the obtained BundlePackInfo objects.
+     * @param userId Indicates the user ID.
+     */
+    void GetBundlePackInfo(
+        int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
      * @brief Check if special metadata is in the application.
      * @param metaData Indicates the special metaData.
@@ -1380,6 +1390,13 @@ private:
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void BuildDefaultUserInfo();
     void RemoveDuplicateName(std::vector<std::string> &name) const;
+
+    void GetBundlePackInfoWithAbilities(int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId,
+        ModuleConfigInfo &moduleConfigInfo, std::vector<ModuleConfigInfo> &modules) const;
+    void GetBundlePackInfoApp(BundlePackInfo &bundlePackInfo, ApplicationInfo &applicationInfo) const;
+    void GetBundlePackInfoFormInfo(std::vector<AbilityFormInfo> &abilityFormInfos) const;
+    void GetModuleTypeForDistro(std::string &moduleType, std::optional<HapModuleInfo> hapModuleInfo) const;
+    void GetBundlePackInfoModuleType(PackageConfig &packageConfig, std::optional<HapModuleInfo> hapModuleInfo) const;
 
     // using for get
     bool isSupportBackup_ = false;

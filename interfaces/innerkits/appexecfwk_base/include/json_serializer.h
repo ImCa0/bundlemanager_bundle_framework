@@ -18,6 +18,7 @@
 
 #include "nlohmann/json.hpp"
 #include "bundle_info.h"
+#include "bundle_pack_info.h"
 #include "bundle_user_info.h"
 #include "distributed_ability_info.h"
 #include "distributed_module_info.h"
@@ -69,6 +70,26 @@ void to_json(nlohmann::json& jsonObject, const DistributedAbilityInfo& distribut
 void from_json(const nlohmann::json& jsonObject, DistributedAbilityInfo& distributedAbilityInfo);
 void to_json(nlohmann::json& jsonObject, const DistributedModuleInfo& distributedModuleInfo);
 void from_json(const nlohmann::json& jsonObject, DistributedModuleInfo& distributedModuleInfo);
+void to_json(nlohmann::json &jsonObject, const Version &version);
+void from_json(const nlohmann::json &jsonObject, Version &version);
+void to_json(nlohmann::json &jsonObject, const ApiVersion &apiVersion);
+void from_json(const nlohmann::json &jsonObject, ApiVersion &version);
+void to_json(nlohmann::json &jsonObject, const BundleConfigInfo &bundleConfigInfo);
+void from_json(const nlohmann::json &jsonObject, BundleConfigInfo &bundleConfigInfo);
+void to_json(nlohmann::json &jsonObject, const AbilityFormInfo &abilityFormInfo);
+void from_json(const nlohmann::json &jsonObject, AbilityFormInfo &abilityFormInfo);
+void to_json(nlohmann::json &jsonObject, const ModuleAbilityInfo &moduleAbilityInfo);
+void from_json(const nlohmann::json &jsonObject, ModuleAbilityInfo &moduleAbilityInfo);
+void to_json(nlohmann::json &jsonObject, const ModuleDistroInfo &moduleDistroInfo);
+void from_json(const nlohmann::json &jsonObject, ModuleDistroInfo &moduleAbilityInfo);
+void to_json(nlohmann::json &jsonObject, const ModuleConfigInfo &moduleConfigInfo);
+void from_json(const nlohmann::json &jsonObject, ModuleConfigInfo &moduleConfigInfo);
+void to_json(nlohmann::json &jsonObject, const PackageSummary &packageSummary);
+void from_json(const nlohmann::json &jsonObject, PackageSummary &packageSummary);
+void to_json(nlohmann::json &jsonObject, const PackageConfig &packageConfig);
+void from_json(const nlohmann::json &jsonObject, PackageConfig &packageConfig);
+void to_json(nlohmann::json &jsonObject, const BundlePackInfo &bundlePackInfo);
+void from_json(const nlohmann::json &jsonObject, BundlePackInfo &bundlePackInfo);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_JSON_SERIALIZER_H
