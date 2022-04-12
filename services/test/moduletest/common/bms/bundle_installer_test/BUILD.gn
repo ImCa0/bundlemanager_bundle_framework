@@ -33,7 +33,6 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core/include/bundlemgr",
     "//base/startup/syspara_lite/interfaces/innerkits/native/syspara/include",
     "//foundation/aafwk/standard/interfaces/innerkits/want/include",
-    "//third_party/json/include",
     "//third_party/jsoncpp/include",
     "${services_path}/test/mock/include",
   ]
@@ -85,9 +84,12 @@ ohos_moduletest("BmsBundleInstallerModuleTest") {
     "//foundation/distributeddatamgr/distributeddatamgr/interfaces/innerkits/distributeddata:distributeddata_inner",
     "//foundation/distributedschedule/safwk/interfaces/innerkits/safwk:system_ability_fwk",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_static",
     "//third_party/jsoncpp:jsoncpp",
     "//utils/native/base:utils",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
 
   deps += bundle_install_deps
 

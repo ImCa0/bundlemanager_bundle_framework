@@ -22,7 +22,6 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
   module_out_path = module_output_path
   include_dirs = [
     "//third_party/jsoncpp/include",
-    "//third_party/json/include",
     "//base/startup/syspara_lite/interfaces/innerkits/native/syspara/include",
   ]
   sources = [
@@ -65,7 +64,8 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = []
+  deps = [ "//third_party/json:nlohmann_json_static" ]
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
   if (bundle_framework_graphics) {
     include_dirs += [
       "//foundation/multimedia/image_standard/interfaces/innerkits/include",

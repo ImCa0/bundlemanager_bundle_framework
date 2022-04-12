@@ -31,7 +31,6 @@ ohos_moduletest("BmsBundleUninstallerModuleTest") {
 
   include_dirs = [
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core/include/bundlemgr",
-    "//third_party/json/include",
     "${services_path}/test/mock/include",
     "//third_party/jsoncpp/include",
   ]
@@ -83,8 +82,11 @@ ohos_moduletest("BmsBundleUninstallerModuleTest") {
     "//foundation/distributeddatamgr/distributeddatamgr/interfaces/innerkits/distributeddata:distributeddata_inner",
     "//foundation/distributedschedule/safwk/interfaces/innerkits/safwk:system_ability_fwk",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_static",
     "//third_party/jsoncpp:jsoncpp",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
 
   external_deps = [
     "ability_runtime:app_manager",
