@@ -543,19 +543,11 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
         APP_LOGE("can not clean cacheFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
         return false;
     }
-    std::string rootDir = applicationInfo.dataDir;
-    auto cleanCache = [this, rootDir, cleanCacheCallback]() {
-        std::vector<std::string> caches;
-        bool result = this->TraverseCacheDirectory(rootDir, caches);
-        bool error = false;
-        if (result) {
-            for (const auto& cache : caches) {
-                error = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
-                if (error) {
-                    break;
-                }
-            }
-        }
+    auto cleanCache = [cleanCacheCallback]() {
+        std::string dir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
+            Constants::FILE_SEPARATOR_CHAR + std::to_string(userId) + Constants::BASE + bundleName +
+            Constants::FILE_SEPARATOR_CHAR + Constants::CACHE;
+        bool error = InstalldClient::GetInstance()->CleanBundleDataDir(dir);
         APP_LOGD("CleanBundleCacheFiles with error %{public}d", error);
         cleanCacheCallback->OnCleanCacheFinished(error);
     };
