@@ -21,7 +21,6 @@ config("tools_bm_config_moduletest") {
     "${appexecfwk_path}/services/bundlemgr/include/installd",
     "${appexecfwk_path}/services/bundlemgr/include",
     "//foundation/distributedschedule/safwk/services/safwk/include",
-    "//third_party/json/include",
     "//third_party/zlib",
     "//third_party/zlib/contrib/minizip",
   ]

@@ -18,10 +18,8 @@ module_output_path = "bundle_framework/bundlemgrsst"
 
 ohos_systemtest("ActsBmsKitSystemTest") {
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/json/include",
-    "//base/notification/ces_standard/test/systemtest/common/resource",
-  ]
+  include_dirs =
+      [ "//base/notification/ces_standard/test/systemtest/common/resource" ]
 
   sources = [ "acts_bms_kit_system_test.cpp" ]
   cflags = []
@@ -32,7 +30,10 @@ ohos_systemtest("ActsBmsKitSystemTest") {
     "${common_path}:libappexecfwk_common",
     "${services_path}/test/moduletest/utils:tool_common",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_static",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
 

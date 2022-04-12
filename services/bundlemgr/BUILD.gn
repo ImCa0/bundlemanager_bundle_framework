@@ -34,7 +34,6 @@ config("bundlemgr_common_config") {
 
 config("bundlemgr_parse_config") {
   include_dirs = [
-    "//third_party/json/include",
     "//third_party/zlib/contrib/minizip",
     "//third_party/zlib",
   ]
@@ -55,8 +54,11 @@ ohos_source_set("parser_common") {
 
   deps = [
     "${common_path}:libappexecfwk_common",
+    "//third_party/json:nlohmann_json_static",
     "//third_party/zlib:libz",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
 
   external_deps = [
     "bundle_framework:appexecfwk_base",
@@ -257,7 +259,10 @@ ohos_executable("installs") {
     ":bundle_parser",
     ":parser_common",
     "${common_path}:libappexecfwk_common",
+    "//third_party/json:nlohmann_json_static",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
 
   external_deps = [
     "bundle_framework:appexecfwk_base",

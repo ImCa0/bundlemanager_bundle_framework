@@ -29,7 +29,6 @@ config("tools_bm_config_mock") {
     "//base/security/permission/interfaces/innerkits/permission_standard/permissionsdk/main/cpp/include",
     "//base/security/appverify/interfaces/innerkits/appverify/include",
     "//third_party/googletest/googlemock/include",
-    "//third_party/json/single_include",
   ]
 }
 
@@ -68,7 +67,10 @@ ohos_unittest("bm_command_dump_test") {
     "${appexecfwk_path}/services/bundlemgr:libbms",
     "//third_party/googletest:gmock_main",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_single_static",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
@@ -118,7 +120,10 @@ ohos_unittest("bm_command_install_test") {
     "${appexecfwk_path}/services/bundlemgr:libbms",
     "//third_party/googletest:gmock_main",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_single_static",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
@@ -168,7 +173,10 @@ ohos_unittest("bm_command_test") {
     "${appexecfwk_path}/services/bundlemgr:libbms",
     "//third_party/googletest:gmock_main",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_single_static",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",
@@ -218,7 +226,10 @@ ohos_unittest("bm_command_uninstall_test") {
     "${appexecfwk_path}/services/bundlemgr:libbms",
     "//third_party/googletest:gmock_main",
     "//third_party/googletest:gtest_main",
+    "//third_party/json:nlohmann_json_single_static",
   ]
+
+  ldflags = [ "-Wl,--exclude-libs,nlohmann_json_single_static.a" ]
 
   external_deps = [
     "ability_base:want",

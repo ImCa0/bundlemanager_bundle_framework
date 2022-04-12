@@ -15,10 +15,7 @@ import("//build/ohos.gni")
 import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 config("appexecfwk_base_sdk_config") {
-  include_dirs = [
-    "include",
-    "//third_party/json/include",
-  ]
+  include_dirs = [ "include" ]
 }
 
 ohos_shared_library("appexecfwk_base") {
@@ -57,6 +54,11 @@ ohos_shared_library("appexecfwk_base") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
+
+  public_deps = [ "//third_party/json:nlohmann_json_static" ]
+
+  ldflags = [ "-Wl,--exclude-libs,libnlohmann_json_static.a" ]
+
   deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
