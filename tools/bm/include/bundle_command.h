@@ -56,7 +56,8 @@ const std::string HELP_MSG_UNINSTALL =
     "  -h, --help                           list available commands\n"
     "  -n, --bundle-name <bundle-name>      uninstall a bundle by bundle name\n"
     "  -m, --module-name <module-name>      uninstall a module by module name\n"
-    "  -u, --user-id <user-id>              specify a user id\n";
+    "  -u, --user-id <user-id>              specify a user id\n"
+    "  -k, --keep-data                      keep the user data after uninstall\n";
 
 const std::string HELP_MSG_DUMP =
     "usage: bm dump <options>\n"
@@ -157,7 +158,8 @@ const std::string HELP_MSG_NO_REMOVABLE_OPTION =
     "and a module name with '-m' or '--module-name' \n";
 
 const std::string HELP_MSG_DUMP_FAILED = "error: failed to get information and the parameters may be wrong.";
-}  // namespace
+const std::string STRING_REQUIRE_CORRECT_VALUE = "error: option requires a correct value.\n";
+} // namespace
 
 class BundleManagerShellCommand : public ShellCommand {
 public:

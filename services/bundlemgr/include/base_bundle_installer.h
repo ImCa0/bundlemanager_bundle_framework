@@ -24,6 +24,7 @@
 #include "appexecfwk_errors.h"
 #include "bundle_clone_mgr.h"
 #include "bundle_data_mgr.h"
+#include "bundle_pack_info.h"
 #include "bundle_verify_mgr.h"
 #include "inner_bundle_info.h"
 #include "install_param.h"
@@ -182,9 +183,10 @@ private:
     /**
      * @brief Remove a whole bundle.
      * @param info Indicates the InnerBundleInfo object of a bundle.
+     * @param isKeepData Indicates that whether to save data.
      * @return Returns ERR_OK if the bundle removed successfully; returns error code otherwise.
      */
-    ErrCode RemoveBundle(InnerBundleInfo &info);
+    ErrCode RemoveBundle(InnerBundleInfo &info, bool isKeepData);
     /**
      * @brief Create the code and data directories of a bundle.
      * @param info Indicates the InnerBundleInfo object of a bundle.
@@ -201,26 +203,27 @@ private:
     /**
      * @brief Remove the code and data directories of a bundle.
      * @param info Indicates the InnerBundleInfo object of a bundle.
-     * @param isUninstall Indicates that whether the remove is in an uninstall process.
+     * @param isKeepData Indicates that whether to save data.
      * @return Returns ERR_OK if the bundle directories removed successfully; returns error code otherwise.
      */
-    ErrCode RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isUninstall) const;
+    ErrCode RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isKeepData) const;
     /**
      * @brief Remove the code and data directories of a module in a bundle.
      * @param info Indicates the InnerBundleInfo object of a bundle.
      * @param modulePackage Indicates the module to be removed.
      * @param userId Indicates the userId.
+     * @param isKeepData Indicates that whether to save data.
      * @return Returns ERR_OK if the bundle directories removed successfully; returns error code otherwise.
      */
     ErrCode RemoveModuleAndDataDir(const InnerBundleInfo &info,
-        const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        const std::string &modulePackage, int32_t userId, bool isKeepData) const;
     /**
      * @brief Parse the bundle config.json file.
      * @param bundleFilePath Indicates the HAP file path.
      * @param InnerBundleInfo Indicates the InnerBundleInfo object of a bundle.
      * @return Returns ERR_OK if the bundle parsed successfully; returns error code otherwise.
      */
-    ErrCode ParseBundleInfo(const std::string &bundleFilePath, InnerBundleInfo &info) const;
+    ErrCode ParseBundleInfo(const std::string &bundleFilePath, InnerBundleInfo &info, BundlePackInfo &packInfo) const;
     /**
      * @brief Remove the current installing module directory.
      * @param info Indicates the InnerBundleInfo object of a bundle under installing.
@@ -364,12 +367,23 @@ private:
      */
     bool GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist);
     /**
-     * @brief To check whether the version code is compatible or not.
+     * @brief To check whether the version code is compatible for application or not.
      * @param oldInfo Indicates the original innerBundleInfo of the bundle.
-     * @param newInfo Indicates the innerBundleInfo of the hap needs to be installed or updated.
      * @return Returns ERR_OK if version code is checked successfully; returns error code otherwise.
      */
     ErrCode CheckVersionCompatibility(const InnerBundleInfo &oldInfo);
+    /**
+     * @brief To check whether the version code is compatible for application or not.
+     * @param oldInfo Indicates the original innerBundleInfo of the bundle.
+     * @return Returns ERR_OK if version code is checked successfully; returns error code otherwise.
+     */
+    ErrCode CheckVersionCompatibilityForApplication(const InnerBundleInfo &oldInfo);
+    /**
+     * @brief To check whether the version code is compatible for openharmony service or not.
+     * @param info Indicates the original innerBundleInfo of the bundle.
+     * @return Returns ERR_OK if version code is checked successfully; returns error code otherwise.
+     */
+    ErrCode CheckVersionCompatibilityForHmService(const InnerBundleInfo &oldInfo);
     /**
      * @brief To uninstall lower version feature haps.
      * @param info Indicates the innerBundleInfo of the bundle.
@@ -404,11 +418,15 @@ private:
      */
     ErrCode CreateBundleUserData(InnerBundleInfo &innerBundleInfo);
     bool verifyUriPrefix(const InnerBundleInfo &info, int32_t userId, bool isUpdate = false) const;
+    ErrCode CheckHapModleOrType(const InnerBundleInfo &innerBundleInfo,
+        const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    void SetEntryInstallationFree(const BundlePackInfo &bundlePackInfo, InnerBundleInfo &innerBundleInfo);
+
 private:
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
-    ErrCode RemoveHapModuleDataDir(const InnerBundleInfo &info,
-        const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &modulePackage,
+        int32_t userId) const;
     ErrCode RemoveBundleCodeDir(const InnerBundleInfo &info) const;
     ErrCode RemoveBundleDataDir(const InnerBundleInfo &info) const;
     uint32_t CreateAccessTokenId(const InnerBundleInfo &info);
@@ -439,7 +457,7 @@ private:
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 
-#define CHECK_RESULT_WITHOUT_ROLLBACK(errcode, errmsg)                             \
+#define CHECK_RESULT(errcode, errmsg)                                              \
     do {                                                                           \
         if (errcode != ERR_OK) {                                                   \
             APP_LOGE(errmsg, errcode);                                             \

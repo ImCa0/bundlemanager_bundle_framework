@@ -26,6 +26,7 @@ namespace Constants {
 const std::string EMPTY_STRING = "";
 const std::string BUNDLE_PROFILE_NAME = "config.json";
 const std::string MODULE_PROFILE_NAME = "module.json";
+const std::string BUNDLE_PACKFILE_NAME = "pack.info";
 const std::string SYSCAP_NAME = "rpcid.sc";
 const std::string INSTALL_FILE_SUFFIX = ".hap";
 const std::string PROFILE_FILE_SUFFIX = ".json";
@@ -118,7 +119,6 @@ const std::map<std::string, std::string> ABI_MAP = {
     {X86_64, "x86_64"},
 };
 const std::string SO_SUFFIX = ".so";
-constexpr unsigned int SO_SUFFIX_LEN = 3;
 
 // uid and gid
 constexpr int32_t INVALID_UID = -1;

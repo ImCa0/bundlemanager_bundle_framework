@@ -211,14 +211,6 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    if (isAppExist_) {
-        for (const auto &item : newInfos) {
-            if (oldInfo.GetIsNewVersion() != item.second.GetIsNewVersion()) {
-                return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
-            }
-        }
-    }
-
     // set newInfos all haps isRemovable is true
     if (!isAppExist_ && (InstallFlag::FREE_INSTALL == installParam.installFlag)) {
         for (auto &item : newInfos) {
@@ -233,12 +225,12 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     ErrCode result = ERR_OK;
     if (isAppExist_) {
+        // to check new or old modle, application or hm service of the bundle.
+        result = CheckHapModleOrType(oldInfo, newInfos);
+        CHECK_RESULT(result, "bundle modle or type is not same %{public}d");
         // to guarantee that the hap version can be compatible.
         result = CheckVersionCompatibility(oldInfo);
-        if (result != ERR_OK) {
-            APP_LOGE("The app has been installed and update lower version bundle.");
-            return result;
-        }
+        CHECK_RESULT(result, "The app has been installed and update lower version bundle %{public}d");
 
         hasInstalledInUser_ = oldInfo.HasInnerBundleUserInfo(userId_);
         if (!hasInstalledInUser_) {
@@ -252,14 +244,10 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             uint32_t tokenId = CreateAccessTokenId(oldInfo);
             oldInfo.SetAccessTokenId(tokenId, userId_);
             result = GrantRequestPermissions(oldInfo, tokenId);
-            if (result != ERR_OK) {
-                return result;
-            }
+            CHECK_RESULT(result, "GrantRequestPermissions failed %{public}d");
 
             result = CreateBundleUserData(oldInfo);
-            if (result != ERR_OK) {
-                return result;
-            }
+            CHECK_RESULT(result, "CreateBundleUserData failed %{public}d");
 
             userGuard.Dismiss();
         }
@@ -284,9 +272,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         APP_LOGI("SetIsFreeInstallApp(%{public}d)", InstallFlag::FREE_INSTALL == installParam.installFlag);
         newInfo.SetIsFreeInstallApp(InstallFlag::FREE_INSTALL == installParam.installFlag);
         result = ProcessBundleInstallStatus(newInfo, uid);
-        if (result != ERR_OK) {
-            return result;
-        }
+        CHECK_RESULT(result, "ProcessBundleInstallStatus failed %{public}d");
 
         it++;
         hasInstalledInUser_ = true;
@@ -306,7 +292,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     ScopeGuard userGuard([&] {
         if (!hasInstalledInUser_ || (!isAppExist_)) {
-            RemoveBundleUserData(oldInfo, true);
+            RemoveBundleUserData(oldInfo, false);
         }
     });
 
@@ -315,7 +301,8 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         modulePath_ = it->first;
         InnerBundleInfo &newInfo = it->second;
         newInfo.AddInnerBundleUserInfo(innerBundleUserInfo);
-        bool isReplace = (installParam.installFlag == InstallFlag::REPLACE_EXISTING);
+        bool isReplace = (installParam.installFlag == InstallFlag::REPLACE_EXISTING ||
+            installParam.installFlag == InstallFlag::FREE_INSTALL);
         // app exist, but module may not
         if ((result = ProcessBundleUpdateStatus(
             bundleInfo, newInfo, isReplace, installParam.noSkipsKill)) != ERR_OK) {
@@ -371,30 +358,30 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     std::vector<std::string> bundlePaths;
     // check hap paths
     ErrCode result = BundleUtil::CheckFilePath(inBundlePaths, bundlePaths);
-    CHECK_RESULT_WITHOUT_ROLLBACK(result, "hap file check failed %{public}d");
+    CHECK_RESULT(result, "hap file check failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_BUNDLE_CHECKED);                  // ---- 5%
 
     // check syscap
     result = CheckSysCap(bundlePaths);
-    CHECK_RESULT_WITHOUT_ROLLBACK(result, "hap syscap check failed %{public}d");
+    CHECK_RESULT(result, "hap syscap check failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_SYSCAP_CHECKED);                  // ---- 10%
 
     // verify signature info for all haps
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
     result = CheckMultipleHapsSignInfo(bundlePaths, installParam, hapVerifyResults);
-    CHECK_RESULT_WITHOUT_ROLLBACK(result, "hap files check signature info failed %{public}d");
+    CHECK_RESULT(result, "hap files check signature info failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_SIGNATURE_CHECKED);               // ---- 15%
 
     // parse the bundle infos for all haps
     // key is bundlePath , value is innerBundleInfo
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
     result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
-    CHECK_RESULT_WITHOUT_ROLLBACK(result, "parse haps file failed %{public}d");
+    CHECK_RESULT(result, "parse haps file failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
     // check versioncode and bundleName
     result = CheckAppLabelInfo(newInfos);
-    CHECK_RESULT_WITHOUT_ROLLBACK(result, "verisoncode or bundleName is different in all haps %{public}d");
+    CHECK_RESULT(result, "verisoncode or bundleName is different in all haps %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_VERSION_AND_BUNDLENAME_CHECKED);  // ---- 30%
 
     // this state should always be set when return
@@ -580,7 +567,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     uid = curInnerBundleUserInfo.uid;
-    oldInfo.SetIsKeepData(installParam.isKeepData);
     if (!installParam.forceExecuted && oldInfo.GetBaseApplicationInfo().isSystemApp &&
         !oldInfo.IsRemovable() && installParam.noSkipsKill) {
         APP_LOGE("uninstall system app");
@@ -595,7 +581,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         APP_LOGD("only delete userinfo %{public}d", userId_);
-        return RemoveBundleUserData(oldInfo);
+        return RemoveBundleUserData(oldInfo, installParam.isKeepData);
     }
 
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_START)) {
@@ -621,7 +607,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
-    ErrCode result = RemoveBundle(oldInfo);
+    ErrCode result = RemoveBundle(oldInfo, installParam.isKeepData);
     if (result != ERR_OK) {
         APP_LOGE("remove whole bundle failed");
         return result;
@@ -674,7 +660,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     uid = curInnerBundleUserInfo.uid;
-    oldInfo.SetIsKeepData(installParam.isKeepData);
     if (!installParam.forceExecuted && oldInfo.GetBaseApplicationInfo().isSystemApp
         && !oldInfo.IsRemovable() && installParam.noSkipsKill) {
         APP_LOGE("uninstall system app");
@@ -722,17 +707,19 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         enableGuard.Dismiss();
         stateGuard.Dismiss();
         if (onlyInstallInUser) {
-            return RemoveBundle(oldInfo);
+            return RemoveBundle(oldInfo, installParam.isKeepData);
         }
 
-        return RemoveBundleUserData(oldInfo);
+        return RemoveBundleUserData(oldInfo, installParam.isKeepData);
     }
 
     ErrCode result = ERR_OK;
     if (onlyInstallInUser) {
-        result = RemoveModuleAndDataDir(oldInfo, modulePackage, userId_);
+        result = RemoveModuleAndDataDir(oldInfo, modulePackage, userId_, installParam.isKeepData);
     } else {
-        result = RemoveHapModuleDataDir(oldInfo, modulePackage, userId_);
+        if (!installParam.isKeepData) {
+            result = RemoveModuleDataDir(oldInfo, modulePackage, userId_);
+        }
     }
 
     if (result != ERR_OK) {
@@ -846,9 +833,9 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
     return ProcessBundleInstall(pathVec, innerInstallParam, preInstallBundleInfo.GetAppType(), uid);
 }
 
-ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info)
+ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData)
 {
-    ErrCode result = RemoveBundleAndDataDir(info, true);
+    ErrCode result = RemoveBundleAndDataDir(info, isKeepData);
     if (result != ERR_OK) {
         APP_LOGE("remove bundle dir failed");
         dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::UNINSTALL_FAIL);
@@ -1225,7 +1212,7 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isUninstall) const
+ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isKeepData) const
 {
     // remove bundle dir
     auto result = RemoveBundleCodeDir(info);
@@ -1233,14 +1220,14 @@ ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info,
         APP_LOGE("fail to remove bundle dir %{private}s, error is %{public}d", info.GetAppCodePath().c_str(), result);
         return result;
     }
-    if (!info.GetIsKeepData() || !isUninstall) {
+    if (!isKeepData) {
         result = RemoveBundleDataDir(info);
         if (result != ERR_OK) {
-            APP_LOGE("fail to remove newbundleName: %{public}s, error is %{public}d",
+            APP_LOGE("fail to remove bundleData dir %{private}s, error is %{public}d",
                 info.GetBundleName().c_str(), result);
         }
     }
-    return ERR_OK;
+    return result;
 }
 
 ErrCode BaseBundleInstaller::RemoveBundleCodeDir(const InnerBundleInfo &info) const
@@ -1265,7 +1252,7 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) co
 }
 
 ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
-    const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId) const
+    const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId, bool isKeepData) const
 {
     auto moduleDir = info.GetModuleDir(modulePackage);
     auto result = RemoveModuleDir(moduleDir);
@@ -1274,21 +1261,20 @@ ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
         return result;
     }
 
-    if (!info.GetIsKeepData()) {
+    if (!isKeepData) {
+        // uninstall hap remove current userId data dir
         if (userId != Constants::UNSPECIFIED_USERID) {
-            RemoveHapModuleDataDir(info, modulePackage, userId);
+            RemoveModuleDataDir(info, modulePackage, userId);
             return ERR_OK;
         }
 
+        // updata hap remove all lower version data dir
         for (auto infoItem : info.GetInnerBundleUserInfos()) {
             int32_t installedUserId = infoItem.second.bundleUserInfo.userId;
-            if (installedUserId == userId_) {
-                continue;
-            }
-
-            RemoveHapModuleDataDir(info, modulePackage, installedUserId);
+            RemoveModuleDataDir(info, modulePackage, installedUserId);
         }
     }
+
     return ERR_OK;
 }
 
@@ -1298,10 +1284,10 @@ ErrCode BaseBundleInstaller::RemoveModuleDir(const std::string &modulePath) cons
     return InstalldClient::GetInstance()->RemoveDir(modulePath);
 }
 
-ErrCode BaseBundleInstaller::RemoveHapModuleDataDir(
+ErrCode BaseBundleInstaller::RemoveModuleDataDir(
     const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId) const
 {
-    APP_LOGD("RemoveHapModuleDataDir bundleName: %{public}s  modulePackage: %{public}s",
+    APP_LOGD("RemoveModuleDataDir bundleName: %{public}s  modulePackage: %{public}s",
              info.GetBundleName().c_str(),
              modulePackage.c_str());
     auto hapModuleInfo = info.FindHapModuleInfo(modulePackage);
@@ -1310,7 +1296,7 @@ ErrCode BaseBundleInstaller::RemoveHapModuleDataDir(
         return ERR_NO_INIT;
     }
     std::string moduleDataDir = info.GetBundleName() + Constants::HAPS + (*hapModuleInfo).moduleName;
-    APP_LOGD("RemoveHapModuleDataDir moduleDataDir: %{public}s", moduleDataDir.c_str());
+    APP_LOGD("RemoveModuleDataDir moduleDataDir: %{public}s", moduleDataDir.c_str());
     auto result = InstalldClient::GetInstance()->RemoveModuleDataDir(moduleDataDir, userId);
     if (result != ERR_OK) {
         APP_LOGE("fail to remove HapModuleData dir, error is %{public}d", result);
@@ -1318,13 +1304,23 @@ ErrCode BaseBundleInstaller::RemoveHapModuleDataDir(
     return result;
 }
 
-ErrCode BaseBundleInstaller::ParseBundleInfo(const std::string &bundleFilePath, InnerBundleInfo &info) const
+ErrCode BaseBundleInstaller::ParseBundleInfo(const std::string &bundleFilePath, InnerBundleInfo &info,
+    BundlePackInfo &packInfo) const
 {
     BundleParser bundleParser;
     ErrCode result = bundleParser.Parse(bundleFilePath, info);
     if (result != ERR_OK) {
         APP_LOGE("parse bundle info failed, error: %{public}d", result);
         return result;
+    }
+    if (!packInfo.GetValid()) {
+        result = bundleParser.ParsePackInfo(bundleFilePath, packInfo);
+        if (result != ERR_OK) {
+            APP_LOGE("parse bundle pack info failed, error: %{public}d", result);
+            return result;
+        }
+        info.SetBundlePackInfo(packInfo);
+        packInfo.SetValid(true);
     }
     return ERR_OK;
 }
@@ -1444,6 +1440,7 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Parse hap file");
     ErrCode result = ERR_OK;
+    BundlePackInfo packInfo;
     for (uint32_t i = 0; i < bundlePaths.size(); ++i) {
         InnerBundleInfo newInfo;
         newInfo.SetAppType(appType);
@@ -1456,9 +1453,8 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
             }
         }
         newInfo.SetUserId(installParam.userId);
-        newInfo.SetIsKeepData(installParam.isKeepData);
         newInfo.SetIsPreInstallApp(installParam.isPreInstallApp);
-        result = ParseBundleInfo(bundlePaths[i], newInfo);
+        result = ParseBundleInfo(bundlePaths[i], newInfo, packInfo);
         if (result != ERR_OK) {
             APP_LOGE("bundle parse failed %{public}d", result);
             return result;
@@ -1471,7 +1467,7 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
                 isContainEntry_ = true;
             }
         }
-
+        SetEntryInstallationFree(packInfo, newInfo);
         if (!installParam.noCheckSignature) {
             newInfo.SetProvisionId(provisionInfo.appId);
             newInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
@@ -1556,13 +1552,21 @@ bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppE
     return true;
 }
 
+ErrCode BaseBundleInstaller::CheckVersionCompatibility(const InnerBundleInfo &oldInfo)
+{
+    if (oldInfo.GetEntryInstallationFree()) {
+        return CheckVersionCompatibilityForHmService(oldInfo);
+    }
+    return CheckVersionCompatibilityForApplication(oldInfo);
+}
+
 // In the process of hap updating, the version code of the entry hap which is about to be updated must not less the
 // version code of the current entry haps in the device; if no-entry hap in the device, the updating haps should
 // have same version code with the current version code; if the no-entry haps is to be updated, which should has the
 // same version code with that of the entry hap in the device.
-ErrCode BaseBundleInstaller::CheckVersionCompatibility(const InnerBundleInfo &oldInfo)
+ErrCode BaseBundleInstaller::CheckVersionCompatibilityForApplication(const InnerBundleInfo &oldInfo)
 {
-    APP_LOGD("start to check version compatibility");
+    APP_LOGD("start to check version compatibility for application");
     if (oldInfo.HasEntry()) {
         if (isContainEntry_ && versionCode_ < oldInfo.GetVersionCode()) {
             APP_LOGE("fail to update lower version bundle");
@@ -1587,7 +1591,22 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibility(const InnerBundleInfo &ol
         APP_LOGD("need to uninstall lower version feature hap");
         isFeatureNeedUninstall_ = true;
     }
-    APP_LOGD("finish to check version compatibility");
+    APP_LOGD("finish to check version compatibility for application");
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CheckVersionCompatibilityForHmService(const InnerBundleInfo &oldInfo)
+{
+    APP_LOGD("start to check version compatibility for hm service");
+    if (versionCode_ < oldInfo.GetVersionCode()) {
+        APP_LOGE("fail to update lower version bundle");
+        return ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE;
+    }
+    if (versionCode_ > oldInfo.GetVersionCode()) {
+        APP_LOGD("need to uninstall lower version hap");
+        isFeatureNeedUninstall_ = true;
+    }
+    APP_LOGD("finish to check version compatibility for hm service");
     return ERR_OK;
 }
 
@@ -1614,7 +1633,7 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     for (const auto &package : moduleVec) {
         if (find(packageVec.begin(), packageVec.end(), package) == packageVec.end()) {
             APP_LOGD("uninstall package %{public}s", package.c_str());
-            ErrCode result = RemoveModuleAndDataDir(info, package);
+            ErrCode result = RemoveModuleAndDataDir(info, package, Constants::UNSPECIFIED_USERID, true);
             if (result != ERR_OK) {
                 APP_LOGE("remove module dir failed");
                 return result;
@@ -1695,7 +1714,7 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool needRemoveData)
+ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool isKeepData)
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     APP_LOGD("remove user(%{public}d) in bundle(%{public}s).", userId_, bundleName.c_str());
@@ -1703,7 +1722,7 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
-    if (needRemoveData) {
+    if (!isKeepData) {
         ErrCode result = RemoveBundleDataDir(innerBundleInfo);
         if (result != ERR_OK) {
             APP_LOGE("remove user data directory failed.");
@@ -1772,6 +1791,41 @@ bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, int32_t u
     }
     APP_LOGD("verify uriPrefix success");
     return true;
+}
+
+ErrCode BaseBundleInstaller::CheckHapModleOrType(const InnerBundleInfo &innerBundleInfo,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+{
+    for (const auto &item : infos) {
+        if (innerBundleInfo.GetIsNewVersion() != item.second.GetIsNewVersion()) {
+            APP_LOGE("CheckHapModleOrType cannot install new modle and old modle simultaneously");
+            return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
+        }
+        if (innerBundleInfo.GetEntryInstallationFree() != item.second.GetEntryInstallationFree()) {
+            APP_LOGE("CheckHapModleOrType cannot install application and hm service simultaneously");
+            return ERR_APPEXECFWK_INSTALL_TYPE_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
+void BaseBundleInstaller::SetEntryInstallationFree(const BundlePackInfo &bundlePackInfo,
+    InnerBundleInfo &innrBundleInfo)
+{
+    APP_LOGI("SetEntryInstallationFree start");
+    if (!bundlePackInfo.GetValid()) {
+        APP_LOGW("no pack.info in the hap file");
+        return;
+    }
+    auto packageModule = bundlePackInfo.summary.modules;
+    auto installationFree = std::any_of(packageModule.begin(), packageModule.end(), [&](auto &module) {
+        return module.distro.moduleType == "entry" && module.distro.installationFree;
+    });
+    if (installationFree) {
+        APP_LOGI("install or upddate hm service");
+    }
+    innrBundleInfo.SetEntryInstallationFree(installationFree);
+    APP_LOGI("SetEntryInstallationFree end");
 }
 
 void BaseBundleInstaller::ResetInstallProperties()
