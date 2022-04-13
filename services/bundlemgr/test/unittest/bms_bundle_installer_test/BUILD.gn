@@ -52,7 +52,6 @@ ohos_unittest("BmsBundleInstallerTest") {
   ]
 
   sources += bundle_install_sources
-  sources += free_install
 
   sources += [ "bms_bundle_installer_test.cpp" ]
 
@@ -109,6 +108,7 @@ ohos_unittest("BmsBundleInstallerTest") {
   }
   if (bundle_framework_free_install) {
     sources += aging
+    sources += free_install
     include_dirs +=
         [ "${aafwk_path}/frameworks/kits/appkit/native/app/include" ]
     deps += [ "${aafwk_path}/frameworks/kits/appkit:appkit_native" ]
@@ -168,7 +168,6 @@ ohos_unittest("BmsMultipleBundleInstallerTest") {
   ]
 
   sources += bundle_install_sources
-  sources += free_install
 
   sources += [ "bms_multiple_installer_test.cpp" ]
 
@@ -227,6 +226,7 @@ ohos_unittest("BmsMultipleBundleInstallerTest") {
 
   if (bundle_framework_free_install) {
     sources += aging
+    sources += free_install
     include_dirs +=
         [ "${aafwk_path}/frameworks/kits/appkit/native/app/include" ]
     deps += [ "${aafwk_path}/frameworks/kits/appkit:appkit_native" ]

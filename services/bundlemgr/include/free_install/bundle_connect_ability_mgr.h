@@ -23,6 +23,8 @@
 
 #include "ability_connect_callback_interface.h"
 #include "ability_manager_interface.h"
+#include "event_handler.h"
+#include "event_runner.h"
 #include "free_install_params.h"
 #include "inner_bundle_info.h"
 #include "install_result.h"
@@ -42,71 +44,6 @@ public:
     ~BundleConnectAbilityMgr();
 
     /**
-     * @brief Notify the service center center to start the installation free process.
-     * @param targetAbilityInfo Indicates the information which will be send to service center.
-     * @param want Indicates the information of the need start ability.
-     * @param callerToken Caller form extension token.
-     * @param userId Designation User ID.
-     * @return Returns true if create async task successfully called; returns false otherwise.
-     */
-    bool SilentInstallSafely(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
-        const sptr<IRemoteObject> &callerToken, int32_t userId);
-
-    /**
-     * @brief Notify the service center to check for updates.
-     * @param targetAbilityInfo Indicates the information which will be send to service center.
-     * @param want Indicates the information of the need start ability.
-     * @param callerToken Caller form extension token.
-     * @param userId Designation User ID.
-     * @return Returns true if create async task successfully called; returns false otherwise.
-     */
-    bool UpgradeCheckSafely(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
-        const sptr<IRemoteObject> &callerToken, int32_t userId);
-
-    /**
-     * @brief Notify the service center to install new ability.
-     * @param targetAbilityInfo Indicates the information which will be send to service center.
-     * @param want Indicates the information of the need start ability.
-     * @param callerToken Caller form extension token.
-     * @param userId Designation User ID.
-     * @return Returns true if create async task successfully called; returns false otherwise.
-     */
-    bool UpgradeInstallSafely(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
-        const sptr<IRemoteObject> &callerToken, int32_t userId);
-
-    /**
-     * @brief Obtains the Calling Info object
-     * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be returned.
-     * @param bundleNames Indicates the obtained bundle names.
-     * @param callingAppids Indicates the ids of teh calling app.
-     * @return Returns true if get callingInfo successfully; returns false otherwise.
-     */
-    void GetCallingInfo(InnerBundleInfo &innerBundleInfo,
-        std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds);
-
-    /**
-     * @brief Obtains the target ability Info object which will be send to service center.
-     * @param want Indicates the information of the ability.
-     * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be using.
-     * @param targetAbilityInfo Indicates the targetAbilityInfo of the bundle which will be returned.
-     * @param targetInfo Indicates the targetInfo of the bundle which will be returned.
-     * @return Returns true if get target ability info successfully; returns false otherwise.
-     */
-    bool GetTargetAbilityInfo(const Want &want, InnerBundleInfo &innerBundleInfo,
-        sptr<TargetAbilityInfo> &targetAbilityInfo, sptr<TargetInfo> &targetInfo);
-
-    /**
-     * @brief Check is need update module.
-     * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be using.
-     * @param want Indicates the information of the ability.
-     * @param userId Indicates the user ID.
-     * @param callBack Indicates the callback object for ability manager service.
-     * @return Returns true if module need update.
-     */
-    bool CheckIsModuleNeedUpdate(
-        InnerBundleInfo &innerBundleInfo, const Want &want, int32_t userId, const sptr<IRemoteObject> &callBack);
-
-    /**
      * @brief Query the AbilityInfo by the given Want.
      * @param want Indicates the information of the ability.
      * @param flags Indicates the information contained in the AbilityInfo object to be returned.
@@ -117,26 +54,88 @@ public:
      */
     bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
         AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack);
-
     /**
      * @brief Upgrade atomic service status
      * @param want Query the AbilityInfo by the given Want.
      * @param userId Indicates the user ID.
      */
     void UpgradeAtomicService(const Want &want, int32_t userId);
+    /**
+     * @brief Executed when a service callback is retrieved
+     * @param installResult The json string of InstallResult
+     */
+    void OnServiceCenterCall(std::string installResult);
 
+private:
+    /**
+     * @brief Notify the service center center to start the installation free process.
+     * @param targetAbilityInfo Indicates the information which will be send to service center.
+     * @param want Indicates the information of the need start ability.
+     * @param callerToken Caller form extension token.
+     * @param userId Designation User ID.
+     * @return Returns true if create async task successfully called; returns false otherwise.
+     */
+    bool SilentInstallSafely(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
+        const sptr<IRemoteObject> &callerToken, int32_t userId);
+    /**
+     * @brief Notify the service center to check for updates.
+     * @param targetAbilityInfo Indicates the information which will be send to service center.
+     * @param want Indicates the information of the need start ability.
+     * @param callerToken Caller form extension token.
+     * @param userId Designation User ID.
+     * @return Returns true if create async task successfully called; returns false otherwise.
+     */
+    bool UpgradeCheckSafely(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
+        const sptr<IRemoteObject> &callerToken, int32_t userId);
+    /**
+     * @brief Notify the service center to install new ability.
+     * @param targetAbilityInfo Indicates the information which will be send to service center.
+     * @param want Indicates the information of the need start ability.
+     * @param callerToken Caller form extension token.
+     * @param userId Designation User ID.
+     * @return Returns true if create async task successfully called; returns false otherwise.
+     */
+    bool UpgradeInstallSafely(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
+        const sptr<IRemoteObject> &callerToken, int32_t userId);
+    /**
+     * @brief Obtains the Calling Info object
+     * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be returned.
+     * @param bundleNames Indicates the obtained bundle names.
+     * @param callingAppids Indicates the ids of teh calling app.
+     * @return Returns true if get callingInfo successfully; returns false otherwise.
+     */
+    void GetCallingInfo(InnerBundleInfo &innerBundleInfo,
+        std::vector<std::string> &bundleNames, std::vector<std::string>& callingAppIds);
+    /**
+     * @brief Obtains the target ability Info object which will be send to service center.
+     * @param want Indicates the information of the ability.
+     * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be using.
+     * @param targetAbilityInfo Indicates the targetAbilityInfo of the bundle which will be returned.
+     * @param targetInfo Indicates the targetInfo of the bundle which will be returned.
+     * @return Returns true if get target ability info successfully; returns false otherwise.
+     */
+    bool GetTargetAbilityInfo(const Want &want, InnerBundleInfo &innerBundleInfo,
+        sptr<TargetAbilityInfo> &targetAbilityInfo, sptr<TargetInfo> &targetInfo);
+    /**
+     * @brief Check is need update module.
+     * @param innerBundleInfo Indicates the innerBundleInfo of the bundle which will be using.
+     * @param want Indicates the information of the ability.
+     * @param userId Indicates the user ID.
+     * @param callBack Indicates the callback object for ability manager service.
+     * @return Returns true if module need update.
+     */
+    bool CheckIsModuleNeedUpdate(
+        InnerBundleInfo &innerBundleInfo, const Want &want, int32_t userId, const sptr<IRemoteObject> &callBack);
     /**
      * @brief Connecte service center
      * @param callerToken Caller form extension token.
      * @return Returns true if successfully connected to service center; returns false otherwise.
      */
     bool ConnectAbility(const Want &want, const sptr<IRemoteObject> &callerToken);
-
     /**
      * @brief Disconnect service center
      */
     void DisconnectAbility();
-
     /**
      * @brief Send atomic service status callback to ability manager service
      * @param resultCode The result code to ability manager service call back
@@ -145,13 +144,6 @@ public:
      * @param transactId The key of ability manager service Call Back Map
      */
     void SendCallBack(int32_t resultCode, const Want &want, int32_t userId, std::string transactId);
-
-    /**
-     * @brief Executed when a service callback is retrieved
-     * @param installResult The json string of InstallResult
-     */
-    void OnServiceCenterCall(std::string installResult);
-
     /**
      * @brief Determine whether there are reusable connection
      * @param flag Indicates service function
@@ -161,42 +153,41 @@ public:
      * @param callerToken Caller form extension token.
      * @return Returns true if successfully Send request with RemoteObject
      */
-    bool RunnableFun(int32_t flag, const TargetAbilityInfo &targetAbilityInfo, const Want &want, int32_t userId,
+    bool CheckReusableConnection(int32_t flag, const TargetAbilityInfo &targetAbilityInfo, const Want &want, int32_t userId,
         const sptr<IRemoteObject> &callerToken);
-
     /**
-     * @brief Send request with RemoteObject;
+     * @brief Send request with RemoteObject,this is a asynchronous function.
      * @param flag Indicates service function
      * @param targetAbilityInfo Indicates the information of the ability.
      * @param want Indicates the information of the need start ability.
      * @param userId Designation User ID.
      */
     void SendRequest(int32_t flag, const TargetAbilityInfo &targetAbilityInfo, const Want &want, int32_t userId);
-
+    /**
+     * @brief Send request with RemoteObject for dispatcher version.
+     * @param flag Indicates service function
+     * @param targetAbilityInfo Indicates the information of the ability.
+     * @param want Indicates the information of the need start ability.
+     * @param userId Designation User ID.
+     */
+    void SendRequestForDispatcherVersion(int32_t flag, const TargetAbilityInfo &targetAbilityInfo, const Want &want, int32_t userId);
     /**
      * @brief Get the ability manager service Call Back with transactId
      * @param transactId The key of ability manager service callback.
      * @return Return the Indicates callback to be invoked for return ability manager service the operation result.
      */
     sptr<IRemoteObject> GetAbilityManagerServiceCallBack(std::string transactId);
-
     /**
      * @brief Listening service center processing timeout
      * @param transactId The key of ability manager service callback.
      */
     void OutTimeMonitor(std::string transactId);
-
-    /**
-     * @brief Get transactId_
-     * @return transactId_
-     */
+    void CreateHandlerForFreeInstallParams(FreeInstallParams &freeInstallParams);
     int GetTransactId() const
     {
         transactId_++;
         return transactId_.load();
     }
-
-private:
     /**
      * @brief Send callback to ability manager service
      * @param resultCode The result code to ability manager service call back
@@ -215,6 +206,8 @@ private:
     std::map<std::string, FreeInstallParams> freeInstallParamsMap_;
     sptr<IRemoteObject> serviceCenterRemoteObject_;
     int32_t connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
+    std::shared_ptr<AppExecFwk::EventHandler> handler_;
+    std::shared_ptr<EventRunner> runner_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
