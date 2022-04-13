@@ -87,7 +87,6 @@ ohos_moduletest("BmsBundleUninstallerModuleTest") {
   ]
 
   external_deps = [
-    "ability_runtime:app_manager",
     "access_token:libaccesstoken_sdk",
     "bytrace_standard:bytrace_core",
     "ces_standard:cesfwk_innerkits",
@@ -97,6 +96,10 @@ ohos_moduletest("BmsBundleUninstallerModuleTest") {
     "resmgr_standard:global_resmgr",
   ]
   defines = []
+  if (ability_runtime_enable) {
+    external_deps += [ "ability_runtime:ability_manager" ]
+    defines += [ "ABILITY_RUNTIME_ENABLE" ]
+  }
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
