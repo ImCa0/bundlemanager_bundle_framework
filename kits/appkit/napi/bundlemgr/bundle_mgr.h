@@ -57,6 +57,7 @@ struct AsyncAbilityInfoCallbackInfo : public AsyncWorkData {
     std::vector<OHOS::AppExecFwk::AbilityInfo> abilityInfos;
     bool ret = false;
     int32_t err = 0;
+    std::string message;
 };
 
 struct AsyncAbilityInfosCallbackInfo : public AsyncWorkData {
@@ -188,6 +189,7 @@ struct AsyncLaunchWantForBundleCallbackInfo : public AsyncWorkData {
     OHOS::AAFwk::Want want;
     bool ret = false;
     int32_t err = 0;
+    std::string message;
 };
 
 struct AsyncGetBundleGidsCallbackInfo : public AsyncWorkData {
