@@ -5113,10 +5113,8 @@ napi_value UpdateModuleUpgradeFlagWrap(
     }
     napi_valuetype thirdValueType = napi_undefined;
     napi_typeof(env, args[PARAM2], &thirdValueType);
-    if (thirdValueType == napi_boolean) {
-        bool isEnable = false;
-        NAPI_CALL(env, napi_get_value_bool(env, args[PARAM2], &isEnable));
-        asyncCallbackInfo->upgradeFlag = isEnable;
+    if (thirdValueType == napi_number) {
+        ParseInt(env, asyncCallbackInfo->upgradeFlag,  args[PARAM2]);
     } else {
         asyncCallbackInfo->err = PARAM_TYPE_ERROR;
         asyncCallbackInfo->errMssage = "type misMatch";

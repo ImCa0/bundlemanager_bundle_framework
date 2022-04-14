@@ -974,9 +974,9 @@ public:
      * @param moduleName Indicates the module name to be queried.
      * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
      */
-    virtual int32_t GetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName)
+    virtual bool GetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName)
     {
-        return UpgradeFlag::;
+        return false;
     }
     /**
      * @brief Sets whether to enable upgradeFlag based on a given bundle name and module name.

@@ -1631,7 +1631,7 @@ bool BundleMgrProxy::SetModuleUpgradeFlag(const std::string &bundleName, const s
         APP_LOGE("fail to SetModuleUpgradeFlag due to write moduleName fail");
         return false;
     }
-    if (!data.WriteBool(isEnable)) {
+    if (!data.WriteBool(upgradeFlag)) {
         APP_LOGE("fail to SetModuleUpgradeFlag due to write isEnable fail");
         return false;
     }

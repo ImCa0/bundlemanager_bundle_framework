@@ -704,7 +704,7 @@ public:
      * @return Returns true if the UpgradeFlag is successfully obtained; returns false otherwise.
      */
     virtual bool SetModuleUpgradeFlag(
-        const std::string &bundleName, const std::string &moduleName, bool isEnable) override;
+        const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
 
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
