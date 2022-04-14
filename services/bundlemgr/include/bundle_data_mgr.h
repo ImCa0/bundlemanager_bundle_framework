@@ -41,7 +41,9 @@
 #include "pixel_map.h"
 #endif
 #include "preinstall_data_storage.h"
+#ifdef GLOBAL_RESMGR_ENABLE
 #include "resource_manager.h"
+#endif
 #include "target_ability_info.h"
 
 namespace OHOS {
@@ -617,13 +619,11 @@ public:
     /**
      * @brief Obtains the DistributedBundleInfo based on a given bundle name and networkId.
      * @param networkId Indicates the networkId of remote device.
-     * @param userId Indicates the user id.
      * @param bundleName Indicates the application bundle name to be queried.
      * @param distributedBundleInfo Indicates the obtained DistributedBundleInfo object.
      * @return Returns true if the DistributedBundleInfo is successfully obtained; returns false otherwise.
      */
-    bool GetDistributedBundleInfo(
-        const std::string &networkId, int32_t userId, const std::string &bundleName,
+    bool GetDistributedBundleInfo(const std::string &networkId, const std::string &bundleName,
         DistributedBundleInfo &distributedBundleInfo);
     /**
      * @brief Has initial user created.
@@ -818,8 +818,10 @@ private:
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
     void GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &einfos) const;
+#ifdef GLOBAL_RESMGR_ENABLE
     std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(
         const AppExecFwk::BundleInfo &bundleInfo) const;
+#endif
 #ifdef SUPPORT_GRAPHICS
     std::shared_ptr<Media::PixelMap> LoadImageFile(const std::string &path) const;
 #endif

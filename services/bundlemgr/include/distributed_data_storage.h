@@ -34,12 +34,12 @@ public:
 
     bool SaveStorageDistributeInfo(const std::string &bundleName, int32_t userId);
     bool DeleteStorageDistributeInfo(const std::string &bundleName, int32_t userId);
-    bool QueryStroageDistributeInfo(
-        const std::string &bundleName, int32_t userId, const std::string &networkId,
+    bool QueryStroageDistributeInfo(const std::string &bundleName, const std::string &networkId,
         DistributedBundleInfo &info);
     bool QueryAllDeviceIds(std::vector<std::string> &deviceIds);
     void UpdateDistributedData(const std::vector<BundleInfo> &bundleInfos);
     void SyncDistributedData(const std::vector<std::string> &deviceList);
+    void RemoveDeviceData(const std::string &networkId);
 
 private:
     void DeviceAndNameToKey(const std::string &udid, const std::string &bundleName, std::string &key) const;
