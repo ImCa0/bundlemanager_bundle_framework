@@ -25,7 +25,7 @@ declare_args() {
   bundle_framework_graphics = true
   bundle_framework_free_install = true
 
-  ability_runtime_enable = true
+  ability_runtime_enable = false
   account_enable = true
   configpolicy_enable = true
   device_manager_enable = true
