@@ -74,6 +74,7 @@ bool BundleConnectAbilityMgr::SilentInstallSafely(const TargetAbilityInfo &targe
     if (runner_ == nullptr || handler_ == nullptr) {
         SendCallBack(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want,
             userId, targetAbilityInfo.targetInfo.transactId);
+        APP_LOGE("runner or handler is null");
         return false;
     }
     auto SilentInstallSafelyFunc = [this, targetAbilityInfo, want, userId, callerToken]() {
@@ -91,6 +92,7 @@ bool BundleConnectAbilityMgr::UpgradeCheckSafely(const TargetAbilityInfo &target
     if (runner_ == nullptr || handler_ == nullptr) {
         SendCallBack(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want,
             userId, targetAbilityInfo.targetInfo.transactId);
+        APP_LOGE("runner or handler is null");
         return false;
     }
     auto UpgradeCheckSafelyFunc = [this, targetAbilityInfo, want, userId, callerToken]() {
@@ -108,6 +110,7 @@ bool BundleConnectAbilityMgr::UpgradeInstallSafely(const TargetAbilityInfo &targ
     if (runner_ == nullptr || handler_ == nullptr) {
         SendCallBack(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want,
             userId, targetAbilityInfo.targetInfo.transactId);
+        APP_LOGE("runner or handler is null");
         return false;
     }
     auto UpgradeInstallSafelyFunc = [this, targetAbilityInfo, want, userId, callerToken]() {
@@ -173,7 +176,7 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
             connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
             return false;
         }
-        APP_LOGI("Start ConnectAbility");
+        APP_LOGI("ConnectAbility start");
         int result = abilityMgrProxy_->ConnectAbility(want, serviceCenterConnection_, callerToken);
         if (result == ERR_OK) {
             if (connectState_ != ServiceCenterConnectState::SERVICE_CENTER_CONNECTED) {
@@ -190,6 +193,7 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
     if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_CONNECTED) {
         return true;
     } else {
+        APP_LOGE("ConnectAbility fail");
         connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
         return false;
     }
@@ -214,7 +218,7 @@ void BundleConnectAbilityMgr::SendCallBack(
     APP_LOGI("SendCallBack");
     sptr<IRemoteObject> amsCallBack = GetAbilityManagerServiceCallBack(transactId);
     if (amsCallBack == nullptr) {
-        APP_LOGE("amsCallBack is nullptr");
+        APP_LOGE("Abilitity manager callback is null");
         DisconnectAbility();
         return;
     }
@@ -240,10 +244,11 @@ void BundleConnectAbilityMgr::SendCallBack(
     MessageOption option;
     
     if (amsCallBack->SendRequest(FREE_INSTALL_DONE, data, reply, option) != OHOS::NO_ERROR) {
-        APP_LOGE("BundleConnectAbilityMgr::SendCallBack SendRequest failed");
+        APP_LOGE("BundleConnectAbilityMgr::SendCallBack send request failed");
     }
 
-    if (freeInstallParamsMap_.erase(transactId) && freeInstallParamsMap_.size() == 0) {
+    freeInstallParamsMap_.erase(transactId);
+    if (freeInstallParamsMap_.size() == 0) {
         if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_CONNECTED) {
             APP_LOGD("Disconnect Ability.");
             DisconnectAbility();
@@ -336,7 +341,7 @@ void BundleConnectAbilityMgr::SendRequest(
     }
 
     APP_LOGI("ServiceCenterRemoteObject->SendRequest");
-    serviceCenterRemoteObject_ = serviceCenterConnection_->GetIRemoteObject();
+    serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         APP_LOGE("%{public}s failed to get remote object", __func__);
         SendCallBack(
@@ -372,7 +377,7 @@ void BundleConnectAbilityMgr::SendRequestForDispatcherVersion(
     }
 
     APP_LOGI("ServiceCenterRemoteObject->SendRequest");
-    serviceCenterRemoteObject_ = serviceCenterConnection_->GetIRemoteObject();
+    serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         APP_LOGE("%{public}s failed to get remote object", __func__);
         SendCallBack(
@@ -518,6 +523,7 @@ bool BundleConnectAbilityMgr::CheckIsModuleNeedUpdate(
         }
         return true;
     }
+    APP_LOGD("Module is not need update");
     return false;
 }
 
@@ -529,6 +535,7 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     std::string abilityName = want.GetElement().GetAbilityName();
     if (bundleName == "" || abilityName == "") {
         CallAbilityManager(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want, userId, callBack);
+        APP_LOGD("bundle name or ability name is null");
         return false;
     }
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
