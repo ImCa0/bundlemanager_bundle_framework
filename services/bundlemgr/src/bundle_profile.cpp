@@ -2244,7 +2244,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
             commonEvent.events = info.events;
             std::string commonEventKey;
             commonEventKey.append(configJson.app.bundleName).append(".")
-                .append(configJson.module.package).append(".").append(info.name);
+                .append(configJson.module.distro.moduleName).append(".").append(info.name);
             innerBundleInfo.InsertCommonEvents(commonEventKey, commonEvent);
         }
     }
