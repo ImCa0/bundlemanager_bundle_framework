@@ -336,7 +336,7 @@ void BundleConnectAbilityMgr::SendRequest(
     }
 
     APP_LOGI("ServiceCenterRemoteObject->SendRequest");
-    serviceCenterRemoteObject_ = serviceCenterConnection_->GetIRemoteObject();
+    serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         APP_LOGE("%{public}s failed to get remote object", __func__);
         SendCallBack(
@@ -372,7 +372,7 @@ void BundleConnectAbilityMgr::SendRequestForDispatcherVersion(
     }
 
     APP_LOGI("ServiceCenterRemoteObject->SendRequest");
-    serviceCenterRemoteObject_ = serviceCenterConnection_->GetIRemoteObject();
+    serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         APP_LOGE("%{public}s failed to get remote object", __func__);
         SendCallBack(
