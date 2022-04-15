@@ -73,7 +73,7 @@ struct HapModuleInfo : public Parcelable {
     ModuleType moduleType = ModuleType::UNKNOWN;
     std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<Metadata> metadata;
-    bool upgradeFlag = false;
+    int32_t upgradeFlag = false;
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static HapModuleInfo *Unmarshalling(Parcel &parcel);
