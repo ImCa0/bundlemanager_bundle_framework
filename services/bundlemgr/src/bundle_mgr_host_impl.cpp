@@ -227,6 +227,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, AbilityInfo &abilityI
     return QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, Constants::UNSPECIFIED_USERID, abilityInfo);
 }
 
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
 {
@@ -246,6 +247,7 @@ void BundleMgrHostImpl::UpgradeAtomicService(const Want &want, int32_t userId)
     }
     connectAbilityMgr->UpgradeAtomicService(want, userId);
 }
+#endif
 
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
 {
@@ -878,24 +880,24 @@ bool BundleMgrHostImpl::SetModuleRemovable(const std::string &bundleName, const 
     return dataMgr->SetModuleRemovable(bundleName, moduleName, isEnable);
 }
 
-bool BundleMgrHostImpl::IsModuleNeedUpdate(const std::string &bundleName, const std::string &moduleName)
+bool BundleMgrHostImpl::GetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    return dataMgr->IsModuleNeedUpdate(bundleName, moduleName);
+    return dataMgr->GetModuleUpgradeFlag(bundleName, moduleName);
 }
 
-bool BundleMgrHostImpl::SetModuleNeedUpdate(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+bool BundleMgrHostImpl::SetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    return dataMgr->SetModuleNeedUpdate(bundleName, moduleName, isEnable);
+    return dataMgr->SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
 }
 
 bool BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
@@ -1296,10 +1298,12 @@ const std::shared_ptr<BundleDataMgr> BundleMgrHostImpl::GetDataMgrFromService()
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
 }
 
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrHostImpl::GetConnectAbilityMgrFromService()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetConnectAbility();
 }
+#endif
 
 std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
 {

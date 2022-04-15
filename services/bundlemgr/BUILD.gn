@@ -153,7 +153,6 @@ ohos_shared_library("libbms") {
   ]
 
   sources += bundle_install_sources
-  sources += free_install
 
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
@@ -205,6 +204,7 @@ ohos_shared_library("libbms") {
 
   if (bundle_framework_free_install) {
     sources += aging
+    sources += free_install
     sources += [ "src/installd/installd_operator.cpp" ]
     deps += [ "${aafwk_path}/frameworks/kits/appkit:appkit_native" ]
     external_deps += [

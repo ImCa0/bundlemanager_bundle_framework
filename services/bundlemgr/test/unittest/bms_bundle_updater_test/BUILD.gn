@@ -82,7 +82,6 @@ ohos_unittest("BmsBundleUpdaterTest") {
   }
 
   deps += bundle_install_deps
-  sources += free_install
 
   external_deps = [
     "ability_base:task_dispatcher",
@@ -116,6 +115,7 @@ ohos_unittest("BmsBundleUpdaterTest") {
   }
   if (bundle_framework_free_install) {
     sources += aging
+    sources += free_install
     include_dirs +=
         [ "${aafwk_path}/frameworks/kits/appkit/native/app/include" ]
     deps += [ "${aafwk_path}/frameworks/kits/appkit:appkit_native" ]
