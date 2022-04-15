@@ -19,9 +19,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 enum UpgradeFlag {
-     NOT_UPGRADE = 0,
-     SINGLE_UPGRADE = 1,
-     RELATION_UPGRADE = 2,
+    NOT_UPGRADE = 0,
+    SINGLE_UPGRADE = 1,
+    RELATION_UPGRADE = 2,
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
