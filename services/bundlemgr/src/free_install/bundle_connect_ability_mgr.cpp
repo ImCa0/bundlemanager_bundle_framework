@@ -45,7 +45,6 @@ constexpr uint32_t BIT_FIVE = 16;
 constexpr uint32_t BIT_SIX = 32;
 constexpr uint32_t BIT_SEVEN = 64;
 constexpr uint32_t OUT_TIME = 30000;
-sptr<ServiceCenterStatusCallback> serviceCenterCallback;
 
 BundleConnectAbilityMgr::BundleConnectAbilityMgr()
 {
@@ -147,7 +146,10 @@ void BundleConnectAbilityMgr::DisconnectAbility()
 {
     if (serviceCenterConnection_ != nullptr) {
         APP_LOGI("DisconnectAbility");
-        abilityMgrProxy_->DisconnectAbility(serviceCenterConnection_);
+        bool result = abilityMgrProxy_->DisconnectAbility(serviceCenterConnection_);
+        if (result != ERR_OK) {
+            APP_LOGE("BundleConnectAbilityMgr::DisconnectAbility fail");
+        }
     }
 }
 
@@ -173,29 +175,34 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
 {
     APP_LOGI("ConnectAbility start target bundle = %{public}s", want.GetBundle().c_str());
     std::unique_lock<std::mutex> lock(mutex_);
+    APP_LOGI("ConnectAbility lock");
     if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_CONNECTING) {
         WaitFormConnecting(lock);
     } else if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED) {
+        APP_LOGI("ConnectState_ == ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED");
         connectState_ = ServiceCenterConnectState::SERVICE_CENTER_CONNECTING;
         if (!GetAbilityMgrProxy()) {
             connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
             cv_.notify_all();
+            connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
             return false;
         }
-
         serviceCenterConnection_ = new (std::nothrow) ServiceCenterConnection(connectState_,
             cv_, freeInstallParamsMap_);
         if (serviceCenterConnection_ == nullptr) {
-            APP_LOGE("mServiceCenterConnection is nullptr");
+            APP_LOGE("ServiceCenterConnection_ is nullptr");
             connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
             cv_.notify_all();
+            connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
             return false;
         }
-        APP_LOGI("Start ConnectAbility");
+        APP_LOGI("ConnectAbility start");
         int result = abilityMgrProxy_->ConnectAbility(want, serviceCenterConnection_, callerToken);
         if (result == ERR_OK) {
             if (connectState_ != ServiceCenterConnectState::SERVICE_CENTER_CONNECTED) {
-                WaitFormConnected(lock);
+                APP_LOGI("ConnectAbility await start SERVICE_CENTER_CONNECTED");
+                cv_.wait(lock);
+                APP_LOGI("ConnectAbility await end SERVICE_CENTER_CONNECTED");
                 serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
             }
         } else {
@@ -207,6 +214,7 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
     if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_CONNECTED) {
         return true;
     } else {
+        APP_LOGE("ConnectAbility fail");
         connectState_ = ServiceCenterConnectState::SERVICE_CENTER_DISCONNECTED;
         return false;
     }
@@ -228,9 +236,10 @@ bool BundleConnectAbilityMgr::GetAbilityMgrProxy()
 void BundleConnectAbilityMgr::SendCallBack(
     int32_t resultCode, const AAFwk::Want &want, int32_t userId, std::string transactId)
 {
+    APP_LOGI("SendCallBack");
     sptr<IRemoteObject> amsCallBack = GetAbilityManagerServiceCallBack(transactId);
     if (amsCallBack == nullptr) {
-        APP_LOGE("amsCallBack is nullptr");
+        APP_LOGE("Abilitity manager callback is null");
         DisconnectAbility();
         return;
     }
@@ -241,7 +250,7 @@ void BundleConnectAbilityMgr::SendCallBack(
         return;
     }
     if (!data.WriteInt32(resultCode)) {
-        APP_LOGE("Write result code error");
+        APP_LOGE("Write result code failed");
         return;
     }
     if (!data.WriteParcelable(&want)) {
@@ -249,20 +258,20 @@ void BundleConnectAbilityMgr::SendCallBack(
         return;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("Write userId error");
+        APP_LOGE("Write userId failed");
         return;
     }
     MessageParcel reply;
     MessageOption option;
     
     if (amsCallBack->SendRequest(FREE_INSTALL_DONE, data, reply, option) != OHOS::NO_ERROR) {
-        APP_LOGE("BundleConnectAbilityMgr::SendCallBack SendRequest failed");
+        APP_LOGE("BundleConnectAbilityMgr::SendCallBack send request failed");
     }
 
     freeInstallParamsMap_.erase(transactId);
     if (freeInstallParamsMap_.size() == 0) {
         if (connectState_ == ServiceCenterConnectState::SERVICE_CENTER_CONNECTED) {
-            APP_LOGD("Disconnect Ability.");
+            APP_LOGI("Disconnect Ability.");
             DisconnectAbility();
         }
     }
@@ -270,40 +279,42 @@ void BundleConnectAbilityMgr::SendCallBack(
 
 void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
 {
-    APP_LOGD("OnServiceCenterCall, installResultStr = %{public}s", installResultStr.c_str());
+    APP_LOGI("OnServiceCenterCall start, installResultStr = %{public}s", installResultStr.c_str());
     InstallResult installResult;
     if (!ParseInfoFromJsonStr(installResultStr.c_str(), installResult)) {
         APP_LOGE("Parse info from json fail");
         return;
     }
-    APP_LOGD("OnServiceCenterCall, retCode = %{public}d", installResult.result.retCode);
+    APP_LOGI("OnServiceCenterCall, retCode = %{public}d", installResult.result.retCode);
     FreeInstallParams freeInstallParams;
     auto node = freeInstallParamsMap_.find(installResult.result.transactId);
     if (node == freeInstallParamsMap_.end()) {
-        APP_LOGE("can not find node");
+        APP_LOGE("Can not find node in %{public}s function", __func__);
         return;
     }
     freeInstallParams = node->second;
-    freeInstallParams.handler.reset();
+    if (freeInstallParams.handler !=nullptr) {
+        freeInstallParams.handler.reset();
+    }
     uint32_t resultCode = installResult.result.retCode;
     if (resultCode == ServiceCenterResultCode::FREE_INSTALL_DOWNLOADING) {
-        APP_LOGD("ServiceCenter is downloading, downloadSize = %{public}d, totalSize = %{public}d",
+        APP_LOGI("ServiceCenter is downloading, downloadSize = %{public}d, totalSize = %{public}d",
             installResult.progress.downloadSize, installResult.progress.totalSize);
         return;
     }
-    APP_LOGD("serviceCenterFunction = %{public}d", freeInstallParams.serviceCenterFunction);
+    APP_LOGI("serviceCenterFunction = %{public}d", freeInstallParams.serviceCenterFunction);
     SendCallBack(resultCode, freeInstallParams.want, freeInstallParams.userId,
         installResult.result.transactId);
-    APP_LOGD("OnServiceCenterCall end");
+    APP_LOGI("OnServiceCenterCall end");
 }
 
 void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
 {
-    APP_LOGD("OutTimeMonitor, start");
+    APP_LOGI("OutTimeMonitor");
     FreeInstallParams freeInstallParams;
     auto node = freeInstallParamsMap_.find(transactId);
     if (node == freeInstallParamsMap_.end()) {
-        APP_LOGI("can not find node");
+        APP_LOGE("Can not find node in %{public}s function", __func__);
         return;
     }
     freeInstallParams = node->second;
@@ -315,7 +326,7 @@ void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
     auto RegisterEventListenerFunc = [this, freeInstallParams, transactId]() {
         this->SendCallBack(FreeInstallErrorCode::FREE_INSTALL_SERVICE_CENTER_TIMEOUT,
             freeInstallParams.want, freeInstallParams.userId, transactId);
-        APP_LOGD("RegisterEventListenerFunc end");
+        APP_LOGI("RegisterEventListenerFunc");
     };
     handler->PostTask(RegisterEventListenerFunc, OUT_TIME, AppExecFwk::EventQueue::Priority::LOW);
 }
@@ -323,12 +334,12 @@ void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
 void BundleConnectAbilityMgr::SendRequest(
     int32_t flag, const TargetAbilityInfo &targetAbilityInfo, const Want &want, int32_t userId)
 {
-    APP_LOGI("start to SendRequest");
+    APP_LOGI("%{public}s", __func__);
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     const std::string dataString = GetJsonStrFromInfo(targetAbilityInfo);
-    APP_LOGD("TargetAbilityInfo - > ToJsonString : %{public}s", dataString.c_str());
+    APP_LOGI("TargetAbilityInfo - > ToJsonString : %{public}s", dataString.c_str());
 
     if (!data.WriteString16(Str8ToStr16(dataString))) {
         APP_LOGE("%{public}s failed to WriteParcelable targetAbilityInfo", __func__);
@@ -336,12 +347,12 @@ void BundleConnectAbilityMgr::SendRequest(
             targetAbilityInfo.targetInfo.transactId);
         return;
     }
+    sptr<ServiceCenterStatusCallback> serviceCenterCallback = new ServiceCenterStatusCallback(weak_from_this());
     if (serviceCenterCallback == nullptr) {
-        serviceCenterCallback = new(std::nothrow) ServiceCenterStatusCallback(weak_from_this());
-        if (serviceCenterCallback == nullptr) {
-            APP_LOGE("serviceCenterCallback is nullptr");
-            return;
-        }
+        APP_LOGE("%{public}s failed to create serviceCenterCallback", __func__);
+        SendCallBack(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want, userId,
+            targetAbilityInfo.targetInfo.transactId);
+        return;
     }
     if (!data.WriteRemoteObject(serviceCenterCallback)) {
         APP_LOGE("%{public}s failed to WriteRemoteObject callbcak", __func__);
@@ -349,12 +360,19 @@ void BundleConnectAbilityMgr::SendRequest(
             targetAbilityInfo.targetInfo.transactId);
         return;
     }
-    APP_LOGI("serviceCenterRemoteObject->SendRequest");
+
+    APP_LOGI("ServiceCenterRemoteObject->SendRequest");
     serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
+    if (serviceCenterRemoteObject_ == nullptr) {
+        APP_LOGE("%{public}s failed to get remote object", __func__);
+        SendCallBack(
+            FreeInstallErrorCode::FREE_INSTALL_CONNECT_ERROR, want, userId, targetAbilityInfo.targetInfo.transactId);
+        return;
+    }
     int32_t result = serviceCenterRemoteObject_->SendRequest(flag, data, reply, option);
     APP_LOGI("SendRequest result = %{public}d", result);
     if (result != ERR_OK) {
-        APP_LOGE("failed to sendRequest, result = %{public}d", result);
+        APP_LOGE("Failed to sendRequest, result = %{public}d", result);
         SendCallBack(
             FreeInstallErrorCode::FREE_INSTALL_CONNECT_ERROR, want, userId, targetAbilityInfo.targetInfo.transactId);
         return;
@@ -362,13 +380,55 @@ void BundleConnectAbilityMgr::SendRequest(
     OutTimeMonitor(targetAbilityInfo.targetInfo.transactId);
 }
 
+void BundleConnectAbilityMgr::SendRequestForDispatcherVersion(
+    int32_t flag, const TargetAbilityInfo &targetAbilityInfo, const Want &want, int32_t userId)
+{
+    APP_LOGI("Start to %{public}s", __func__);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    const std::string dataString = GetJsonStrFromInfo(targetAbilityInfo);
+    APP_LOGI("TargetAbilityInfo - > ToJsonString : %{public}s", dataString.c_str());
+
+    if (!data.WriteString16(Str8ToStr16(dataString))) {
+        APP_LOGE("%{public}s failed to WriteParcelable targetAbilityInfo", __func__);
+        SendCallBack(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want, userId,
+            targetAbilityInfo.targetInfo.transactId);
+        return;
+    }
+
+    APP_LOGI("ServiceCenterRemoteObject->SendRequest");
+    serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
+    if (serviceCenterRemoteObject_ == nullptr) {
+        APP_LOGE("%{public}s failed to get remote object", __func__);
+        SendCallBack(
+            FreeInstallErrorCode::FREE_INSTALL_CONNECT_ERROR, want, userId, targetAbilityInfo.targetInfo.transactId);
+        return;
+    }
+    int32_t result = serviceCenterRemoteObject_->SendRequest(flag, data, reply, option);
+    APP_LOGI("SendRequest result = %{public}d", result);
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to sendRequest, result = %{public}d", result);
+        SendCallBack(
+            FreeInstallErrorCode::FREE_INSTALL_CONNECT_ERROR, want, userId, targetAbilityInfo.targetInfo.transactId);
+        return;
+    }
+    OutTimeMonitor(targetAbilityInfo.targetInfo.transactId);
+    std::string resultObj = reply.ReadString();
+    DispatcherInfo dispatcherInfo;
+    if (!ParseInfoFromJsonStr(resultObj.c_str(), dispatcherInfo)) {
+        APP_LOGE("Parse info from json fail");
+        return;
+    }
+}
+
 sptr<IRemoteObject> BundleConnectAbilityMgr::GetAbilityManagerServiceCallBack(std::string transactId)
 {
-    APP_LOGI("start to GetAbilityManagerServiceCallBack");
+    APP_LOGI("GetAbilityManagerServiceCallBack");
     FreeInstallParams freeInstallParams;
     auto node = freeInstallParamsMap_.find(transactId);
     if (node == freeInstallParamsMap_.end()) {
-        APP_LOGI("can not find node");
+        APP_LOGE("Can not find node in %{public}s function", __func__);
         return nullptr;
     }
     freeInstallParams = node->second;
@@ -432,7 +492,7 @@ void BundleConnectAbilityMgr::CallAbilityManager(
         return;
     }
     if (!data.WriteInt32(resultCode)) {
-        APP_LOGE("Write result code error");
+        APP_LOGE("Write result code failed");
         return;
     }
     if (!data.WriteParcelable(&want)) {
@@ -440,7 +500,7 @@ void BundleConnectAbilityMgr::CallAbilityManager(
         return;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("Write userId error");
+        APP_LOGE("Write userId failed");
         return;
     }
 
@@ -452,15 +512,16 @@ void BundleConnectAbilityMgr::CallAbilityManager(
 bool BundleConnectAbilityMgr::CheckIsModuleNeedUpdate(
     InnerBundleInfo &innerBundleInfo, const Want &want, int32_t userId, const sptr<IRemoteObject> &callBack)
 {
+    APP_LOGI("GetModuleNeedUpdate = %{public}d", innerBundleInfo.IsModuleNeedUpdate(want.GetStringParam("moduleName")));
     if (innerBundleInfo.IsModuleNeedUpdate(want.GetStringParam("moduleName"))) {
         sptr<TargetAbilityInfo> targetAbilityInfo = new(std::nothrow) TargetAbilityInfo();
         if (targetAbilityInfo == nullptr) {
-            APP_LOGE("targetAbilityInfo is nullptr");
+            APP_LOGE("Create targetAbilityInfo fail");
             return false;
         }
         sptr<TargetInfo> targetInfo = new(std::nothrow) TargetInfo();
         if (targetInfo == nullptr) {
-            APP_LOGE("targetInfo is nullptr");
+            APP_LOGE("Create targetInfo fail");
             return false;
         }
         bool targetAbilityInfoResult = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
@@ -469,35 +530,33 @@ bool BundleConnectAbilityMgr::CheckIsModuleNeedUpdate(
         } else {
             sptr<FreeInstallParams> freeInstallParams = new(std::nothrow) FreeInstallParams();
             if (freeInstallParams == nullptr) {
-                APP_LOGE("freeInstallParams is nullptr");
+                APP_LOGE("Create freeInstallParams fail");
                 return false;
             }
             freeInstallParams->callback = callBack;
             freeInstallParams->want = want;
             freeInstallParams->userId = userId;
             freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_UPGRADE_INSTALL;
-            auto runner = EventRunner::Create(true);
-            freeInstallParams->handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+            CreateHandlerForFreeInstallParams(*freeInstallParams);
             freeInstallParamsMap_.emplace(targetInfo->transactId, *freeInstallParams);
-            APP_LOGD("QueryAbilityInfo UpgradeInstallSafely");
+            APP_LOGI("QueryAbilityInfo UpgradeInstallSafely");
             this->UpgradeInstallSafely(*targetAbilityInfo, want, nullptr, userId);
         }
         return true;
     }
+    APP_LOGI("Module is not need update");
     return false;
 }
 
 bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     int32_t userId, AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
 {
-    APP_LOGD("QueryAbilityInfo is start");
-    ElementName element = want.GetElement();
-    std::string bundleName = element.GetBundleName();
-    std::string abilityName = element.GetAbilityName();
-    int32_t resultCode = ServiceCenterResultCode::FREE_INSTALL_OK;
+    APP_LOGI("QueryAbilityInfo");
+    std::string bundleName = want.GetElement().GetBundleName();
+    std::string abilityName = want.GetElement().GetAbilityName();
     if (bundleName == "" || abilityName == "") {
-        resultCode = FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR;
-        CallAbilityManager(resultCode, want, userId, callBack);
+        CallAbilityManager(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want, userId, callBack);
+        APP_LOGE("bundle name or ability name is null");
         return false;
     }
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -509,46 +568,40 @@ bool BundleConnectAbilityMgr::QueryAbilityInfo(const Want &want, int32_t flags,
     if (innerBundleInfoResult && abilityInfoResult) {
         bool isModuleNeedUpdate = CheckIsModuleNeedUpdate(innerBundleInfo, want, userId, callBack);
         if (!isModuleNeedUpdate) {
-            CallAbilityManager(resultCode, want, userId, callBack);
+            CallAbilityManager(ServiceCenterResultCode::FREE_INSTALL_OK, want, userId, callBack);
         }
-        APP_LOGD("QueryAbilityInfo is ok");
         return true;
     }
     sptr<FreeInstallParams> freeInstallParams = new(std::nothrow) FreeInstallParams();
-    if (freeInstallParams == nullptr) {
-        APP_LOGD("freeInstallParams is nullptr");
+    sptr<TargetAbilityInfo> targetAbilityInfo = new TargetAbilityInfo();
+    sptr<TargetInfo> targetInfo = new TargetInfo();
+    if (freeInstallParams == nullptr || targetAbilityInfo == nullptr || targetInfo == nullptr) {
+        APP_LOGE("Create params fail");
+        CallAbilityManager(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want, userId, callBack);
         return false;
     }
     freeInstallParams->callback = callBack;
     freeInstallParams->want = want;
     freeInstallParams->userId = userId;
-    sptr<TargetAbilityInfo> targetAbilityInfo = new(std::nothrow) TargetAbilityInfo();
-    if (targetAbilityInfo == nullptr) {
-        APP_LOGD("targetAbilityInfo is nullptr");
-        return false;
-    }
-    sptr<TargetInfo> targetInfo = new(std::nothrow) TargetInfo();
-    if (targetInfo == nullptr) {
-        APP_LOGD("targetInfo is nullptr");
-        return false;
-    }
     bool targetAbilityInfoResult = GetTargetAbilityInfo(want, innerBundleInfo, targetAbilityInfo, targetInfo);
     if (!targetAbilityInfoResult) {
         CallAbilityManager(FreeInstallErrorCode::FREE_INSTALL_UNDEFINED_ERROR, want, userId, callBack);
         return true;
     }
-    auto runner = EventRunner::Create(true);
-    freeInstallParams->handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    CreateHandlerForFreeInstallParams(*freeInstallParams);
     freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_SILENT_INSTALL;
-    freeInstallParamsMap_.emplace(targetInfo->transactId, *freeInstallParams);
-    APP_LOGD("QueryAbilityInfo SilentInstallSafely");
+    auto ret  = freeInstallParamsMap_.emplace(targetInfo->transactId, *freeInstallParams);
+    if (!ret.second) {
+        APP_LOGE("BundleConnectAbilityMgr::QueryAbilityInfo map emplace error");
+    }
+    APP_LOGI("QueryAbilityInfo SilentInstallSafely");
     this->SilentInstallSafely(*targetAbilityInfo, want, nullptr, userId);
     return false;
 }
 
 void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t userId)
 {
-    APP_LOGD("start UpgradeAtomicService");
+    APP_LOGI("UpgradeAtomicService");
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
     std::shared_ptr<BundleDataMgr> bundleDataMgr_ = bms->GetDataMgr();
     ElementName element = want.GetElement();
@@ -556,17 +609,17 @@ void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t use
     InnerBundleInfo innerBundleInfo;
     sptr<TargetAbilityInfo> targetAbilityInfo = new(std::nothrow) TargetAbilityInfo();
     if (targetAbilityInfo == nullptr) {
-        APP_LOGD("targetAbilityInfo is nullptr");
+        APP_LOGI("Create targetAbilityInfo fail");
         return;
     }
     sptr<TargetInfo> targetInfo = new(std::nothrow) TargetInfo();
     if (targetInfo == nullptr) {
-        APP_LOGD("targetInfo is nullptr");
+        APP_LOGI("Create targetInfo fail");
         return;
     }
     sptr<FreeInstallParams> freeInstallParams = new(std::nothrow) FreeInstallParams();
     if (freeInstallParams == nullptr) {
-        APP_LOGD("freeInstallParams is nullptr");
+        APP_LOGI("Create freeInstallParams fail");
         return;
     }
     bundleDataMgr_->GetInnerBundleInfoWithFlags(bundleName, want.GetFlags(), innerBundleInfo, userId);
@@ -574,11 +627,23 @@ void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t use
     freeInstallParams->want = want;
     freeInstallParams->userId = userId;
     freeInstallParams->serviceCenterFunction = ServiceCenterFunction::SERVICE_CENTER_CONNECT_UPGRADE_CHECK;
-    auto runner = EventRunner::Create(true);
-    freeInstallParams->handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+    CreateHandlerForFreeInstallParams(*freeInstallParams);
     freeInstallParamsMap_.emplace(targetInfo->transactId, *freeInstallParams);
-    targetAbilityInfo->version = innerBundleInfo.GetVersionCode();
+    targetAbilityInfo->version = std::to_string(innerBundleInfo.GetVersionCode());
     this->UpgradeCheckSafely(*targetAbilityInfo, want, nullptr, userId);
+}
+
+void BundleConnectAbilityMgr::CreateHandlerForFreeInstallParams(FreeInstallParams &freeInstallParams)
+{
+    auto runner = EventRunner::Create(true);
+    if (runner == nullptr) {
+        APP_LOGE("Create runner failed");
+    } else {
+        freeInstallParams.handler = std::make_shared<AppExecFwk::EventHandler>(runner);
+        if (freeInstallParams.handler == nullptr) {
+            APP_LOGE("Create handler failed");
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
