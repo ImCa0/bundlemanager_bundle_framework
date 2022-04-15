@@ -1885,7 +1885,7 @@ ErrCode BundleMgrHost::HandleSetModuleUpgradeFlag(Parcel &data, Parcel &reply)
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     std::string moduleName = data.ReadString();
-    bool upgradeFlag = data.ReadBool();
+    int32_t upgradeFlag = data.ReadInt32();
     APP_LOGD("bundleName %{public}s, moduleName %{public}s", bundleName.c_str(), moduleName.c_str());
     bool ret = SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
     if (!reply.WriteBool(ret)) {
