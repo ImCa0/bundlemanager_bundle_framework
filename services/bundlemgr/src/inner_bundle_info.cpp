@@ -575,7 +575,7 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
+    GetValueIfFindKey<int32_t>(jsonObject,
         jsonObjectEnd,
         MODULE_UPGRADE_FLAG,
         info.upgradeFlag,
@@ -1196,7 +1196,7 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
+    GetValueIfFindKey<int32_t>(jsonObject,
         jsonObjectEnd,
         BUNDLE_IS_NEED_UPDATE,
         upgradeFlag_,
