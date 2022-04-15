@@ -1608,7 +1608,8 @@ bool BundleMgrProxy::GetModuleUpgradeFlag(const std::string &bundleName, const s
     return reply.ReadBool();
 }
 
-bool BundleMgrProxy::SetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag)
+bool BundleMgrProxy::SetModuleUpgradeFlag(const std::string &bundleName,
+    const std::string &moduleName, int32_t upgradeFlag)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to SetModuleUpgradeFlag of %{public}s", bundleName.c_str());
