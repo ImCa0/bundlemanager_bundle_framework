@@ -90,7 +90,7 @@ struct InnerModuleInfo {
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
-    int32_t upgradeFlag = UpgradeFlag::NOT_UPGRADE;
+    int32_t upgradeFlag = 0;
     std::vector<std::string> dependencies;
 };
 
