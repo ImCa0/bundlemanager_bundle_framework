@@ -25,7 +25,6 @@
 #include "common_profile.h"
 #include "extension_ability_info.h"
 #include "form_info.h"
-#include "free_install_upgrade_flag.h"
 #include "hap_module_info.h"
 #include "inner_bundle_user_info.h"
 #include "json_util.h"
@@ -91,7 +90,7 @@ struct InnerModuleInfo {
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
-    int32_t upgradeFlag = UpgradeFlag::NOT_UPGRADE;
+    int32_t upgradeFlag = 0;
     std::vector<std::string> dependencies;
 };
 
