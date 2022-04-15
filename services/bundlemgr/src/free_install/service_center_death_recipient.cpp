@@ -16,7 +16,7 @@
 #include "service_center_death_recipient.h"
 
 #include "app_log_wrapper.h"
-#include "free_install_code.h"
+#include "free_install_error_code.h"
 #include "ohos/aafwk/content/want.h"
 #include "parcel.h"
 
