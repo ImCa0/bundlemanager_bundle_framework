@@ -517,34 +517,51 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
+
     APP_LOGD("start CleanBundleCacheFiles, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = bundleName;
+    sysEventInfo.userId = userId;
+    BMSEventType bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE_EXCEPTION;
     if (userId < 0) {
         APP_LOGE("userId is invalid");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (bundleName.empty() || !cleanCacheCallback) {
         APP_LOGE("the cleanCacheCallback is nullptr or bundleName empty");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERNISSION_REMOVECACHEFILE)) {
         APP_LOGE("ohos.permission.REMOVE_CACHE_FILES permission denied");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     ApplicationInfo applicationInfo;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (!dataMgr->GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO,
         userId, applicationInfo)) {
         APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (applicationInfo.isSystemApp && !applicationInfo.userDataClearable) {
         APP_LOGE("can not clean cacheFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     CleanBundleCacheTask(bundleName, cleanCacheCallback, userId);
     return true;
 }
@@ -559,7 +576,8 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
             Constants::FILE_SEPARATOR_CHAR + std::to_string(userId) + Constants::BASE + bundleName;
         rootDir.emplace_back(dataDir);
     }
-    auto cleanCache = [rootDir, cleanCacheCallback]() {
+
+    auto cleanCache = [bundleName, userId, rootDir, cleanCacheCallback]() {
         std::vector<std::string> caches;
         for (const auto &st : rootDir) {
             std::vector<std::string> cache;
@@ -570,6 +588,7 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
                 caches.emplace_back(item);
             }
         }
+
         bool error = false;
         if (!caches.empty()) {
             for (const auto& cache : caches) {
@@ -579,6 +598,16 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
                 }
             }
         }
+
+        EventInfo sysEventInfo;
+        sysEventInfo.bundleName = bundleName;
+        sysEventInfo.userId = userId;
+        BMSEventType bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE_EXCEPTION;
+        if (error) {
+            bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE;
+        }
+
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         APP_LOGD("CleanBundleCacheFiles with error %{public}d", error);
         cleanCacheCallback->OnCleanCacheFinished(error);
     };
@@ -588,37 +617,58 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
 bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, const int userId)
 {
     APP_LOGD("start CleanBundleDataFiles, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = bundleName;
+    sysEventInfo.userId = userId;
+    sysEventInfo.isCleanCache = false;
+    BMSEventType bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE_EXCEPTION;
     if (bundleName.empty() || userId < 0) {
         APP_LOGE("the  bundleName empty or invalid userid");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     ApplicationInfo applicationInfo;
     if (!GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, applicationInfo)) {
         APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (applicationInfo.isSystemApp && !applicationInfo.userDataClearable) {
         APP_LOGE("can not clean dataFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
         APP_LOGE("%{public}s, userId:%{public}d, GetBundleUserInfo failed", bundleName.c_str(), userId);
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (BundlePermissionMgr::ClearUserGrantedPermissionState(applicationInfo.accessTokenId)) {
         APP_LOGE("%{public}s, ClearUserGrantedPermissionState failed", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (InstalldClient::GetInstance()->RemoveBundleDataDir(bundleName, userId) != ERR_OK) {
         APP_LOGE("%{public}s, RemoveBundleDataDir failed", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     if (InstalldClient::GetInstance()->CreateBundleDataDir(bundleName, userId, innerBundleUserInfo.uid,
         innerBundleUserInfo.uid, GetAppPrivilegeLevel(bundleName))) {
         APP_LOGE("%{public}s, CreateBundleDataDir failed", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
+    bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE;
+    EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
     return true;
 }
 
@@ -915,22 +965,31 @@ bool BundleMgrHostImpl::SetModuleUpgradeFlag(const std::string &bundleName,
 bool BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     APP_LOGD("SetApplicationEnabled begin");
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = bundleName;
+    sysEventInfo.userId = userId;
+    BMSEventType bmsEventType = BMSEventType::BUNDLE_DISABLE_ENABLE_EXCEPTION;
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE)) {
         APP_LOGE("verify permission failed");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
     APP_LOGD("verify permission success, bgein to SetApplicationEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
     if (!dataMgr->SetApplicationEnabled(bundleName, isEnable, userId)) {
         APP_LOGE("Set application(%{public}s) enabled value faile.", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
+    bmsEventType = isEnable ? BMSEventType::BUNDLE_ENABLE : BMSEventType::BUNDLE_DISABLE;
+    EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
         APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
@@ -961,22 +1020,33 @@ bool BundleMgrHostImpl::IsAbilityEnabled(const AbilityInfo &abilityInfo)
 bool BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
     APP_LOGD("start SetAbilityEnabled");
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = abilityInfo.bundleName;
+    sysEventInfo.abilityName = abilityInfo.name;
+    sysEventInfo.userId = userId;
+    BMSEventType bmsEventType = BMSEventType::BUNDLE_DISABLE_ENABLE_EXCEPTION;
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE)) {
         APP_LOGE("verify permission failed");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     APP_LOGD("verify permission success, bgein to SetAbilityEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
     if (!dataMgr->SetAbilityEnabled(abilityInfo, isEnabled, userId)) {
-        APP_LOGE("Set ability(%{public}s) enabled value faile.", abilityInfo.bundleName.c_str());
+        APP_LOGE("Set ability(%{public}s) enabled value failed.", abilityInfo.bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
+    bmsEventType = isEnabled ? BMSEventType::BUNDLE_ENABLE : BMSEventType::BUNDLE_DISABLE;
+    EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(abilityInfo.bundleName, userId, innerBundleUserInfo)) {
         APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", abilityInfo.bundleName.c_str());

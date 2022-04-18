@@ -1,0 +1,135 @@
+# Copyright (c) 2022-2022 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+domain: APPEXECFWK
+
+################################################################################
+#                                   FAULT EVENT                                #
+################################################################################
+BUNDLE_INSTALL_EXCEPTION:
+  __BASE: {type: FAULT, level: MINOR, desc: used to fault happened when bundle install}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ERROR_CODE: {type: INT32, desc: error code}
+
+BUNDLE_UNINSTALL_EXCEPTION:
+  __BASE: {type: FAULT, level: MINOR, desc: used to fault happened when bundle uninstall}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ERROR_CODE: {type: INT32, desc: error code}
+
+BUNDLE_UPDATE_EXCEPTION:
+  __BASE: {type: FAULT, level: MINOR, desc: used to fault happened when bundle update}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ERROR_CODE: {type: INT32, desc: error code}
+
+PRE_BUNDLE_RECOVER_EXCEPTION:
+  __BASE: {type: FAULT, level: MINOR, desc: used to fault happened when prebundle recover}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ERROR_CODE: {type: INT32, desc: error code}
+
+BUNDLE_DISABLE_ENABLE_EXCEPTION:
+  __BASE: {type: FAULT, level: MINOR, desc: used to fault happened when bundle or component disable or enable}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ABILITY_NAME: {type: STRING, desc: bundleName}
+
+BUNDLE_CLEAN_CACHE_EXCEPTION:
+  __BASE: {type: FAULT, level: MINOR, desc: used to fault happened when clean cache or clean data}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CLEAN_TYPE: {type: STRING, desc: clean cache or clean data}
+
+################################################################################
+#                                 BEHAVIOR EVENT                               #
+################################################################################
+BOOT_SCAN_START:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: boot scan start}
+  TIME: {type: INT64, desc: time stamp}
+
+BOOT_SCAN_END:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: boot scan end}
+  TIME: {type: INT64, desc: time stamp}
+
+BUNDLE_INSTALL:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: bundle install}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  VERSION: {type: UINT32, desc: versionCode}
+  UID: {type: INT32, desc: uid}
+
+BUNDLE_UNINSTALL:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: bundle uninstall}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  VERSION: {type: UINT32, desc: versionCode}
+  UID: {type: INT32, desc: uid}
+
+BUNDLE_UPDATE:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: bundle update}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  OLD_VERSION: {type: UINT32, desc: old versionCode}
+  NEW_VERSION: {type: UINT32, desc: new versionCode}
+  UID: {type: INT32, desc: uid}
+
+PRE_BUNDLE_INSTALL:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: prebundle install}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  PERIOD: {type: STRING, desc: boot or reboot when the prebundle install}
+  UID: {type: INT32, desc: uid}
+
+PRE_BUNDLE_UNINSTALL:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: prebundle uninstall}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  VERSION: {type: UINT32, desc: versionCode}
+  UID: {type: INT32, desc: uid}
+
+PRE_BUNDLE_UPDATE:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: prebundle update}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  OLD_VERSION: {type: UINT32, desc: old versionCode}
+  NEW_VERSION: {type: UINT32, desc: new versionCode}
+  UID: {type: INT32, desc: uid}
+
+PRE_BUNDLE_RECOVER:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: prebundle recover}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  VERSION: {type: UINT32, desc: versionCode}
+  UID: {type: INT32, desc: uid}
+
+BUNDLE_DISABLE:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: bundle or component disable}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ABILITY_NAME: {type: STRING, desc: bundleName}
+
+BUNDLE_ENABLE:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: bundle or component enable}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  ABILITY_NAME: {type: STRING, desc: bundleName}
+
+BUNDLE_CLEAN_CACHE:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: bundle clean cache}
+  USERID: {type: INT32, desc: userId}
+  BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CLEAN_TYPE: {type: STRING, desc: clean cache or clean data}
+
+

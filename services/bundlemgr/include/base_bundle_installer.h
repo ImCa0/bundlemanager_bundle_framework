@@ -26,6 +26,7 @@
 #include "bundle_data_mgr.h"
 #include "bundle_pack_info.h"
 #include "bundle_verify_mgr.h"
+#include "event_report.h"
 #include "inner_bundle_info.h"
 #include "install_param.h"
 
@@ -138,6 +139,14 @@ protected:
      * @brief Reset install properties.
      */
     void ResetInstallProperties();
+    /**
+     * @brief Reset install properties.
+     * @param isBootPeriod Indicates the event occurs in the boot phase.
+     */
+    void MarkPreBundleSyeEventBootTag(bool isBootPeriod)
+    {
+        sysEventInfo_.isBootPeriod = isBootPeriod;
+    }
 
 private:
     /**
@@ -465,6 +474,8 @@ private:
     void OnSingletonChange();
     ErrCode UninstallAllSandboxApps(const std::string &bundleName);
 
+    void SendSysEvent();
+
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
     std::shared_ptr<BundleCloneMgr> cloneMgr_ = nullptr;
@@ -486,6 +497,8 @@ private:
     int32_t userId_ = Constants::INVALID_USERID;
     bool hasInstalledInUser_ = false;
     SingletonState singletonState_ = SingletonState::DEFAULT;
+
+    EventInfo sysEventInfo_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 
