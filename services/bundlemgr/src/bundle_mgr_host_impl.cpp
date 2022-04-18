@@ -1004,7 +1004,7 @@ std::string BundleMgrHostImpl::GetAbilityIcon(const std::string &bundleName, con
     return dataMgr->GetAbilityIcon(bundleName, className);
 }
 
-#ifdef SUPPORT_GRAPHICS
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
 std::shared_ptr<Media::PixelMap> BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &abilityName)
 {

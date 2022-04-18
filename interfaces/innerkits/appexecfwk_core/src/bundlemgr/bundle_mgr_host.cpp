@@ -212,7 +212,7 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case IBundleMgr::Message::GET_ABILITY_INFO:
             errCode = HandleGetAbilityInfo(data, reply);
             break;
-#ifdef SUPPORT_GRAPHICS
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
         case IBundleMgr::Message::GET_ABILITY_ICON:
             errCode = HandleGetAbilityIcon(data, reply);
             break;
@@ -1336,7 +1336,7 @@ ErrCode BundleMgrHost::HandleGetAbilityInfo(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-#ifdef SUPPORT_GRAPHICS
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
 ErrCode BundleMgrHost::HandleGetAbilityIcon(Parcel &data, Parcel &reply)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
