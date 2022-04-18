@@ -1803,7 +1803,7 @@ std::string BundleMgrProxy::GetAbilityIcon(const std::string &bundleName, const 
     return reply.ReadString();
 }
 
-#ifdef SUPPORT_GRAPHICS
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
 std::shared_ptr<Media::PixelMap> BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &abilityName)
 {
