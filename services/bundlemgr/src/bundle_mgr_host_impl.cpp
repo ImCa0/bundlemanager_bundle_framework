@@ -915,22 +915,32 @@ bool BundleMgrHostImpl::SetModuleUpgradeFlag(const std::string &bundleName,
 bool BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     APP_LOGD("SetApplicationEnabled begin");
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = bundleName;
+    sysEventInfo.userId = userId;
+    BMSEventType bmsEventType = BMSEventType::BUNDLE_STATE_EXCEPTION;
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE)) {
         APP_LOGE("verify permission failed");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
     APP_LOGD("verify permission success, bgein to SetApplicationEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
     if (!dataMgr->SetApplicationEnabled(bundleName, isEnable, userId)) {
         APP_LOGE("Set application(%{public}s) enabled value faile.", bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
+    bmsEventType = BMSEventType::BUNDLE_STATE;
+    sysEventInfo.disable = isEnable;
+    EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
         APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
@@ -961,22 +971,34 @@ bool BundleMgrHostImpl::IsAbilityEnabled(const AbilityInfo &abilityInfo)
 bool BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
     APP_LOGD("start SetAbilityEnabled");
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = abilityInfo.bundleName;
+    sysEventInfo.abilityName = abilityInfo.name;
+    sysEventInfo.userId = userId;
+    BMSEventType bmsEventType = BMSEventType::BUNDLE_STATE_EXCEPTION;
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE)) {
         APP_LOGE("verify permission failed");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
+
     APP_LOGD("verify permission success, bgein to SetAbilityEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
     if (!dataMgr->SetAbilityEnabled(abilityInfo, isEnabled, userId)) {
         APP_LOGE("Set ability(%{public}s) enabled value faile.", abilityInfo.bundleName.c_str());
+        EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
         return false;
     }
 
+    bmsEventType = BMSEventType::BUNDLE_STATE;
+    sysEventInfo.disable = isEnabled;
+    EventReport::SendSystemEvent(bmsEventType, sysEventInfo);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(abilityInfo.bundleName, userId, innerBundleUserInfo)) {
         APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", abilityInfo.bundleName.c_str());
