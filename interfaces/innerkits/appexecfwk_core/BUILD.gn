@@ -22,7 +22,7 @@ config("appexecfwk_core_config") {
   include_dirs = [ "include" ]
   if (bundle_framework_graphics) {
     include_dirs += [
-      "//foundation/multimedia/image_standard/interfaces/innerkits/include"
+      "//foundation/multimedia/image_standard/interfaces/innerkits/include",
     ]
   }
 }
