@@ -23,14 +23,14 @@ tools_path = "${appexecfwk_path}/tools"
 use_pre_bundle_profile = false
 declare_args() {
   bundle_framework_graphics = true
-  bundle_framework_free_install = true
+  bundle_framework_free_install = false
 
-  ability_runtime_enable = true
-  account_enable = true
-  configpolicy_enable = true
-  device_manager_enable = true
-  global_resmgr_enable = true
-  hicollie_enable = true
+  ability_runtime_enable = false
+  account_enable = false
+  configpolicy_enable = false
+  device_manager_enable = false
+  global_resmgr_enable = false
+  hicollie_enable = false
 
   if (defined(global_parts_info) &&
       !defined(global_parts_info.aafwk_ability_runtime)) {
