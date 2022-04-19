@@ -21,9 +21,11 @@
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_scanner.h"
+#include "bundle_util.h"
 #ifdef CONFIG_POLOCY_ENABLE
 #include "config_policy_utils.h"
 #endif
+#include "event_report.h"
 #include "perf_profile.h"
 #include "system_bundle_installer.h"
 
@@ -82,12 +84,14 @@ void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
 
 void BMSEventHandler::OnBootStartScanning(int32_t userId)
 {
+    SendScanSysEvent(true);
 #ifdef USE_PRE_BUNDLE_PROFILE
     ProcessBootBundleInstallFromPreBundleProFile(userId);
 #else
     ProcessBootBundleInstallFromScan(userId);
 #endif
     PerfProfile::GetInstance().Dump();
+    SendScanSysEvent(false);
 }
 
 void BMSEventHandler::ProcessBootBundleInstallFromScan(int32_t userId)
@@ -266,7 +270,9 @@ void BMSEventHandler::SetAllInstallFlag() const
 
 void BMSEventHandler::OnRebootStartScanning(int32_t userId)
 {
+    SendScanSysEvent(true);
     ProcessRebootBundle(userId);
+    SendScanSysEvent(false);
 }
 
 void BMSEventHandler::ProcessRebootBundle(int32_t userId)
@@ -669,6 +675,14 @@ ErrCode BMSEventHandler::CheckAppLabelInfo(
     }
     APP_LOGD("finish check APP label");
     return ret;
+}
+
+void BMSEventHandler::SendScanSysEvent(bool scanStart)
+{
+    EventInfo eventInfo;
+    eventInfo.timeStamp = BundleUtil::GetCurrentTime();
+    eventInfo.bootScanStart = scanStart;
+    EventReport::SendSystemEvent(BMSEventType::BOOT_SCAN, eventInfo);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

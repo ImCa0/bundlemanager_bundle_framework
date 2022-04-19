@@ -236,6 +236,11 @@ private:
      */
     void AddParseInfosToMap(const std::string &bundleName,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    /**
+     * @brief Send scan sys event.
+     * @param scanStart Indicates the scan start or not.
+     */
+    void SendScanSysEvent(bool scanStart);
 
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
