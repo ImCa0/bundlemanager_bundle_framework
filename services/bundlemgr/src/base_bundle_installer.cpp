@@ -15,6 +15,7 @@
 
 #include "base_bundle_installer.h"
 
+#include <unordered_map>
 #include "nlohmann/json.hpp"
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
@@ -42,6 +43,39 @@
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
+namespace {
+const std::unordered_map<BundleEventType, BMSEventType> BUNDLE_EXCEPTION_SYS_EVENT_MAP = {
+    { BundleEventType::INSTALL, BMSEventType::BUNDLE_INSTALL_EXCEPTION },
+    { BundleEventType::UNINSTALL, BMSEventType::BUNDLE_UNINSTALL_EXCEPTION },
+    { BundleEventType::UPDATE, BMSEventType::BUNDLE_UPDATE_EXCEPTION },
+    { BundleEventType::RECOVER, BMSEventType::PRE_BUNDLE_RECOVER_EXCEPTION },
+};
+
+const std::unordered_map<BundleEventType, BMSEventType> FREE_BUNDLE_EXCEPTION_SYS_EVENT_MAP = {
+    { BundleEventType::INSTALL, BMSEventType::FREE_BUNDLE_INSTALL_EXCEPTION },
+    { BundleEventType::UNINSTALL, BMSEventType::AGING_UNINSTALL_EXCEPTION },
+    { BundleEventType::UPDATE, BMSEventType::FREE_BUNDLE_UPDATE_EXCEPTION },
+};
+
+const std::unordered_map<BundleEventType, BMSEventType> PRE_BUNDLE_SYS_EVENT_MAP = {
+    { BundleEventType::INSTALL, BMSEventType::PRE_BUNDLE_INSTALL },
+    { BundleEventType::UNINSTALL, BMSEventType::PRE_BUNDLE_UNINSTALL },
+    { BundleEventType::UPDATE, BMSEventType::PRE_BUNDLE_UPDATE },
+    { BundleEventType::RECOVER, BMSEventType::PRE_BUNDLE_RECOVER },
+};
+
+const std::unordered_map<BundleEventType, BMSEventType> BUNDLE_SYS_EVENT_MAP = {
+    { BundleEventType::INSTALL, BMSEventType::BUNDLE_INSTALL },
+    { BundleEventType::UNINSTALL, BMSEventType::BUNDLE_UNINSTALL },
+    { BundleEventType::UPDATE, BMSEventType::BUNDLE_UPDATE },
+};
+
+const std::unordered_map<BundleEventType, BMSEventType> FREE_BUNDLE_SYS_EVENT_MAP = {
+    { BundleEventType::INSTALL, BMSEventType::FREE_BUNDLE_INSTALL },
+    { BundleEventType::UNINSTALL, BMSEventType::AGING_UNINSTALL },
+    { BundleEventType::UPDATE, BMSEventType::FREE_BUNDLE_UPDATE },
+};
+}
 
 BaseBundleInstaller::BaseBundleInstaller()
 {
@@ -69,6 +103,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
+    ScopeGuard sendSysEventGuard([&] { SendSysEvent(); });
     ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid);
     if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty()) {
         dataMgr_->NotifyBundleStatus(bundleName_,
@@ -78,6 +113,16 @@ ErrCode BaseBundleInstaller::InstallBundle(
             isAppExist_ ? NotifyType::UPDATE : NotifyType::INSTALL,
             uid);
     }
+
+    sysEventInfo_.bundleName = bundleName_;
+    sysEventInfo_.userId = userId_;
+    sysEventInfo_.uid = uid;
+    sysEventInfo_.isPreInstallApp = installParam.isPreInstallApp;
+    sysEventInfo_.errCode = result;
+    sysEventInfo_.moduleName = modulePackage_;
+    sysEventInfo_.isFreeInstallMode = (installParam.installFlag == InstallFlag::FREE_INSTALL);
+    sysEventInfo_.bundleEventType = (isAppExist_ ? BundleEventType::UPDATE : BundleEventType::INSTALL);
+    sysEventInfo_.curVersionCode = versionCode_;
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName_, userId_);
     }
@@ -94,12 +139,21 @@ ErrCode BaseBundleInstaller::InstallBundleByBundleName(
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
+    ScopeGuard sendSysEventGuard([&] { SendSysEvent(); });
     ErrCode result = ProcessInstallBundleByBundleName(bundleName, installParam, uid);
     if (installParam.needSendEvent && dataMgr_ && !bundleName.empty()) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
     }
 
+    sysEventInfo_.bundleName = bundleName;
+    sysEventInfo_.userId = userId_;
+    sysEventInfo_.uid = uid;
+    sysEventInfo_.isPreInstallApp = installParam.isPreInstallApp;
+    sysEventInfo_.preBundlePeriod = PreBundlePeriod::CREATE_USER;
+    sysEventInfo_.errCode = result;
+    sysEventInfo_.bundleEventType = BundleEventType::INSTALL;
+    sysEventInfo_.curVersionCode = versionCode_;
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName, userId_);
     }
@@ -116,12 +170,20 @@ ErrCode BaseBundleInstaller::Recover(
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
+    ScopeGuard sendSysEventGuard([&] { SendSysEvent(); });
     ErrCode result = ProcessRecover(bundleName, installParam, uid);
     if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty() && !modulePackage_.empty()) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
     }
 
+    sysEventInfo_.bundleName = bundleName;
+    sysEventInfo_.userId = userId_;
+    sysEventInfo_.uid = uid;
+    sysEventInfo_.isPreInstallApp = true;
+    sysEventInfo_.errCode = result;
+    sysEventInfo_.bundleEventType = BundleEventType::RECOVER;
+    sysEventInfo_.curVersionCode = versionCode_;
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName, userId_);
     }
@@ -140,11 +202,20 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     UninstallAllSandboxApps(bundleName);
 
     int32_t uid = Constants::INVALID_UID;
+    ScopeGuard sendSysEventGuard([&] { SendSysEvent(); });
     ErrCode result = ProcessBundleUninstall(bundleName, installParam, uid);
     if (installParam.needSendEvent && dataMgr_) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_BUNDLE, uid);
     }
+
+    sysEventInfo_.bundleName = bundleName;
+    sysEventInfo_.userId = userId_;
+    sysEventInfo_.uid = uid;
+    sysEventInfo_.isPreInstallApp = installParam.isPreInstallApp;
+    sysEventInfo_.errCode = result;
+    sysEventInfo_.isFreeInstallMode = (installParam.installFlag == InstallFlag::FREE_INSTALL);
+    sysEventInfo_.bundleEventType = BundleEventType::UNINSTALL;
     if (result == ERR_OK) {
         DistributedDataStorage::GetInstance()->DeleteStorageDistributeInfo(bundleName, userId_);
     }
@@ -164,6 +235,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
     UninstallAllSandboxApps(bundleName);
 
     int32_t uid = Constants::INVALID_UID;
+    ScopeGuard sendSysEventGuard([&] { SendSysEvent(); });
     ErrCode result = ProcessBundleUninstall(bundleName, modulePackage, installParam, uid);
     if (installParam.needSendEvent && dataMgr_) {
         dataMgr_->NotifyBundleStatus(
@@ -172,7 +244,14 @@ ErrCode BaseBundleInstaller::UninstallBundle(
 
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     APP_LOGD("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
-
+    sysEventInfo_.bundleName = bundleName;
+    sysEventInfo_.userId = userId_;
+    sysEventInfo_.uid = uid;
+    sysEventInfo_.isPreInstallApp = installParam.isPreInstallApp;
+    sysEventInfo_.errCode = result;
+    sysEventInfo_.moduleName = modulePackage;
+    sysEventInfo_.isFreeInstallMode = (installParam.installFlag == InstallFlag::FREE_INSTALL);
+    sysEventInfo_.bundleEventType = BundleEventType::UNINSTALL;
     if (result == ERR_OK) {
         InnerBundleInfo innerBundleInfo;
         if (!dataMgr_->GetInnerBundleInfo(bundleName, innerBundleInfo)) {
@@ -181,6 +260,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             DistributedDataStorage::GetInstance()->SaveStorageDistributeInfo(bundleName, userId_);
         }
     }
+
     return result;
 }
 
@@ -305,6 +385,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             userGuard.Dismiss();
         }
 
+        sysEventInfo_.oldVersionCode = oldInfo.GetVersionCode();
         for (auto &info : newInfos) {
             std::string packageName = info.second.GetCurrentModulePackage();
             if (oldInfo.FindModule(packageName)) {
@@ -616,6 +697,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
 
+    sysEventInfo_.curVersionCode = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
     InnerBundleUserInfo curInnerBundleUserInfo;
     if (!oldInfo.GetInnerBundleUserInfo(userId_, curInnerBundleUserInfo)) {
@@ -709,6 +791,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
 
+    sysEventInfo_.curVersionCode = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
     InnerBundleUserInfo curInnerBundleUserInfo;
     if (!oldInfo.GetInnerBundleUserInfo(userId_, curInnerBundleUserInfo)) {
@@ -867,6 +950,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
 
             userGuard.Dismiss();
             uid = oldInfo.GetUid(userId_);
+            sysEventInfo_.curVersionCode = oldInfo.GetVersionCode();
             return ERR_OK;
         }
     }
@@ -1948,6 +2032,7 @@ void BaseBundleInstaller::ResetInstallProperties()
     installedModules_.clear();
     state_ = InstallerState::INSTALL_START;
     singletonState_ = SingletonState::DEFAULT;
+    sysEventInfo_.Reset();
 }
 
 void BaseBundleInstaller::OnSingletonChange()
@@ -1986,6 +2071,55 @@ void BaseBundleInstaller::OnSingletonChange()
             UninstallBundle(bundleName_, installParam);
         }
     }
+}
+
+void BaseBundleInstaller::SendSysEvent()
+{
+    BMSEventType bmsEventType = BMSEventType::UNKNOW;
+    std::unordered_map<BundleEventType, BMSEventType>::const_iterator iter;
+    if (sysEventInfo_.errCode != ERR_OK) {
+        if (sysEventInfo_.isFreeInstallMode) {
+            iter = FREE_BUNDLE_EXCEPTION_SYS_EVENT_MAP.find(sysEventInfo_.bundleEventType);
+            if (iter != FREE_BUNDLE_EXCEPTION_SYS_EVENT_MAP.end()) {
+                bmsEventType = iter->second;
+            }
+
+            goto SEND_SYS_EVENT;
+        }
+
+        iter = BUNDLE_EXCEPTION_SYS_EVENT_MAP.find(sysEventInfo_.bundleEventType);
+        if (iter != BUNDLE_EXCEPTION_SYS_EVENT_MAP.end()) {
+            bmsEventType = iter->second;
+        }
+
+        goto SEND_SYS_EVENT;
+    }
+
+    if (sysEventInfo_.isFreeInstallMode) {
+        iter = FREE_BUNDLE_SYS_EVENT_MAP.find(sysEventInfo_.bundleEventType);
+        if (iter != FREE_BUNDLE_SYS_EVENT_MAP.end()) {
+            bmsEventType = iter->second;
+        }
+
+        goto SEND_SYS_EVENT;
+    }
+
+    if (sysEventInfo_.isPreInstallApp) {
+        iter = PRE_BUNDLE_SYS_EVENT_MAP.find(sysEventInfo_.bundleEventType);
+        if (iter != PRE_BUNDLE_SYS_EVENT_MAP.end()) {
+            bmsEventType = iter->second;
+        }
+
+        goto SEND_SYS_EVENT;
+    }
+
+    iter = BUNDLE_SYS_EVENT_MAP.find(sysEventInfo_.bundleEventType);
+    if (iter != BUNDLE_SYS_EVENT_MAP.end()) {
+        bmsEventType = iter->second;
+    }
+
+SEND_SYS_EVENT:
+    EventReport::SendSystemEvent(bmsEventType, sysEventInfo_);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
