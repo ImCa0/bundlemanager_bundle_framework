@@ -30,13 +30,17 @@ using namespace OHOS;
 using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
 
+namespace {
+    const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/";
+}
+
 class BmCommandUninstallModuleTest : public ::testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
-
+    void CheckFileExist(const std::string &bundleName, const std::string &dir) const;
     void MakeMockObjects();
     void SetMockObjects(BundleManagerShellCommand &cmd) const;
 
@@ -83,6 +87,13 @@ void BmCommandUninstallModuleTest::SetMockObjects(BundleManagerShellCommand &cmd
 
     // set the mock installer proxy
     cmd.bundleInstallerProxy_ = installerProxyPtr_;
+}
+
+void BmCommandUninstallModuleTest::CheckFileExist(const std::string &bundleName, const std::string &dir) const
+{
+    std::string dataDir = dir + bundleName;
+    int bundleDataExist = access(dataDir.c_str(), F_OK);
+    EXPECT_EQ(bundleDataExist, 0);
 }
 
 /**
@@ -133,4 +144,30 @@ HWTEST_F(BmCommandUninstallModuleTest, Bm_Command_Uninstall_ModuleTest_0200, Fun
     SetMockObjects(cmd);
 
     EXPECT_EQ(cmd.ExecCommand(), STRING_UNINSTALL_BUNDLE_OK + "\n");
+}
+
+/**
+ * @tc.number: Bm_Command_Uninstall_ModuleTest_0300
+ * @tc.name: ExecCommand
+ * @tc.desc: Verify the "bm uninstall -n <bundle-name> -m <module-name>" command.
+ */
+HWTEST_F(BmCommandUninstallModuleTest, Bm_Command_Uninstall_ModuleTest_0300, Function | MediumTest | Level1)
+{
+    char *argv[] = {
+        (char *)TOOL_NAME.c_str(),
+        (char *)cmd_.c_str(),
+        (char *)"-n",
+        (char *)STRING_BUNDLE_NAME.c_str(),
+        (char *)"-k",
+        (char *)"",
+    };
+    int argc = sizeof(argv) / sizeof(argv[0]) - 1;
+
+    BundleManagerShellCommand cmd(argc, argv);
+
+    // set the mock objects
+    SetMockObjects(cmd);
+    
+    EXPECT_EQ(cmd.ExecCommand(), STRING_UNINSTALL_BUNDLE_OK + "\n");
+    CheckFileExist(STRING_BUNDLE_NAME,BUNDLE_DATA_DIR);
 }
