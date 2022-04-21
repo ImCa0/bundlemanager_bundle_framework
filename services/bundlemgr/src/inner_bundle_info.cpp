@@ -62,6 +62,7 @@ const std::string MODULE_FORMS = "formInfos";
 const std::string MODULE_SHORTCUT = "shortcutInfos";
 const std::string MODULE_COMMON_EVENT = "commonEvents";
 const std::string MODULE_MAIN_ABILITY = "mainAbility";
+const std::string MODULE_ENTRY_ABILITY_KEY = "entryAbilityKey";
 const std::string MODULE_DEPENDENCIES = "dependencies";
 const std::string NEW_BUNDLE_NAME = "newBundleName";
 const std::string MODULE_SRC_PATH = "srcPath";
@@ -352,6 +353,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_ABILITY_KEYS, info.abilityKeys},
         {MODULE_SKILL_KEYS, info.skillKeys},
         {MODULE_MAIN_ABILITY, info.mainAbility},
+        {MODULE_ENTRY_ABILITY_KEY, info.entryAbilityKey},
         {MODULE_SRC_PATH, info.srcPath},
         {MODULE_PROCESS, info.process},
         {MODULE_SRC_ENTRANCE, info.srcEntrance},
@@ -542,6 +544,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_MAIN_ABILITY,
         info.mainAbility,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ENTRY_ABILITY_KEY,
+        info.entryAbilityKey,
         JsonType::STRING,
         false,
         ProfileReader::parseResult,
@@ -1434,8 +1444,8 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     if (isEntry) {
         baseBundleInfo_.mainEntry = bundleInfo.mainEntry;
         baseBundleInfo_.entryModuleName = bundleInfo.entryModuleName;
-        baseBundleInfo_.entryInstallationFree = bundleInfo.entryInstallationFree;
     }
+
 }
 
 void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo)
@@ -1503,17 +1513,6 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
     AddModuleCommonEvent(newInfo.commonEvents_);
 }
 
-void InnerBundleInfo::ClearMainAbility(const std::string &modulePackage)
-{
-    auto it = innerModuleInfos_.find(modulePackage);
-    if (it == innerModuleInfos_.end()) {
-        APP_LOGE("The module(%{public}s) infomation does not exist", modulePackage.c_str());
-        return;
-    }
-    baseBundleInfo_.mainEntry.clear();
-    baseBundleInfo_.entryModuleName.clear();
-}
-
 void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 {
     auto it = innerModuleInfos_.find(modulePackage);
@@ -1523,6 +1522,10 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
     }
 
     auto oldModuleInfo = it->second;
+    if (oldModuleInfo.isEntry) {
+        baseBundleInfo_.mainEntry.clear();
+        baseBundleInfo_.entryModuleName.clear();
+    }
     innerModuleInfos_.erase(it);
     std::string key;
     key.append(".").append(modulePackage).append(".");

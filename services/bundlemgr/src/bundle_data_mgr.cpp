@@ -197,14 +197,14 @@ bool BundleDataMgr::AddNewModuleInfo(
     }
     if (statusItem->second == InstallState::UPDATING_SUCCESS) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        if (!oldInfo.HasEntry()) {
+        if (!oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree()) {
             APP_LOGD("installed module not entry, begin to update applicationInfo and bundleInfo.");
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
             oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
             oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
-            oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         }
+        oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         oldInfo.AddModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         if (dataStorage_->DeleteStorageBundleInfo(oldInfo)) {
@@ -236,10 +236,6 @@ bool BundleDataMgr::RemoveModuleInfo(
     }
     if (statusItem->second == InstallState::UNINSTALL_START || statusItem->second == InstallState::ROLL_BACK) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        // Judge whether the mainability of oldinfo is in the removed module.
-        // If so, clear the mainability in oldinfo.
-        // It should be called before RemoveModuleInfo.
-        oldInfo.ClearMainAbility(modulePackage);
         oldInfo.RemoveModuleInfo(modulePackage);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         if (dataStorage_->DeleteStorageBundleInfo(oldInfo)) {
@@ -329,8 +325,8 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             oldInfo.SetAppFeature(newInfo.GetAppFeature());
             oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
             oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
-            oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         }
+        oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         oldInfo.UpdateModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         if (!dataStorage_->SaveStorageBundleInfo(oldInfo)) {
