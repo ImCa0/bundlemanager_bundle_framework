@@ -241,6 +241,11 @@ ohos_shared_library("libbms") {
     defines += [ "HICOLLIE_ENABLE" ]
   }
 
+  if (hisysevent_enable) {
+    external_deps += [ "hisysevent_native:libhisysevent" ]
+    defines += [ "HISYSEVENT_ENABLE" ]
+  }
+
   if (use_pre_bundle_profile) {
     defines += [ "USE_PRE_BUNDLE_PROFILE" ]
   }

@@ -26,6 +26,7 @@
 #include "bundle_data_mgr.h"
 #include "bundle_pack_info.h"
 #include "bundle_verify_mgr.h"
+#include "event_report.h"
 #include "inner_bundle_info.h"
 #include "install_param.h"
 
@@ -138,6 +139,15 @@ protected:
      * @brief Reset install properties.
      */
     void ResetInstallProperties();
+    /**
+     * @brief Reset install properties.
+     * @param isBootPeriod Indicates the event occurs in the boot phase.
+     */
+    void MarkPreBundleSyeEventBootTag(bool isBootPeriod)
+    {
+        sysEventInfo_.preBundlePeriod =
+            isBootPeriod ? PreBundlePeriod::BOOT : PreBundlePeriod::REBOOT;
+    }
 
 private:
     /**
@@ -462,6 +472,11 @@ private:
      * @return
      */
     void SaveOldRemovableInfo(InnerModuleInfo &newModuleInfo, InnerBundleInfo &oldInfo, bool existModule);
+    /**
+     * @brief Send system event.
+     * @return
+     */
+    void SendSysEvent();
     void OnSingletonChange();
     ErrCode UninstallAllSandboxApps(const std::string &bundleName);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
@@ -487,6 +502,8 @@ private:
     int32_t userId_ = Constants::INVALID_USERID;
     bool hasInstalledInUser_ = false;
     SingletonState singletonState_ = SingletonState::DEFAULT;
+    // used to record system event infos
+    EventInfo sysEventInfo_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 

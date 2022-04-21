@@ -113,6 +113,11 @@ ohos_unittest("BmsBundleCloneTest") {
     defines += [ "HICOLLIE_ENABLE" ]
   }
 
+  if (hisysevent_enable) {
+    external_deps += [ "hisysevent_native:libhisysevent" ]
+    defines += [ "HISYSEVENT_ENABLE" ]
+  }
+
   if (bundle_framework_free_install) {
     sources += aging
     sources += free_install

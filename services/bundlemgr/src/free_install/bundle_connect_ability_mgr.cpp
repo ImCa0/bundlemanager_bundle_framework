@@ -228,9 +228,20 @@ bool BundleConnectAbilityMgr::GetAbilityMgrProxy()
 }
 
 void BundleConnectAbilityMgr::SendCallBack(
-    int32_t resultCode, const AAFwk::Want &want, int32_t userId, std::string transactId)
+    int32_t resultCode, const AAFwk::Want &want, int32_t userId, std::string transactId, bool needSendSysEvent)
 {
     APP_LOGI("SendCallBack");
+    if (needSendSysEvent) {
+        EventInfo sysEventInfo;
+        ElementName element = want.GetElement();
+        sysEventInfo.bundleName = element.GetBundleName();
+        sysEventInfo.moduleName = want.GetStringParam("moduleName");
+        sysEventInfo.abilityName = element.GetAbilityName();
+        sysEventInfo.userId = userId;
+        sysEventInfo.errCode = resultCode;
+        EventReport::SendSystemEvent(BMSEventType::FREE_BUNDLE_INSTALL_EXCEPTION, sysEventInfo);
+    }
+
     sptr<IRemoteObject> amsCallBack = GetAbilityManagerServiceCallBack(transactId);
     if (amsCallBack == nullptr) {
         APP_LOGE("Abilitity manager callback is null");
@@ -294,7 +305,7 @@ void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
     }
     APP_LOGI("serviceCenterFunction = %{public}d", freeInstallParams.serviceCenterFunction);
     SendCallBack(installResult.result.retCode, freeInstallParams.want, freeInstallParams.userId,
-        installResult.result.transactId);
+        installResult.result.transactId, false);
     APP_LOGI("OnServiceCenterCall end");
 }
 

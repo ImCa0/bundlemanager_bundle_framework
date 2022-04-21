@@ -149,8 +149,10 @@ private:
      * @param want Indicates the information of the need start ability.
      * @param userId Designation User ID.
      * @param transactId The key of ability manager service Call Back Map
+     * @param needSendSysEvent Need send sys event or not
      */
-    void SendCallBack(int32_t resultCode, const Want &want, int32_t userId, std::string transactId);
+    void SendCallBack(int32_t resultCode, const Want &want, int32_t userId,
+        std::string transactId, bool needSendSysEvent = true);
 
     /**
      * @brief Determine whether there are reusable connection
