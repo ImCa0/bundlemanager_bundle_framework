@@ -336,7 +336,6 @@ void BmsBundleKitServiceTest::AddInnerBundleInfoByTest(const std::string &bundle
         Skill skill {{ACTION}, {ENTITY}, {uri}};
         std::vector<Skill> skills;
         skills.emplace_back(skill);
-        innerBundleInfo.SetMainAbilityName(keyName);
         innerBundleInfo.InsertSkillInfo(keyName, skills);
     }
     FormInfo form = MockFormInfo(bundleName, moduleName, abilityName);
