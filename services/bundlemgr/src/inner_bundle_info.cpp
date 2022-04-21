@@ -1445,7 +1445,6 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
         baseBundleInfo_.mainEntry = bundleInfo.mainEntry;
         baseBundleInfo_.entryModuleName = bundleInfo.entryModuleName;
     }
-
 }
 
 void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo)
@@ -2322,6 +2321,13 @@ std::vector<std::string> InnerBundleInfo::GetAllDependentModuleNames(const std::
     return res;
 }
 
+std::string InnerBundleInfo::GetMainAbility() const
+{
+    AbilityInfo abilityInfo;
+    GetMainAbilityInfo(abilityInfo);
+    return abilityInfo.name;
+}
+
 void InnerBundleInfo::GetMainAbilityInfo(AbilityInfo &abilityInfo) const
 {
     for (const auto& item : innerModuleInfos_) {
@@ -2333,6 +2339,16 @@ void InnerBundleInfo::GetMainAbilityInfo(AbilityInfo &abilityInfo) const
             }
         }
     }
+}
+
+bool InnerBundleInfo::HasEntry() const
+{
+    for (const auto& item : innerModuleInfos_) {
+        if (item.second.isEntry) {
+            return true;
+        }
+    }
+    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

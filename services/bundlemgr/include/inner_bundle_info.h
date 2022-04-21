@@ -947,12 +947,7 @@ public:
         return baseApplicationInfo_.isFreeInstallApp;
     }
 
-    std::string GetMainAbility() const
-    {
-        AbilityInfo abilityInfo;
-        GetMainAbilityInfo(abilityInfo);
-        return abilityInfo.name;
-    }
+    std::string GetMainAbility() const;
 
     void GetMainAbilityInfo(AbilityInfo &abilityInfo) const;
 
@@ -1026,15 +1021,7 @@ public:
         return baseApplicationInfo_.appPrivilegeLevel;
     }
 
-    bool HasEntry() const
-    {
-        for (const auto& item : innerModuleInfos_) {
-            if (item.second.isEntry) {
-                return true;
-            }
-        }
-        return false;
-    }
+    bool HasEntry() const;
 
     /**
      * @brief Insert formInfo.

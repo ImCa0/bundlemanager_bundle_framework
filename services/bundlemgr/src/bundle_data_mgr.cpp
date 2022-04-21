@@ -198,7 +198,6 @@ bool BundleDataMgr::AddNewModuleInfo(
     if (statusItem->second == InstallState::UPDATING_SUCCESS) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
         if (!oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree()) {
-            APP_LOGD("installed module not entry, begin to update applicationInfo and bundleInfo.");
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
             oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
