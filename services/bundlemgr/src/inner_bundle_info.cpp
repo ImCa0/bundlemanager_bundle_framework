@@ -2331,7 +2331,7 @@ std::string InnerBundleInfo::GetMainAbility() const
 void InnerBundleInfo::GetMainAbilityInfo(AbilityInfo &abilityInfo) const
 {
     for (const auto& item : innerModuleInfos_) {
-        std::string& key = item.second.entryAbilityKey;
+        const std::string& key = item.second.entryAbilityKey;
         if (!key.empty() && (baseAbilityInfos_.count(key) != 0)) {
             abilityInfo = baseAbilityInfos_.at(key);
             if (item.second.isEntry) {
