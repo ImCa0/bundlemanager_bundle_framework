@@ -2681,6 +2681,7 @@ bool BundleMgrProxy::GetAllDependentModuleNames(const std::string &bundleName, c
 bool BundleMgrProxy::GetSandboxAppBundleInfo(const std::string &bundleName, int32_t appIndex, int32_t userId,
     BundleInfo &info)
 {
+    APP_LOGD("begin to GetSandboxAppBundleInfo");
     if (bundleName.empty() || appIndex <= Constants::INITIAL_APP_INDEX) {
         APP_LOGE("GetSandboxAppBundleInfo params are invalid");
         return false;

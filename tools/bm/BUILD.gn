@@ -19,6 +19,7 @@ config("tools_bm_config") {
     "include",
     "${common_path}/log/include",
     "${kits_path}/appkit/napi/bundlemgr",
+    "//third_party/json/include",
     "//utils/system/safwk/native/include",
   ]
 
@@ -44,6 +45,10 @@ ohos_source_set("tools_bm_source_set") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
+
+  deps = [
+    "//third_party/jsoncpp:jsoncpp",
+  ]
 
   external_deps = [
     "ability_base:want",

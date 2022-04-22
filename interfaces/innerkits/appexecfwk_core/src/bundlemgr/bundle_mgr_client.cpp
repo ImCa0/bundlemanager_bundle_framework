@@ -102,13 +102,13 @@ std::vector<std::string> BundleMgrClient::GetAccessibleAppCodePaths(int32_t user
     return impl_->GetAccessibleAppCodePaths(userId);
 }
 
-bool BundleMgrClient::InstallSandboxApp(const std::string &bundleName, int32_t userId)
+int32_t BundleMgrClient::InstallSandboxApp(const std::string &bundleName, int32_t dlpType, int32_t userId)
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr");
         return false;
     }
-    return impl_->InstallSandboxApp(bundleName, userId);
+    return impl_->InstallSandboxApp(bundleName, dlpType, userId);
 }
 
 bool BundleMgrClient::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId)

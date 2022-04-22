@@ -314,11 +314,11 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
             errCode = HandleSetModuleRemovable(data, reply);
             break;
         case IBundleMgr::Message::QUERY_ABILITY_INFO_WITH_CALLBACK:
-             errCode = HandleQueryAbilityInfoWithCallback(data, reply);
-             break;
+            errCode = HandleQueryAbilityInfoWithCallback(data, reply);
+            break;
         case IBundleMgr::Message::UPGRADE_ATOMIC_SERVICE:
-             errCode = HandleUpgradeAtomicService(data, reply);
-             break;
+            errCode = HandleUpgradeAtomicService(data, reply);
+            break;
         case IBundleMgr::Message::IS_MODULE_NEED_UPDATE:
             errCode = HandleGetModuleUpgradeFlag(data, reply);
             break;
@@ -333,6 +333,7 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
             break;
         case IBundleMgr::Message::GET_ALL_DEPENDENT_MODULE_NAMES:
             errCode = HandleGetAllDependentModuleNames(data, reply);
+            break;
         case IBundleMgr::Message::GET_SANDBOX_APP_BUNDLE_INFO:
             errCode = HandleGetSandboxAppBundleInfo(data, reply);
             break;
