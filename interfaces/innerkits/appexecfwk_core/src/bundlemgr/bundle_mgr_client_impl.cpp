@@ -304,7 +304,7 @@ bool BundleMgrClientImpl::TransformFileToJsonString(const std::string &resPath, 
     return true;
 }
 
-bool BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, int32_t userId)
+int32_t BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, int32_t dlpType, int32_t userId)
 {
     APP_LOGD("InstallSandboxApp begin");
     if (bundleName.empty()) {
@@ -317,7 +317,7 @@ bool BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, int32
         return false;
     }
 
-    return bundleInstaller_->InstallSandboxApp(bundleName, userId);
+    return bundleInstaller_->InstallSandboxApp(bundleName, dlpType, userId);
 }
 
 bool BundleMgrClientImpl::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId)

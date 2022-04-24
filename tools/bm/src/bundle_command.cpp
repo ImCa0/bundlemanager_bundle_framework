@@ -28,6 +28,7 @@
 #include "clean_cache_callback_host.h"
 #include "if_system_ability_manager.h"
 #include "iservice_registry.h"
+#include "json_util.h"
 #include "os_account_info.h"
 #include "os_account_manager.h"
 #include "parameter.h"
@@ -78,6 +79,17 @@ const struct option LONG_OPTIONS_GET[] = {
     {"udid", no_argument, nullptr, 'u'},
     {nullptr, 0, nullptr, 0},
 };
+
+const std::string SHORT_OPTIONS_SNADBOX = "hn:u:a:d:";
+const struct option LONG_OPTIONS_SNADBOX[] = {
+    {"help", no_argument, nullptr, 'h'},
+    {"bundle-name", required_argument, nullptr, 'n'},
+    {"user-id", required_argument, nullptr, 'u'},
+    {"app-index", required_argument, nullptr, 'a'},
+    {"dlp-type", required_argument, nullptr, 'd'},
+    {nullptr, 0, nullptr, 0},
+};
+
 }  // namespace
 
 class CleanCacheCallbackImpl : public CleanCacheCallbackHost {
@@ -131,6 +143,9 @@ ErrCode BundleManagerShellCommand::CreateCommandMap()
         {"get", std::bind(&BundleManagerShellCommand::RunAsGetCommand, this)},
         {"getrm", std::bind(&BundleManagerShellCommand::RunAsGetRmCommand, this)},
         {"setrm", std::bind(&BundleManagerShellCommand::RunAsSetRmCommand, this)},
+        {"installSandbox", std::bind(&BundleManagerShellCommand::RunAsInstallSandboxCommand, this)},
+        {"uninstallSandbox", std::bind(&BundleManagerShellCommand::RunAsUninstallSandboxCommand, this)},
+        {"dumpSandbox", std::bind(&BundleManagerShellCommand::RunAsDumpSandboxCommand, this)},
     };
 
     return OHOS::ERR_OK;
@@ -1473,6 +1488,7 @@ ErrCode BundleManagerShellCommand::RunAsGetCommand()
         switch (option) {
             case 'h': {
                 result = OHOS::ERR_INVALID_VALUE;
+                resultReceiver_.append(HELP_MSG_GET);
                 break;
             }
             case 'u': {
@@ -1491,6 +1507,417 @@ ErrCode BundleManagerShellCommand::RunAsGetCommand()
     }
     resultReceiver_.append(STRING_GET_UDID_OK + "\n");
     resultReceiver_.append(GetUdid() + "\n");
+    return result;
+}
+
+ErrCode BundleManagerShellCommand::RunAsInstallSandboxCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::string bundleName;
+    int32_t userId = 100;
+    int32_t dlpType = 0;
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_SNADBOX.c_str(), LONG_OPTIONS_SNADBOX, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if (counter == 1) {
+                // When scanning the first argument
+                if (strcmp(argv_[optind], cmd_.c_str()) == 0) {
+                    // 'bm installSandbox' with no option: bm installSandbox
+                    // 'bm installSandbox' with a wrong argument: bm installSandbox xxx
+                    APP_LOGD("'bm installSandbox' with no option.");
+                    resultReceiver_.append(HELP_MSG_NO_OPTION + "\n");
+                    result = OHOS::ERR_INVALID_VALUE;
+                }
+            }
+            break;
+        }
+
+        if (option == '?') {
+            switch (optopt) {
+                case 'n': {
+                    // 'bm installSandbox -n' with no argument: bm installSandbox -n
+                    // 'bm installSandbox --bundle-name' with no argument: bm installSandbox --bundle-name
+                    APP_LOGD("'bm installSandbox' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'u': {
+                    // 'bm installSandbox -u' with no argument: bm installSandbox -u
+                    // 'bm installSandbox --user-id' with no argument: bm installSandbox --user-id
+                    APP_LOGD("'bm uninstallSandbox -u' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'd': {
+                    // 'bm installSandbox -d' with no argument: bm installSandbox -d
+                    // 'bm installSandbox --dlp-type' with no argument: bm installSandbox --dlp-type
+                    APP_LOGD("'bm uninstallSandbox -d' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                default: {
+                    // 'bm installSandbox' with an unknown option: bm installSandbox -x
+                    // 'bm installSandbox' with an unknown option: bm installSandbox -xxx
+                    std::string unknownOption = "";
+                    std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+                    APP_LOGD("'bm installSandbox' with an unknown option.");
+                    resultReceiver_.append(unknownOptionMsg);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+            }
+            break;
+        }
+
+        switch (option) {
+            case 'h': {
+                // 'bm installSandbox -h'
+                // 'bm installSandbox --help'
+                APP_LOGD("'bm installSandbox %{public}s'", argv_[optind - 1]);
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+            case 'n': {
+                // 'bm installSandbox -n <bundle-name>'
+                // 'bm installSandbox --bundle-name <bundle-name>'
+                APP_LOGD("'bm installSandbox %{public}s'", argv_[optind - 1]);
+                bundleName = optarg;
+                break;
+            }
+            case 'u': {
+                // 'bm installSandbox -u userId'
+                // 'bm installSandbox --user-id userId'
+                APP_LOGD("'bm installSandbox %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                if (!OHOS::StrToInt(optarg, userId) || userId < 0) {
+                    APP_LOGE("bm installSandbox with error userId %{private}s", optarg);
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    return OHOS::ERR_INVALID_VALUE;
+                }
+                break;
+            }
+            case 'd': {
+                // 'bm installSandbox -d <dlp-type>'
+                // 'bm installSandbox --dlp-type dlpType'
+                APP_LOGD("'bm installSandbox %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                if (!OHOS::StrToInt(optarg, dlpType) || dlpType <= 0 || dlpType > 2) {
+                    APP_LOGE("bm installSandbox with error userId %{private}s", optarg);
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    return OHOS::ERR_INVALID_VALUE;
+                }
+                break;
+            }
+            default: {
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+        }
+    }
+
+    APP_LOGD("installSandbox app bundleName is %{private}s", bundleName.c_str());
+    if (result == OHOS::ERR_OK) {
+        if (resultReceiver_ == "" && bundleName.empty()) {
+            // 'bm installSandbox ...' with no bundle name option
+            APP_LOGD("'bm installSandbox' with no bundle name option.");
+            resultReceiver_.append(HELP_MSG_NO_BUNDLE_NAME_OPTION + "\n");
+            result = OHOS::ERR_INVALID_VALUE;
+        }
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_INSTALL_SANDBOX);
+        return result;
+    }
+
+    auto ret = InstallSandboxOperation(bundleName, userId, dlpType);
+    if (ret) {
+        resultReceiver_.append(STRING_INSTALL_SANDBOX_SUCCESSFULLY + "\n");
+    } else {
+        resultReceiver_.append(STRING_INSTALL_SANDBOX_FAILED + "\n");
+    }
+    return result;
+}
+
+ErrCode BundleManagerShellCommand::RunAsUninstallSandboxCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::string bundleName;
+    int32_t userId = 100;
+    int32_t appIndex = -1;
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_SNADBOX.c_str(), LONG_OPTIONS_SNADBOX, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if (counter == 1) {
+                // When scanning the first argument
+                if (strcmp(argv_[optind], cmd_.c_str()) == 0) {
+                    // 'bm uninstallSandbox' with no option: bm uninstallSandbox
+                    // 'bm uninstallSandbox' with a wrong argument: bm uninstallSandbox xxx
+                    APP_LOGD("'bm uninstallSandbox' with no option.");
+                    resultReceiver_.append(HELP_MSG_NO_OPTION + "\n");
+                    result = OHOS::ERR_INVALID_VALUE;
+                }
+            }
+            break;
+        }
+
+        if (option == '?') {
+            switch (optopt) {
+                case 'n': {
+                    // 'bm uninstallSandbox -n' with no argument: bm uninstallSandbox -n
+                    // 'bm uninstallSandbox --bundle-name' with no argument: bm uninstallSandbox --bundle-name
+                    APP_LOGD("'bm uninstallSandbox' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'u': {
+                    // 'bm uninstallSandbox -u' with no argument: bm uninstallSandbox -u
+                    // 'bm uninstallSandbox --user-id' with no argument: bm uninstallSandbox --user-id
+                    APP_LOGD("'bm uninstallSandbox -u' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'a': {
+                    // 'bm uninstallSandbox -i' with no argument: bm uninstallSandbox -i
+                    // 'bm uninstallSandbox --app-index' with no argument: bm uninstallSandbox --app-index
+                    APP_LOGD("'bm uninstallSandbox -a' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                default: {
+                    // 'bm uninstallSandbox' with an unknown option: bm uninstallSandbox -x
+                    // 'bm uninstallSandbox' with an unknown option: bm uninstallSandbox -xxx
+                    std::string unknownOption = "";
+                    std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+                    APP_LOGD("'bm uninstallSandbox' with an unknown option.");
+                    resultReceiver_.append(unknownOptionMsg);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+            }
+            break;
+        }
+
+        switch (option) {
+            case 'h': {
+                // 'bm uninstallSandbox -h'
+                // 'bm uninstallSandbox --help'
+                APP_LOGD("'bm uninstallSandbox %{public}s'", argv_[optind - 1]);
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+            case 'n': {
+                // 'bm uninstallSandbox -n <bundle-name>'
+                // 'bm uninstallSandbox --bundle-name <bundle-name>'
+                APP_LOGD("'bm installSandbox %{public}s'", argv_[optind - 1]);
+                bundleName = optarg;
+                break;
+            }
+            case 'u': {
+                // 'bm uninstallSandbox -p <bundle-file-path> -u userId'
+                // 'bm uninstallSandbox --bundle-path <bundle-file-path> --user-id userId'
+                APP_LOGD("'bm uninstallSandbox %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                if (!OHOS::StrToInt(optarg, userId) || userId < 0) {
+                    APP_LOGE("bm uninstallSandbox with error userId %{private}s", optarg);
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    return OHOS::ERR_INVALID_VALUE;
+                }
+                break;
+            }
+            case 'a': {
+                // 'bm uninstallSandbox -i' with no argument: bm uninstallSandbox -i
+                // 'bm uninstallSandbox --app-index' with no argument: bm uninstallSandbox --app-index
+                APP_LOGD("'bm uninstallSandbox %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                if (!OHOS::StrToInt(optarg, appIndex) || appIndex < 0) {
+                    APP_LOGE("bm uninstallSandbox with error appIndex %{private}s", optarg);
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    return OHOS::ERR_INVALID_VALUE;
+                }
+                break;
+            }
+            default: {
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+        }
+    }
+
+    APP_LOGD("installSandbox app bundleName is %{private}s", bundleName.c_str());
+    if (result == OHOS::ERR_OK) {
+        if (resultReceiver_ == "" && bundleName.empty()) {
+            // 'bm installSandbox ...' with no bundle name option
+            APP_LOGD("'bm installSandbox' with no bundle name option.");
+            resultReceiver_.append(HELP_MSG_NO_BUNDLE_NAME_OPTION + "\n");
+            result = OHOS::ERR_INVALID_VALUE;
+        }
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_UNINSTALL_SANDBOX);
+        return result;
+    }
+
+    auto ret = UninstallSandboxOperation(bundleName, appIndex, userId);
+    if (ret) {
+        resultReceiver_.append(STRING_UNINSTALL_SANDBOX_SUCCESSFULLY + "\n");
+    } else {
+        resultReceiver_.append(STRING_UNINSTALL_SANDBOX_FAILED + "\n");
+    }
+    return result;
+}
+
+ErrCode BundleManagerShellCommand::RunAsDumpSandboxCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::string bundleName;
+    int32_t userId = 100;
+    int32_t appIndex = -1;
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_SNADBOX.c_str(), LONG_OPTIONS_SNADBOX, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if (counter == 1) {
+                // When scanning the first argument
+                if (strcmp(argv_[optind], cmd_.c_str()) == 0) {
+                    // 'bm dumpSandbox' with no option: bm dumpSandbox
+                    // 'bm dumpSandbox' with a wrong argument: bm dumpSandbox xxx
+                    APP_LOGD("'bm dumpSandbox' with no option.");
+                    resultReceiver_.append(HELP_MSG_NO_OPTION + "\n");
+                    result = OHOS::ERR_INVALID_VALUE;
+                }
+            }
+            break;
+        }
+
+        if (option == '?') {
+            switch (optopt) {
+                case 'n': {
+                    // 'bm dumpSandbox -n' with no argument: bm dumpSandbox -n
+                    // 'bm dumpSandbox --bundle-name' with no argument: bm dumpSandbox --bundle-name
+                    APP_LOGD("'bm dumpSandbox' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'u': {
+                    // 'bm dumpSandbox -u' with no argument: bm dumpSandbox -u
+                    // 'bm dumpSandbox --user-id' with no argument: bm dumpSandbox --user-id
+                    APP_LOGD("'bm dumpSandbox -u' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                case 'a': {
+                    // 'bm dumpSandbox -i' with no argument: bm dumpSandbox -i
+                    // 'bm dumpSandbox --app-index' with no argument: bm dumpSandbox --app-index
+                    APP_LOGD("'bm dumpSandbox -a' with no argument.");
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+                default: {
+                    // 'bm dumpSandbox' with an unknown option: bm dumpSandbox -x
+                    // 'bm dumpSandbox' with an unknown option: bm dumpSandbox -xxx
+                    std::string unknownOption = "";
+                    std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+                    APP_LOGD("'bm dumpSandbox' with an unknown option.");
+                    resultReceiver_.append(unknownOptionMsg);
+                    result = OHOS::ERR_INVALID_VALUE;
+                    break;
+                }
+            }
+            break;
+        }
+
+        switch (option) {
+            case 'h': {
+                // 'bm dumpSandbox -h'
+                // 'bm dumpSandbox --help'
+                APP_LOGD("'bm dumpSandbox %{public}s'", argv_[optind - 1]);
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+            case 'n': {
+                // 'bm dumpSandbox -n <bundle-name>'
+                // 'bm dumpSandbox --bundle-name <bundle-name>'
+                APP_LOGD("'bm dumpSandbox %{public}s'", argv_[optind - 1]);
+                bundleName = optarg;
+                break;
+            }
+            case 'u': {
+                // 'bm dumpSandbox -p <bundle-file-path> -u userId'
+                // 'bm dumpSandbox --bundle-path <bundle-file-path> --user-id userId'
+                APP_LOGD("'bm dumpSandbox %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                if (!OHOS::StrToInt(optarg, userId) || userId < 0) {
+                    APP_LOGE("bm dumpSandbox with error userId %{public}s", optarg);
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    return OHOS::ERR_INVALID_VALUE;
+                }
+                break;
+            }
+            case 'a': {
+                // 'bm dumpSandbox -i' with no argument: bm dumpSandbox -i
+                // 'bm dumpSandbox --app-index' with no argument: bm dumpSandbox --app-index
+                APP_LOGD("'bm dumpSandbox %{public}s %{public}s'", argv_[optind - OFFSET_REQUIRED_ARGUMENT], optarg);
+                if (!OHOS::StrToInt(optarg, appIndex) || appIndex < 0) {
+                    APP_LOGE("bm dumpSandbox with error appIndex %{public}s", optarg);
+                    resultReceiver_.append(STRING_REQUIRE_CORRECT_VALUE);
+                    return OHOS::ERR_INVALID_VALUE;
+                }
+                break;
+            }
+            default: {
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+        }
+    }
+
+    APP_LOGD("dumpSandbox app bundleName is %{public}s", bundleName.c_str());
+    if (result == OHOS::ERR_OK) {
+        if (resultReceiver_ == "" && bundleName.empty()) {
+            // 'bm dumpSandbox ...' with no bundle name option
+            APP_LOGD("'bm dumpSandbox' with no bundle name option.");
+            resultReceiver_.append(HELP_MSG_NO_BUNDLE_NAME_OPTION + "\n");
+            result = OHOS::ERR_INVALID_VALUE;
+        }
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_DUMP_SANDBOX);
+        return result;
+    }
+
+    std::string ret = DumpSandboxBundleInfo(bundleName, appIndex, userId);
+    if (!ret.empty()) {
+        resultReceiver_.append(ret);
+    } else {
+        resultReceiver_.append(STRING_DUMP_SANDBOX_FAILED + "\n");
+    }
     return result;
 }
 
@@ -1989,6 +2416,33 @@ int32_t BundleManagerShellCommand::GetCurrentUserId(int32_t userId) const
         return activeIds[0];
     }
     return userId;
+}
+
+int32_t BundleManagerShellCommand::InstallSandboxOperation(const std::string &bundleName,
+    const int32_t userId, const int32_t dlpType) const
+{
+    return bundleInstallerProxy_->InstallSandboxApp(bundleName, dlpType, userId);
+}
+
+bool BundleManagerShellCommand::UninstallSandboxOperation(const std::string &bundleName,
+    const int32_t appIndex, const int32_t userId) const
+{
+    return bundleInstallerProxy_->UninstallSandboxApp(bundleName, appIndex, userId);
+}
+
+std::string BundleManagerShellCommand::DumpSandboxBundleInfo(const std::string &bundleName, const int32_t appIndex,
+    const int32_t userId) const
+{
+    APP_LOGD("DumpSandboxBundleInfo of bundleName %{public}s_%{public}d", bundleName.c_str(), appIndex);
+    BundleInfo bundleInfo;
+    bool dumpRet = bundleMgrProxy_->GetSandboxAppBundleInfo(bundleName, appIndex, userId, bundleInfo);
+    if (!dumpRet) {
+        APP_LOGE("failed to dump bundle infos.");
+    }
+    nlohmann::json jsonObject = bundleInfo;
+    std::string dumpResults= jsonObject.dump(Constants::DUMP_INDENT);
+
+    return dumpResults;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

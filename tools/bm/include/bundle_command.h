@@ -27,16 +27,19 @@ const std::string TOOL_NAME = "bm";
 
 const std::string HELP_MSG = "usage: bm <command> <options>\n"
                              "These are common bm commands list:\n"
-                             "  help         list available commands\n"
-                             "  install      install a bundle with options\n"
-                             "  uninstall    uninstall a bundle with options\n"
-                             "  dump         dump the bundle info\n"
-                             "  clean        clean the bundle data\n"
-                             "  enable       enable the bundle\n"
-                             "  disable      disable the bundle\n"
-                             "  get          obtain device udid\n"
-                             "  getrm        obtain the value of isRemovable by given bundle name and module name\n"
-                             "  setrm        set module isRemovable by given bundle name and module name\n";
+                             "  help                list available commands\n"
+                             "  install             install a bundle with options\n"
+                             "  uninstall           uninstall a bundle with options\n"
+                             "  dump                dump the bundle info\n"
+                             "  clean               clean the bundle data\n"
+                             "  enable              enable the bundle\n"
+                             "  disable             disable the bundle\n"
+                             "  get                 obtain device udid\n"
+                             "  getrm               obtain the value of isRemovable by given bundle name and module name\n"
+                             "  setrm               set module isRemovable by given bundle name and module name\n"
+                             "  installSandbox      indicates install sandbox\n"
+                             "  uninstallSandbox    indicates uninstall sandbox\n"
+                             "  dumpSandbox         indicates dump sandbox info\n";
 
 const std::string HELP_MSG_INSTALL =
     "usage: bm install <options>\n"
@@ -98,6 +101,7 @@ const std::string HELP_MSG_DISABLE =
 const std::string HELP_MSG_GET =
     "usage: bm get <options>\n"
     "options list:\n"
+    "  -h, --help                             list available commands\n"
     "  -u, --udid                             obtain udid of the current device\n";
 
 const std::string HELP_MSG_SET =
@@ -116,6 +120,30 @@ const std::string HELP_MSG_GET_REMOVABLE =
     "  -h, --help                             list available commands\n"
     "  -n, --bundle-name  <bundle-name>       get isRemovable by moduleNmae and bundleName\n"
     "  -m, --module-name <module-name>        get isRemovable by moduleNmae and bundleName\n";
+
+const std::string HELP_MSG_INSTALL_SANDBOX =
+    "usage: bm install sandbox <options>\n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -u, --user-id <user-id>                specify a user id\n"
+    "  -n, --bundle-name <bundle-name>        install a sandbox of a bundle\n"
+    "  -d, --dlp-type <dlp-type>              specify type of the sandbox application\n";
+
+const std::string HELP_MSG_UNINSTALL_SANDBOX =
+    "usage: bm uninstall sandbox <options>\n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -u, --user-id <user-id>                specify a user id\n"
+    "  -a, --app-index <app-index>            specify a app index\n"
+    "  -n, --bundle-name <bundle-name>        install a sandbox of a bundle\n";
+
+const std::string HELP_MSG_DUMP_SANDBOX =
+    "usage: bm dump sandbox <options>\n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -u, --user-id <user-id>                specify a user id\n"
+    "  -a, --app-index <app-index>            specify a app index\n"
+    "  -n, --bundle-name <bundle-name>        install a sandbox of a bundle\n";
 
 const std::string STRING_INCORRECT_OPTION = "error: incorrect option";
 const std::string HELP_MSG_NO_BUNDLE_PATH_OPTION =
@@ -159,6 +187,14 @@ const std::string HELP_MSG_NO_REMOVABLE_OPTION =
 
 const std::string HELP_MSG_DUMP_FAILED = "error: failed to get information and the parameters may be wrong.";
 const std::string STRING_REQUIRE_CORRECT_VALUE = "error: option requires a correct value.\n";
+
+const std::string STRING_INSTALL_SANDBOX_SUCCESSFULLY = "install sandbox app successfully";
+const std::string STRING_INSTALL_SANDBOX_FAILED = "install sandbox app failed";
+
+const std::string STRING_UNINSTALL_SANDBOX_SUCCESSFULLY = "uninstall sandbox app successfully";
+const std::string STRING_UNINSTALL_SANDBOX_FAILED = "uninstall sandbox app failed";
+
+const std::string STRING_DUMP_SANDBOX_FAILED = "dump sandbox app info failed";
 } // namespace
 
 class BundleManagerShellCommand : public ShellCommand {
@@ -185,6 +221,9 @@ private:
     ErrCode RunAsGetCommand();
     ErrCode RunAsSetRmCommand();
     ErrCode RunAsGetRmCommand();
+    ErrCode RunAsInstallSandboxCommand();
+    ErrCode RunAsUninstallSandboxCommand();
+    ErrCode RunAsDumpSandboxCommand();
 
     std::string DumpBundleList(int32_t userId) const;
     std::string DumpBundleInfo(const std::string &bundleName, int32_t userId) const;
@@ -209,6 +248,11 @@ private:
         const std::string &bundleName, const std::string &moduleName, std::string &result) const;
     int32_t GetCurrentUserId(int32_t userId) const;
 
+    int32_t InstallSandboxOperation(const std::string &bundleName, const int32_t userId, const int32_t dlpType) const;
+    bool UninstallSandboxOperation(const std::string &bundleName, const int32_t appIndex,
+        const int32_t userId) const;
+    std::string DumpSandboxBundleInfo(const std::string &bundleName, const int32_t appIndex,
+        const int32_t userId) const;
     sptr<IBundleMgr> bundleMgrProxy_;
     sptr<IBundleInstaller> bundleInstallerProxy_;
 };
