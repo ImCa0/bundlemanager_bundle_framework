@@ -56,7 +56,9 @@ private:
         std::map<std::string, InnerBundleInfo> &infos);
     DistributedKv::Status GetEntries(std::vector<DistributedKv::Entry> &allEntries) const;
     void TryTwice(const std::function<DistributedKv::Status()> &func) const;
+    void UpdataDataBase(const std::string &key, const InnerBundleInfo &InnerBundleInfo);
     bool CheckKvStore();
+    bool CheckDataBase(const std::string &key);
     DistributedKv::Status GetKvStore();
 
 private:

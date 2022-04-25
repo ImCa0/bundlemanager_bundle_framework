@@ -45,13 +45,40 @@ BundleDataStorageDatabase::~BundleDataStorageDatabase()
     dataManager_.CloseKvStore(appId_, kvStorePtr_);
 }
 
+bool BundleDataStorageDatabase::CheckDataBase(const std::string &key)
+{
+    APP_LOGE("CheckDataBase:%{public}s start", key.c_str());
+    const size_t underlinePos = key.find_first_of(Constants::CURRENT_DEVICE_ID);
+    if (underlinePos == std::string::npos) {
+        APP_LOGW("invalid key : %{private}s", key.c_str());
+        return false;
+    }
+    APP_LOGE("CheckDataBase:%{public}s success", key.c_str());
+    return true;
+}
+
+void BundleDataStorageDatabase::UpdataDataBase(const std::string &key, const InnerBundleInfo &InnerBundleInfo)
+{
+    APP_LOGE("key:%{public}s ", key.c_str());
+    APP_LOGE("UpdataDataBase:%{public}s ", InnerBundleInfo.GetBundleName().c_str());
+    bool ret = SaveStorageBundleInfo(InnerBundleInfo);
+    if (ret) {
+        {
+            std::lock_guard<std::mutex> lock(kvStorePtrMutex_);
+            Status status = kvStorePtr_->Delete(key);
+            APP_LOGE("UpdataDataBase Delete:%{public}d ", status);
+        }
+    }
+}
+
 void BundleDataStorageDatabase::SaveEntries(
     const std::vector<Entry> &allEntries, std::map<std::string, InnerBundleInfo> &infos)
 {
+    APP_LOGE("SaveEntries:");
     for (const auto &item : allEntries) {
         std::string bundleName = item.key.ToString();
         InnerBundleInfo innerBundleInfo;
-
+        APP_LOGE("SaveEntries:key:%{public}s", item.key.ToString().c_str());
         nlohmann::json jsonObject = nlohmann::json::parse(item.value.ToString(), nullptr, false);
         if (jsonObject.is_discarded()) {
             APP_LOGE("error key: %{private}s", item.key.ToString().c_str());
@@ -70,6 +97,9 @@ void BundleDataStorageDatabase::SaveEntries(
                 kvStorePtr_->Delete(item.key);
             }
             continue;
+        }
+        if (CheckDataBase(item.key.ToString())) {
+            UpdataDataBase(item.key.ToString(), innerBundleInfo);
         }
         bool isBundleValid = true;
         auto handler = std::make_shared<BundleExceptionHandler>(shared_from_this());
