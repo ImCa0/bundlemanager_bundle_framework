@@ -22,6 +22,7 @@
 #include "iremote_broker.h"
 
 #include "appexecfwk_errors.h"
+#include "installd/installd_constants.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -112,6 +113,15 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) = 0;
+    /**
+     * @brief Scan dir and get sub file.
+     * @param dir Indicates the data dir.
+     * @param scanMode Indicates the scan mode.
+     * @param resultMode Indicates the result mode.
+     * @return Returns ERR_OK if scan dir successfully; returns error code otherwise.
+     */
+    virtual ErrCode Scan(
+        const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths) = 0;
 protected:
     enum Message : uint32_t {
         CREATE_BUNDLE_DIR = 1,
@@ -124,7 +134,8 @@ protected:
         REMOVE_DIR,
         GET_BUNDLE_STATS,
         SET_DIR_APL,
-        GET_BUNDLE_CACHE_PATH
+        GET_BUNDLE_CACHE_PATH,
+        SCAN
     };
 };
 

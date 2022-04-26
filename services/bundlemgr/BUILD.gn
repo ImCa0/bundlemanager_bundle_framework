@@ -253,6 +253,10 @@ ohos_shared_library("libbms") {
     defines += [ "USE_PRE_BUNDLE_PROFILE" ]
   }
 
+  if (use_handle_db_loss_strategy) {
+    defines += [ "USE_HANDLE_DB_LOSS_STRATEGY" ]
+  }
+
   subsystem_name = "appexecfwk"
   part_name = "bundle_framework"
 }

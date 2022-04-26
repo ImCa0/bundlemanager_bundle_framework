@@ -128,6 +128,11 @@ private:
      * @return
      */
     void AfterRegisterToService();
+    /**
+     * @brief LoadInstallInfos.
+     * @return
+     */
+    void OnBmsStart();
 
 private:
     bool ready_ = false;

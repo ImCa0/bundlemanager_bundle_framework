@@ -111,6 +111,15 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) override;
+    /**
+     * @brief Scan dir and get sub file.
+     * @param dir Indicates the data dir.
+     * @param scanMode Indicates the scan mode.
+     * @param resultMode Indicates the result mode.
+     * @return Returns ERR_OK if scan dir successfully; returns error code otherwise.
+     */
+    virtual ErrCode Scan(
+        const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths) override;
 
 private:
     std::string GetBundleDataDir(const std::string &el, const int userid) const;

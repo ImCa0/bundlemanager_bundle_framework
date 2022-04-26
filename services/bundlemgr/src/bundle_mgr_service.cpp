@@ -174,6 +174,8 @@ bool BundleMgrService::Init()
             APP_LOGE("create data manager fail");
             return false;
         }
+
+        dataMgr_->AddUserId(Constants::DEFAULT_USERID);
     }
     APP_LOGD("create dataManager success");
 
@@ -188,16 +190,8 @@ bool BundleMgrService::Init()
     if (!BundlePermissionMgr::Init()) {
         APP_LOGW("BundlePermissionMgr::Init failed");
     }
-    if (!(dataMgr_->LoadDataFromPersistentStorage())) {
-        APP_LOGW("load data from persistent storage fail");
-        dataMgr_->AddUserId(Constants::DEFAULT_USERID);
-        handler_->SendEvent(BMSEventHandler::BUNDLE_SCAN_START);
-        needToScan_ = true;
-    } else {
-        APP_LOGD("Reboot start scan");
-        handler_->SendEvent(BMSEventHandler::BUNDLE_REBOOT_SCAN_START);
-    }
 
+    OnBmsStart();
     if (!cloneMgr_) {
         APP_LOGI("Create BundleCloneMgr");
         cloneMgr_ = std::make_shared<BundleCloneMgr>();
@@ -240,6 +234,27 @@ bool BundleMgrService::Init()
     ready_ = true;
     APP_LOGI("init end success");
     return true;
+}
+
+void BundleMgrService::OnBmsStart()
+{
+#ifdef USE_HANDLE_DB_LOSS_STRATEGY
+    handler_->SendEvent(BMSEventHandler::BMS_START);
+#else
+    if (!dataMgr_) {
+        APP_LOGD("dataMgr is null");
+        return;
+    }
+
+    if (!(dataMgr_->LoadDataFromPersistentStorage())) {
+        APP_LOGW("load data from persistent storage fail");
+        handler_->SendEvent(BMSEventHandler::BUNDLE_SCAN_START);
+        needToScan_ = true;
+    } else {
+        APP_LOGD("Reboot start scan");
+        handler_->SendEvent(BMSEventHandler::BUNDLE_REBOOT_SCAN_START);
+    }
+#endif
 }
 
 sptr<IBundleInstaller> BundleMgrService::GetBundleInstaller() const

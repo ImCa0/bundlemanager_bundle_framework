@@ -64,21 +64,20 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     bool ret = dataStorage_->LoadAllData(bundleInfos_);
-    if (ret) {
-        if (bundleInfos_.empty()) {
-            APP_LOGW("persistent data is empty");
-            return false;
-        }
-        for (const auto &item : bundleInfos_) {
-            std::lock_guard<std::mutex> lock(stateMutex_);
-            installStates_.emplace(item.first, InstallState::INSTALL_SUCCESS);
-        }
-
-        LoadAllPreInstallBundleInfos(preInstallBundleInfos_);
-        RestoreUidAndGid();
-        SetInitialUserFlag(true);
+    LoadAllPreInstallBundleInfos(preInstallBundleInfos_);
+    if (!ret || bundleInfos_.empty()) {
+        APP_LOGE("Load data from persistent storage failed");
+        return false;
     }
-    return ret;
+
+    for (const auto &item : bundleInfos_) {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        installStates_.emplace(item.first, InstallState::INSTALL_SUCCESS);
+    }
+
+    RestoreUidAndGid();
+    SetInitialUserFlag(true);
+    return true;
 }
 
 bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, const InstallState state)
@@ -166,8 +165,7 @@ bool BundleDataMgr::SaveNewInfoToDB(const std::string &bundleName, InnerBundleIn
         APP_LOGE("clone newinfo bundle info already exist");
         return false;
     }
-    int64_t time =
-        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    int64_t time = BundleUtil::GetCurrentTime();
     APP_LOGI("the clone newinfo bundle install time is %{public}" PRId64, time);
     info.SetBundleInstallTime(time);
     if (dataStorage_->SaveStorageBundleInfo(info)) {
