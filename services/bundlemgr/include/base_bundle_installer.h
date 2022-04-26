@@ -91,12 +91,12 @@ protected:
     /**
      * @brief The main function for uninstall a module in a specific bundle.
      * @param bundleName Indicates the bundle name of the application to uninstall.
-     * @param modulePackage Indicates the module package of the module to uninstall.
+     * @param moduleName Indicates the module name of the module to uninstall.
      * @param installParam Indicates the uninstall parameters.
      * @return Returns ERR_OK if the application uninstall successfully; returns error code otherwise.
      */
     ErrCode UninstallBundle(
-        const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam);
+        const std::string &bundleName, const std::string &moduleName, const InstallParam &installParam);
     /**
      * @brief Update the installer state.
      * @attention This function changes the base class state only.
@@ -175,12 +175,12 @@ private:
     /**
      * @brief The real procedure for uninstall a module in a specific bundle.
      * @param bundleName Indicates the bundle name of the application to uninstall.
-     * @param modulePackage Indicates the module package of the module to uninstall.
+     * @param moduleName Indicates the module name of the module to uninstall.
      * @param installParam Indicates the uninstall parameters.
      * @param uid Indicates the uid of the application.
      * @return Returns ERR_OK if the module uninstall successfully; returns error code otherwise.
      */
-    ErrCode ProcessBundleUninstall(const std::string &bundleName, const std::string &modulePackage,
+    ErrCode ProcessBundleUninstall(const std::string &bundleName, const std::string &moduleName,
         const InstallParam &installParam, int32_t &uid);
     /**
      * @brief The process of installing a new bundle.
@@ -228,13 +228,13 @@ private:
     /**
      * @brief Remove the code and data directories of a module in a bundle.
      * @param info Indicates the InnerBundleInfo object of a bundle.
-     * @param modulePackage Indicates the module to be removed.
+     * @param moduleName Indicates the module to be removed.
      * @param userId Indicates the userId.
      * @param isKeepData Indicates that whether to save data.
      * @return Returns ERR_OK if the bundle directories removed successfully; returns error code otherwise.
      */
     ErrCode RemoveModuleAndDataDir(const InnerBundleInfo &info,
-        const std::string &modulePackage, int32_t userId, bool isKeepData) const;
+        const std::string &moduleName, int32_t userId, bool isKeepData) const;
     /**
      * @brief Parse the bundle config.json file.
      * @param bundleFilePath Indicates the HAP file path.
@@ -375,10 +375,10 @@ private:
      * @brief To remove innerBundleInfo or moduleInfo of the corresponding haps.
      * @param bundleName Indicates the bundle name of the bundle which needs to be removed innerBundleInfo or
      *                   moudleInfo.
-     * @param packageName Indicates the package name of the hap which needs to be removed the moduleInfo.
+     * @param moduleName Indicates the module name of the hap which needs to be removed the moduleInfo.
      * @return Returns ERR_OK if the removing is successful; returns error code otherwise.
      */
-    void RemoveInfo(const std::string &bundleName, const std::string &packageName);
+    void RemoveInfo(const std::string &bundleName, const std::string &moduleName);
     /**
      * @brief To roll back the moduleInfo of the corresponding haps.
      * @param bundleName Indicates the bundle name of the bundle which needs to be rolled back the moudleInfo.
@@ -454,7 +454,7 @@ private:
 private:
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
-    ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &modulePackage,
+    ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &moduleName,
         int32_t userId) const;
     ErrCode RemoveBundleCodeDir(const InnerBundleInfo &info) const;
     ErrCode RemoveBundleDataDir(const InnerBundleInfo &info) const;
@@ -494,14 +494,14 @@ private:
     std::string moduleTmpDir_;
     std::string modulePath_;
     std::string baseDataPath_;
-    std::string modulePackage_;
+    std::string moduleName_;
     std::string mainAbility_;
     // key is package name, value is boolean
     std::unordered_map<std::string, bool> installedModules_;
     bool isAppExist_ = false;
     bool isContainEntry_ = false;
     uint32_t versionCode_ = 0;
-    // value is packageName for uninstalling
+    // value is moduleName for uninstalling
     bool isFeatureNeedUninstall_ = false;
     std::vector<std::string> uninstallModuleVec_;
 

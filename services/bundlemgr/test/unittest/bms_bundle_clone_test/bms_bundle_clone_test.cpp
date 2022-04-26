@@ -79,7 +79,7 @@ public:
     void CheckFileExist(const std::string &bundleName, const std::string &dir) const;
     void CheckDataDirFileNonExist(const std::string &bundleName, const std::string &dir) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
-    ErrCode UnInstallBundle(const std::string &bundleName, const std::string &modulePackage) const;
+    ErrCode UnInstallBundle(const std::string &bundleName, const std::string &moduleName) const;
     ErrCode InstallBundle(const std::string &filePath) const;
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -185,7 +185,7 @@ ErrCode BmsBundleCloneTest::UnInstallBundle(const std::string &bundleName) const
 }
 
 
-ErrCode BmsBundleCloneTest::UnInstallBundle(const std::string &bundleName, const std::string &modulePackage) const
+ErrCode BmsBundleCloneTest::UnInstallBundle(const std::string &bundleName, const std::string &moduleName) const
 {
     if (!bundleMgrService_) {
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -202,7 +202,7 @@ ErrCode BmsBundleCloneTest::UnInstallBundle(const std::string &bundleName, const
     }
     InstallParam installParam;
     installParam.installFlag = InstallFlag::NORMAL;
-    bool result = installer->Uninstall(bundleName, modulePackage, installParam, receiver);
+    bool result = installer->Uninstall(bundleName, moduleName, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
 }

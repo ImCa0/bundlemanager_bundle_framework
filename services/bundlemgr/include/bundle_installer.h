@@ -79,11 +79,11 @@ public:
     /**
      * @brief Uninstall a module using this installer object.
      * @param bundleName Indicates the bundle name of the module to uninstall.
-     * @param modulePackage Indicates the module package of the module to uninstall.
+     * @param moduleName Indicates the module package of the module to uninstall.
      * @param installParam Indicates the uninstall parameters.
      * @return
      */
-    void Uninstall(const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam);
+    void Uninstall(const std::string &bundleName, const std::string &moduleName, const InstallParam &installParam);
     /**
      * @brief Update the installer state and send status from the StatusReceiver object.
      * @attention This function will send the install status to StatusReceiver.

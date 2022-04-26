@@ -580,7 +580,7 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
     EXPECT_EQ(info.accessible, true);
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = SYSTEMFIEID_NAME;
-    abilityInfo.package = "module01";
+    abilityInfo.moduleName = "module01";
     HapModuleInfo hapModuleInfo;
     bool ret = dataMgr->GetHapModuleInfo(abilityInfo, hapModuleInfo);
     EXPECT_TRUE(ret);

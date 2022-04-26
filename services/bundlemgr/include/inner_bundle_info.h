@@ -55,7 +55,7 @@ struct DefinePermission {
 };
 
 struct InnerModuleInfo {
-    std::string modulePackage;
+    std::string package;
     std::string moduleName;
     std::string modulePath;
     std::string moduleDataDir;
@@ -131,13 +131,13 @@ enum InstallExceptionStatus : int32_t {
     UPDATING_NEW_START,
     UPDATING_FINISH,
     UNINSTALL_BUNDLE_START,
-    UNINSTALL_PACKAGE_START,
+    UNINSTALL_MODULE_START,
     UNKNOWN_STATUS,
 };
 
 struct InstallMark {
     std::string bundleName;
-    std::string packageName;
+    std::string moduleName;
     int32_t status = InstallExceptionStatus::UNKNOWN_STATUS;
 };
 
@@ -182,26 +182,26 @@ public:
     void UpdateModuleInfo(const InnerBundleInfo &newInfo);
     /**
      * @brief Remove module info from InnerBundleInfo object.
-     * @param modulePackage Indicates the module package to be remove.
+     * @param moduleName Indicates the module name to be remove.
      * @return
      */
-    void RemoveModuleInfo(const std::string &modulePackage);
+    void RemoveModuleInfo(const std::string &moduleName);
     /**
-     * @brief Find hap module info by module package.
-     * @param modulePackage Indicates the module package.
+     * @brief Find hap module info by module name.
+     * @param moduleName Indicates the module name.
      * @param userId Indicates the user ID.
      * @return Returns the HapModuleInfo object if find it; returns null otherwise.
      */
     std::optional<HapModuleInfo> FindHapModuleInfo(
-        const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        const std::string &moduleName, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
      * @brief Get module hashValue.
-     * @param modulePackage Indicates the module package.
+     * @param moduleName Indicates the module name.
      * @param hapModuleInfo Indicates the hapModuleInfo.
      * @return
      */
     void GetModuleWithHashValue(
-        int32_t flags, const std::string &modulePackage, HapModuleInfo &hapModuleInfo) const;
+        int32_t flags, const std::string &moduleName, HapModuleInfo &hapModuleInfo) const;
     /**
      * @brief Find abilityInfo by bundle name and ability name.
      * @param bundleName Indicates the bundle name.
@@ -487,12 +487,12 @@ public:
     }
     /**
      * @brief Insert innerModuleInfos.
-     * @param modulePackage Indicates the modulePackage object as key.
+     * @param moduleName Indicates the moduleName object as key.
      * @param innerModuleInfo Indicates the InnerModuleInfo object as value.
      */
-    void InsertInnerModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo)
+    void InsertInnerModuleInfo(const std::string &moduleName, const InnerModuleInfo &innerModuleInfo)
     {
-        innerModuleInfos_.try_emplace(modulePackage, innerModuleInfo);
+        innerModuleInfos_.try_emplace(moduleName, innerModuleInfo);
     }
     /**
      * @brief Insert AbilityInfo.
@@ -666,11 +666,11 @@ public:
      * @brief Get install mark in application.
      * @return Returns install mark.
      */
-    void SetInstallMark(const std::string &bundleName, const std::string &packageName,
+    void SetInstallMark(const std::string &bundleName, const std::string &moduleName,
         const InstallExceptionStatus &status)
     {
         mark_.bundleName = bundleName;
-        mark_.packageName = packageName;
+        mark_.moduleName = moduleName;
         mark_.status = status;
     }
     /**
@@ -810,39 +810,39 @@ public:
     }
 
     // only used in install progress with newInfo
-    std::string GetCurrentModulePackage() const
+    std::string GetCurrentModuleName() const
     {
-        return currentPackage_;
+        return currentModuleName_;
     }
-    void SetCurrentModulePackage(const std::string &modulePackage)
+    void SetCurrentModuleName(const std::string &moduleName)
     {
-        currentPackage_ = modulePackage;
+        currentModuleName_ = moduleName;
     }
     void AddModuleSrcDir(const std::string &moduleSrcDir)
     {
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            innerModuleInfos_.at(currentPackage_).modulePath = moduleSrcDir;
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
+            innerModuleInfos_.at(currentModuleName_).modulePath = moduleSrcDir;
         }
     }
     void AddModuleDataDir(const std::string &moduleDataDir)
     {
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            innerModuleInfos_.at(currentPackage_).moduleDataDir = moduleDataDir;
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
+            innerModuleInfos_.at(currentModuleName_).moduleDataDir = moduleDataDir;
         }
     }
     void AddModuleResPath(const std::string &moduleSrcDir)
     {
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
             std::string moduleResPath;
             if (isNewVersion_) {
                 moduleResPath = moduleSrcDir + Constants::PATH_SEPARATOR + Constants::RESOURCES_INDEX;
             } else {
                 moduleResPath = moduleSrcDir + Constants::PATH_SEPARATOR + Constants::ASSETS_DIR +
-                    Constants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
+                    Constants::PATH_SEPARATOR +innerModuleInfos_.at(currentModuleName_).distro.moduleName +
                     Constants::PATH_SEPARATOR + Constants::RESOURCES_INDEX;
             }
 
-            innerModuleInfos_.at(currentPackage_).moduleResPath = moduleResPath;
+            innerModuleInfos_.at(currentModuleName_).moduleResPath = moduleResPath;
             for (auto &abilityInfo : baseAbilityInfos_) {
                 abilityInfo.second.resourcePath = moduleResPath;
             }
@@ -855,8 +855,8 @@ public:
     std::vector<DefinePermission> GetDefPermissions() const
     {
         std::vector<DefinePermission> defPermissions;
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            defPermissions = innerModuleInfos_.at(currentPackage_).defPermissions;
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
+            defPermissions = innerModuleInfos_.at(currentModuleName_).defPermissions;
         }
         return defPermissions;
     }
@@ -864,8 +864,8 @@ public:
     std::vector<DefinePermission> GetDefinePermissions() const
     {
         std::vector<DefinePermission> definePermissions;
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            definePermissions = innerModuleInfos_.at(currentPackage_).definePermissions;
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
+            definePermissions = innerModuleInfos_.at(currentModuleName_).definePermissions;
         }
         return definePermissions;
     }
@@ -873,8 +873,8 @@ public:
     std::vector<RequestPermission> GetRequestPermissions() const
     {
         std::vector<RequestPermission> requestPermissions;
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            requestPermissions = innerModuleInfos_.at(currentPackage_).requestPermissions;
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
+            requestPermissions = innerModuleInfos_.at(currentModuleName_).requestPermissions;
         }
         return requestPermissions;
     }
@@ -883,9 +883,9 @@ public:
 
     std::vector<RequestPermission> GetAllRequestPermissions() const;
 
-    bool FindModule(std::string modulePackage) const
+    bool FindModule(std::string moduleName) const
     {
-        return (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end());
+        return (innerModuleInfos_.find(moduleName) != innerModuleInfos_.end());
     }
 
     void SetIsKeepAlive(bool isKeepAlive)
@@ -967,18 +967,18 @@ public:
 
     void GetMainAbilityInfo(AbilityInfo &abilityInfo) const;
 
-    std::string GetModuleDir(std::string modulePackage) const
+    std::string GetModuleDir(std::string moduleName) const
     {
-        if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
-            return innerModuleInfos_.at(modulePackage).modulePath;
+        if (innerModuleInfos_.find(moduleName) != innerModuleInfos_.end()) {
+            return innerModuleInfos_.at(moduleName).modulePath;
         }
         return Constants::EMPTY_STRING;
     }
 
-    std::string GetModuleDataDir(std::string modulePackage) const
+    std::string GetModuleDataDir(std::string moduleName) const
     {
-        if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
-            return innerModuleInfos_.at(modulePackage).moduleDataDir;
+        if (innerModuleInfos_.find(moduleName) != innerModuleInfos_.end()) {
+            return innerModuleInfos_.at(moduleName).moduleDataDir;
         }
         return Constants::EMPTY_STRING;
     }
@@ -993,9 +993,9 @@ public:
         return (bundleStatus_ == BundleStatus::ENABLED);
     }
 
-    bool IsOnlyModule(const std::string &modulePackage)
+    bool IsOnlyModule(const std::string &moduleName)
     {
-        if ((innerModuleInfos_.size() == 1) && (innerModuleInfos_.count(modulePackage) == 1)) {
+        if ((innerModuleInfos_.size() == 1) && (innerModuleInfos_.count(moduleName) == 1)) {
             return true;
         }
         return false;
@@ -1081,15 +1081,15 @@ public:
     }
     void RestoreModuleInfo(const InnerBundleInfo &oldInfo)
     {
-        if (oldInfo.FindModule(currentPackage_)) {
-            innerModuleInfos_.at(currentPackage_).moduleDataDir = oldInfo.GetModuleDataDir(currentPackage_);
+        if (oldInfo.FindModule(currentModuleName_)) {
+            innerModuleInfos_.at(currentModuleName_).moduleDataDir = oldInfo.GetModuleDataDir(currentModuleName_);
         }
     }
 
     void SetModuleHashValue(const std::string &hashValue)
     {
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            innerModuleInfos_.at(currentPackage_).hashValue = hashValue;
+        if (innerModuleInfos_.count(currentModuleName_) == 1) {
+            innerModuleInfos_.at(currentModuleName_).hashValue = hashValue;
         }
     }
     /**
@@ -1518,7 +1518,7 @@ private:
     bool isSandboxApp_ = false;
 
     // only using for install or update progress, doesn't need to save to database
-    std::string currentPackage_;
+    std::string currentModuleName_;
     std::string newBundleName_;
     // Auxiliary property, which is used when the application
     // has been installed when the user is created.

@@ -39,10 +39,9 @@ using namespace OHOS::AppExecFwk;
 
 namespace {
 const std::string BUNDLE_NAME = "com.example.l3jsdemo";
-const std::string MODULE_PACKAGE = "com.example.l3jsdemo";
-const std::string MODULE_PACKAGE1 = "com.example.l2jsdemo";
+const std::string MODULE_NAME = "l2jsdemo";
 const std::string ERROR_BUNDLE_NAME = "com.example.bundle.uninstall.error";
-const std::string ERROR_MODULE_PACKAGE_NAME = "com.example.module.uninstall.error";
+const std::string ERROR_MODULE_NAME = "com.example.module.uninstall.error";
 const std::string BUNDLE_FILE_PATH = "/data/test/resource/bms/uninstall_bundle/right.hap";
 const std::string BUNDLE_FILE_PATH1 = "/data/test/resource/bms/uninstall_bundle/right1.hap";
 const std::string BUNDLE_DATA_DIR1 = "/data/app/el1/100/base/com.example.l3jsdemo";
@@ -50,8 +49,8 @@ const std::string BUNDLE_DATA_DIR2 = "/data/app/el1/100/database/com.example.l3j
 const std::string BUNDLE_DATA_DIR3 = "/data/app/el2/100/base/com.example.l3jsdemo";
 const std::string BUNDLE_DATA_DIR4 = "/data/app/el2/100/database/com.example.l3jsdemo";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
-const std::string MODULE_CODE_DIR1 = "/data/app/el1/bundle/public/com.example.l3jsdemo/com.example.l3jsdemo";
-const std::string MODULE_CODE_DIR2 = "/data/app/el1/bundle/public/com.example.l3jsdemo/com.example.l2jsdemo";
+const std::string MODULE_CODE_DIR1 = "/data/app/el1/bundle/public/com.example.l3jsdemo/entry";
+const std::string MODULE_CODE_DIR2 = "/data/app/el1/bundle/public/com.example.l3jsdemo/l2jsdemo";
 const std::string RESOURCE_TEST_PATH = "/data/test/resource/bms/install_bundle/test/";
 const std::string ROOT_DIR = "/data/app";
 const std::string DB_FILE_PATH = "/data/bundlemgr";
@@ -73,7 +72,7 @@ public:
 
     ErrCode InstallMultipleBundles(const std::vector<std::string> &filePaths, bool &&flag) const;
     ErrCode UninstallBundle(const std::string &bundleName, int32_t userId) const;
-    ErrCode UninstallModule(const std::string &bundleName, const std::string &modulePackage, int32_t userId) const;
+    ErrCode UninstallModule(const std::string &bundleName, const std::string &moduleName, int32_t userId) const;
     void CheckFileExist() const;
     void CheckModuleFileExist(const std::string&codePath) const;
     void CheckFileNonExist() const;
@@ -149,7 +148,7 @@ ErrCode BmsBundleUninstallerTest::UninstallBundle(const std::string &bundleName,
     return receiver->GetResultCode();
 }
 
-ErrCode BmsBundleUninstallerTest::UninstallModule(const std::string &bundleName, const std::string &modulePackage,
+ErrCode BmsBundleUninstallerTest::UninstallModule(const std::string &bundleName, const std::string &moduleName,
     int32_t userId) const
 {
     if (!bundleMgrService_) {
@@ -168,7 +167,7 @@ ErrCode BmsBundleUninstallerTest::UninstallModule(const std::string &bundleName,
     InstallParam installParam;
     installParam.userId = userId;
     installParam.installFlag = InstallFlag::NORMAL;
-    bool result = installer->Uninstall(bundleName, modulePackage, installParam, receiver);
+    bool result = installer->Uninstall(bundleName, moduleName, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
 }
@@ -409,7 +408,7 @@ HWTEST_F(BmsBundleUninstallerTest, Bundle_Uninstall_0400, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0100, Function | SmallTest | Level0)
 {
-    ErrCode result = UninstallModule("", MODULE_PACKAGE1, USERID);
+    ErrCode result = UninstallModule("", MODULE_NAME, USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_INVALID_NAME);
 }
 
@@ -422,7 +421,7 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0100, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0200, Function | SmallTest | Level0)
 {
-    ErrCode result = UninstallModule(ERROR_BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    ErrCode result = UninstallModule(ERROR_BUNDLE_NAME, MODULE_NAME, USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
 }
 
@@ -448,7 +447,7 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0300, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0400, Function | SmallTest | Level0)
 {
-    ErrCode result = UninstallModule(BUNDLE_NAME, ERROR_MODULE_PACKAGE_NAME, USERID);
+    ErrCode result = UninstallModule(BUNDLE_NAME, ERROR_MODULE_NAME, USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
 }
 
@@ -461,14 +460,14 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0400, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0500, Function | SmallTest | Level0)
 {
-    ErrCode result = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, INVALID_USERID);
+    ErrCode result = UninstallModule(BUNDLE_NAME, MODULE_NAME, INVALID_USERID);
     EXPECT_NE(result, ERR_OK);
 }
 
 /**
  * @tc.number: Module_Uninstall_0600
  * @tc.name: test the correct Module name will be uninstalled successfully.
- * @tc.desc: 1. the Module name is com.example.l2jsdemo.
+ * @tc.desc: 1. the Module name is l2jsdemo.
  *           2. the correct Module will be uninstalled successfully.
  * @tc.require: AR000GHQ9D
  */
@@ -482,7 +481,7 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0600, Function | SmallTest |
     CheckModuleFileExist(MODULE_CODE_DIR1);
     CheckModuleFileExist(MODULE_CODE_DIR2);
 
-    installRes = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    installRes = UninstallModule(BUNDLE_NAME, MODULE_NAME, USERID);
     EXPECT_EQ(installRes, ERR_OK);
 
     auto dataMgr = GetBundleDataMgr();

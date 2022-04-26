@@ -1263,7 +1263,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3500, Function | MediumTest | Level1)
 
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = appName;
-    abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
+    abilityInfo.moduleName = "testability";
     HapModuleInfo hapModuleInfo;
 
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);

@@ -178,7 +178,7 @@ ErrCode BundleCloneMgr::ProcessCloneInstall(const std::string &bundleName)
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     bundleName_ = cloneInfo_.GetBundleName();
-    modulePackage_ = cloneInfo_.GetCurrentModulePackage();
+    moduleName_ = cloneInfo_.GetCurrentModuleName();
     mainAbility_ = cloneInfo_.GetMainAbility();
 
     // Create clone Uid

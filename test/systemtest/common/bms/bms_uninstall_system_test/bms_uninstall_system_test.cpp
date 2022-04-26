@@ -103,7 +103,7 @@ public:
     static void Uninstall(const std::string &bundleName, std::vector<std::string> &resvec);
     static void UninstallWithoutResvec(const std::string &bundleName);
     static void HapUninstall(
-        const std::string &bundleName, const std::string &modulePackage, std::vector<std::string> &resvec);
+        const std::string &bundleName, const std::string &moduleName, std::vector<std::string> &resvec);
     static int32_t ExcuteMaintainCmd(const std::string &cmd, std::vector<std::string> &cmdRes);
     void CheckBundleInfo(const std::string &version, const std::string &bundleName) const;
     static sptr<IBundleMgr> GetBundleMgrProxy();
@@ -112,9 +112,9 @@ public:
     bool CheckUninstallIsSuccess(const std::string &bundleName) const;
     bool CheckAppDirNotExist(const std::string &bundleName) const;
     bool CheckAppDirExist(const std::string &bundleName) const;
-    bool CheckAppDirExist(const std::string &bundleName, const std::string &modulePackage) const;
+    bool CheckAppDirExist(const std::string &bundleName, const std::string &moduleName) const;
     bool CheckAppAbilityExist(
-        const std::string &bundleName, const std::string &modulePackage, const std::string &abilityName) const;
+        const std::string &bundleName, const std::string &moduleName, const std::string &abilityName) const;
 };
 
 void BmsUninstallSystemTest::SetUpTestCase()
@@ -243,11 +243,11 @@ bool BmsUninstallSystemTest::CheckAppDirExist(const std::string &bundleName) con
     }
     return true;
 }
-bool BmsUninstallSystemTest::CheckAppDirExist(const std::string &bundleName, const std::string &modulePackage) const
+bool BmsUninstallSystemTest::CheckAppDirExist(const std::string &bundleName, const std::string &moduleName) const
 {
     CommonTool commonTool;
 
-    bool chkFileIsExist = commonTool.CheckFilePathISExist(BUNDLE_DATA_ROOT_PATH + bundleName + "/" + modulePackage);
+    bool chkFileIsExist = commonTool.CheckFilePathISExist(BUNDLE_DATA_ROOT_PATH + bundleName + "/" + moduleName);
     if (!chkFileIsExist) {
         APP_LOGE("This hap does not exist!");
         return false;
@@ -255,12 +255,12 @@ bool BmsUninstallSystemTest::CheckAppDirExist(const std::string &bundleName, con
     return true;
 }
 bool BmsUninstallSystemTest::CheckAppAbilityExist(
-    const std::string &bundleName, const std::string &modulePackage, const std::string &abilityName) const
+    const std::string &bundleName, const std::string &moduleName, const std::string &abilityName) const
 {
     CommonTool commonTool;
 
     bool chkFileIsExist =
-        commonTool.CheckFilePathISExist(CODE_ROOT_PATH + bundleName + "/" + modulePackage + "/" + abilityName);
+        commonTool.CheckFilePathISExist(CODE_ROOT_PATH + bundleName + "/" + moduleName + "/" + abilityName);
     if (!chkFileIsExist) {
         APP_LOGE("This ability does not exist!");
         return false;
@@ -309,7 +309,7 @@ void BmsUninstallSystemTest::Uninstall(const std::string &bundleName, std::vecto
 }
 
 void BmsUninstallSystemTest::HapUninstall(
-    const std::string &bundleName, const std::string &modulePackage, std::vector<std::string> &resvec)
+    const std::string &bundleName, const std::string &moduleName, std::vector<std::string> &resvec)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
@@ -326,7 +326,7 @@ void BmsUninstallSystemTest::HapUninstall(
         installParam.userId = Constants::DEFAULT_USERID;
         sptr<StatusReceiverImpl> statusReceiver = (new (std::nothrow) StatusReceiverImpl());
         EXPECT_NE(statusReceiver, nullptr);
-        installerProxy->Uninstall(bundleName, modulePackage, installParam, statusReceiver);
+        installerProxy->Uninstall(bundleName, moduleName, installParam, statusReceiver);
         resvec.push_back(statusReceiver->GetResultMsg());
     }
 }
@@ -669,12 +669,12 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_0900, Function | MediumTest | Lev
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     std::string bundleName = BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = BASE_MODULE_PACKAGE + ".h1";
-    bool checkResult = CheckAppDirExist(bundleName, modulePackage);
+    std::string moduleName = BASE_MODULE_PACKAGE + ".h1";
+    bool checkResult = CheckAppDirExist(bundleName, moduleName);
     EXPECT_TRUE(checkResult);
 
     resvec.clear();
-    HapUninstall(bundleName, modulePackage, resvec);
+    HapUninstall(bundleName, moduleName, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
@@ -700,8 +700,8 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1000, Function | MediumTest | Lev
     CommonTool commonTool;
     std::vector<std::string> resvec;
     std::string bundleName = BASE_BUNDLE_NAME + "1";
-    std::string modulePackage1 = BASE_MODULE_PACKAGE + ".h1";
-    std::string modulePackage2 = BASE_MODULE_PACKAGE + ".h2";
+    std::string moduleName1 = BASE_MODULE_PACKAGE + ".h1";
+    std::string moduleName2 = BASE_MODULE_PACKAGE + ".h2";
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     BundleInfo bundleInfo;
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -720,19 +720,19 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1000, Function | MediumTest | Lev
     installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
-    bool checkResult = CheckAppDirExist(bundleName, modulePackage1);
+    bool checkResult = CheckAppDirExist(bundleName, moduleName1);
     EXPECT_TRUE(checkResult);
-    checkResult = CheckAppDirExist(bundleName, modulePackage2);
+    checkResult = CheckAppDirExist(bundleName, moduleName2);
     EXPECT_TRUE(checkResult);
 
     resvec.clear();
-    HapUninstall(bundleName, modulePackage2, resvec);
+    HapUninstall(bundleName, moduleName2, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-    checkResult = CheckAppDirExist(bundleName, modulePackage1);
+    checkResult = CheckAppDirExist(bundleName, moduleName1);
     EXPECT_TRUE(checkResult);
-    checkResult = CheckAppDirExist(bundleName, modulePackage2);
+    checkResult = CheckAppDirExist(bundleName, moduleName2);
     EXPECT_FALSE(checkResult);
 
     bool result = bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
@@ -740,7 +740,7 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1000, Function | MediumTest | Lev
 
     bool isHapExist = false;
     for (auto hapModuleName : bundleInfo.hapModuleNames) {
-        if (hapModuleName == modulePackage2) {
+        if (hapModuleName == moduleName2) {
             isHapExist = true;
             break;
         }
@@ -834,8 +834,8 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1300, Function | MediumTest | Lev
     CommonTool commonTool;
     std::vector<std::string> resvec;
     std::string bundleName = BASE_BUNDLE_NAME + "1";
-    std::string modulePackage1 = BASE_MODULE_PACKAGE + ".h1";
-    std::string modulePackage2 = BASE_MODULE_PACKAGE + ".h2";
+    std::string moduleName1 = BASE_MODULE_PACKAGE + ".h1";
+    std::string moduleName2 = BASE_MODULE_PACKAGE + ".h2";
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     BundleInfo bundleInfo;
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -854,19 +854,19 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1300, Function | MediumTest | Lev
     installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
-    bool checkResult = CheckAppDirExist(bundleName, modulePackage1);
+    bool checkResult = CheckAppDirExist(bundleName, moduleName1);
     EXPECT_TRUE(checkResult);
-    checkResult = CheckAppDirExist(bundleName, modulePackage2);
+    checkResult = CheckAppDirExist(bundleName, moduleName2);
     EXPECT_TRUE(checkResult);
 
     resvec.clear();
-    HapUninstall(bundleName, modulePackage1, resvec);
+    HapUninstall(bundleName, moduleName1, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-    checkResult = CheckAppDirExist(bundleName, modulePackage2);
+    checkResult = CheckAppDirExist(bundleName, moduleName2);
     EXPECT_TRUE(checkResult);
-    checkResult = CheckAppDirExist(bundleName, modulePackage1);
+    checkResult = CheckAppDirExist(bundleName, moduleName1);
     EXPECT_FALSE(checkResult);
 
     bool result = bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
@@ -874,7 +874,7 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1300, Function | MediumTest | Lev
 
     bool hapExit = false;
     for (auto hapName : bundleInfo.hapModuleNames) {
-        if (hapName == modulePackage1) {
+        if (hapName == moduleName1) {
             hapExit = true;
             break;
         }
@@ -1326,8 +1326,8 @@ HWTEST_F(BmsUninstallSystemTest, BMS_DFX_0500, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_DFX_0500" << std::endl;
     std::string bundleFilePath1 = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string modulePackage1 = BASE_MODULE_PACKAGE + ".h1";
-    std::string modulePackage2 = BASE_MODULE_PACKAGE + ".h2";
+    std::string moduleName1 = BASE_MODULE_PACKAGE + ".h1";
+    std::string moduleName2 = BASE_MODULE_PACKAGE + ".h2";
     std::vector<std::string> resvec;
     std::string installMsg;
     CommonTool commonTool;
@@ -1344,17 +1344,17 @@ HWTEST_F(BmsUninstallSystemTest, BMS_DFX_0500, Function | MediumTest | Level2)
 
     std::string bundleName = BASE_BUNDLE_NAME + "1";
 
-    HapUninstall(bundleName, modulePackage1, resvec);
+    HapUninstall(bundleName, moduleName1, resvec);
     std::string uninstallMsg = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallMsg, "Success") << "unistall fail!";
     resvec.clear();
 
-    HapUninstall(bundleName, modulePackage1, resvec);
+    HapUninstall(bundleName, moduleName1, resvec);
     uninstallMsg = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallMsg, "Failure[ERR_UNINSTALL_MISSING_INSTALLED_MODULE]");
     resvec.clear();
 
-    HapUninstall(bundleName, modulePackage2, resvec);
+    HapUninstall(bundleName, moduleName2, resvec);
     uninstallMsg = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!";
     std::cout << "END BMS_DFX_0500" << std::endl;

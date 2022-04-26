@@ -59,13 +59,13 @@ bool MockBundleInstallerHost::Uninstall(
     return true;
 }
 
-bool MockBundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &modulePackage,
+bool MockBundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &moduleName,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     APP_LOGI("enter");
 
     APP_LOGI("bundleName: %{public}s", bundleName.c_str());
-    APP_LOGI("modulePackage: %{public}s", modulePackage.c_str());
+    APP_LOGI("moduleName: %{public}s", moduleName.c_str());
     APP_LOGI("installParam.installFlag: %{public}d", installParam.installFlag);
 
     statusReceiver->OnFinished(OHOS::ERR_OK, MSG_SUCCESS);

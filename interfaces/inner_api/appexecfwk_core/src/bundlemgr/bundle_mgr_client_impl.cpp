@@ -92,7 +92,7 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const 
 
     AbilityInfo info;
     info.bundleName = bundleName;
-    info.package = hapName;
+    info.moduleName = hapName;
     return bundleMgr_->GetHapModuleInfo(info, hapModuleInfo);
 }
 

@@ -250,7 +250,7 @@ bool BundleDataMgr::SaveNewInfoToDB(const std::string &bundleName, InnerBundleIn
 bool BundleDataMgr::AddNewModuleInfo(
     const std::string &bundleName, const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
-    APP_LOGD("add new module info module name %{public}s ", newInfo.GetCurrentModulePackage().c_str());
+    APP_LOGD("add new module info module name %{public}s ", newInfo.GetCurrentModuleName().c_str());
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
@@ -284,9 +284,9 @@ bool BundleDataMgr::AddNewModuleInfo(
 }
 
 bool BundleDataMgr::RemoveModuleInfo(
-    const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo)
+    const std::string &bundleName, const std::string &moduleName, InnerBundleInfo &oldInfo)
 {
-    APP_LOGD("remove module info:%{public}s/%{public}s", bundleName.c_str(), modulePackage.c_str());
+    APP_LOGD("remove module info:%{public}s/%{public}s", bundleName.c_str(), moduleName.c_str());
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
@@ -301,14 +301,14 @@ bool BundleDataMgr::RemoveModuleInfo(
     }
     if (statusItem->second == InstallState::UNINSTALL_START || statusItem->second == InstallState::ROLL_BACK) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        oldInfo.RemoveModuleInfo(modulePackage);
+        oldInfo.RemoveModuleInfo(moduleName);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
             APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
             bundleInfos_.at(bundleName) = oldInfo;
             return true;
         }
-        APP_LOGD("after delete modulePackage:%{public}s info", modulePackage.c_str());
+        APP_LOGD("after delete moduleName:%{public}s info", moduleName.c_str());
     }
     return true;
 }
@@ -380,7 +380,7 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         || statusItem->second == InstallState::ROLL_BACK
         || statusItem->second == InstallState::USER_CHANGE) {
         APP_LOGD("begin to update, bundleName : %{public}s, moduleName : %{public}s",
-            bundleName.c_str(), newInfo.GetCurrentModulePackage().c_str());
+            bundleName.c_str(), newInfo.GetCurrentModuleName().c_str());
         // 1.exist entry, update entry.
         // 2.only exist feature, update feature.
         if (newInfo.HasEntry() || !oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree()) {
@@ -1349,9 +1349,9 @@ bool BundleDataMgr::GetHapModuleInfo(
     }
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    auto module = innerBundleInfo.FindHapModuleInfo(abilityInfo.package, responseUserId);
+    auto module = innerBundleInfo.FindHapModuleInfo(abilityInfo.moduleName, responseUserId);
     if (!module) {
-        APP_LOGE("can not find module %{public}s", abilityInfo.package.c_str());
+        APP_LOGE("can not find module %{public}s", abilityInfo.moduleName.c_str());
         return false;
     }
     hapModuleInfo = *module;
@@ -2005,11 +2005,11 @@ bool BundleDataMgr::RestoreUidAndGid()
     return true;
 }
 
-bool BundleDataMgr::NotifyBundleStatus(const std::string& bundleName, const std::string& modulePackage,
+bool BundleDataMgr::NotifyBundleStatus(const std::string& bundleName, const std::string& moduleName,
     const std::string& abilityName, const ErrCode resultCode, const NotifyType type, const int32_t& uid)
 {
     APP_LOGD("notify type %{public}d with %{public}d for %{public}s-%{public}s in %{public}s", type, resultCode,
-        modulePackage.c_str(), abilityName.c_str(), bundleName.c_str());
+        moduleName.c_str(), abilityName.c_str(), bundleName.c_str());
     uint8_t installType = [&]() -> uint8_t {
         if ((type == NotifyType::UNINSTALL_BUNDLE) || (type == NotifyType::UNINSTALL_MODULE)) {
             return static_cast<uint8_t>(InstallType::UNINSTALL_CALLBACK);
@@ -2053,6 +2053,7 @@ bool BundleDataMgr::NotifyBundleStatus(const std::string& bundleName, const std:
     want.SetAction(eventData);
     ElementName element;
     element.SetBundleName(bundleName);
+    element.SetModuleName(moduleName);
     element.SetAbilityName(abilityName);
     want.SetElement(element);
     want.SetParam(Constants::UID, uid);

@@ -234,7 +234,7 @@ const std::string BUNDLE_MODULE_PROFILE_KEY_TARGET_CLASS = "targetClass";
 const std::string BUNDLE_MODULE_PROFILE_KEY_TARGET_BUNDLE = "targetBundle";
 // sub BUNDLE_INSTALL_MARK
 const std::string BUNDLE_INSTALL_MARK_BUNDLE = "installMarkBundle";
-const std::string BUNDLE_INSTALL_MARK_PACKAGE = "installMarkPackage";
+const std::string BUNDLE_INSTALL_MARK_MODULE = "installMarkModule";
 const std::string BUNDLE_INSTALL_MARK_STATUS = "installMarkStatus";
 // sub BUNDLE_SANDBOX_PERSISTENT_INFO
 const std::string BUNDLE_SANDBOX_PERSISTENT_ACCESS_TOKEN_ID = "accessTokenId";

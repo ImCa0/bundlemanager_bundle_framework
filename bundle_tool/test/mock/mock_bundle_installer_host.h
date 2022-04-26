@@ -44,7 +44,7 @@ public:
     bool Uninstall(
         const std::string &bundleName, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver);
 
-    bool Uninstall(const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam,
+    bool Uninstall(const std::string &bundleName, const std::string &moduleName, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver);
 
     bool Recover(const std::string &bundleName, const InstallParam &installParam,

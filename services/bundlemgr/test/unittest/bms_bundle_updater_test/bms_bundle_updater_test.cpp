@@ -36,7 +36,7 @@ using namespace OHOS;
 using namespace OHOS::AppExecFwk;
 
 namespace {
-const std::string PACKAGE_NAME = "com.example.l3jsdemo";
+const std::string MODULE_NAME = "entry";
 const std::string BUNDLE_NAME = "com.example.l3jsdemo";
 const std::string ERROR_BUNDLE_NAME = "com.example.bundle.update.error";
 const std::string BUNDLE_FILE_DIR = "/data/test/resource/bms/update_bundle/";
@@ -243,7 +243,7 @@ void BmsBundleUpdaterTest::StopBundleService() const
 void BmsBundleUpdaterTest::CheckFileExist() const
 {
     CommonTool tool;
-    bool isCodeExist = tool.CheckFilePathISExist(BUNDLE_CODE_DIR + SEPARATOR + PACKAGE_NAME);
+    bool isCodeExist = tool.CheckFilePathISExist(BUNDLE_CODE_DIR + SEPARATOR + MODULE_NAME);
     EXPECT_TRUE(isCodeExist);
     bool isDataExist = tool.CheckFilePathISExist(BUNDLE_DATA_DIR);
     EXPECT_TRUE(isDataExist);
@@ -275,7 +275,7 @@ bool BmsBundleUpdaterTest::CheckApplicationInfo() const
     if (dataMgr == nullptr) {
         return false;
     }
-    bool result = dataMgr->GetApplicationInfo(PACKAGE_NAME, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, info);
+    bool result = dataMgr->GetApplicationInfo(BUNDLE_NAME, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, info);
     return result;
 }
 

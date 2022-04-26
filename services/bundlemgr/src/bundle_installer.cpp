@@ -135,7 +135,7 @@ void BundleInstaller::Uninstall(const std::string &bundleName, const InstallPara
 }
 
 void BundleInstaller::Uninstall(
-    const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
+    const std::string &bundleName, const std::string &moduleName, const InstallParam &installParam)
 {
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID) {
@@ -143,7 +143,7 @@ void BundleInstaller::Uninstall(
         auto userInstallParam = installParam;
         for (auto userId : GetExistsCommonUserIs()) {
             userInstallParam.userId = userId;
-            resultCode = UninstallBundle(bundleName, modulePackage, userInstallParam);
+            resultCode = UninstallBundle(bundleName, moduleName, userInstallParam);
             errCode.push_back(resultCode);
             ResetInstallProperties();
         }
@@ -160,7 +160,7 @@ void BundleInstaller::Uninstall(
             resultCode = (errCode.size() > 0) ? errCode[0] : ERR_OK;
         }
     } else {
-        resultCode = UninstallBundle(bundleName, modulePackage, installParam);
+        resultCode = UninstallBundle(bundleName, moduleName, installParam);
     }
 
     statusReceiver_->OnFinished(resultCode, "");

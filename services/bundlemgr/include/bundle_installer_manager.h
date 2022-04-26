@@ -88,12 +88,12 @@ public:
     /**
      * @brief Create a bundle installer object for uninstalling a module.
      * @param bundleName Indicates the bundle name of the module to uninstall.
-     * @param modulePackage Indicates the module package of the module to uninstall.
+     * @param moduleName Indicates the module name of the module to uninstall.
      * @param installParam Indicates the uninstall parameters.
      * @param statusReceiver Indicates the callback object that using for notifing the uninstall result.
      * @return
      */
-    void CreateUninstallTask(const std::string &bundleName, const std::string &modulePackage,
+    void CreateUninstallTask(const std::string &bundleName, const std::string &moduleName,
         const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver);
     enum {
         REMOVE_BUNDLE_INSTALLER = 1,

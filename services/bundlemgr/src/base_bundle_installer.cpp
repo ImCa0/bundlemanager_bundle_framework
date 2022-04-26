@@ -132,7 +132,7 @@ ErrCode BaseBundleInstaller::Recover(
     }
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessRecover(bundleName, installParam, uid);
-    if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty() && !modulePackage_.empty()) {
+    if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty() && !moduleName_.empty()) {
         dataMgr_->NotifyBundleStatus(
             bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, result, NotifyType::INSTALL, uid);
     }
@@ -186,19 +186,19 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
 }
 
 ErrCode BaseBundleInstaller::UninstallBundle(
-    const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
+    const std::string &bundleName, const std::string &moduleName, const InstallParam &installParam)
 {
-    APP_LOGD("begin to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+    APP_LOGD("begin to process %{public}s module in %{public}s uninstall", moduleName.c_str(), bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
     // uninstall all sandbox app before
     UninstallAllSandboxApps(bundleName, installParam.userId);
 
     int32_t uid = Constants::INVALID_UID;
-    ErrCode result = ProcessBundleUninstall(bundleName, modulePackage, installParam, uid);
+    ErrCode result = ProcessBundleUninstall(bundleName, moduleName, installParam, uid);
     if (installParam.needSendEvent && dataMgr_) {
         dataMgr_->NotifyBundleStatus(
-            bundleName, modulePackage, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_MODULE, uid);
+            bundleName, moduleName, Constants::EMPTY_STRING, result, NotifyType::UNINSTALL_MODULE, uid);
     }
 
     if (result == ERR_OK) {
@@ -218,7 +218,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
         sysEventInfo_.preBundleScene,
         result);
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
-    APP_LOGD("finish to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
+    APP_LOGD("finish to process %{public}s module in %{public}s uninstall", moduleName.c_str(), bundleName.c_str());
     return result;
 }
 
@@ -233,19 +233,19 @@ void BaseBundleInstaller::SaveOldRemovableInfo(
 {
     if (existModule) {
         // save old module useId isRemovable info to new module
-        auto oldModule = oldInfo.FetchInnerModuleInfos().find(newModuleInfo.modulePackage);
+        auto oldModule = oldInfo.FetchInnerModuleInfos().find(newModuleInfo.moduleName);
         if (oldModule == oldInfo.FetchInnerModuleInfos().end()) {
-            APP_LOGE("can not find module %{public}s in oldInfo", newModuleInfo.modulePackage.c_str());
+            APP_LOGE("can not find module %{public}s in oldInfo", newModuleInfo.moduleName.c_str());
             return;
         }
         for (const auto &remove : oldModule->second.isRemovable) {
             auto result = newModuleInfo.isRemovable.try_emplace(remove.first, remove.second);
             if (!result.second) {
                 APP_LOGE("%{public}s removable add %{public}s from old:%{public}d failed",
-                    newModuleInfo.modulePackage.c_str(), remove.first.c_str(), remove.second);
+                    newModuleInfo.moduleName.c_str(), remove.first.c_str(), remove.second);
             }
             APP_LOGD("%{public}s removable add %{public}s from old:%{public}d",
-                newModuleInfo.modulePackage.c_str(), remove.first.c_str(), remove.second);
+                newModuleInfo.moduleName.c_str(), remove.first.c_str(), remove.second);
         }
     }
 }
@@ -263,9 +263,9 @@ void BaseBundleInstaller::CheckEnableRemovable(std::unordered_map<std::string, I
         // 3. bundle exist, hap not exist
         // 4. hap exist not in current userId
         for (auto &iter : moduleInfo) {
-            APP_LOGD("modulePackage:(%{public}s), userId:%{public}d, flag:%{public}d, isAppExist:%{public}d",
-                iter.second.modulePackage.c_str(), userId, isFreeInstallFlag, isAppExist);
-            existModule = oldInfo.FindModule(iter.second.modulePackage);
+            APP_LOGD("moduleName:(%{public}s), userId:%{public}d, flag:%{public}d, isAppExist:%{public}d",
+                iter.second.moduleName.c_str(), userId, isFreeInstallFlag, isAppExist);
+            existModule = oldInfo.FindModule(iter.second.moduleName);
             bool hasModuleInUser = item.second.IsUserExistModule(iter.second.moduleName, userId);
             APP_LOGD("hasInstalledInUser:%{public}d, existModule:(%{public}d), hasModuleInUser:(%{public}d)",
                 hasInstalledInUser, existModule, hasModuleInUser);
@@ -344,9 +344,9 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         }
 
         for (auto &info : newInfos) {
-            std::string packageName = info.second.GetCurrentModulePackage();
-            if (oldInfo.FindModule(packageName)) {
-                installedModules_[packageName] = true;
+            std::string moduleName = info.second.GetCurrentModuleName();
+            if (oldInfo.FindModule(moduleName)) {
+                installedModules_[moduleName] = true;
             }
         }
     }
@@ -581,24 +581,24 @@ ErrCode BaseBundleInstaller::UpdateDefineAndRequestPermissions(const InnerBundle
 void BaseBundleInstaller::RollBack(const InnerBundleInfo &info, InnerBundleInfo &oldInfo)
 {
     // rollback hap installed
-    if (installedModules_[info.GetCurrentModulePackage()]) {
+    if (installedModules_[info.GetCurrentModuleName()]) {
         std::string createModulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR +
-            info.GetCurrentModulePackage() + Constants::TMP_SUFFIX;
+            info.GetCurrentModuleName() + Constants::TMP_SUFFIX;
         RemoveModuleDir(createModulePath);
-        oldInfo.SetCurrentModulePackage(info.GetCurrentModulePackage());
+        oldInfo.SetCurrentModuleName(info.GetCurrentModuleName());
         RollBackMoudleInfo(bundleName_, oldInfo);
     } else {
-        auto modulePackage = info.GetCurrentModulePackage();
-        RemoveModuleDir(info.GetModuleDir(modulePackage));
+        auto moduleName = info.GetCurrentModuleName();
+        RemoveModuleDir(info.GetModuleDir(moduleName));
         // remove module info
-        RemoveInfo(bundleName_, modulePackage);
+        RemoveInfo(bundleName_, moduleName);
     }
 }
 
-void BaseBundleInstaller::RemoveInfo(const std::string &bundleName, const std::string &packageName)
+void BaseBundleInstaller::RemoveInfo(const std::string &bundleName, const std::string &moduleName)
 {
     APP_LOGD("remove innerBundleInfo due to rollback");
-    if (packageName.empty()) {
+    if (moduleName.empty()) {
         dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UPDATING_FAIL);
     } else {
         InnerBundleInfo innerBundleInfo;
@@ -608,7 +608,7 @@ void BaseBundleInstaller::RemoveInfo(const std::string &bundleName, const std::s
             return;
         }
         dataMgr_->UpdateBundleInstallState(bundleName, InstallState::ROLL_BACK);
-        dataMgr_->RemoveModuleInfo(bundleName, packageName, innerBundleInfo);
+        dataMgr_->RemoveModuleInfo(bundleName, moduleName, innerBundleInfo);
     }
     APP_LOGD("finish to remove innerBundleInfo due to rollback");
 }
@@ -701,8 +701,8 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         }
     }
 
-    std::string packageName;
-    oldInfo.SetInstallMark(bundleName, packageName, InstallExceptionStatus::UNINSTALL_BUNDLE_START);
+    std::string moduleName;
+    oldInfo.SetInstallMark(bundleName, moduleName, InstallExceptionStatus::UNINSTALL_BUNDLE_START);
     if (!dataMgr_->SaveInnerBundleInfo(oldInfo)) {
         APP_LOGE("save install mark failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -720,10 +720,10 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 }
 
 ErrCode BaseBundleInstaller::ProcessBundleUninstall(
-    const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam, int32_t &uid)
+    const std::string &bundleName, const std::string &moduleName, const InstallParam &installParam, int32_t &uid)
 {
-    APP_LOGD("start to process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
-    if (bundleName.empty() || modulePackage.empty()) {
+    APP_LOGD("start to process %{public}s in %{public}s uninstall", bundleName.c_str(), moduleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
         APP_LOGE("uninstall bundle name or module name empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
     }
@@ -769,7 +769,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
     }
 
-    bool isModuleExist = oldInfo.FindModule(modulePackage);
+    bool isModuleExist = oldInfo.FindModule(moduleName);
     if (!isModuleExist) {
         APP_LOGE("uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_MODULE;
@@ -791,7 +791,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         }
     }
 
-    oldInfo.SetInstallMark(bundleName, modulePackage, InstallExceptionStatus::UNINSTALL_PACKAGE_START);
+    oldInfo.SetInstallMark(bundleName, moduleName, InstallExceptionStatus::UNINSTALL_MODULE_START);
     if (!dataMgr_->SaveInnerBundleInfo(oldInfo)) {
         APP_LOGE("save install mark failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -799,8 +799,8 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     bool onlyInstallInUser = oldInfo.GetInnerBundleUserInfos().size() == 1;
     // if it is the only module in the bundle
-    if (oldInfo.IsOnlyModule(modulePackage)) {
-        APP_LOGI("%{public}s is only module", modulePackage.c_str());
+    if (oldInfo.IsOnlyModule(moduleName)) {
+        APP_LOGI("%{public}s is only module", moduleName.c_str());
         std::string cloneName;
         if (dataMgr_->GetClonedBundleName(bundleName, cloneName)) {
             APP_LOGI("GetClonedBundleName new name %{public}s ", cloneName.c_str());
@@ -819,10 +819,10 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     ErrCode result = ERR_OK;
     if (onlyInstallInUser) {
         APP_LOGI("%{public}s is only install at the userId %{public}d", bundleName.c_str(), userId_);
-        result = RemoveModuleAndDataDir(oldInfo, modulePackage, userId_, installParam.isKeepData);
+        result = RemoveModuleAndDataDir(oldInfo, moduleName, userId_, installParam.isKeepData);
     } else {
         if (!installParam.isKeepData) {
-            result = RemoveModuleDataDir(oldInfo, modulePackage, userId_);
+            result = RemoveModuleDataDir(oldInfo, moduleName, userId_);
         }
     }
 
@@ -831,14 +831,14 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return result;
     }
 
-    oldInfo.SetInstallMark(bundleName, modulePackage, InstallExceptionStatus::INSTALL_FINISH);
-    APP_LOGD("start to remove module info of %{public}s in %{public}s ", modulePackage.c_str(), bundleName.c_str());
-    if (!dataMgr_->RemoveModuleInfo(bundleName, modulePackage, oldInfo)) {
+    oldInfo.SetInstallMark(bundleName, moduleName, InstallExceptionStatus::INSTALL_FINISH);
+    APP_LOGD("start to remove module info of %{public}s in %{public}s ", moduleName.c_str(), bundleName.c_str());
+    if (!dataMgr_->RemoveModuleInfo(bundleName, moduleName, oldInfo)) {
         APP_LOGE("RemoveModuleInfo failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    APP_LOGD("finish to process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
+    APP_LOGD("finish to process %{public}s in %{public}s uninstall", bundleName.c_str(), moduleName.c_str());
     return ERR_OK;
 }
 
@@ -966,14 +966,14 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         APP_LOGE("verifyUriPrefix failed");
         return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
     }
-    modulePackage_ = info.GetCurrentModulePackage();
-    APP_LOGD("ProcessBundleInstallStatus with bundleName %{public}s and packageName %{public}s",
-        bundleName_.c_str(), modulePackage_.c_str());
+    moduleName_ = info.GetCurrentModuleName();
+    APP_LOGD("ProcessBundleInstallStatus with bundleName %{public}s and moduleName %{public}s",
+        bundleName_.c_str(), moduleName_.c_str());
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::INSTALL_START)) {
         APP_LOGE("install already start");
         return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
     }
-    info.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_START);
+    info.SetInstallMark(bundleName_, moduleName_, InstallExceptionStatus::INSTALL_START);
     if (!dataMgr_->SaveInnerBundleInfo(info)) {
         APP_LOGE("save install mark to storage failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -986,14 +986,14 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     }
 
     ScopeGuard bundleGuard([&] { RemoveBundleAndDataDir(info, false); });
-    std::string modulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_;
+    std::string modulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR + moduleName_;
     result = ExtractModule(info, modulePath);
     if (result != ERR_OK) {
         APP_LOGE("extract module failed");
         return result;
     }
 
-    info.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
+    info.SetInstallMark(bundleName_, moduleName_, InstallExceptionStatus::INSTALL_FINISH);
     uid = info.GetUid(userId_);
     info.SetBundleInstallTime(BundleUtil::GetCurrentTime(), userId_);
     uint32_t tokenId = CreateAccessTokenId(info);
@@ -1019,14 +1019,14 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
 ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo, bool isReplace, bool noSkipsKill)
 {
-    modulePackage_ = newInfo.GetCurrentModulePackage();
-    if (modulePackage_.empty()) {
-        APP_LOGE("get current package failed");
+    moduleName_ = newInfo.GetCurrentModuleName();
+    if (moduleName_.empty()) {
+        APP_LOGE("get current module failed");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
     if (isFeatureNeedUninstall_) {
-        uninstallModuleVec_.emplace_back(modulePackage_);
+        uninstallModuleVec_.emplace_back(moduleName_);
     }
 
     if (oldInfo.IsSingleton() && !newInfo.IsSingleton()) {
@@ -1035,8 +1035,8 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
         singletonState_ = SingletonState::NON_TO_SINGLETON;
     }
 
-    APP_LOGD("ProcessBundleUpdateStatus with bundleName %{public}s and packageName %{public}s",
-        newInfo.GetBundleName().c_str(), modulePackage_.c_str());
+    APP_LOGD("ProcessBundleUpdateStatus with bundleName %{public}s and moduleName %{public}s",
+        newInfo.GetBundleName().c_str(), moduleName_.c_str());
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_START)) {
         APP_LOGE("update already start");
         return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
@@ -1050,7 +1050,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     // now there are two cases for updating:
     // 1. bundle exist, hap exist, update hap
     // 2. bundle exist, install new hap
-    bool isModuleExist = oldInfo.FindModule(modulePackage_);
+    bool isModuleExist = oldInfo.FindModule(moduleName_);
     newInfo.RestoreFromOldInfo(oldInfo);
     auto result = isModuleExist ? ProcessModuleUpdate(newInfo, oldInfo,
         isReplace, noSkipsKill) : ProcessNewModuleInstall(newInfo, oldInfo);
@@ -1087,12 +1087,12 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         }
     }
 
-    oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_NEW_START);
+    oldInfo.SetInstallMark(bundleName_, moduleName_, InstallExceptionStatus::UPDATING_NEW_START);
     if (!dataMgr_->SaveInnerBundleInfo(oldInfo)) {
         APP_LOGE("save install mark failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
-    std::string modulePath = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_;
+    std::string modulePath = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + moduleName_;
     result = ExtractModule(newInfo, modulePath);
     if (result != ERR_OK) {
         APP_LOGE("extract module and rename failed");
@@ -1104,7 +1104,7 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
+    oldInfo.SetInstallMark(bundleName_, moduleName_, InstallExceptionStatus::INSTALL_FINISH);
 
     auto bundleUserInfos = oldInfo.GetInnerBundleUserInfos();
     for (const auto &info : bundleUserInfos) {
@@ -1126,7 +1126,7 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
     if (!dataMgr_->AddNewModuleInfo(bundleName_, newInfo, oldInfo)) {
         APP_LOGE(
-            "add module %{public}s to innerBundleInfo %{public}s failed", modulePackage_.c_str(), bundleName_.c_str());
+            "add module %{public}s to innerBundleInfo %{public}s failed", moduleName_.c_str(), bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
@@ -1138,7 +1138,7 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     InnerBundleInfo &oldInfo, bool isReplace, bool noSkipsKill)
 {
     APP_LOGD("ProcessModuleUpdate, bundleName : %{public}s, moduleName : %{public}s, userId: %{public}d.",
-        newInfo.GetBundleName().c_str(), newInfo.GetCurrentModulePackage().c_str(), userId_);
+        newInfo.GetBundleName().c_str(), newInfo.GetCurrentModuleName().c_str(), userId_);
     if (!verifyUriPrefix(newInfo, userId_, true)) {
         APP_LOGE("verifyUriPrefix failed");
         return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
@@ -1179,13 +1179,13 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         }
     }
 
-    oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_EXISTED_START);
+    oldInfo.SetInstallMark(bundleName_, moduleName_, InstallExceptionStatus::UPDATING_EXISTED_START);
     if (!dataMgr_->SaveInnerBundleInfo(oldInfo)) {
         APP_LOGE("save install mark failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
-    moduleTmpDir_ = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_ + Constants::TMP_SUFFIX;
+    moduleTmpDir_ = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + moduleName_ + Constants::TMP_SUFFIX;
     result = ExtractModule(newInfo, moduleTmpDir_);
     if (result != ERR_OK) {
         APP_LOGE("extract module and rename failed");
@@ -1198,7 +1198,7 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     }
 
     newInfo.RestoreModuleInfo(oldInfo);
-    oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_FINISH);
+    oldInfo.SetInstallMark(bundleName_, moduleName_, InstallExceptionStatus::UPDATING_FINISH);
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTime(), userId_);
     auto noUpdateInfo = oldInfo;
     if (!dataMgr_->UpdateInnerBundleInfo(bundleName_, newInfo, oldInfo)) {
@@ -1336,7 +1336,7 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         APP_LOGE("fail to extrace module dir, error is %{public}d", result);
         return result;
     }
-    auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
+    auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModuleName();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
     return ERR_OK;
@@ -1382,10 +1382,10 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) co
 }
 
 ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
-    const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId, bool isKeepData) const
+    const InnerBundleInfo &info, const std::string &moduleName, int32_t userId, bool isKeepData) const
 {
-    APP_LOGD("RemoveModuleAndDataDir with package name %{public}s", modulePackage.c_str());
-    auto moduleDir = info.GetModuleDir(modulePackage);
+    APP_LOGD("RemoveModuleAndDataDir with module name %{public}s", moduleName.c_str());
+    auto moduleDir = info.GetModuleDir(moduleName);
     auto result = RemoveModuleDir(moduleDir);
     if (result != ERR_OK) {
         APP_LOGE("fail to remove module dir, error is %{public}d", result);
@@ -1395,14 +1395,14 @@ ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
     if (!isKeepData) {
         // uninstall hap remove current userId data dir
         if (userId != Constants::UNSPECIFIED_USERID) {
-            RemoveModuleDataDir(info, modulePackage, userId);
+            RemoveModuleDataDir(info, moduleName, userId);
             return ERR_OK;
         }
 
         // updata hap remove all lower version data dir
         for (auto infoItem : info.GetInnerBundleUserInfos()) {
             int32_t installedUserId = infoItem.second.bundleUserInfo.userId;
-            RemoveModuleDataDir(info, modulePackage, installedUserId);
+            RemoveModuleDataDir(info, moduleName, installedUserId);
         }
     }
     APP_LOGD("RemoveModuleAndDataDir successfully");
@@ -1416,14 +1416,14 @@ ErrCode BaseBundleInstaller::RemoveModuleDir(const std::string &modulePath) cons
 }
 
 ErrCode BaseBundleInstaller::RemoveModuleDataDir(
-    const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId) const
+    const InnerBundleInfo &info, const std::string &moduleName, int32_t userId) const
 {
-    APP_LOGD("RemoveModuleDataDir bundleName: %{public}s  modulePackage: %{public}s",
+    APP_LOGD("RemoveModuleDataDir bundleName: %{public}s  moduleName: %{public}s",
              info.GetBundleName().c_str(),
-             modulePackage.c_str());
-    auto hapModuleInfo = info.FindHapModuleInfo(modulePackage);
+             moduleName.c_str());
+    auto hapModuleInfo = info.FindHapModuleInfo(moduleName);
     if (!hapModuleInfo) {
-        APP_LOGE("fail to findHapModule info modulePackage: %{public}s", modulePackage.c_str());
+        APP_LOGE("fail to findHapModule info moduleName: %{public}s", moduleName.c_str());
         return ERR_NO_INIT;
     }
     std::string moduleDataDir = info.GetBundleName() + Constants::HAPS + (*hapModuleInfo).moduleName;
@@ -1470,7 +1470,7 @@ ErrCode BaseBundleInstaller::ExtractModuleFiles(const InnerBundleInfo &info, con
 
 ErrCode BaseBundleInstaller::RenameModuleDir(const InnerBundleInfo &info) const
 {
-    auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
+    auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModuleName();
     APP_LOGD("rename module to %{public}s", moduleDir.c_str());
     auto result = InstalldClient::GetInstance()->RenameModuleDir(moduleDir + Constants::TMP_SUFFIX, moduleDir);
     if (result != ERR_OK) {
@@ -1974,7 +1974,7 @@ bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, int32_t u
         if (!set.insert(currentUriPrefix).second) {
             APP_LOGE("current module contains duplicate uriPrefix, verify uriPrefix failed");
             APP_LOGE("bundleName : %{public}s, moduleName : %{public}s, uriPrefix : %{public}s",
-                info.GetBundleName().c_str(), info.GetCurrentModulePackage().c_str(), currentUriPrefix.c_str());
+                info.GetBundleName().c_str(), info.GetCurrentModuleName().c_str(), currentUriPrefix.c_str());
             return false;
         }
     }
@@ -1987,7 +1987,7 @@ bool BaseBundleInstaller::verifyUriPrefix(const InnerBundleInfo &info, int32_t u
     std::vector<std::string> uriPrefixList;
     std::string excludeModule;
     if (isUpdate) {
-        excludeModule.append(info.GetBundleName()).append(".").append(info.GetCurrentModulePackage()).append(".");
+        excludeModule.append(info.GetBundleName()).append(".").append(info.GetCurrentModuleName()).append(".");
     }
     dataMgr_->GetAllUriPrefix(uriPrefixList, userId, excludeModule);
     if (uriPrefixList.empty()) {

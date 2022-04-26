@@ -373,7 +373,7 @@ InnerModuleInfo BmsBundleKitServiceTest::MockModuleInfo(const std::string &modul
     RequestPermission reqPermission2;
     reqPermission2.name = "permission2";
     moduleInfo.requestPermissions = {reqPermission1, reqPermission2};
-    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.package = PACKAGE_NAME;
     moduleInfo.moduleName = moduleName;
     moduleInfo.description = BUNDLE_DESCRIPTION;
     moduleInfo.colorMode = COLOR_MODE;
@@ -583,7 +583,7 @@ void BmsBundleKitServiceTest::MockInnerBundleInfo(const std::string &bundleName,
     bundleInfo.name = bundleName;
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
     InnerModuleInfo moduleInfo;
-    moduleInfo.modulePackage = moduleName;
+    moduleInfo.package = PACKAGE_NAME;
     moduleInfo.moduleName = moduleName;
     moduleInfo.description = BUNDLE_DESCRIPTION;
     moduleInfo.dependencies = dependencies;
@@ -2412,7 +2412,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetHapModuleInfo_0100, Function | SmallTest | 
 
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = BUNDLE_NAME_TEST;
-    abilityInfo.package = PACKAGE_NAME;
+    abilityInfo.moduleName = MODULE_NAME_TEST;
 
     HapModuleInfo hapModuleInfo;
     bool ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo, hapModuleInfo);
@@ -2434,7 +2434,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetHapModuleInfo_0200, Function | SmallTest | 
 
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = BUNDLE_NAME_DEMO;
-    abilityInfo.package = PACKAGE_NAME;
+    abilityInfo.moduleName = MODULE_NAME_TEST;
 
     HapModuleInfo hapModuleInfo;
     bool ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo, hapModuleInfo);
@@ -2455,7 +2455,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetHapModuleInfo_0300, Function | SmallTest | 
 
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = BUNDLE_NAME_TEST;
-    abilityInfo.package = BUNDLE_NAME_DEMO;
+    abilityInfo.moduleName = BUNDLE_NAME_DEMO;
 
     HapModuleInfo hapModuleInfo;
     bool ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo, hapModuleInfo);
@@ -2476,7 +2476,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetHapModuleInfo_0400, Function | SmallTest | 
 
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = BUNDLE_NAME_TEST;
-    abilityInfo.package = PACKAGE_NAME;
+    abilityInfo.moduleName = MODULE_NAME_TEST;
     HapModuleInfo hapModuleInfo;
     bool ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo, hapModuleInfo, DEFAULT_USER_ID_TEST);
     EXPECT_EQ(true, ret);

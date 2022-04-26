@@ -2074,7 +2074,7 @@ bool ToBundleInfo(const ProfileReader::ConfigJson &configJson, const Application
     }
 
     if (innerModuleInfo.isEntry) {
-        bundleInfo.mainEntry = innerModuleInfo.modulePackage;
+        bundleInfo.mainEntry = innerModuleInfo.moduleName;
         bundleInfo.entryModuleName = innerModuleInfo.moduleName;
     }
 
@@ -2105,7 +2105,7 @@ uint32_t GetBackgroundModes(const std::vector<std::string>& backgroundModes)
 
 bool ToInnerModuleInfo(const ProfileReader::ConfigJson &configJson, InnerModuleInfo &innerModuleInfo)
 {
-    innerModuleInfo.modulePackage = configJson.module.package;
+    innerModuleInfo.package = configJson.module.package;
     innerModuleInfo.moduleName = configJson.module.distro.moduleName;
     innerModuleInfo.installationFree = configJson.module.distro.installationFree;
     innerModuleInfo.description = configJson.module.description;
@@ -2271,7 +2271,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
         }
         std::string shortcutkey;
         shortcutkey.append(configJson.app.bundleName).append(".")
-            .append(configJson.module.package).append(".").append(info.shortcutId);
+            .append(configJson.module.distro.moduleName).append(".").append(info.shortcutId);
         innerBundleInfo.InsertShortcutInfos(shortcutkey, shortcutInfo);
     }
     if (innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP) {
@@ -2285,7 +2285,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
             commonEvent.events = info.events;
             std::string commonEventKey;
             commonEventKey.append(configJson.app.bundleName).append(".")
-                .append(configJson.module.package).append(".").append(info.name);
+                .append(configJson.module.distro.moduleName).append(".").append(info.name);
             innerBundleInfo.InsertCommonEvents(commonEventKey, commonEvent);
         }
     }
@@ -2298,7 +2298,7 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
         }
         std::string keyName;
         keyName.append(configJson.app.bundleName).append(".")
-            .append(configJson.module.package).append(".").append(abilityInfo.name);
+            .append(configJson.module.distro.moduleName).append(".").append(abilityInfo.name);
         innerModuleInfo.abilityKeys.emplace_back(keyName);
         innerModuleInfo.skillKeys.emplace_back(keyName);
         innerBundleInfo.InsertSkillInfo(keyName, ability.skills);
@@ -2348,10 +2348,10 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
         innerBundleInfo.InsertAbilitiesInfo(keyName, abilityInfo);
     }
 
-    innerBundleInfo.SetCurrentModulePackage(configJson.module.package);
+    innerBundleInfo.SetCurrentModuleName(configJson.module.distro.moduleName);
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
-    innerBundleInfo.InsertInnerModuleInfo(configJson.module.package, innerModuleInfo);
+    innerBundleInfo.InsertInnerModuleInfo(configJson.module.distro.moduleName, innerModuleInfo);
     return true;
 }
 
