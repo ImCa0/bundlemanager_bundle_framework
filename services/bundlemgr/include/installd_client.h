@@ -121,6 +121,13 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath);
+    /**
+     * @brief Copy file.
+     * @param sourceFile Indicates the sourceFile.
+     * @param destinationFile Indicates the destinationFile.
+     * @return Returns ERR_OK if copy file successfully; returns error code otherwise.
+     */
+    ErrCode CopyFile(const std::string &sourceFile, const std::string &destinationFile);
 
 private:
     /**

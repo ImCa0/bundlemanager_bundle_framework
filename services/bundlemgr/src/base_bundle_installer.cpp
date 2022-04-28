@@ -573,15 +573,29 @@ ErrCode BaseBundleInstaller::UpdateDefineAndRequestPermissions(const InnerBundle
 void BaseBundleInstaller::RollBack(const InnerBundleInfo &info, InnerBundleInfo &oldInfo)
 {
     // rollback hap installed
-    if (installedModules_[info.GetCurrentModulePackage()]) {
+    auto modulePackage = info.GetCurrentModulePackage();
+    if (installedModules_[modulePackage]) {
         std::string createModulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR +
-            info.GetCurrentModulePackage() + Constants::TMP_SUFFIX;
+            modulePackage + Constants::TMP_SUFFIX;
         RemoveModuleDir(createModulePath);
-        oldInfo.SetCurrentModulePackage(info.GetCurrentModulePackage());
+        if (!info.IsPreInstallApp()) {
+            std::string destinationFile = info.GetAppCodePath() + Constants::PATH_SEPARATOR
+                + BundleUtil::ReplaceAll(modulePackage, Constants::FILE_DOT, Constants::FILE_UNDERLINE)
+                 + Constants::TMP_SUFFIX + Constants::INSTALL_FILE_SUFFIX;
+            RemoveModuleDir(destinationFile);
+        }
+
+        oldInfo.SetCurrentModulePackage(modulePackage);
         RollBackMoudleInfo(bundleName_, oldInfo);
     } else {
-        auto modulePackage = info.GetCurrentModulePackage();
         RemoveModuleDir(info.GetModuleDir(modulePackage));
+        if (!info.IsPreInstallApp()) {
+            std::string destinationFile = info.GetAppCodePath() + Constants::PATH_SEPARATOR
+                + BundleUtil::ReplaceAll(modulePackage, Constants::FILE_DOT, Constants::FILE_UNDERLINE)
+                 + Constants::TMP_SUFFIX + Constants::INSTALL_FILE_SUFFIX;
+            RemoveModuleDir(destinationFile);
+        }
+
         // remove module info
         RemoveInfo(bundleName_, modulePackage);
     }
@@ -1328,6 +1342,22 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         APP_LOGE("fail to extrace module dir, error is %{public}d", result);
         return result;
     }
+
+    if (info.IsPreInstallApp()) {
+        info.SetModuleHapPath(modulePath_);
+    } else {
+        std::string destinationFilePrefix = info.GetAppCodePath() + Constants::PATH_SEPARATOR
+            + BundleUtil::ReplaceAll(modulePackage_, Constants::FILE_DOT, Constants::FILE_UNDERLINE);
+        auto destinationFile = destinationFilePrefix + Constants::TMP_SUFFIX + Constants::INSTALL_FILE_SUFFIX;
+        result = CopyFile(modulePath_, destinationFile);
+        if (result != ERR_OK) {
+            APP_LOGE("fail to copy hap failed, error is %{public}d", result);
+            return result;
+        }
+
+        info.SetModuleHapPath(destinationFilePrefix + Constants::INSTALL_FILE_SUFFIX);
+    }
+
     auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
@@ -1381,6 +1411,16 @@ ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
     auto result = RemoveModuleDir(moduleDir);
     if (result != ERR_OK) {
         APP_LOGE("fail to remove module dir, error is %{public}d", result);
+        return result;
+    }
+
+    // remove common hap
+    std::string destinationFile = info.GetAppCodePath() + Constants::PATH_SEPARATOR
+        + BundleUtil::ReplaceAll(modulePackage, Constants::FILE_DOT, Constants::FILE_UNDERLINE)
+        + Constants::INSTALL_FILE_SUFFIX;
+    result = RemoveModuleDir(destinationFile);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to remove module hap, error is %{public}d", result);
         return result;
     }
 
@@ -1457,6 +1497,7 @@ ErrCode BaseBundleInstaller::ExtractModuleFiles(const InnerBundleInfo &info, con
         APP_LOGE("extract module files failed, error is %{public}d", result);
         return result;
     }
+
     return ERR_OK;
 }
 
@@ -1469,7 +1510,24 @@ ErrCode BaseBundleInstaller::RenameModuleDir(const InnerBundleInfo &info) const
         APP_LOGE("rename module dir failed, error is %{public}d", result);
         return result;
     }
-    return ERR_OK;
+
+    // rename hap
+    if (!info.IsPreInstallApp()) {
+        std::string oldFile = info.GetAppCodePath() + Constants::PATH_SEPARATOR
+            + BundleUtil::ReplaceAll(info.GetCurrentModulePackage(), Constants::FILE_DOT, Constants::FILE_UNDERLINE)
+            + Constants::TMP_SUFFIX + Constants::INSTALL_FILE_SUFFIX;
+        std::string newFile = info.GetAppCodePath() + Constants::PATH_SEPARATOR
+            + BundleUtil::ReplaceAll(info.GetCurrentModulePackage(), Constants::FILE_DOT, Constants::FILE_UNDERLINE)
+            + Constants::INSTALL_FILE_SUFFIX;
+        result = InstalldClient::GetInstance()->RenameModuleDir(oldFile, newFile);
+    }
+
+    return result;
+}
+
+ErrCode BaseBundleInstaller::CopyFile(const std::string &sourceFile, const std::string &destinationFile)
+{
+    return InstalldClient::GetInstance()->CopyFile(modulePath_, destinationFile);
 }
 
 ErrCode BaseBundleInstaller::CheckSysCap(const std::vector<std::string> &bundlePaths)
