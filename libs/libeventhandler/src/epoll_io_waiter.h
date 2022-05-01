@@ -22,6 +22,11 @@
 #include "io_waiter.h"
 #include "nocopyable.h"
 
+#ifdef OS_mingw
+#include <map>
+#include <uv.h>
+#endif
+
 namespace OHOS {
 namespace AppExecFwk {
 // Use epoll to listen file descriptor.
@@ -51,6 +56,7 @@ public:
     void SetFileDescriptorEventCallback(const FileDescriptorEventCallback &callback) final;
 
 private:
+#ifndef OS_mingw
     void DrainAwakenPipe() const;
 
     // File descriptor for epoll.
@@ -60,6 +66,24 @@ private:
 
     FileDescriptorEventCallback callback_;
     std::atomic<uint32_t> waitingCount_{0};
+#else // OS_mingw
+    static void OnPoll(uv_poll_t *poll, int status, int events);
+    static void OnTimer(uv_timer_t *timer);
+    static void OnSignal(uv_signal_t *signal, int32_t signum);
+    template<typename T>
+    static EpollIoWaiter &GetInstance(T *that)
+    {
+        return *reinterpret_cast<EpollIoWaiter *>(that->data);
+    }
+
+    uv_loop_t loop_ = {.data = this};
+    uv_signal_t signal_ = {.data = this};
+    uv_timer_t timer_ = {.data = this};
+    std::mutex timerMutex_;
+    std::map<int32_t, uv_poll_t> pollMap_;
+    bool overtime = false;
+    FileDescriptorEventCallback fdcallback_ = nullptr;
+#endif
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
