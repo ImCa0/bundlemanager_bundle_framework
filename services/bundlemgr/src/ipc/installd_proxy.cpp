@@ -189,6 +189,17 @@ ErrCode InstalldProxy::GetBundleCachePath(const std::string &dir, std::vector<st
     return ret;
 }
 
+ErrCode InstalldProxy::CopyFile(const std::string &sourceFile, const std::string &destinationFile)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(sourceFile));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(destinationFile));
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    return TransactInstalldCmd(IInstalld::Message::COPY_FILE, data, reply, option);
+}
+
 ErrCode InstalldProxy::TransactInstalldCmd(uint32_t code, MessageParcel &data, MessageParcel &reply,
     MessageOption &option)
 {

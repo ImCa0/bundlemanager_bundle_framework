@@ -316,5 +316,16 @@ ErrCode InstalldHostImpl::GetBundleCachePath(const std::string &dir, std::vector
     InstalldOperator::TraverseCacheDirectory(dir, cachePath);
     return ERR_OK;
 }
+
+ErrCode InstalldHostImpl::CopyFile(const std::string &sourceFile, const std::string &destinationFile)
+{
+    APP_LOGD("InstalldHostImpl::CopyFile start");
+    if (!InstalldOperator::CopyFile(sourceFile, destinationFile)) {
+        APP_LOGE("Copy file failed");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

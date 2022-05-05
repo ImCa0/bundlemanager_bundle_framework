@@ -543,6 +543,7 @@ protected:
                     ],
                     "extensionSkillKeys": [
                     ],
+                    "hapPath": "/data/app/el1/bundle/public/com.ohos.launcher/com_ohos_launcher.hap",
                     "installationFree": true,
                     "isEntry": true,
                     "isModuleJson": false,
@@ -648,6 +649,7 @@ protected:
                     ],
                     "extensionSkillKeys": [
                     ],
+                    "hapPath": "/data/app/el1/bundle/public/com.ohos.launcher/com_ohos_launcher_recents.hap",
                     "installationFree": true,
                     "isEntry": false,
                     "isModuleJson": false,
@@ -703,6 +705,7 @@ protected:
                     ],
                     "extensionSkillKeys": [
                     ],
+                    "hapPath": "/data/app/el1/bundle/public/com.ohos.launcher/com_ohos_launcher_settings.hap",
                     "installationFree": true,
                     "isEntry": false,
                     "isModuleJson": false,

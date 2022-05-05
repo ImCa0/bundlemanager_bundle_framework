@@ -472,6 +472,13 @@ private:
      * @return
      */
     void SaveOldRemovableInfo(InnerModuleInfo &newModuleInfo, InnerBundleInfo &oldInfo, bool existModule);
+    /**
+     * @brief Copy file.
+     * @param sourceFile Indicates the sourceFile.
+     * @param destinationFile Indicates the destinationFile.
+     * @return Returns ERR_OK if copy file successfully; returns error code otherwise.
+     */
+    ErrCode CopyFile(const std::string &sourceFile, const std::string &destinationFile);
     void OnSingletonChange();
     ErrCode UninstallAllSandboxApps(const std::string &bundleName);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
