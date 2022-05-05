@@ -62,6 +62,7 @@ enum class InstallState {
     UPDATING_FAIL,
     ROLL_BACK,
     USER_CHANGE,
+    BOOT_STATUS,
 };
 
 class BundleDataMgr {
@@ -674,6 +675,11 @@ public:
      * @return Returns PreInstallBundleInfos.
      */
     const std::vector<PreInstallBundleInfo>& GetAllPreInstallBundleInfos();
+    /**
+     * @brief Restore uid and gid .
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool RestoreUidAndGid();
 
     bool QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
@@ -782,11 +788,6 @@ private:
      * @return Returns true if install state is INSTALL_SUCCESS; returns false otherwise.
      */
     bool IsAppOrAbilityInstalled(const std::string &bundleName) const;
-    /**
-     * @brief Restore uid and gid .
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    bool RestoreUidAndGid();
     /**
      * @brief Implicit query abilityInfos by the given Want.
      * @param want Indicates the information of the ability.

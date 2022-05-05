@@ -18,6 +18,7 @@
 
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
+#include "bundle_verify_mgr.h"
 #include "event_handler.h"
 #include "pre_scan_info.h"
 
@@ -37,6 +38,7 @@ public:
     virtual void ProcessEvent(const InnerEvent::Pointer &event) override;
 
     enum {
+        BMS_START = 0,
         BUNDLE_SCAN_START = 1,
         BUNDLE_SCAN_FINISHED,
         BMS_START_FINISHED,
@@ -44,6 +46,16 @@ public:
     };
 
 private:
+    void OnBmsStart();
+
+    bool GuardAgainstMissDbStrategy();
+
+    bool CheckGeneralInstallDir(
+        const std::string& dir, std::vector<std::string> &resultList);
+
+    void BundleScanStartEvent();
+
+    void BundleRebootScanStartEvent();
     /**
      * @brief start boot scan.
      * @param userId Indicates the userId.
@@ -236,6 +248,20 @@ private:
      */
     void AddParseInfosToMap(const std::string &bundleName,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    
+    const std::shared_ptr<BundleDataMgr> GetDataMgrFromService() const;
+
+    ErrCode CheckMultipleHapsSignInfo(
+        const std::vector<std::string> &bundlePaths,
+        std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes) const;
+
+    void SetEntryInstallationFree(
+        const BundlePackInfo &bundlePackInfo, InnerBundleInfo &innrBundleInfo);
+
+    ErrCode ParseBundleInfo(
+        const std::string &bundleFilePath, InnerBundleInfo &info, BundlePackInfo &packInfo) const;
+
+    bool ScanAllUserData(std::map<std::string, std::vector<InnerBundleUserInfo>> &userMaps);
 
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;

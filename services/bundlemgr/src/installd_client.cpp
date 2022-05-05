@@ -136,6 +136,17 @@ ErrCode InstalldClient::GetBundleCachePath(const std::string &dir, std::vector<s
     return CallService(&IInstalld::GetBundleCachePath, dir, cachePath);
 }
 
+ErrCode InstalldClient::Scan(
+    const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths)
+{
+    if (dir.empty()) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return CallService(&IInstalld::Scan, dir, scanMode, resultMode, paths);
+}
+
 void InstalldClient::ResetInstalldProxy()
 {
     if ((installdProxy_ != nullptr) && (installdProxy_->AsObject() != nullptr)) {

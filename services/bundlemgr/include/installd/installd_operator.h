@@ -23,6 +23,7 @@
 #include "nocopyable.h"
 #include "appexecfwk_errors.h"
 #include "bundle_extractor.h"
+#include "installd/installd_constants.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -154,6 +155,15 @@ public:
      * @return Returns disk size.
      */
     static int64_t GetDiskUsageFromPath(const std::vector<std::string> &path);
+    /**
+     * @brief Scan dir and get sub file.
+     * @param dirPath Indicates the data dir.
+     * @param scanMode Indicates the scan mode.
+     * @param resultMode Indicates the result mode.
+     * @return Returns ERR_OK if scan dir successfully; returns error code otherwise.
+     */
+    static bool Scan(
+        const std::string &dirPath, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
