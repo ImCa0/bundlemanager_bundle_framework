@@ -18,12 +18,18 @@ module_output_path = "bundle_tool/tools"
 
 config("tools_bm_config_mock") {
   include_dirs = [
+<<<<<<< Updated upstream:tools/test/unittest/bm/BUILD.gn
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_base/include",
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core/include/bundlemgr",
     "${aafwk_path}/interfaces/innerkits/uri/include",
     "${aafwk_path}/interfaces/innerkits/want/include",
     "${aafwk_path}/interfaces/innerkits/want/include/ohos/aafwk/content",
     "${appexecfwk_path}/interfaces/innerkits/libeventhandler/include",
+=======
+    "${inner_api_path}/appexecfwk_base/include",
+    "${inner_api_path}/appexecfwk_core/include/bundlemgr",
+    "${innerkits_path}/libeventhandler/include",
+>>>>>>> Stashed changes:bundle_tool/test/unittest/bm/BUILD.gn
     "${appexecfwk_path}/services/bundlemgr/include",
     "${appexecfwk_path}/tools/test/mock",
     "//base/security/permission/interfaces/innerkits/permission_standard/permissionsdk/main/cpp/include",

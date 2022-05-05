@@ -21,5 +21,15 @@ appexecfwk_headers = {
     "bundlemgr/on_permission_changed_callback_interface.h",
   ]
 
+<<<<<<< Updated upstream:interfaces/innerkits/appexecfwk_core/appexecfwk_headers.gni
   header_base = "interfaces/innerkits/appexecfwk_core/include"
 }
+=======
+common_path = "${appexecfwk_path}/common"
+kits_path = "${appexecfwk_path}/kits"
+innerkits_path = "${appexecfwk_path}/interfaces/innerkits"
+inner_api_path = "${appexecfwk_path}/interfaces/inner_api"
+
+bundletool_path = "${appexecfwk_path}/bundle_tool/frameworks"
+bundletool_test_path = "${appexecfwk_path}/bundle_tool/test"
+>>>>>>> Stashed changes:bundle_tool/bundletool.gni

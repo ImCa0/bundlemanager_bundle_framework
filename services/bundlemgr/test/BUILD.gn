@@ -15,8 +15,14 @@ import("//foundation/appexecfwk/standard/appexecfwk.gni")
 
 config("bundlemgr_test_config") {
   include_dirs = [
+<<<<<<< Updated upstream
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_base/include",
     "${appexecfwk_path}/interfaces/innerkits/appexecfwk_core/include/bundlemgr",
+=======
+    "${inner_api_path}/appexecfwk_base/include",
+    "${inner_api_path}/appexecfwk_core/include/bundlemgr",
+    "${appexecfwk_path}/services/bundlemgr/include/sandbox_app",
+>>>>>>> Stashed changes
     "mock/include",
     "//foundation/aafwk/standard/interfaces/innerkits/want/include/ohos/aafwk/content/",
     "//foundation/aafwk/standard/interfaces/innerkits/base/include",
@@ -25,7 +31,14 @@ config("bundlemgr_test_config") {
   ]
 
   if (bundle_framework_free_install) {
+<<<<<<< Updated upstream
     include_dirs += [ "//foundation/appexecfwk/standard/interfaces/innerkits/appexecfwk_base/include/aging" ]
+=======
+    include_dirs += [
+      "${inner_api_path}/appexecfwk_base/include/aging",
+      "${inner_api_path}/appexecfwk_base/include/free_install",
+    ]
+>>>>>>> Stashed changes
   }
 
   configs = [
