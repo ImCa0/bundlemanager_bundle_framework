@@ -47,6 +47,7 @@ void InstalldHost::init()
     funcMap_.emplace(IInstalld::Message::REMOVE_DIR, &InstalldHost::HandleRemoveDir);
     funcMap_.emplace(IInstalld::Message::GET_BUNDLE_STATS, &InstalldHost::HandleGetBundleStats);
     funcMap_.emplace(IInstalld::Message::GET_BUNDLE_CACHE_PATH, &InstalldHost::HandleGetBundleCachePath);
+    funcMap_.emplace(IInstalld::Message::COPY_FILE, &InstalldHost::HandleCopyFile);
 }
 
 int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -182,6 +183,15 @@ bool InstalldHost::HandleGetBundleCachePath(MessageParcel &data, MessageParcel &
         APP_LOGE("fail to GetBundleCachePath from reply");
         return false;
     }
+    return true;
+}
+
+bool InstalldHost::HandleCopyFile(MessageParcel &data, MessageParcel &reply)
+{
+    std::string sourceFile = Str16ToStr8(data.ReadString16());
+    std::string destinationFile = Str16ToStr8(data.ReadString16());
+    ErrCode result = CopyFile(sourceFile, destinationFile);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
 }  // namespace AppExecFwk

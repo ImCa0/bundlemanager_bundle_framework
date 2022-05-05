@@ -103,7 +103,6 @@ public:
      * @return Returns ERR_OK if set apl successfully; returns error code otherwise.
      */
     virtual ErrCode SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl) override;
-
     /**
      * @brief Get all cache file path.
      * @param dir Indicates the data dir.
@@ -111,6 +110,13 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) override;
+    /**
+     * @brief Copy file.
+     * @param sourceFile Indicates the sourceFile.
+     * @param destinationFile Indicates the destinationFile.
+     * @return Returns ERR_OK if copy file successfully; returns error code otherwise.
+     */
+    ErrCode CopyFile(const std::string &sourceFile, const std::string &destinationFile) override;
 
 private:
     std::string GetBundleDataDir(const std::string &el, const int userid) const;
