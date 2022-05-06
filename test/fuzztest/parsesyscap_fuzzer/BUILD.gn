@@ -37,8 +37,8 @@ ohos_fuzztest("ParseSysCapFuzzTest") {
     "${common_path}:libappexecfwk_common",
     "${services_path}/bundlemgr:bundle_parser",
     "${services_path}/bundlemgr:parser_common",
-    "//foundation/aafwk/standard/interfaces/innerkits/base:base",
-    "//foundation/aafwk/standard/interfaces/innerkits/want:want",
+    "${aainnerkits_path}/base:base",
+    "${aainnerkits_path}/want:want",
     "//third_party/googletest:gtest_main",
   ]
   external_deps = [

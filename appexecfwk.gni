@@ -20,6 +20,8 @@ services_path = "${appexecfwk_path}/services"
 kits_path = "${appexecfwk_path}/kits"
 innerkits_path = "${appexecfwk_path}/interfaces/innerkits"
 tools_path = "${appexecfwk_path}/tools"
+aainnerkits_path = "//foundation/aafwk/standard/interfaces/innerkits"
+aaservices_path = "//foundation/aafwk/standard/services"
 use_pre_bundle_profile = false
 declare_args() {
   bundle_framework_graphics = true
