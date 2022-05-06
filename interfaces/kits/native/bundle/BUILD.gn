@@ -26,7 +26,10 @@ ohos_ndk_library("libbundle_ndk") {
 }
 
 ohos_shared_library("bundle_ndk") {
-  include_dirs = [ "include" ]
+  include_dirs = [
+    "include",
+    "${inner_api_path}/appexecfwk_core/include/bundlemgr",
+  ]
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
