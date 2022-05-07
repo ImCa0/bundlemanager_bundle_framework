@@ -104,6 +104,15 @@ public:
      * @return Returns userId.
      */
     static int32_t GetUserIdByUid(int32_t uid);
+    /**
+     * @brief eeplace all replacedStr by oldStr in newStr.
+     * @param sourceStr Indicates sourceStr.
+     * @param oldStr Indicates oldStr.
+     * @param newStr Indicates newStr.
+     * @return Returns string.
+     */
+    static std::string ReplaceAll(
+        const std::string &sourceStr, const std::string &oldStr, const std::string &newStr);
 
     static void MakeHmdfsConfig(const std::string &bundleName, int32_t bundleId);
 

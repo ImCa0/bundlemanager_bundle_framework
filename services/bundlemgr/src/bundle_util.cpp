@@ -259,6 +259,25 @@ int32_t BundleUtil::GetUserIdByUid(int32_t uid)
     return uid / Constants::BASE_USER_RANGE;
 }
 
+std::string BundleUtil::ReplaceAll(
+    const std::string &sourceStr, const std::string &oldStr, const std::string &newStr)
+{
+    if (sourceStr.empty() || oldStr.empty()) {
+        return sourceStr;
+    }
+
+    std::string source = sourceStr;
+    for (std::string::size_type pos = 0; pos != std::string::npos; pos += newStr.length()) {
+        if ((pos = source.find(oldStr, pos)) == std::string::npos) {
+            break;
+        }
+
+        source.replace(pos, oldStr.length(), newStr);
+    }
+
+    return source;
+}
+
 void BundleUtil::MakeHmdfsConfig(const std::string &bundleName, int32_t bundleId)
 {
     std::string bundleDir = Constants::HMDFS_CONFIG_PATH + Constants::PATH_SEPERATE + bundleName;

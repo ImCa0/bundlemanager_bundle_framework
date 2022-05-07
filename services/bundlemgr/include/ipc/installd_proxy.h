@@ -112,6 +112,13 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) override;
+    /**
+     * @brief Copy file.
+     * @param sourceFile Indicates the sourceFile.
+     * @param destinationFile Indicates the destinationFile.
+     * @return Returns ERR_OK if copy file successfully; returns error code otherwise.
+     */
+    ErrCode CopyFile(const std::string &sourceFile, const std::string &destinationFile) override;
 
 private:
     ErrCode TransactInstalldCmd(uint32_t code, MessageParcel &data, MessageParcel &reply,

@@ -112,6 +112,13 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) = 0;
+    /**
+     * @brief Copy file.
+     * @param sourceFile Indicates the sourceFile.
+     * @param destinationFile Indicates the destinationFile.
+     * @return Returns ERR_OK if copy file successfully; returns error code otherwise.
+     */
+    virtual ErrCode CopyFile(const std::string &sourceFile, const std::string &destinationFile) = 0;
 protected:
     enum Message : uint32_t {
         CREATE_BUNDLE_DIR = 1,
@@ -124,7 +131,8 @@ protected:
         REMOVE_DIR,
         GET_BUNDLE_STATS,
         SET_DIR_APL,
-        GET_BUNDLE_CACHE_PATH
+        GET_BUNDLE_CACHE_PATH,
+        COPY_FILE
     };
 };
 
