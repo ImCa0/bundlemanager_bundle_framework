@@ -16,6 +16,7 @@ import("../../../appexecfwk.gni")
 import("../../../libs/libeventhandler/lib_event_handler_sources.gni")
 
 config("public_libeventhandler_config") {
+#  cflags_cc = [ "-fexceptions" ]
   include_dirs = [ "include" ]
 }
 
@@ -23,7 +24,9 @@ ohos_shared_library("libeventhandler") {
   sources = lib_event_handler_sources
   defines = event_handler_log_domain_defines
 
-  configs = [ "${libs_path}/libeventhandler:libeventhandler_config" ]
+  configs = [
+    "${libs_path}/libeventhandler:libeventhandler_config",
+  ]
 
   public_configs = [ ":public_libeventhandler_config" ]
 
