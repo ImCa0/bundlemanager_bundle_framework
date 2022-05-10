@@ -22,6 +22,7 @@ innerkits_path = "${appexecfwk_path}/interfaces/innerkits"
 inner_api_path = "${appexecfwk_path}/interfaces/inner_api"
 tools_path = "${appexecfwk_path}/tools"
 use_pre_bundle_profile = false
+
 declare_args() {
   bundle_framework_graphics = true
   bundle_framework_free_install = true
