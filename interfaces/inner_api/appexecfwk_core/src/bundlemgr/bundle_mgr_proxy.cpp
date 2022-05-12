@@ -1077,8 +1077,8 @@ bool BundleMgrProxy::GetBundleArchiveInfo(const std::string &hapFilePath, int32_
 bool BundleMgrProxy::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to GetHapModuleInfo of %{public}s", abilityInfo.package.c_str());
-    if (abilityInfo.bundleName.empty() || abilityInfo.package.empty()) {
+    APP_LOGI("begin to GetHapModuleInfo of %{public}s", abilityInfo.moduleName.c_str());
+    if (abilityInfo.bundleName.empty() || abilityInfo.moduleName.empty()) {
         APP_LOGE("fail to GetHapModuleInfo due to params empty");
         return false;
     }
@@ -1103,8 +1103,8 @@ bool BundleMgrProxy::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleI
 bool BundleMgrProxy::GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t userId, HapModuleInfo &hapModuleInfo)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to GetHapModuleInfo of %{public}s", abilityInfo.package.c_str());
-    if (abilityInfo.bundleName.empty() || abilityInfo.package.empty()) {
+    APP_LOGI("begin to GetHapModuleInfo of %{public}s", abilityInfo.moduleName.c_str());
+    if (abilityInfo.bundleName.empty() || abilityInfo.moduleName.empty()) {
         APP_LOGE("fail to GetHapModuleInfo due to params empty");
         return false;
     }

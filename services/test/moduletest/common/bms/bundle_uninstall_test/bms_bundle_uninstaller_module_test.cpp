@@ -46,12 +46,12 @@ public:
     void TearDown();
     ErrCode InstallBundle(const std::string &bundlePath) const;
     ErrCode UninstallBundle(const std::string &bundleName) const;
-    ErrCode UninstallHap(const std::string &bundleName, const std::string &modulePackage) const;
+    ErrCode UninstallHap(const std::string &bundleName, const std::string &moduleName) const;
     void CheckFileExist(const std::string bundlename) const;
     void CheckFileNonExist(const std::string bundlename) const;
     void CheckBundleInfoExist(const std::string bundlename) const;
     void CheckBundleInfoNonExist(const std::string bundlename) const;
-    void CheckHapDirNonExist(const std::string bundlename, const std::string &modulePackage) const;
+    void CheckHapDirNonExist(const std::string bundlename, const std::string &moduleName) const;
 
     void StartBundleMgrService()
     {
@@ -118,7 +118,7 @@ ErrCode BmsBundleUninstallerModuleTest::UninstallBundle(const std::string &bundl
 }
 
 ErrCode BmsBundleUninstallerModuleTest::UninstallHap(
-    const std::string &bundleName, const std::string &modulePackage) const
+    const std::string &bundleName, const std::string &moduleName) const
 {
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
     if (installer == nullptr) {
@@ -132,7 +132,7 @@ ErrCode BmsBundleUninstallerModuleTest::UninstallHap(
     }
     InstallParam installParam;
     installParam.userId = Constants::DEFAULT_USERID;
-    installer->Uninstall(bundleName, modulePackage, installParam, receiver);
+    installer->Uninstall(bundleName, moduleName, installParam, receiver);
     return receiver->GetResultCode();
 }
 
@@ -172,11 +172,11 @@ void BmsBundleUninstallerModuleTest::CheckBundleInfoNonExist(const std::string b
     EXPECT_FALSE(isBundleExist);
 }
 void BmsBundleUninstallerModuleTest::CheckHapDirNonExist(
-    const std::string bundlename, const std::string &modulePackage) const
+    const std::string bundlename, const std::string &moduleName) const
 {
-    int bundleDataExist = access((BUNDLE_DATA_PATH + bundlename + modulePackage).c_str(), F_OK);
+    int bundleDataExist = access((BUNDLE_DATA_PATH + bundlename + moduleName).c_str(), F_OK);
     EXPECT_NE(bundleDataExist, 0) << "the bundle data dir exists: " << bundlename;
-    int codeExist = access((BUNDLE_CODE_PATH + bundlename + modulePackage).c_str(), F_OK);
+    int codeExist = access((BUNDLE_CODE_PATH + bundlename + moduleName).c_str(), F_OK);
     EXPECT_NE(codeExist, 0) << "the ability code exists: " << bundlename;
 }
 

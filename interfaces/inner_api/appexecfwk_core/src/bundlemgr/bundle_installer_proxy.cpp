@@ -144,7 +144,7 @@ bool BundleInstallerProxy::Uninstall(
     return SendInstallRequest(IBundleInstaller::Message::UNINSTALL, data, reply, option);
 }
 
-bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::string &modulePackage,
+bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::string &moduleName,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -154,7 +154,7 @@ bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::s
 
     PARCEL_WRITE_INTERFACE_TOKEN(data, GetDescriptor());
     PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
-    PARCEL_WRITE(data, String16, Str8ToStr16(modulePackage));
+    PARCEL_WRITE(data, String16, Str8ToStr16(moduleName));
     PARCEL_WRITE(data, Parcelable, &installParam);
     if (!statusReceiver) {
         APP_LOGE("fail to uninstall, for statusReceiver is nullptr");

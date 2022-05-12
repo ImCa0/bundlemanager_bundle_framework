@@ -121,7 +121,7 @@ private:
     std::string modulePath_;
     std::string baseCodePath_;
     std::string baseDataPath_;
-    std::string modulePackage_;
+    std::string moduleName_;
     std::string mainAbility_;
     InnerBundleInfo cloneInfo_;
 };

@@ -88,9 +88,9 @@ const std::string HIGHER_VERSION_FEATURE_SERVICE = "higher_version_feature_servi
 const std::string LOWER_VERSION_FEATURE_SERVICE = "lower_version_feature_service.hap";
 const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
-const std::string PACKAGE_NAME_FIRST = "com.example.l3jsdemo";
-const std::string PACKAGE_NAME_SECOND = "com.example.l2jsdemo";
-const std::string PACKAGE_NAME_THIRD = "com.example.l1jsdemo";
+const std::string PACKAGE_NAME_FIRST = "entry";
+const std::string PACKAGE_NAME_SECOND = "l2jsdemo";
+const std::string PACKAGE_NAME_THIRD = "l1jsdemo";
 const std::string ROOT_DIR = "/data/app";
 const int32_t ROOT_UID = 0;
 const int32_t USERID = 100;
@@ -124,9 +124,9 @@ public:
     void StopInstalldService() const;
     void StopBundleService();
     void ClearBundleInfo(const std::string &bundleName) const;
-    void CheckModuleFileExist(const std::string &packageName) const;
-    void CheckModuleFileNonExist(const std::string &packageName) const;
-    void IsContainModuleInfo(const BundleInfo &info, const std::string &packageName1) const;
+    void CheckModuleFileExist(const std::string &moduleName) const;
+    void CheckModuleFileNonExist(const std::string &moduleName) const;
+    void IsContainModuleInfo(const BundleInfo &info, const std::string &moduleName) const;
 
 private:
     std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
@@ -253,33 +253,33 @@ void BmsMultipleInstallerTest::CheckFileNonExist() const
     EXPECT_NE(bundleDataExist, 0) << "the bundle data dir exists: " << BUNDLE_DATA_DIR;
 }
 
-void BmsMultipleInstallerTest::CheckModuleFileExist(const std::string &packageName) const
+void BmsMultipleInstallerTest::CheckModuleFileExist(const std::string &moduleName) const
 {
     for (auto i = 0; i < BUNDLE_DATA_DIR_PAGENAME.size(); i++)
     {
         auto moduleDataExist = access((BUNDLE_DATA_DIR + "/" + BUNDLE_DATA_DIR_PAGENAME[i]).c_str(), F_OK);
         EXPECT_EQ(moduleDataExist, 0);
     }
-    int moduleCodeExist = access((BUNDLE_CODE_DIR + "/" + packageName).c_str(), F_OK);
+    int moduleCodeExist = access((BUNDLE_CODE_DIR + "/" + moduleName).c_str(), F_OK);
     EXPECT_EQ(moduleCodeExist, 0);
 }
 
-void BmsMultipleInstallerTest::CheckModuleFileNonExist(const std::string &packageName) const
+void BmsMultipleInstallerTest::CheckModuleFileNonExist(const std::string &moduleName) const
 {
-    int moduleCodeExist = access((BUNDLE_CODE_DIR + "/" + packageName).c_str(), F_OK);
-    int moduleDataExist = access((BUNDLE_DATA_DIR + "/" + packageName).c_str(), F_OK);
+    int moduleCodeExist = access((BUNDLE_CODE_DIR + "/" + moduleName).c_str(), F_OK);
+    int moduleDataExist = access((BUNDLE_DATA_DIR + "/" + moduleName).c_str(), F_OK);
     EXPECT_NE(moduleCodeExist, 0);
     EXPECT_NE(moduleDataExist, 0);
 }
 
 
-void BmsMultipleInstallerTest::IsContainModuleInfo(const BundleInfo &info, const std::string &packageName1) const
+void BmsMultipleInstallerTest::IsContainModuleInfo(const BundleInfo &info, const std::string &moduleName) const
 {
     EXPECT_NE(info.hapModuleNames.size(), 0);
 
     auto ret = std::any_of(info.hapModuleNames.begin(), info.hapModuleNames.end(),
         [&](const auto &package)->decltype(auto) {
-        return package == packageName1;
+        return package == moduleName;
     });
     EXPECT_TRUE(ret);
 }

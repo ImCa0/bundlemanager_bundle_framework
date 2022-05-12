@@ -111,7 +111,7 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName)
     return true;
 }
 
-bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName, const std::string &modulePackage)
+bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName, const std::string &moduleName)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
@@ -127,7 +127,7 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName,
         installParam.noSkipsKill = false;
         installParam.needSendEvent = false;
         MarkPreBundleSyeEventBootTag(false);
-        ErrCode result = UninstallBundle(bundleName, modulePackage, installParam);
+        ErrCode result = UninstallBundle(bundleName, moduleName, installParam);
         if (result != ERR_OK) {
             APP_LOGW("uninstall system bundle fail, error: %{public}d", result);
         }

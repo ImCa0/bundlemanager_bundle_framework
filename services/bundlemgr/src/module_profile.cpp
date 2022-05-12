@@ -1438,7 +1438,7 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
     bool isSystemApp, bool isPreInstallApp)
 {
     APP_LOGD("transform ModuleJson to InnerModuleInfo");
-    innerModuleInfo.modulePackage = moduleJson.module.name;
+    innerModuleInfo.package = moduleJson.module.name;
     innerModuleInfo.moduleName = moduleJson.module.name;
     innerModuleInfo.description = moduleJson.module.description;
     innerModuleInfo.descriptionId = moduleJson.module.descriptionId;
@@ -1550,7 +1550,7 @@ bool ToInnerBundleInfo(const Profile::ModuleJson &moduleJson, const BundleExtrac
         innerBundleInfo.InsertExtensionInfo(key, extensionInfo);
     }
 
-    innerBundleInfo.SetCurrentModulePackage(moduleJson.module.name);
+    innerBundleInfo.SetCurrentModuleName(moduleJson.module.name);
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
     innerBundleInfo.InsertInnerModuleInfo(moduleJson.module.name, innerModuleInfo);

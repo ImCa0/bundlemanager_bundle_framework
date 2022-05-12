@@ -127,7 +127,7 @@ ErrCode BundleParser::Parse(const std::string &pathName, InnerBundleInfo &innerB
     auto& abilityInfos = innerBundleInfo.FetchAbilityInfos();
     for (auto& info : abilityInfos) {
         info.second.isStageBasedModel = bundleExtractor.IsStageBasedModel(info.second.name);
-        auto iter = innerBundleInfo.FetchInnerModuleInfos().find(info.second.package);
+        auto iter = innerBundleInfo.FetchInnerModuleInfos().find(info.second.moduleName);
         if (iter != innerBundleInfo.FetchInnerModuleInfos().end()) {
             iter->second.isStageBasedModel = info.second.isStageBasedModel;
         }

@@ -138,7 +138,7 @@ void BundleInstallerManager::CreateUninstallTask(
     installersPool_.AddTask(task);
 }
 
-void BundleInstallerManager::CreateUninstallTask(const std::string &bundleName, const std::string &modulePackage,
+void BundleInstallerManager::CreateUninstallTask(const std::string &bundleName, const std::string &moduleName,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     auto installer = CreateInstaller(statusReceiver);
@@ -146,9 +146,9 @@ void BundleInstallerManager::CreateUninstallTask(const std::string &bundleName, 
         APP_LOGE("create installer failed");
         return;
     }
-    auto task = [installer, bundleName, modulePackage, installParam] {
+    auto task = [installer, bundleName, moduleName, installParam] {
         int timerId = XCollieHelper::SetTimer(UNINSTALL_TASK, TIME_OUT_SECONDS, nullptr, nullptr);
-        installer->Uninstall(bundleName, modulePackage, installParam);
+        installer->Uninstall(bundleName, moduleName, installParam);
         XCollieHelper::CancelTimer(timerId);
     };
     installersPool_.AddTask(task);

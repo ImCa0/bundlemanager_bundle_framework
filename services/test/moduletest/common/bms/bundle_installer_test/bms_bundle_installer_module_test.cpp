@@ -107,8 +107,8 @@ public:
     std::shared_ptr<SingleKvStore> GetKvStorePtr(DistributedKvDataManager &dataManager);
     InnerBundleInfo CreateInnerBundleInfo(const std::string &bundleName);
     void CheckFileExist(const std::string &bundleName) const;
-    void CheckFileExist(const std::string &bundleName, const std::string &modulePackage) const;
-    void CheckFileExist(const std::string &bundleName, const std::string &modulePackage,
+    void CheckFileExist(const std::string &bundleName, const std::string &moduleName) const;
+    void CheckFileExist(const std::string &bundleName, const std::string &moduleName,
         const std::vector<std::string> &abilityNames) const;
     void CheckFileNonExist(const std::string &bundleName) const;
 
@@ -299,7 +299,7 @@ protected:
                     },
                     "moduleDataDir": "/data/app/el2/100/base/com.ohos.launcher/com.ohos.launcher",
                     "moduleName": ".MyApplication",
-                    "modulePackage": "com.ohos.launcher",
+                    "package": "com.ohos.launcher",
                     "modulePath": "/data/app/el1/bundle/public/com.ohos.launcher/com.ohos.launcher",
                     "moduleResPath": "/data/app/el1/bundle/public/com.ohos.launcher/com.ohos.launcher/assets/launcher/resources.index",
                     "reqCapabilities": [],
@@ -476,12 +476,12 @@ void BmsBundleInstallerModuleTest::CheckFileExist(const std::string &bundleName)
     EXPECT_EQ(codeExist, 0) << "the ability code file does not exist: " << bundleName;
 }
 
-void BmsBundleInstallerModuleTest::CheckFileExist(const std::string &bundleName, const std::string &modulePackage) const
+void BmsBundleInstallerModuleTest::CheckFileExist(const std::string &bundleName, const std::string &moduleName) const
 {
-    int bundleDataExist = access((BUNDLE_DATA_PATH + bundleName + "/" + modulePackage).c_str(), F_OK);
-    EXPECT_EQ(bundleDataExist, 0) << "the bundle data dir does not exists: " << modulePackage;
-    int codeExist = access((BUNDLE_DATA_PATH + bundleName + "/" + modulePackage).c_str(), F_OK);
-    EXPECT_EQ(codeExist, 0) << "the ability code file does not exist: " << modulePackage;
+    int bundleDataExist = access((BUNDLE_DATA_PATH + bundleName + "/" + moduleName).c_str(), F_OK);
+    EXPECT_EQ(bundleDataExist, 0) << "the bundle data dir does not exists: " << moduleName;
+    int codeExist = access((BUNDLE_DATA_PATH + bundleName + "/" + moduleName).c_str(), F_OK);
+    EXPECT_EQ(codeExist, 0) << "the ability code file does not exist: " << moduleName;
 }
 
 void BmsBundleInstallerModuleTest::CheckFileNonExist(const std::string &bundleName) const
@@ -493,17 +493,17 @@ void BmsBundleInstallerModuleTest::CheckFileNonExist(const std::string &bundleNa
 }
 
 void BmsBundleInstallerModuleTest::CheckFileExist(
-    const std::string &bundleName, const std::string &modulePackage, const std::vector<std::string> &abilityNames) const
+    const std::string &bundleName, const std::string &moduleName, const std::vector<std::string> &abilityNames) const
 {
     int bundleDataExist = 1;
     int codeExist = 1;
     if (abilityNames.size() == 0) {
-        CheckFileExist(bundleName, modulePackage);
+        CheckFileExist(bundleName, moduleName);
     }
     for (auto iter = abilityNames.begin(); iter != abilityNames.end(); iter++) {
-        bundleDataExist = access((BUNDLE_DATA_PATH + bundleName + "/" + modulePackage + "/" + *iter).c_str(), F_OK);
+        bundleDataExist = access((BUNDLE_DATA_PATH + bundleName + "/" + moduleName + "/" + *iter).c_str(), F_OK);
         EXPECT_EQ(bundleDataExist, 0) << "the bundle data dir does not exists: " << *iter;
-        codeExist = access((BUNDLE_DATA_PATH + bundleName + "/" + modulePackage + "/" + *iter).c_str(), F_OK);
+        codeExist = access((BUNDLE_DATA_PATH + bundleName + "/" + moduleName + "/" + *iter).c_str(), F_OK);
         EXPECT_EQ(codeExist, 0) << "the ability code file does not exist: " << *iter;
     }
 }
@@ -1004,14 +1004,14 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_0800, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
-    CheckFileExist(bundleName, modulePackage);
+    std::string moduleName = "com.third.hiworld.example.h1";
+    CheckFileExist(bundleName, moduleName);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle4" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
-    CheckFileExist(bundleName, modulePackage2);
+    std::string moduleName2 = "com.third.hiworld.example.h2";
+    CheckFileExist(bundleName, moduleName2);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1041,16 +1041,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_0900, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle6" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1080,16 +1080,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1000, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle4" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1"};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1120,16 +1120,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1100, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle5" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1159,16 +1159,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1200, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle6" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1198,16 +1198,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1300, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle4" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1"};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1237,16 +1237,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1400, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle5" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1277,16 +1277,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1500, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle6" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1316,16 +1316,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1600, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle4" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1"};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);
@@ -1355,16 +1355,16 @@ HWTEST_F(BmsBundleInstallerModuleTest, ThirdAppInstall_1700, Function | MediumTe
     installer->Install(bundleFilePath, installParam, receiver);
     EXPECT_EQ(receiver->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
     std::string bundleName = THIRD_BUNDLE_NAME + "1";
-    std::string modulePackage = "com.third.hiworld.example.h1";
+    std::string moduleName = "com.third.hiworld.example.h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckFileExist(bundleName, modulePackage, hap1AbilityNames);
+    CheckFileExist(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = BUNDLE_TMPPATH + "bmsThirdBundle5" + Constants::INSTALL_FILE_SUFFIX;
     installer->Install(bundleFilePath, installParam, receiver2);
     EXPECT_EQ(receiver2->GetResultCode(), ERR_OK) << "install fail!" << bundleFilePath;
-    std::string modulePackage2 = "com.third.hiworld.example.h2";
+    std::string moduleName2 = "com.third.hiworld.example.h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckFileExist(bundleName, modulePackage2, hap2AbilityNames);
+    CheckFileExist(bundleName, moduleName2, hap2AbilityNames);
 
     OHOS::sptr<MockStatusReceiver> recUninstall = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(recUninstall, nullptr);

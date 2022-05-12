@@ -133,7 +133,7 @@ public:
         const std::string &bundleFilePath, const InstallFlag installFlag, std::string &installMsg);
     static void UninstallBundle(const std::string &bundleName, std::string &uninstallMsg);
     static void UninstallBundle(
-        const std::string &bundleName, const std::string &modulePackage, std::string &uninstallMsg);
+        const std::string &bundleName, const std::string &moduleName, std::string &uninstallMsg);
     static sptr<IBundleMgr> GetBundleMgrProxy();
     static sptr<IBundleInstaller> GetInstallerProxy();
     int CheckFileExist(const std::string &str) const;
@@ -244,7 +244,7 @@ void BmsCloneSystemTest::UninstallBundle(const std::string &bundleName, std::str
 }
 
 void BmsCloneSystemTest::UninstallBundle(
-    const std::string &bundleName, const std::string &modulePackage, std::string &uninstallMsg)
+    const std::string &bundleName, const std::string &moduleName, std::string &uninstallMsg)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
@@ -253,14 +253,14 @@ void BmsCloneSystemTest::UninstallBundle(
         return;
     }
 
-    if (bundleName.empty() || modulePackage.empty()) {
+    if (bundleName.empty() || moduleName.empty()) {
         APP_LOGI("bundelname is null.");
         uninstallMsg = "Failure";
     } else {
         sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
         EXPECT_NE(statusReceiver, nullptr);
         InstallParam installParam;
-        bool uninstallResult = installerProxy->Uninstall(bundleName, modulePackage, installParam, statusReceiver);
+        bool uninstallResult = installerProxy->Uninstall(bundleName, moduleName, installParam, statusReceiver);
         EXPECT_TRUE(uninstallResult);
         uninstallMsg = statusReceiver->GetResultMsg();
     }

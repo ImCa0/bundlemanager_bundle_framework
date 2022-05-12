@@ -39,7 +39,7 @@ const std::string SKILL_INFOS = "skillInfos";
 const std::string USER_ID = "userId_";
 const std::string APP_FEATURE = "appFeature";
 const std::string CAN_UNINSTALL = "canUninstall";
-const std::string MODULE_PACKAGE = "modulePackage";
+const std::string MODULE_PACKAGE = "package";
 const std::string MODULE_PATH = "modulePath";
 const std::string MODULE_NAME = "moduleName";
 const std::string MODULE_DESCRIPTION = "description";
@@ -335,7 +335,7 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
 void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
 {
     jsonObject = nlohmann::json {
-        {MODULE_PACKAGE, info.modulePackage},
+        {MODULE_PACKAGE, info.package},
         {MODULE_NAME, info.moduleName},
         {MODULE_PATH, info.modulePath},
         {MODULE_DATA_DIR, info.moduleDataDir},
@@ -402,7 +402,7 @@ void to_json(nlohmann::json &jsonObject, const InstallMark &installMark)
 {
     jsonObject = nlohmann::json {
         {ProfileReader::BUNDLE_INSTALL_MARK_BUNDLE, installMark.bundleName},
-        {ProfileReader::BUNDLE_INSTALL_MARK_PACKAGE, installMark.packageName},
+        {ProfileReader::BUNDLE_INSTALL_MARK_MODULE, installMark.moduleName},
         {ProfileReader::BUNDLE_INSTALL_MARK_STATUS, installMark.status}
     };
 }
@@ -452,7 +452,7 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MODULE_PACKAGE,
-        info.modulePackage,
+        info.package,
         JsonType::STRING,
         false,
         ProfileReader::parseResult,
@@ -911,8 +911,8 @@ void from_json(const nlohmann::json &jsonObject, InstallMark &installMark)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        ProfileReader::BUNDLE_INSTALL_MARK_PACKAGE,
-        installMark.packageName,
+        ProfileReader::BUNDLE_INSTALL_MARK_MODULE,
+        installMark.moduleName,
         JsonType::STRING,
         false,
         ProfileReader::parseResult,
@@ -1297,15 +1297,15 @@ void InnerBundleInfo::BuildDefaultUserInfo()
     AddInnerBundleUserInfo(defaultInnerBundleUserInfo);
 }
 
-std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::string &modulePackage, int32_t userId) const
+std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::string &moduleName, int32_t userId) const
 {
-    auto it = innerModuleInfos_.find(modulePackage);
+    auto it = innerModuleInfos_.find(moduleName);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("can not find module %{public}s", modulePackage.c_str());
+        APP_LOGE("can not find module %{public}s", moduleName.c_str());
         return std::nullopt;
     }
     HapModuleInfo hapInfo;
-    hapInfo.name = it->second.modulePackage;
+    hapInfo.name = it->second.moduleName;
     hapInfo.moduleName = it->second.moduleName;
     hapInfo.description = it->second.description;
     hapInfo.descriptionId = it->second.descriptionId;
@@ -1342,7 +1342,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         hapInfo.moduleType = ModuleType::UNKNOWN;
     }
     std::string key;
-    key.append(".").append(modulePackage).append(".");
+    key.append(".").append(moduleName).append(".");
     for (const auto &extension : baseExtensionInfos_) {
         if (extension.first.find(key) != std::string::npos) {
             hapInfo.extensionInfos.emplace_back(extension.second);
@@ -1460,12 +1460,12 @@ void InnerBundleInfo::FindAbilityInfosForClone(const std::string &bundleName,
 
 bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
 {
-    if (newInfo.currentPackage_.empty()) {
-        APP_LOGE("current package is empty");
+    if (newInfo.currentModuleName_.empty()) {
+        APP_LOGE("current module is empty");
         return false;
     }
-    if (FindModule(newInfo.currentPackage_)) {
-        APP_LOGE("current package %{public}s is exist", currentPackage_.c_str());
+    if (FindModule(newInfo.currentModuleName_)) {
+        APP_LOGE("current module %{public}s is exist", currentModuleName_.c_str());
         return false;
     }
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
@@ -1555,12 +1555,12 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
 
 void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
 {
-    if (newInfo.currentPackage_.empty()) {
-        APP_LOGE("no package in new info");
+    if (newInfo.currentModuleName_.empty()) {
+        APP_LOGE("no module in new info");
         return;
     }
 
-    RemoveModuleInfo(newInfo.currentPackage_);
+    RemoveModuleInfo(newInfo.currentModuleName_);
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
     AddModuleAbilityInfo(newInfo.baseAbilityInfos_);
     AddModuleSkillInfo(newInfo.skillInfos_);
@@ -1571,11 +1571,11 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
     AddModuleCommonEvent(newInfo.commonEvents_);
 }
 
-void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
+void InnerBundleInfo::RemoveModuleInfo(const std::string &moduleName)
 {
-    auto it = innerModuleInfos_.find(modulePackage);
+    auto it = innerModuleInfos_.find(moduleName);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("The module(%{public}s) infomation does not exist", modulePackage.c_str());
+        APP_LOGE("The module(%{public}s) infomation does not exist", moduleName.c_str());
         return;
     }
 
@@ -1586,7 +1586,7 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
     }
     innerModuleInfos_.erase(it);
     std::string key;
-    key.append(".").append(modulePackage).append(".");
+    key.append(".").append(moduleName).append(".");
     for (auto it = shortcutInfos_.begin(); it != shortcutInfos_.end();) {
         if (it->first.find(key) != std::string::npos) {
             shortcutInfos_.erase(it++);
@@ -1731,17 +1731,17 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
                 std::back_inserter(bundleInfo.defPermissions),
                 [](const auto &p) { return p.name; });
         }
-        bundleInfo.hapModuleNames.emplace_back(info.second.modulePackage);
-        auto hapmoduleinfo = FindHapModuleInfo(info.second.modulePackage, userId);
-        if (hapmoduleinfo) {
-            GetModuleWithHashValue(flags, info.second.modulePackage, *hapmoduleinfo);
-            bundleInfo.hapModuleInfos.emplace_back(*hapmoduleinfo);
+        bundleInfo.hapModuleNames.emplace_back(info.second.moduleName);
+        auto hapModuleInfo = FindHapModuleInfo(info.second.moduleName, userId);
+        if (hapModuleInfo) {
+            GetModuleWithHashValue(flags, info.second.moduleName, *hapModuleInfo);
+            bundleInfo.hapModuleInfos.emplace_back(*hapModuleInfo);
             bundleInfo.moduleNames.emplace_back(info.second.moduleName);
             bundleInfo.moduleDirs.emplace_back(info.second.modulePath);
             bundleInfo.modulePublicDirs.emplace_back(info.second.moduleDataDir);
             bundleInfo.moduleResPaths.emplace_back(info.second.moduleResPath);
         } else {
-            APP_LOGE("can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
+            APP_LOGE("can not find hapModuleInfo %{public}s", info.second.moduleName.c_str());
         }
     }
     if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_REQUESTED_PERMISSION)
@@ -1762,15 +1762,15 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
 }
 
 void InnerBundleInfo::GetModuleWithHashValue(
-    int32_t flags, const std::string &modulePackage, HapModuleInfo &hapModuleInfo) const
+    int32_t flags, const std::string &moduleName, HapModuleInfo &hapModuleInfo) const
 {
     if (!(static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_HASH_VALUE)) {
         return;
     }
 
-    auto it = innerModuleInfos_.find(modulePackage);
+    auto it = innerModuleInfos_.find(moduleName);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("can not find module %{public}s", modulePackage.c_str());
+        APP_LOGE("can not find module %{public}s", moduleName.c_str());
         return;
     }
 

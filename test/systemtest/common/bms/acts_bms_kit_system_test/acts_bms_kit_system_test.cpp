@@ -182,15 +182,15 @@ public:
         const std::string &bundleFilePath, const InstallFlag installFlag, std::vector<std::string> &resvec);
     static void Uninstall(const std::string &bundleName, std::vector<std::string> &resvec);
     static void HapUninstall(
-        const std::string &bundleName, const std::string &modulePackage, std::vector<std::string> &resvec);
+        const std::string &bundleName, const std::string &moduleName, std::vector<std::string> &resvec);
     static sptr<IBundleMgr> GetBundleMgrProxy();
     static sptr<IBundleInstaller> GetInstallerProxy();
     void CheckBundleInfo(const uint32_t index, BundleInfo &bundleInfo) const;
     void CreateDir(const std::string &path) const;
     void CheckFileExist(const std::string &bundleName) const;
-    void CheckFileExist(const std::string &bundleName, const std::string &modulePackage) const;
+    void CheckFileExist(const std::string &bundleName, const std::string &moduleName) const;
     void CheckFileNonExist(const std::string &bundleName) const;
-    void CheckFileNonExist(const std::string &bundleName, const std::string &modulePackage) const;
+    void CheckFileNonExist(const std::string &bundleName, const std::string &moduleName) const;
     static StressTestLevel stLevel_;
 };
 StressTestLevel ActsBmsKitSystemTest::stLevel_{};
@@ -255,7 +255,7 @@ void ActsBmsKitSystemTest::Uninstall(const std::string &bundleName, std::vector<
 }
 
 void ActsBmsKitSystemTest::HapUninstall(
-    const std::string &bundleName, const std::string &modulePackage, std::vector<std::string> &resvec)
+    const std::string &bundleName, const std::string &moduleName, std::vector<std::string> &resvec)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
@@ -272,7 +272,7 @@ void ActsBmsKitSystemTest::HapUninstall(
         installParam.userId = Constants::DEFAULT_USERID;
         sptr<StatusReceiverImpl> statusReceiver = (new (std::nothrow) StatusReceiverImpl());
         EXPECT_NE(statusReceiver, nullptr);
-        installerProxy->Uninstall(bundleName, modulePackage, installParam, statusReceiver);
+        installerProxy->Uninstall(bundleName, moduleName, installParam, statusReceiver);
         resvec.push_back(statusReceiver->GetResultMsg());
     }
 }
@@ -320,9 +320,9 @@ void ActsBmsKitSystemTest::CheckFileExist(const std::string &bundleName) const
     EXPECT_EQ(bundleDataExist, 0) << "the bundle data dir doesn't exist: " << bundleName;
 }
 
-void ActsBmsKitSystemTest::CheckFileExist(const std::string &bundleName, const std::string &modulePackage) const
+void ActsBmsKitSystemTest::CheckFileExist(const std::string &bundleName, const std::string &moduleName) const
 {
-    int bundleDataExist = access((BUNDLE_DATA_ROOT_PATH + bundleName + "/" + modulePackage).c_str(), F_OK);
+    int bundleDataExist = access((BUNDLE_DATA_ROOT_PATH + bundleName + "/" + moduleName).c_str(), F_OK);
     EXPECT_EQ(bundleDataExist, 0) << "the bundle data dir doesn't exist: " << bundleName;
 }
 
@@ -332,9 +332,9 @@ void ActsBmsKitSystemTest::CheckFileNonExist(const std::string &bundleName) cons
     EXPECT_NE(bundleDataExist, 0) << "the bundle data dir exists: " << bundleName;
 }
 
-void ActsBmsKitSystemTest::CheckFileNonExist(const std::string &bundleName, const std::string &modulePackage) const
+void ActsBmsKitSystemTest::CheckFileNonExist(const std::string &bundleName, const std::string &moduleName) const
 {
-    int bundleDataExist = access((BUNDLE_DATA_ROOT_PATH + bundleName + "/" + modulePackage).c_str(), F_OK);
+    int bundleDataExist = access((BUNDLE_DATA_ROOT_PATH + bundleName + "/" + moduleName).c_str(), F_OK);
     EXPECT_NE(bundleDataExist, 0) << "the bundle data dir exists: " << bundleName;
 }
 
@@ -2378,7 +2378,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0100, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = appName;
-        abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
+        abilityInfo.moduleName = "testability";
         HapModuleInfo hapModuleInfo;
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
         if (!bundleMgrProxy) {
@@ -2433,7 +2433,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0200, Function | MediumTest | Le
         EXPECT_EQ(commonTool.VectorToStr(resvec), "Success") << "install fail!";
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = appName;
-        abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
+        abilityInfo.moduleName = "testability";
         HapModuleInfo hapModuleInfo;
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
         if (!bundleMgrProxy) {
@@ -2498,6 +2498,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0300, Function | MediumTest | Le
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = appName;
         abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
+        abilityInfo.moduleName = "testability";
         HapModuleInfo hapModuleInfo;
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
         if (!bundleMgrProxy) {
@@ -2551,7 +2552,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0400, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = "error_bundleName";
-        abilityInfo.package = BASE_BUNDLE_NAME + ".h2";
+        abilityInfo.moduleName = BASE_BUNDLE_NAME + ".h2";
         HapModuleInfo hapModuleInfo;
 
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -2595,7 +2596,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0500, Function | MediumTest | Le
         std::string appName = SYSTEM_SETTINGS_BUNDLE_NAME;
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = appName;
-        abilityInfo.package = "com.ohos.settings";
+        abilityInfo.moduleName = "entry";
         HapModuleInfo hapModuleInfo;
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
         if (!bundleMgrProxy) {
@@ -2646,7 +2647,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0600, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = appName;
-        abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
+        abilityInfo.moduleName = BASE_BUNDLE_NAME + ".h1";
         HapModuleInfo hapModuleInfo;
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
         if (!bundleMgrProxy) {
@@ -2693,7 +2694,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0700, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = appName;
-        abilityInfo.package = BASE_BUNDLE_NAME + ".h2";
+        abilityInfo.moduleName = BASE_BUNDLE_NAME + ".h2";
         HapModuleInfo hapModuleInfo;
         sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
         if (!bundleMgrProxy) {
@@ -4724,12 +4725,12 @@ HWTEST_F(ActsBmsKitSystemTest, Uninstall_KeepData_0300, Function | MediumTest | 
 
     std::vector<std::string> resvec;
     std::string bundleName = BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = BASE_BUNDLE_NAME + ".h1";
-    HapUninstall(bundleName, modulePackage, resvec);
+    std::string moduleName = BASE_BUNDLE_NAME + ".h1";
+    HapUninstall(bundleName, moduleName, resvec);
     CommonTool commonTool;
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall hap fail!";
-    CheckFileNonExist(appName, modulePackage);
+    CheckFileNonExist(appName, moduleName);
     resvec.clear();
     Uninstall(appName, resvec);
     uninstallResult = commonTool.VectorToStr(resvec);
@@ -4774,12 +4775,12 @@ HWTEST_F(ActsBmsKitSystemTest, Uninstall_KeepData_0400, Function | MediumTest | 
     std::string appName = BASE_BUNDLE_NAME + "1";
     std::vector<std::string> resvec;
     std::string bundleName = BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = BASE_BUNDLE_NAME + ".h1";
-    HapUninstall(bundleName, modulePackage, resvec);
+    std::string moduleName = BASE_BUNDLE_NAME + ".h1";
+    HapUninstall(bundleName, moduleName, resvec);
     CommonTool commonTool;
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall hap fail!";
-    CheckFileExist(appName, modulePackage);
+    CheckFileExist(appName, moduleName);
     resvec.clear();
     Uninstall(appName, resvec);
     uninstallResult = commonTool.VectorToStr(resvec);

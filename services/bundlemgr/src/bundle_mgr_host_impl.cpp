@@ -443,7 +443,7 @@ bool BundleMgrHostImpl::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModu
 bool BundleMgrHostImpl::GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t userId, HapModuleInfo &hapModuleInfo)
 {
     APP_LOGD("start GetHapModuleInfo with userId: %{public}d", userId);
-    if (abilityInfo.bundleName.empty() || abilityInfo.package.empty()) {
+    if (abilityInfo.bundleName.empty() || abilityInfo.moduleName.empty()) {
         APP_LOGE("fail to GetHapModuleInfo due to params empty");
         return false;
     }

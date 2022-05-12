@@ -46,8 +46,8 @@ void BundleExceptionHandler::HandleInvalidBundle(InnerBundleInfo &info, bool &is
     }
 
     std::string appCodePath = Constants::BUNDLE_CODE_DIR + info.GetBundleName();
-    auto moduleDir = appCodePath + Constants::PATH_SEPARATOR + mark.packageName;
-    auto moduleDataDir = info.GetBundleName() + Constants::HAPS + mark.packageName;
+    auto moduleDir = appCodePath + Constants::PATH_SEPARATOR + mark.moduleName;
+    auto moduleDataDir = info.GetBundleName() + Constants::HAPS + mark.moduleName;
 
     // install and update failed before service restart
     if (mark.status == InstallExceptionStatus::INSTALL_START &&
@@ -56,32 +56,32 @@ void BundleExceptionHandler::HandleInvalidBundle(InnerBundleInfo &info, bool &is
         isBundleValid = false;
     } else if (mark.status == InstallExceptionStatus::UPDATING_EXISTED_START) {
         if (InstalldClient::GetInstance()->RemoveDir(moduleDir + Constants::TMP_SUFFIX) == ERR_OK) {
-            info.SetInstallMark(mark.bundleName, mark.packageName, InstallExceptionStatus::INSTALL_FINISH);
+            info.SetInstallMark(mark.bundleName, mark.moduleName, InstallExceptionStatus::INSTALL_FINISH);
             info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         }
     } else if (mark.status == InstallExceptionStatus::UPDATING_NEW_START &&
         RemoveBundleAndDataDir(moduleDir, moduleDataDir, info.GetUserId())) {
-        info.SetInstallMark(mark.bundleName, mark.packageName, InstallExceptionStatus::INSTALL_FINISH);
+        info.SetInstallMark(mark.bundleName, mark.moduleName, InstallExceptionStatus::INSTALL_FINISH);
         info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
     } else if (mark.status == InstallExceptionStatus::UNINSTALL_BUNDLE_START &&
         RemoveBundleAndDataDir(appCodePath, info.GetBundleName(), info.GetUserId())) {  // continue to uninstall
         DeleteBundleInfoFromStorage(info);
         isBundleValid = false;
-    } else if (mark.status == InstallExceptionStatus::UNINSTALL_PACKAGE_START) {
-        if (info.IsOnlyModule(mark.packageName) &&
+    } else if (mark.status == InstallExceptionStatus::UNINSTALL_MODULE_START) {
+        if (info.IsOnlyModule(mark.moduleName) &&
             RemoveBundleAndDataDir(appCodePath, info.GetBundleName(), info.GetUserId())) {
             DeleteBundleInfoFromStorage(info);
             isBundleValid = false;
             return;
         }
         if (RemoveBundleAndDataDir(moduleDir, moduleDataDir, info.GetUserId())) {
-            info.RemoveModuleInfo(mark.packageName);
-            info.SetInstallMark(mark.bundleName, mark.packageName, InstallExceptionStatus::INSTALL_FINISH);
+            info.RemoveModuleInfo(mark.moduleName);
+            info.SetInstallMark(mark.bundleName, mark.moduleName, InstallExceptionStatus::INSTALL_FINISH);
             info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         }
     } else if (mark.status == InstallExceptionStatus::UPDATING_FINISH) {
         if (InstalldClient::GetInstance()->RenameModuleDir(moduleDir + Constants::TMP_SUFFIX, moduleDir) == ERR_OK) {
-            info.SetInstallMark(mark.bundleName, mark.packageName, InstallExceptionStatus::INSTALL_FINISH);
+            info.SetInstallMark(mark.bundleName, mark.moduleName, InstallExceptionStatus::INSTALL_FINISH);
         }
     } else {
         APP_LOGD("bundle %{public}s is under unknown installation status", info.GetBundleName().c_str());

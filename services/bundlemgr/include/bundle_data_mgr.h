@@ -102,11 +102,11 @@ public:
     /**
      * @brief Remove module info from an exist InnerBundleInfo.
      * @param bundleName Indicates the bundle name.
-     * @param modulePackage Indicates the module Package.
+     * @param moduleName Indicates the module name.
      * @param oldInfo Indicates the old InnerBundleInfo object.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool RemoveModuleInfo(const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo);
+    bool RemoveModuleInfo(const std::string &bundleName, const std::string &moduleName, InnerBundleInfo &oldInfo);
     /**
      * @brief Update module info of an exist module.
      * @param bundleName Indicates the bundle name.
@@ -407,14 +407,14 @@ public:
     /**
      * @brief Notify when the installation, update, or uninstall state of an application changes.
      * @param bundleName Indicates the name of the bundle whose state has changed.
-     * @param modulePackage Indicates the modulePackage name of the bundle whose state has changed.
+     * @param moduleName Indicates the module name of the bundle whose state has changed.
      * @param resultCode Indicates the status code returned for the application installation, update, or uninstall
      *  result.
      * @param type Indicates the NotifyType object.
      * @param uid Indicates the uid of the application.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool NotifyBundleStatus(const std::string &bundleName, const std::string &modulePackage,
+    bool NotifyBundleStatus(const std::string &bundleName, const std::string &moduleName,
         const std::string &mainAbility, const ErrCode resultCode, const NotifyType type, const int32_t &uid);
     /**
      * @brief Get a mutex for locking by bundle name.

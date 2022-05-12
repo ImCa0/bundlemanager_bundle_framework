@@ -70,12 +70,12 @@ public:
     /**
      * @brief Uninstalls a module in an application through the proxy object.
      * @param bundleName Indicates the bundle name of the module to uninstall.
-     * @param modulePackage Indicates the module package of the module to uninstall.
+     * @param moduleName Indicates the module name of the module to uninstall.
      * @param installParam Indicates the uninstall parameters.
      * @param statusReceiver Indicates the callback object that using for notifing the uninstall result.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    virtual bool Uninstall(const std::string &bundleName, const std::string &modulePackage,
+    virtual bool Uninstall(const std::string &bundleName, const std::string &moduleName,
         const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver) override;
     /**
      * @brief Install sandbox application.

@@ -140,7 +140,7 @@ public:
     static void UninstallBundle(const std::string &bundleName, std::string &uninstallMsg, const int userId);
     void CheckBundleInfo(const std::string &version, const std::string &bundleName) const;
     bool CheckFilePath(const std::string &checkFilePath) const;
-    void CheckInstallIsSuccess(const std::string &bundleName, const std::string &modulePackage,
+    void CheckInstallIsSuccess(const std::string &bundleName, const std::string &moduleName,
         const std::vector<std::string> &abilityNames) const;
     void CheckFileNonExist(const std::string &bundleName) const;
     static sptr<IBundleMgr> GetBundleMgrProxy();
@@ -277,12 +277,12 @@ bool BmsInstallSystemTest::CheckFilePath(const std::string &checkFilePath) const
 }
 
 void BmsInstallSystemTest::CheckInstallIsSuccess(
-    const std::string &bundleName, const std::string &modulePackage, const std::vector<std::string> &abilityNames) const
+    const std::string &bundleName, const std::string &moduleName, const std::vector<std::string> &abilityNames) const
 {
     // applications dir check
-    EXPECT_TRUE(CheckFilePath(CODE_ROOT_PATH + bundleName + "/" + modulePackage + "/config.json"));
+    EXPECT_TRUE(CheckFilePath(CODE_ROOT_PATH + bundleName + "/" + moduleName + "/config.json"));
     // appdata dir check
-    std::string strDataPath = DATA_ROOT_PATH + bundleName + "/" + modulePackage + "/";
+    std::string strDataPath = DATA_ROOT_PATH + bundleName + "/" + moduleName + "/";
     EXPECT_TRUE(CheckFilePath(DATA_ROOT_PATH + bundleName + "/cache"));
     EXPECT_TRUE(CheckFilePath(DATA_ROOT_PATH + bundleName + "/files"));
     EXPECT_TRUE(CheckFilePath(DATA_ROOT_PATH + bundleName + "/sharedPreference"));
@@ -347,9 +347,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0100, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
 
@@ -370,7 +370,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0200, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_0200" << std::endl;
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
     std::string installMsg;
 
@@ -378,7 +378,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0200, Function | MediumTest | Level2)
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Failure[ERR_INSTALL_ALREADY_EXIST]");
@@ -387,7 +387,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0200, Function | MediumTest | Level2)
     CheckBundleInfo(version, bundleName);
 
     std::this_thread::sleep_for(50ms);
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
@@ -418,9 +418,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0300, Function | MediumTest | Level1)
     GTEST_LOG_(INFO) << "finish to install all bundle!";
     for (int32_t i = 1; i <= 3; i++) {
         std::string bundleName = THIRD_BASE_BUNDLE_NAME + std::to_string(i);
-        std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+        std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
         std::vector<std::string> abilityNames = {};
-        CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
         std::string uninstallMsg;
         UninstallBundle(bundleName, uninstallMsg);
@@ -445,9 +445,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0400, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "5";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -493,15 +493,15 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0500, Function | MediumTest | Level2)
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "2";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> abilityNames = {};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle7.hap";
     InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Failure[ERR_INSTALL_VERSION_DOWNGRADE]");
 
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
     EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
@@ -526,16 +526,16 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0600, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "2";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string bundleReFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle9.hap";
     std::this_thread::sleep_for(50ms);
     InstallBundle(bundleReFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string version = "3.0";
     CheckBundleInfo(version, bundleName);
@@ -675,18 +675,18 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1100, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -714,9 +714,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1200, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -744,9 +744,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1300, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -774,9 +774,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1400, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -808,9 +808,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1500, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -843,13 +843,13 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1600, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -882,13 +882,13 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1700, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -921,9 +921,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1800, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
     EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
@@ -952,13 +952,13 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1900, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -991,13 +991,13 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2000, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -1030,9 +1030,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2100, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Failure[MSG_ERR_INSTALL_ENTRY_ALREADY_EXIST]");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -1065,13 +1065,13 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2200, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -1103,13 +1103,13 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2300, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap2AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap2AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap2AbilityNames);
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
@@ -1163,9 +1163,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2500, Function | MediumTest | Level2)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
 
@@ -1221,9 +1221,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2700, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
 
@@ -1386,9 +1386,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_3200, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
 
@@ -1397,8 +1397,8 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_3200, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName2 = THIRD_BASE_BUNDLE_NAME + "2";
-    modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
-    CheckInstallIsSuccess(bundleName2, modulePackage, abilityNames);
+    moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
+    CheckInstallIsSuccess(bundleName2, moduleName, abilityNames);
     CheckBundleInfo(version, bundleName2);
 
     std::string uninstallMsg;
@@ -1424,10 +1424,10 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_3300, Function | MediumTest | Level2)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, message);
     EXPECT_EQ(message, "Success") << "install fail!";
 
-    std::string modulePackage = SYSTEM_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = SYSTEM_BASE_BUNDLE_NAME + ".h1";
     std::string version = "1.0";
     std::vector<std::string> hap1AbilityNames = {"bmsSystemBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     CheckBundleInfo(version, bundleName);
 
     bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundles1.hap";
@@ -1538,9 +1538,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_InstallProgressInfo_0100, Function | MediumTe
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
 
@@ -1576,9 +1576,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_MultiHapInstall_0100, Function | MediumTest |
     GTEST_LOG_(INFO) << "finish to install all bundle!";
     for (int32_t i = 1; i <= 3; i++) {
         std::string bundleName = THIRD_BASE_BUNDLE_NAME + std::to_string(i);
-        std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+        std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
         std::vector<std::string> hap1AbilityNames = {};
-        CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     }
 
     std::vector<BundleInfo> bundleInfos;
@@ -1659,9 +1659,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_MultiHapInstall_0300, Function | MediumTest |
     }
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     for (int32_t i = 0; i < 6; i++) {
         std::string bundleName = THIRD_BASE_BUNDLE_NAME + std::to_string(i);
@@ -1688,9 +1688,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_SystemAppInstall_0100, Function | MediumTest 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, message);
     EXPECT_EQ(message, "Success") << "install fail!";
 
-    std::string modulePackage = SYSTEM_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = SYSTEM_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsSystemBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
 
@@ -1718,9 +1718,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_SystemAppInstall_0200, Function | MediumTest 
         EXPECT_EQ(message, "Success") << "install fail!";
 
         std::string bundleName = SYSTEM_BASE_BUNDLE_NAME + "s" + std::to_string(i);
-        std::string modulePackage = SYSTEM_BASE_BUNDLE_NAME + ".h1";
+        std::string moduleName = SYSTEM_BASE_BUNDLE_NAME + ".h1";
         std::vector<std::string> hap1AbilityNames = {};
-        CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
         UninstallBundle(bundleName, message);
         EXPECT_EQ(message, "Success") << "uninstall fail!";
@@ -1761,9 +1761,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_SystemAppInstall_0300, Function | MediumTest 
             EXPECT_FALSE(isSubStrExist);
         }
     }
-    std::string modulePackage = SYSTEM_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = SYSTEM_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsSystemBundle_A1"};
-    CheckInstallIsSuccess(SYSTEM_BASE_BUNDLE_NAME + "s1", modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(SYSTEM_BASE_BUNDLE_NAME + "s1", moduleName, hap1AbilityNames);
 
     BundleInfo bundleInfo;
     bool getInfoResult =
@@ -1800,9 +1800,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0100, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "2";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::this_thread::sleep_for(50ms);
     bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle9.hap";
@@ -1812,7 +1812,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0100, Function | MediumTest | Level1)
     std::string version = "3.0";
     hap1AbilityNames = {"bmsThirdBundle_A1"};
     CheckBundleInfo(version, bundleName);
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
@@ -1837,9 +1837,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0200, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "2";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::this_thread::sleep_for(50ms);
     bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle10.hap";
@@ -1848,7 +1848,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0200, Function | MediumTest | Level1)
 
     std::string version = "1.0";
     CheckBundleInfo(version, bundleName);
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
@@ -1873,9 +1873,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0300, Function | MediumTest | Level2)
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "2";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle7.hap";
     InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
@@ -1884,7 +1884,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0300, Function | MediumTest | Level2)
     std::string version = "3.0";
     CheckBundleInfo(version, bundleName);
 
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
     std::cout << "END BMS_Upgrade_0300" << std::endl;
@@ -1909,9 +1909,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0400, Function | MediumTest | Level1)
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "2";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     std::string cmd = "/system/bin/aa start -e aa bmsThirdBundle_A1 " + bundleName;
     std::vector<std::string> cmdRes;
@@ -1922,7 +1922,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Upgrade_0400, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success");
 
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg);
     std::cout << "END BMS_Upgrade_0400" << std::endl;
@@ -1948,9 +1948,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_MultiHapUpgrade_0100, Function | MediumTest |
         bool installFlag = 0;
         futureVec = std::async(std::launch::async, InstallMultiBundle, bundleFilePath, installFlag);
         futureVec.wait();
-        std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+        std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
         std::vector<std::string> hap1AbilityNames = {};
-        CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
         std::this_thread::sleep_for(50ms);
         std::string upBundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i + 12) + ".hap";
@@ -1958,7 +1958,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_MultiHapUpgrade_0100, Function | MediumTest |
         installFlag = 1;
         replaceExisting = std::async(std::launch::async, InstallMultiBundle, upBundleFilePath, installFlag);
         replaceExisting.wait();
-        CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     }
 
     for (int32_t i = 6; i <= max; i++) {
@@ -1990,9 +1990,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_MultiHapUpgrade_0200, Function | MediumTest |
         bool installFlag = 0;
         futureVec = std::async(std::launch::async, InstallMultiBundle, bundleFilePath, installFlag);
         futureVec.wait();
-        std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h2";
+        std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h2";
         std::vector<std::string> hap1AbilityNames = {};
-        CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
         std::this_thread::sleep_for(50ms);
         std::string upBundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i + 15) + ".hap";
@@ -2000,7 +2000,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_MultiHapUpgrade_0200, Function | MediumTest |
         installFlag = 1;
         replaceExisting = std::async(std::launch::async, InstallMultiBundle, upBundleFilePath, installFlag);
         replaceExisting.wait();
-        CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+        CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
     }
 
     for (int32_t i = 6; i <= max; i++) {
@@ -2029,9 +2029,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_BundleDataStorage_0100, Function | MediumTest
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -2080,9 +2080,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_BundleDataStorage_0200, Function | MediumTest
     EXPECT_EQ(installMsg, "Success");
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> hap1AbilityNames = {"bmsThirdBundle_A1", "bmsThirdBundle_A2"};
-    CheckInstallIsSuccess(bundleName, modulePackage, hap1AbilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, hap1AbilityNames);
 
     bool isGetInfoSuccess = bundleMgrProxy->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
     EXPECT_TRUE(isGetInfoSuccess);
@@ -2255,9 +2255,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_DFX_0200, Function | MediumTest | Level2)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string uninstallMsg;
     UninstallBundle(bundleName, uninstallMsg, Constants::INVALID_USERID);
@@ -2285,9 +2285,9 @@ HWTEST_F(BmsInstallSystemTest, BMS_DFX_0300, Function | MediumTest | Level2)
 
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
     std::string errBundleName = "";
-    std::string modulePackage = THIRD_BASE_BUNDLE_NAME + ".h1";
+    std::string moduleName = THIRD_BASE_BUNDLE_NAME + ".h1";
     std::vector<std::string> abilityNames = {"bmsThirdBundle_A1"};
-    CheckInstallIsSuccess(bundleName, modulePackage, abilityNames);
+    CheckInstallIsSuccess(bundleName, moduleName, abilityNames);
 
     std::string uninstallMsg;
     UninstallBundle(errBundleName, uninstallMsg);

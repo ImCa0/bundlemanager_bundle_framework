@@ -196,7 +196,7 @@ void BundleInstallerHost::HandleUninstallModuleMessage(Parcel &data)
 {
     APP_LOGD("handle uninstall module message");
     std::string bundleName = Str16ToStr8(data.ReadString16());
-    std::string modulePackage = Str16ToStr8(data.ReadString16());
+    std::string moduleName = Str16ToStr8(data.ReadString16());
     std::unique_ptr<InstallParam> installParam(data.ReadParcelable<InstallParam>());
     if (!installParam) {
         APP_LOGE("ReadParcelable<InstallParam> failed");
@@ -209,7 +209,7 @@ void BundleInstallerHost::HandleUninstallModuleMessage(Parcel &data)
     }
     sptr<IStatusReceiver> statusReceiver = iface_cast<IStatusReceiver>(object);
 
-    Uninstall(bundleName, modulePackage, *installParam, statusReceiver);
+    Uninstall(bundleName, moduleName, *installParam, statusReceiver);
     APP_LOGD("handle uninstall message finished");
 }
 
@@ -352,7 +352,7 @@ bool BundleInstallerHost::Uninstall(
     return true;
 }
 
-bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &modulePackage,
+bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &moduleName,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     if (!CheckBundleInstallerManager(statusReceiver)) {
@@ -365,7 +365,7 @@ bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::st
         return false;
     }
     manager_->CreateUninstallTask(
-        bundleName, modulePackage, CheckInstallParam(installParam), statusReceiver);
+        bundleName, moduleName, CheckInstallParam(installParam), statusReceiver);
     return true;
 }
 
