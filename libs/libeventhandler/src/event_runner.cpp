@@ -285,6 +285,24 @@ public:
             // Call system call to modify thread name.
             SystemCallSetThreadName(inner->threadName_);
 
+            size_t stacksize = 0;
+            pthread_attr_t thread_attr;
+            int ret = pthread_attr_init(&thread_attr);
+            if (ret != 0) {
+                HILOGE("ThreadMain: pthread_attr_init failed.");
+            }
+            ret =  pthread_attr_getstacksize(&thread_attr, &stacksize);
+            if (ret != 0) {
+                HILOGE("ThreadMain: pthread_attr_getstacksize failed.");
+            }
+            HILOGE("ThreadMain: stacksize is %{public}zu.", stacksize);
+
+            stacksize = 512 * 1024;
+            ret = pthread_attr_setstacksize(&thread_attr, stacksize);
+            if (ret != 0) {
+                HILOGE("ThreadMain: pthread_attr_setstacksize failed.");
+            }
+
             // Enter event loop.
             inner->Run();
 
