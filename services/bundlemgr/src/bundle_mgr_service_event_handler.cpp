@@ -16,7 +16,10 @@
 #include "bundle_mgr_service_event_handler.h"
 
 #include <future>
+#include <sys/stat.h>
 
+#include "accesstoken_kit.h"
+#include "access_token.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
@@ -27,7 +30,9 @@
 #include "config_policy_utils.h"
 #endif
 #include "event_report.h"
+#include "installd_client.h"
 #include "perf_profile.h"
+#include "status_receiver_host.h"
 #include "system_bundle_installer.h"
 
 namespace OHOS {
@@ -45,6 +50,16 @@ std::string GetScanBundleName(const std::string &str)
     
     return "";
 }
+
+class InnerReceiverImpl : public StatusReceiverHost {
+public:
+    InnerReceiverImpl() = default;
+    virtual ~InnerReceiverImpl() override = default;
+
+    virtual void OnStatusNotify(const int progress) override {}
+    virtual void OnFinished(
+        const int32_t resultCode, const std::string &resultMsg) override {}
+};
 }
 
 BMSEventHandler::BMSEventHandler(const std::shared_ptr<EventRunner> &runner) : EventHandler(runner)
@@ -60,21 +75,8 @@ BMSEventHandler::~BMSEventHandler()
 void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
 {
     switch (event->GetInnerEventId()) {
-        case BUNDLE_SCAN_START: {
-            OnBootStartScanning(Constants::DEFAULT_USERID);
-            SetAllInstallFlag();
-            DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
-            break;
-        }
-        case BUNDLE_SCAN_FINISHED:
-            break;
-        case BMS_START_FINISHED:
-            break;
-        case BUNDLE_REBOOT_SCAN_START: {
-            OnRebootStartScanning();
-            SetAllInstallFlag();
-            DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
-            DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+        case BMS_START: {
+            BmsStartEvent();
             break;
         }
         default:
@@ -83,19 +85,497 @@ void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
     }
 }
 
-void BMSEventHandler::OnBootStartScanning(int32_t userId)
+void BMSEventHandler::BmsStartEvent()
+{
+    BeforeBmsStart();
+    OnBmsStarting();
+    AfterBmsStart();
+}
+
+void BMSEventHandler::BeforeBmsStart()
+{
+    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
+}
+
+void BMSEventHandler::OnBmsStarting()
+{
+    // Judge whether there is install info in the persistent Db
+    if (LoadInstallInfosFromDb()) {
+        APP_LOGD("Load install info from db success");
+        BundleRebootStartEvent();
+        return;
+    }
+
+    // If the preInstall infos does not exist in preInstall db,
+    // all preInstall directory applications will be reinstalled.
+    if (!LoadAllPreInstallBundleInfos()) {
+        APP_LOGE("Load all preInstall bundleInfos failed.");
+        needRebootOta_ = true;
+    }
+
+    /* Guard against install infos lossed strategy.
+     * 1. Scan user data dir
+     *   1.1. If no data, first boot.
+     *   1.2. If has data, but parse data to InnerBundleUserInfos failed,
+     *        reInstall all app from install dir and preInstall dir
+     *   1.3. If has data and parse data to InnerBundleUserInfos success, goto 2
+     * 2. Scan installDir include common install dir and preInstall dir
+     *    And the parse the hap to InnerBundleInfos
+     * 3. Combine InnerBundleInfos and InnerBundleUserInfos to cache and db
+     * 4. According to needRebootOta determine whether OTA detection is required
+     */
+    ResultCode resultCode = GuardAgainstInstallInfosLossedStrategy();
+    switch (resultCode) {
+        case ResultCode::NO_DATA: {
+            // First boot
+            BundleBootStartEvent();
+            break;
+        }
+        case ResultCode::REINSTALL_OK: {
+            APP_LOGD("ReInstall all haps.");
+            DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+            break;
+        }
+        case ResultCode::OK: {
+            APP_LOGD("Guard against install infos lossed strategy take effect.");
+            if (needRebootOta_) {
+                BundleRebootStartEvent();
+            }
+            break;
+        }
+        default:
+            APP_LOGE("System internal error, install informations missing.");
+            break;
+    }
+}
+
+void BMSEventHandler::AfterBmsStart()
+{
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
+    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END);
+    SetAllInstallFlag();
+}
+
+bool BMSEventHandler::LoadInstallInfosFromDb()
+{
+    APP_LOGD("Load install infos from db");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+
+    return dataMgr->LoadDataFromPersistentStorage();
+}
+
+void BMSEventHandler::BundleBootStartEvent()
+{
+    OnBundleBootStart(Constants::DEFAULT_USERID);
+}
+
+void BMSEventHandler::BundleRebootStartEvent()
+{
+    OnBundleRebootStart();
+    DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+}
+
+ResultCode BMSEventHandler::GuardAgainstInstallInfosLossedStrategy()
+{
+    APP_LOGD("GuardAgainstInstallInfosLossedStrategy start");
+    // Check user path, and parse userData to InnerBundleUserInfo
+    std::map<std::string, std::vector<InnerBundleUserInfo>> innerBundleUserInfoMaps;
+    ScanResultCode scanResultCode = ScanAndAnalyzeUserDatas(innerBundleUserInfoMaps);
+    if (scanResultCode == ScanResultCode::SCAN_NO_DATA) {
+        APP_LOGE("Scan the user data directory failed");
+        return ResultCode::NO_DATA;
+    }
+
+    // When data exist, but parse all userinfo fails, reinstall all app.
+    // For example: the AT database is lost or others.
+    if (scanResultCode == ScanResultCode::SCAN_HAS_DATA_PARSE_FAILED) {
+        // Reinstall all app from install dir
+        return ReInstallAllInstallDirApps();
+    }
+
+    // When data exist and parse all userinfo success,
+    // it can be judged that some bundles has installed.
+    // Check install dir, and parse the hap in install dir to InnerBundleInfo
+    std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
+    ScanAndAnalyzeInstallInfos(installInfos);
+    if (installInfos.empty()) {
+        APP_LOGE("check bundle path failed due to hap lossd or parse failed");
+        return ResultCode::SYSTEM_ERROR;
+    }
+
+    // Combine InnerBundleInfo and InnerBundleUserInfo
+    if (!CombineBundleInfoAndUserInfo(installInfos, innerBundleUserInfoMaps)) {
+        APP_LOGE("System internal error");
+        return ResultCode::SYSTEM_ERROR;
+    }
+
+    return ResultCode::OK;
+}
+
+ScanResultCode BMSEventHandler::ScanAndAnalyzeUserDatas(
+    std::map<std::string, std::vector<InnerBundleUserInfo>> &userMaps)
+{
+    ScanResultCode scanResultCode = ScanResultCode::SCAN_NO_DATA;
+    std::string baseDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1];
+    std::vector<std::string> userIds;
+    if (!Scan(baseDataDir, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, userIds)) {
+        APP_LOGD("Check the general installation directory failed");
+        return scanResultCode;
+    }
+
+    for (auto userId : userIds) {
+        std::vector<std::string> userDataBundleNames;
+        std::string userDataDir = baseDataDir + Constants::FILE_SEPARATOR_CHAR + userId + Constants::BASE;
+        if (!Scan(userDataDir, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, userDataBundleNames)) {
+            APP_LOGD("Check the general installation directory failed");
+            continue;
+        }
+
+        for (auto userDataBundleName : userDataBundleNames) {
+            if (scanResultCode == ScanResultCode::SCAN_NO_DATA) {
+                scanResultCode = ScanResultCode::SCAN_HAS_DATA_PARSE_FAILED;
+            }
+
+            if (AnalyzeUserData(atoi(userId.c_str()), userDataDir, userDataBundleName, userMaps)) {
+                scanResultCode = ScanResultCode::SCAN_HAS_DATA_PARSE_SUCCESS;
+            }
+        }
+    }
+
+    return scanResultCode;
+}
+
+bool BMSEventHandler::AnalyzeUserData(
+    int32_t userId, const std::string &userDataDir, const std::string &userDataBundleName,
+    std::map<std::string, std::vector<InnerBundleUserInfo>> &userMaps)
+{
+    if (userDataDir.empty() || userDataBundleName.empty()) {
+        APP_LOGE("UserDataDir or UserDataBundleName is empty");
+        return false;
+    }
+
+    struct stat s;
+    std::string userDataBundlePath = userDataDir + userDataBundleName;
+    APP_LOGD("Analyze user data path(%{public}s)", userDataBundlePath.c_str());
+    if (stat(userDataBundlePath.c_str(), &s) != 0) {
+        APP_LOGE("Stat user data path(%{public}s) failed", userDataBundlePath.c_str());
+        return false;
+    }
+
+    // It should be a bundleName dir
+    if (!(s.st_mode & S_IFDIR)) {
+        APP_LOGE("UserDataBundlePath(%{public}s) is not dir", userDataBundlePath.c_str());
+        return false;
+    }
+
+    InnerBundleUserInfo innerBundleUserInfo;
+    innerBundleUserInfo.bundleName = userDataBundleName;
+    innerBundleUserInfo.bundleUserInfo.userId = userId;
+    innerBundleUserInfo.uid = static_cast<int32_t>(s.st_uid);
+    innerBundleUserInfo.gids.emplace_back(static_cast<int32_t>(s.st_gid));
+    innerBundleUserInfo.installTime = innerBundleUserInfo.updateTime =
+        static_cast<int64_t>(s.st_mtime);
+    auto tokenId = OHOS::Security::AccessToken::AccessTokenKit::GetHapTokenID(
+        innerBundleUserInfo.bundleUserInfo.userId, userDataBundleName, 0);
+    if (tokenId == 0) {
+        APP_LOGE("get tokenId failed.");
+        return false;
+    }
+
+    innerBundleUserInfo.accessTokenId = tokenId;
+    auto userIter = userMaps.find(userDataBundleName);
+    if (userIter == userMaps.end()) {
+        std::vector<InnerBundleUserInfo> innerBundleUserInfos = { innerBundleUserInfo };
+        userMaps.emplace(userDataBundleName, innerBundleUserInfos);
+        return true;
+    }
+
+    userMaps.at(userDataBundleName).emplace_back(innerBundleUserInfo);
+    return true;
+}
+
+ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
+{
+    // First, reinstall all preInstall app from preInstall dir
+    std::vector<std::string> preInstallDirs;
+    GetPreInstallDir(preInstallDirs);
+    for (auto preInstallDir : preInstallDirs) {
+        std::vector<std::string> filePaths { preInstallDir };
+        if (!OTAInstallSystemBundle(filePaths, Constants::AppType::SYSTEM_APP)) {
+            APP_LOGE("Reinstall bundle(%{public}s) error.", preInstallDir.c_str());
+            continue;
+        }
+    }
+
+    auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
+    if (installer == nullptr) {
+        APP_LOGE("installer is nullptr");
+        return ResultCode::SYSTEM_ERROR;
+    }
+
+    // Second, reInstall all common install app from install dir
+    std::map<std::string, std::vector<std::string>> hapPathsMap;
+    ScanInstallDir(hapPathsMap);
+    for (auto hapPaths : hapPathsMap) {
+        InstallParam installParam;
+        installParam.userId = Constants::ALL_USERID;
+        installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+        installParam.streamInstallMode = true;
+        sptr<InnerReceiverImpl> innerReceiverImpl(new (std::nothrow) InnerReceiverImpl());
+        installer->Install(hapPaths.second, installParam, innerReceiverImpl);
+    }
+
+    return ResultCode::REINSTALL_OK;
+}
+
+void BMSEventHandler::ScanAndAnalyzeInstallInfos(
+    std::map<std::string, std::vector<InnerBundleInfo>> &installInfos)
+{
+    // Scan the installed directory
+    std::map<std::string, std::vector<std::string>> hapPathsMap;
+    ScanInstallDir(hapPathsMap);
+    AnalyzeHaps(false, hapPathsMap, installInfos);
+
+    // Scan preBundle directory
+    std::vector<std::string> preInstallDirs;
+    GetPreInstallDir(preInstallDirs);
+    AnalyzeHaps(true, preInstallDirs, installInfos);
+}
+
+void BMSEventHandler::ScanInstallDir(
+    std::map<std::string, std::vector<std::string>> &hapPathsMap)
+{
+    APP_LOGD("Scan the installed directory start");
+    std::vector<std::string> bundleNameList;
+    if (!Scan(Constants::BUNDLE_CODE_DIR, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, bundleNameList)) {
+        APP_LOGE("Check the bundle directory(%{public}s) failed", Constants::BUNDLE_CODE_DIR.c_str());
+        return;
+    }
+
+    for (auto bundleName : bundleNameList) {
+        std::vector<std::string> hapPaths;
+        auto appCodePath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
+        if (!Scan(appCodePath, ScanMode::SUB_FILE_FILE, ResultMode::ABSOLUTE_PATH, hapPaths)) {
+            APP_LOGE("Scan the appCodePath(%{public}s) failed", appCodePath.c_str());
+            continue;
+        }
+
+        if (hapPaths.empty()) {
+            APP_LOGD("The directory(%{public}s) scan result is empty", appCodePath.c_str());
+            continue;
+        }
+
+        std::vector<std::string> checkHapPaths = CheckHapPaths(hapPaths);
+        if (hapPathsMap.find(bundleName) != hapPathsMap.end()) {
+            continue;
+        }
+
+        hapPathsMap.emplace(bundleName, checkHapPaths);
+    }
+
+    APP_LOGD("Scan the installed directory end");
+}
+
+std::vector<std::string> BMSEventHandler::CheckHapPaths(
+    const std::vector<std::string> &hapPaths)
+{
+    std::vector<std::string> checkHapPaths;
+    for (auto hapPath : hapPaths) {
+        if (!BundleUtil::CheckFileType(hapPath, Constants::INSTALL_FILE_SUFFIX)) {
+            APP_LOGE("Check hapPath(%{public}s) failed", hapPath.c_str());
+            continue;
+        }
+
+        checkHapPaths.emplace_back(hapPath);
+    }
+
+    return checkHapPaths;
+}
+
+void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs)
+{
+#ifdef USE_PRE_BUNDLE_PROFILE
+    std::set<PreScanInfo> scanInfos;
+    GetBundleDirFromPreBundleProFile(
+        scanInfos, uninstallBundleNames, preBundleConfigInfos);
+    for (auto scanInfo : scanInfos) {
+        bundleDirs.emplace_back(scanInfo.bundleDir);
+    }
+#else
+    std::list<std::string> scanbundleDirs;
+    GetBundleDirFromScan(scanbundleDirs);
+    for (auto& scanbundleDir : scanbundleDirs) {
+        bundleDirs.emplace_back(scanbundleDir);
+    }
+#endif
+}
+
+void BMSEventHandler::AnalyzeHaps(
+    bool isPreInstallApp,
+    const std::map<std::string, std::vector<std::string>> &hapPathsMap,
+    std::map<std::string, std::vector<InnerBundleInfo>> &installInfos)
+{
+    for (auto hapPaths : hapPathsMap) {
+        AnalyzeHaps(isPreInstallApp, hapPaths.second, installInfos);
+    }
+}
+
+void BMSEventHandler::AnalyzeHaps(
+    bool isPreInstallApp,
+    const std::vector<std::string> &bundleDirs,
+    std::map<std::string, std::vector<InnerBundleInfo>> &installInfos)
+{
+    for (auto bundleDir : bundleDirs) {
+        std::unordered_map<std::string, InnerBundleInfo> hapInfos;
+        if (!ParseHapFiles(bundleDir, isPreInstallApp, hapInfos) || hapInfos.empty()) {
+            APP_LOGE("Parse bundleDir(%{public}s) failed", bundleDir.c_str());
+            continue;
+        }
+
+        CollectInstallInfos(hapInfos, installInfos);
+    }
+}
+
+void BMSEventHandler::CollectInstallInfos(
+    const std::unordered_map<std::string, InnerBundleInfo> &hapInfos,
+    std::map<std::string, std::vector<InnerBundleInfo>> &installInfos)
+{
+    for (auto hapInfoIter : hapInfos) {
+        auto bundleName = hapInfoIter.second.GetBundleName();
+        if (installInfos.find(bundleName) == installInfos.end()) {
+            std::vector<InnerBundleInfo> innerBundleInfos;
+            innerBundleInfos.emplace_back(hapInfoIter.second);
+            installInfos.emplace(bundleName, innerBundleInfos);
+            continue;
+        }
+
+        installInfos.at(bundleName).emplace_back(hapInfoIter.second);
+    }
+}
+
+bool BMSEventHandler::CombineBundleInfoAndUserInfo(
+    const std::map<std::string, std::vector<InnerBundleInfo>> &installInfos,
+    const std::map<std::string, std::vector<InnerBundleUserInfo>> &userInfoMaps)
+{
+    APP_LOGD("Combine code information and user data start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is null");
+        return false;
+    }
+
+    if (installInfos.empty() || userInfoMaps.empty()) {
+        APP_LOGE("bundleInfos or userInfos is empty");
+        return false;
+    }
+
+    for (auto hasInstallInfo : installInfos) {
+        auto bundleName = hasInstallInfo.first;
+        auto userIter = userInfoMaps.find(bundleName);
+        if (userIter == userInfoMaps.end()) {
+            APP_LOGE("User data directory missing with bundle %{public}s ", bundleName.c_str());
+            needRebootOta_ = true;
+            continue;
+        }
+
+        for (auto info : hasInstallInfo.second) {
+            SaveInstallInfoToCache(info);
+        }
+
+        for (auto userInfo : userIter->second) {
+            dataMgr->AddInnerBundleUserInfo(bundleName, userInfo);
+        }
+    }
+
+    // Parsing uid, gids and other user information
+    dataMgr->RestoreUidAndGid();
+    // Load all bundle state data from jsonDb
+    dataMgr->LoadAllBundleStateDataFromJsonDb();
+    APP_LOGD("Combine code information and user data end");
+    return true;
+}
+
+void BMSEventHandler::SaveInstallInfoToCache(InnerBundleInfo &info)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is null");
+        return;
+    }
+
+    auto bundleName = info.GetBundleName();
+    auto appCodePath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
+    info.SetAppCodePath(appCodePath);
+
+    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1]
+        + Constants::DATABASE + bundleName;
+    info.SetAppDataBaseDir(dataBaseDir);
+
+    auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
+    info.AddModuleSrcDir(moduleDir);
+    info.AddModuleResPath(moduleDir);
+
+    bool bundleExist = false;
+    InnerBundleInfo dbInfo;
+    {
+        auto &mtx = dataMgr->GetBundleMutex(bundleName);
+        std::lock_guard lock { mtx };
+        bundleExist = dataMgr->GetInnerBundleInfo(bundleName, dbInfo);
+        if (bundleExist) {
+            dataMgr->EnableBundle(bundleName);
+        }
+    }
+
+    if (!bundleExist) {
+        dataMgr->UpdateBundleInstallState(bundleName, InstallState::INSTALL_START);
+        dataMgr->AddInnerBundleInfo(bundleName, info);
+        dataMgr->UpdateBundleInstallState(bundleName, InstallState::INSTALL_SUCCESS);
+        return;
+    }
+
+    auto& hapModuleName = info.GetCurModuleName();
+    std::vector<std::string> dbModuleNames;
+    dbInfo.GetModuleNames(dbModuleNames);
+    auto iter = std::find(dbModuleNames.begin(), dbModuleNames.end(), hapModuleName);
+    if (iter != dbModuleNames.end()) {
+        APP_LOGE("module(%{public}s) has install", hapModuleName.c_str());
+        return;
+    }
+
+    dataMgr->UpdateBundleInstallState(bundleName, InstallState::UPDATING_START);
+    dataMgr->UpdateBundleInstallState(bundleName, InstallState::UPDATING_SUCCESS);
+    dataMgr->AddNewModuleInfo(bundleName, info, dbInfo);
+}
+
+bool BMSEventHandler::Scan(
+    const std::string& dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &resultList)
+{
+    APP_LOGD("Scan the directory(%{public}s) start", dir.c_str());
+    ErrCode result = InstalldClient::GetInstance()->Scan(dir, scanMode, resultMode, resultList);
+    if (result != ERR_OK) {
+        APP_LOGE("Scan the directory(%{public}s) failed", dir.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+void BMSEventHandler::OnBundleBootStart(int32_t userId)
 {
     if (!BundlePermissionMgr::Init()) {
         APP_LOGW("BundlePermissionMgr::Init failed");
     }
-    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
+
 #ifdef USE_PRE_BUNDLE_PROFILE
     ProcessBootBundleInstallFromPreBundleProFile(userId);
 #else
     ProcessBootBundleInstallFromScan(userId);
 #endif
     PerfProfile::GetInstance().Dump();
-    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END);
     BundlePermissionMgr::UnInit();
 }
 
@@ -273,25 +753,20 @@ void BMSEventHandler::SetAllInstallFlag() const
     dataMgr->SetInitialUserFlag(true);
 }
 
-void BMSEventHandler::OnRebootStartScanning(int32_t userId)
+void BMSEventHandler::OnBundleRebootStart(int32_t userId)
 {
     if (!BundlePermissionMgr::Init()) {
         APP_LOGW("BundlePermissionMgr::Init failed");
     }
-    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
+
     ProcessRebootBundle(userId);
-    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END);
     BundlePermissionMgr::UnInit();
 }
 
 void BMSEventHandler::ProcessRebootBundle(int32_t userId)
 {
     APP_LOGD("Process reboot bundle start");
-    if (!LoadAllPreInstallBundleInfos()) {
-        APP_LOGE("Load all preInstall bundleInfos failed.");
-        return;
-    }
-
+    LoadAllPreInstallBundleInfos();
     ProcessRebootBundleInstall();
     ProcessRebootBundleUninstall();
 }
@@ -310,7 +785,7 @@ bool BMSEventHandler::LoadAllPreInstallBundleInfos()
         loadExistData_.emplace(iter.GetBundleName(), iter);
     }
 
-    return true;
+    return !preInstallBundleInfos.empty();
 }
 
 void BMSEventHandler::ProcessRebootBundleInstall()
@@ -373,7 +848,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
     for (auto &scanPathIter : scanPathList) {
         APP_LOGD("reboot scan bundle path: %{public}s ", scanPathIter.c_str());
         std::unordered_map<std::string, InnerBundleInfo> infos;
-        if (!ParseHapFiles(scanPathIter, infos) || infos.empty()) {
+        if (!ParseHapFiles(scanPathIter, true, infos) || infos.empty()) {
             APP_LOGE("obtain bundleinfo failed : %{public}s ", scanPathIter.c_str());
             continue;
         }
@@ -601,10 +1076,9 @@ bool BMSEventHandler::OTAInstallSystemBundle(
     return installer.OTAInstallSystemBundle(filePaths, appType);
 }
 
-bool BMSEventHandler::ParseHapFiles(
-    const std::string &hapFilePath, std::unordered_map<std::string, InnerBundleInfo> &infos)
+bool BMSEventHandler::ParseHapFiles(const std::string &hapFilePath,
+    bool isPreInstallApp, std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     std::vector<std::string> hapFilePathVec { hapFilePath };
     std::vector<std::string> realPaths;
     auto ret = BundleUtil::CheckFilePath(hapFilePathVec, realPaths);
@@ -613,16 +1087,37 @@ bool BMSEventHandler::ParseHapFiles(
         return false;
     }
 
-    BundleParser bundleParser;
-    for (auto realPath : realPaths) {
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
+    ret = CheckMultipleHapsSignInfo(realPaths, hapVerifyResults);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckMultipleHapsSignInfo %{public}s failed", hapFilePath.c_str());
+        return false;
+    }
+
+    BundlePackInfo packInfo;
+    for (uint32_t i = 0; i < realPaths.size(); ++i) {
         InnerBundleInfo innerBundleInfo;
-        ret = bundleParser.Parse(realPath, innerBundleInfo);
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyResults[i].GetProvisionInfo();
+        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
+            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP);
+        if (isSystemApp) {
+            innerBundleInfo.SetAppType(Constants::AppType::SYSTEM_APP);
+        }
+
+        innerBundleInfo.SetIsPreInstallApp(isPreInstallApp);
+        ret = ParseBundleInfo(realPaths[i], innerBundleInfo, packInfo);
         if (ret != ERR_OK) {
             APP_LOGE("parse bundle info failed, error: %{public}d", ret);
             continue;
         }
 
-        infos.emplace(realPath, innerBundleInfo);
+        SetEntryInstallationFree(packInfo, innerBundleInfo);
+        innerBundleInfo.SetProvisionId(provisionInfo.appId);
+        innerBundleInfo.SetAppFeature(provisionInfo.bundleInfo.appFeature);
+        innerBundleInfo.SetAppPrivilegeLevel(provisionInfo.bundleInfo.apl);
+        innerBundleInfo.SetAllowedAcls(provisionInfo.acls.allowedAcls);
+        innerBundleInfo.SetModuleHapPath(realPaths[i]);
+        infos.emplace(realPaths[i], innerBundleInfo);
     }
 
     ret = CheckAppLabelInfo(infos);
@@ -634,10 +1129,96 @@ bool BMSEventHandler::ParseHapFiles(
     return true;
 }
 
+ErrCode BMSEventHandler::CheckMultipleHapsSignInfo(
+    const std::vector<std::string> &bundlePaths,
+    std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes) const
+{
+    if (bundlePaths.empty()) {
+        APP_LOGE("check hap sign info failed due to empty bundlePaths!");
+        return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
+    }
+
+    for (const std::string &bundlePath : bundlePaths) {
+        Security::Verify::HapVerifyResult hapVerifyResult;
+        auto verifyRes = BundleVerifyMgr::HapVerify(bundlePath, hapVerifyResult);
+        if (verifyRes != ERR_OK) {
+            APP_LOGE("hap file verify failed");
+            return verifyRes;
+        }
+        hapVerifyRes.emplace_back(hapVerifyResult);
+    }
+
+    if (hapVerifyRes.empty()) {
+        APP_LOGE("no sign info in the all haps!");
+        return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
+    }
+
+    auto appId = hapVerifyRes[0].GetProvisionInfo().appId;
+    auto invalidAppId =
+        std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(), [&appId](auto &hapVerifyResult) {
+            return appId != hapVerifyResult.GetProvisionInfo().appId;
+        });
+    if (invalidAppId) {
+        APP_LOGE("hap files have different signuature info");
+        return ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE;
+    }
+
+    auto apl = hapVerifyRes[0].GetProvisionInfo().bundleInfo.apl;
+    auto invalidApl =
+        std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(), [&apl](auto &hapVerifyResult) {
+            return apl != hapVerifyResult.GetProvisionInfo().bundleInfo.apl;
+        });
+    if (invalidApl) {
+        APP_LOGE("hap files have different apl info");
+        return ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE;
+    }
+
+    return ERR_OK;
+}
+
+ErrCode BMSEventHandler::ParseBundleInfo(
+    const std::string &bundleFilePath, InnerBundleInfo &info, BundlePackInfo &packInfo) const
+{
+    BundleParser bundleParser;
+    ErrCode result = bundleParser.Parse(bundleFilePath, info);
+    if (result != ERR_OK) {
+        APP_LOGE("parse bundle info failed, error: %{public}d", result);
+        return result;
+    }
+
+    if (!packInfo.GetValid()) {
+        result = bundleParser.ParsePackInfo(bundleFilePath, packInfo);
+        if (result != ERR_OK) {
+            APP_LOGE("parse bundle pack info failed, error: %{public}d", result);
+            return result;
+        }
+
+        info.SetBundlePackInfo(packInfo);
+        packInfo.SetValid(true);
+    }
+
+    return ERR_OK;
+}
+
+void BMSEventHandler::SetEntryInstallationFree(
+    const BundlePackInfo &bundlePackInfo, InnerBundleInfo &innrBundleInfo)
+{
+    if (!bundlePackInfo.GetValid()) {
+        APP_LOGW("no pack.info in the hap file");
+        return;
+    }
+
+    auto packageModule = bundlePackInfo.summary.modules;
+    auto installationFree = std::any_of(packageModule.begin(), packageModule.end(), [&](auto &module) {
+        return module.distro.moduleType == "entry" && module.distro.installationFree;
+    });
+
+    innrBundleInfo.SetEntryInstallationFree(installationFree);
+}
+
 ErrCode BMSEventHandler::CheckAppLabelInfo(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    APP_LOGD("Check APP label");
     ErrCode ret = ERR_OK;
     if (infos.empty()) {
         return ret;
@@ -682,7 +1263,7 @@ ErrCode BMSEventHandler::CheckAppLabelInfo(
             return ERR_APPEXECFWK_INSTALL_APPTYPE_NOT_SAME;
         }
     }
-    APP_LOGD("finish check APP label");
+
     return ret;
 }
 }  // namespace AppExecFwk

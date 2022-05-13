@@ -96,7 +96,6 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleGetBundleStats(MessageParcel &data, MessageParcel &reply);
-
     /**
      * @brief Init private hash map funcMap_.
      */
@@ -108,7 +107,6 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleSetDirApl(MessageParcel &data, MessageParcel &reply);
-
     /**
      * @brief Handles the all GetBundleCachePath function.
      * @param data Indicates the data to be read.
@@ -116,6 +114,8 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleGetBundleCachePath(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleScan(MessageParcel &data, MessageParcel &reply);
 
     using InstalldFunc = bool (InstalldHost::*)(MessageParcel &, MessageParcel &);
     std::unordered_map<uint32_t, InstalldFunc> funcMap_;
