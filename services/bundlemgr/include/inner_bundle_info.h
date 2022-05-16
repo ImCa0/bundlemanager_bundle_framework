@@ -61,12 +61,14 @@ struct InnerModuleInfo {
     std::string moduleDataDir;
     std::string moduleResPath;
     std::string label;
+    std::string hapPath;
     int32_t labelId = 0;
     std::string description;
     int32_t descriptionId = 0;
     std::string mainAbility; // config.json : mainAbility; module.json : mainElement
     std::string entryAbilityKey; // skills contains "action.system.home" and "entity.system.home"
     std::string srcPath;
+    std::string hashValue;
     bool isEntry = false;
     bool installationFree = false;
     // all user's value of isRemovable
@@ -193,6 +195,14 @@ public:
      */
     std::optional<HapModuleInfo> FindHapModuleInfo(
         const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    /**
+     * @brief Get module hashValue.
+     * @param modulePackage Indicates the module package.
+     * @param hapModuleInfo Indicates the hapModuleInfo.
+     * @return
+     */
+    void GetModuleWithHashValue(
+        int32_t flags, const std::string &modulePackage, HapModuleInfo &hapModuleInfo) const;
     /**
      * @brief Find abilityInfo by bundle name and ability name.
      * @param bundleName Indicates the bundle name.
@@ -821,6 +831,7 @@ public:
             innerModuleInfos_.at(currentPackage_).moduleDataDir = moduleDataDir;
         }
     }
+
     void AddModuleResPath(const std::string &moduleSrcDir)
     {
         if (innerModuleInfos_.count(currentPackage_) == 1) {
@@ -841,6 +852,31 @@ public:
                 extensionInfo.second.resourcePath = moduleResPath;
             }
         }
+    }
+
+    void SetModuleHapPath(const std::string &hapPath)
+    {
+        if (innerModuleInfos_.count(currentPackage_) == 1) {
+            innerModuleInfos_.at(currentPackage_).hapPath = hapPath;
+        }
+    }
+
+    const std::string &GetModuleHapPath(const std::string &modulePackage) const
+    {
+        if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
+            return innerModuleInfos_.at(modulePackage).hapPath;
+        }
+
+        return Constants::EMPTY_STRING;
+    }
+
+    const std::string &GetModuleName(const std::string &modulePackage) const
+    {
+        if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
+            return innerModuleInfos_.at(modulePackage).moduleName;
+        }
+
+        return Constants::EMPTY_STRING;
     }
 
     std::vector<DefinePermission> GetDefPermissions() const
@@ -1005,6 +1041,11 @@ public:
         return "";
     }
 
+    std::string GetAppId() const
+    {
+        return baseBundleInfo_.appId;
+    }
+
     void SetAppFeature(const std::string &appFeature)
     {
         appFeature_ = appFeature;
@@ -1069,6 +1110,13 @@ public:
     {
         if (oldInfo.FindModule(currentPackage_)) {
             innerModuleInfos_.at(currentPackage_).moduleDataDir = oldInfo.GetModuleDataDir(currentPackage_);
+        }
+    }
+
+    void SetModuleHashValue(const std::string &hashValue)
+    {
+        if (innerModuleInfos_.count(currentPackage_) == 1) {
+            innerModuleInfos_.at(currentPackage_).hashValue = hashValue;
         }
     }
     /**

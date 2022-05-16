@@ -44,7 +44,7 @@ protected:
         INSTALL_SYSCAP_CHECKED = 10,
         INSTALL_SIGNATURE_CHECKED = 15,
         INSTALL_PARSED = 20,
-        INSTALL_PERMS_REQ = 25,
+        INSTALL_HAP_HASH_PARAM_CHECKED = 25,
         INSTALL_VERSION_AND_BUNDLENAME_CHECKED = 30,
         INSTALL_CREATDIR = 40,
         INSTALL_REMOVE_SANDBOX_APP = 50,
@@ -148,6 +148,12 @@ protected:
         sysEventInfo_.preBundleScene =
             isBootScene ? InstallScene::BOOT : InstallScene::REBOOT;
     }
+    /**
+     * @brief Save hap to install path when install.
+     * @param moveFileMode Indicates the moveFileMode.
+     * @return
+     */
+    void SaveHapToInstallPath(bool moveFileMode);
 
 private:
     /**
@@ -343,6 +349,15 @@ private:
         const Constants::AppType appType, std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
         std::unordered_map<std::string, InnerBundleInfo> &infos);
     /**
+     * @brief To check the hap hash param.
+     * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
+     * @param hashParams .Indicates all hashParams in installParam.
+     * @return Returns ERR_OK if haps checking successfully; returns error code otherwise.
+     */
+    ErrCode CheckHapHashParams(
+        std::unordered_map<std::string, InnerBundleInfo> &infos,
+        std::map<std::string, std::string> hashParams);
+    /**
      * @brief To check the version code and bundleName in all haps.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
      * @return Returns ERR_OK if haps checking successfully; returns error code otherwise.
@@ -472,6 +487,14 @@ private:
      * @return
      */
     void SaveOldRemovableInfo(InnerModuleInfo &newModuleInfo, InnerBundleInfo &oldInfo, bool existModule);
+    /**
+     * @brief Save hap path to records.
+     * @param isPreInstallApp Indicates isPreInstallApp or not.
+     * @param infos Indicates all innerBundleInfo for all haps need to be installed.
+     * @return
+     */
+    void SaveHapPathToRecords(
+        bool isPreInstallApp, const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void OnSingletonChange();
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
@@ -499,6 +522,7 @@ private:
     int32_t userId_ = Constants::INVALID_USERID;
     bool hasInstalledInUser_ = false;
     SingletonState singletonState_ = SingletonState::DEFAULT;
+    std::map<std::string, std::string> hapPathRecords_;
     // used to record system event infos
     EventInfo sysEventInfo_;
 

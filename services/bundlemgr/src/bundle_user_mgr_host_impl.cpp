@@ -17,6 +17,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
+#include "bundle_permission_mgr.h"
 #include "bundle_promise.h"
 #include "bundle_util.h"
 #include "hitrace_meter.h"
@@ -58,7 +59,7 @@ private:
 
 void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 {
-    BYTRACE(BYTRACE_TAG_APP);
+    HITRACE_METER(HITRACE_TAG_APP);
     APP_LOGD("CreateNewUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     CheckInitialUser();
@@ -85,6 +86,9 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
     g_installedHapNum = 0;
     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
     int32_t totalHapNum = static_cast<int32_t>(preInstallBundleInfos.size());
+    if (!BundlePermissionMgr::Init()) {
+        APP_LOGW("BundlePermissionMgr::Init failed");
+    }
     // Read apps installed by other users that are visible to all users
     for (const auto &info : preInstallBundleInfos) {
         InstallParam installParam;
@@ -103,12 +107,13 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
     if (userId == Constants::START_USERID) {
         DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
     }
+    BundlePermissionMgr::UnInit();
     APP_LOGD("CreateNewUser end userId: (%{public}d)", userId);
 }
 
 void BundleUserMgrHostImpl::RemoveUser(int32_t userId)
 {
-    BYTRACE(BYTRACE_TAG_APP);
+    HITRACE_METER(HITRACE_TAG_APP);
     APP_LOGD("RemoveUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     auto dataMgr = GetDataMgrFromService();

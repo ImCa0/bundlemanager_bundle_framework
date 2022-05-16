@@ -42,6 +42,18 @@
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
+namespace {
+std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
+{
+    return info.GetAppCodePath() + Constants::PATH_SEPARATOR
+        + moduleName + Constants::INSTALL_FILE_SUFFIX;
+}
+
+std::string GetHapPath(const InnerBundleInfo &info)
+{
+    return GetHapPath(info, info.GetModuleName(info.GetCurrentModulePackage()));
+}
+}
 
 BaseBundleInstaller::BaseBundleInstaller()
 {
@@ -63,7 +75,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
 ErrCode BaseBundleInstaller::InstallBundle(
     const std::vector<std::string> &bundlePaths, const InstallParam &installParam, const Constants::AppType appType)
 {
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to process bundle install");
 
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
@@ -127,7 +139,9 @@ ErrCode BaseBundleInstaller::Recover(
 {
     APP_LOGD("begin to process bundle recover by bundleName, which is %{public}s.", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
-
+    if (!BundlePermissionMgr::Init()) {
+        APP_LOGW("BundlePermissionMgr::Init failed");
+    }
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessRecover(bundleName, installParam, uid);
     if (installParam.needSendEvent && dataMgr_ && !bundleName_.empty() && !modulePackage_.empty()) {
@@ -148,6 +162,7 @@ ErrCode BaseBundleInstaller::Recover(
         sysEventInfo_.preBundleScene,
         result);
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
+    BundlePermissionMgr::UnInit();
     APP_LOGD("finish to process %{public}s bundle recover", bundleName.c_str());
     return result;
 }
@@ -279,7 +294,7 @@ void BaseBundleInstaller::CheckEnableRemovable(std::unordered_map<std::string, I
 ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid)
 {
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("InnerProcessBundleInstall with bundleName %{public}s, userId is %{public}d", bundleName_.c_str(),
         userId_);
     if (installParam.needSavePreInstallInfo) {
@@ -467,6 +482,11 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT(result, "parse haps file failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
+    // check hap hash param
+    result = CheckHapHashParams(newInfos, installParam.hashParams);
+    CHECK_RESULT(result, "check hap hash param failed %{public}d");
+    UpdateInstallerState(InstallerState::INSTALL_HAP_HASH_PARAM_CHECKED);          // ---- 25%
+
     // check versioncode and bundleName
     result = CheckAppLabelInfo(newInfos);
     CHECK_RESULT(result, "verisoncode or bundleName is different in all haps %{public}d");
@@ -502,6 +522,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
 
+    SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
@@ -1328,6 +1349,13 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         APP_LOGE("fail to extrace module dir, error is %{public}d", result);
         return result;
     }
+
+    if (info.IsPreInstallApp()) {
+        info.SetModuleHapPath(modulePath_);
+    } else {
+        info.SetModuleHapPath(GetHapPath(info));
+    }
+
     auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
@@ -1381,6 +1409,13 @@ ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
     auto result = RemoveModuleDir(moduleDir);
     if (result != ERR_OK) {
         APP_LOGE("fail to remove module dir, error is %{public}d", result);
+        return result;
+    }
+
+    // remove hap
+    result = RemoveModuleDir(GetHapPath(info, info.GetModuleName(modulePackage)));
+    if (result != ERR_OK) {
+        APP_LOGE("fail to remove module hap, error is %{public}d", result);
         return result;
     }
 
@@ -1457,6 +1492,7 @@ ErrCode BaseBundleInstaller::ExtractModuleFiles(const InnerBundleInfo &info, con
         APP_LOGE("extract module files failed, error is %{public}d", result);
         return result;
     }
+
     return ERR_OK;
 }
 
@@ -1474,7 +1510,7 @@ ErrCode BaseBundleInstaller::RenameModuleDir(const InnerBundleInfo &info) const
 
 ErrCode BaseBundleInstaller::CheckSysCap(const std::vector<std::string> &bundlePaths)
 {
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("check hap syscaps start.");
     if (bundlePaths.empty()) {
         APP_LOGE("check hap syscaps failed due to empty bundlePaths!");
@@ -1508,7 +1544,7 @@ ErrCode BaseBundleInstaller::CheckSysCap(const std::vector<std::string> &bundleP
 ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(const std::vector<std::string> &bundlePaths,
     const InstallParam &installParam, std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes) const
 {
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Check multiple haps signInfo");
     if (bundlePaths.empty()) {
         APP_LOGE("check hap sign info failed due to empty bundlePaths!");
@@ -1556,7 +1592,7 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
     std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    BYTRACE_NAME(BYTRACE_TAG_APP, __PRETTY_FUNCTION__);
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Parse hap file");
     ErrCode result = ERR_OK;
     BundlePackInfo packInfo;
@@ -1599,6 +1635,45 @@ ErrCode BaseBundleInstaller::ParseHapFiles(const std::vector<std::string> &bundl
     }
     APP_LOGD("finish parse hap file");
     return result;
+}
+
+ErrCode BaseBundleInstaller::CheckHapHashParams(
+    std::unordered_map<std::string, InnerBundleInfo> &infos,
+    std::map<std::string, std::string> hashParams)
+{
+    if (hashParams.empty()) {
+        APP_LOGD("hashParams is empty");
+        return ERR_OK;
+    }
+
+    std::vector<std::string> hapModuleNames;
+    for (auto &info : infos) {
+        std::vector<std::string> moduleNames;
+        info.second.GetModuleNames(moduleNames);
+        if (moduleNames.empty()) {
+            APP_LOGE("hap(%{public}s) moduleName is empty", info.first.c_str());
+            return ERR_APPEXECFWK_INSTALL_FAILED_MODULE_NAME_EMPTY;
+        }
+
+        if (std::find(hapModuleNames.begin(), hapModuleNames.end(), moduleNames[0]) != hapModuleNames.end()) {
+            APP_LOGE("hap moduleName(%{public}s) duplicate", moduleNames[0].c_str());
+            return ERR_APPEXECFWK_INSTALL_FAILED_MODULE_NAME_DUPLICATE;
+        }
+
+        hapModuleNames.emplace_back(moduleNames[0]);
+        auto hashParamIter = hashParams.find(moduleNames[0]);
+        if (hashParamIter != hashParams.end()) {
+            info.second.SetModuleHashValue(hashParamIter->second);
+            hashParams.erase(hashParamIter);
+        }
+    }
+
+    if (!hashParams.empty()) {
+        APP_LOGE("Some hashParam moduleName is not exist in hap moduleNames");
+        return ERR_APPEXECFWK_INSTALL_FAILED_CHECK_HAP_HASH_PARAM;
+    }
+
+    return ERR_OK;
 }
 
 ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos)
@@ -1973,6 +2048,43 @@ ErrCode BaseBundleInstaller::CheckHapModleOrType(const InnerBundleInfo &innerBun
         }
     }
     return ERR_OK;
+}
+
+void BaseBundleInstaller::SaveHapPathToRecords(
+    bool isPreInstallApp, const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (isPreInstallApp) {
+        APP_LOGD("PreInstallApp do not need to save hap path to record");
+        return;
+    }
+
+    for (const auto &item : infos) {
+        auto hapPathIter = hapPathRecords_.find(item.first);
+        if (hapPathIter == hapPathRecords_.end()) {
+            hapPathRecords_.emplace(item.first, GetHapPath(item.second));
+        }
+    }
+}
+
+void BaseBundleInstaller::SaveHapToInstallPath(bool moveFileMode)
+{
+    for (const auto &hapPathRecord : hapPathRecords_) {
+        APP_LOGD("Save from(%{public}s) to(%{public}s)",
+            hapPathRecord.first.c_str(), hapPathRecord.second.c_str());
+        if (moveFileMode) {
+            if (!BundleUtil::RenameFile(hapPathRecord.first, hapPathRecord.second)) {
+                APP_LOGE("Move hap to install path failed");
+                return;
+            }
+
+            continue;
+        }
+
+        if (!BundleUtil::CopyFile(hapPathRecord.first, hapPathRecord.second)) {
+            APP_LOGE("Copy hap to install path failed");
+            return;
+        }
+    }
 }
 
 void BaseBundleInstaller::SetEntryInstallationFree(const BundlePackInfo &bundlePackInfo,

@@ -4,7 +4,7 @@
     "version": "3.1",
     "license": "Apache 2.0",
     "segment": {
-        "destPath": "foundation/appexecfwk/standard"
+        "destPath": "foundation/bundlemanager/bundle_framework"
     },
     "component": {
         "name": "bundle_framework",
@@ -18,7 +18,7 @@
             "bundle_framework_free_install"
         ],
         "hisysevent_config": [
-            "//foundation/appexecfwk/standard/hisysevent.yaml"
+            "//foundation/bundlemanager/bundle_framework/hisysevent.yaml"
         ],
         "adapted_system_type": [
             "standard"
@@ -58,20 +58,12 @@
         },
         "build": {
             "sub_component": [
-                "//foundation/appexecfwk/standard/common:common_target",
-                "//foundation/appexecfwk/standard/interfaces/inner_api/appexecfwk_base:appexecfwk_base",
-                "//foundation/appexecfwk/standard/interfaces/inner_api/appexecfwk_core:appexecfwk_core",
-                "//foundation/appexecfwk/standard/sa_profile:appexecfwk_sa_profile",
-                "//foundation/appexecfwk/standard/services/bundlemgr:bms_target",
-                "//foundation/appexecfwk/standard/interfaces/kits/js:napi_packages",
-                "//foundation/appexecfwk/standard/interfaces/kits/native/bundle:bundle_ndk",
-                "//foundation/appexecfwk/standard/test/resource/bmssystemtestability/abilitySrc:bms_system_test_app",
-                "//foundation/appexecfwk/standard/tools/zip:tools_zip"
+                "//foundation/bundlemanager/bundle_framework:bms_target"
             ],
             "inner_kits": [
                 {
                     "header": {
-                      "header_base": "//foundation/appexecfwk/standard/interfaces/inner_api/appexecfwk_base/include",
+                      "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_base/include",
                       "header_files": [
                         "ability_info.h",
                         "appexecfwk_errors.h",
@@ -79,11 +71,11 @@
                         "bundle_info.h"
                       ]
                     },
-                    "name": "//foundation/appexecfwk/standard/interfaces/inner_api/appexecfwk_base:appexecfwk_base"
+                    "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_base:appexecfwk_base"
                   },
                   {
                     "header": {
-                      "header_base": "//foundation/appexecfwk/standard/interfaces/inner_api/appexecfwk_core/include",
+                      "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_core/include",
                       "header_files": [
                         "bundlemgr/bundle_installer_interface.h",
                         "bundlemgr/bundle_mgr_interface.h",
@@ -92,16 +84,11 @@
                         "bundlemgr/status_receiver_interface.h"
                       ]
                     },
-                    "name": "//foundation/appexecfwk/standard/interfaces/inner_api/appexecfwk_core:appexecfwk_core"
+                    "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_core:appexecfwk_core"
                   }
             ],
             "test": [
-                "//foundation/appexecfwk/standard/services/bundlemgr/test:unittest",
-                "//foundation/appexecfwk/standard/services/test/moduletest/common/bms:moduletest",
-                "//foundation/appexecfwk/standard/test/benchmarktest:benchmarktest",
-                "//foundation/appexecfwk/standard/test/fuzztest:fuzztest",
-                "//foundation/appexecfwk/standard/test/systemtest/common/bms:systemtest_bms",
-                "//foundation/appexecfwk/standard/tools/zip/test:unittest"
+                "//foundation/bundlemanager/bundle_framework:test_target"
             ]
         }
     }
