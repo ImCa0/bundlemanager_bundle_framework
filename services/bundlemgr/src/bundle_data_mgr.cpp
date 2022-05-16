@@ -1073,7 +1073,12 @@ bool BundleDataMgr::GetBundleInfos(
         BundleInfo bundleInfo;
         int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
         innerBundleInfo.GetBundleInfo(flags, bundleInfo, responseUserId);
-        bundleInfos.emplace_back(bundleInfo);
+        try {
+            bundleInfos.emplace_back(bundleInfo);
+        } catch (std::bad_alloc) {
+            APP_LOGE("low memory, can't allocate memory for BundleInfo.");
+            return false;
+        }
         find = true;
     }
     APP_LOGD("get bundleInfos result(%{public}d) in user(%{public}d).", find, userId);
@@ -1511,7 +1516,12 @@ bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
         APP_LOGE("bundleName: %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
-    info = innerBundleInfo;
+    try {
+        info = innerBundleInfo;
+    } catch (std::bad_alloc) {
+        APP_LOGE("low memory, can't allocate memory for InnerBundleInfo.");
+        return false;
+    }
     return true;
 }
 
