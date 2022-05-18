@@ -2499,6 +2499,42 @@ bool BundleMgrProxy::GetAllDependentModuleNames(const std::string &bundleName, c
     return true;
 }
 
+std::string BundleMgrProxy::GetStringById(
+    const std::string &bundleName, const std::string &moduleName, uint32_t resId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("GetStringById %{public}s", bundleName.c_str());
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("fail to GetStringById due to params empty");
+        return "";
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetStringById due to write InterfaceToken fail");
+        return "";
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetStringById due to write bundleName fail");
+        return "";
+    }
+
+    if (!data.WriteString(moduleName)) {
+        APP_LOGE("fail to GetStringById due to write moduleName fail");
+        return "";
+    }
+    if (!data.WriteUint32(resId)) {
+        APP_LOGE("fail to GetStringById due to write resId fail");
+        return "";
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::GET_STRING_BY_ID, data, reply)) {
+        APP_LOGE("fail to GetStringById from server");
+        return "";
+    }
+    return reply.ReadString();
+}
+
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
 {

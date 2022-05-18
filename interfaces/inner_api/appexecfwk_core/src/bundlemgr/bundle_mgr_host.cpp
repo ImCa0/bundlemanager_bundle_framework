@@ -316,6 +316,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case IBundleMgr::Message::GET_SANDBOX_APP_BUNDLE_INFO:
             errCode = HandleGetSandboxBundleInfo(data, reply);
             break;
+        case IBundleMgr::Message::GET_STRING_BY_ID:
+            errCode = HandleGetStringById(data, reply);
+            break;
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
@@ -1860,6 +1863,21 @@ ErrCode BundleMgrHost::HandleGetSandboxBundleInfo(Parcel &data, Parcel &reply)
     }
     if (res == ERR_OK && !reply.WriteParcelable(&info)) {
         return ERR_APPEXECFWK_SANDBOX_INSTALL_WRITE_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetStringById(Parcel &data, Parcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+    uint32_t resId = data.ReadUint32();
+    APP_LOGD("bundleName %{public}s, moduleName %{public}s", bundleName.c_str(), moduleName.c_str());
+    std::string label = GetStringById(bundleName, moduleName, resId);
+    if (!reply.WriteString(label)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
 }

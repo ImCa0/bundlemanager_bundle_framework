@@ -2943,6 +2943,32 @@ bool BundleDataMgr::GetAllDependentModuleNames(const std::string &bundleName, co
     return true;
 }
 
+std::string BundleDataMgr::GetStringById(const std::string &bundleName, const std::string &moduleName, uint32_t resId)
+{
+    APP_LOGD("GetStringById bundleName: %{public}s, moduleName: %{public}s",
+        bundleName.c_str(), moduleName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return Constants::EMPTY_STRING;
+    }
+    BundleInfo bundleInfo;
+    infoItem->second.GetBundleInfo(GET_BUNDLE_DEFAULT, bundleInfo);
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return Constants::EMPTY_STRING;
+    }
+    std::string label;
+    OHOS::Global::Resource::RState errval = resourceManager->GetStringById(resId, label);
+    if (errval != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetStringById failed");
+        return Constants::EMPTY_STRING;
+    }
+    return label;
+}
+
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 std::shared_ptr<Media::PixelMap> BundleDataMgr::LoadImageFile(const std::string &path) const
 {
