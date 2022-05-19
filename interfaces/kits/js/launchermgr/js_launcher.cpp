@@ -584,7 +584,8 @@ static napi_value JSLauncherServiceOff(napi_env env, napi_callback_info info)
         } else if ((i == INDEX_ONE) && (valueType == napi_function))  {
             napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
         } else {
-            NAPI_ASSERT(env, false, "type mismatch");
+            asyncCallbackInfo->err = OPERATION_TYPE_MIAMATCH;
+            asyncCallbackInfo->message = "type mismatch";
         }
     }
 
