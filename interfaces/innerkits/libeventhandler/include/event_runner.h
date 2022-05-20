@@ -26,7 +26,7 @@ namespace OHOS {
 namespace AppExecFwk {
 class EventInnerRunner;
 
-class EventRunner final {
+class OHOS_EXPORT EventRunner final {
 public:
     EventRunner() = delete;
     ~EventRunner();
@@ -38,7 +38,7 @@ public:
      * @param inNewThread True if create new thread to start the 'EventRunner' automatically.
      * @return Returns shared pointer of the new 'EventRunner'.
      */
-    static std::shared_ptr<EventRunner> Create(bool inNewThread = true);
+    static OHOS_EXPORT std::shared_ptr<EventRunner> Create(bool inNewThread = true);
 
     /**
      * Create new 'EventRunner' and start to run in a new thread.
@@ -46,7 +46,7 @@ public:
      * @param threadName Thread name of the new created thread.
      * @return Returns shared pointer of the new 'EventRunner'.
      */
-    static std::shared_ptr<EventRunner> Create(const std::string &threadName);
+    static OHOS_EXPORT std::shared_ptr<EventRunner> Create(const std::string &threadName);
 
     /**
      * Create new 'EventRunner' and start to run in a new thread.
@@ -55,7 +55,7 @@ public:
      * @param threadName Thread name of the new created thread.
      * @return Returns shared pointer of the new 'EventRunner'.
      */
-    static inline std::shared_ptr<EventRunner> Create(const char *threadName)
+    static OHOS_EXPORT inline std::shared_ptr<EventRunner> Create(const char *threadName)
     {
         return Create((threadName != nullptr) ? std::string(threadName) : std::string());
     }
@@ -65,7 +65,7 @@ public:
      *
      * @return Returns shared pointer of the current 'EventRunner'.
      */
-    static std::shared_ptr<EventRunner> Current();
+    static OHOS_EXPORT std::shared_ptr<EventRunner> Current();
 
     /**
      * Start to run the 'EventRunner'. Only used for the 'EventRunner' which is not running in new thread.
@@ -106,7 +106,7 @@ public:
      *
      * @return Return current event queue.
      */
-    static std::shared_ptr<EventQueue> GetCurrentEventQueue();
+    static OHOS_EXPORT std::shared_ptr<EventQueue> GetCurrentEventQueue();
 
     /**
      * Print out the internal information about an object in the specified format,
@@ -190,7 +190,7 @@ public:
      *
      * @return Returns the EventRunner for the main thread of the application.
      */
-    static std::shared_ptr<EventRunner> GetMainEventRunner();
+    static OHOS_EXPORT std::shared_ptr<EventRunner> GetMainEventRunner();
 
 private:
     explicit EventRunner(bool deposit);

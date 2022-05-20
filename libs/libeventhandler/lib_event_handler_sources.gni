@@ -24,4 +24,12 @@ lib_event_handler_sources = [
   "${libs_path}/libeventhandler/src/none_io_waiter.cpp",
 ]
 
+if (current_os == "mingw") {
+  lib_event_handler_sources -=
+      [ "${libs_path}/libeventhandler/src/epoll_io_waiter.cpp" ]
+
+  lib_event_handler_sources +=
+      [ "${libs_path}/libeventhandler/src/epoll_io_waiter_mingw.cpp" ]
+}
+
 event_handler_log_domain_defines = [ "LOG_DOMAIN=0xD001130" ]
