@@ -27,11 +27,23 @@ ohos_shared_library("libeventhandler") {
 
   public_configs = [ ":public_libeventhandler_config" ]
 
-  external_deps = [
-    "hichecker_native:libhichecker",
-    "hitrace_native:libhitrace",
-    "hiviewdfx_hilog_native:libhilog",
-  ]
+  deps = []
+
+  if (current_os != "mingw") {
+    external_deps = [
+      "hichecker_native:libhichecker",
+      "hitrace_native:libhitrace",
+      "hiviewdfx_hilog_native:libhilog",
+    ]
+  } else {
+    deps += [
+      "//base/hiviewdfx/hichecker/interfaces/native/innerkits:libhichecker",
+      "//base/hiviewdfx/hilog/interfaces/native/innerkits:libhilog",
+      "//base/hiviewdfx/hitrace/interfaces/native/innerkits:libhitrace",
+      "//third_party/libuv:uv",
+    ]
+  }
+
   subsystem_name = "appexecfwk"
   part_name = "eventhandler"
 }

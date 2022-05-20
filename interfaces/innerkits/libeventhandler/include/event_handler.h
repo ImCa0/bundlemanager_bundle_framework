@@ -30,7 +30,7 @@ enum class EventType {
 template<typename T>
 class ThreadLocalData;
 
-class EventHandler : public std::enable_shared_from_this<EventHandler> {
+class OHOS_EXPORT EventHandler : public std::enable_shared_from_this<EventHandler> {
 public:
     using CallbackTimeout = std::function<void()>;
     using Callback = InnerEvent::Callback;

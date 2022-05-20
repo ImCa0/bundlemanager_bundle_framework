@@ -37,7 +37,7 @@ class EventHandler;
 
 const std::string LINE_SEPARATOR = "\n";
 
-class InnerEvent final {
+class OHOS_EXPORT InnerEvent final {
 public:
     using Clock = std::chrono::steady_clock;
     using TimePoint = std::chrono::time_point<Clock>;
@@ -63,7 +63,7 @@ public:
      * @param param Basic parameter of the event, default is 0.
      * @return Returns the pointer of InnerEvent instance.
      */
-    static Pointer Get(uint32_t innerEventId, int64_t param = 0);
+    static OHOS_EXPORT Pointer Get(uint32_t innerEventId, int64_t param = 0);
 
     /**
      * Get InnerEvent instance from pool.
@@ -74,7 +74,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T>
-    static inline Pointer Get(uint32_t innerEventId, const std::shared_ptr<T> &object, int64_t param = 0)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, const std::shared_ptr<T> &object, int64_t param = 0)
     {
         auto event = Get(innerEventId, param);
         event->SaveSharedPtr(object);
@@ -90,7 +90,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T>
-    static inline Pointer Get(uint32_t innerEventId, const std::weak_ptr<T> &object, int64_t param = 0)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, const std::weak_ptr<T> &object, int64_t param = 0)
     {
         auto event = Get(innerEventId, param);
         event->SaveSharedPtr(object);
@@ -106,7 +106,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T, typename D>
-    static inline Pointer Get(uint32_t innerEventId, std::unique_ptr<T, D> &&object, int64_t param = 0)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, std::unique_ptr<T, D> &&object, int64_t param = 0)
     {
         auto event = Get(innerEventId, param);
         event->SaveUniquePtr(object);
@@ -122,7 +122,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T, typename D>
-    static inline Pointer Get(uint32_t innerEventId, std::unique_ptr<T, D> &object, int64_t param = 0)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, std::unique_ptr<T, D> &object, int64_t param = 0)
     {
         auto event = Get(innerEventId, param);
         event->SaveUniquePtr(object);
@@ -138,7 +138,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T>
-    static inline Pointer Get(uint32_t innerEventId, int64_t param, const std::shared_ptr<T> &object)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, int64_t param, const std::shared_ptr<T> &object)
     {
         auto event = Get(innerEventId, param);
         event->SaveSharedPtr(object);
@@ -154,7 +154,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T>
-    static inline Pointer Get(uint32_t innerEventId, int64_t param, const std::weak_ptr<T> &object)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, int64_t param, const std::weak_ptr<T> &object)
     {
         auto event = Get(innerEventId, param);
         event->SaveSharedPtr(object);
@@ -170,7 +170,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T, typename D>
-    static inline Pointer Get(uint32_t innerEventId, int64_t param, std::unique_ptr<T, D> &&object)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, int64_t param, std::unique_ptr<T, D> &&object)
     {
         auto event = Get(innerEventId, param);
         event->SaveUniquePtr(object);
@@ -186,7 +186,7 @@ public:
      * @return Returns the pointer of InnerEvent instance.
      */
     template<typename T, typename D>
-    static inline Pointer Get(uint32_t innerEventId, int64_t param, std::unique_ptr<T, D> &object)
+    static OHOS_EXPORT inline Pointer Get(uint32_t innerEventId, int64_t param, std::unique_ptr<T, D> &object)
     {
         auto event = Get(innerEventId, param);
         event->SaveUniquePtr(object);
@@ -200,14 +200,14 @@ public:
      * @param name Name of task.
      * @return Returns the pointer of InnerEvent instance, if callback is invalid, returns nullptr object.
      */
-    static Pointer Get(const Callback &callback, const std::string &name = std::string());
+    static OHOS_EXPORT Pointer Get(const Callback &callback, const std::string &name = std::string());
 
     /**
      * Get InnerEvent instance from pool.
      *
      * @return Returns the pointer of InnerEvent instance
      */
-    static Pointer Get();
+    static OHOS_EXPORT Pointer Get();
 
     /**
      * Get owner of the event.

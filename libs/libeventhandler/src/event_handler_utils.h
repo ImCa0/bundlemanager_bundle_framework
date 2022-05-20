@@ -25,6 +25,10 @@
 #include "hitrace/trace.h"
 #include "inner_event.h"
 
+#ifdef OS_mingw
+#define strerror_r(err, buf, len) strerror_s((buf), (len), (err))
+#endif
+
 #define DEFINE_HILOG_LABEL(name) static constexpr OHOS::HiviewDFX::HiLogLabel LOG_LABEL = {LOG_CORE, LOG_DOMAIN, name}
 
 #define HILOGE(...) OHOS::HiviewDFX::HiLog::Error(LOG_LABEL, ##__VA_ARGS__)
