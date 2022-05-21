@@ -677,6 +677,15 @@ public:
      */
     virtual bool SetModuleUpgradeFlag(
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
+    /**
+     * @brief Obtains the label based on a given bundle name, module name and redId.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param moduleName Indicates the module name to be queried.
+     * @param resId Indicates the resource id to be queried.
+     * @return Returns the specified label value.
+     */
+    virtual std::string GetStringById(
+        const std::string &bundleName, const std::string &moduleName, uint32_t resId) override;
 
 private:
     /**

@@ -1531,6 +1531,11 @@ public:
         baseApplicationInfo_.fingerprint = fingerprint;
     }
 
+    const std::map<std::string, InnerModuleInfo>& GetInnerModuleInfos() const
+    {
+        return innerModuleInfos_;
+    }
+
 private:
     void GetBundleWithAbilities(
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;

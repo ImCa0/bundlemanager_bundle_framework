@@ -235,7 +235,11 @@ ohos_shared_library("libbms") {
 
   if (global_resmgr_enable) {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]
-    external_deps += [ "resource_management:global_resmgr" ]
+    external_deps += [
+      "i18n:intl_util",
+      "resource_management:global_resmgr",
+    ]
+    deps += [ "//third_party/icu/icu4c:shared_icuuc" ]
   }
 
   if (hicollie_enable) {

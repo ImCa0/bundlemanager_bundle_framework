@@ -36,6 +36,10 @@
 #endif
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
+#ifdef GLOBAL_RESMGR_ENABLE
+#include "locale_config.h"
+#include "locale_info.h"
+#endif
 #include "nlohmann/json.hpp"
 #include "free_install_params.h"
 #include "singleton.h"
@@ -1301,14 +1305,13 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
     if ((*ability).labelId == 0) {
         return (*ability).label;
     }
-    std::string abilityLabel;
-    BundleInfo bundleInfo;
-    innerBundleInfo.GetBundleInfo(0, bundleInfo, GetUserIdByCallingUid());
-    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(innerBundleInfo.GetInnerModuleInfos(), moduleName);
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
         return Constants::EMPTY_STRING;
     }
+    std::string abilityLabel;
     OHOS::Global::Resource::RState errval =
         resourceManager->GetStringById(static_cast<uint32_t>((*ability).labelId), abilityLabel);
     if (errval != OHOS::Global::Resource::RState::SUCCESS) {
@@ -1763,10 +1766,8 @@ std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std
         APP_LOGE("abilityName:%{public}s not find", abilityName.c_str());
         return nullptr;
     }
-    BundleInfo bundleInfo;
-    int32_t flags = 0;
-    infoItem->second.GetBundleInfo(flags, bundleInfo, GetUserId());
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(infoItem->second.GetInnerModuleInfos(), moduleName);
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
         return nullptr;
@@ -2835,12 +2836,15 @@ void BundleDataMgr::GetAllUriPrefix(std::vector<std::string> &uriPrefixList, int
 
 #ifdef GLOBAL_RESMGR_ENABLE
 std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
-    const AppExecFwk::BundleInfo &bundleInfo) const
+    const std::map<std::string, InnerModuleInfo> &innerModuleInfos, const std::string moduleName) const
 {
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
-    for (auto moduleResPath : bundleInfo.moduleResPaths) {
-        if (!moduleResPath.empty()) {
-            APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{private}s", moduleResPath.c_str());
+    for (auto& item : innerModuleInfos) {
+        std::string moduleResPath;
+        if (moduleName.empty() || moduleName == item.second.moduleName) {
+            moduleResPath = item.second.moduleResPath;
+        }
+        if (moduleResPath.empty()) {
             if (!resourceManager->AddResource(moduleResPath.c_str())) {
                 APP_LOGE("DistributedBms::InitResourceManager AddResource failed");
             }
@@ -2848,7 +2852,9 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
     }
 
     std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
-    resConfig->SetLocaleInfo("zh", "Hans", "CN");
+    UErrorCode status = U_ZERO_ERROR;
+    icu::Locale locale = icu::Locale::forLanguageTag(Global::I18n::LocaleConfig::GetSystemLanguage(), status);
+    resConfig->SetLocaleInfo(locale);
     resourceManager->UpdateResConfig(*resConfig);
     return resourceManager;
 }
@@ -2941,6 +2947,36 @@ bool BundleDataMgr::GetAllDependentModuleNames(const std::string &bundleName, co
     const InnerBundleInfo &innerBundleInfo = item->second;
     dependentModuleNames = innerBundleInfo.GetAllDependentModuleNames(moduleName);
     return true;
+}
+
+std::string BundleDataMgr::GetStringById(const std::string &bundleName, const std::string &moduleName, uint32_t resId)
+{
+    APP_LOGD("GetStringById bundleName: %{public}s, moduleName: %{public}s",
+        bundleName.c_str(), moduleName.c_str());
+#ifdef GLOBAL_RESMGR_ENABLE
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return Constants::EMPTY_STRING;
+    }
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(infoItem->second.GetInnerModuleInfos(), moduleName);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return Constants::EMPTY_STRING;
+    }
+    std::string label;
+    OHOS::Global::Resource::RState errval = resourceManager->GetStringById(resId, label);
+    if (errval != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetStringById failed");
+        return Constants::EMPTY_STRING;
+    }
+    return label;
+#else
+    APP_LOGW("GLOBAL_RESMGR_ENABLE is false");
+    return Constants::EMPTY_STRING;
+#endif
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS

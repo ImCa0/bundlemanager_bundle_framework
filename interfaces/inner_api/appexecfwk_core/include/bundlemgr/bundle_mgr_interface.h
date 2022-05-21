@@ -957,6 +957,18 @@ public:
     {
         return false;
     }
+    /**
+     * @brief Obtains the label based on a given bundle name, module name and redId.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param moduleName Indicates the module name to be queried.
+     * @param resId Indicates the resource id to be queried.
+     * @return Returns the specified label value.
+     */
+    virtual std::string GetStringById(
+        const std::string &bundleName, const std::string &moduleName, uint32_t resId)
+    {
+        return "";
+    }
 
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
@@ -1042,6 +1054,7 @@ public:
         IMPLICIT_QUERY_INFO_BY_PRIORITY,
         GET_ALL_DEPENDENT_MODULE_NAMES,
         GET_SANDBOX_APP_BUNDLE_INFO,
+        GET_STRING_BY_ID,
     };
 };
 }  // namespace AppExecFwk
