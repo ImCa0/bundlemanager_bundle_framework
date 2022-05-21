@@ -718,7 +718,7 @@ public:
     std::shared_ptr<BundleSandboxDataMgr> GetSandboxDataMgr() const;
     void StoreSandboxPersistentInfo(const std::string &bundleName, const SandboxAppPersistentInfo &info);
     void DeleteSandboxPersistentInfo(const std::string &bundleName, const SandboxAppPersistentInfo &info);
-
+    std::string GetStringById(const std::string &bundleName, const std::string &moduleName, u_int32_t resId);
 private:
     /**
      * @brief Init transferStates.
@@ -785,7 +785,7 @@ private:
         std::vector<ExtensionAbilityInfo> &einfos) const;
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(
-        const AppExecFwk::BundleInfo &bundleInfo) const;
+        const std::map<std::string, InnerModuleInfo> &innerModuleInfos, const std::string moduleName) const;
 #endif
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     std::shared_ptr<Media::PixelMap> LoadImageFile(const std::string &path) const;

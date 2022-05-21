@@ -1584,5 +1584,20 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
     }
     return sandboxDataMgr->GetSandboxAppBundleInfo(bundleName, appIndex, userId, info);
 }
+
+std::string BundleMgrHostImpl::GetStringById(
+        const std::string &bundleName, const std::string &moduleName, uint32_t resId)
+{
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("fail to GetStringById due to params empty");
+        return "";
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return "";
+    }
+    return dataMgr->GetStringById(bundleName, moduleName, resId);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
