@@ -675,6 +675,9 @@ public:
     virtual ErrCode GetSandboxBundleInfo(
         const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info) override;
 
+    virtual std::string GetStringById(
+        const std::string &bundleName, const std::string &moduleName, uint32_t resId) override;
+
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

@@ -718,7 +718,7 @@ public:
     std::shared_ptr<BundleSandboxDataMgr> GetSandboxDataMgr() const;
     void StoreSandboxPersistentInfo(const std::string &bundleName, const SandboxAppPersistentInfo &info);
     void DeleteSandboxPersistentInfo(const std::string &bundleName, const SandboxAppPersistentInfo &info);
-
+    std::string GetStringById(const std::string &bundleName, const std::string &moduleName, u_int32_t resId);
 private:
     /**
      * @brief Init transferStates.
