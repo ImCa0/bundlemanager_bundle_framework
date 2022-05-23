@@ -678,6 +678,8 @@ public:
     virtual bool SetModuleUpgradeFlag(
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
 
+    virtual bool VerifyPermission(const std::string &bundleName) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.

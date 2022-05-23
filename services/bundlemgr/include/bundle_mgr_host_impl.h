@@ -674,6 +674,7 @@ public:
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
     virtual ErrCode GetSandboxBundleInfo(
         const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info) override;
+    virtual bool VerifyPermission(const std::string &bundleName) override;
 
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
