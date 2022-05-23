@@ -297,7 +297,7 @@ public:
             }
             HILOGE("ThreadMain: stacksize is %{public}zu.", stacksize);
 
-            stacksize = 512 * 1024;
+            stacksize = 4 * 1024;
             ret = pthread_attr_setstacksize(&thread_attr, stacksize);
             if (ret != 0) {
                 HILOGE("ThreadMain: pthread_attr_setstacksize failed.");
