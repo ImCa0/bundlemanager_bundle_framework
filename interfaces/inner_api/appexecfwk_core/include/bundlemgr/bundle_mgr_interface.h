@@ -863,6 +863,27 @@ public:
         return false;
     }
 
+    /**
+     * @brief Sets the disposed status based on a given bundle name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param status Specifies the disposed status.
+     * @return Returns true if the disposed status is set successfully; returns false otherwise.
+     */
+    virtual bool SetDisposedStatus(const std::string &bundleName, int32_t status)
+    {
+        return false;
+    }
+
+    /**
+     * @brief Obtains the disposed status based on a given bundle name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @return Returns the disposed status.
+     */
+    virtual int32_t GetDisposedStatus(const std::string &bundleName)
+    {
+        return 0;
+    }
+
     virtual std::vector<std::string> GetAccessibleAppCodePaths(int32_t userId)
     {
         std::vector<std::string> vec;
@@ -1042,6 +1063,8 @@ public:
         IMPLICIT_QUERY_INFO_BY_PRIORITY,
         GET_ALL_DEPENDENT_MODULE_NAMES,
         GET_SANDBOX_APP_BUNDLE_INFO,
+        SET_DISPOSED_STATUS,
+        GET_DISPOSED_STATUS,
     };
 };
 }  // namespace AppExecFwk

@@ -675,6 +675,21 @@ public:
     virtual ErrCode GetSandboxBundleInfo(
         const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info) override;
 
+    /**
+     * @brief Sets the disposed status based on a given bundle name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param status Specifies the disposed status.
+     * @return Returns true if the disposed status is set successfully; returns false otherwise.
+     */
+    virtual bool SetDisposedStatus(const std::string &bundleName, int32_t status) override;
+
+    /**
+     * @brief Obtains the disposed status based on a given bundle name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @return Returns the disposed status.
+     */
+    virtual int32_t GetDisposedStatus(const std::string &bundleName) override;
+
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

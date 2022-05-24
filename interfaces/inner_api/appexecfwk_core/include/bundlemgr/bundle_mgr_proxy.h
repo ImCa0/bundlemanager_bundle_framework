@@ -678,6 +678,21 @@ public:
     virtual bool SetModuleUpgradeFlag(
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
 
+    /**
+     * @brief Sets the disposed status based on a given bundle name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param status Specifies the disposed status.
+     * @return Returns true if the disposed status is set successfully; returns false otherwise.
+     */
+    virtual bool SetDisposedStatus(const std::string &bundleName, int32_t status) override;
+
+    /**
+     * @brief Obtains the disposed status based on a given bundle name.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @return Returns the disposed status.
+     */
+    virtual int32_t GetDisposedStatus(const std::string &bundleName) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.
