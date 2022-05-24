@@ -2970,7 +2970,9 @@ int32_t BundleDataMgr::GetDisposedStatus(const std::string &bundleName)
         return Constants::DEFAULT_DISPOSED_STATUS;
     }
     auto& info = bundleInfos_.at(bundleName);
-    return info.GetDisposedStatus();
+    int32_t status = info.GetDisposedStatus();
+    APP_LOGD("GetDisposedStatus: bundleName: %{public}s, status: %{public}d", bundleName.c_str(), status);
+    return status;
 }
 
 
