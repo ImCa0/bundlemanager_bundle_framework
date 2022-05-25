@@ -74,6 +74,12 @@ enum class LaunchMode {
     SPECIFIED,
 };
 
+enum class SupportWindowMode {
+    FULL_SCREEN = 0,
+    SPLIT,
+    FLOATING,
+};
+
 struct AbilityInfo;
 
 /*
@@ -207,6 +213,15 @@ struct AbilityInfo : public Parcelable {
     int32_t startWindowIconId;
     std::string startWindowBackground;
     int32_t startWindowBackgroundId;
+
+    // support windows mode
+    std::vector<SupportWindowMode> windowModes;
+    uint32_t maxWindowRatio = 0;
+    uint32_t minWindowRatio = 0;
+    uint32_t maxWindowWidth = 0;
+    uint32_t minWindowWidth = 0;
+    uint32_t maxWindowHeight = 0;
+    uint32_t minWindowHeight = 0;
 
     // unused
     std::string originalBundleName;
