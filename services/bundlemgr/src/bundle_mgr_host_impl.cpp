@@ -1584,5 +1584,14 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
     }
     return sandboxDataMgr->GetSandboxAppBundleInfo(bundleName, appIndex, userId, info);
 }
+
+bool VerifyPermission(const std::string &bundleName)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("VerifyPermission failed due to empty bundleName");
+        return false;
+    }
+    return VerifyQueryPermission(bundleName);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

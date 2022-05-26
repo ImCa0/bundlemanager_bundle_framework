@@ -128,6 +128,8 @@ static napi_value Init(napi_env env, napi_value exports)
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
         DECLARE_NAPI_FUNCTION("getAbilityIcon", GetAbilityIcon),
 #endif
+        DECLARE_NAPI_FUNCTION("getConfigFileByAbility", GetConfigFileByAbility),
+        DECLARE_NAPI_FUNCTION("getConfigFileByExtension", GetConfigFileByExtension),
         DECLARE_NAPI_PROPERTY("AbilityType", nAbilityType),
         DECLARE_NAPI_PROPERTY("AbilitySubType", nAbilitySubType),
         DECLARE_NAPI_PROPERTY("DisplayOrientation", nDisplayOrientation),

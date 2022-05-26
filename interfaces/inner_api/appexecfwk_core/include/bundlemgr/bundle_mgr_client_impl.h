@@ -60,6 +60,7 @@ private:
 #endif
     bool IsFileExisted(const std::string &filePath, const std::string &suffix) const;
     bool TransformFileToJsonString(const std::string &resPath, std::string &profile) const;
+    bool VerifyPermission(const std::string &bundleName) const;
 
 private:
     std::mutex mutex_;
