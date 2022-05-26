@@ -24,6 +24,7 @@
 #endif
 #include "bundle_mgr_service.h"
 #include "bundle_util.h"
+#include "device_manager.h"
 #include "parameter.h"
 
 using namespace OHOS::DistributedKv;
@@ -330,17 +331,17 @@ DistributedBundleInfo DistributedDataStorage::ConvertToDistributedBundleInfo(con
 
 bool DistributedDataStorage::QueryAllDeviceIds(std::vector<std::string> &deviceIds)
 {
-    std::vector<DeviceInfo> deviceInfoList;
-    Status status = dataManager_.GetDeviceList(deviceInfoList, DeviceFilterStrategy::FILTER);
-    if (status != Status::SUCCESS) {
-        APP_LOGE("get GetDeviceList error: %{public}d", status);
+    std::vector<DistributedHardware::DmDeviceInfo> deviceInfoList;
+    std::string BUNDLE_NAME = "ohos.appexefwk.appexefwk_standard";
+    int ret = DistributedHardware::DeviceManager::GetInstance().GetTrustedDeviceList(BUNDLE_NAME, "", deviceInfoList);
+    if (ret != 0) {
+        APP_LOGE("GetTrustedDeviceList failed, ret:%{public}d", ret);
         return false;
     }
-
-    DeviceInfo localDeviceInfo;
-    status = dataManager_.GetLocalDevice(localDeviceInfo);
-    if (status != Status::SUCCESS) {
-        APP_LOGE("get GetLocalDevice error: %{public}d", status);
+    DistributedHardware::DmDeviceInfo localDeviceInfo;
+    ret = DistributedHardware::DeviceManager::GetInstance().GetLocalDeviceInfo(BUNDLE_NAME, localDeviceInfo);
+    if (ret != 0) {
+        APP_LOGE("GetLocalDeviceInfo failed, ret:%{public}d", ret);
         return false;
     }
 
@@ -428,10 +429,11 @@ void DistributedDataStorage::RemoveDeviceData(const std::string &networkId)
 void DistributedDataStorage::CheckToSyncDistributedData()
 {
     APP_LOGD("CheckToSyncDistributedData");
-    std::vector<DeviceInfo> deviceInfoList;
-    Status status = dataManager_.GetDeviceList(deviceInfoList, DeviceFilterStrategy::FILTER);
-    if (status != Status::SUCCESS) {
-        APP_LOGE("get GetDeviceList error: %{public}d", status);
+    std::vector<DistributedHardware::DmDeviceInfo> deviceInfoList;
+    std::string BUNDLE_NAME = "ohos.appexefwk.appexefwk_standard";
+    int ret = DistributedHardware::DeviceManager::GetInstance().GetTrustedDeviceList(BUNDLE_NAME, "", deviceInfoList);
+    if (ret != 0) {
+        APP_LOGE("GetTrustedDeviceList failed, ret:%{public}d", ret);
         return;
     }
     if (deviceInfoList.size() == 0) {
