@@ -679,6 +679,8 @@ public:
 
     virtual int32_t GetDisposedStatus(const std::string &bundleName) override;
 
+    virtual bool VerifyPermission(const std::string &bundleName) override;
+
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

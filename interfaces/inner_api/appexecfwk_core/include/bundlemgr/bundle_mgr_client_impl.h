@@ -39,11 +39,11 @@ public:
     bool GetBundlePackInfo(const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo);
     bool GetHapModuleInfo(const std::string &bundleName, const std::string &hapName, HapModuleInfo &hapModuleInfo);
     bool GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
-    std::vector<std::string> &profileInfos) const;
+        std::vector<std::string> &profileInfos);
     bool GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
-        std::vector<std::string> &profileInfos) const;
+        std::vector<std::string> &profileInfos);
     bool GetResConfigFile(const AbilityInfo &abilityInfo, const std::string &metadataName,
-        std::vector<std::string> &profileInfos) const;
+        std::vector<std::string> &profileInfos);
     std::vector<std::string> GetAccessibleAppCodePaths(int32_t userId);
     ErrCode InstallSandboxApp(const std::string &bundleName, int32_t dlpType, int32_t userId, int32_t &appIndex);
     ErrCode UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId);
@@ -60,6 +60,7 @@ private:
 #endif
     bool IsFileExisted(const std::string &filePath, const std::string &suffix) const;
     bool TransformFileToJsonString(const std::string &resPath, std::string &profile) const;
+    bool VerifyPermission(const std::string &bundleName);
 
 private:
     std::mutex mutex_;

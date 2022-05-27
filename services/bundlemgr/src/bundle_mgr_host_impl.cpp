@@ -1606,5 +1606,14 @@ int32_t BundleMgrHostImpl::GetDisposedStatus(const std::string &bundleName)
     }
     return dataMgr->GetDisposedStatus(bundleName);
 }
+
+bool BundleMgrHostImpl::VerifyPermission(const std::string &bundleName)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("VerifyPermission failed due to empty bundleName");
+        return false;
+    }
+    return VerifyQueryPermission(bundleName);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -20,6 +20,7 @@
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
 #include "bundle_death_recipient.h"
+#include "bundle_mgr_client.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
 #include "cleancache_callback.h"
@@ -6834,6 +6835,260 @@ napi_value GetDispatcherVersionWrap(
     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
     callbackPtr.release();
     return promise;
+}
+
+
+static bool ParseMetadata(napi_env env, Metadata &metadata, napi_value value)
+{
+    bool hasProperty = false;
+    napi_value property = nullptr;
+    napi_valuetype valueType;
+    napi_status status;
+    napi_has_named_property(env, value, "name", &hasProperty);
+    if (hasProperty) {
+        status = napi_get_named_property(env, value, "name", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get name property error!");
+            return false;
+        }
+
+        NAPI_CALL(env, napi_typeof(env, property, &valueType));
+        if(valueType != napi_string) {
+            APP_LOGE("napi name property is incorrect type!");
+            return false;
+        }
+        metadata.name = GetStringFromNAPI(env, property);
+    }
+    napi_has_named_property(env, value, "value", &hasProperty);
+    if (hasProperty) {
+        status = napi_get_named_property(env, value, "value", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get value property error!");
+            return false;
+        }
+
+        NAPI_CALL(env, napi_typeof(env, property, &valueType));
+        if(valueType != napi_string) {
+            APP_LOGE("napi name property is incorrect type!");
+            return false;
+        }
+        metadata.value = GetStringFromNAPI(env, property);
+    }
+    napi_has_named_property(env, value, "resource", &hasProperty);
+    if (hasProperty) {
+        status = napi_get_named_property(env, value, "resource", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get value property error!");
+            return false;
+        }
+
+        NAPI_CALL(env, napi_typeof(env, property, &valueType));
+        if(valueType != napi_string) {
+            APP_LOGE("napi name property is incorrect type!");
+            return false;
+        }
+        metadata.resource = GetStringFromNAPI(env, property);
+    }
+    return true;
+}
+
+static bool ParseAbilityOrExtensionInfo(napi_env env, AsyncGetConfigFileByAbility &info, napi_value args)
+{
+    APP_LOGD("parse abilityInfo or extensionInfo begin");
+    napi_valuetype valueType;
+    napi_status status;
+    NAPI_CALL(env, napi_typeof(env, args, &valueType));
+    if (valueType != napi_object) {
+        APP_LOGE("args type incorrect!");
+        return false;
+    }
+
+    napi_value property = nullptr;
+    bool hasProperty = false;
+    napi_has_named_property(env, args, "metadata", &hasProperty);
+    if (hasProperty) {
+        status = napi_get_named_property(env, args, "metadata", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get metadata property error!");
+            return false;
+        }
+
+        bool isArray = false;
+        NAPI_CALL(env, napi_is_array(env, property, &isArray));
+        if (!isArray) {
+            APP_LOGE("metadata is not array!");
+            return false;
+        }
+        size_t length = 0;
+        status = napi_get_array_length(env, property, &length);
+        if (status != napi_ok || length == 0) {
+            APP_LOGE("napi get metadata length error!");
+            return false;
+        }
+
+        napi_value innerProperty = nullptr;
+        for (size_t index = 0; index < length; ++index) {
+            Metadata metadata;
+            napi_get_element(env, property, index, &innerProperty);
+            NAPI_CALL(env, napi_typeof(env, innerProperty, &valueType));
+            if (valueType != napi_object) {
+                APP_LOGE("innerProperty type incorrect!");
+                return false;
+            }
+
+            auto res = ParseMetadata(env, metadata, innerProperty);
+            if (!res) {
+                APP_LOGE("parse metadata failed!");
+                return false;
+            }
+
+            if (info.optionFlag) {
+                info.abilityInfo.metadata.emplace_back(metadata);
+            } else {
+                info.extensionInfo.metadata.emplace_back(metadata);
+            }
+        }
+    }
+
+    napi_has_named_property(env, args, "resourcePath", &hasProperty);
+    if (hasProperty) {
+        status = napi_get_named_property(env, args, "resourcePath", &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get resourcePath property error!");
+            return false;
+        }
+        if (info.optionFlag) {
+            info.abilityInfo.resourcePath = GetStringFromNAPI(env, property);
+        } else {
+            info.extensionInfo.resourcePath = GetStringFromNAPI(env, property);
+        }
+    }
+    APP_LOGI("parse abilityInfo or extensionInfo successfully");
+    return true;
+}
+
+static bool InnerGetConfigFile(napi_env env, AsyncGetConfigFileByAbility &info)
+{
+    BundleMgrClient client;
+    return info.optionFlag ? client.GetResConfigFile(info.abilityInfo, info.metadataName, info.configFileVec) :
+        client.GetResConfigFile(info.extensionInfo, info.metadataName, info.configFileVec);
+}
+
+static void ConvertConfigFile(napi_env env, napi_value result, const std::vector<std::string> &vec)
+{
+    if (vec.empty()) {
+        APP_LOGD("there is no config file in the vector");
+        return;
+    }
+
+    napi_value value = nullptr;
+    for (size_t index = 0; index < vec.size(); ++index) {
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, vec[index].c_str(), NAPI_AUTO_LENGTH, &value));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, value));
+    }
+}
+
+napi_value GetConfigFile(napi_env env, napi_callback_info info, bool optionFlag)
+{
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = { nullptr };
+
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
+    APP_LOGD("the count of input arguments is [%{public}zu]", argc);
+
+    std::unique_ptr<AsyncGetConfigFileByAbility> callbackPtr(new (std::nothrow) AsyncGetConfigFileByAbility(env));
+    if (callbackPtr == nullptr) {
+        APP_LOGE("GetConfigFile failed due to null callbackPtr");
+        return nullptr;
+    }
+
+    if (argc < ARGS_SIZE_ONE || argc > ARGS_SIZE_THREE) {
+        APP_LOGE("the number of input arguments is invalid");
+        return nullptr;
+    }
+    callbackPtr->optionFlag = optionFlag;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == 0) && (valueType == napi_object)) {
+            if (!ParseAbilityOrExtensionInfo(env, *callbackPtr, argv[i])) {
+                callbackPtr->errCode = PARAM_TYPE_ERROR;
+            }
+        } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_string)) {
+            ParseString(env, callbackPtr->metadataName, argv[i]);
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+        } else {
+            callbackPtr->errCode = PARAM_TYPE_ERROR;
+        }
+    }
+
+    APP_LOGD("GetConfigFile finish to parse arguments");
+    napi_value promise = nullptr;
+    if (callbackPtr->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &callbackPtr->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env, &promise));
+    }
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "GetConfigFile", NAPI_AUTO_LENGTH, &resource));
+    NAPI_CALL(env, napi_create_async_work(
+        env, nullptr, resource,
+        [](napi_env env, void *data) {
+            AsyncGetConfigFileByAbility *info = (AsyncGetConfigFileByAbility *)data;
+            if (!info->errCode) {
+                info->ret = InnerGetConfigFile(env, *info);
+            }
+        },
+        [](napi_env env, napi_status status, void *data) {
+            AsyncGetConfigFileByAbility *info = (AsyncGetConfigFileByAbility *)data;
+            std::unique_ptr<AsyncGetConfigFileByAbility> callbackPtr {info};
+            napi_value result[2] = { 0 };
+            if (info->errCode) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(info->errCode), &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "type mismatch", NAPI_AUTO_LENGTH, &result[1]));
+            } else {
+                if (info->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, info->configFileVec.size(),
+                        &result[1]));
+                    ConvertConfigFile(env, result[1], info->configFileVec);
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 1, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "GetConfigFileByAbility failed",
+                        NAPI_AUTO_LENGTH, &result[1]));
+                }
+            }
+            if (info->deferred) {
+                if (info->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, info->deferred, result[1]));
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, info->deferred, result[0]));
+                }
+            } else {
+                napi_value callback = nullptr;
+                napi_value placeHolder = nullptr;
+                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, info->callback, &callback));
+                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                    sizeof(result) / sizeof(result[0]), result, &placeHolder));
+            }
+        },
+        (void*)callbackPtr.get(), &callbackPtr->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, callbackPtr->asyncWork));
+    callbackPtr.release();
+    return promise;
+}
+
+napi_value GetConfigFileByAbility(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("GetConfigFileByAbility start in NAPI");
+    return GetConfigFile(env, info, true);
+}
+
+napi_value GetConfigFileByExtension(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("GetConfigFileByExtension start in NAPI");
+    return GetConfigFile(env, info, false);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
