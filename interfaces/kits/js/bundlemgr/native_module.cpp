@@ -130,6 +130,8 @@ static napi_value Init(napi_env env, napi_value exports)
 #endif
         DECLARE_NAPI_FUNCTION("setDisposedStatus", SetDisposedStatus),
         DECLARE_NAPI_FUNCTION("getDisposedStatus", GetDisposedStatus),
+        DECLARE_NAPI_FUNCTION("getConfigFileByAbility", GetConfigFileByAbility),
+        DECLARE_NAPI_FUNCTION("getConfigFileByExtension", GetConfigFileByExtension),
         DECLARE_NAPI_PROPERTY("AbilityType", nAbilityType),
         DECLARE_NAPI_PROPERTY("AbilitySubType", nAbilitySubType),
         DECLARE_NAPI_PROPERTY("DisplayOrientation", nDisplayOrientation),

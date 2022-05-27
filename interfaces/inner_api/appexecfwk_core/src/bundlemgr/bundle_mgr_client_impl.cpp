@@ -97,8 +97,12 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const 
 }
 
 bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
-    std::vector<std::string> &profileInfos) const
+    std::vector<std::string> &profileInfos)
 {
+    if (!VerifyPermission(hapModuleInfo.bundleName)) {
+        APP_LOGE("GetResConfigFile failed without permission");
+        return false;
+    }
     std::vector<Metadata> data = hapModuleInfo.metadata;
     std::string resourcePath = hapModuleInfo.resourcePath;
     if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
@@ -113,8 +117,12 @@ bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, c
 }
 
 bool BundleMgrClientImpl::GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
-    std::vector<std::string> &profileInfos) const
+    std::vector<std::string> &profileInfos)
 {
+    if (!VerifyPermission(extensionInfo.bundleName)) {
+        APP_LOGE("GetResConfigFile failed without permission");
+        return false;
+    }
     std::vector<Metadata> data = extensionInfo.metadata;
     std::string resourcePath = extensionInfo.resourcePath;
     if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
@@ -129,8 +137,12 @@ bool BundleMgrClientImpl::GetResConfigFile(const ExtensionAbilityInfo &extension
 }
 
 bool BundleMgrClientImpl::GetResConfigFile(const AbilityInfo &abilityInfo, const std::string &metadataName,
-    std::vector<std::string> &profileInfos) const
+    std::vector<std::string> &profileInfos)
 {
+    if (!VerifyPermission(abilityInfo.bundleName)) {
+        APP_LOGE("GetResConfigFile failed without permission");
+        return false;
+    }
     std::vector<Metadata> data = abilityInfo.metadata;
     std::string resourcePath = abilityInfo.resourcePath;
     if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
@@ -235,12 +247,12 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
         return false;
     }
 
-    size_t pos = resName.rfind(Constants::PROFILE_FILE_COLON);
-    if ((pos == std::string::npos) || (pos == resName.length() - 1)) {
+    size_t pos = resName.rfind(Constants::PROFILE_FILE_PREFIX);
+    if ((pos == std::string::npos) || (pos == (resName.length() - Constants::PROFILE_FILE_PREFIX.length()))) {
         APP_LOGE("GetResFromResMgr res name is invalid");
         return false;
     }
-    std::string profileName = resName.substr(pos + 1);
+    std::string profileName = resName.substr(pos + Constants::PROFILE_FILE_PREFIX.length());
     std::string resPath;
     if (resMgr->GetProfileByName(profileName.c_str(), resPath) != SUCCESS) {
         APP_LOGE("GetResFromResMgr profileName cannot be found");
@@ -394,6 +406,22 @@ ErrCode BundleMgrClientImpl::Connect()
     }
     APP_LOGI("connect end");
     return ERR_OK;
+}
+
+bool BundleMgrClientImpl::VerifyPermission(const std::string &bundleName)
+{
+    APP_LOGD("GetSandboxBundleInfo begin");
+    if (bundleName.empty()) {
+        APP_LOGE("VerifyPermission params are invalid");
+        return false;
+    }
+
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("failed to connect");
+        return false;
+    }
+    return bundleMgr_->VerifyPermission(bundleName);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
