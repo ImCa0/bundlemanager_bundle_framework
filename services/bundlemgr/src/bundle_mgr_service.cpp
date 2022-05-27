@@ -210,7 +210,10 @@ bool BundleMgrService::Init()
         if (agingMgr_) {
             APP_LOGI("Create aging manager success.");
             agingMgr_->InitAgingRunner();
-            agingMgr_->InitAgingtTimer();
+            std::thread initAgingtTimerthread(&BundleAgingMgr::InitAgingtTimer, agingMgr_);
+            if (initAgingtTimerthread.joinable()) {
+                initAgingtTimerthread.detach();
+            }
         }
     }
     if (connectAbilityMgr_ == nullptr) {

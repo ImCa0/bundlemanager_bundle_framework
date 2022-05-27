@@ -45,14 +45,17 @@ void BundleAgingMgr::InitAgingRunner()
     SetEventRunner(agingRunner);
 }
 
-void BundleAgingMgr::InitAgingtTimer()
+bool BundleAgingMgr::InitAgingTimerInterval()
 {
+    std::unique_lock<std::mutex> lock(mutex_);
     char szTimerThresold[AgingConstants::THRESHOLD_VAL_LEN + 1] = {0};
     int32_t ret = GetParameter(AgingConstants::SYSTEM_PARAM_AGING_TIMER_INTERVAL.c_str(), "", szTimerThresold,
         AgingConstants::THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        APP_LOGE("GetParameter failed");
-        return;
+        return false;
+    }
+    if (agingTimerInterval == atoi(szTimerThresold)) {
+        return false;
     }
     APP_LOGD("ret is %{public}d, szTimerThresold is %{public}d", ret, atoi(szTimerThresold));
     if (strcmp(szTimerThresold, "") == 0) {
@@ -60,32 +63,48 @@ void BundleAgingMgr::InitAgingtTimer()
     } else {
         agingTimerInterval = atoi(szTimerThresold);
     }
+    return true;
+}
 
+bool BundleAgingMgr::InitAgingBatteryThresold()
+{
+    std::unique_lock<std::mutex> lock(mutex_);
     char szBatteryThresold[AgingConstants::THRESHOLD_VAL_LEN + 1] = {0};
-    ret = GetParameter(AgingConstants::SYSTEM_PARAM_AGING_BATTER_THRESHOLD.c_str(), "", szBatteryThresold,
+    int ret = GetParameter(AgingConstants::SYSTEM_PARAM_AGING_BATTER_THRESHOLD.c_str(), "", szBatteryThresold,
         AgingConstants::THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        APP_LOGE("GetParameter failed");
-        return;
+        return false;
     }
+    if (agingBatteryThresold == atoi(szBatteryThresold)) {
+        return false;
+    }
+    APP_LOGD("ret is %{public}d, szBatteryThresold is %{public}d", ret, atoi(szBatteryThresold));
     if (strcmp(szBatteryThresold, "") == 0) {
         agingBatteryThresold = AgingConstants::DEFAULT_AGING_BATTERY_THRESHOLD;
     } else {
         agingBatteryThresold = atoi(szBatteryThresold);
     }
+    return true;
+}
 
-    APP_LOGD("BundleAgingMgr init aging timer, interval : %{public}" PRId64 ", battery threshold: %{public}" PRId64,
-        agingTimerInterval, agingBatteryThresold);
-
-    bool isEventStarted = SendEvent(InnerEvent::Get(EVENT_AGING_NOW), agingTimerInterval);
-    if (!isEventStarted) {
-        APP_LOGE("faild to send event is not started");
-        {
-            std::lock_guard<std::mutex> lock(mutex_);
-            running = false;
+void BundleAgingMgr::InitAgingtTimer()
+{
+    while (1) {
+        if (InitAgingTimerInterval()) {
+            bool isEventStarted = SendEvent(InnerEvent::Get(EVENT_AGING_NOW), agingTimerInterval);
+            if (!isEventStarted) {
+                APP_LOGE("faild to send event is not started");
+                {
+                    std::lock_guard<std::mutex> lock(mutex_);
+                    running = false;
+                }
+            }
+            APP_LOGD("BundleAgingMgr init aging timer success");
+        }
+        if (InitAgingBatteryThresold()) {
+            APP_LOGD("BundleAgingMgr init battery threshold success");
         }
     }
-    APP_LOGD("BundleAgingMgr init aging timer success");
 }
 
 int BundleAgingMgr::AgingQueryFormStatistics(std::vector<DeviceUsageStats::BundleActiveModuleRecord>& results,
