@@ -968,6 +968,11 @@ public:
         return false;
     }
 
+    virtual bool VerifyPermission(const std::string &bundleName)
+    {
+        return false;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -1054,6 +1059,7 @@ public:
         GET_SANDBOX_APP_BUNDLE_INFO,
         SET_DISPOSED_STATUS,
         GET_DISPOSED_STATUS,
+        VERIFY_PERMISSION,
     };
 };
 }  // namespace AppExecFwk
