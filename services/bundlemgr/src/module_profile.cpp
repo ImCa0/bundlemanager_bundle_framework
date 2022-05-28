@@ -1408,16 +1408,13 @@ bool ToExtensionInfo(const Profile::ModuleJson &moduleJson, const Profile::Exten
     extensionInfo.bundleName = moduleJson.app.bundleName;
     extensionInfo.moduleName = moduleJson.module.name;
 
-    if (extensionInfo.type == ExtensionAbilityType::BACKUP) {
+    if (extensionInfo.type != ExtensionAbilityType::SERVICE &&
+        extensionInfo.type != ExtensionAbilityType::DATASHARE) {
         extensionInfo.process = extensionInfo.bundleName;
         extensionInfo.process.append(".");
         extensionInfo.process.append(extensionInfo.moduleName);
         extensionInfo.process.append(":");
         extensionInfo.process.append(extensionInfo.name);
-    } else {
-        extensionInfo.process = extensionInfo.bundleName;
-        extensionInfo.process.append(":");
-        extensionInfo.process.append(Constants::EXTENSION_PROCESS_NAME);
     }
 
     return true;
