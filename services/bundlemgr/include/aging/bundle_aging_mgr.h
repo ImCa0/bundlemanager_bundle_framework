@@ -54,6 +54,8 @@ private:
     bool ReInitAgingRequest(const std::shared_ptr<BundleDataMgr> &dataMgr);
     int AgingQueryFormStatistics(std::vector<DeviceUsageStats::BundleActiveModuleRecord>& results,
         const std::shared_ptr<BundleDataMgr> &dataMgr);
+    bool InitAgingTimerInterval();
+    bool InitAgingBatteryThresold();
 
 private:
     std::mutex mutex_;
