@@ -31,9 +31,6 @@
 #include "bundle_util.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-#include "image_source.h"
-#endif
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
 #include "nlohmann/json.hpp"
@@ -1743,7 +1740,7 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std::string &bundleName,
+std::string BundleDataMgr::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &moduleName, const std::string &abilityName) const
 {
 #ifdef GLOBAL_RESMGR_ENABLE
@@ -1778,16 +1775,11 @@ std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std
         APP_LOGE("GetMediaById iconPath failed");
         return nullptr;
     }
-    APP_LOGD("GetMediaById iconPath: %{private}s", iconPath.c_str());
-    auto pixelMapPtr = LoadImageFile(iconPath);
-    if (!pixelMapPtr) {
-        APP_LOGE("LoadImageFile failed");
-        return nullptr;
-    }
-    return pixelMapPtr;
+    APP_LOGI("GetMediaById iconPath: %{public}s", iconPath.c_str());
+    return iconPath;
 #else
     APP_LOGW("GLOBAL_RESMGR_ENABLE is false");
-    return nullptr;
+    return "";
 #endif
 }
 #endif
@@ -2972,32 +2964,5 @@ int32_t BundleDataMgr::GetDisposedStatus(const std::string &bundleName)
     auto& info = bundleInfos_.at(bundleName);
     return info.GetDisposedStatus();
 }
-
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleDataMgr::LoadImageFile(const std::string &path) const
-{
-    APP_LOGD("BundleDataMgr::LoadImageFile IN");
-    uint32_t errorCode = 0;
-    Media::SourceOptions opts;
-    std::unique_ptr<Media::ImageSource> imageSource = Media::ImageSource::CreateImageSource(path,
-                                                                                            opts,
-                                                                                            errorCode);
-    if (errorCode != 0) {
-        APP_LOGE("Failed to create image source path %{private}s err %{public}d",
-            path.c_str(), errorCode);
-        return nullptr;
-    }
-
-    Media::DecodeOptions decodeOpts;
-    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
-    if (errorCode != 0) {
-        APP_LOGE("Failed to create pixelmap path %{private}s err %{public}d",
-            path.c_str(), errorCode);
-        return nullptr;
-    }
-    APP_LOGD("BundleDataMgr::LoadImageFile OUT");
-    return std::shared_ptr<Media::PixelMap>(std::move(pixelMapPtr));
-}
-#endif
 }  // namespace AppExecFwk
 }  // namespace OHOS

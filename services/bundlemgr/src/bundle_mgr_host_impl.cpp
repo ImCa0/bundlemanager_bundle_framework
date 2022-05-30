@@ -1052,36 +1052,36 @@ bool BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool i
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
+std::string BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &abilityName)
 {
     APP_LOGD("start GetAbilityPixelMapIcon, bundleName : %{public}s, abilityName : %{public}s",
         bundleName.c_str(), abilityName.c_str());
     if (!VerifyQueryPermission(bundleName)) {
         APP_LOGE("verify permission failed");
-        return nullptr;
+        return "";
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
-        return nullptr;
+        return "";
     }
     return dataMgr->GetAbilityPixelMapIcon(bundleName, Constants::EMPTY_STRING, abilityName);
 }
 
-std::shared_ptr<Media::PixelMap> BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
+std::string BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &moduleName, const std::string &abilityName)
 {
     APP_LOGD("start GetAbilityPixelMapIcon, bundleName : %{public}s, moduleName: %{public}s, abilityName : %{public}s",
         bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
     if (!VerifyQueryPermission(bundleName)) {
         APP_LOGE("verify permission failed");
-        return nullptr;
+        return "";
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
-        return nullptr;
+        return "";
     }
     return dataMgr->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
 }
