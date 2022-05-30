@@ -39,7 +39,7 @@ public:
     bool GetBundlePackInfo(const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo);
     bool GetHapModuleInfo(const std::string &bundleName, const std::string &hapName, HapModuleInfo &hapModuleInfo);
     bool GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
-    std::vector<std::string> &profileInfos) const;
+        std::vector<std::string> &profileInfos) const;
     bool GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
         std::vector<std::string> &profileInfos) const;
     bool GetResConfigFile(const AbilityInfo &abilityInfo, const std::string &metadataName,
