@@ -20,6 +20,7 @@
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
 #include "bundle_death_recipient.h"
+#include "bundle_mgr_client.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
 #include "cleancache_callback.h"
@@ -6834,6 +6835,185 @@ napi_value GetDispatcherVersionWrap(
     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
     callbackPtr.release();
     return promise;
+}
+
+static bool InnerGetConfigFile(napi_env env, AsyncGetConfigFileByAbility &info)
+{
+    APP_LOGD("InnerGetConfigFile begin");
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    if (!iBundleMgr->VerifyPermission(info.bundleName)) {
+        APP_LOGE("GetResConfigFile failed without permission");
+        info.isGrantedPermission = false;
+        return false;
+    }
+    Want want;
+    ElementName elementName("", info.bundleName, info.abilityName, info.moduleName);
+    want.SetElement(elementName);
+    BundleMgrClient client;
+    if (info.optionFlag) {
+        AbilityInfo abilityInfo;
+        if (!iBundleMgr->QueryAbilityInfo(want, AbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA,
+            Constants::UNSPECIFIED_USERID, abilityInfo)) {
+            APP_LOGE("GetResConfigFile failed due to no ability info");
+            return false;
+        }
+        return client.GetResConfigFileFromSandDir(abilityInfo, info.metadataName, info.configFileVec);
+    }
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    if (!iBundleMgr->QueryExtensionAbilityInfos(want,
+        ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_WITH_METADATA, Constants::UNSPECIFIED_USERID,
+        extensionInfos)) {
+        APP_LOGE("GetResConfigFile failed due to no extension ability info");
+        return false;
+    }
+    if (extensionInfos.empty()) {
+        APP_LOGE("GetResConfigFile failed due to no extension ability info");
+        return false;
+    }
+    return client.GetResConfigFileFromSandDir(extensionInfos[0], info.metadataName, info.configFileVec);
+}
+
+static void ConvertConfigFile(napi_env env, napi_value result, const std::vector<std::string> &vec)
+{
+    if (vec.empty()) {
+        APP_LOGD("there is no config file in the vector");
+        return;
+    }
+
+    napi_value value = nullptr;
+    for (size_t index = 0; index < vec.size(); ++index) {
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, vec[index].c_str(), NAPI_AUTO_LENGTH, &value));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, value));
+    }
+}
+
+napi_value GetConfigFile(napi_env env, napi_callback_info info, bool optionFlag)
+{
+    size_t argc = ARGS_SIZE_FIVE;
+    napi_value argv[ARGS_SIZE_FIVE] = { nullptr };
+
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
+    APP_LOGD("the count of input arguments is [%{public}zu]", argc);
+
+    std::unique_ptr<AsyncGetConfigFileByAbility> callbackPtr = std::make_unique<AsyncGetConfigFileByAbility>(env);
+    if (callbackPtr == nullptr) {
+        APP_LOGE("GetConfigFile failed due to null callbackPtr");
+        return nullptr;
+    }
+
+    if (argc < ARGS_SIZE_ONE || argc > ARGS_SIZE_FIVE) {
+        APP_LOGE("the number of input arguments is invalid");
+        return nullptr;
+    }
+    callbackPtr->optionFlag = optionFlag;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == 0) && (valueType == napi_string)) {
+            ParseString(env, callbackPtr->bundleName, argv[i]);
+        } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_string)) {
+            ParseString(env, callbackPtr->moduleName, argv[i]);
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_string)) {
+            ParseString(env, callbackPtr->abilityName, argv[i]);
+        } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_string)) {
+            ParseString(env, callbackPtr->metadataName, argv[i]);
+        } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+            break;
+        } else if ((i == ARGS_SIZE_FOUR) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+            break;
+        } else {
+            callbackPtr->errCode = PARAM_TYPE_ERROR;
+        }
+    }
+
+    APP_LOGD("GetConfigFile finish to parse arguments with errCode %{public}d", callbackPtr->errCode);
+    napi_value promise = nullptr;
+    if (callbackPtr->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &callbackPtr->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env, &promise));
+    }
+
+    if (GetConfigFileSync(env, promise, callbackPtr) == nullptr) {
+        APP_LOGE("GetConfigFileSync failed");
+        return nullptr;
+    }
+
+    callbackPtr.release();
+    return promise;
+}
+
+napi_value GetConfigFileSync(napi_env env, napi_value value, std::unique_ptr<AsyncGetConfigFileByAbility> &callbackPtr)
+{
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "GetConfigFile", NAPI_AUTO_LENGTH, &resource));
+    NAPI_CALL(env, napi_create_async_work(env, nullptr, resource, [](napi_env env, void *data) {
+        AsyncGetConfigFileByAbility *info = (AsyncGetConfigFileByAbility *)data;
+        if (info == nullptr) {
+            APP_LOGE("GetConfigFile failed with nullptr");
+            return;
+        }
+        if (!info->errCode) {
+            info->ret = InnerGetConfigFile(env, *info);
+        }
+    }, [](napi_env env, napi_status status, void *data) {
+        AsyncGetConfigFileByAbility *info = (AsyncGetConfigFileByAbility *)data;
+        std::unique_ptr<AsyncGetConfigFileByAbility> callbackPtr {info};
+        napi_value result[2] = { 0 };
+        if (info->errCode) {
+            NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(info->errCode), &result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "type mismatch", NAPI_AUTO_LENGTH, &result[1]));
+        } else {
+            if (info->ret) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, info->configFileVec.size(), &result[1]));
+                ConvertConfigFile(env, result[1], info->configFileVec);
+            } else {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 1, &result[0]));
+                if (!info->isGrantedPermission) {
+                    NAPI_CALL_RETURN_VOID(env,
+                        napi_create_string_utf8(env, "prohibit to get config file of other applications",
+                        NAPI_AUTO_LENGTH, &result[1]));
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "GetConfigFile failed",
+                        NAPI_AUTO_LENGTH, &result[1]));
+                }
+            }
+        }
+        if (info->deferred) {
+            if (info->ret) {
+                NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, info->deferred, result[1]));
+            } else {
+                NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, info->deferred, result[0]));
+            }
+        } else {
+            napi_value callback = nullptr;
+            napi_value placeHolder = nullptr;
+            NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, info->callback, &callback));
+            NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                sizeof(result) / sizeof(result[0]), result, &placeHolder));
+        }
+    }, (void*)callbackPtr.get(), &callbackPtr->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, callbackPtr->asyncWork));
+    return value;
+}
+
+napi_value GetConfigFileByAbility(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("GetConfigFileByAbility start in NAPI");
+    return GetConfigFile(env, info, true);
+}
+
+napi_value GetConfigFileByExtension(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("GetConfigFileByExtension start in NAPI");
+    return GetConfigFile(env, info, false);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

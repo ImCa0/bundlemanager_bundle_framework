@@ -1606,5 +1606,22 @@ int32_t BundleMgrHostImpl::GetDisposedStatus(const std::string &bundleName)
     }
     return dataMgr->GetDisposedStatus(bundleName);
 }
+
+bool BundleMgrHostImpl::VerifyPermission(const std::string &bundleName)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("VerifyPermission failed due to empty bundleName");
+        return false;
+    }
+
+    std::string callingBundleName;
+    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
+    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
+    if (ret && (bundleName == callingBundleName)) {
+        APP_LOGD("query own config files, verify success");
+        return true;
+    }
+    return false;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
