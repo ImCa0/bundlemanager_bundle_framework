@@ -298,6 +298,17 @@ struct DisposedStatusInfo : public AsyncWorkData {
     std::string errMssage;
 };
 
+struct AsyncGetConfigFileByAbility : public AsyncWorkData {
+    explicit AsyncGetConfigFileByAbility(napi_env env) : AsyncWorkData(env) {}
+    OHOS::AppExecFwk::AbilityInfo abilityInfo;
+    OHOS::AppExecFwk::ExtensionAbilityInfo extensionInfo;
+    std::string metadataName = "";
+    std::vector<std::string> configFileVec;
+    bool optionFlag = false;
+    bool ret = false;
+    int32_t errCode = 0;
+};
+
 extern thread_local napi_ref g_classBundleInstaller;
 
 napi_value WrapVoidToJS(napi_env env);
@@ -334,6 +345,9 @@ napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value IsModuleRemovable(napi_env env, napi_callback_info info);
 napi_value SetModuleUpgradeFlag(napi_env env, napi_callback_info info);
+napi_value GetConfigFileByAbility(napi_env env, napi_callback_info info);
+napi_value GetConfigFileByExtension(napi_env env, napi_callback_info info);
+napi_value GetConfigFile(napi_env env, napi_callback_info info, bool optionFlag);
 napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo);
 napi_value GetDispatcherVersionWrap(
     napi_env env, napi_value promise, AsyncDispatcherVersionCallbackInfo *asyncCallbackInfo);

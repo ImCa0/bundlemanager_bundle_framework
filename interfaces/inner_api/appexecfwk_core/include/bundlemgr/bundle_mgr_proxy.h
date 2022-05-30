@@ -682,6 +682,8 @@ public:
 
     virtual int32_t GetDisposedStatus(const std::string &bundleName) override;
 
+    virtual bool VerifyPermission(const std::string &bundleName) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.
