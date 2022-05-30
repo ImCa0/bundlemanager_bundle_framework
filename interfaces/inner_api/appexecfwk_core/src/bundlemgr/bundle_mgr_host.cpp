@@ -1214,8 +1214,8 @@ ErrCode BundleMgrHost::HandleGetAbilityPixelMapIcon(Parcel &data, Parcel &reply)
     std::string abilityName = data.ReadString();
 
     APP_LOGI("HandleGetAbilityPixelMapIcon:%{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
-    std::shared_ptr<Media::PixelMap> pixelMap = GetAbilityPixelMapIcon(bundleName, abilityName);
-    if (!pixelMap) {
+    std::string iconPath = GetAbilityPixelMapIcon(bundleName, abilityName);
+    if (iconPath.empty()) {
         APP_LOGE("GetAbilityPixelMapIcon failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -1223,7 +1223,7 @@ ErrCode BundleMgrHost::HandleGetAbilityPixelMapIcon(Parcel &data, Parcel &reply)
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!reply.WriteParcelable(pixelMap.get())) {
+    if (!reply.WriteString(iconPath)) {
         APP_LOGE("pixelMap write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -1239,8 +1239,8 @@ ErrCode BundleMgrHost::HandleGetAbilityPixelMapIconWithModuleName(Parcel &data, 
 
     APP_LOGI("HandleGetAbilityPixelMapIcon:%{public}s, %{public}s, %{public}s",
         bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
-    std::shared_ptr<Media::PixelMap> pixelMap = GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
-    if (!pixelMap) {
+    std::string iconPath = GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
+    if (iconPath.empty()) {
         APP_LOGE("GetAbilityPixelMapIcon failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -1248,7 +1248,7 @@ ErrCode BundleMgrHost::HandleGetAbilityPixelMapIconWithModuleName(Parcel &data, 
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!reply.WriteParcelable(pixelMap.get())) {
+    if (!reply.WriteString(iconPath)) {
         APP_LOGE("pixelMap write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }

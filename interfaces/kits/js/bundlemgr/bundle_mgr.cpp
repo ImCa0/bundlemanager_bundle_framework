@@ -5828,6 +5828,31 @@ bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::Ability
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
+static std::shared_ptr<Media::PixelMap> LoadImageFile(const std::string &path)
+{
+    APP_LOGD("BundleDataMgr::LoadImageFile IN");
+    uint32_t errorCode = 0;
+    Media::SourceOptions opts;
+    std::unique_ptr<Media::ImageSource> imageSource = Media::ImageSource::CreateImageSource(path,
+                                                                                            opts,
+                                                                                            errorCode);
+    if (errorCode != 0) {
+        APP_LOGE("Failed to create image source path %{private}s err %{public}d",
+            path.c_str(), errorCode);
+        return nullptr;
+    }
+
+    Media::DecodeOptions decodeOpts;
+    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+    if (errorCode != 0) {
+        APP_LOGE("Failed to create pixelmap path %{private}s err %{public}d",
+            path.c_str(), errorCode);
+        return nullptr;
+    }
+    APP_LOGD("BundleDataMgr::LoadImageFile OUT");
+    return std::shared_ptr<Media::PixelMap>(std::move(pixelMapPtr));
+}
+
 static std::shared_ptr<Media::PixelMap> InnerGetAbilityIcon(
     napi_env env, const std::string &bundleName, const std::string &moduleName, const std::string &abilityName,
     bool hasModuleName)
@@ -5841,10 +5866,18 @@ static std::shared_ptr<Media::PixelMap> InnerGetAbilityIcon(
         APP_LOGE("can not get iBundleMgr");
         return nullptr;
     }
+    std::string iconPath;
     if (hasModuleName) {
-        return iBundleMgr->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
+        iconPath = iBundleMgr->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
+    } else {
+        iconPath = iBundleMgr->GetAbilityPixelMapIcon(bundleName, abilityName);
     }
-    return iBundleMgr->GetAbilityPixelMapIcon(bundleName, abilityName);
+    if (iconPath.empty()) {
+        APP_LOGE("get ability pixelMap icon failed");
+        return nullptr;
+    }
+    APP_LOGI("get ability pixelMap icon path:%{public}s", iconPath.c_str());
+    return LoadImageFile(iconPath);
 }
 
 napi_value GetAbilityIcon(napi_env env, napi_callback_info info)

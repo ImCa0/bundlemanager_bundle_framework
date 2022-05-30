@@ -32,9 +32,6 @@
 #include "hap_module_info.h"
 #include "module_usage_record.h"
 #include "permission_define.h"
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-#include "pixel_map.h"
-#endif
 #include "shortcut_info.h"
 #include "want.h"
 
@@ -892,16 +889,16 @@ public:
     }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-    virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
+    virtual std::string GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName)
     {
-        return nullptr;
+        return "";
     }
 
-    virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
+    virtual std::string GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &moduleName, const std::string &abilityName)
     {
-        return nullptr;
+        return "";
     }
 #endif
 

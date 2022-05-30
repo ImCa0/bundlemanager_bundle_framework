@@ -1795,90 +1795,90 @@ bool BundleMgrProxy::GetAbilityInfo(
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
+std::string BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &abilityName)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to get ability pixelmap icon of %{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
     if (bundleName.empty() || abilityName.empty()) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to params empty");
-        return nullptr;
+        return "";
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write InterfaceToken fail");
-        return nullptr;
+        return "";
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write bundleName fail");
-        return nullptr;
+        return "";
     }
     if (!data.WriteString(abilityName)) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write abilityName fail");
-        return nullptr;
+        return "";
     }
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_PIXELMAP_ICON, data, reply)) {
         APP_LOGE("SendTransactCmd result false");
-        return nullptr;
+        return "";
     }
     if (!reply.ReadBool()) {
         APP_LOGE("reply result false");
-        return nullptr;
+        return "";
     }
-    std::shared_ptr<Media::PixelMap> info(reply.ReadParcelable<Media::PixelMap>());
-    if (!info) {
+    std::string iconPath = reply.ReadString();
+    if (iconPath.empty()) {
         APP_LOGE("readParcelableInfo failed");
-        return nullptr;
+        return "";
     }
     APP_LOGD("get ability pixelmap icon success");
-    return info;
+    return iconPath;
 }
 
-std::shared_ptr<Media::PixelMap> BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
+std::string BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
     const std::string &moduleName, const std::string &abilityName)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to get ability pixelmap icon of %{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
     if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to params empty");
-        return nullptr;
+        return "";
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write InterfaceToken fail");
-        return nullptr;
+        return "";
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write bundleName fail");
-        return nullptr;
+        return "";
     }
     if (!data.WriteString(moduleName)) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write moduleName fail");
-        return nullptr;
+        return "";
     }
     if (!data.WriteString(abilityName)) {
         APP_LOGE("fail to GetAbilityPixelMapIcon due to write abilityName fail");
-        return nullptr;
+        return "";
     }
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_PIXELMAP_ICON_WITH_MODULE_NAME, data, reply)) {
         APP_LOGE("SendTransactCmd result false");
-        return nullptr;
+        return "";
     }
     if (!reply.ReadBool()) {
         APP_LOGE("reply result false");
-        return nullptr;
+        return "";
     }
-    std::shared_ptr<Media::PixelMap> info(reply.ReadParcelable<Media::PixelMap>());
-    if (!info) {
+    std::string iconPath = reply.ReadString();
+    if (iconPath.empty()) {
         APP_LOGE("readParcelableInfo failed");
-        return nullptr;
+        return "";
     }
     APP_LOGD("get ability pixelmap icon success");
-    return info;
+    return iconPath;
 }
 #endif
 
