@@ -3004,6 +3004,11 @@ std::shared_ptr<Media::PixelMap> BundleDataMgr::LoadImageFile(const std::string 
 bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
     AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const
 {
+    APP_LOGI("begin to QueryInfoAndSkillsByElement.");
+    const std::string& bundleName = element.bundleName;
+    const std::string& moduleName = element.moduleName;
+    const std::string& abilityName = element.abilityName;
+    const std::string& extensionName = element.extensionName;
     bool isAbility = !element.abilityName.empty();
     bool ret = false;
     if (isAbility) {
@@ -3063,12 +3068,12 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
     return true;
 }
 
-bool BundleDataMgr::GetElement(ElementName& elementName, Element& element) const
+bool BundleDataMgr::GetElement(const ElementName& elementName, Element& element) const
 {
     APP_LOGI("begin to GetElement.");
-    std::string& bundleName = elementName.bundleName;
-    std::string& moduleName = elementName.moduleName;
-    std::string& abilityName = elementName.abilityName;
+    const std::string& bundleName = elementName.bundleName;
+    const std::string& moduleName = elementName.moduleName;
+    const std::string& abilityName = elementName.abilityName;
     if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
         APP_LOGE("bundleName or moduleName or abilityName is empty.");
         return false;

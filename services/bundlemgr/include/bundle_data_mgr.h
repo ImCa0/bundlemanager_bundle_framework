@@ -727,7 +727,7 @@ public:
     bool QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
         AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const;
 
-    bool GetElement(ElementName& elementName, Element& element) const;
+    bool GetElement(const ElementName& elementName, Element& element) const;
 #endif
 private:
     /**
