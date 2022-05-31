@@ -113,7 +113,7 @@ bool DefaultAppMgr::GetDefaultApplication(int32_t userId, const std::string& typ
 
     if (IsFileType(type)) {
         std::map<std::string, Element> infos;
-        ret = defaultAppDb_->GetDefaultApplicationInfo(userId, infos);
+        ret = defaultAppDb_->GetDefaultApplicationInfos(userId, infos);
         if (!ret) {
             APP_LOGE("get default app infos from db failed.");
             return false;
@@ -122,10 +122,10 @@ bool DefaultAppMgr::GetDefaultApplication(int32_t userId, const std::string& typ
         std::map<std::string, Element> defaultFileTypeInfos;
         for (const auto& item : infos) {
             if (IsAppType(item.first)) {
-                defaultAppTypeInfos.emplace_back(item);
+                defaultAppTypeInfos.emplace(item);
             }
             if (IsFileType(item.first)) {
-                defaultFileTypeInfos.emplace_back(item);
+                defaultFileTypeInfos.emplace(item);
             }
         }
         // match default app type
@@ -226,6 +226,7 @@ bool DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string& t
         // load from config file.
         return false;
     }
+    BundleInfo bundleInfo;
     ret = GetBundleInfo(userId, type, element, bundleInfo);
     if (!ret) {
         APP_LOGE("GetBundleInfo failed.");
@@ -242,7 +243,8 @@ bool DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string& t
     return true;
 }
 
-bool DefaultAppMgr::GetBundleInfo(int32_t userId, const std::string& type, Element& element, BundleInfo& bundleInfo)
+bool DefaultAppMgr::GetBundleInfo(int32_t userId, const std::string& type, const Element& element,
+    BundleInfo& bundleInfo)
 {
     APP_LOGI("begin to GetBundleInfo.");
     if (!IsElementValid(element)) {
@@ -287,7 +289,7 @@ bool DefaultAppMgr::GetBundleInfo(int32_t userId, const std::string& type, Eleme
     return true;
 }
 
-bool DefaultAppMgr::IsMatch(const std::string& type, std::vector<Skill>& skills)
+bool DefaultAppMgr::IsMatch(const std::string& type, const std::vector<Skill>& skills)
 {
     if (IsAppType(type)) {
         return MatchAppType(type, skills);
@@ -298,7 +300,7 @@ bool DefaultAppMgr::IsMatch(const std::string& type, std::vector<Skill>& skills)
     return false;
 }
 
-bool DefaultAppMgr::MatchAppType(const std::string& type, std::vector<Skill>& skills)
+bool DefaultAppMgr::MatchAppType(const std::string& type, const std::vector<Skill>& skills)
 {
     APP_LOGE("begin to match app type, type : %{public}s.", type.c_str());
     switch (type) {
@@ -315,18 +317,18 @@ bool DefaultAppMgr::MatchAppType(const std::string& type, std::vector<Skill>& sk
     }
 }
 
-bool DefaultAppMgr::IsBrowserSkillsValid(std::vector<Skill>& skills)
+bool DefaultAppMgr::IsBrowserSkillsValid(const std::vector<Skill>& skills)
 {
     for (const Skill& skill : skills) {
-        bool actionValid = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (!actionValid) {
+        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
+        if (item == skill.actions.cend()) {
             continue;
         }
-        bool entityValid = std::find(skill.entities.cbegin(), skill.entities.cend(), "entity.system.browsable");
-        if (!entityValid) {
+        item = std::find(skill.entities.cbegin(), skill.entities.cend(), "entity.system.browsable");
+        if (item == skill.entities.cend()) {
             continue;
         }
-        for (SkillUri& uri : skill.uris) {
+        for (const SkillUri& uri : skill.uris) {
             if (uri == "http" || uri == "https") {
                 APP_LOGI("browser skills is valid.");
                 return true;
@@ -337,14 +339,14 @@ bool DefaultAppMgr::IsBrowserSkillsValid(std::vector<Skill>& skills)
     return false;
 }
 
-bool DefaultAppMgr::IsImageSkillsValid(std::vector<Skill>& skills)
+bool DefaultAppMgr::IsImageSkillsValid(const std::vector<Skill>& skills)
 {
     for (const Skill& skill : skills) {
-        bool actionValid = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (!actionValid) {
+        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
+        if (item == skill.actions.cend()) {
             continue;
         }
-        for (SkillUri& uri : skill.uris) {
+        for (const SkillUri& uri : skill.uris) {
             if (skill.MatchType("image/*", uri.type)) {
                 APP_LOGI("image skills is valid.");
                 return true;
@@ -355,14 +357,14 @@ bool DefaultAppMgr::IsImageSkillsValid(std::vector<Skill>& skills)
     return false;
 }
 
-bool DefaultAppMgr::IsAudioSkillsValid(std::vector<Skill>& skills)
+bool DefaultAppMgr::IsAudioSkillsValid(const std::vector<Skill>& skills)
 {
     for (const Skill& skill : skills) {
-        bool actionValid = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (!actionValid) {
+        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
+        if (item == skill.actions.cend()) {
             continue;
         }
-        for (SkillUri& uri : skill.uris) {
+        for (const SkillUri& uri : skill.uris) {
             if (skill.MatchType("audio/*", uri.type)) {
                 APP_LOGI("audio skills is valid.");
                 return true;
@@ -373,14 +375,14 @@ bool DefaultAppMgr::IsAudioSkillsValid(std::vector<Skill>& skills)
     return false;
 }
 
-bool DefaultAppMgr::IsVideoSkillsValid(std::vector<Skill>& skills)
+bool DefaultAppMgr::IsVideoSkillsValid(const std::vector<Skill>& skills)
 {
     for (const Skill& skill : skills) {
-        bool actionValid = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (!actionValid) {
+        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
+        if (item == skill.actions.cend()) {
             continue;
         }
-        for (SkillUri& uri : skill.uris) {
+        for (const SkillUri& uri : skill.uris) {
             if (skill.MatchType("video/*", uri.type)) {
                 APP_LOGI("video skills is valid.");
                 return true;
@@ -391,11 +393,11 @@ bool DefaultAppMgr::IsVideoSkillsValid(std::vector<Skill>& skills)
     return false;
 }
 
-bool DefaultAppMgr::MatchFileType(const std::string& type, std::vector<Skill>& skills)
+bool DefaultAppMgr::MatchFileType(const std::string& type, const std::vector<Skill>& skills)
 {
     APP_LOGE("begin to match file type, type : %{public}s.", type.c_str());
     for (const Skill& skill : skills) {
-        for (SkillUri& uri : skill.uris) {
+        for (const SkillUri& uri : skill.uris) {
             if (skill.MatchType(type, uri.type)) {
                 APP_LOGE("match file type success.");
                 return true;
@@ -445,7 +447,7 @@ bool DefaultAppMgr::IsUserIdExist(int32_t userId)
     return dataMgr->HasUserId(userId);
 }
 
-bool DefaultAppMgr::IsElementValid(Element& element)
+bool DefaultAppMgr::IsElementValid(const Element& element)
 {
     std::string& bundleName = element.bundleName;
     std::string& moduleName = element.moduleName;

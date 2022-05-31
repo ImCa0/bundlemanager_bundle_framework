@@ -3043,7 +3043,7 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
     const InnerBundleInfo& innerBundleInfo = item->second;
     if (isAbility) {
         std::string key;
-        key.append(bundleName).append(".").append(moduleName).append(".")append(abilityName);
+        key.append(bundleName).append(".").append(moduleName).append(".").append(abilityName);
         APP_LOGI("begin to find ability skills, key : %{public}s.", key.c_str());
         for (const auto& item : innerBundleInfo.GetInnerSkillInfos()) {
             if (item.first == key) {
@@ -3054,7 +3054,7 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
         }
     } else {
         std::string key;
-        key.append(bundleName).append(".").append(moduleName).append(".")append(extensionName);
+        key.append(bundleName).append(".").append(moduleName).append(".").append(extensionName);
         APP_LOGI("begin to find extension skills, key : %{public}s.", key.c_str());
         for (const auto& item : innerBundleInfo.GetExtensionSkillInfos()) {
             if (item.first == key) {
@@ -3071,9 +3071,9 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
 bool BundleDataMgr::GetElement(const ElementName& elementName, Element& element) const
 {
     APP_LOGI("begin to GetElement.");
-    const std::string& bundleName = elementName.bundleName;
-    const std::string& moduleName = elementName.moduleName;
-    const std::string& abilityName = elementName.abilityName;
+    const std::string& bundleName = elementName.GetBundleName();
+    const std::string& moduleName = elementName.GetModuleName();
+    const std::string& abilityName = elementName.GetAbilityName();
     if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
         APP_LOGE("bundleName or moduleName or abilityName is empty.");
         return false;

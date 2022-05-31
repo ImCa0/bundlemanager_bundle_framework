@@ -76,7 +76,7 @@ bool DefaultAppDb::GetDataFromDb(int32_t userId, std::map<std::string, Element>&
         return false;
     }
 
-    Key key(userId + "");
+    Key key(std::to_string(userId));
     std::vector<Entry> entries;
     Status status = kvStorePtr_->GetEntries(key, entries);
     if (status != Status::SUCCESS) {
@@ -87,12 +87,12 @@ bool DefaultAppDb::GetDataFromDb(int32_t userId, std::map<std::string, Element>&
 
     for (const auto& item : entries) {
         DefaultAppInfo defaultAppInfo;
-        nlohmann::json jsonObject = nlohmann::json::parse(item.value.ToString(), nullptr, false);
-        if (jsonObject.is_discarded() || defaultAppInfo.FromJson(jsonObject) != ERR_OK) {
-            APP_LOGE("error key: %{private}s", item.key.ToString().c_str());
-            kvStorePtr_->Delete(item.key);
-            continue;
-        }
+        // nlohmann::json jsonObject = nlohmann::json::parse(item.value.ToString(), nullptr, false);
+        // if (jsonObject.is_discarded() || defaultAppInfo.FromJson(jsonObject) != ERR_OK) {
+        //     APP_LOGE("error key: %{private}s", item.key.ToString().c_str());
+        //     kvStorePtr_->Delete(item.key);
+        //     continue;
+        // }
         infos = defaultAppInfo.infos;
     }
 
@@ -109,8 +109,9 @@ bool DefaultAppDb::SaveDataToDb(int32_t userId, const std::map<std::string, Elem
 
     DefaultAppInfo defaultAppInfo;
     defaultAppInfo.infos = infos;
-    Value value(defaultAppInfo.ToJson());
-    Key key(userId + "");
+    //Value value(defaultAppInfo.ToJson());
+    Value value("");
+    Key key(std::to_string(userId));
     Status status = kvStorePtr_->Put(key, value);
     if (status != Status::SUCCESS) {
         APP_LOGE("put data to db failed, status: %{public}d", status);
@@ -129,7 +130,7 @@ bool DefaultAppDb::DeleteDataFromDb(int32_t userId)
         return false;
     }
 
-    Key key(userId + "");
+    Key key(std::to_string(userId));
     Status status = kvStorePtr_->Delete(key);
     if (status != Status::SUCCESS) {
         APP_LOGE("DeleteDataFromDb failed, status: %{public}d", status);
@@ -140,15 +141,15 @@ bool DefaultAppDb::DeleteDataFromDb(int32_t userId)
     return true;
 }
 
-bool DefaultAppDb::GetDefaultApplicationInfo(int32_t userId, std::map<std::string, Element>& infos)
+bool DefaultAppDb::GetDefaultApplicationInfos(int32_t userId, std::map<std::string, Element>& infos)
 {
-    APP_LOGI("begin to GetDefaultApplicationInfo, userId : %{public}d.", userId);
+    APP_LOGI("begin to GetDefaultApplicationInfos, userId : %{public}d.", userId);
     bool ret = GetDataFromDb(userId, infos);
     if (!ret) {
         APP_LOGE("get data from db failed");
         return false;
     }
-    APP_LOGI("GetDefaultApplicationInfo success.");
+    APP_LOGI("GetDefaultApplicationInfos success.");
     return true;
 }
 
@@ -165,7 +166,7 @@ bool DefaultAppDb::GetDefaultApplicationInfo(int32_t userId, const std::string& 
         APP_LOGI("no default app info set.");
         return false;
     }
-    element = infos.find(type);
+    element = infos.find(type).second;
     APP_LOGI("GetDefaultApplicationInfo with type success.");
     return true;
 }
@@ -189,7 +190,7 @@ bool DefaultAppDb::SetDefaultApplicationInfo(int32_t userId, const std::string& 
     APP_LOGI("bundleName : %{public}s, moduleName : %{public}s, abilityName : %{public}s, extensionName : %{public}s",
         element.bundleName.c_str(), element.moduleName.c_str(), element.abilityName.c_str(), element.extensionName.c_str());
     std::map<std::string, Element> infos;
-    bool ret = GetDefaultApplicationInfo(userId, infos);
+    bool ret = GetDefaultApplicationInfos(userId, infos);
     if (!ret) {
         APP_LOGE("get default applicationInfos failed.");
         return false;
@@ -197,7 +198,7 @@ bool DefaultAppDb::SetDefaultApplicationInfo(int32_t userId, const std::string& 
 
     if (infos.find(type) == infos.end()) {
         APP_LOGI("add default app info.");
-        infos.emplace_back(type, element);
+        infos.emplace(type, element);
     } else {
         APP_LOGI("modify default app info.");
         infos[type] = element;
@@ -226,7 +227,7 @@ bool DefaultAppDb::DeleteDefaultApplicationInfos(int32_t userId)
     return true;
 }
 
-bool DeleteDefaultApplicationInfo(int32_t userId, const std::string& type)
+bool DefaultAppDb::DeleteDefaultApplicationInfo(int32_t userId, const std::string& type)
 {
     APP_LOGI("begin to delete default applicationInfo, userId : %{public}d, type : %{public}s.", userId, type.c_str());
     std::map<std::string, Element> infos;

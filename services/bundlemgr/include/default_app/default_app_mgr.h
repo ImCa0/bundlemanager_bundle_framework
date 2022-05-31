@@ -31,18 +31,18 @@ public:
     bool SetDefaultApplication(int32_t userId, const std::string& type, const Element& element);
     bool ResetDefaultApplication(int32_t userId, const std::string& type);
 private:
-    bool GetBundleInfo(int32_t userId, const std::string& type, Element& element, BundleInfo& bundleInfo);
+    bool GetBundleInfo(int32_t userId, const std::string& type, const Element& element, BundleInfo& bundleInfo);
     void InitSupportAppTypes();
     bool IsAppType(const std::string& type);
     bool IsFileType(const std::string& type);
-    bool IsMatch(const std::string& type, std::vector<Skill>& skills);
-    bool MatchAppType(const std::string& type, std::vector<Skill>& skills);
-    bool MatchFileType(const std::string& type, std::vector<Skill>& skills);
-    bool IsBrowserSkillsValid(std::vector<Skill>& skills);
-    bool IsImageSkillsValid(std::vector<Skill>& skills);
-    bool IsAudioSkillsValid(std::vector<Skill>& skills);
-    bool IsVideoSkillsValid(std::vector<Skill>& skills);
-    bool IsElementValid(Element& element);
+    bool IsMatch(const std::string& type, const std::vector<Skill>& skills);
+    bool MatchAppType(const std::string& type, const std::vector<Skill>& skills);
+    bool MatchFileType(const std::string& type, const std::vector<Skill>& skills);
+    bool IsBrowserSkillsValid(const std::vector<Skill>& skills);
+    bool IsImageSkillsValid(const std::vector<Skill>& skills);
+    bool IsAudioSkillsValid(const std::vector<Skill>& skills);
+    bool IsVideoSkillsValid(const std::vector<Skill>& skills);
+    bool IsElementValid(const Element& element);
     bool IsUserIdExist(int32_t userId);
     
     std::shared_ptr<DefaultAppDb> defaultAppDb_;
