@@ -44,366 +44,62 @@ DefaultAppMgr::~DefaultAppMgr()
 
 bool DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& type)
 {
-    APP_LOGI("begin to call IsDefaultApplication, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    bool ret = IsUserIdExist(userId);
-    if (!ret) {
-        APP_LOGE("userId doesn't exist.");
-        return false;
-    }
-
-    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (dataMgr == nullptr) {
-        APP_LOGE("get BundleDataMgr failed.");
-        return false;
-    }
-
-    // get bundle name via calling uid
-    APP_LOGI("callingUid : %{public}d", IPCSkeleton::GetCallingUid());
-    std::string callingBundleName;
-    ret = dataMgr->GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    if (!ret) {
-        APP_LOGE("GetBundleNameForUid failed.");
-        return false;
-    }
-    APP_LOGI("callingBundleName : %{public}s", callingBundleName.c_str());
-
-    Element element;
-    ret = defaultAppDb_->GetDefaultApplicationInfo(userId, type, element);
-    if (!ret) {
-        APP_LOGE("GetDefaultApplicationInfo failed.");
-        return false;
-    }
-    return element.bundleName == callingBundleName;
+    return false;
 }
 
 bool DefaultAppMgr::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)
 {
-    APP_LOGI("begin to GetDefaultApplication, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    bool ret = IsUserIdExist(userId);
-    if (!ret) {
-        APP_LOGE("userId doesn't exist.");
-        return false;
-    }
-
-    if (!IsAppType(type) && !IsFileType(type)) {
-        APP_LOGE("invalid type, not app type or file type.");
-        return false;
-    }
-
-    if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_GET_DEFAULT_APPLICATION)) {
-        APP_LOGE("verify permission ohos.permission.GET_DEFAULT_APPLICATION failed.");
-        return false;
-    }
-
-    if (IsAppType(type)) {
-        Element element;
-        ret = defaultAppDb_->GetDefaultApplicationInfo(userId, type, element);
-        if (!ret) {
-            APP_LOGE("GetDefaultApplicationInfo failed.");
-            return false;
-        }
-        ret = GetBundleInfo(userId, type, element, bundleInfo);
-        if (!ret) {
-            APP_LOGE("GetBundleInfo failed.");
-            return false;
-        }
-        APP_LOGI("GetDefaultApplication success.");
-        return true;
-    }
-
-    if (IsFileType(type)) {
-        std::map<std::string, Element> infos;
-        ret = defaultAppDb_->GetDefaultApplicationInfos(userId, infos);
-        if (!ret) {
-            APP_LOGE("get default app infos from db failed.");
-            return false;
-        }
-        std::map<std::string, Element> defaultAppTypeInfos;
-        std::map<std::string, Element> defaultFileTypeInfos;
-        for (const auto& item : infos) {
-            if (IsAppType(item.first)) {
-                defaultAppTypeInfos.emplace(item);
-            }
-            if (IsFileType(item.first)) {
-                defaultFileTypeInfos.emplace(item);
-            }
-        }
-        // match default app type
-        for (const auto& item : defaultAppTypeInfos) {
-            if (GetBundleInfo(userId, type, item.second, bundleInfo)) {
-                APP_LOGI("match default app type success.");
-                return true;
-            }
-        }
-        // match default file type
-        for (const auto& item : defaultFileTypeInfos) {
-            if (item.first == type && GetBundleInfo(userId, type, item.second, bundleInfo)) {
-                APP_LOGI("match default file type success.");
-                return true;
-            }
-        }
-        APP_LOGE("GetDefaultApplication failed.");
-        return false;
-    }
-
-    APP_LOGE("GetDefaultApplication failed.");
     return false;
 }
 
 bool DefaultAppMgr::SetDefaultApplication(int32_t userId, const std::string& type, const Element& element)
 {
-    APP_LOGI("begin to SetDefaultApplication, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    APP_LOGI("bundleName : %{public}s, moduleName : %{public}s, abilityName : %{public}s, extensionName : %{public}s",
-        element.bundleName.c_str(), element.moduleName.c_str(), element.abilityName.c_str(), element.extensionName.c_str());
-    bool ret = IsUserIdExist(userId);
-    if (!ret) {
-        APP_LOGE("userId doesn't exist.");
-        return false;
-    }
-
-    if (!IsAppType(type) && !IsFileType(type)) {
-        APP_LOGE("invalid type, not app type or file type.");
-        return false;
-    }
-
-    if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_SET_DEFAULT_APPLICATION)) {
-        APP_LOGE("verify permission ohos.permission.SET_DEFAULT_APPLICATION failed.");
-        return false;
-    }
-
-    // clear default app
-    if (element.bundleName.empty() && element.moduleName.empty() && element.abilityName.empty() && element.extensionName.empty()) {
-        APP_LOGI("clear default app.");
-        ret = defaultAppDb_->DeleteDefaultApplicationInfo(userId, type);
-        if (!ret) {
-            APP_LOGE("DeleteDefaultApplicationInfo failed");
-            return false;
-        }
-        APP_LOGI("SetDefaultApplication success.");
-        return true;
-    }
-
-    BundleInfo bundleInfo;
-    ret = GetBundleInfo(userId, type, element, bundleInfo);
-    if (!ret) {
-        APP_LOGE("GetBundleInfo failed.");
-        return false;
-    }
-
-    ret = defaultAppDb_->SetDefaultApplicationInfo(userId, type, element);
-    if (!ret) {
-        APP_LOGE("SetDefaultApplicationInfo failed.");
-        return false;
-    }
-
-    APP_LOGI("SetDefaultApplication success.");
-    return true;
+    return false;
 }
 
 bool DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string& type)
 {
-    APP_LOGI("begin to ResetDefaultApplication, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    bool ret = IsUserIdExist(userId);
-    if (!ret) {
-        APP_LOGE("userId doesn't exist.");
-        return false;
-    }
-
-    if (!IsAppType(type)) {
-        APP_LOGE("invalid type, not app type or file type.");
-        return false;
-    }
-
-    if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_SET_DEFAULT_APPLICATION)) {
-        APP_LOGE("verify permission ohos.permission.SET_DEFAULT_APPLICATION failed.");
-        return false;
-    }
-
-    Element element;
-    ret = defaultAppDb_->GetDefaultApplicationInfo(-1, type, element);
-    if (!ret) {
-        APP_LOGE("GetDefaultApplicationInfo failed.");
-        // load from config file.
-        return false;
-    }
-    BundleInfo bundleInfo;
-    ret = GetBundleInfo(userId, type, element, bundleInfo);
-    if (!ret) {
-        APP_LOGE("GetBundleInfo failed.");
-        return false;
-    }
-
-    ret = defaultAppDb_->SetDefaultApplicationInfo(userId, type, element);
-    if (!ret) {
-        APP_LOGE("SetDefaultApplicationInfo failed.");
-        return false;
-    }
-
-    APP_LOGI("ResetDefaultApplication success.");
-    return true;
+    return false;
 }
 
 bool DefaultAppMgr::GetBundleInfo(int32_t userId, const std::string& type, const Element& element,
     BundleInfo& bundleInfo)
 {
-    APP_LOGI("begin to GetBundleInfo.");
-    if (!IsElementValid(element)) {
-        APP_LOGE("Element invalid.");
-        return false;
-    }
-
-    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (dataMgr == nullptr) {
-        APP_LOGE("get BundleDataMgr failed.");
-        return false;
-    }
-    AbilityInfo abilityInfo;
-    ExtensionAbilityInfo extensionInfo;
-    std::vector<Skill> skills;
-    // verify if element exists
-    bool ret = dataMgr->QueryInfoAndSkillsByElement(userId, element, abilityInfo, extensionInfo, skills);
-    if (!ret) {
-        APP_LOGE("QueryInfoAndSkillsByElement failed.");
-        return false;
-    }
-    // match type and skills
-    ret = IsMatch(type, skills);
-    if (!ret) {
-        APP_LOGE("type and skills not match.");
-        return false;
-    }
-
-    ret = dataMgr->GetBundleInfo(element.bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
-    if (!ret) {
-        APP_LOGE("GetBundleInfo failed.");
-        return false;
-    }
-    bool isAbility = !element.abilityName.empty();
-    if (isAbility) {
-        bundleInfo.abilityInfos.emplace_back(abilityInfo);
-    } else {
-        bundleInfo.extensionInfos.emplace_back(extensionInfo);
-    }
-
-    APP_LOGI("GetBundleInfo success.");
-    return true;
+    return false;
 }
 
 bool DefaultAppMgr::IsMatch(const std::string& type, const std::vector<Skill>& skills)
 {
-    if (IsAppType(type)) {
-        return MatchAppType(type, skills);
-    }
-    if (IsFileType(type)) {
-        return MatchFileType(type, skills);
-    }
     return false;
 }
 
 bool DefaultAppMgr::MatchAppType(const std::string& type, const std::vector<Skill>& skills)
 {
-    APP_LOGE("begin to match app type, type : %{public}s.", type.c_str());
-    if (type == BROWSER) {
-        return IsBrowserSkillsValid(skills);
-    } else if (type == IMAGE) {
-        return IsImageSkillsValid(skills);
-    } else if (type == AUDIO) {
-        return IsAudioSkillsValid(skills);
-    } else if (type == VIDEO) {
-        return IsVideoSkillsValid(skills);
-    } else {
-        return false;
-    }
+    return false;
 }
 
 bool DefaultAppMgr::IsBrowserSkillsValid(const std::vector<Skill>& skills)
 {
-    for (const Skill& skill : skills) {
-        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (item == skill.actions.cend()) {
-            continue;
-        }
-        item = std::find(skill.entities.cbegin(), skill.entities.cend(), "entity.system.browsable");
-        if (item == skill.entities.cend()) {
-            continue;
-        }
-        for (const SkillUri& skillUri : skill.uris) {
-            if (skillUri.scheme == "http" || skillUri.scheme == "https") {
-                APP_LOGI("browser skills is valid.");
-                return true;
-            }
-        }
-    }
-    APP_LOGE("browser skills is invalid.");
     return false;
 }
 
 bool DefaultAppMgr::IsImageSkillsValid(const std::vector<Skill>& skills)
 {
-    for (const Skill& skill : skills) {
-        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (item == skill.actions.cend()) {
-            continue;
-        }
-        for (const SkillUri& skillUri : skill.uris) {
-            if (skill.MatchType("image/*", skillUri.type)) {
-                APP_LOGI("image skills is valid.");
-                return true;
-            }
-        }
-    }
-    APP_LOGE("image skills is invalid.");
     return false;
 }
 
 bool DefaultAppMgr::IsAudioSkillsValid(const std::vector<Skill>& skills)
 {
-    for (const Skill& skill : skills) {
-        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (item == skill.actions.cend()) {
-            continue;
-        }
-        for (const SkillUri& skillUri : skill.uris) {
-            if (skill.MatchType("audio/*", skillUri.type)) {
-                APP_LOGI("audio skills is valid.");
-                return true;
-            }
-        }
-    }
-    APP_LOGE("audio skills is invalid.");
     return false;
 }
 
 bool DefaultAppMgr::IsVideoSkillsValid(const std::vector<Skill>& skills)
 {
-    for (const Skill& skill : skills) {
-        auto item = std::find(skill.actions.cbegin(), skill.actions.cend(), "ohos.want.action.viewData");
-        if (item == skill.actions.cend()) {
-            continue;
-        }
-        for (const SkillUri& skillUri : skill.uris) {
-            if (skill.MatchType("video/*", skillUri.type)) {
-                APP_LOGI("video skills is valid.");
-                return true;
-            }
-        }
-    }
-    APP_LOGE("video skills is invalid.");
     return false;
 }
 
 bool DefaultAppMgr::MatchFileType(const std::string& type, const std::vector<Skill>& skills)
 {
-    APP_LOGE("begin to match file type, type : %{public}s.", type.c_str());
-    for (const Skill& skill : skills) {
-        for (const SkillUri& skillUri : skill.uris) {
-            if (skill.MatchType(type, skillUri.type)) {
-                APP_LOGE("match file type success.");
-                return true;
-            }
-        }
-    }
-    APP_LOGE("match file type failed.");
     return false;
 }
 
