@@ -723,6 +723,12 @@ public:
 
     int32_t GetDisposedStatus(const std::string &bundleName);
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    bool QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
+        AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const;
+
+    bool GetElement(ElementName& elementName, Element& element) const;
+#endif
 private:
     /**
      * @brief Init transferStates.

@@ -55,7 +55,7 @@ struct DefaultAppInfo {
     //     ProfileReader::parseResult,
     //     ArrayType::NOT_ARRAY);
     // }
-    void DefaultAppInfo::ToJson() {
+    void ToJson() {
     }
 };
 
