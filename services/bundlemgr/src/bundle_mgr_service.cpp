@@ -220,7 +220,7 @@ bool BundleMgrService::Init()
     APP_LOGI("create BundleConnectAbility success");
 #endif
 
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP   
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     if (defaultAppMgr_ == nullptr) {
         APP_LOGI("Create defaultAppMgr_.");
         defaultAppMgr_ = std::make_shared<DefaultAppMgr>();

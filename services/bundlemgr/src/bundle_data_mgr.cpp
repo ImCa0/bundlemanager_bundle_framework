@@ -3016,7 +3016,7 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
         ret = ExplicitQueryAbilityInfo(bundleName, moduleName, abilityName,
             GET_ABILITY_INFO_DEFAULT, userId, abilityInfo);
         if (!ret) {
-            APP_LOGE("ExplicitQueryAbilityInfo failed");
+            APP_LOGE("ExplicitQueryAbilityInfo failed.");
             return false;
         }
     } else {
@@ -3024,7 +3024,7 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
         ret = ExplicitQueryExtensionInfo(bundleName, moduleName, extensionName,
             GET_EXTENSION_INFO_DEFAULT, userId, extensionInfo);
         if (!ret) {
-            APP_LOGE("ExplicitQueryExtensionInfo failed");
+            APP_LOGE("ExplicitQueryExtensionInfo failed.");
             return false;
         }
     }

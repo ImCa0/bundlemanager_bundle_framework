@@ -1623,7 +1623,8 @@ bool BundleMgrHostImpl::IsDefaultApplication(const std::string& type)
         APP_LOGE("defaultAppMgr is nullptr.");
         return false;
     }
-    return defaultAppMgr->IsDefaultApplication(IPCSkeleton::GetCallingUid(), type);
+    int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    return defaultAppMgr->IsDefaultApplication(userId, type);
 }
 
 bool BundleMgrHostImpl::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)
@@ -1673,7 +1674,7 @@ bool BundleMgrHostImpl::SetDefaultApplication(int32_t userId, const std::string&
 
 bool BundleMgrHostImpl::ResetDefaultApplication(int32_t userId, const std::string& type)
 {
-    APP_LOGI("begin to SetDefaultApplication.");
+    APP_LOGI("begin to ResetDefaultApplication.");
     auto defaultAppMgr = GetDefaultAppMgrFromService();
     if (defaultAppMgr == nullptr) {
         APP_LOGE("defaultAppMgr is nullptr.");

@@ -17,11 +17,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace {
-const int32_t TRY_TIMES = 10;
-const int32_t SLEEP_INTERVAL = 100 * 1000;  // 100ms
-}
-
 DefaultAppDb::DefaultAppDb()
 {
     APP_LOGI("create DefaultAppDb.");

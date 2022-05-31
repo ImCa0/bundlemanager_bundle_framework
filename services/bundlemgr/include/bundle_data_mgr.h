@@ -732,6 +732,7 @@ public:
 
     bool GetElement(int32_t userId, const ElementName& elementName, Element& element) const;
 #endif
+
 private:
     /**
      * @brief Init transferStates.

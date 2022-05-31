@@ -107,7 +107,7 @@ public:
      * @return Returns whether the interface is called successfully.
      */
     bool Hidump(const std::vector<std::string> &args, std::string& result) const;
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP   
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgr() const;
 #endif
 protected:

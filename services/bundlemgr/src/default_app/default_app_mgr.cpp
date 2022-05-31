@@ -121,17 +121,6 @@ bool DefaultAppMgr::IsAppType(const std::string& type)
 
 bool DefaultAppMgr::IsFileType(const std::string& type)
 {
-    // valid fileType format : type/subType
-    if (type.empty() || type.find("*") != type.npos) {
-        APP_LOGE("invalid file type.");
-        return false;
-    }
-    std::vector<std::string> vector;
-    SplitStr(type, "/", vector, false, false);
-    if (vector.size() == 2 && !vector[0].empty() && !vector[1].empty()) {
-        return true;
-    }
-    APP_LOGE("invalid file type.");
     return false;
 }
 

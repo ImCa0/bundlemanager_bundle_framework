@@ -20,7 +20,6 @@
 
 #include "distributed_kv_data_manager.h"
 #include "element.h"
-#include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -30,6 +29,7 @@ namespace {
 }
 
 struct DefaultAppInfo {
+    std::map<std::string, Element> infos;
 };
 
 class DefaultAppDb {

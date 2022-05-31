@@ -19,6 +19,7 @@
 #include<set>
 
 #include "default_app_db.h"
+#include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -38,12 +39,12 @@ private:
     bool IsMatch(const std::string& type, const std::vector<Skill>& skills);
     bool MatchAppType(const std::string& type, const std::vector<Skill>& skills);
     bool MatchFileType(const std::string& type, const std::vector<Skill>& skills);
+    bool IsElementValid(const Element& element);
+    bool IsUserIdExist(int32_t userId);
     bool IsBrowserSkillsValid(const std::vector<Skill>& skills);
     bool IsImageSkillsValid(const std::vector<Skill>& skills);
     bool IsAudioSkillsValid(const std::vector<Skill>& skills);
     bool IsVideoSkillsValid(const std::vector<Skill>& skills);
-    bool IsElementValid(const Element& element);
-    bool IsUserIdExist(int32_t userId);
     
     std::shared_ptr<DefaultAppDb> defaultAppDb_;
     std::set<std::string> supportAppTypes;
