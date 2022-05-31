@@ -45,6 +45,9 @@
 #ifdef GLOBAL_RESMGR_ENABLE
 #include "resource_manager.h"
 #endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+#include "element.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {

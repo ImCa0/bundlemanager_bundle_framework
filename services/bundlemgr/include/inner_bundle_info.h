@@ -34,31 +34,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-struct Element {
-    std::string type;
-    std::string bundleName;
-    std::string moduleName;
-    std::string abilityName;
-    std::string extensionName;
-};
-struct DefaultAppInfo {
-    std::map<std::string, Element> infos;
-    // int32_t DefaultAppInfo::FromJson(const nlohmann::json &jsonObject) {
-    //     const auto &jsonObjectEnd = jsonObject.end();
-
-    //     GetValueIfFindKey<std::map<std::string, Element>>(jsonObject,
-    //     jsonObjectEnd,
-    //     "infos",
-    //     infos,
-    //     JsonType::OBJECT,
-    //     true,
-    //     ProfileReader::parseResult,
-    //     ArrayType::NOT_ARRAY);
-    // }
-    void ToJson() {
-    }
-};
-
 struct Distro {
     bool deliveryWithInstall = false;
     std::string moduleName;

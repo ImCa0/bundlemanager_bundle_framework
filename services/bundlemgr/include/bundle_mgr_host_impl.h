@@ -19,6 +19,9 @@
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "bundle_connect_ability_mgr.h"
 #endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+#include "default_app_mgr.h"
+#endif
 #include "bundle_clone_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_mgr_host.h"

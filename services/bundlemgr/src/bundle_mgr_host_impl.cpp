@@ -265,7 +265,7 @@ void BundleMgrHostImpl::UpgradeAtomicService(const Want &want, int32_t userId)
 #endif
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgrFromService() const
+const std::shared_ptr<DefaultAppMgr> BundleMgrHostImpl::GetDefaultAppMgrFromService() const
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetDefaultAppMgr();
 }
@@ -1640,6 +1640,7 @@ bool BundleMgrHostImpl::GetDefaultApplication(int32_t userId, const std::string&
 bool BundleMgrHostImpl::SetDefaultApplication(int32_t userId, const std::string& type, const Want& want)
 {
     APP_LOGI("begin to SetDefaultApplication.");
+    auto defaultAppMgr = GetDefaultAppMgrFromService();
     if (defaultAppMgr == nullptr) {
         APP_LOGE("defaultAppMgr is nullptr.");
         return false;

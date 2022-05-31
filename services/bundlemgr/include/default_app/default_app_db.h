@@ -19,6 +19,7 @@
 #include <map>
 
 #include "distributed_kv_data_manager.h"
+#include "element.h"
 #include "inner_bundle_info.h"
 
 namespace OHOS {
@@ -27,6 +28,24 @@ namespace {
     const std::string APP_ID = "bundle_manager_service";
     const std::string DEFAULT_APP_DATA_STORE_ID = "default_app_datas";
 }
+
+struct DefaultAppInfo {
+    std::map<std::string, Element> infos;
+    // int32_t DefaultAppInfo::FromJson(const nlohmann::json &jsonObject) {
+    //     const auto &jsonObjectEnd = jsonObject.end();
+
+    //     GetValueIfFindKey<std::map<std::string, Element>>(jsonObject,
+    //     jsonObjectEnd,
+    //     "infos",
+    //     infos,
+    //     JsonType::OBJECT,
+    //     true,
+    //     ProfileReader::parseResult,
+    //     ArrayType::NOT_ARRAY);
+    // }
+    void ToJson() {
+    }
+};
 
 class DefaultAppDb {
 public:
