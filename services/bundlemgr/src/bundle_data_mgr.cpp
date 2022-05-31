@@ -3080,7 +3080,8 @@ bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, E
     }
 
     AbilityInfo abilityInfo;
-    bool ret = ExplicitQueryAbilityInfo(bundleName, moduleName, abilityName, GET_ABILITY_INFO_DEFAULT, userId, abilityInfo);
+    bool ret = ExplicitQueryAbilityInfo(bundleName, moduleName, abilityName,
+        GET_ABILITY_INFO_DEFAULT, userId, abilityInfo);
     if (ret) {
         APP_LOGI("ElementName is ability.");
         element.bundleName = bundleName;
@@ -3090,7 +3091,8 @@ bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, E
     }
 
     ExtensionAbilityInfo extensionInfo;
-    ret = ExplicitQueryExtensionInfo(bundleName, moduleName, abilityName, GET_EXTENSION_INFO_DEFAULT, userId, extensionInfo);
+    ret = ExplicitQueryExtensionInfo(bundleName, moduleName, abilityName,
+        GET_EXTENSION_INFO_DEFAULT, userId, extensionInfo);
     if (ret) {
         APP_LOGI("ElementName is extension.");
         element.bundleName = bundleName;
