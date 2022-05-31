@@ -328,7 +328,7 @@ bool DefaultAppMgr::IsBrowserSkillsValid(const std::vector<Skill>& skills)
             continue;
         }
         for (const SkillUri& skillUri : skill.uris) {
-            if (skillUri.uri == "http" || skillUri.uri == "https") {
+            if (skillUri.scheme == "http" || skillUri.scheme == "https") {
                 APP_LOGI("browser skills is valid.");
                 return true;
             }
@@ -427,6 +427,7 @@ bool DefaultAppMgr::IsFileType(const std::string& type)
 {
     // valid fileType format : type/subType
     if (type.empty() || type.find("*") != type.npos) {
+        APP_LOGE("invalid file type.");
         return false;
     }
     std::vector<std::string> vector;
@@ -434,6 +435,8 @@ bool DefaultAppMgr::IsFileType(const std::string& type)
     if (vector.size() == 2 && !vector[0].empty() && !vector[1].empty()) {
         return true;
     }
+    APP_LOGE("invalid file type.");
+    return false;
 }
 
 bool DefaultAppMgr::IsUserIdExist(int32_t userId)

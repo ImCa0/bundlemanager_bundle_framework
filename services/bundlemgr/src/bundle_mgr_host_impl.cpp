@@ -1607,28 +1607,72 @@ int32_t BundleMgrHostImpl::GetDisposedStatus(const std::string &bundleName)
     return dataMgr->GetDisposedStatus(bundleName);
 }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 bool BundleMgrHostImpl::IsDefaultApplication(const std::string& type)
 {
-    APP_LOGD("begin to call IsDefaultApplication, type : %{public}s.", type.c_str());
-    return false;
+    APP_LOGI("begin to call IsDefaultApplication.");
+    auto defaultAppMgr = GetDefaultAppMgrFromService();
+    if (defaultAppMgr == nullptr) {
+        APP_LOGE("defaultAppMgr is nullptr.");
+        return false;
+    }
+    return defaultAppMgr->IsDefaultApplication(IPCSkeleton::GetCallingUid(), type);
 }
 
 bool BundleMgrHostImpl::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)
 {
-    APP_LOGD("begin to GetDefaultApplication, userId : %{public}d, type : %{public}s.", userId, type.c_str());
-    return false;
+    APP_LOGI("begin to GetDefaultApplication.");
+    auto defaultAppMgr = GetDefaultAppMgrFromService();
+    if (defaultAppMgr == nullptr) {
+        APP_LOGE("defaultAppMgr is nullptr.");
+        return false;
+    }
+    return defaultAppMgr->GetDefaultApplication(userId, type, bundleInfo);
 }
 
 bool BundleMgrHostImpl::SetDefaultApplication(int32_t userId, const std::string& type, const Want& want)
 {
-    APP_LOGD("begin to SetDefaultApplication, userId : %{public}d, type : %{public}s.", userId, type.c_str());
-    return false;
+    APP_LOGI("begin to SetDefaultApplication.");
+    if (defaultAppMgr == nullptr) {
+        APP_LOGE("defaultAppMgr is nullptr.");
+        return false;
+    }
+
+    // case1 : ElementName is empty.
+    ElementName elementName =  want.GetElement();
+    bool isEmpty = elementName.GetBundleName().empty() && elementName.GetModuleName().empty()
+        && elementName.GetAbilityName().empty();
+    if (isEmpty) {
+        APP_LOGI("ElementName is empty.");
+        Element element;
+        return defaultAppMgr->SetDefaultApplication(userId, type, element);
+    }
+
+    // case2 : ElementName is valid ability or valid extension.
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    Element element;
+    bool ret = dataMgr->GetElement(userId, elementName, element);
+    if (!ret) {
+        APP_LOGE("GetElement failed.");
+        return false;
+    }
+    return defaultAppMgr->SetDefaultApplication(userId, type, element);
 }
 
 bool BundleMgrHostImpl::ResetDefaultApplication(int32_t userId, const std::string& type)
 {
-    APP_LOGD("begin to ResetDefaultApplication, userId : %{public}d, type : %{public}s.", userId, type.c_str());
-    return false;
+    APP_LOGI("begin to SetDefaultApplication.");
+    auto defaultAppMgr = GetDefaultAppMgrFromService();
+    if (defaultAppMgr == nullptr) {
+        APP_LOGE("defaultAppMgr is nullptr.");
+        return false;
+    }
+    return defaultAppMgr->ResetDefaultApplication(userId, type);
 }
+#endif
 }  // namespace AppExecFwk
 }  // namespace OHOS

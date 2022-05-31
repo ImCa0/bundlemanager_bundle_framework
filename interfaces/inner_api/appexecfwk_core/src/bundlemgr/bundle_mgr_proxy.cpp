@@ -2555,9 +2555,10 @@ int32_t BundleMgrProxy::GetDisposedStatus(const std::string &bundleName)
     return reply.ReadInt32();
 }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 bool BundleMgrProxy::IsDefaultApplication(const std::string& type)
 {
-    APP_LOGD("begin to call IsDefaultApplication.");
+    APP_LOGI("begin to call IsDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (type.empty()) {
@@ -2586,7 +2587,7 @@ bool BundleMgrProxy::IsDefaultApplication(const std::string& type)
 
 bool BundleMgrProxy::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)
 {
-    APP_LOGD("begin to GetDefaultApplication.");
+    APP_LOGI("begin to GetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (type.empty()) {
@@ -2613,13 +2614,13 @@ bool BundleMgrProxy::GetDefaultApplication(int32_t userId, const std::string& ty
         return false;
     }
 
-    APP_LOGD("GetDefaultApplication success.");
+    APP_LOGI("GetDefaultApplication success.");
     return true;
 }
 
 bool BundleMgrProxy::SetDefaultApplication(int32_t userId, const std::string& type, const Want& want)
 {
-    APP_LOGD("begin to SetDefaultApplication.");
+    APP_LOGI("begin to SetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     MessageParcel data;
@@ -2651,7 +2652,7 @@ bool BundleMgrProxy::SetDefaultApplication(int32_t userId, const std::string& ty
 
 bool BundleMgrProxy::ResetDefaultApplication(int32_t userId, const std::string& type)
 {
-    APP_LOGD("begin to ResetDefaultApplication.");
+    APP_LOGI("begin to ResetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (type.empty()) {
@@ -2681,6 +2682,7 @@ bool BundleMgrProxy::ResetDefaultApplication(int32_t userId, const std::string& 
 
     return reply.ReadBool();
 }
+#endif
 
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)

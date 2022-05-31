@@ -679,6 +679,7 @@ public:
 
     virtual int32_t GetDisposedStatus(const std::string &bundleName) override;
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual bool IsDefaultApplication(const std::string& type) override;
 
     virtual bool GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo) override;
@@ -686,6 +687,8 @@ public:
     virtual bool SetDefaultApplication(int32_t userId, const std::string& type, const Want& want) override;
 
     virtual bool ResetDefaultApplication(int32_t userId, const std::string& type) override;
+#endif
+
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

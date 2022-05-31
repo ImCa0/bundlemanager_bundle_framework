@@ -554,6 +554,7 @@ private:
 
     ErrCode HandleGetDisposedStatus(Parcel &data, Parcel &reply);
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     ErrCode HandleIsDefaultApplication(Parcel &data, Parcel &reply);
 
     ErrCode HandleGetDefaultApplication(Parcel &data, Parcel &reply);
@@ -561,6 +562,8 @@ private:
     ErrCode HandleSetDefaultApplication(Parcel &data, Parcel &reply);
 
     ErrCode HandleResetDefaultApplication(Parcel &data, Parcel &reply);
+#endif
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

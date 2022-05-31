@@ -1770,9 +1770,10 @@ ErrCode BundleMgrHost::HandleGetDisposedStatus(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 ErrCode BundleMgrHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
 {
-    APP_LOGD("begin to HandleIsDefaultApplication.");
+    APP_LOGI("begin to HandleIsDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     std::string type = data.ReadString();
@@ -1788,7 +1789,7 @@ ErrCode BundleMgrHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
 
 ErrCode BundleMgrHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
 {
-    APP_LOGD("begin to HandleGetDefaultApplication.");
+    APP_LOGI("begin to HandleGetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     int32_t userId = data.ReadInt32();
@@ -1812,7 +1813,7 @@ ErrCode BundleMgrHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
 
 ErrCode BundleMgrHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
 {
-    APP_LOGD("begin to HandleSetDefaultApplication.");
+    APP_LOGI("begin to HandleSetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     int32_t userId = data.ReadInt32();
@@ -1834,7 +1835,7 @@ ErrCode BundleMgrHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
 
 ErrCode BundleMgrHost::HandleResetDefaultApplication(Parcel &data, Parcel &reply)
 {
-    APP_LOGD("begin to HandleResetDefaultApplication.");
+    APP_LOGI("begin to HandleResetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     int32_t userId = data.ReadInt32();
@@ -1848,6 +1849,7 @@ ErrCode BundleMgrHost::HandleResetDefaultApplication(Parcel &data, Parcel &reply
 
     return ERR_OK;
 }
+#endif
 
 template<typename T>
 bool BundleMgrHost::WriteParcelableVector(std::vector<T> &parcelableVector, Parcel &reply)

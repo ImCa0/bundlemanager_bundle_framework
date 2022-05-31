@@ -28,6 +28,9 @@
 #include "aging/bundle_aging_mgr.h"
 #include "bundle_connect_ability_mgr.h"
 #endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+#include "default_app_mgr.h"
+#endif
 #include "bundle_clone_mgr.h"
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
@@ -104,7 +107,9 @@ public:
      * @return Returns whether the interface is called successfully.
      */
     bool Hidump(const std::vector<std::string> &args, std::string& result) const;
-
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP   
+    const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgr() const;
+#endif
 protected:
 #ifdef DEVICE_MANAGER_ENABLE
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
@@ -144,6 +149,9 @@ private:
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     std::shared_ptr<BundleAgingMgr> agingMgr_;
     std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;
+#endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    std::shared_ptr<DefaultAppMgr> defaultAppMgr_;
 #endif
     sptr<BundleMgrHostImpl> host_;
     sptr<BundleInstallerHost> installer_;

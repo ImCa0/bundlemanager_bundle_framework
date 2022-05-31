@@ -968,6 +968,7 @@ public:
         return false;
     }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual bool IsDefaultApplication(const std::string& type)
     {
         return false;
@@ -987,6 +988,7 @@ public:
     {
         return false;
     }
+#endif
 
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
