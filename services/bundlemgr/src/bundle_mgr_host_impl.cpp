@@ -264,6 +264,13 @@ void BundleMgrHostImpl::UpgradeAtomicService(const Want &want, int32_t userId)
 }
 #endif
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgrFromService() const
+{
+    return DelayedSingleton<BundleMgrService>::GetInstance()->GetDefaultAppMgr();
+}
+#endif
+
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
 {
     APP_LOGD("start QueryAbilityInfo, flags : %{public}d, userId : %{public}d", flags, userId);

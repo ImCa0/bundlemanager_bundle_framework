@@ -695,6 +695,9 @@ private:
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbilityMgrFromService();
 #endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgrFromService() const;
+#endif
     bool GetBundleUserInfo(
         const std::string &bundleName, int32_t userId, InnerBundleUserInfo &innerBundleUserInfo);
     bool GetBundleUserInfos(
