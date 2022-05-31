@@ -1630,5 +1630,22 @@ bool BundleMgrHostImpl::ResetDefaultApplication(int32_t userId, const std::strin
     APP_LOGD("begin to ResetDefaultApplication, userId : %{public}d, type : %{public}s.", userId, type.c_str());
     return false;
 }
+
+bool BundleMgrHostImpl::VerifyPermission(const std::string &bundleName)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("VerifyPermission failed due to empty bundleName");
+        return false;
+    }
+
+    std::string callingBundleName;
+    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
+    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
+    if (ret && (bundleName == callingBundleName)) {
+        APP_LOGD("query own config files, verify success");
+        return true;
+    }
+    return false;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -2682,6 +2682,37 @@ bool BundleMgrProxy::ResetDefaultApplication(int32_t userId, const std::string& 
     return reply.ReadBool();
 }
 
+bool BundleMgrProxy::VerifyPermission(const std::string &bundleName)
+{
+    APP_LOGD("begin to VerifyPermission");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to VerifyPermission due to write MessageParcel fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("failed to VerifyPermission due to write bundleName fail");
+        return false;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::VERIFY_PERMISSION, data, reply)) {
+        APP_LOGE("fail to VerifyPermission from server");
+        return false;
+    }
+    if (!reply.ReadBool()) {
+        APP_LOGE("reply result false");
+        return false;
+    }
+    return true;
+}
+
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
 {
