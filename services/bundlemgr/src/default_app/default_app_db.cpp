@@ -70,31 +70,31 @@ bool DefaultAppDb::OpenKvDb()
 
 bool DefaultAppDb::GetDataFromDb(int32_t userId, std::map<std::string, Element>& infos)
 {
-    APP_LOGI("begin to get data from db, userId : %{public}d.", userId);
-    if (kvStorePtr_ == nullptr && !OpenKvDb()) {
-        APP_LOGE("OpenKvDb failed.");
-        return false;
-    }
+    // APP_LOGI("begin to get data from db, userId : %{public}d.", userId);
+    // if (kvStorePtr_ == nullptr && !OpenKvDb()) {
+    //     APP_LOGE("OpenKvDb failed.");
+    //     return false;
+    // }
 
-    Key key(std::to_string(userId));
-    std::vector<Entry> entries;
-    Status status = kvStorePtr_->GetEntries(key, entries);
-    if (status != Status::SUCCESS) {
-        APP_LOGE("get raw data from db failed, status: %{public}d", status);
-        return false;
-    }
-    APP_LOGI("get raw data from db success.");
+    // Key key(std::to_string(userId));
+    // std::vector<Entry> entries;
+    // Status status = kvStorePtr_->GetEntries(key, entries);
+    // if (status != Status::SUCCESS) {
+    //     APP_LOGE("get raw data from db failed, status: %{public}d", status);
+    //     return false;
+    // }
+    // APP_LOGI("get raw data from db success.");
 
-    for (const auto& item : entries) {
-        DefaultAppInfo defaultAppInfo;
-        // nlohmann::json jsonObject = nlohmann::json::parse(item.value.ToString(), nullptr, false);
-        // if (jsonObject.is_discarded() || defaultAppInfo.FromJson(jsonObject) != ERR_OK) {
-        //     APP_LOGE("error key: %{private}s", item.key.ToString().c_str());
-        //     kvStorePtr_->Delete(item.key);
-        //     continue;
-        // }
-        infos = defaultAppInfo.infos;
-    }
+    // for (const auto& item : entries) {
+    //     DefaultAppInfo defaultAppInfo;
+    //     nlohmann::json jsonObject = nlohmann::json::parse(item.value.ToString(), nullptr, false);
+    //     if (jsonObject.is_discarded() || defaultAppInfo.FromJson(jsonObject) != ERR_OK) {
+    //         APP_LOGE("error key: %{private}s", item.key.ToString().c_str());
+    //         kvStorePtr_->Delete(item.key);
+    //         continue;
+    //     }
+    //     infos = defaultAppInfo.infos;
+    // }
 
     return true;
 }
@@ -157,7 +157,7 @@ bool DefaultAppDb::GetDefaultApplicationInfo(int32_t userId, const std::string& 
 {
     APP_LOGI("begin to GetDefaultApplicationInfo with type, userId : %{public}d, type : %{public}s.", userId, type.c_str());
     std::map<std::string, Element> infos;
-    bool ret = GetDefaultApplicationInfo(userId, infos);
+    bool ret = GetDefaultApplicationInfos(userId, infos);
     if (!ret) {
         APP_LOGE("GetDefaultApplicationInfo failed");
         return false;
@@ -166,7 +166,7 @@ bool DefaultAppDb::GetDefaultApplicationInfo(int32_t userId, const std::string& 
         APP_LOGI("no default app info set.");
         return false;
     }
-    element = infos.find(type).second;
+    element = infos.find(type)->second;
     APP_LOGI("GetDefaultApplicationInfo with type success.");
     return true;
 }

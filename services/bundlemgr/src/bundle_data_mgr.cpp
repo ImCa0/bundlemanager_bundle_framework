@@ -3068,7 +3068,7 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
     return true;
 }
 
-bool BundleDataMgr::GetElement(const ElementName& elementName, Element& element) const
+bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, Element& element) const
 {
     APP_LOGI("begin to GetElement.");
     const std::string& bundleName = elementName.GetBundleName();
@@ -3089,6 +3089,7 @@ bool BundleDataMgr::GetElement(const ElementName& elementName, Element& element)
         return true;
     }
 
+    ExtensionAbilityInfo extensionInfo;
     ret = ExplicitQueryExtensionInfo(bundleName, moduleName, abilityName, GET_EXTENSION_INFO_DEFAULT, userId, extensionInfo);
     if (ret) {
         APP_LOGI("ElementName is extension.");

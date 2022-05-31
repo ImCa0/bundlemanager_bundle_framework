@@ -303,17 +303,16 @@ bool DefaultAppMgr::IsMatch(const std::string& type, const std::vector<Skill>& s
 bool DefaultAppMgr::MatchAppType(const std::string& type, const std::vector<Skill>& skills)
 {
     APP_LOGE("begin to match app type, type : %{public}s.", type.c_str());
-    switch (type) {
-        case BROWSER :
-            return IsBrowserSkillsValid(skills);
-        case IMAGE :
-            return IsBrowserSkillsValid(skills);
-        case AUDIO :
-            return IsBrowserSkillsValid(skills);
-        case VIDEO :
-            return IsBrowserSkillsValid(skills);
-        default:
-            return false;
+    if (type == BROWSER) {
+        return IsBrowserSkillsValid(skills);
+    } else if (type == IMAGE) {
+        return IsImageSkillsValid(skills);
+    } else if (type == AUDIO) {
+        return IsAudioSkillsValid(skills);
+    } else if (type == VIDEO) {
+        return IsVideoSkillsValid(skills);
+    } else {
+        return false;
     }
 }
 
@@ -328,8 +327,8 @@ bool DefaultAppMgr::IsBrowserSkillsValid(const std::vector<Skill>& skills)
         if (item == skill.entities.cend()) {
             continue;
         }
-        for (const SkillUri& uri : skill.uris) {
-            if (uri == "http" || uri == "https") {
+        for (const SkillUri& skillUri : skill.uris) {
+            if (skillUri.uri == "http" || skillUri.uri == "https") {
                 APP_LOGI("browser skills is valid.");
                 return true;
             }
@@ -346,8 +345,8 @@ bool DefaultAppMgr::IsImageSkillsValid(const std::vector<Skill>& skills)
         if (item == skill.actions.cend()) {
             continue;
         }
-        for (const SkillUri& uri : skill.uris) {
-            if (skill.MatchType("image/*", uri.type)) {
+        for (const SkillUri& skillUri : skill.uris) {
+            if (skill.MatchType("image/*", skillUri.type)) {
                 APP_LOGI("image skills is valid.");
                 return true;
             }
@@ -364,8 +363,8 @@ bool DefaultAppMgr::IsAudioSkillsValid(const std::vector<Skill>& skills)
         if (item == skill.actions.cend()) {
             continue;
         }
-        for (const SkillUri& uri : skill.uris) {
-            if (skill.MatchType("audio/*", uri.type)) {
+        for (const SkillUri& skillUri : skill.uris) {
+            if (skill.MatchType("audio/*", skillUri.type)) {
                 APP_LOGI("audio skills is valid.");
                 return true;
             }
@@ -382,8 +381,8 @@ bool DefaultAppMgr::IsVideoSkillsValid(const std::vector<Skill>& skills)
         if (item == skill.actions.cend()) {
             continue;
         }
-        for (const SkillUri& uri : skill.uris) {
-            if (skill.MatchType("video/*", uri.type)) {
+        for (const SkillUri& skillUri : skill.uris) {
+            if (skill.MatchType("video/*", skillUri.type)) {
                 APP_LOGI("video skills is valid.");
                 return true;
             }
@@ -397,8 +396,8 @@ bool DefaultAppMgr::MatchFileType(const std::string& type, const std::vector<Ski
 {
     APP_LOGE("begin to match file type, type : %{public}s.", type.c_str());
     for (const Skill& skill : skills) {
-        for (const SkillUri& uri : skill.uris) {
-            if (skill.MatchType(type, uri.type)) {
+        for (const SkillUri& skillUri : skill.uris) {
+            if (skill.MatchType(type, skillUri.type)) {
                 APP_LOGE("match file type success.");
                 return true;
             }
@@ -416,7 +415,7 @@ void DefaultAppMgr::InitSupportAppTypes()
     supportAppTypes.insert(VIDEO);
 }
 
-bool IsAppType(const std::string& type)
+bool DefaultAppMgr::IsAppType(const std::string& type)
 {
     if (type.empty()) {
         return false;
@@ -431,7 +430,7 @@ bool DefaultAppMgr::IsFileType(const std::string& type)
         return false;
     }
     std::vector<std::string> vector;
-    SplitStr(vector, "/", abiList, false, false);
+    SplitStr(type, "/", vector, false, false);
     if (vector.size() == 2 && !vector[0].empty() && !vector[1].empty()) {
         return true;
     }
@@ -449,10 +448,10 @@ bool DefaultAppMgr::IsUserIdExist(int32_t userId)
 
 bool DefaultAppMgr::IsElementValid(const Element& element)
 {
-    std::string& bundleName = element.bundleName;
-    std::string& moduleName = element.moduleName;
-    std::string& abilityName = element.abilityName;
-    std::string& extensionName = element.extensionName;
+    const std::string& bundleName = element.bundleName;
+    const std::string& moduleName = element.moduleName;
+    const std::string& abilityName = element.abilityName;
+    const std::string& extensionName = element.extensionName;
     if (bundleName.empty()) {
         APP_LOGE("bundleName empty, Element invalid.");
         return false;
