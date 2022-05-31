@@ -20,6 +20,7 @@
 
 #include "distributed_kv_data_manager.h"
 #include "element.h"
+#include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {

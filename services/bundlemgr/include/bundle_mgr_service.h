@@ -107,9 +107,11 @@ public:
      * @return Returns whether the interface is called successfully.
      */
     bool Hidump(const std::vector<std::string> &args, std::string& result) const;
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgr() const;
 #endif
+
 protected:
 #ifdef DEVICE_MANAGER_ENABLE
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;

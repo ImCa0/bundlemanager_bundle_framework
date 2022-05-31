@@ -19,7 +19,6 @@
 #include<set>
 
 #include "default_app_db.h"
-#include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
