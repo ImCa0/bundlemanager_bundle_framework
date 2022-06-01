@@ -879,6 +879,15 @@ public:
         return Constants::EMPTY_STRING;
     }
 
+    const std::string &GetCurModuleName() const
+    {
+        if (innerModuleInfos_.find(currentPackage_) != innerModuleInfos_.end()) {
+            return innerModuleInfos_.at(currentPackage_).moduleName;
+        }
+
+        return Constants::EMPTY_STRING;
+    }
+
     std::vector<DefinePermission> GetDefPermissions() const
     {
         std::vector<DefinePermission> defPermissions;

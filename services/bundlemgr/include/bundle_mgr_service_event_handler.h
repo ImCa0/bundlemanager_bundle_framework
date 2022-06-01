@@ -18,12 +18,28 @@
 
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
+#include "bundle_verify_mgr.h"
 #include "event_handler.h"
 #include "pre_scan_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 class BundleMgrService;
+enum class ScanMode;
+enum class ResultMode;
+
+enum class ResultCode {
+    OK = 0,
+    NO_DATA,
+    REINSTALL_OK,
+    SYSTEM_ERROR,
+};
+
+enum class ScanResultCode {
+    SCAN_HAS_DATA_PARSE_SUCCESS,
+    SCAN_HAS_DATA_PARSE_FAILED,
+    SCAN_NO_DATA,
+};
 
 class BMSEventHandler : public EventHandler {
 public:
@@ -37,19 +53,169 @@ public:
     virtual void ProcessEvent(const InnerEvent::Pointer &event) override;
 
     enum {
-        BUNDLE_SCAN_START = 1,
-        BUNDLE_SCAN_FINISHED,
-        BMS_START_FINISHED,
-        BUNDLE_REBOOT_SCAN_START,
+        BMS_START = 0,
     };
 
 private:
+    /**
+     * @brief Bms start event.
+     * @return
+     */
+    void BmsStartEvent();
+    /**
+     * @brief Before Bms start.
+     * @return
+     */
+    void BeforeBmsStart();
+    /**
+     * @brief On Bms starting.
+     * @return
+     */
+    void OnBmsStarting();
+    /**
+     * @brief After Bms start.
+     * @return
+     */
+    void AfterBmsStart();
+    /**
+     * @brief Load install infos from db.
+     * @return Returns true if load successfully; returns false otherwise.
+     */
+    bool LoadInstallInfosFromDb();
+    /**
+     * @brief Guard against install infos lossed strategy.
+     * @return Returns ResultCode for recover install infos.
+     */
+    ResultCode GuardAgainstInstallInfosLossedStrategy();
+    /**
+     * @brief Scan and analyze install infos.
+     * @param installInfos Indicates the install infos.
+     * @return
+     */
+    void ScanAndAnalyzeInstallInfos(
+        std::map<std::string, std::vector<InnerBundleInfo>> &installInfos);
+    /**
+     * @brief Scan and analyze common install dir.
+     * @param installInfos Indicates the install infos.
+     * @return
+     */
+    void ScanInstallDir(
+        std::map<std::string, std::vector<std::string>> &hapPathsMap);
+    /**
+     * @brief Get preInstall haps.
+     * @param bundleDirs Indicates preInstall hapPath.
+     * @return
+     */
+    void GetPreInstallDir(std::vector<std::string> &bundleDirs);
+    /**
+     * @brief Analyze hap to InnerBundleInfo.
+     * @param isPreInstallApp Indicates is preInstallApp or not.
+     * @param hapPathsMap Indicates the hapPathsMap which will be analyzed.
+     * @param installInfos Indicates the install infos.
+     * @return
+     */
+    void AnalyzeHaps(
+        bool isPreInstallApp,
+        const std::map<std::string, std::vector<std::string>> &hapPathsMap,
+        std::map<std::string, std::vector<InnerBundleInfo>> &installInfos);
+    /**
+     * @brief Analyze hap to InnerBundleInfo.
+     * @param isPreInstallApp Indicates is preInstallApp or not.
+     * @param bundleDirs Indicates the bundleDirs which will be analyzed.
+     * @param installInfos Indicates the install infos.
+     * @return
+     */
+    void AnalyzeHaps(
+        bool isPreInstallApp,
+        const std::vector<std::string> &bundleDirs,
+        std::map<std::string, std::vector<InnerBundleInfo>> &installInfos);
+    /**
+     * @brief Get preBundle install dir.
+     * @param bundleDirs Indicates the bundleDirs.
+     * @return
+     */
+    void GetPreBundleDir(std::list<std::string> &bundleDirs);
+    /**
+     * @brief Check scaned hapPath whether end with .hap.
+     * @param hapPaths Indicates the hapPaths.
+     * @return Returns the checked hapPaths.
+     */
+    std::vector<std::string> CheckHapPaths(const std::vector<std::string> &hapPaths);
+    /**
+     * @brief Collect install infos from parse result.
+     * @param hapInfos Indicates the parse result.
+     * @param installInfos Indicates the saved installInfos.
+     * @return.
+     */
+    void CollectInstallInfos(
+        const std::unordered_map<std::string, InnerBundleInfo> &hapInfos,
+        std::map<std::string, std::vector<InnerBundleInfo>> &installInfos);
+    /**
+     * @brief Scan and analyze userDatas.
+     * @param userMaps Indicates the userMaps to save userInfo.
+     * @return Returns ScanResultCode if Scan and analyze infos successfully; returns false otherwise.
+     */
+    ScanResultCode ScanAndAnalyzeUserDatas(
+        std::map<std::string, std::vector<InnerBundleUserInfo>> &userMaps);
+    /**
+     * @brief Analyze userDatas.
+     * @param userId Indicates the userId.
+     * @param userDataDir Indicates the userDataDir.
+     * @param userDataBundleName Indicates the userDataBundleName.
+     * @param userMaps Indicates the userMaps to save userInfo.
+     * @return Returns true if analyze infos successfully; returns false otherwise.
+     */
+    bool AnalyzeUserData(
+        int32_t userId, const std::string &userDataDir, const std::string &userDataBundleName,
+        std::map<std::string, std::vector<InnerBundleUserInfo>> &userMaps);
+    /**
+     * @brief ReInstall all Apps from installDir.
+     * @return Returns the ResultCode indicates the result of this action.
+     */
+    ResultCode ReInstallAllInstallDirApps();
+    /**
+     * @brief Combine install infos and userInfos.
+     * @param installInfos Indicates the installInfos.
+     * @param userInfoMaps Indicates the userInfoMaps.
+     * @return Returns true if combine infos successfully; returns false otherwise.
+     */
+    bool CombineBundleInfoAndUserInfo(
+        const std::map<std::string, std::vector<InnerBundleInfo>> &installInfos,
+        const std::map<std::string, std::vector<InnerBundleUserInfo>> &userInfoMaps);
+    /**
+     * @brief Save recover info to cache.
+     * @param info Indicates the InnerBundleInfo.
+     * @return
+     */
+    void SaveInstallInfoToCache(InnerBundleInfo &info);
+    /**
+     * @brief Scan dir by scanMode and resultMode, this function will perform
+     *        scan through installd because installd has higher permissions.
+     * @param scanMode Indicates the scanMode,
+     *        which maybe SUB_FILE_ALL SUB_FILE_DIR or SUB_FILE_FILE.
+     * @param resultMode Indicates the resultMode,
+     *        which maybe ABSOLUTE_PATH or RELATIVE_PATH.
+     * @param resultList Indicates the scan resultList.
+     * @return Returns true if Scan successfully; returns false otherwise.
+     */
+    bool Scan(const std::string& dir, ScanMode scanMode,
+        ResultMode resultMode, std::vector<std::string> &resultList);
+    /**
+     * @brief Bundle boot start event.
+     * @return
+     */
+    void BundleBootStartEvent();
+    /**
+     * @brief Bundle reboot start event.
+     * @return
+     */
+    void BundleRebootStartEvent();
     /**
      * @brief start boot scan.
      * @param userId Indicates the userId.
      * @return
      */
-    void OnBootStartScanning(int32_t userId = Constants::UNSPECIFIED_USERID);
+    void OnBundleBootStart(int32_t userId = Constants::UNSPECIFIED_USERID);
     /**
      * @brief Process boot bundle install from scan.
      * @param userId Indicates the userId.
@@ -100,7 +266,7 @@ private:
      * @param userId Indicates the userId.
      * @return
      */
-    void OnRebootStartScanning(int32_t userId = Constants::UNSPECIFIED_USERID);
+    void OnBundleRebootStart(int32_t userId = Constants::UNSPECIFIED_USERID);
     /**
      * @brief Process reboot bundle.
      * @param userId Indicates the userId.
@@ -199,7 +365,7 @@ private:
      * @return Returns true if the BundleInfo is successfully obtained; returns false otherwise.
      */
     bool ParseHapFiles(const std::string &hapFilePath,
-        std::unordered_map<std::string, InnerBundleInfo> &infos);
+        bool isPreInstallApp, std::unordered_map<std::string, InnerBundleInfo> &infos);
     /**
      * @brief To check the version code and bundleName in all haps.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
@@ -236,11 +402,40 @@ private:
      */
     void AddParseInfosToMap(const std::string &bundleName,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    /**
+     * @brief Check signature info of multiple haps.
+     * @param bundlePaths Indicates the file paths of all HAP packages.
+     * @param installParam Indicates the install parameters.
+     * @param hapVerifyRes Indicates the signature info.
+     * @return Returns ERR_OK if the every hap has signature info and all haps have same signature info.
+     */
+    ErrCode CheckMultipleHapsSignInfo(
+        const std::vector<std::string> &bundlePaths,
+        std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes) const;
+    /**
+     * @brief Set entry installation free.
+     * @param bundlePackInfo Indicates the bundlePackInfo object of a bundlePack.
+     * @param InnerBundleInfo Indicates the InnerBundleInfo object of a bundle.
+     * @return
+     */
+    void SetEntryInstallationFree(
+        const BundlePackInfo &bundlePackInfo, InnerBundleInfo &innrBundleInfo);
+    /**
+     * @brief Parse the bundle config.json file.
+     * @param bundleFilePath Indicates the HAP file path.
+     * @param InnerBundleInfo Indicates the InnerBundleInfo object of a bundle.
+     * @param packInfo Indicates the BundlePackInfo object of a pack.
+     * @return Returns ERR_OK if the bundle parsed successfully; returns error code otherwise.
+     */
+    ErrCode ParseBundleInfo(
+        const std::string &bundleFilePath, InnerBundleInfo &info, BundlePackInfo &packInfo) const;
 
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
-    // used to save application information that already exists in the Db.
+    // Used to save application information that already exists in the Db.
     std::map<std::string, PreInstallBundleInfo> loadExistData_;
+    // Used to mark Whether trigger OTA check
+    bool needRebootOta_ = false;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
