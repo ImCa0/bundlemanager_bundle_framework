@@ -52,6 +52,11 @@ const std::map<std::string, LaunchMode> LAUNCH_MODE_MAP = {
     {"standard", LaunchMode::STANDARD},
     {"specified", LaunchMode::SPECIFIED}
 };
+const std::unordered_map<std::string, SupportWindowMode> WINDOW_MODE_MAP = {
+    {"full_screen", SupportWindowMode::FULL_SCREEN},
+    {"split", SupportWindowMode::SPLIT},
+    {"floating", SupportWindowMode::FLOATING}
+};
 const std::map<std::string, int32_t> dimensionMap = {
     {"1*2", 1},
     {"2*2", 2},
@@ -270,6 +275,13 @@ struct Ability {
     std::string startWindowBackground;
     int32_t startWindowBackgroundId = 0;
     bool removeMissionAfterTerminate = false;
+    std::vector<std::string> windowModes;
+    uint32_t maxWindowRatio = 0;
+    uint32_t minWindowRatio = 0;
+    uint32_t maxWindowWidth = 0;
+    uint32_t minWindowWidth = 0;
+    uint32_t maxWindowHeight = 0;
+    uint32_t minWindowHeight = 0;
 };
 
 struct Js {
@@ -1455,6 +1467,62 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_SUPPORT_WINDOW_MODES,
+        ability.windowModes,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_MAX_WINDOW_RATIO,
+        ability.maxWindowRatio,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_MIN_WINDOW_RATIO,
+        ability.minWindowRatio,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_MAX_WINDOW_WIDTH,
+        ability.maxWindowWidth,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_MIN_WINDOW_WIDTH,
+        ability.minWindowWidth,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_MAX_WINDOW_HEIGHT,
+        ability.maxWindowHeight,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_MIN_WINDOW_HEIGHT,
+        ability.minWindowHeight,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Js &js)
@@ -2149,6 +2217,17 @@ bool ToInnerModuleInfo(const ProfileReader::ConfigJson &configJson, InnerModuleI
     return true;
 }
 
+std::set<SupportWindowMode> ConvertToAbilityWindowMode(const std::vector<std::string> &windowModes)
+{
+    std::set<SupportWindowMode> modes;
+    for_each(windowModes.begin(), windowModes.end(), [&modes](auto &&mode)->decltype(auto) {
+        if (WINDOW_MODE_MAP.find(mode) != WINDOW_MODE_MAP.end()) {
+            modes.emplace(WINDOW_MODE_MAP[mode]);
+        }
+    })
+    return modes;
+}
+
 bool ToAbilityInfo(const ProfileReader::ConfigJson &configJson, const ProfileReader::Ability &ability,
     AbilityInfo &abilityInfo, bool isSystemApp,  bool isPreInstallApp)
 {
@@ -2238,6 +2317,14 @@ bool ToAbilityInfo(const ProfileReader::ConfigJson &configJson, const ProfileRea
     abilityInfo.startWindowBackground = ability.startWindowBackground;
     abilityInfo.startWindowBackgroundId = ability.startWindowBackgroundId;
     abilityInfo.removeMissionAfterTerminate = ability.removeMissionAfterTerminate;
+    auto modesSet = ConvertToAbilityWindowMode(ability.windowModes);
+    abilityInfo.windowModes.assign(modesSet.begin(), modesSet.end());
+    abilityInfo.maxWindowRatio = ability.maxWindowRatio;
+    abilityInfo.minWindowRatio = ability.minWindowRatio;
+    abilityInfo.maxWindowWidth = ability.maxWindowWidth;
+    abilityInfo.minWindowWidth = ability.minWindowWidth;
+    abilityInfo.maxWindowHeight = ability.maxWindowHeight;
+    abilityInfo.minWindowHeight = ability.minWindowHeight;
     return true;
 }
 
