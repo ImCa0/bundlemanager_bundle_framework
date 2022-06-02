@@ -28,6 +28,9 @@
 #include "aging/bundle_aging_mgr.h"
 #include "bundle_connect_ability_mgr.h"
 #endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+#include "default_app_host_impl.h"
+#endif
 #include "bundle_clone_mgr.h"
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"

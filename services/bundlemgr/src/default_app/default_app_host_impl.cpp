@@ -52,7 +52,7 @@ bool DefaultAppHostImpl::SetDefaultApplication(int32_t userId, const std::string
         return defaultAppMgr_->SetDefaultApplication(userId, type, element);
     }
     // case2 : ElementName is valid ability or valid extension.
-    auto dataMgr = GetDataMgrFromService();
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return false;
@@ -70,11 +70,6 @@ bool DefaultAppHostImpl::ResetDefaultApplication(int32_t userId, const std::stri
 {
     APP_LOGI("begin to ResetDefaultApplication.");
     return defaultAppMgr_->ResetDefaultApplication(userId, type);
-}
-
-const std::shared_ptr<BundleDataMgr> BundleUserMgrHostImpl::GetDataMgrFromService()
-{
-    return DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
 }
 }
 }

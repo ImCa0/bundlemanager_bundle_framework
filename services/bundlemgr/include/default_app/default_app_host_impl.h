@@ -29,7 +29,6 @@ public:
     virtual bool ResetDefaultApplication(int32_t userId, const std::string& type) override;
 
 private:
-    const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
     std::shared_ptr<DefaultAppMgr> defaultAppMgr_ = std::make_shared<DefaultAppMgr>();
 };
 }

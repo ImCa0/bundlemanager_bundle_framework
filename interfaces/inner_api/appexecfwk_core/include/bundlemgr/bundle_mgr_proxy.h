@@ -474,7 +474,7 @@ public:
     virtual sptr<IBundleUserMgr> GetBundleUserMgr() override;
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-    virtual sptr<IDefaultApp> GetDefaultAppProxy();
+    virtual sptr<IDefaultApp> GetDefaultAppProxy() override;
 #endif
 
     /**

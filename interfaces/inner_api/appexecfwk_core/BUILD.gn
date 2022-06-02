@@ -15,10 +15,10 @@ import("//build/ohos.gni")
 import("../../../appexecfwk.gni")
 
 config("bundlemgr_sdk_config") {
-  include_dirs = [
-    "include/default_app",
-    "include/bundlemgr",
-  ]
+  include_dirs = ["include/bundlemgr"]
+  if (bundle_framework_default_app) {
+    include_dirs += ["include/default_app"]
+  }
 }
 
 config("appexecfwk_core_config") {
@@ -30,8 +30,6 @@ config("appexecfwk_core_config") {
 
 ohos_shared_library("appexecfwk_core") {
   sources = [
-    "src/default_app/default_app_host.cpp",
-    "src/default_app/default_app_proxy.cpp",
     "src/bundlemgr/bundle_installer_proxy.cpp",
     "src/bundlemgr/bundle_mgr_client.cpp",
     "src/bundlemgr/bundle_mgr_client_impl.cpp",
@@ -49,6 +47,14 @@ ohos_shared_library("appexecfwk_core") {
     "src/bundlemgr/launcher_service.cpp",
     "src/bundlemgr/status_receiver_host.cpp",
   ]
+
+  if (bundle_framework_default_app) {
+    sources += [
+      "src/default_app/default_app_host.cpp",
+      "src/default_app/default_app_proxy.cpp",
+    ]
+    defines += [ "BUNDLE_FRAMEWORK_DEFAULT_APP" ]
+  }
 
   public_configs = [
     ":appexecfwk_core_config",

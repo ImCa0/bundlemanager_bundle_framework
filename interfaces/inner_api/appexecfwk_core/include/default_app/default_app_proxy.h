@@ -34,7 +34,7 @@ public:
 private:
     template <typename T>
     bool GetParcelableInfo(IDefaultApp::Message code, MessageParcel &data, T &parcelableInfo);
-    bool SendRequest(const int32_t& code, MessageParcel& data, MessageParcel& reply);
+    bool SendRequest(IDefaultApp::Message code, MessageParcel& data, MessageParcel& reply);
     static inline BrokerDelegator<DefaultAppProxy> delegator_;
 };
 }

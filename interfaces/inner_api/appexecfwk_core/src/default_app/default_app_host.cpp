@@ -37,7 +37,7 @@ int DefaultAppHost::OnRemoteRequest(
     std::u16string descripter = DefaultAppHost::GetDescriptor();
     std::u16string remoteDescripter = data.ReadInterfaceToken();
     if (descripter != remoteDescripter) {
-        APP_LOGE("fail to write reply message in bundle user mgr host due to the reply is nullptr");
+        APP_LOGE("fail to write reply message in bundle user mgr host due to the reply is nullptr.");
         return OBJECT_NULL;
     }
 
@@ -74,7 +74,7 @@ ErrCode DefaultAppHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
     bool ret = IsDefaultApplication(type);
 
     if (!reply.WriteBool(ret)) {
-        APP_LOGE("write ret failed");
+        APP_LOGE("write ret failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -92,12 +92,12 @@ ErrCode DefaultAppHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
     bool ret = GetDefaultApplication(userId, type, bundleInfo);
 
     if (!reply.WriteBool(ret)) {
-        APP_LOGE("write ret failed");
+        APP_LOGE("write ret failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret) {
         if (!reply.WriteParcelable(&bundleInfo)) {
-            APP_LOGE("write bundleInfo failed");
+            APP_LOGE("write bundleInfo failed.");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
@@ -114,13 +114,13 @@ ErrCode DefaultAppHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
     std::string type = data.ReadString();
     std::unique_ptr<Want> want(data.ReadParcelable<Want>());
     if (want == nullptr) {
-        APP_LOGE("ReadParcelable<want> failed");
+        APP_LOGE("ReadParcelable<want> failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     bool ret = SetDefaultApplication(userId, type, *want);
 
     if (!reply.WriteBool(ret)) {
-        APP_LOGE("write ret failed");
+        APP_LOGE("write ret failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -137,7 +137,7 @@ ErrCode DefaultAppHost::HandleResetDefaultApplication(Parcel &data, Parcel &repl
     bool ret = ResetDefaultApplication(userId, type);
 
     if (!reply.WriteBool(ret)) {
-        APP_LOGE("write ret failed");
+        APP_LOGE("write ret failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 

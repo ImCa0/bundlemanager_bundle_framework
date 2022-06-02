@@ -35,6 +35,9 @@
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include "pixel_map.h"
 #endif
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+#include "default_app_interface.h"
+#endif
 #include "shortcut_info.h"
 #include "want.h"
 
