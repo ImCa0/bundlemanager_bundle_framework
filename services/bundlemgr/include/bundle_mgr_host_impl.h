@@ -19,9 +19,6 @@
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "bundle_connect_ability_mgr.h"
 #endif
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-#include "default_app_mgr.h"
-#endif
 #include "bundle_clone_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_mgr_host.h"
@@ -682,25 +679,13 @@ public:
 
     virtual int32_t GetDisposedStatus(const std::string &bundleName) override;
 
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-    virtual bool IsDefaultApplication(const std::string& type) override;
-
-    virtual bool GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo) override;
-
-    virtual bool SetDefaultApplication(int32_t userId, const std::string& type, const Want& want) override;
-
-    virtual bool ResetDefaultApplication(int32_t userId, const std::string& type) override;
-#endif
-
 private:
     const std::shared_ptr<BundleCloneMgr> GetCloneMgrFromService();
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbilityMgrFromService();
 #endif
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-    const std::shared_ptr<DefaultAppMgr> GetDefaultAppMgrFromService() const;
-#endif
+
     bool GetBundleUserInfo(
         const std::string &bundleName, int32_t userId, InnerBundleUserInfo &innerBundleUserInfo);
     bool GetBundleUserInfos(

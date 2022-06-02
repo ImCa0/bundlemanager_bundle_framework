@@ -264,13 +264,6 @@ void BundleMgrHostImpl::UpgradeAtomicService(const Want &want, int32_t userId)
 }
 #endif
 
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-const std::shared_ptr<DefaultAppMgr> BundleMgrHostImpl::GetDefaultAppMgrFromService() const
-{
-    return DelayedSingleton<BundleMgrService>::GetInstance()->GetDefaultAppMgr();
-}
-#endif
-
 bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
 {
     APP_LOGD("start QueryAbilityInfo, flags : %{public}d, userId : %{public}d", flags, userId);
@@ -1613,75 +1606,5 @@ int32_t BundleMgrHostImpl::GetDisposedStatus(const std::string &bundleName)
     }
     return dataMgr->GetDisposedStatus(bundleName);
 }
-
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-bool BundleMgrHostImpl::IsDefaultApplication(const std::string& type)
-{
-    APP_LOGI("begin to call IsDefaultApplication.");
-    auto defaultAppMgr = GetDefaultAppMgrFromService();
-    if (defaultAppMgr == nullptr) {
-        APP_LOGE("defaultAppMgr is nullptr.");
-        return false;
-    }
-    int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    return defaultAppMgr->IsDefaultApplication(userId, type);
-}
-
-bool BundleMgrHostImpl::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)
-{
-    APP_LOGI("begin to GetDefaultApplication.");
-    auto defaultAppMgr = GetDefaultAppMgrFromService();
-    if (defaultAppMgr == nullptr) {
-        APP_LOGE("defaultAppMgr is nullptr.");
-        return false;
-    }
-    return defaultAppMgr->GetDefaultApplication(userId, type, bundleInfo);
-}
-
-bool BundleMgrHostImpl::SetDefaultApplication(int32_t userId, const std::string& type, const Want& want)
-{
-    APP_LOGI("begin to SetDefaultApplication.");
-    auto defaultAppMgr = GetDefaultAppMgrFromService();
-    if (defaultAppMgr == nullptr) {
-        APP_LOGE("defaultAppMgr is nullptr.");
-        return false;
-    }
-
-    // case1 : ElementName is empty.
-    ElementName elementName =  want.GetElement();
-    bool isEmpty = elementName.GetBundleName().empty() && elementName.GetModuleName().empty()
-        && elementName.GetAbilityName().empty();
-    if (isEmpty) {
-        APP_LOGI("ElementName is empty.");
-        Element element;
-        return defaultAppMgr->SetDefaultApplication(userId, type, element);
-    }
-
-    // case2 : ElementName is valid ability or valid extension.
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    Element element;
-    bool ret = dataMgr->GetElement(userId, elementName, element);
-    if (!ret) {
-        APP_LOGE("GetElement failed.");
-        return false;
-    }
-    return defaultAppMgr->SetDefaultApplication(userId, type, element);
-}
-
-bool BundleMgrHostImpl::ResetDefaultApplication(int32_t userId, const std::string& type)
-{
-    APP_LOGI("begin to ResetDefaultApplication.");
-    auto defaultAppMgr = GetDefaultAppMgrFromService();
-    if (defaultAppMgr == nullptr) {
-        APP_LOGE("defaultAppMgr is nullptr.");
-        return false;
-    }
-    return defaultAppMgr->ResetDefaultApplication(userId, type);
-}
-#endif
 }  // namespace AppExecFwk
 }  // namespace OHOS

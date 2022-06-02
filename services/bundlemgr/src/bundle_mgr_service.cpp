@@ -220,13 +220,6 @@ bool BundleMgrService::Init()
     APP_LOGI("create BundleConnectAbility success");
 #endif
 
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-    if (defaultAppMgr_ == nullptr) {
-        APP_LOGI("Create defaultAppMgr_.");
-        defaultAppMgr_ = std::make_shared<DefaultAppMgr>();
-    }
-#endif
-
     CheckAllUser();
     ready_ = true;
     APP_LOGI("init end success");
@@ -252,13 +245,6 @@ const std::shared_ptr<BundleAgingMgr> BundleMgrService::GetAgingMgr() const
 const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrService::GetConnectAbility() const
 {
     return connectAbilityMgr_;
-}
-#endif
-
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-const std::shared_ptr<DefaultAppMgr> BundleMgrService::GetDefaultAppMgr() const
-{
-    return defaultAppMgr_;
 }
 #endif
 
