@@ -24,8 +24,10 @@ namespace OHOS {
 namespace AppExecFwk {
 class IDefaultApp : public IRemoteBroker {
 public:
-    DECLARE_INTERFACE_DESCRIPTOR(u"ohos.appexecfwk.DefaultApp");
+    using Want = OHOS::AAFwk::Want;
 
+    DECLARE_INTERFACE_DESCRIPTOR(u"ohos.appexecfwk.DefaultApp");
+    
     virtual bool IsDefaultApplication(const std::string& type) = 0;
     virtual bool GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo) = 0;
     virtual bool SetDefaultApplication(int32_t userId, const std::string& type, const Want& want) = 0;

@@ -54,7 +54,7 @@ bool DefaultAppProxy::IsDefaultApplication(const std::string& type)
     }
 
     MessageParcel reply;
-    if (!SendRequest(IBundleMgr::Message::IS_DEFAULT_APPLICATION, data, reply)) {
+    if (!SendRequest(IDefaultApp::Message::IS_DEFAULT_APPLICATION, data, reply)) {
         APP_LOGE("SendRequest failed.");
         return false;
     }
@@ -86,7 +86,7 @@ bool DefaultAppProxy::GetDefaultApplication(int32_t userId, const std::string& t
         return false;
     }
 
-    if (!GetParcelableInfo<BundleInfo>(IBundleMgr::Message::GET_DEFAULT_APPLICATION, data, bundleInfo)) {
+    if (!GetParcelableInfo<BundleInfo>(IDefaultApp::Message::GET_DEFAULT_APPLICATION, data, bundleInfo)) {
         APP_LOGE("failed to GetDefaultApplication from server.");
         return false;
     }
@@ -119,7 +119,7 @@ bool DefaultAppProxy::SetDefaultApplication(int32_t userId, const std::string& t
     }
 
     MessageParcel reply;
-    if (!SendRequest(IBundleMgr::Message::SET_DEFAULT_APPLICATION, data, reply)) {
+    if (!SendRequest(IDefaultApp::Message::SET_DEFAULT_APPLICATION, data, reply)) {
         APP_LOGE("SendRequest failed.");
         return false;
     }
@@ -152,7 +152,7 @@ bool DefaultAppProxy::ResetDefaultApplication(int32_t userId, const std::string&
     }
 
     MessageParcel reply;
-    if (!SendRequest(IBundleMgr::Message::RESET_DEFAULT_APPLICATION, data, reply)) {
+    if (!SendRequest(IDefaultApp::Message::RESET_DEFAULT_APPLICATION, data, reply)) {
         APP_LOGE("SendRequest failed.");
         return false;
     }
@@ -161,7 +161,7 @@ bool DefaultAppProxy::ResetDefaultApplication(int32_t userId, const std::string&
 }
 
 template<typename T>
-bool DefaultAppProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
+bool DefaultAppProxy::GetParcelableInfo(IDefaultApp::Message code, MessageParcel &data, T &parcelableInfo)
 {
     MessageParcel reply;
     if (!SendRequest(code, data, reply)) {
@@ -183,7 +183,7 @@ bool DefaultAppProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel 
     return true;
 }
 
-bool DefaultAppProxy::SendRequest(IBundleMgr::Message code, MessageParcel &data, MessageParcel &reply)
+bool DefaultAppProxy::SendRequest(IDefaultApp::Message code, MessageParcel &data, MessageParcel &reply)
 {
     MessageOption option(MessageOption::TF_SYNC);
 

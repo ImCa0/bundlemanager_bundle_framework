@@ -65,7 +65,7 @@ int DefaultAppHost::OnRemoteRequest(
     return NO_ERROR;
 }
 
-ErrCode BundleMgrHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
 {
     APP_LOGI("begin to HandleIsDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -81,7 +81,7 @@ ErrCode BundleMgrHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
 {
     APP_LOGI("begin to HandleGetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -105,7 +105,7 @@ ErrCode BundleMgrHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
 {
     APP_LOGI("begin to HandleSetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -127,7 +127,7 @@ ErrCode BundleMgrHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleResetDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleResetDefaultApplication(Parcel &data, Parcel &reply)
 {
     APP_LOGI("begin to HandleResetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
