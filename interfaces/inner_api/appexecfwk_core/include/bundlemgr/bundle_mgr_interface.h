@@ -787,6 +787,14 @@ public:
     {
         return nullptr;
     }
+
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    virtual sptr<IDefaultApp> GetDefaultAppProxy()
+    {
+        return nullptr;
+    }
+#endif
+
     /**
      * @brief Obtains the DistributedBundleInfo based on a given bundle name and networkId.
      * @param networkId Indicates the networkId of remote device.
@@ -1054,6 +1062,7 @@ public:
         GET_SANDBOX_APP_BUNDLE_INFO,
         SET_DISPOSED_STATUS,
         GET_DISPOSED_STATUS,
+        GET_DEFAULT_APP_PROXY,
     };
 };
 }  // namespace AppExecFwk

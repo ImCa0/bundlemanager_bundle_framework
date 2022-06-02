@@ -472,6 +472,11 @@ public:
      * @return Returns a pointer to IBundleUserMgr class if exist; returns nullptr otherwise.
      */
     virtual sptr<IBundleUserMgr> GetBundleUserMgr() override;
+
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    virtual sptr<IDefaultApp> GetDefaultAppProxy();
+#endif
+
     /**
      * @brief  Obtains the FormInfo objects provided by all applications on the device.
      * @param  formInfos List of FormInfo objects if obtained; returns an empty List if no FormInfo is available on the

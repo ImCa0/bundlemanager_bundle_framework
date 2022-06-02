@@ -1098,6 +1098,13 @@ sptr<IBundleUserMgr> BundleMgrHostImpl::GetBundleUserMgr()
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
 }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+sptr<IDefaultApp> BundleMgrHostImpl::GetDefaultAppProxy()
+{
+    return DelayedSingleton<BundleMgrService>::GetInstance()->GetDefaultAppProxy();
+}
+#endif
+
 bool BundleMgrHostImpl::GetAllFormsInfo(std::vector<FormInfo> &formInfos)
 {
     APP_LOGD("start GetAllFormsInfo");

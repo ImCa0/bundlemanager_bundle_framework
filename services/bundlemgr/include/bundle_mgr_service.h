@@ -85,6 +85,11 @@ public:
      * @return Returns the pointer of IBundleUserMgr object.
      */
     sptr<BundleUserMgrHostImpl> GetBundleUserMgr() const;
+
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    sptr<IDefaultApp> GetDefaultAppProxy() const;
+#endif
+
     /**
      * @brief Check all user.
      */
@@ -150,6 +155,10 @@ private:
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
     std::shared_ptr<DistributedMonitor> distributedSub_;
+
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    sptr<DefaultAppHostImpl> defaultAppHostImpl_;
+#endif
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
 };

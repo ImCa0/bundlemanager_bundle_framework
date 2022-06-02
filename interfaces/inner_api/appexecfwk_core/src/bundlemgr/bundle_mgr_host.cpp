@@ -1288,6 +1288,24 @@ ErrCode BundleMgrHost::HandleGetBundleUserMgr(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+ErrCode BundleMgrHost::HandleGetDefaultAppProxy(Parcel &data, Parcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    sptr<IDefaultApp> defaultAppProxy = GetDefaultAppProxy();
+    if (defaultAppProxy == nullptr) {
+        APP_LOGE("defaultAppProxy is nullptr.");
+        return ERR_APPEXECFWK_INSTALL_HOST_INSTALLER_FAILED;
+    }
+
+    if (!reply.WriteObject<IRemoteObject>(defaultAppProxy->AsObject())) {
+        APP_LOGE("WriteObject failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+#endif
+
 ErrCode BundleMgrHost::HandleGetAllFormsInfo(Parcel &data, Parcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
