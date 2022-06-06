@@ -23,8 +23,8 @@ namespace OHOS {
 namespace AppExecFwk {
 class DefaultAppProxy : public IRemoteProxy<IDefaultApp> {
 public:
-    explicit DefaultAppProxy(const sptr<IRemoteObject> &object);
-    virtual ~DefaultAppProxy() override;
+    explicit DefaultAppProxy(const sptr<IRemoteObject>& object);
+    virtual ~DefaultAppProxy();
 
     virtual bool IsDefaultApplication(const std::string& type) override;
     virtual bool GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo) override;
@@ -33,7 +33,7 @@ public:
 
 private:
     template <typename T>
-    bool GetParcelableInfo(IDefaultApp::Message code, MessageParcel &data, T &parcelableInfo);
+    bool GetParcelableInfo(IDefaultApp::Message code, MessageParcel& data, T& parcelableInfo);
     bool SendRequest(IDefaultApp::Message code, MessageParcel& data, MessageParcel& reply);
     static inline BrokerDelegator<DefaultAppProxy> delegator_;
 };

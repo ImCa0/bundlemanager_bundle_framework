@@ -1295,7 +1295,7 @@ ErrCode BundleMgrHost::HandleGetDefaultAppProxy(Parcel &data, Parcel &reply)
     sptr<IDefaultApp> defaultAppProxy = GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
         APP_LOGE("defaultAppProxy is nullptr.");
-        return ERR_APPEXECFWK_INSTALL_HOST_INSTALLER_FAILED;
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     if (!reply.WriteObject<IRemoteObject>(defaultAppProxy->AsObject())) {

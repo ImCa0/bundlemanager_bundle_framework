@@ -16,7 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_DEFAULT_APP_HOST_H
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_DEFAULT_APP_HOST_H
 
-#include "appexecfwk_errors.h"
+
 #include "default_app_interface.h"
 #include "iremote_stub.h"
 #include "nocopyable.h"
@@ -26,15 +26,15 @@ namespace AppExecFwk {
 class DefaultAppHost : public IRemoteStub<IDefaultApp> {
 public:
     DefaultAppHost();
-    virtual ~DefaultAppHost() override;
+    virtual ~DefaultAppHost();
 
-    int OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option) override;
+    int OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option) override;
 
 private:
-    ErrCode HandleIsDefaultApplication(Parcel &data, Parcel &reply);
-    ErrCode HandleGetDefaultApplication(Parcel &data, Parcel &reply);
-    ErrCode HandleSetDefaultApplication(Parcel &data, Parcel &reply);
-    ErrCode HandleResetDefaultApplication(Parcel &data, Parcel &reply);
+    ErrCode HandleIsDefaultApplication(Parcel& data, Parcel& reply);
+    ErrCode HandleGetDefaultApplication(Parcel& data, Parcel& reply);
+    ErrCode HandleSetDefaultApplication(Parcel& data, Parcel& reply);
+    ErrCode HandleResetDefaultApplication(Parcel& data, Parcel& reply);
 
     DISALLOW_COPY_AND_MOVE(DefaultAppHost);
 };

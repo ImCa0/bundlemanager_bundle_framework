@@ -13,8 +13,10 @@
  * limitations under the License.
  */
 
-#include "app_log_wrapper.h"
 #include "default_app_host.h"
+
+#include "app_log_wrapper.h"
+#include "appexecfwk_errors.h"
 #include "hitrace_meter.h"
 #include "ipc_types.h"
 
@@ -31,13 +33,13 @@ DefaultAppHost::~DefaultAppHost()
 }
 
 int DefaultAppHost::OnRemoteRequest(
-    uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
+    uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option)
 {
-    APP_LOGD("DefaultAppHost onReceived message, the message code is %{public}u", code);
-    std::u16string descripter = DefaultAppHost::GetDescriptor();
-    std::u16string remoteDescripter = data.ReadInterfaceToken();
-    if (descripter != remoteDescripter) {
-        APP_LOGE("fail to write reply message in bundle user mgr host due to the reply is nullptr.");
+    APP_LOGI("DefaultAppHost OnRemoteRequest, message code : %{public}u", code);
+    std::u16string descriptor = DefaultAppHost::GetDescriptor();
+    std::u16string remoteDescriptor = data.ReadInterfaceToken();
+    if (descriptor != remoteDescriptor) {
+        APP_LOGE("descriptor invalid.");
         return OBJECT_NULL;
     }
 
@@ -65,11 +67,10 @@ int DefaultAppHost::OnRemoteRequest(
     return NO_ERROR;
 }
 
-ErrCode DefaultAppHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleIsDefaultApplication(Parcel& data, Parcel& reply)
 {
     APP_LOGI("begin to HandleIsDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-
     std::string type = data.ReadString();
     bool ret = IsDefaultApplication(type);
 
@@ -81,11 +82,10 @@ ErrCode DefaultAppHost::HandleIsDefaultApplication(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-ErrCode DefaultAppHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleGetDefaultApplication(Parcel& data, Parcel& reply)
 {
     APP_LOGI("begin to HandleGetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-
     int32_t userId = data.ReadInt32();
     std::string type = data.ReadString();
     BundleInfo bundleInfo;
@@ -105,16 +105,15 @@ ErrCode DefaultAppHost::HandleGetDefaultApplication(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-ErrCode DefaultAppHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleSetDefaultApplication(Parcel& data, Parcel& reply)
 {
     APP_LOGI("begin to HandleSetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-
     int32_t userId = data.ReadInt32();
     std::string type = data.ReadString();
     std::unique_ptr<Want> want(data.ReadParcelable<Want>());
     if (want == nullptr) {
-        APP_LOGE("ReadParcelable<want> failed.");
+        APP_LOGE("ReadParcelable<Want> failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     bool ret = SetDefaultApplication(userId, type, *want);
@@ -127,11 +126,10 @@ ErrCode DefaultAppHost::HandleSetDefaultApplication(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 
-ErrCode DefaultAppHost::HandleResetDefaultApplication(Parcel &data, Parcel &reply)
+ErrCode DefaultAppHost::HandleResetDefaultApplication(Parcel& data, Parcel& reply)
 {
     APP_LOGI("begin to HandleResetDefaultApplication.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-
     int32_t userId = data.ReadInt32();
     std::string type = data.ReadString();
     bool ret = ResetDefaultApplication(userId, type);

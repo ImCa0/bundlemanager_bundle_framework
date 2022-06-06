@@ -22,7 +22,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-DefaultAppProxy::DefaultAppProxy(const sptr<IRemoteObject> &object)
+DefaultAppProxy::DefaultAppProxy(const sptr<IRemoteObject>& object)
     : IRemoteProxy<IDefaultApp>(object)
 {
     APP_LOGD("create DefaultAppProxy.");
@@ -161,7 +161,7 @@ bool DefaultAppProxy::ResetDefaultApplication(int32_t userId, const std::string&
 }
 
 template<typename T>
-bool DefaultAppProxy::GetParcelableInfo(IDefaultApp::Message code, MessageParcel &data, T &parcelableInfo)
+bool DefaultAppProxy::GetParcelableInfo(IDefaultApp::Message code, MessageParcel& data, T& parcelableInfo)
 {
     MessageParcel reply;
     if (!SendRequest(code, data, reply)) {
@@ -183,10 +183,9 @@ bool DefaultAppProxy::GetParcelableInfo(IDefaultApp::Message code, MessageParcel
     return true;
 }
 
-bool DefaultAppProxy::SendRequest(IDefaultApp::Message code, MessageParcel &data, MessageParcel &reply)
+bool DefaultAppProxy::SendRequest(IDefaultApp::Message code, MessageParcel& data, MessageParcel& reply)
 {
     MessageOption option(MessageOption::TF_SYNC);
-
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         APP_LOGE("failed to send request %{public}d due to remote object null.", code);
@@ -194,7 +193,7 @@ bool DefaultAppProxy::SendRequest(IDefaultApp::Message code, MessageParcel &data
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
-        APP_LOGE("receive error transact code %{public}d in transact %{public}d", result, code);
+        APP_LOGE("receive error code %{public}d in transact %{public}d", result, code);
         return false;
     }
     return true;
