@@ -65,9 +65,9 @@ public:
     void OnServiceCenterCall(std::string installResult);
 
     /**
-     * @brief Disconnect service center
+     * @brief SendCallback to AMS for death recipient
      */
-    void DisconnectAbility();
+    void DeathRecipientSendCallback();
 
 private:
     void Init();
@@ -143,6 +143,11 @@ private:
      * @return Returns true if successfully connected to service center; returns false otherwise.
      */
     bool ConnectAbility(const Want &want, const sptr<IRemoteObject> &callerToken);
+
+    /**
+     * @brief Disconnect service center
+     */
+    void DisconnectAbility();
 
     /**
      * @brief Send atomic service status callback to ability manager service

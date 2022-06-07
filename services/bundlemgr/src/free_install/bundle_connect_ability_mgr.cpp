@@ -293,6 +293,16 @@ void BundleConnectAbilityMgr::SendCallBack(
     }
 }
 
+void BundleConnectAbilityMgr::DeathRecipientSendCallback() {
+    APP_LOGI("freeInstallParamsMap_ size : %{public}lu", freeInstallParamsMap_.size());
+    std::map<std::string, FreeInstallParams>::iterator it;
+    for (it = freeInstallParamsMap_.begin(); it != freeInstallParamsMap_.end();) {
+        SendCallBack(FreeInstallErrorCode::SERVICE_CENTER_CRASH, it->second.want, it->second.userId, it->first);
+    }
+    freeInstallParamsMap_.clear();
+    APP_LOGI("DeathRecipientSendCallback end");
+}
+
 void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
 {
     APP_LOGI("OnServiceCenterCall start, installResultStr = %{public}s", installResultStr.c_str());
