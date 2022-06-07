@@ -158,6 +158,8 @@ private:
      */
     void SendCallBack(int32_t resultCode, const Want &want, int32_t userId, std::string transactId);
 
+    void SendCallBack(const std::string &transactId, const FreeInstallParams &freeInstallParams);
+
     /**
      * @brief Determine whether there are reusable connection
      * @param flag Indicates service function
