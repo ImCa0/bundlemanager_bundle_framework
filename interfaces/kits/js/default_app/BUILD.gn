@@ -25,7 +25,8 @@ ohos_shared_library("defaultapp") {
     "LOG_DOMAIN = 0xD001120",
   ]
   sources = [
-    "js_default_app.cpp"
+    "js_default_app.cpp",
+    "native_module.cpp",
   ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]
@@ -34,7 +35,6 @@ ohos_shared_library("defaultapp") {
     "ability_base:want",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
-    "eventhandler:libeventhandler",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "napi:ace_napi",

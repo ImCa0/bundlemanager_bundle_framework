@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "js_default_app.h"
+
 #include <string>
 
 #include "app_log_wrapper.h"
@@ -21,14 +23,10 @@
 #include "if_system_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
-#include "napi/native_api.h"
-#include "napi/native_node_api.h"
 #include "system_ability_definition.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-using Want = OHOS::AAFwk::Want;
-
 namespace {
 constexpr size_t NAPI_ERR_NO_ERROR = 0;
 constexpr int32_t INVALID_PARAM = 2;
@@ -46,69 +44,49 @@ constexpr int32_t NAPI_RETURN_ZERO = 0;
 constexpr int32_t NAPI_RETURN_ONE = 1;
 }
 
-static OHOS::sptr<OHOS::AppExecFwk::IDefaultApp> defaultAppProxy_ = nullptr;
-static std::mutex mutex_;
+DefaultAppInfo::DefaultAppInfo(napi_env napiEnv)
+{
+    env = napiEnv;
+}
 
-struct DefaultAppInfo {
-    int32_t userId = 0;
-    std::string type;
-    Want want;
-    bool result = false;
-    int32_t errCode = 0;
-    std::string errMsg;
-    napi_env env = nullptr;
-    napi_async_work asyncWork = nullptr;
-    napi_deferred deferred = nullptr;
-    napi_ref callback = nullptr;
-
-    explicit DefaultAppInfo(napi_env napiEnv) {
-        env = napiEnv;
+DefaultAppInfo::~DefaultAppInfo()
+{
+    if (callback) {
+        napi_delete_reference(env, callback);
+        callback = nullptr;
     }
-
-    ~DefaultAppInfo()
-    {
-        if (callback) {
-            napi_delete_reference(env, callback);
-            callback = nullptr;
-        }
-        if (asyncWork) {
-            napi_delete_async_work(env, asyncWork);
-            asyncWork = nullptr;
-        }
+    if (asyncWork) {
+        napi_delete_async_work(env, asyncWork);
+        asyncWork = nullptr;
     }
-};
+}
 
 static OHOS::sptr<OHOS::AppExecFwk::IDefaultApp> GetDefaultAppProxy()
 {
-    if (defaultAppProxy_ == nullptr) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (defaultAppProxy_ == nullptr) {
-            auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-            if (systemAbilityManager == nullptr) {
-                APP_LOGE("systemAbilityManager is null.");
-                return nullptr;
-            }
-            auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-            if (bundleMgrSa == nullptr) {
-                APP_LOGE(" bundleMgrSa is null.");
-                return nullptr;
-            }
-            auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
-            if (bundleMgr == nullptr) {
-                APP_LOGE("iface_cast failed.");
-                return nullptr;
-            }
-            defaultAppProxy_ = bundleMgr->GetDefaultAppProxy();
-            if (defaultAppProxy_ == nullptr) {
-                APP_LOGE("GetDefaultAppProxy failed.");
-                return nullptr;
-            }
-        }
+    auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (systemAbilityManager == nullptr) {
+        APP_LOGE("systemAbilityManager is null.");
+        return nullptr;
     }
-    return defaultAppProxy_;
+    auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (bundleMgrSa == nullptr) {
+        APP_LOGE("bundleMgrSa is null.");
+        return nullptr;
+    }
+    auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
+    if (bundleMgr == nullptr) {
+        APP_LOGE("iface_cast failed.");
+        return nullptr;
+    }
+    auto defaultAppProxy = bundleMgr->GetDefaultAppProxy();
+    if (defaultAppProxy == nullptr) {
+        APP_LOGE("GetDefaultAppProxy failed.");
+        return nullptr;
+    }
+    return defaultAppProxy;
 }
 
-napi_value WrapUndefinedToJS(napi_env env)
+static napi_value WrapUndefinedToJS(napi_env env)
 {
     napi_value result = nullptr;
     NAPI_CALL(env, napi_get_undefined(env, &result));
@@ -129,23 +107,11 @@ static void ParseString(napi_env env, napi_value value, std::string& result)
     }
 }
 
-napi_value WrapVoidToJS(napi_env env)
+static napi_value WrapVoidToJS(napi_env env)
 {
     napi_value result = nullptr;
     NAPI_CALL(env, napi_get_null(env, &result));
     return result;
-}
-
-DefaultAppInfo* CreateDefaultAppInfo(napi_env env)
-{
-    DefaultAppInfo* defaultAppInfo = new (std::nothrow) DefaultAppInfo(env);
-    if (defaultAppInfo == nullptr) {
-        APP_LOGE("new DefaultAppInfo failed, defaultAppInfo is null.");
-        return nullptr;
-    }
-
-    APP_LOGD("%{public}s end.", __func__);
-    return defaultAppInfo;
 }
 
 static bool InnerIsDefaultApplication(napi_env env, const std::string& type)
@@ -158,7 +124,7 @@ static bool InnerIsDefaultApplication(napi_env env, const std::string& type)
     return defaultAppProxy->IsDefaultApplication(type);
 }
 
-void IsDefaultApplicationExecute(napi_env env, void* data)
+static void IsDefaultApplicationExecute(napi_env env, void* data)
 {
     APP_LOGD("NAPI IsDefaultApplicationExecute, worker pool thread execute.");
     DefaultAppInfo* defaultAppInfo = static_cast<DefaultAppInfo*>(data);
@@ -169,7 +135,7 @@ void IsDefaultApplicationExecute(napi_env env, void* data)
     defaultAppInfo->result = InnerIsDefaultApplication(env, defaultAppInfo->type);
 }
 
-void IsDefaultApplicationPromiseComplete(napi_env env, napi_status status, void *data)
+static void IsDefaultApplicationPromiseComplete(napi_env env, napi_status status, void *data)
 {
     APP_LOGD("NAPI IsDefaultApplicationPromiseComplete, main event thread complete.");
     DefaultAppInfo* defaultAppInfo = static_cast<DefaultAppInfo*>(data);
@@ -185,7 +151,7 @@ void IsDefaultApplicationPromiseComplete(napi_env env, napi_status status, void 
     APP_LOGD("NAPI IsDefaultApplicationPromiseComplete, main event thread complete end.");
 }
 
-napi_value IsDefaultApplicationPromise(napi_env env, DefaultAppInfo* defaultAppInfo)
+static napi_value IsDefaultApplicationPromise(napi_env env, DefaultAppInfo* defaultAppInfo)
 {
     APP_LOGD("%{public}s, promise.", __func__);
     if (defaultAppInfo == nullptr) {
@@ -206,7 +172,7 @@ napi_value IsDefaultApplicationPromise(napi_env env, DefaultAppInfo* defaultAppI
     return promise;
 }
 
-void IsDefaultApplicationAsyncComplete(napi_env env, napi_status status, void* data)
+static void IsDefaultApplicationAsyncComplete(napi_env env, napi_status status, void* data)
 {
     APP_LOGD("NAPI IsDefaultApplicationAsyncComplete, main event thread complete.");
     DefaultAppInfo* defaultAppInfo = static_cast<DefaultAppInfo*>(data);
@@ -232,7 +198,7 @@ void IsDefaultApplicationAsyncComplete(napi_env env, napi_status status, void* d
     APP_LOGD("NAPI IsDefaultApplicationAsyncComplete, main event thread complete end.");
 }
 
-napi_value IsDefaultApplicationAsync(
+static napi_value IsDefaultApplicationAsync(
     napi_env env, napi_value *args, const size_t argCallback, DefaultAppInfo* defaultAppInfo)
 {
     APP_LOGD("%{public}s, asyncCallback.", __func__);
@@ -261,7 +227,7 @@ napi_value IsDefaultApplicationAsync(
     return result;
 }
 
-napi_value IsDefaultApplicationWrap(napi_env env, napi_callback_info info, DefaultAppInfo* defaultAppInfo)
+static napi_value IsDefaultApplicationWrap(napi_env env, napi_callback_info info, DefaultAppInfo* defaultAppInfo)
 {
     APP_LOGD("%{public}s, IsDefaultApplicationWrap begin.", __func__);
     if (defaultAppInfo == nullptr) {
@@ -332,35 +298,6 @@ napi_value SetDefaultApplication(napi_env env, napi_callback_info info)
 napi_value ResetDefaultApplication(napi_env env, napi_callback_info info)
 {
     return WrapVoidToJS(env);
-}
-
-static napi_value Init(napi_env env, napi_value exports)
-{
-    static napi_property_descriptor desc[] = {
-        DECLARE_NAPI_FUNCTION("isDefaultApplication", IsDefaultApplication),
-        DECLARE_NAPI_FUNCTION("getDefaultApplication", GetDefaultApplication),
-        DECLARE_NAPI_FUNCTION("setDefaultApplication", SetDefaultApplication),
-        DECLARE_NAPI_FUNCTION("resetDefaultApplication", ResetDefaultApplication),
-    };
-
-    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
-    APP_LOGD("init js default app success.");
-    return exports;
-}
-
-static napi_module default_app_module = {
-    .nm_version = 1,
-    .nm_flags = 0,
-    .nm_filename = nullptr,
-    .nm_register_func = Init,
-    .nm_modname = "bundle.defaultAppManager",
-    .nm_priv = ((void *)0),
-    .reserved = {0}
-};
-
-extern "C" __attribute__((constructor)) void RegisterModule(void)
-{
-    napi_module_register(&default_app_module);
 }
 }
 }
