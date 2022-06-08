@@ -293,6 +293,51 @@ void BundleConnectAbilityMgr::SendCallBack(
     }
 }
 
+void BundleConnectAbilityMgr::SendCallBack(const std::string &transactId, const FreeInstallParams &freeInstallParams)
+{
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN)) {
+        APP_LOGE("Write interface token failed");
+        return;
+    }
+    int32_t resultCode = FreeInstallErrorCode::SERVICE_CENTER_CRASH;
+    if (!data.WriteInt32(resultCode)) {
+        APP_LOGE("Write result code error");
+        return;
+    }
+    OHOS::AAFwk::Want want = freeInstallParams.want;
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("Write want failed");
+        return;
+    }
+    int32_t userId = freeInstallParams.userId;
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("Write userId error");
+        return;
+    }
+    MessageParcel reply;
+    MessageOption option;
+    if (freeInstallParams.callback->SendRequest(FREE_INSTALL_DONE, data, reply, option) != ERR_OK) {
+        APP_LOGE("BundleConnectAbilityMgr::SendCallBack SendRequest failed");
+    }
+}
+
+void BundleConnectAbilityMgr::DeathRecipientSendCallback() 
+{
+    APP_LOGI("DeathRecipientSendCallback start");
+    std::map<std::string, FreeInstallParams>::iterator it;
+    for (auto &it : freeInstallParamsMap_) {
+        SendCallBack(it.first, it.second);
+    }
+    freeInstallParamsMap_.clear();
+
+    connectState_ = ServiceCenterConnectState::DISCONNECTED;
+    serviceCenterRemoteObject_ = nullptr;
+    cv_.notify_all();
+
+    APP_LOGI("DeathRecipientSendCallback end");
+}
+
 void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
 {
     APP_LOGI("OnServiceCenterCall start, installResultStr = %{public}s", installResultStr.c_str());
