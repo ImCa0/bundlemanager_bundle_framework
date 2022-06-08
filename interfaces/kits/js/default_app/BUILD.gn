@@ -43,7 +43,7 @@ ohos_shared_library("defaultapp") {
     "utils_base:utils",
   ]
 
-  relative_install_dir = "module"
+  relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }

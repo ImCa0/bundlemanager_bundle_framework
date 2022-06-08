@@ -234,7 +234,6 @@ static napi_value IsDefaultApplicationWrap(napi_env env, napi_callback_info info
         APP_LOGE("%{public}s, defaultAppInfo == nullptr.", __func__);
         return nullptr;
     }
-
     size_t argcAsync = ARGS_SIZE_TWO;
     const size_t argcPromise = ARGS_SIZE_ONE;
     const size_t argCountWithAsync = argcPromise + ARGS_ASYNC_COUNT;
