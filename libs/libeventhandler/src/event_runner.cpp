@@ -423,12 +423,16 @@ std::shared_ptr<EventRunner> EventRunner::Create(const std::string &threadName)
 
     // Start new thread
     innerRunner->SetThreadName(threadName);
-    auto thread =
-        std::make_unique<std::thread>(EventRunnerImpl::ThreadMain, std::weak_ptr<EventRunnerImpl>(innerRunner));
-    if (!innerRunner->Attach(thread)) {
-        HILOGW("Create: Failed to attach thread, maybe process is exiting");
-        innerRunner->Stop();
-        thread->join();
+    try {
+        auto thread =
+            std::make_unique<std::thread>(EventRunnerImpl::ThreadMain, std::weak_ptr<EventRunnerImpl>(innerRunner));
+        if (!innerRunner->Attach(thread)) {
+            HILOGW("Create: Failed to attach thread, maybe process is exiting");
+            innerRunner->Stop();
+            thread->join();
+        }
+    } catch (const std::system_error& e) {
+        HILOGW("EventRunner catched an exception,errcode = %{public}d", e.code().value());
     }
 
     return sp;
