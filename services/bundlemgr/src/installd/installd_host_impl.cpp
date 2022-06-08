@@ -247,14 +247,14 @@ ErrCode InstalldHostImpl::GetBundleStats(
 
     // index 1 : local bundle data size
     std::vector<std::string> bundlePath;
-    for (auto &el : Constants::BUNDLE_EL) {
+    std::vector<std::string> cachePath;
+    for (const auto &el : Constants::BUNDLE_EL) {
         std::string filePath = Constants::BUNDLE_APP_DATA_BASE_DIR + el + Constants::FILE_SEPARATOR_CHAR +
             std::to_string(userId) + Constants::BASE + bundleName;
-        bundlePath.push_back(filePath);
-    }
-    std::vector<std::string> cachePath;
-    for (auto &st : bundlePath) {
-        InstalldOperator::TraverseCacheDirectory(st, cachePath);
+        for (const auto &dataDir : Constants::BUNDLE_DATA_DIR) {
+            bundlePath.push_back(filePath + dataDir);
+        }
+        InstalldOperator::TraverseCacheDirectory(filePath, cachePath);
     }
     int64_t bundleLocalSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
     int64_t cacheSize = InstalldOperator::GetDiskUsageFromPath(cachePath);
