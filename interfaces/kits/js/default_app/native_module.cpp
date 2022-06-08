@@ -23,10 +23,9 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-EXTERN_C_START
-static napi_value Init(napi_env env, napi_value exports)
+static napi_value DefaultAppExport(napi_env env, napi_value exports)
 {
-    static napi_property_descriptor desc[] = {
+    napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("isDefaultApplication", IsDefaultApplication),
         DECLARE_NAPI_FUNCTION("getDefaultApplication", GetDefaultApplication),
         DECLARE_NAPI_FUNCTION("setDefaultApplication", SetDefaultApplication),
@@ -37,19 +36,18 @@ static napi_value Init(napi_env env, napi_value exports)
     APP_LOGD("init js default app success.");
     return exports;
 }
-EXTERN_C_END
 
 static napi_module default_app_module = {
     .nm_version = 1,
     .nm_flags = 0,
     .nm_filename = nullptr,
-    .nm_register_func = Init,
+    .nm_register_func = DefaultAppExport,
     .nm_modname = "bundle.defaultAppManager",
     .nm_priv = ((void *)0),
     .reserved = {0}
 };
 
-extern "C" __attribute__((constructor)) void RegisterModule(void)
+extern "C" __attribute__((constructor)) void DefaultAppRegister(void)
 {
     napi_module_register(&default_app_module);
 }

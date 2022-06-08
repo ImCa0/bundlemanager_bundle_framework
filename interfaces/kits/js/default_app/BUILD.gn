@@ -14,7 +14,7 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
-ohos_shared_library("defaultapp") {
+ohos_shared_library("defaultappmanager") {
   include_dirs = [
     "//third_party/node/src",
     "//third_party/libuv/include",
