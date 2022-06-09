@@ -1,0 +1,83 @@
+{
+  "app": {
+    "bundleName": "com.example.bmsgrantpermission",
+    "vendor": "example",
+    "version": {
+      "code": 1000000,
+      "name": "1.0.0"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "package": "com.example.bmsgrantpermission",
+    "name": ".MyApplication",
+    "mainAbility": "com.example.bmsgrantpermission.MainAbility",
+    "deviceType": [
+      "phone",
+      "tablet",
+      "tv",
+      "wearable"
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "entry"
+    },
+    "abilities": [
+      {
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "visible": true,
+        "name": "com.example.bmsgrantpermission.MainAbility",
+        "icon": "$media:icon",
+        "description": "$string:mainability_description",
+        "label": "$string:entry_MainAbility",
+        "type": "page",
+        "launchType": "standard"
+      }
+    ],
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": "default",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": true
+        }
+      }
+    ],
+    "reqPermissions": [
+      {
+        "reason": "use ohos.permission.READ_CALENDAR",
+        "name": "ohos.permission.READ_CALENDAR"
+      },
+      {
+        "reason": "use ohos.permission.USE_BLUETOOTH",
+        "name": "ohos.permission.USE_BLUETOOTH"
+      },
+      {
+        "reason": "use ohos.permission.ANSWER_CALL",
+        "name": "ohos.permission.ANSWER_CALL"
+      },
+      {
+        "reason": "use ohos.permission.GET_TELEPHONY_STATE",
+        "name": "ohos.permission.GET_TELEPHONY_STATE"
+      },
+      {
+        "reason": "use ohos.permission.POWER_MANAGER",
+        "name": "ohos.permission.POWER_MANAGER"
+      }
+    ]
+  }
+}

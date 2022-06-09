@@ -1,0 +1,63 @@
+{
+	"app":{
+		"bundleName":"com.example.third1",
+		"vendor":"example",
+		"version":{
+			"code":1000000,
+			"name":"1.0.0"
+		}
+	},
+	"deviceConfig":{},
+	"module":{
+		"package": "com.example.third3",
+		"name": ".BmsThirdBundle3",
+		"mainAbility":"com.example.bmsthirdbundle3.MainAbility",
+		"deviceType":[
+			"phone",
+			"tablet",
+			"tv",
+			"wearable"
+		],
+		"distro":{
+			"deliveryWithInstall":true,
+			"moduleName":"bmsthirdbundle3",
+			"moduleType":"feature",
+			"installationFree":false
+		},
+		"abilities":[
+			{
+				"visible":true,
+				"name":"com.example.bmsthirdbundle3.MainAbility",
+				"icon":"$media:icon",
+				"description":"$string:mainability_description",
+				"label":"$string:bmsthirdbundle3_MainAbility",
+				"type":"page",
+				"launchType":"standard"
+			}
+		],
+		"js":[
+			{
+				"pages":[
+					"pages/index/index"
+				],
+				"name":"default",
+				"window":{
+					"designWidth":720,
+					"autoDesignWidth":true
+				}
+			}
+		],
+		"shortcuts": [
+			{
+				"icon": "$media:icon",
+				"intents": [
+					{
+						"targetBundle": "com.example.third3",
+						"targetClass": "com.example.third3.MainAbility"
+					}
+				],
+				"shortcutId": "id.third3"
+			}
+		]
+	}
+}
