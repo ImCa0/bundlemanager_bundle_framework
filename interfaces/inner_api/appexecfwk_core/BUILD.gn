@@ -96,6 +96,9 @@ ohos_shared_library("appexecfwk_core") {
     external_deps += [ "resource_management:global_resmgr" ]
   }
 
+  install_images = [ system_base_dir ]
+  relative_install_dir = "platformsdk"
+
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }
