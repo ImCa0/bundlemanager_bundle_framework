@@ -1,0 +1,79 @@
+{
+  "app": {
+    "apiVersion": {
+      "compatible": 3,
+      "target": 3
+    },
+    "vendor": "example",
+    "bundleName": "com.third.hiworld.example1",
+    "version": {
+      "code": 1,
+      "name": "1.0"
+    }
+  },
+  "deviceConfig": {
+    "default": {
+    }
+  },
+  "module": {
+    "abilities": [
+      {
+        "orientation": "unspecified",
+        "visible": true,
+        "icon": "$media:icon",
+        "configChanges": [
+          "locale",
+          "layout",
+          "fontSize",
+          "orientation"
+        ],
+        "description": "$string:mainability_description",
+        "formsEnabled": false,
+        "label": "$string:entry_MainAbility",
+        "type": "page",
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "permissions": [],
+        "name": "com.third.hiworld.example1.bmsThirdBundle_A1",
+        "launchType": "standard"
+      }
+    ],
+    "deviceType": [
+      "phone",
+      "tablet",
+      "car"
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "entry"
+    },
+    "package": "com.third.hiworld.example.h2",
+    "name": "bmsThirdBundle1",
+    "js": [
+      {
+        "mode": {
+          "syntax": "ets",
+          "type": "pageAbility"
+        },
+        "pages": [
+          "pages/index"
+        ],
+        "name": "default",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}
