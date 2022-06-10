@@ -31,7 +31,13 @@ ohos_benchmarktest("BenchmarkTestBundleMgrProxy") {
     "${services_path}/test/moduletest/utils:tool_common",
     "//third_party/benchmark:benchmark",
   ]
-  external_deps = [
+
+  if (bundle_framework_graphics) {
+    defines = [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
+    external_deps = [ "multimedia_image_standard:image_native" ]
+  }
+
+  external_deps += [
     "ability_base:want",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",

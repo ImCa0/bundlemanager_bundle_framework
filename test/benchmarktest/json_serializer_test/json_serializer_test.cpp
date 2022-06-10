@@ -316,13 +316,16 @@ namespace {
     static void BenchmarkTestForFormInfoFromJson(benchmark::State &state)
     {
         nlohmann::json jsonObject;
-        jsonObject["name"] = "ohos.global.systemres";
-        jsonObject["description"] = "1";
-        jsonObject["src"] = "/data/accounts/account_0/applications/ohos.global.systemres";
         FormInfo formInfo;
+        formInfo.name = "ohos.global.systemres";
+        formInfo.description = "1";
+        formInfo.src = "/data/accounts/account_0/applications/ohos.global.systemres";
+        to_json(jsonObject, formInfo);
+        FormInfo formInfoTest;
+
         for (auto _ : state) {
             /* @tc.steps: step1.call from_json in loop */
-            from_json(jsonObject, formInfo);
+            from_json(jsonObject, formInfoTest);
         }
     }
 
