@@ -29,8 +29,24 @@ namespace {
     const std::string DEFAULT_APP_DATA_STORE_ID = "default_app_datas";
 }
 
-struct DefaultAppInfo {
+struct DefaultAppData {
     std::map<std::string, Element> infos;
+
+    int32_t DefaultAppData::FromJson(const nlohmann::json &jsonObject) {
+        const auto &jsonObjectEnd = jsonObject.end();
+
+        GetValueIfFindKey<std::map<std::string, Element>>(jsonObject,
+        jsonObjectEnd,
+        "infos",
+        infos,
+        JsonType::OBJECT,
+        true,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    }
+
+    void ToJson() {
+    }
 };
 
 class DefaultAppDb {
