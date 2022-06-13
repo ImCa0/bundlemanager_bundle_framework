@@ -555,6 +555,41 @@ static void ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, const Ab
     napi_value nEnabled;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, abilityInfo.enabled, &nEnabled));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "enabled", nEnabled));
+
+    napi_value nSupportWindowMode;
+    size = abilityInfo.windowModes.size();
+    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nSupportWindowMode));
+    for (size_t index = 0; index < size; ++index) {
+        napi_value innerMode;
+        NAPI_CALL_RETURN_VOID(env,
+            napi_create_int32(env, static_cast<int32_t>(abilityInfo.windowModes[index]), &innerMode));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nSupportWindowMode, index, innerMode));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "supportWindowMode", nSupportWindowMode));
+
+    napi_value nMaxWindowRatio;
+    NAPI_CALL_RETURN_VOID(env, napi_create_double(env, abilityInfo.maxWindowRatio, &nMaxWindowRatio));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "maxWindowRatio", nMaxWindowRatio));
+
+    napi_value mMinWindowRatio;
+    NAPI_CALL_RETURN_VOID(env, napi_create_double(env, abilityInfo.minWindowRatio, &mMinWindowRatio));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "minWindowRatio", mMinWindowRatio));
+
+    napi_value nMaxWindowWidth;
+    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, abilityInfo.maxWindowWidth, &nMaxWindowWidth));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "maxWindowWidth", nMaxWindowWidth));
+
+    napi_value nMinWindowWidth;
+    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, abilityInfo.minWindowWidth, &nMinWindowWidth));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "minWindowWidth", nMinWindowWidth));
+
+    napi_value nMaxWindowHeight;
+    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, abilityInfo.maxWindowHeight, &nMaxWindowHeight));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "maxWindowHeight", nMaxWindowHeight));
+
+    napi_value nMinWindowHeight;
+    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, abilityInfo.minWindowHeight, &nMinWindowHeight));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "minWindowHeight", nMinWindowHeight));
 }
 
 static void ProcessAbilityInfos(
@@ -6196,6 +6231,46 @@ void CreateDisplayOrientationObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(
         env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::FOLLOWRECENT), &nFollowrecent));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FOLLOW_RECENT", nFollowrecent));
+    napi_value nReverseLandscape;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::REVERSE_LANDSCAPE), &nReverseLandscape));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "REVERSE_LANDSCAPE", nReverseLandscape));
+    napi_value nReversePortrait;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::REVERSE_PORTRAIT), &nReversePortrait));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "REVERSE_PORTRAIT", nReversePortrait));
+    napi_value nSensor;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::SENSOR), &nSensor));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SENSOR", nSensor));
+    napi_value nSensorLandscape;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::SENSOR_LANDSCAPE), &nSensorLandscape));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SENSOR_LANDSCAPE", nSensorLandscape));
+    napi_value nSensorPortrait;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::SENSOR_PORTRAIT), &nSensorPortrait));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SENSOR_PORTRAIT", nSensorPortrait));
+    napi_value nSensorRestricted;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::SENSOR_RESTRICTED), &nSensorRestricted));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SENSOR_RESTRICTED", nSensorRestricted));
+    napi_value nSensorLandscapeRestricted;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::SENSOR_LANDSCAPE_RESTRICTED),
+            &nSensorLandscapeRestricted));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, value, "SENSOR_LANDSCAPE_RESTRICTED", nSensorLandscapeRestricted));
+    napi_value nSensorPortraitRestricted;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::SENSOR_PORTRAIT_RESTRICTED),
+            &nSensorPortraitRestricted));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SENSOR_PORTRAIT_RESTRICTED",
+        nSensorPortraitRestricted));
+    napi_value nLocked;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::LOCKED), &nLocked));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "LOCKED", nLocked));
 }
 
 void CreateLaunchModeObject(napi_env env, napi_value value)
@@ -7036,6 +7111,22 @@ napi_value GetProfileByExAbility(napi_env env, napi_callback_info info)
 {
     APP_LOGD("GetProfileByExAbility start in NAPI");
     return GetProfile(env, info, ProfileType::EXTENSION_PROFILE);
+}
+
+void CreateSupportWindowModesObject(napi_env env, napi_value value)
+{
+    napi_value nFullscreen;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(SupportWindowMode::FULLSCREEN), &nFullscreen));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FULLSCREEN", nFullscreen));
+
+    napi_value nSplit;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(SupportWindowMode::SPLIT), &nSplit));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SPLIT", nSplit));
+
+    napi_value nFloat;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(SupportWindowMode::FLOATING), &nFloat));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FLOATING", nFloat));
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
