@@ -1,0 +1,67 @@
+{
+  "app": {
+    "apiVersion": {
+      "compatible": 3,
+      "target": 3
+    },
+    "vendor": "example",
+    "bundleName": "com.vendor.hiworld.examplev1",
+    "version": {
+      "code": 1,
+      "name": "1.0"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "mainAbility": ".MainAbility",
+    "deviceType": [
+      "phone",
+      "tablet"
+    ],
+    "abilities": [
+      {
+        "orientation": "unspecified",
+        "srcPath": "bmsVendorBundle_A1",
+        "name": ".bmsVendorBundle_A1",
+        "srcLanguage": "js",
+        "icon": "$media:icon",
+        "description": "$string:bmsVendorBundle_A1_desc",
+        "formsEnabled": false,
+        "label": "$string:bmsVendorBundle_A1_label",
+        "type": "page",
+        "launchType": "standard"
+      }
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "testability"
+    },
+    "package": "com.vendor.hiworld.example.h1",
+    "srcPath": "",
+    "name": ".testability",
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      },
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".bmsVendorBundle_A1",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}
