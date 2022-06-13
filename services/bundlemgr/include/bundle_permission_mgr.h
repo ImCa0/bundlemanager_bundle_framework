@@ -134,6 +134,9 @@ private:
         const std::string &permissionName, const Security::AccessToken::PermissionFlag flag,
         const std::string &bundleName);
 
+    static bool UpdateHapToken(const Security::AccessToken::AccessTokenID tokenId, std::string appId,
+        Security::AccessToken::HapPolicyParams hapPolicy);
+
     static std::map<std::string, std::map<std::string, bool>> defaultPermissions_;
 };
 }  // namespace AppExecFwk
