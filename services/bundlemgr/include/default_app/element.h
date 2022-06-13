@@ -16,6 +16,8 @@
 #ifndef FOUNDATION_DEFAULT_APPLICATION_FRAMEWORK_ELEMENT
 #define FOUNDATION_DEFAULT_APPLICATION_FRAMEWORK_ELEMENT
 
+#include <string>
+
 namespace OHOS {
 namespace AppExecFwk {
 struct Element {
