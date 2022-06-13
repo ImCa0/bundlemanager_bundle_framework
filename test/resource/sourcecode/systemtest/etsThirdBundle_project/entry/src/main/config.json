@@ -1,0 +1,81 @@
+{
+  "app": {
+    "apiVersion": {
+      "compatible": 3,
+      "target": 3
+    },
+    "vendor": "example",
+    "bundleName": "com.third.hiworld.example1",
+    "version": {
+      "code": 1,
+      "name": "1.0"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "mainAbility": ".MainAbility",
+    "deviceType": [
+      "phone",
+      "tablet"
+    ],
+    "abilities": [
+      {
+        "orientation": "unspecified",
+        "srcPath": "bmsThirdBundle_A1",
+        "name": ".bmsThirdBundle_A1",
+        "srcLanguage": "ets",
+        "icon": "$media:icon",
+        "configChanges": [
+          "locale",
+          "layout",
+          "fontSize",
+          "orientation"
+        ],
+        "description": "$string:bmsThirdBundle_A1_desc",
+        "formsEnabled": false,
+        "label": "$string:bmsThirdBundle_A1_label",
+        "type": "page",
+        "launchType": "standard"
+      }
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "entry"
+    },
+    "package": "com.example.entry",
+    "srcPath": "",
+    "name": ".entry",
+    "js": [
+      {
+        "mode": {
+          "syntax": "ets",
+          "type": "pageAbility"
+        },
+        "pages": [
+          "pages/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      },
+      {
+        "mode": {
+          "syntax": "ets",
+          "type": "pageAbility"
+        },
+        "pages": [
+          "pages/index"
+        ],
+        "name": ".bmsThirdBundle_A1",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}
