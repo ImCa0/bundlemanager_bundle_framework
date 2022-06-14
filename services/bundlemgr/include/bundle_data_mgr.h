@@ -499,9 +499,8 @@ public:
      * @brief Save new PreInstallBundleInfo.
      * @param bundleName Indicates the bundle name.
      * @param preInstallBundleInfo Indicates the PreInstallBundleInfo object to be save.
-     * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool SavePreInstallBundleInfo(const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo);
+    void SavePreInstallBundleInfo(const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo);
     /**
      * @brief Obtains the PreInstallBundleInfo objects provided by bundleName.
      * @param preInstallBundleInfo Indicates information about the PreInstallBundleInfo.
@@ -509,12 +508,11 @@ public:
      */
     bool LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos);
     /**
-     * @brief Save new PreInstallBundleInfo.
+     * @brief Delete PreInstallBundleInfo.
      * @param bundleName Indicates the bundle name.
-     * @param preInstallBundleInfo Indicates the PreInstallBundleInfo object to be save.
-     * @return Returns true if this function is successfully called; returns false otherwise.
+     * @param preInstallBundleInfo Indicates the PreInstallBundleInfo object to be deleted.
      */
-    bool DeletePreInstallBundleInfo(
+    void DeletePreInstallBundleInfo(
         const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo);
     /**
      * @brief Save installation mark to datebase storage.
@@ -784,6 +782,12 @@ private:
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
     void CompatibleOldBundleStateInKvDb();
     void ResetBundleStateData();
+
+    bool LoadAllData(std::map<std::string, InnerBundleInfo> &infos);
+    bool SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo, bool isAsyn = true) const;
+    bool DeleteStorageBundleInfo(const InnerBundleInfo &innerBundleInfo, bool isAsyn = true);
+    bool SavePreInstallStorageBundleInfo(const PreInstallBundleInfo &preInstallBundleInfo, bool isAsyn = true);
+    bool DeletePreInstallStorageBundleInfo(const PreInstallBundleInfo &preInstallBundleInfo, bool isAsyn = true);
 
 private:
     mutable std::mutex bundleInfoMutex_;
