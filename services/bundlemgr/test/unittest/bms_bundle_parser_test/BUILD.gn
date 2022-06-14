@@ -50,6 +50,7 @@ ohos_unittest("BmsBundleParserTest") {
     "ability_base:want",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
+    "syscap_codec:syscap_interface_shared",
   ]
   defines = []
   if (ability_runtime_enable) {
