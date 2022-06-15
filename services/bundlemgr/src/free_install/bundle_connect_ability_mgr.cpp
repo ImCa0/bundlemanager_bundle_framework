@@ -671,7 +671,13 @@ void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t use
         APP_LOGE("BundleConnectAbilityMgr::UpgradeAtomicService map emplace error");
         return;
     }
-    this->UpgradeCheck(*targetAbilityInfo, want, nullptr, userId);
+    if (innerBundleInfo.GetEntryInstallationFree()) {
+        APP_LOGD("support free install, need update!");
+        this->UpgradeCheck(*targetAbilityInfo, want, nullptr, userId);
+    } else {
+        APP_LOGE("not support free install, not need update!");
+        return;
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
