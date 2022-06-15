@@ -65,6 +65,15 @@ enum class DisplayOrientation {
     LANDSCAPE,
     PORTRAIT,
     FOLLOWRECENT,
+    REVERSE_LANDSCAPE,
+    REVERSE_PORTRAIT,
+    SENSOR,
+    SENSOR_LANDSCAPE,
+    SENSOR_PORTRAIT,
+    SENSOR_RESTRICTED,
+    SENSOR_LANDSCAPE_RESTRICTED,
+    SENSOR_PORTRAIT_RESTRICTED,
+    LOCKED,
 };
 
 enum class LaunchMode {
@@ -77,6 +86,12 @@ enum class LaunchMode {
 enum class CompileMode {
     JS_BUNDLE = 0,
     ES_MODULE,
+};
+
+enum class SupportWindowMode {
+    FULLSCREEN = 0,
+    SPLIT,
+    FLOATING,
 };
 
 struct AbilityInfo;
@@ -212,6 +227,15 @@ struct AbilityInfo : public Parcelable {
     int32_t startWindowIconId;
     std::string startWindowBackground;
     int32_t startWindowBackgroundId;
+
+    // support windows mode
+    std::vector<SupportWindowMode> windowModes;
+    double maxWindowRatio = 0;
+    double minWindowRatio = 0;
+    uint32_t maxWindowWidth = 0;
+    uint32_t minWindowWidth = 0;
+    uint32_t maxWindowHeight = 0;
+    uint32_t minWindowHeight = 0;
 
     // unused
     std::string originalBundleName;
