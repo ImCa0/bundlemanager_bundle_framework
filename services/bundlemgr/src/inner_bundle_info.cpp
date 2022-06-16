@@ -96,7 +96,7 @@ const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos";
 const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos";
 const std::string BUNDLE_PACK_INFO = "bundlePackInfo";
 const std::string ALLOWED_ACLS = "allowedAcls";
-const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
+const std::string META_DATA_SHORTCUT_NAME = "ohos.ability.shortcut";
 const std::string APP_INDEX = "appIndex";
 const std::string BUNDLE_IS_SANDBOX_APP = "isSandboxApp";
 const std::string BUNDLE_SANDBOX_PERSISTENT_INFO = "sandboxPersistentInfo";
@@ -1880,7 +1880,7 @@ void InnerBundleInfo::GetShortcutInfos(std::vector<ShortcutInfo> &shortcutInfos)
         if (!abilityInfo.resourcePath.empty() && abilityInfo.metadata.size() > 0) {
             std::vector<std::string> rawJson;
             BundleMgrClient bundleMgrClient;
-            bool ret = bundleMgrClient.GetResConfigFile(abilityInfo, META_DATA_SHORTCUTS_NAME, rawJson);
+            bool ret = bundleMgrClient.GetResConfigFile(abilityInfo, META_DATA_SHORTCUT_NAME, rawJson);
             if (!ret) {
                 APP_LOGD("GetResConfigFile return false");
                 return;
