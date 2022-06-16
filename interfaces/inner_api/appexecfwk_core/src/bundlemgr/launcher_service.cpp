@@ -144,6 +144,7 @@ bool LauncherService::GetAbilityList(
             continue;
         }
         LauncherAbilityInfo info;
+        APP_LOGE("LWLWLWLW ******** " + ability.applicationInfo.isSystemApp);
         info.applicationInfo = ability.applicationInfo;
         info.labelId = ability.labelId;
         info.iconId = ability.iconId;
