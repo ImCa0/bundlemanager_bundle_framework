@@ -1827,7 +1827,6 @@ bool BundleMgrHost::WriteParcelableVectorIntoAshmem(
     }
 
     ret = messageParcel->WriteAshmem(ashmem);
-    ClearAshmem(ashmem);
     if (!ret) {
         APP_LOGE("Write ashmem to parcel fail");
         return false;
