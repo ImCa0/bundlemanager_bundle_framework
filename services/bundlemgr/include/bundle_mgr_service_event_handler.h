@@ -272,6 +272,8 @@ private:
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
     // Used to save application information that already exists in the Db.
     std::map<std::string, PreInstallBundleInfo> loadExistData_;
+
+    bool needNotifyBundleScanStatus_ = false;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
