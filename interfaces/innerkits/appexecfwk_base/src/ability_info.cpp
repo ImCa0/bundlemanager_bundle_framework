@@ -29,6 +29,7 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+const std::string APPLICAION_INFO = "applicationInfo";
 const std::string JSON_KEY_PACKAGE = "package";
 const std::string JSON_KEY_NAME = "name";
 const std::string JSON_KEY_BUNDLE_NAME = "bundleName";
@@ -352,6 +353,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
 {
     jsonObject = nlohmann::json {
         {JSON_KEY_NAME, abilityInfo.name},
+        {JSON_KEY_NAME, abilityInfo.name},
         {JSON_KEY_LABEL, abilityInfo.label},
         {JSON_KEY_DESCRIPTION, abilityInfo.description},
         {JSON_KEY_ICON_PATH, abilityInfo.iconPath},
@@ -387,6 +389,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_DEVICE_CAPABILITIES, abilityInfo.deviceCapabilities},
         {JSON_KEY_URI, abilityInfo.uri},
         {JSON_KEY_TARGET_ABILITY, abilityInfo.targetAbility},
+        {APPLICAION_INFO, abilityInfo.applicationInfo},
         {JSON_KEY_PACKAGE, abilityInfo.package},
         {JSON_KEY_BUNDLE_NAME, abilityInfo.bundleName},
         {JSON_KEY_MODULE_NAME, abilityInfo.moduleName},
@@ -529,6 +532,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         jsonObjectEnd,
         JSON_KEY_THEME,
         abilityInfo.theme,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ApplicationInfo>(jsonObject,
+        jsonObjectEnd,
+        APPLICAION_INFO,
+        abilityInfo.applicationInfo,
         JsonType::STRING,
         false,
         parseResult,
