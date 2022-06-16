@@ -17,6 +17,7 @@
 
 #include <chrono>
 #include <cinttypes>
+#include <thread>
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "installd/installd_operator.h"
@@ -45,6 +46,10 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const int32_t MAX_WAIT_TIME = 10; // 10s
+}
+
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -71,7 +76,7 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
     // Judge whether bundleState json db exists.
     // If it does not exist, create it and return the judgment result.
     bool bundleStateDbExist = bundleStateStorage_->HasBundleUserInfoJsonDb();
-    if (!dataStorage_->LoadAllData(bundleInfos_)) {
+    if (!LoadAllData(bundleInfos_)) {
         APP_LOGE("LoadAllData failed");
         return false;
     }
@@ -204,20 +209,21 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
         APP_LOGE("bundle info already exist");
         return false;
     }
+
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto statusItem = installStates_.find(bundleName);
     if (statusItem == installStates_.end()) {
         APP_LOGE("save info fail, app:%{public}s is not installed", bundleName.c_str());
         return false;
     }
+
     if (statusItem->second == InstallState::INSTALL_START) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        if (dataStorage_->SaveStorageBundleInfo(info)) {
-            APP_LOGI("write storage success bundle:%{public}s", bundleName.c_str());
-            bundleInfos_.emplace(bundleName, info);
-            return true;
-        }
+        bundleInfos_.emplace(bundleName, info);
+        SaveStorageBundleInfo(info);
+        return true;
     }
+
     return false;
 }
 
@@ -231,12 +237,14 @@ bool BundleDataMgr::AddNewModuleInfo(
         APP_LOGE("bundle info not exist");
         return false;
     }
+
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto statusItem = installStates_.find(bundleName);
     if (statusItem == installStates_.end()) {
         APP_LOGE("save info fail, app:%{public}s is not updated", bundleName.c_str());
         return false;
     }
+
     if (statusItem->second == InstallState::UPDATING_SUCCESS) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
         if (!oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree()) {
@@ -245,15 +253,15 @@ bool BundleDataMgr::AddNewModuleInfo(
             oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
             oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
         }
+
         oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         oldInfo.AddModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-            APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
-            bundleInfos_.at(bundleName) = oldInfo;
-            return true;
-        }
+        bundleInfos_.at(bundleName) = oldInfo;
+        SaveStorageBundleInfo(oldInfo);
+        return true;
     }
+
     return false;
 }
 
@@ -267,23 +275,22 @@ bool BundleDataMgr::RemoveModuleInfo(
         APP_LOGE("bundle info not exist");
         return false;
     }
+
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto statusItem = installStates_.find(bundleName);
     if (statusItem == installStates_.end()) {
         APP_LOGE("save info fail, app:%{public}s is not updated", bundleName.c_str());
         return false;
     }
+
     if (statusItem->second == InstallState::UNINSTALL_START || statusItem->second == InstallState::ROLL_BACK) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
         oldInfo.RemoveModuleInfo(modulePackage);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-            APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
-            bundleInfos_.at(bundleName) = oldInfo;
-            return true;
-        }
-        APP_LOGD("after delete modulePackage:%{public}s info", modulePackage.c_str());
+        bundleInfos_.at(bundleName) = oldInfo;
+        SaveStorageBundleInfo(oldInfo);
     }
+
     return true;
 }
 
@@ -302,10 +309,7 @@ bool BundleDataMgr::AddInnerBundleUserInfo(
     auto& info = bundleInfos_.at(bundleName);
     info.AddInnerBundleUserInfo(newUserInfo);
     info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-    if (!dataStorage_->SaveStorageBundleInfo(info)) {
-        APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
-        return false;
-    }
+    SaveStorageBundleInfo(info);
     return true;
 }
 
@@ -324,12 +328,8 @@ bool BundleDataMgr::RemoveInnerBundleUserInfo(
     auto& info = bundleInfos_.at(bundleName);
     info.RemoveInnerBundleUserInfo(userId);
     info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-    if (!dataStorage_->SaveStorageBundleInfo(info)) {
-        APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
-        return false;
-    }
-
     bundleStateStorage_->DeleteBundleState(bundleName, userId);
+    SaveStorageBundleInfo(info);
     return true;
 }
 
@@ -343,12 +343,14 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         APP_LOGE("bundle info not exist");
         return false;
     }
+
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto statusItem = installStates_.find(bundleName);
     if (statusItem == installStates_.end()) {
         APP_LOGE("save info fail, app:%{public}s is not updated", bundleName.c_str());
         return false;
     }
+
     // ROLL_BACK and USER_CHANGE should not be here
     if (statusItem->second == InstallState::UPDATING_SUCCESS
         || statusItem->second == InstallState::ROLL_BACK
@@ -365,18 +367,17 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
             oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
         }
+
         oldInfo.SetAppCrowdtestDeadline(newInfo.GetAppCrowdtestDeadline());
         oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         oldInfo.UpdateModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
-        if (!dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-            APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
-            return false;
-        }
         APP_LOGI("update storage success bundle:%{public}s", bundleName.c_str());
         bundleInfos_.at(bundleName) = oldInfo;
+        SaveStorageBundleInfo(oldInfo);
         return true;
     }
+
     return false;
 }
 
@@ -1372,11 +1373,8 @@ void BundleDataMgr::DeleteBundleInfo(const std::string &bundleName, const Instal
         APP_LOGD("del bundle name:%{public}s", bundleName.c_str());
         const InnerBundleInfo &innerBundleInfo = infoItem->second;
         RecycleUidAndGid(innerBundleInfo);
-        bool ret = dataStorage_->DeleteStorageBundleInfo(innerBundleInfo);
-        if (!ret) {
-            APP_LOGW("delete storage error name:%{public}s", bundleName.c_str());
-        }
         bundleInfos_.erase(bundleName);
+        DeleteStorageBundleInfo(innerBundleInfo);
     }
 }
 
@@ -1548,17 +1546,20 @@ bool BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool is
     return true;
 }
 
-bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable)
+bool BundleDataMgr::SetModuleRemovable(
+    const std::string &bundleName, const std::string &moduleName, bool isEnable)
 {
     if (bundleName.empty() || moduleName.empty()) {
         APP_LOGE("bundleName or moduleName is empty");
         return false;
     }
+
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
     if (userId == Constants::INVALID_USERID) {
         APP_LOGE("get a invalid userid");
         return false;
     }
+
     APP_LOGD("bundleName:%{public}s, moduleName:%{public}s, userId:%{public}d",
         bundleName.c_str(), moduleName.c_str(), userId);
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -1567,24 +1568,25 @@ bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std:
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
-    InnerBundleInfo newInfo = infoItem->second;
-    bool ret = newInfo.SetModuleRemovable(moduleName, isEnable, userId);
-    if (ret && dataStorage_->SaveStorageBundleInfo(newInfo)) {
-        ret = infoItem->second.SetModuleRemovable(moduleName, isEnable, userId);
-#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-        if (isEnable) {
-            // call clean task
-            APP_LOGD("bundle:%{public}s isEnable:%{public}d ret:%{public}d call clean task",
-                bundleName.c_str(), isEnable, ret);
-            DelayedSingleton<BundleMgrService>::GetInstance()->GetAgingMgr()->Start(
-                BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
-        }
-#endif
-        return ret;
-    } else {
+
+    auto& info = bundleInfos_.at(bundleName);
+    bool ret = info.SetModuleRemovable(moduleName, isEnable, userId);
+    if (!ret) {
         APP_LOGE("bundle:%{public}s SetModuleRemoved failed", bundleName.c_str());
         return false;
     }
+
+    SaveStorageBundleInfo(info);
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+    if (isEnable) {
+        // call clean task
+        APP_LOGD("bundle:%{public}s isEnable:%{public}d ret:%{public}d call clean task",
+            bundleName.c_str(), isEnable, ret);
+        DelayedSingleton<BundleMgrService>::GetInstance()->GetAgingMgr()->Start(
+            BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
+    }
+#endif
+    return ret;
 }
 
 bool BundleDataMgr::IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) const
@@ -1820,13 +1822,16 @@ bool BundleDataMgr::SetModuleUpgradeFlag(const std::string &bundleName,
     if (infoItem == bundleInfos_.end()) {
         return false;
     }
-    InnerBundleInfo newInfo = infoItem->second;
-    newInfo.SetModuleUpgradeFlag(moduleName, upgradeFlag);
-    if (dataStorage_->SaveStorageBundleInfo(newInfo)) {
-        return infoItem->second.SetModuleUpgradeFlag(moduleName, upgradeFlag);
+
+    auto& info = bundleInfos_.at(bundleName);
+    bool ret = info.SetModuleUpgradeFlag(moduleName, upgradeFlag);
+    if (!ret) {
+        APP_LOGE("dataStorage SetModuleUpgradeFlag %{public}s failed", bundleName.c_str());
+        return false;
     }
-    APP_LOGD("dataStorage SetModuleUpgradeFlag %{public}s failed", bundleName.c_str());
-    return false;
+
+    SaveStorageBundleInfo(info);
+    return ret;
 }
 
 int32_t BundleDataMgr::GetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName) const
@@ -2183,48 +2188,34 @@ bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
     return true;
 }
 
-bool BundleDataMgr::SavePreInstallBundleInfo(
+void BundleDataMgr::SavePreInstallBundleInfo(
     const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo)
 {
+    APP_LOGD("Save PreInstallBundleInfo:%{public}s", bundleName.c_str());
     std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
-    if (preInstallDataStorage_ == nullptr) {
-        return false;
+    auto info = std::find_if(
+        preInstallBundleInfos_.begin(), preInstallBundleInfos_.end(), preInstallBundleInfo);
+    if (info != preInstallBundleInfos_.end()) {
+        *info = preInstallBundleInfo;
+    } else {
+        preInstallBundleInfos_.emplace_back(preInstallBundleInfo);
     }
 
-    if (preInstallDataStorage_->SavePreInstallStorageBundleInfo(preInstallBundleInfo)) {
-        auto info = std::find_if(
-            preInstallBundleInfos_.begin(), preInstallBundleInfos_.end(), preInstallBundleInfo);
-        if (info != preInstallBundleInfos_.end()) {
-            *info = preInstallBundleInfo;
-        } else {
-            preInstallBundleInfos_.emplace_back(preInstallBundleInfo);
-        }
-        APP_LOGD("write storage success bundle:%{public}s", bundleName.c_str());
-        return true;
-    }
-
-    return false;
+    SavePreInstallStorageBundleInfo(preInstallBundleInfo);
 }
 
-bool BundleDataMgr::DeletePreInstallBundleInfo(
+void BundleDataMgr::DeletePreInstallBundleInfo(
     const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo)
 {
+    APP_LOGD("Delete PreInstallBundleInfo:%{public}s", bundleName.c_str());
     std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
-    if (preInstallDataStorage_ == nullptr) {
-        return false;
+    auto info = std::find_if(
+        preInstallBundleInfos_.begin(), preInstallBundleInfos_.end(), preInstallBundleInfo);
+    if (info != preInstallBundleInfos_.end()) {
+        preInstallBundleInfos_.erase(info);
     }
 
-    if (preInstallDataStorage_->DeletePreInstallStorageBundleInfo(preInstallBundleInfo)) {
-        auto info = std::find_if(
-            preInstallBundleInfos_.begin(), preInstallBundleInfos_.end(), preInstallBundleInfo);
-        if (info != preInstallBundleInfos_.end()) {
-            preInstallBundleInfos_.erase(info);
-        }
-        APP_LOGI("Delete PreInstall Storage success bundle:%{public}s", bundleName.c_str());
-        return true;
-    }
-
-    return false;
+    DeletePreInstallStorageBundleInfo(preInstallBundleInfo);
 }
 
 bool BundleDataMgr::GetPreInstallBundleInfo(
@@ -2250,25 +2241,37 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
 
 bool BundleDataMgr::LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
-    if (preInstallDataStorage_ == nullptr) {
+    auto future = std::async(std::launch::async,
+        [std::weak_ptr<PreInstallDataStorage> weakPtr = preInstallDataStorage_] () {
+            std::vector<PreInstallBundleInfo> innerPreInstallBundleInfos;
+            auto preInstallDataStorage = weakPtr.lock();
+            if (preInstallDataStorage == nullptr) {
+                return innerPreInstallBundleInfos;
+            }
+
+            preInstallDataStorage->LoadAllPreInstallBundleInfos(innerPreInstallBundleInfos);
+            return innerPreInstallBundleInfos;
+        });
+
+    std::future_status status = future.wait_for(std::chrono::milliseconds(MAX_WAIT_TIME));
+    if (status == std::future_status::timeout) {
+        APP_LOGE("Load all preInstall data from db timeout");
         return false;
     }
 
-    if (preInstallDataStorage_->LoadAllPreInstallBundleInfos(preInstallBundleInfos)) {
-        APP_LOGD("load all storage success");
-        return true;
-    }
-
-    return false;
+    std::vector<PreInstallBundleInfo> result = future.get();
+    preInstallBundleInfos.swap(result);
+    return !preInstallBundleInfos.empty();
 }
 
 bool BundleDataMgr::SaveInnerBundleInfo(const InnerBundleInfo &info) const
 {
     APP_LOGD("write install InnerBundleInfo to storage with bundle:%{public}s", info.GetBundleName().c_str());
-    if (dataStorage_->SaveStorageBundleInfo(info)) {
+    if (SaveStorageBundleInfo(info, false)) {
         APP_LOGD("save install InnerBundleInfo successfully");
         return true;
     }
+
     APP_LOGE("save install InnerBundleInfo failed!");
     return false;
 }
@@ -2868,12 +2871,10 @@ bool BundleDataMgr::SetDisposedStatus(const std::string &bundleName, int32_t sta
         APP_LOGE("SetDisposedStatus: bundleName: %{public}s not find", bundleName.c_str());
         return false;
     }
+
     auto& info = bundleInfos_.at(bundleName);
     info.SetDisposedStatus(status);
-    if (!dataStorage_->SaveStorageBundleInfo(info)) {
-        APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
-        return false;
-    }
+    SaveStorageBundleInfo(info);
     return true;
 }
 
@@ -2886,6 +2887,7 @@ int32_t BundleDataMgr::GetDisposedStatus(const std::string &bundleName)
         APP_LOGE("GetDisposedStatus: bundleName: %{public}s not find", bundleName.c_str());
         return Constants::DEFAULT_DISPOSED_STATUS;
     }
+
     auto& info = bundleInfos_.at(bundleName);
     return info.GetDisposedStatus();
 }
@@ -3022,5 +3024,106 @@ bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, E
     return false;
 }
 #endif
+
+bool BundleDataMgr::SaveStorageBundleInfo(
+    const InnerBundleInfo &innerBundleInfo, bool isAsyn) const
+{
+    if (!isAsyn) {
+        return dataStorage_->SaveStorageBundleInfo(innerBundleInfo);
+    }
+
+    std::thread t([std::weak_ptr<IBundleDataStorage> weakPtr = dataStorage_, innerBundleInfo] {
+        auto dataStorage = weakPtr.lock();
+        if (dataStorage == nullptr) {
+            return;
+        }
+
+        dataStorage_->SaveStorageBundleInfo(innerBundleInfo);
+    });
+    t.detach();
+    return true;
+}
+
+bool BundleDataMgr::DeleteStorageBundleInfo(
+    const InnerBundleInfo &innerBundleInfo, bool isAsyn)
+{
+    if (!isAsyn) {
+        return dataStorage_->DeleteStorageBundleInfo(innerBundleInfo);
+    }
+
+    std::thread t([std::weak_ptr<IBundleDataStorage> weakPtr = dataStorage_, innerBundleInfo] {
+        auto dataStorage = weakPtr.lock();
+        if (dataStorage == nullptr) {
+            return;
+        }
+
+        dataStorage->DeleteStorageBundleInfo(innerBundleInfo);
+    });
+    t.detach();
+    return true;
+}
+
+bool BundleDataMgr::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
+{
+    auto future = std::async(std::launch::async,
+        [std::weak_ptr<IBundleDataStorage> weakPtr = dataStorage_] () {
+            std::map<std::string, InnerBundleInfo> innerInfos;
+            auto dataStorage = weakPtr.lock();
+            if (dataStorage == nullptr) {
+                return innerInfos;
+            }
+
+            dataStorage->LoadAllData(innerInfos);
+            return innerInfos;
+        });
+
+    std::future_status status = future.wait_for(std::chrono::milliseconds(MAX_WAIT_TIME));
+    if (status == std::future_status::timeout) {
+        APP_LOGE("Load all data from db timeout");
+        return false;
+    }
+
+    std::map<std::string, InnerBundleInfo> result = future.get();
+    infos.swap(result);
+    return !infos.empty();
+}
+
+bool BundleDataMgr::SavePreInstallStorageBundleInfo(
+    const PreInstallBundleInfo &preInstallBundleInfo, bool isAsyn)
+{
+    if (!isAsyn) {
+        return preInstallDataStorage_->SavePreInstallStorageBundleInfo(preInstallBundleInfo);
+    }
+
+    std::thread t([std::weak_ptr<PreInstallDataStorage> weakPtr = preInstallDataStorage_, preInstallBundleInfo] {
+        auto preInstallDataStorage = weakPtr.lock();
+        if (preInstallDataStorage == nullptr) {
+            return;
+        }
+
+        preInstallDataStorage->SavePreInstallStorageBundleInfo(preInstallBundleInfo);
+    });
+    t.detach();
+    return true;
+}
+
+bool BundleDataMgr::DeletePreInstallStorageBundleInfo(
+    const PreInstallBundleInfo &preInstallBundleInfo, bool isAsyn)
+{
+    if (!isAsyn) {
+        return preInstallDataStorage_->DeletePreInstallStorageBundleInfo(preInstallBundleInfo);
+    }
+
+    std::thread t([std::weak_ptr<PreInstallDataStorage> weakPtr = preInstallDataStorage_, preInstallBundleInfo] {
+        auto preInstallDataStorage = weakPtr.lock();
+        if (preInstallDataStorage == nullptr) {
+            return;
+        }
+
+        preInstallDataStorage->DeletePreInstallStorageBundleInfo(preInstallBundleInfo);
+    });
+    t.detach();
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
