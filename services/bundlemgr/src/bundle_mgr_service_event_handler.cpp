@@ -79,6 +79,7 @@ void BMSEventHandler::BmsStartEvent()
 
 void BMSEventHandler::BeforeBmsStart()
 {
+    needNotifyBundleScanStatus_ = false;
     if (!BundlePermissionMgr::Init()) {
         APP_LOGW("BundlePermissionMgr::Init failed");
     }
@@ -104,6 +105,9 @@ void BMSEventHandler::AfterBmsStart()
     DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END);
     BundlePermissionMgr::UnInit();
+    if (needNotifyBundleScanStatus_) {
+        DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+    }
 }
 
 bool BMSEventHandler::LoadInstallInfosFromDb()
@@ -126,7 +130,7 @@ void BMSEventHandler::BundleBootStartEvent()
 void BMSEventHandler::BundleRebootStartEvent()
 {
     OnBundleRebootStart();
-    DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+    needNotifyBundleScanStatus_ = true;
 }
 
 void BMSEventHandler::OnBundleBootStart(int32_t userId)
