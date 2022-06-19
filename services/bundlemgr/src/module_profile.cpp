@@ -81,7 +81,8 @@ const std::vector<std::string> EXTENSION_TYPE_SET = {
     "staticSubscriber",
     "wallpaper",
     "backup",
-    "window"
+    "window",
+    "enterpriseAdmin"
 };
 
 const std::set<std::string> ENTITY_TYPE_SET = {
