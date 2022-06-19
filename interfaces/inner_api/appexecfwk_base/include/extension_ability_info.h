@@ -42,6 +42,8 @@ enum class ExtensionAbilityType {
     WALLPAPER = 8,
     BACKUP = 9,
     WINDOW = 10,
+    FILEACCESS_EXTENSION = 11,
+    ENTERPRISE_ADMIN = 12,
     UNSPECIFIED = 20
 };
 
