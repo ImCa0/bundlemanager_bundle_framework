@@ -52,6 +52,7 @@ ohos_unittest("BmsBundleParserTest") {
     "hitrace_native:hitrace_meter",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
+    "syscap_codec:syscap_interface_shared",
   ]
   defines = []
   if (ability_runtime_enable) {

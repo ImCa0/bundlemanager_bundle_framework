@@ -25,6 +25,7 @@
 #include "common_profile.h"
 #include "default_permission_profile.h"
 #include "json_constants.h"
+#include "syscap_interface.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -1197,5 +1198,26 @@ HWTEST_F(BmsBundleParserTest, TestDefaultPermissionProfile_0500, Function | Smal
         )"_json;
     ErrCode result = CheckProfileDefaultPermission(errorProfileJson, defaultPermissions);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP);
+}
+
+/**
+ * @tc.number: TestComparePcidString_0100
+ * @tc.name: test picd compare rpcid
+ * @tc.desc: 1. system running normally
+ *           2. test true
+ */
+HWTEST_F(BmsBundleParserTest, TestComparePcidString_0100, Function | SmallTest | Level1)
+{
+    char pcidString[] = "132096,385875968,12,17268736,2,344130,4,0,0,0,0,\
+                         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,\
+                         SystemCapability.Device.xxx1,SystemCapability.Device.xxx2,\
+                         SystemCapability.Vendor.xxx1,SystemCapability.Vendor.xxx2";
+    char rpcidString[] = "33588224,1665236995,4,262144,0,0,4,0,0,0,0,0,\
+                          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,\
+                          SystemCapability.Device.xxx1,\
+                          SystemCapability.Device.xxx2,\
+                          SystemCapability.Vendor.xxx1,\
+                          SystemCapability.Vendor.xxx2";
+    EXPECT_TRUE(ComparePcidString(pcidString, rpcidString));
 }
 } // OHOS
