@@ -62,7 +62,9 @@ bool DefaultAppDb::OpenKvDb()
         .createIfMissing = true,
         .encrypt = false,
         .autoSync = false,
-        .kvStoreType = KvStoreType::SINGLE_VERSION
+        .kvStoreType = KvStoreType::SINGLE_VERSION,
+        .area = 1,
+        .baseDir = std::string("/data/service/el1/public/database/") + appId_.appId
     };
     Status status = Status::ERROR;
     int32_t count = 1;
@@ -240,7 +242,7 @@ bool DefaultAppDb::GetDataFromDb(int32_t userId, std::map<std::string, Element>&
     Status status = kvStorePtr_->GetEntries(key, entries);
     if (status != Status::SUCCESS) {
         APP_LOGE("get raw data from db failed, error : %{public}d", status);
-        kvStorePtr_ = nullptr;
+        dataManager_.CloseKvStore(appId_, kvStorePtr_);
         return false;
     }
     // empty is considered correct
@@ -274,7 +276,7 @@ bool DefaultAppDb::SaveDataToDb(int32_t userId, const std::map<std::string, Elem
     Status status = kvStorePtr_->Put(key, value);
     if (status != Status::SUCCESS) {
         APP_LOGE("put data to db failed, error : %{public}d", status);
-        kvStorePtr_ = nullptr;
+        dataManager_.CloseKvStore(appId_, kvStorePtr_);
         return false;
     }
     APP_LOGD("SaveDataToDb success.");
@@ -292,7 +294,7 @@ bool DefaultAppDb::DeleteDataFromDb(int32_t userId)
     Status status = kvStorePtr_->Delete(key);
     if (status != Status::SUCCESS) {
         APP_LOGE("DeleteDataFromDb failed, error : %{public}d", status);
-        kvStorePtr_ = nullptr;
+        dataManager_.CloseKvStore(appId_, kvStorePtr_);
         return false;
     }
     APP_LOGD("DeleteDataFromDb success.");
@@ -302,7 +304,7 @@ bool DefaultAppDb::DeleteDataFromDb(int32_t userId)
 void DefaultAppDb::OnRemoteDied()
 {
     APP_LOGD("OnRemoteDied.");
-    kvStorePtr_ = nullptr;
+    dataManager_.CloseKvStore(appId_, kvStorePtr_);
 }
 
 void DefaultAppDb::RegisterDeathListener()
