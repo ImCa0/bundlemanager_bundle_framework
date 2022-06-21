@@ -452,6 +452,8 @@ std::shared_ptr<SingleKvStore> BmsBundleInstallerModuleTest::GetKvStorePtr(Distr
     options.encrypt = false;
     options.autoSync = true;
     options.kvStoreType = KvStoreType::SINGLE_VERSION;
+    options.area = 1;
+    options.baseDir = std::string("/data/service/el1/public/database/") + Constants::APP_ID;
     AppId appId{Constants::APP_ID};
     StoreId storeId{Constants::STORE_ID};
     std::shared_ptr<SingleKvStore> kvStorePtr = nullptr;

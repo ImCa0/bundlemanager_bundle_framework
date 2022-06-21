@@ -260,7 +260,9 @@ Status DistributedDataStorage::GetKvStore()
         .encrypt = false,
         .autoSync = false,
         .securityLevel = SecurityLevel::S1,
-        .kvStoreType = KvStoreType::SINGLE_VERSION
+        .kvStoreType = KvStoreType::SINGLE_VERSION,
+        .area = 1,
+        .baseDir = std::string("/data/service/el1/public/database/") + appId_.appId
     };
     Status status = dataManager_.GetSingleKvStore(options, appId_, storeId_, kvStorePtr_);
     if (status != Status::SUCCESS) {

@@ -218,7 +218,9 @@ Status BundleDataStorageDatabase::GetKvStore()
         .createIfMissing = true,
         .encrypt = false,
         .autoSync = false,
-        .kvStoreType = KvStoreType::SINGLE_VERSION
+        .kvStoreType = KvStoreType::SINGLE_VERSION,
+        .area = 1,
+        .baseDir = std::string("/data/service/el1/public/database/") + appId_.appId
         };
 
     Status status = dataManager_.GetSingleKvStore(options, appId_, storeId_, kvStorePtr_);
