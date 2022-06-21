@@ -368,6 +368,10 @@ ErrCode BundleManagerShellCommand::CreateMessageMap()
             "error: install failed due to error bundle type"
         },
         {
+            IStatusReceiver::ERR_INSTALL_OLD_SDK_VERSION,
+            "error: install failed due to old sdk version in the device"
+        },
+        {
             IStatusReceiver::ERR_INSTALL_URI_DUPLICATE,
             "error: install failed due to uri prefix duplicate",
         },
