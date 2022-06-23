@@ -119,6 +119,16 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
                     return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
                 }
             }
+
+            // Setup BackupExtensionAbility's home directory in a harmless way
+            std::string bundleBackupDir = Constants::BUNDLE_BACKUP_HOME_PATH + bundleName;
+            bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
+            if (!InstalldOperator::MkOwnerDir(bundleBackupDir, S_IRWXU | S_IRWXG, uid, Constants::BACKU_HOME_GID)) {
+                static std::once_flag logOnce;
+                std::call_once(logOnce, [](){
+                    APP_LOGE("CreateBundledatadir MkOwnerDir el2(backup's home dir) failed");
+                });
+            }
         }
         ErrCode ret = SetDirApl(bundleDataDir, bundleName, apl);
         if (ret != ERR_OK) {
