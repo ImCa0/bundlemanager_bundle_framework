@@ -26,6 +26,11 @@
 #include "default_app_mgr.h"
 #endif
 
+#include "ability_info.h"
+#include "parcel.h"
+
+#include <thread>
+
 namespace OHOS {
 namespace AppExecFwk {
 std::atomic_uint g_installedHapNum = 0;
@@ -120,55 +125,76 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 void BundleUserMgrHostImpl::RemoveUser(int32_t userId)
 {
     HITRACE_METER(HITRACE_TAG_APP);
-    APP_LOGD("RemoveUser user(%{public}d) start.", userId);
-    std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return;
-    }
+    // APP_LOGD("RemoveUser user(%{public}d) start.", userId);
+//     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
+//     auto dataMgr = GetDataMgrFromService();
+//     if (dataMgr == nullptr) {
+//         APP_LOGE("DataMgr is nullptr");
+//         return;
+//     }
 
-    auto installer = GetBundleInstaller();
-    if (installer == nullptr) {
-        APP_LOGE("installer is nullptr");
-        return;
-    }
+//     auto installer = GetBundleInstaller();
+//     if (installer == nullptr) {
+//         APP_LOGE("installer is nullptr");
+//         return;
+//     }
 
-    if (!dataMgr->HasUserId(userId)) {
-        APP_LOGE("Has remove user %{public}d.", userId);
-        return;
-    }
+//     if (!dataMgr->HasUserId(userId)) {
+//         APP_LOGE("Has remove user %{public}d.", userId);
+//         return;
+//     }
 
-    std::vector<BundleInfo> bundleInfos;
-    if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
-        APP_LOGE("get all bundle info failed when userId is %{public}d.", userId);
-        dataMgr->RemoveUserId(userId);
-        return;
-    }
+//     std::vector<BundleInfo> bundleInfos;
+//     if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+//         APP_LOGE("get all bundle info failed when userId is %{public}d.", userId);
+//         dataMgr->RemoveUserId(userId);
+//         return;
+//     }
 
-    g_installedHapNum = 0;
-    std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
-    int32_t totalHapNum = static_cast<int32_t>(bundleInfos.size());
-    for (const auto &info : bundleInfos) {
-        InstallParam installParam;
-        installParam.userId = userId;
-        installParam.forceExecuted = true;
-        installParam.isPreInstallApp = true;
-        installParam.installFlag = InstallFlag::NORMAL;
-        sptr<UserReceiverImpl> userReceiverImpl(new UserReceiverImpl());
-        userReceiverImpl->SetBundlePromise(bundlePromise);
-        userReceiverImpl->SetTotalHapNum(totalHapNum);
-        installer->Uninstall(info.name, installParam, userReceiverImpl);
-    }
+//     g_installedHapNum = 0;
+//     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
+//     int32_t totalHapNum = static_cast<int32_t>(bundleInfos.size());
+//     for (const auto &info : bundleInfos) {
+//         InstallParam installParam;
+//         installParam.userId = userId;
+//         installParam.forceExecuted = true;
+//         installParam.isPreInstallApp = true;
+//         installParam.installFlag = InstallFlag::NORMAL;
+//         sptr<UserReceiverImpl> userReceiverImpl(new UserReceiverImpl());
+//         userReceiverImpl->SetBundlePromise(bundlePromise);
+//         userReceiverImpl->SetTotalHapNum(totalHapNum);
+//         installer->Uninstall(info.name, installParam, userReceiverImpl);
+//     }
 
-    if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
-        bundlePromise->WaitForAllTasksExecute();
+//     if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
+//         bundlePromise->WaitForAllTasksExecute();
+//     }
+//     dataMgr->RemoveUserId(userId);
+// #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+//     DefaultAppMgr::GetInstance().HandleRemoveUser(userId);
+// #endif
+    APP_LOGI("dujingcheng --------------------------");
+    for (int i = 0; i < 20000; i++) {
+        std::thread t([i] {
+            Parcel dataMessageParcel;
+            AbilityInfo abilityInfo;
+            abilityInfo.labelId = i;
+            abilityInfo.Marshalling(dataMessageParcel);
+            // auto tid = *(uint32_t*)&std::this_thread::get_id();
+            // APP_LOGI("dujingcheng ---ability--0---(%{public}d)-------", i);
+            auto ability = AbilityInfo::Unmarshalling(dataMessageParcel);
+            if (ability == nullptr) {
+                APP_LOGI("dujingcheng ---ability--is null----(%{public}d)---", i);
+            } else {
+                if (ability->labelId != i) {
+                    APP_LOGI("dujingcheng ---ability----(%{public}d)----(%{public}d)-----", i, ability->labelId);
+                }
+                
+            }
+        });
+        t.detach();
     }
-    dataMgr->RemoveUserId(userId);
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
-    DefaultAppMgr::GetInstance().HandleRemoveUser(userId);
-#endif
-    APP_LOGD("RemoveUser end userId: (%{public}d)", userId);
+    
 }
 
 void BundleUserMgrHostImpl::CheckInitialUser()
