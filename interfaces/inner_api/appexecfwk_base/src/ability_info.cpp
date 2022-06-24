@@ -20,6 +20,8 @@
 #include <string.h>
 #include <unistd.h>
 
+#include <thread>
+
 #include "bundle_constants.h"
 #include "json_util.h"
 #include "nlohmann/json.hpp"
@@ -109,6 +111,8 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     description = Str16ToStr8(parcel.ReadString16());
     iconPath = Str16ToStr8(parcel.ReadString16());
     labelId = parcel.ReadInt32();
+    // auto tid = *(uint32_t*)&std::this_thread::get_id();
+    // APP_LOGI("dujingcheng ---ReadFromParcel-----(%{public}d)-----", labelId);
     descriptionId = parcel.ReadInt32();
     iconId = parcel.ReadInt32();
     theme = Str16ToStr8(parcel.ReadString16());
@@ -245,6 +249,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
 AbilityInfo *AbilityInfo::Unmarshalling(Parcel &parcel)
 {
     AbilityInfo *info = new (std::nothrow) AbilityInfo();
+   // std::this_thread::sleep_for(std::chrono::seconds(2));
     if (info && !info->ReadFromParcel(parcel)) {
         APP_LOGW("read from parcel failed");
         delete info;
