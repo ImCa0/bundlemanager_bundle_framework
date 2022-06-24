@@ -175,24 +175,21 @@ void BundleUserMgrHostImpl::RemoveUser(int32_t userId)
 // #endif
     APP_LOGI("dujingcheng --------------------------");
     for (int i = 0; i < 20000; i++) {
-        std::thread t([i] {
-            Parcel dataMessageParcel;
-            AbilityInfo abilityInfo;
-            abilityInfo.labelId = i;
-            abilityInfo.Marshalling(dataMessageParcel);
-            // auto tid = *(uint32_t*)&std::this_thread::get_id();
-            // APP_LOGI("dujingcheng ---ability--0---(%{public}d)-------", i);
-            auto ability = AbilityInfo::Unmarshalling(dataMessageParcel);
-            if (ability == nullptr) {
-                APP_LOGI("dujingcheng ---ability--is null----(%{public}d)---", i);
-            } else {
-                if (ability->labelId != i) {
-                    APP_LOGI("dujingcheng ---ability----(%{public}d)----(%{public}d)-----", i, ability->labelId);
-                }
-                
+        Parcel dataMessageParcel;
+        AbilityInfo abilityInfo;
+        abilityInfo.labelId = i;
+        abilityInfo.Marshalling(dataMessageParcel);
+        // auto tid = *(uint32_t*)&std::this_thread::get_id();
+        // APP_LOGI("dujingcheng ---ability--0---(%{public}d)-------", i);
+        auto ability = AbilityInfo::Unmarshalling(dataMessageParcel);
+        if (ability == nullptr) {
+            APP_LOGI("dujingcheng ---ability--is null----(%{public}d)---", i);
+        } else {
+            if (ability->labelId != i) {
+                APP_LOGI("dujingcheng ---ability----(%{public}d)----(%{public}d)-----", i, ability->labelId);
             }
-        });
-        t.detach();
+            
+        }
     }
     
 }
