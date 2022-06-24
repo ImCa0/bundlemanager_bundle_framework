@@ -249,7 +249,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
 AbilityInfo *AbilityInfo::Unmarshalling(Parcel &parcel)
 {
     AbilityInfo *info = new (std::nothrow) AbilityInfo();
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+   // std::this_thread::sleep_for(std::chrono::seconds(2));
     if (info && !info->ReadFromParcel(parcel)) {
         APP_LOGW("read from parcel failed");
         delete info;
