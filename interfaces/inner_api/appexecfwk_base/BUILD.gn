@@ -44,6 +44,7 @@ ohos_shared_library("appexecfwk_base") {
     "src/free_install/target_ability_info.cpp",
     "src/hap_module_info.cpp",
     "src/install_param.cpp",
+    "src/migration_ability_info.cpp",
     "src/module_info.cpp",
     "src/module_usage_record.cpp",
     "src/perf_profile.cpp",

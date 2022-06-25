@@ -1570,6 +1570,38 @@ bool BundleMgrHostImpl::GetBundleStats(const std::string &bundleName, int32_t us
     return true;
 }
 
+bool BundleMgrHostImpl::CheckAbilityInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+{
+    auto elementName = want.GetElement();
+    if (elementName.GetDeviceID().empty() || elementName.GetBundleName().empty() ||
+        elementName.GetModuleName().empty() || elementName.GetAbilityName().empty()) {
+        APP_LOGW("check ability install parameter is invalid");
+        return false;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGW("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->CheckAbilityInstall(want, migrationAbilityInfo);
+}
+
+bool BundleMgrHostImpl::CheckAbilityEnableInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+{
+    auto elementName = want.GetElement();
+    if (elementName.GetDeviceID().empty() || elementName.GetBundleName().empty() ||
+        elementName.GetModuleName().empty() || elementName.GetAbilityName().empty()) {
+        APP_LOGW("check ability install parameter is invalid");
+        return false;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGW("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->CheckAbilityEnableInstall(want, migrationAbilityInfo);
+}
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 sptr<IDefaultApp> BundleMgrHostImpl::GetDefaultAppProxy()
 {

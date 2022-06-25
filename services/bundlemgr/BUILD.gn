@@ -20,6 +20,7 @@ config("bundlemgr_common_config") {
     "include",
     "include/default_app",
     "include/free_install",
+    "include/fa_manager",
     "include/sandbox_app",
     "//utils/system/safwk/native/include",
   ]
@@ -152,6 +153,8 @@ ohos_shared_library("libbms") {
     "src/kvstore_death_recipient_callback.cpp",
     "src/preinstall_data_storage.cpp",
     "src/system_ability_helper.cpp",
+    "src/fa_manager/bundle_connect_fa_manager.cpp",
+    "src/fa_manager/fa_service_center_connection.cpp",
   ]
 
   sources += bundle_install_sources
@@ -189,6 +192,8 @@ ohos_shared_library("libbms") {
     "safwk:system_ability_fwk",
     "samgr_standard:samgr_proxy",
     "startup_l2:syspara",
+    "device_profile_core:distributed_device_profile_client",
+    "syscap_codec:syscap_interface_shared",
   ]
 
   if (ability_runtime_enable) {
