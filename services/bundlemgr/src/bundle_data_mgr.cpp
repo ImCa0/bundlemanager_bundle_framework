@@ -34,6 +34,7 @@
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
+#include "distributed_device_profile_client.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include "image_source.h"
 #endif
@@ -42,6 +43,8 @@
 #include "nlohmann/json.hpp"
 #include "free_install_params.h"
 #include "singleton.h"
+
+#include "syscap_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -2895,6 +2898,99 @@ int32_t BundleDataMgr::GetDisposedStatus(const std::string &bundleName)
     }
     auto& info = bundleInfos_.at(bundleName);
     return info.GetDisposedStatus();
+}
+
+bool BundleDataMgr::CheckAbilityInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+{
+    auto elementName = want.GetElement();
+    std::string networkId = elementName.GetDeviceID();
+    std::string bundleName = elementName.GetBundleName();
+    BundleInfo bundleInfo;
+    if (!GetBundleInfo(bundleName, 0, bundleInfo)) {
+        return false;
+    }
+    migrationAbilityInfo.entryInstallationFree = bundleInfo.entryInstallationFree;
+    DistributedBundleInfo distributedBundleInfo;
+    if (!GetDistributedBundleInfo(networkId, bundleName, distributedBundleInfo)) {
+        migrationAbilityInfo.isInstall = false;
+        return true;
+    }
+    std::string moduleName = elementName.GetModuleName();
+    std::string abilityName = elementName.GetAbilityName();
+    for (auto &moduleInfo : distributedBundleInfo.moduleInfos) {
+        if (moduleInfo.moduleName == moduleName) {
+            for (auto &abilityInfo : moduleInfo.abilities) {
+                if (abilityName == abilityInfo.abilityName) {
+                    migrationAbilityInfo.isInstall = true;
+                    return true;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+bool BundleDataMgr::CheckAbilityEnableInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+{
+    auto elementName = want.GetElement();
+    std::string networkId = elementName.GetDeviceID();
+    std::string bundleName = elementName.GetBundleName();
+    // auto dps = DistributedDeviceProfileClient::GetInstance().GetDeviceProfileService();
+    // if (dps == nullptr) {
+    //     APP_LOGE("CheckAbilityEnableInstall get dp failed");
+    //     return false;
+    // }
+
+    DeviceProfile::ServiceCharacteristicProfile profile;
+    profile.SetServiceId(Constants::SYSCAP_SERVICE_ID);
+    profile.SetServiceType(Constants::SYSCAP_SERVICE_TYPE);
+    int32_t result = DeviceProfile::DistributedDeviceProfileClient::GetInstance().GetDeviceProfile(
+        networkId, Constants::SYSCAP_SERVICE_ID, profile);
+    if (result != 0) {
+        return false;
+    }
+    std::string jsonData = profile.GetCharacteristicProfileJson();
+    nlohmann::json jsonObject = nlohmann::json::parse(jsonData, nullptr, false);
+    if (jsonObject.is_discarded()) {
+        return false;
+    }
+    std::vector<int> values = jsonObject[Constants::CHARACTER_OS_SYSCAP].get<std::vector<int>>();
+    int intValues[Constants::PCID_MAIN_INTS];
+    int i = 0;
+    for (int value : values) {
+        intValues[i++] = value;
+    }
+
+    char (*osOutput)[Constants::PCID_MAIN_BYTES] = nullptr;
+    int32_t length;
+    if (!DecodeOsSyscap((char *)intValues, &osOutput, &length)) {
+        return false;
+    }
+    // APP_LOGD("decode Os syscap:%{public}s", osOutput);
+
+    std::string capabilities = jsonObject[Constants::CHARACTER_PRIVATE_SYSCAP];
+    char (*priOutput)[Constants::PCID_MAIN_BYTES] = nullptr;
+    if (!DecodePrivateSyscap((char *)capabilities.c_str(), &priOutput, &length)) {
+        return false;
+    }
+    // APP_LOGD("decode private syscap:%{public}s", priOutput);
+    // pcid ⊇ rpcid
+    // get from dp
+    char pcidString[] = "132096,385875968,12,17268736,2,344130,4,0,0,0,0,\
+                         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,\
+                         SystemCapability.Device.xxx1,SystemCapability.Device.xxx2,\
+                         SystemCapability.Vendor.xxx1,SystemCapability.Vendor.xxx2";
+    // get from fa server center
+    char rpcidString[] = "33588224,1665236995,4,262144,0,0,4,0,0,0,0,0,\
+                          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,\
+                          SystemCapability.Device.xxx1,\
+                          SystemCapability.Device.xxx2,\
+                          SystemCapability.Vendor.xxx1,\
+                          SystemCapability.Vendor.xxx2";
+    if (!ComparePcidString(pcidString, rpcidString)) {
+        return false;
+    }
+    return true;
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS

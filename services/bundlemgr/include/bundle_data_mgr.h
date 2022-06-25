@@ -38,6 +38,7 @@
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
 #include "module_usage_record.h"
+#include "migration_ability_info.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include "pixel_map.h"
 #endif
@@ -708,6 +709,10 @@ public:
 
     int32_t GetDisposedStatus(const std::string &bundleName);
 
+    bool CheckAbilityInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo);
+
+    bool CheckAbilityEnableInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo);
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     bool QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
         AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const;
@@ -788,7 +793,6 @@ private:
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
     void CompatibleOldBundleStateInKvDb();
     void ResetBundleStateData();
-
 private:
     mutable std::mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;

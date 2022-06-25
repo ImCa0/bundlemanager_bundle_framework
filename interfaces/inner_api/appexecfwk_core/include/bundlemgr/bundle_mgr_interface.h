@@ -32,6 +32,7 @@
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "module_usage_record.h"
+#include "migration_ability_info.h"
 #include "permission_define.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include "pixel_map.h"
@@ -902,6 +903,16 @@ public:
         return false;
     }
 
+    virtual bool CheckAbilityInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+    {
+        return false;
+    }
+
+    virtual bool CheckAbilityEnableInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+    {
+        return false;
+    }
+
     virtual bool ObtainCallingBundleName(std::string &bundleName)
     {
         return false;
@@ -1017,6 +1028,8 @@ public:
         QUERY_CALLING_BUNDLE_NAME,
         GET_DEFAULT_APP_PROXY,
         GET_BUNDLE_STATS,
+        CHECK_ABILITY_INSTALL,
+        CHECK_ABILITY_ENABLE_INSTALL,
     };
 };
 }  // namespace AppExecFwk

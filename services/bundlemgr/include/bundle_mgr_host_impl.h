@@ -637,6 +637,10 @@ public:
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId,
         std::vector<int64_t> &bundleStats) override;
 
+    virtual bool CheckAbilityInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo) override;
+
+    virtual bool CheckAbilityEnableInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo) override;
+
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) override;

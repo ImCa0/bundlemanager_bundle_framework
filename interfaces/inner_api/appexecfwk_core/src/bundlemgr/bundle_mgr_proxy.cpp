@@ -2572,6 +2572,53 @@ bool BundleMgrProxy::GetBundleStats(const std::string &bundleName, int32_t userI
     return true;
 }
 
+bool BundleMgrProxy::CheckAbilityInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+{
+    APP_LOGD("begin to CheckAbilityInstall");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to CheckAbilityInstall due to write MessageParcel fail");
+        return false;
+    }
+
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("fail to CheckAbilityInstall due to write want fail");
+        return false;
+    }
+
+    if (!GetParcelableInfo<MigrationAbilityInfo>(IBundleMgr::Message::CHECK_ABILITY_INSTALL, data, migrationAbilityInfo)) {
+        APP_LOGE("fail to check ability install from server");
+        return false;
+    }
+
+    return true;
+}
+
+bool BundleMgrProxy::CheckAbilityEnableInstall(const Want &want, MigrationAbilityInfo &migrationAbilityInfo)
+{
+    APP_LOGD("begin to CheckAbilityEnableInstall");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to CheckAbilityEnableInstall due to write MessageParcel fail");
+        return false;
+    }
+
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("fail to CheckAbilityEnableInstall due to write want fail");
+        return false;
+    }
+
+    if (!GetParcelableInfo<MigrationAbilityInfo>(IBundleMgr::Message::CHECK_ABILITY_ENABLE_INSTALL, data, migrationAbilityInfo)) {
+        APP_LOGE("fail to check ability enable install from server");
+        return false;
+    }
+    return true;
+}
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 sptr<IDefaultApp> BundleMgrProxy::GetDefaultAppProxy()
 {
