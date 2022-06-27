@@ -51,7 +51,6 @@
   </target>
   <target name="BmsBundleInstallerTest">
     <preparer>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/format_error_profile.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
@@ -73,7 +72,6 @@
   </target>
   <target name="BmsBundleUninstallerTest">
     <preparer>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/format_error_profile.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
@@ -89,7 +87,6 @@
       <option name="push" value="test_bundle/version3.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/wrong_bundle_name.ha -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
       <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
@@ -97,7 +94,6 @@
   </target>
   <target name="BmsBundleUpdaterTest">
     <preparer>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/format_error_profile.hap -> /data/test/resource/bms/update_bundle/"
               src="res"/>
@@ -117,7 +113,6 @@
   </target>
   <target name="BmsBundleVerifierTest">
     <preparer>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/format_error_profile.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
@@ -137,7 +132,6 @@
   </target>
   <target name="BmsMultipleBundleInstallerTest">
     <preparer>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/format_error_profile.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
@@ -175,7 +169,6 @@
               src="res"/>
       <option name="push" value="test_bundle/first_diff_minCompCode.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
       <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
@@ -185,7 +178,6 @@
               src="res"/>
       <option name="push" value="test_bundle/wrong_bundle_name.ha -> /data/test/resource/bms/install_bundle/test2/"
               src="res"/>
-      <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/test3/"
               src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/test3/"
               src="res"/>
@@ -231,7 +223,6 @@
   </target>
   <target name="BmsSandboxAppTest">
     <preparer>
-    <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res" />
     <option name="push" value="test_bundle/sandboxTest.hap -> /data/test/resource/bms/install_bundle/" src="res" />
     </preparer>
   </target>
@@ -239,7 +230,6 @@
     <preparer>
     <option name="push" value="bundle_dependencies/dependencies_entry_B.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
     <option name="push" value="bundle_dependencies/dependencies_entry_C.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
-    <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
     </preparer>
   </target>
   <target name="BmsBundleGetWindowPropertiesTest">
