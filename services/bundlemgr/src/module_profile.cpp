@@ -1254,7 +1254,8 @@ constexpr int32_t EXTENSION_PROCESS_NAME_SUFFIX_LENTH = 8;
 std::string GetRandomExtensionProcessSuffix()
 {
     static std::string charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
-    std::mt19937 genRand(std::random_device{}());
+    std::random_device randomDevice;
+    std::mt19937 genRand(randomDevice());
     std::uniform_int_distribution<int> disRand(0, charset.length() - 1);
 
     std::string result;
