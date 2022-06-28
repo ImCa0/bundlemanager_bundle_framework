@@ -99,10 +99,7 @@ bool CleanCacheCallbackImpl::GetResultCode()
 
 std::string BundleCommandCleanReceiver::DoCommand()
 {
-    if (bundleMgrProxy_ == nullptr) {
-        bundleMgrProxy_ = BundleCommandCommon::GetBundleMgrProxy();
-    }
-    if (bundleMgrProxy_ == nullptr) {
+    if (!Init()) {
         return "";
     }
     return RunAsCleanCommand();

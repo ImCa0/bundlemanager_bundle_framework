@@ -16,26 +16,20 @@
 #ifndef FOUNDATION_BUNDLEMANAGER_BUNDLE_FRAMEWORK_BUNDLE_TOOL_FRAMEWORKS_INCLUDE_BUNDLE_COMMAND_CLEAN_RECEIVER_H
 #define FOUNDATION_BUNDLEMANAGER_BUNDLE_FRAMEWORK_BUNDLE_TOOL_FRAMEWORKS_INCLUDE_BUNDLE_COMMAND_CLEAN_RECEIVER_H
 
-#include "appexecfwk_errors.h"
-#include "bundle_mgr_interface.h"
-#include <string>
+#include "bundle_command_receiver_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class BundleCommandCleanReceiver {
+class BundleCommandCleanReceiver : public IBundleCommandReceiver {
 public:
-    BundleCommandCleanReceiver(int argc, char *argv[]) : argc_(argc), argv_(argv) {}
-    std::string DoCommand();
+    BundleCommandCleanReceiver(int argc, char *argv[]) : IBundleCommandReceiver(argc, argv) {}
+    virtual std::string DoCommand() override;
 
     ~BundleCommandCleanReceiver() {}
 private:
     std::string RunAsCleanCommand();
     bool CleanBundleCacheFilesOperation(const std::string &bundleName, int32_t userId) const;
     bool CleanBundleDataFilesOperation(const std::string &bundleName, int32_t userId) const;
-
-    int argc_;
-    char **argv_;
-    sptr<IBundleMgr> bundleMgrProxy_;
 };
 } // AppExecFwk
 } // OHOS

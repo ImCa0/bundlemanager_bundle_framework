@@ -124,6 +124,7 @@ ohos_source_set("command_bm_source_set") {
     "src/command/bundle_command_clean.cpp",
     "src/command/bundle_command_client.cpp",
     "src/command/bundle_command_invoker.cpp",
+    "src/command/bundle_command_receiver_interface.cpp",
     "src/bundle_command_common.cpp",
   ]
 
