@@ -126,9 +126,7 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_ABILITY_INFO, &BundleMgrHost::HandleGetAbilityInfo);
     funcMap_.emplace(IBundleMgr::Message::GET_ABILITY_INFO_WITH_MODULE_NAME,
         &BundleMgrHost::HandleGetAbilityInfoWithModuleName);
-    funcMap_.emplace(IBundleMgr::Message::GET_ABILITY_PIXELMAP_ICON, &BundleMgrHost::HandleGetAbilityPixelMapIcon);
-    funcMap_.emplace(IBundleMgr::Message::GET_ABILITY_PIXELMAP_ICON_WITH_MODULE_NAME,
-        &BundleMgrHost::HandleGetAbilityPixelMapIconWithModuleName);
+    funcMap_.emplace(IBundleMgr::Message::GET_ABILITY_PIXEL_MAP_PROXY, &BundleMgrHost::HandleGetAbilityPixelMapProxy);
     funcMap_.emplace(IBundleMgr::Message::DUMP_INFOS, &BundleMgrHost::HandleDumpInfos);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INSTALLER, &BundleMgrHost::HandleGetBundleInstaller);
     funcMap_.emplace(IBundleMgr::Message::GET_ALL_FORMS_INFO, &BundleMgrHost::HandleGetAllFormsInfo);
@@ -1185,58 +1183,6 @@ ErrCode BundleMgrHost::HandleGetAbilityInfoWithModuleName(Parcel &data, Parcel &
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetAbilityPixelMapIcon(Parcel &data, Parcel &reply)
-{
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string bundleName = data.ReadString();
-    std::string abilityName = data.ReadString();
-
-    APP_LOGI("HandleGetAbilityPixelMapIcon:%{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
-    std::shared_ptr<Media::PixelMap> pixelMap = GetAbilityPixelMapIcon(bundleName, abilityName);
-    if (!pixelMap) {
-        APP_LOGE("GetAbilityPixelMapIcon failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!reply.WriteBool(true)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!reply.WriteParcelable(pixelMap.get())) {
-        APP_LOGE("pixelMap write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-#endif
-    return ERR_OK;
-}
-
-ErrCode BundleMgrHost::HandleGetAbilityPixelMapIconWithModuleName(Parcel &data, Parcel &reply)
-{
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string bundleName = data.ReadString();
-    std::string moduleName = data.ReadString();
-    std::string abilityName = data.ReadString();
-
-    APP_LOGI("HandleGetAbilityPixelMapIcon:%{public}s, %{public}s, %{public}s",
-        bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
-    std::shared_ptr<Media::PixelMap> pixelMap = GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
-    if (!pixelMap) {
-        APP_LOGE("GetAbilityPixelMapIcon failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!reply.WriteBool(true)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!reply.WriteParcelable(pixelMap.get())) {
-        APP_LOGE("pixelMap write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-#endif
-    return ERR_OK;
-}
-
 ErrCode BundleMgrHost::HandleGetBundleInstaller(Parcel &data, Parcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -1770,6 +1716,22 @@ ErrCode BundleMgrHost::HandleGetDefaultAppProxy(Parcel &data, Parcel &reply)
     return ERR_OK;
 }
 #endif
+
+ErrCode BundleMgrHost::HandleGetAbilityPixelMapProxy(Parcel &data, Parcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    sptr<IAbilityPixelMap> abilityPixelMapProxy = GetAbilityPixelMapProxy();
+    if (abilityPixelMapProxy == nullptr) {
+        APP_LOGE("abilityPixelMapProxy is nullptr.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!reply.WriteObject<IRemoteObject>(abilityPixelMapProxy->AsObject())) {
+        APP_LOGE("WriteObject failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
 
 template<typename T>
 bool BundleMgrHost::WriteParcelableVector(std::vector<T> &parcelableVector, Parcel &reply)

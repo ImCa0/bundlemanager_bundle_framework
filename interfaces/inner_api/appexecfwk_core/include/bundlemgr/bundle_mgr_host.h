@@ -480,10 +480,6 @@ private:
 
     ErrCode HandleGetUidByBundleName(Parcel &data, Parcel &reply);
 
-    ErrCode HandleGetAbilityPixelMapIcon(Parcel &data, Parcel &reply);
-
-    ErrCode HandleGetAbilityPixelMapIconWithModuleName(Parcel &data, Parcel &reply);
-
     ErrCode HandleGetAbilityInfo(Parcel &data, Parcel &reply);
 
     ErrCode HandleGetAbilityInfoWithModuleName(Parcel &data, Parcel &reply);
@@ -536,6 +532,8 @@ private:
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     ErrCode HandleGetDefaultAppProxy(Parcel &data, Parcel &reply);
 #endif
+
+    ErrCode HandleGetAbilityPixelMapProxy(Parcel &data, Parcel &reply);
 
 private:
     /**

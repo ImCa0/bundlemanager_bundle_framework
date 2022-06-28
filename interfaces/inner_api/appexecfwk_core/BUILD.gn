@@ -17,6 +17,7 @@ import("../../../appexecfwk.gni")
 config("bundlemgr_sdk_config") {
   include_dirs = [
     "include/bundlemgr",
+    "include/bundlemgr/ability_pixel_map",
     "include/default_app",
   ]
 }
@@ -81,6 +82,11 @@ ohos_shared_library("appexecfwk_core") {
   if (bundle_framework_graphics) {
     defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
     external_deps += [ "multimedia_image_standard:image_native" ]
+    sources += [
+      "src/bundlemgr/ability_pixel_map/ability_pixel_map_client.cpp",
+      "src/bundlemgr/ability_pixel_map/ability_pixel_map_host.cpp",
+      "src/bundlemgr/ability_pixel_map/ability_pixel_map_proxy.cpp",
+    ]
   }
 
   if (bundle_framework_default_app) {

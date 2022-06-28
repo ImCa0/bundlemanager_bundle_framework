@@ -136,6 +136,7 @@ ohos_shared_library("libbms") {
   ]
 
   sources = [
+    "src/ability_pixel_map_host_impl.cpp",
     "src/account_helper.cpp",
     "src/bundle_data_mgr.cpp",
     "src/bundle_data_storage.cpp",
