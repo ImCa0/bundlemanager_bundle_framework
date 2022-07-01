@@ -36,6 +36,8 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv)
         }
     }
     OHOS::IPCSkeleton::JoinWorkThread();
+    const int maxWorkThreadNum = 4;
+    OHOS::IPCSkeleton::SetMaxWorkThreadNum(maxWorkThreadNum);
     service->Stop();
     APP_LOGE("installd service stopped");
     return EXIT_SUCCESS;
