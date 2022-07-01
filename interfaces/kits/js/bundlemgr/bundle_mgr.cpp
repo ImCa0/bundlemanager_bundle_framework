@@ -17,6 +17,7 @@
 #include <string>
 
 #include "app_log_wrapper.h"
+#include "ability_pixel_map_client.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
 #include "bundle_death_recipient.h"
@@ -5918,15 +5919,11 @@ static std::shared_ptr<Media::PixelMap> InnerGetAbilityIcon(
         APP_LOGE("bundleName or abilityName is invalid param");
         return nullptr;
     }
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return nullptr;
-    }
+    AbilityPixelMapClient client;
     if (hasModuleName) {
-        return iBundleMgr->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
+        return client.GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
     }
-    return iBundleMgr->GetAbilityPixelMapIcon(bundleName, abilityName);
+    return client.GetAbilityPixelMapIcon(bundleName, abilityName);
 }
 
 napi_value GetAbilityIcon(napi_env env, napi_callback_info info)

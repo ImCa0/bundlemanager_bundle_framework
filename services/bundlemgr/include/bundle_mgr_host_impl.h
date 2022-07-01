@@ -649,6 +649,8 @@ public:
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;
 #endif
 
+    virtual sptr<IAbilityPixelMap> GetAbilityPixelMapProxy() override;
+
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL

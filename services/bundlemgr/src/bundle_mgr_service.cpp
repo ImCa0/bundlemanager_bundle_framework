@@ -210,6 +210,16 @@ bool BundleMgrService::Init()
     }
 #endif
 
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    if (abilityPixelMapImpl_ == nullptr) {
+        abilityPixelMapImpl_ = new (std::nothrow) AbilityPixelMapHostImpl();
+        if (abilityPixelMapImpl_ == nullptr) {
+            APP_LOGE("create abilityPixelMapImpl_ failed.");
+            return false;
+        }
+    }
+#endif
+
     ready_ = true;
     APP_LOGI("init end success");
     return true;
@@ -268,6 +278,13 @@ sptr<BundleUserMgrHostImpl> BundleMgrService::GetBundleUserMgr() const
 sptr<IDefaultApp> BundleMgrService::GetDefaultAppProxy() const
 {
     return defaultAppHostImpl_;
+}
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+sptr<IAbilityPixelMap> BundleMgrService::GetAbilityPixelMapProxy() const
+{
+    return abilityPixelMapImpl_;
 }
 #endif
 
