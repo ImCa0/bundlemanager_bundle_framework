@@ -22,6 +22,10 @@ namespace AppExecFwk {
 BundleDataStorageRdb::BundleDataStorageRdb()
 {
     APP_LOGI("instance:%{private}p is created", this);
+    BmsRdbConfig bmsRdbConfig;
+    bmsRdbConfig.dbName = Constants::BUNDLE_RDB_NAME;
+    bmsRdbConfig.tableName = Constants::BUNDLE_RDB_TABLE_NAME;
+    rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
 }
 
 BundleDataStorageRdb::~BundleDataStorageRdb()
@@ -31,17 +35,78 @@ BundleDataStorageRdb::~BundleDataStorageRdb()
 
 bool BundleDataStorageRdb::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
+    APP_LOGI("load all installed bundle data to map");
+    if (rdbDataManager_ == nullptr) {
+        APP_LOGE("rdbDataManager_ is null");
+        return false;
+    }
+
+    std::map<std::string, std::string> datas;
+    if (!rdbDataManager_->QueryAllData(datas)) {
+        APP_LOGE("QueryAllData failed");
+        return false;
+    }
+
+    TransformStrToInfo(datas, infos);
     return true;
+}
+
+void BundleDataStorageRdb::TransformStrToInfo(
+    const std::map<std::string, std::string> &datas,
+    std::map<std::string, InnerBundleInfo> &infos)
+{
+    APP_LOGI("TransformStrToInfo start");
+    if (rdbDataManager_ == nullptr || datas.empty()) {
+        APP_LOGE("data is null");
+        return;
+    }
+
+    for (const auto &data : datas) {
+        InnerBundleInfo innerBundleInfo;
+        nlohmann::json jsonObject = nlohmann::json::parse(data.second, nullptr, false);
+        if (jsonObject.is_discarded()) {
+            APP_LOGE("error key: %{plublic}s", data.first.c_str());
+            rdbDataManager_->DeleteData(data.first);
+            continue;
+        }
+
+        if (innerBundleInfo.FromJson(jsonObject) != ERR_OK) {
+            APP_LOGE("error key: %{plublic}s", data.first.c_str());
+            rdbDataManager_->DeleteData(data.first);
+            continue;
+        }
+
+        infos.emplace(innerBundleInfo.GetBundleName(), innerBundleInfo);
+    }
+
+    APP_LOGI("TransformStrToInfo end   %{public}d ", static_cast<int32_t>(infos.size()));
 }
 
 bool BundleDataStorageRdb::SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
-    return true;
+    APP_LOGI("save bundle data");
+    if (rdbDataManager_ == nullptr) {
+        APP_LOGE("rdbDataManager_ is null");
+        return false;
+    }
+
+    bool ret = rdbDataManager_->InsertData(
+        innerBundleInfo.GetBundleName(), innerBundleInfo.ToString());
+    APP_LOGI("SaveStorageBundleInfo %{public}d", ret);
+    return ret;
 }
 
 bool BundleDataStorageRdb::DeleteStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
-    return true;
+    APP_LOGI("delete bundle data");
+    if (rdbDataManager_ == nullptr) {
+        APP_LOGE("rdbDataManager_ is null");
+        return false;
+    }
+
+    bool ret = rdbDataManager_->DeleteData(innerBundleInfo.GetBundleName());
+    APP_LOGI("DeleteStorageBundleInfo %{public}d", ret);
+    return ret;
 }
 
 bool BundleDataStorageRdb::ResetKvStore()

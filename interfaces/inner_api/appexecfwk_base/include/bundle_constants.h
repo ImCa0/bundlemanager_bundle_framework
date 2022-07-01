@@ -216,6 +216,12 @@ const std::string HOS_NORMAL_APP = "hos_normal_app";
 const std::string HOS_SYSTEM_APP = "hos_system_app";
 const std::string OHOS_SYSTEM_APP = "ohos_system_app";
 
+// rdb
+const std::string BUNDLE_RDB_NAME = "/bmsdb.db";
+const std::string BUNDLE_RDB_TABLE_NAME = "bundleTable";
+const std::string PRE_BUNDLE_RDB_TABLE_NAME = "prebundleTable";
+const int32_t BUNDLE_RDB_VERSION = 1;
+
 // ipc
 constexpr int32_t MAX_CAPACITY_BUNDLES = 5 * 1024 * 1000; // 5M
 
