@@ -18,6 +18,7 @@
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
+#include "bundle_features_helper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_sandbox_data_mgr.h"
@@ -49,6 +50,11 @@ BundleSandboxInstaller::~BundleSandboxInstaller()
 ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName, const int32_t &dlpType,
     const int32_t &userId, int32_t &appIndex)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("InstallSandboxApp is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("InstallSandboxApp %{public}s begin", bundleName.c_str());
 
@@ -151,6 +157,11 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
 ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     const std::string &bundleName, const int32_t &appIndex, const int32_t &userId)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("UninstallSandboxApp is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UninstallSandboxApp %{public}s _ %{public}d begin", bundleName.c_str(), appIndex);
 
@@ -303,6 +314,11 @@ void BundleSandboxInstaller::SandboxAppRollBack(InnerBundleInfo &info, const int
 
 ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundleName, int32_t userId)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("UninstallAllSandboxApps is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     // All sandbox will be uninstalled when the original application is updated or uninstalled
     APP_LOGD("UninstallAllSandboxApps begin");
     if (bundleName.empty()) {
