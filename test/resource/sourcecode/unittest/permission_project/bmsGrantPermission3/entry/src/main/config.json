@@ -1,0 +1,91 @@
+{
+  "app": {
+    "apiVersion": {
+      "compatible": 8,
+      "releaseType": "Beta1",
+      "target": 7
+    },
+    "vendor": "example",
+    "bundleName": "com.example.bmsgrantpermission",
+    "version": {
+      "code": 1000000,
+      "name": "1.0.0"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "mainAbility": ".MainAbility",
+    "deviceType": [
+      "default",
+      "tablet"
+    ],
+    "abilities": [
+      {
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "orientation": "unspecified",
+        "visible": true,
+        "srcPath": "MainAbility",
+        "name": ".MainAbility",
+        "srcLanguage": "js",
+        "icon": "$media:icon",
+        "description": "$string:MainAbility_desc",
+        "formsEnabled": false,
+        "label": "$string:MainAbility_label",
+        "type": "page",
+        "launchType": "standard"
+      }
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "entry"
+    },
+    "package": "com.example.bmsgrantpermission",
+    "srcPath": "",
+    "name": ".MyApplication",
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ],
+    "reqPermissions": [
+      {
+        "reason": "use ohos.permission.READ_CALENDAR",
+        "name": "ohos.permission.READ_CALENDAR"
+      },
+      {
+        "reason": "use ohos.permission.USE_BLUETOOTH",
+        "name": "ohos.permission.USE_BLUETOOTH"
+      },
+      {
+        "reason": "use ohos.permission.ANSWER_CALL",
+        "name": "ohos.permission.ANSWER_CALL"
+      },
+      {
+        "reason": "use ohos.permission.GET_TELEPHONY_STATE",
+        "name": "ohos.permission.GET_TELEPHONY_STATE"
+      },
+      {
+        "reason": "use ohos.permission.POWER_MANAGER",
+        "name": "ohos.permission.POWER_MANAGER"
+      }
+    ]
+  }
+}
