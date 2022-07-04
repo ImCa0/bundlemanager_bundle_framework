@@ -1,0 +1,121 @@
+{
+  "app": {
+    "bundleName": "com.example.system1",
+    "vendor": "example",
+    "version": {
+      "code": 1,
+      "name": "1.0"
+    },
+    "apiVersion": {
+      "compatible": 4,
+      "target": 5,
+      "releaseType": "Beta1"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "mainAbility": "com.example.system1.MainAbility",
+    "deviceType": [
+      "phone",
+      "tablet"
+    ],
+    "abilities": [
+      {
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "forms": [
+          {
+            "colorMode": "light",
+            "description": " JS1S Form",
+            "supportDimensions": [ "1*2", "2*2", "2*4", "4*4"],
+            "type": "JS",
+            "jsComponentName": "JS_name1S",
+            "metaData": {
+              "customizeData": [
+                {
+                  "name": "originWidgetName1S",
+                  "value": "com.huawei.weather.testWidget1S"
+                }
+              ]
+            },
+            "isDefault": true,
+            "defaultDimension": "1*2",
+            "name": "Form_JS1S",
+            "updateEnabled": true,
+            "updateDuration": 1
+          }
+        ],
+        "orientation": "unspecified",
+        "visible": true,
+        "srcPath": "MainAbility",
+        "name": ".MainAbility",
+        "srcLanguage": "js",
+        "icon": "$media:icon",
+        "description": "$string:MainAbility_desc",
+        "formsEnabled": false,
+        "label": "$string:MainAbility_label",
+        "type": "page",
+        "launchType": "standard",
+        "metaData": {
+          "parameters": [{
+            "name": "Data1S",
+            "type": "float",
+            "description": "$string:MainAbility_desc"
+          }],
+          "results": [{
+            "name": "Data1S",
+            "type": "float",
+            "description": "$string:MainAbility_desc"
+          }],
+          "customizeData": [{
+            "name": "Data1S",
+            "value": "float",
+            "extra": "$string:MainAbility_desc"
+          }]
+        }
+      }
+    ],
+    "shortcuts": [
+      {
+        "icon": "$media:icon",
+        "shortcutId": "id.system1",
+        "label": "$string:shortcut",
+        "intents": [
+          {
+            "targetClass":"com.example.system1.MainAbility",
+            "targetBundle":"com.example.system1"
+          }
+        ]
+      }
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "bmsSystemBundle1"
+    },
+    "package": "com.example.system.h1",
+    "srcPath": "",
+    "name": ".bmsSystemBundle1",
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}
