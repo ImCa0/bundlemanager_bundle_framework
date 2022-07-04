@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "entry_desc",
+      "value": "description"
+    },
+    {
+      "name": "MainAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "MainAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "bmsThirdBundle_A1_desc",
+      "value": "description"
+    },
+    {
+      "name": "bmsThirdBundle_A1_label",
+      "value": "bmsThirdBundle_A1 Ability"
+    }
+  ]
+}

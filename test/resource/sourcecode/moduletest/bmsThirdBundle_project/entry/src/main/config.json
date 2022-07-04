@@ -1,0 +1,67 @@
+{
+  "app": {
+    "vendor": "example",
+    "bundleName": "com.third.hiworld.example1",
+    "version": {
+      "code": 1,
+      "name": "1.0"
+    },
+    "apiVersion": {
+      "compatible": 3,
+      "target": 3
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "mainAbility": ".MainAbility",
+    "deviceType": [
+      "phone",
+      "tablet"
+    ],
+    "abilities": [
+      {
+        "orientation": "unspecified",
+        "srcPath": "bmsThirdBundle_A1",
+        "name": ".bmsThirdBundle_A1",
+        "srcLanguage": "js",
+        "icon": "$media:icon",
+        "description": "$string:bmsThirdBundle_A1_desc",
+        "formsEnabled": false,
+        "label": "$string:bmsThirdBundle_A1_label",
+        "type": "page",
+        "launchType": "standard"
+      }
+    ],
+    "distro": {
+      "moduleType": "entry",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "entry"
+    },
+    "package": "com.third.hiworld.example.h1",
+    "srcPath": "",
+    "name": "bmsThirdBundle1",
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      },
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".bmsThirdBundle_A1",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ]
+  }
+}
