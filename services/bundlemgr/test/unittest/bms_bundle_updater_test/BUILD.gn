@@ -24,7 +24,44 @@ config("private_config") {
 
 module_output_path = "bundle_framework/bundlemgrservice"
 
+copy("copy_ohos_test") {
+  sources = [
+    "${appexecfwk_path}/test/sceneProject/unittest/ohos_test.xml",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/fifth_right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/format_error_profile.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/fourth_right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/right1.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/second_right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/seventh_right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/sixth_right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/third_right.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/version1.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/version2.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/version3.hap",
+    "${appexecfwk_path}/test/resource/bundlemgrservice/test_bundle/wrong_bundle_name.ha",
+  ]
+  outputs = [
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/ohos_test.xml"
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/fifth_right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/format_error_profile.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/fourth_right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/right1.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/second_right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/seventh_right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/sixth_right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/third_right.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/version1.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/version2.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/version3.hap",
+    "$root_out_dir/tests/unittest/bundle_framework/bundlemgrservice/resource/test_bundle/wrong_bundle_name.ha",
+  ]
+}
+
 ohos_unittest("BmsBundleUpdaterTest") {
+  resource_config_file =
+      "${appexecfwk_path}/test/resource/bundlemgrservice/ohos_test.xml"
   use_exceptions = true
   module_out_path = module_output_path
   include_dirs = [ "//third_party/jsoncpp/include" ]
@@ -68,7 +105,9 @@ ohos_unittest("BmsBundleUpdaterTest") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = []
+  deps = [
+    "${appexecfwk_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
+  ]
 
   if (bundle_framework_graphics) {
     include_dirs += [
@@ -139,9 +178,6 @@ ohos_unittest("BmsBundleUpdaterTest") {
     external_deps += [ "hisysevent_native:libhisysevent" ]
     defines += [ "HISYSEVENT_ENABLE" ]
   }
-
-  resource_config_file =
-      "${appexecfwk_path}/test/resource/bundlemgrservice/ohos_test.xml"
 }
 
 group("unittest") {
