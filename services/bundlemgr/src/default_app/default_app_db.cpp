@@ -62,7 +62,9 @@ bool DefaultAppDb::OpenKvDb()
         .createIfMissing = true,
         .encrypt = false,
         .autoSync = false,
-        .kvStoreType = KvStoreType::SINGLE_VERSION
+        .kvStoreType = KvStoreType::SINGLE_VERSION,
+        .area = 1,
+        .baseDir = std::string("/data/service/el1/public/database/") + appId_.appId
     };
     Status status = Status::ERROR;
     int32_t count = 1;
