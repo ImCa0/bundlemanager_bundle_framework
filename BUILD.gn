@@ -12,6 +12,7 @@
 # limitations under the License.
 
 import("//build/ohos.gni")
+import("./appexecfwk.gni")
 
 group("bms_target") {
   deps = [
@@ -24,6 +25,10 @@ group("bms_target") {
     "sa_profile:appexecfwk_sa_profile",
     "services/bundlemgr:bms_target",
   ]
+
+  if (bundle_framework_graphics) {
+    deps += [ "interfaces/inner_api/appexecfwk_graphic:appexecfwk_graphic" ]
+  }
 }
 
 group("test_target") {

@@ -49,7 +49,7 @@ ohos_shared_library("bundle") {
 
   if (bundle_framework_graphics) {
     defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
-
+    deps += [ "${inner_api_path}/appexecfwk_graphic:appexecfwk_graphic" ]
     external_deps += [
       "multimedia_image_standard:image",
       "multimedia_image_standard:image_native",

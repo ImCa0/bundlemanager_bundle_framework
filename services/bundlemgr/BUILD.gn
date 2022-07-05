@@ -230,7 +230,9 @@ ohos_shared_library("libbms") {
   }
 
   if (bundle_framework_graphics) {
-    external_deps += [ "multimedia_image_standard:image_native" ]
+    sources += [ "src/ability_pixel_map_host_impl.cpp" ]
+    deps += ["${inner_api_path}/appexecfwk_graphic:appexecfwk_graphic"]
+    external_deps += ["multimedia_image_standard:image_native"]
     defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
   }
 
