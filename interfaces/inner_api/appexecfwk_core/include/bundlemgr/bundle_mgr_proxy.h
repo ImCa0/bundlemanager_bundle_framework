@@ -641,6 +641,9 @@ public:
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId,
         std::vector<int64_t> &bundleStats) override;
 
+    virtual bool CheckAbilityEnableInstall(
+        const Want &want, int32_t missionId, int32_t userId, const sptr<IRemoteObject> &callback) override;
+
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName) override;
@@ -652,6 +655,13 @@ public:
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;
 #endif
+
+    virtual ErrCode GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
+        AbilityInfo &info) override;
+    virtual ErrCode GetSandboxExtAbilityInfos(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &infos) override;
+    virtual ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+        HapModuleInfo &info) override;
 
 private:
     /**
@@ -683,6 +693,10 @@ private:
      */
     template <typename T>
     bool GetParcelableInfos(IBundleMgr::Message code, MessageParcel &data, std::vector<T> &parcelableInfos);
+
+    template <typename T>
+    ErrCode GetParcelableInfosWithErrCode(IBundleMgr::Message code, MessageParcel &data,
+        std::vector<T> &parcelableInfos);
     /**
      * @brief Send a command message and then get a vector of parcelable information objects from the reply Ashmem.
      * @param code Indicates the message code to be sent.

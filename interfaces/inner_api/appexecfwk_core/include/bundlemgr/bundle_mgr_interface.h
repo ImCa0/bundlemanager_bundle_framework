@@ -902,6 +902,12 @@ public:
         return false;
     }
 
+    virtual bool CheckAbilityEnableInstall(
+        const Want &want, int32_t missionId, int32_t userId, const sptr<IRemoteObject> &callback)
+    {
+        return false;
+    }
+
     virtual bool ObtainCallingBundleName(std::string &bundleName)
     {
         return false;
@@ -915,6 +921,24 @@ public:
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId, std::vector<int64_t> &bundleStats)
     {
         return false;
+    }
+
+    virtual ErrCode GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
+        AbilityInfo &info)
+    {
+        return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
+    }
+
+    virtual ErrCode GetSandboxExtAbilityInfos(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &einfos)
+    {
+        return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
+    }
+
+    virtual ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+        HapModuleInfo &info)
+    {
+        return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
     }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
@@ -1017,6 +1041,10 @@ public:
         QUERY_CALLING_BUNDLE_NAME,
         GET_DEFAULT_APP_PROXY,
         GET_BUNDLE_STATS,
+        CHECK_ABILITY_ENABLE_INSTALL,
+        GET_SANDBOX_APP_ABILITY_INFO,
+        GET_SANDBOX_APP_EXTENSION_INFOS,
+        GET_SANDBOX_MODULE_INFO
     };
 };
 }  // namespace AppExecFwk

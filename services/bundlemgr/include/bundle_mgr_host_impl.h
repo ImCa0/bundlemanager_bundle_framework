@@ -203,6 +203,9 @@ public:
      */
     virtual bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
         AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack) override;
+
+    virtual bool CheckAbilityEnableInstall(
+        const Want &want, int32_t missionId, int32_t userId, const sptr<IRemoteObject> &callback) override;
 #endif
     /**
      * @brief Obtains the AbilityInfo based on a given bundle name through the proxy object.
@@ -648,6 +651,13 @@ public:
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;
 #endif
+
+    virtual ErrCode GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
+        AbilityInfo &info) override;
+    virtual ErrCode GetSandboxExtAbilityInfos(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &infos) override;
+    virtual ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+        HapModuleInfo &info) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

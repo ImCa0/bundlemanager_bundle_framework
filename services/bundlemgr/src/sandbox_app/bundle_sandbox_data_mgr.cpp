@@ -18,6 +18,7 @@
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
+#include "bundle_util.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -201,6 +202,63 @@ std::unordered_map<std::string, InnerBundleInfo> BundleSandboxDataMgr::GetSandbo
 {
     std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
     return sandboxAppInfos_;
+}
+
+ErrCode BundleSandboxDataMgr::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+    HapModuleInfo &hapModuleInfo) const
+{
+    APP_LOGD("GetSandboxHapModuleInfo %{public}s", abilityInfo.bundleName.c_str());
+    // check appIndex
+    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::MAX_APP_INDEX) {
+        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
+    }
+    std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
+    auto key = abilityInfo.bundleName + Constants::FILE_UNDERLINE + std::to_string(appIndex);
+    auto infoItem = sandboxAppInfos_.find(key);
+    if (infoItem == sandboxAppInfos_.end()) {
+        APP_LOGE("no sandbox app can be found %{public}s", abilityInfo.bundleName.c_str());
+        return ERR_APPEXECFWK_SANDBOX_QUERY_NO_SANDBOX_APP;
+    }
+
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+    auto module = innerBundleInfo.FindHapModuleInfo(abilityInfo.package, responseUserId);
+    if (!module) {
+        APP_LOGE("can not find module %{public}s", abilityInfo.package.c_str());
+        return ERR_APPEXECFWK_SANDBOX_QUERY_NO_MODULE_INFO;
+    }
+    hapModuleInfo = *module;
+    return ERR_OK;
+}
+
+ErrCode BundleSandboxDataMgr::GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo) const
+{
+    APP_LOGD("GetInnerBundleInfoByUid with uid is %{public}d", uid);
+    int32_t userId = BundleUtil::GetUserIdByUid(uid);
+    APP_LOGD("GetInnerBundleInfoByUid with userId is %{public}d", userId);
+    if (userId == Constants::UNSPECIFIED_USERID || userId == Constants::INVALID_USERID) {
+        APP_LOGE("the uid %{public}d is illegal when get bundleName by uid.", uid);
+        return ERR_APPEXECFWK_SANDBOX_QUERY_INVALID_USER_ID;
+    }
+
+    {
+        std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
+        if (sandboxAppInfos_.empty()) {
+            APP_LOGE("sandboxAppInfos_ is empty");
+            return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
+        }
+        for (const auto &item : sandboxAppInfos_) {
+            const InnerBundleInfo &info = item.second;
+            auto innerUid = info.GetUid(userId);
+            APP_LOGD("GetInnerBundleInfoByUid with innerUid is %{public}d", innerUid);
+            if (innerUid == uid) {
+                innerBundleInfo = info;
+                return ERR_OK;
+            }
+        }
+    }
+    return ERR_APPEXECFWK_SANDBOX_QUERY_NO_SANDBOX_APP;
 }
 } // AppExecFwk
 } // OHOS

@@ -20,6 +20,7 @@ config("bundlemgr_common_config") {
     "include",
     "include/default_app",
     "include/free_install",
+    "include/distributed_manager",
     "include/sandbox_app",
     "//utils/system/safwk/native/include",
   ]
@@ -32,6 +33,10 @@ config("bundlemgr_common_config") {
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
   ]
+}
+
+config("rdb_config") {
+  include_dirs = [ "include/rdb" ]
 }
 
 config("bundlemgr_parse_config") {
@@ -180,6 +185,7 @@ ohos_shared_library("libbms") {
     "bundle_framework:appexecfwk_core",
     "common_event_service:cesfwk_core",
     "common_event_service:cesfwk_innerkits",
+    "device_profile_core:distributed_device_profile_client",
     "distributeddatamgr:distributeddata_inner",
     "eventhandler:libeventhandler",
     "hitrace_native:hitrace_meter",
@@ -188,6 +194,7 @@ ohos_shared_library("libbms") {
     "ipc:ipc_core",
     "safwk:system_ability_fwk",
     "samgr_standard:samgr_proxy",
+    "syscap_codec:syscap_interface_shared",
   ]
 
   if (ability_runtime_enable) {
@@ -203,6 +210,7 @@ ohos_shared_library("libbms") {
   if (bundle_framework_free_install) {
     sources += aging
     sources += free_install
+    sources += distributed_manager
     sources += [ "src/installd/installd_operator.cpp" ]
     external_deps += [
       "ability_runtime:ability_manager",
@@ -254,6 +262,18 @@ ohos_shared_library("libbms") {
 
   if (use_pre_bundle_profile) {
     defines += [ "USE_PRE_BUNDLE_PROFILE" ]
+  }
+
+  if (bms_rdb_enable) {
+    configs += [ ":rdb_config" ]
+    defines += [ "BMS_RDB_ENABLE" ]
+    external_deps += [ "relational_store:native_rdb" ]
+    sources += [
+      "src/bundle_data_storage_rdb.cpp",
+      "src/preinstall_data_storage_rdb.cpp",
+      "src/rdb/bms_rdb_open_callback.cpp",
+      "src/rdb/rdb_data_manager.cpp",
+    ]
   }
 
   subsystem_name = "bundlemanager"
