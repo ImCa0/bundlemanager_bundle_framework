@@ -25,7 +25,7 @@ use_pre_bundle_profile = false
 
 declare_args() {
   bundle_framework_graphics = true
-  bundle_framework_free_install = false 
+  bundle_framework_free_install = false
   bundle_framework_default_app = true
 
   ability_runtime_enable = true

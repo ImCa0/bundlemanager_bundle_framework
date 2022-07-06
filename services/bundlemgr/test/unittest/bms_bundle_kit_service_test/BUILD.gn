@@ -102,7 +102,7 @@ ohos_unittest("BmsBundleKitServiceTest") {
   if (ability_runtime_enable) {
     external_deps += [ "ability_runtime:ability_manager" ]
   }
-  if (bundle_framework_free_install) {
+  if (!bundle_framework_free_install) {
     sources += aging
     sources += free_install
     sources += distributed_manager
@@ -225,7 +225,7 @@ ohos_unittest("BmsBundleGetWindowPropertiesTest") {
   if (ability_runtime_enable) {
     external_deps += [ "ability_runtime:ability_manager" ]
   }
-  if (bundle_framework_free_install) {
+  if (!bundle_framework_free_install) {
     sources += aging
     sources += free_install
     sources += distributed_manager

@@ -25,7 +25,7 @@ config("bundlemgr_common_config") {
     "//utils/system/safwk/native/include",
   ]
 
-  if (bundle_framework_free_install) {
+  if (!bundle_framework_free_install) {
     include_dirs += [ "//base/sensors/sensor/interfaces/native/include" ]
   }
 
@@ -207,7 +207,7 @@ ohos_shared_library("libbms") {
     defines += [ "ACCOUNT_ENABLE" ]
   }
 
-  if (bundle_framework_free_install) {
+  if (!bundle_framework_free_install) {
     sources += aging
     sources += free_install
     sources += distributed_manager
