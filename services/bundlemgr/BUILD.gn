@@ -62,7 +62,6 @@ ohos_source_set("parser_common") {
 
   deps = [
     "${common_path}:libappexecfwk_common",
-    "//third_party/zlib:libz",
   ]
 
   external_deps = [
