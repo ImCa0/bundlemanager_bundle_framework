@@ -125,13 +125,7 @@ ohos_source_set("bundle_parser") {
   part_name = "bundle_framework"
 }
 
-group("bms_target") {
-  deps = [
-    ":installs",
-    ":installs.cfg",
-    ":libbms",
-  ]
-}
+
 
 ohos_shared_library("libbms") {
   use_exceptions = true
@@ -278,6 +272,14 @@ ohos_shared_library("libbms") {
 
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
+}
+
+group("bms_target") {
+  deps = [
+    ":installs",
+    ":installs.cfg",
+    ":libbms",
+  ]
 }
 
 ohos_executable("installs") {
