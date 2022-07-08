@@ -178,6 +178,7 @@ int32_t RPCIDStreamDecodeToBuffer(
 
     *syscapSetBuf = syscapBuf;
     *syscapSetLength = syscapBufLen;
+    (void)free(syscapBuf);
     return OK;
 }
 
