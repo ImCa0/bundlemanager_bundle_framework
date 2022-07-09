@@ -88,6 +88,11 @@ ohos_unittest("BmsSandboxAppTest") {
   ]
 
   defines = []
+
+  if (bundle_framework_sandbox_app) {
+    defines += [ "BUNDLE_FRAMEWORK_SANDBOX_APP" ]
+  }
+
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
@@ -135,7 +140,7 @@ ohos_unittest("BmsSandboxAppTest") {
 group("unittest") {
   testonly = true
 
-  if (ability_runtime_enable) {
+  if (ability_runtime_enable && bundle_framework_sandbox_app) {
     deps = [ ":BmsSandboxAppTest" ]
   }
 }
