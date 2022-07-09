@@ -19,6 +19,7 @@
 #include <future>
 
 #include "app_log_wrapper.h"
+#include "bundle_features_helper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
@@ -1509,6 +1510,11 @@ bool BundleMgrHostImpl::GetAllDependentModuleNames(const std::string &bundleName
 ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
     const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("GetSandboxBundleInfo is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     APP_LOGD("start GetSandboxBundleInfo, bundleName : %{public}s, appindex : %{public}d, userId : %{public}d",
         bundleName.c_str(), appIndex, userId);
     // check bundle name
@@ -1601,6 +1607,11 @@ sptr<IDefaultApp> BundleMgrHostImpl::GetDefaultAppProxy()
 ErrCode BundleMgrHostImpl::GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
     AbilityInfo &info)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("GetSandboxAbilityInfo is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     APP_LOGD("start GetSandboxAbilityInfo appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -1618,6 +1629,11 @@ ErrCode BundleMgrHostImpl::GetSandboxAbilityInfo(const Want &want, int32_t appIn
 ErrCode BundleMgrHostImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t appIndex, int32_t flags,
     int32_t userId, std::vector<ExtensionAbilityInfo> &infos)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("GetSandboxExtAbilityInfos is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     APP_LOGD("start GetSandboxExtAbilityInfos appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -1635,6 +1651,11 @@ ErrCode BundleMgrHostImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t a
 ErrCode BundleMgrHostImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
     HapModuleInfo &info)
 {
+    if (!BundleFeaturesHelper::IsSandboxAppEnable()) {
+        APP_LOGW("GetSandboxHapModuleInfo is not supported");
+        return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+    }
+
     APP_LOGD("start GetSandboxHapModuleInfo appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
