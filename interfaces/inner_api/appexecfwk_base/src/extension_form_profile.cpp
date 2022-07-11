@@ -59,6 +59,7 @@ struct ExtensionFormProfileInfo {
     bool formVisibleNotify = false;
     bool isDefault = false;
     bool updateEnabled = false;
+    bool resizeable = false;
     std::string scheduledUpdateTime = "";
     int32_t updateDuration = 0;
     std::string defaultDimension;
@@ -187,6 +188,14 @@ void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfo &exten
         true,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ExtensionFormProfileReader::RESIZEABLE,
+        extensionFormProfileInfo.resizeable,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         ExtensionFormProfileReader::SCHEDULED_UPDATE_TIME,
@@ -309,6 +318,7 @@ bool TransformToExtensionFormInfo(const ExtensionFormProfileInfo &form, Extensio
     info.formVisibleNotify = form.formVisibleNotify;
     info.isDefault = form.isDefault;
     info.updateEnabled = form.updateEnabled;
+    info.resizeable = form.resizeable;
     info.scheduledUpdateTime = form.scheduledUpdateTime;
     info.updateDuration = form.updateDuration;
 
