@@ -49,6 +49,8 @@ ohos_unittest("BmsSandboxAppTest") {
 
   sources += bundle_install_sources
 
+  sources += sandbox_app
+
   sources += [ "bms_bundle_sandbox_app_test.cpp" ]
 
   configs = [
