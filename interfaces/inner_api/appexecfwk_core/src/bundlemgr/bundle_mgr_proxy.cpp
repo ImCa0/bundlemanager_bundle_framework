@@ -1788,94 +1788,6 @@ bool BundleMgrProxy::GetAbilityInfo(
     return true;
 }
 
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
-    const std::string &abilityName)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to get ability pixelmap icon of %{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
-    if (bundleName.empty() || abilityName.empty()) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to params empty");
-        return nullptr;
-    }
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write InterfaceToken fail");
-        return nullptr;
-    }
-    if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write bundleName fail");
-        return nullptr;
-    }
-    if (!data.WriteString(abilityName)) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write abilityName fail");
-        return nullptr;
-    }
-    MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_PIXELMAP_ICON, data, reply)) {
-        APP_LOGE("SendTransactCmd result false");
-        return nullptr;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
-        return nullptr;
-    }
-    std::shared_ptr<Media::PixelMap> info(reply.ReadParcelable<Media::PixelMap>());
-    if (!info) {
-        APP_LOGE("readParcelableInfo failed");
-        return nullptr;
-    }
-    APP_LOGD("get ability pixelmap icon success");
-    return info;
-}
-
-std::shared_ptr<Media::PixelMap> BundleMgrProxy::GetAbilityPixelMapIcon(const std::string &bundleName,
-    const std::string &moduleName, const std::string &abilityName)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGI("begin to get ability pixelmap icon of %{public}s, %{public}s", bundleName.c_str(), abilityName.c_str());
-    if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to params empty");
-        return nullptr;
-    }
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write InterfaceToken fail");
-        return nullptr;
-    }
-    if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write bundleName fail");
-        return nullptr;
-    }
-    if (!data.WriteString(moduleName)) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write moduleName fail");
-        return nullptr;
-    }
-    if (!data.WriteString(abilityName)) {
-        APP_LOGE("fail to GetAbilityPixelMapIcon due to write abilityName fail");
-        return nullptr;
-    }
-    MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_PIXELMAP_ICON_WITH_MODULE_NAME, data, reply)) {
-        APP_LOGE("SendTransactCmd result false");
-        return nullptr;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
-        return nullptr;
-    }
-    std::shared_ptr<Media::PixelMap> info(reply.ReadParcelable<Media::PixelMap>());
-    if (!info) {
-        APP_LOGE("readParcelableInfo failed");
-        return nullptr;
-    }
-    APP_LOGD("get ability pixelmap icon success");
-    return info;
-}
-#endif
-
 sptr<IBundleInstaller> BundleMgrProxy::GetBundleInstaller()
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -2738,6 +2650,35 @@ ErrCode BundleMgrProxy::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, 
     }
 
     return GetParcelableInfoWithErrCode<HapModuleInfo>(IBundleMgr::Message::GET_SANDBOX_MODULE_INFO, data, info);
+}
+
+sptr<Media::IAbilityPixelMap> BundleMgrProxy::GetAbilityPixelMapProxy()
+{
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to get default app proxy due to write InterfaceToken failed.");
+        return nullptr;
+    }
+    if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_PIXEL_MAP_PROXY, data, reply)) {
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    if (object == nullptr) {
+        APP_LOGE("reply failed.");
+        return nullptr;
+    }
+    sptr<Media::IAbilityPixelMap> abilityPixelMapProxy = iface_cast<Media::IAbilityPixelMap>(object);
+    if (abilityPixelMapProxy == nullptr) {
+        APP_LOGE("abilityPixelMapProxy is nullptr.");
+    }
+    return abilityPixelMapProxy;
+#else
+    return nullptr;
+#endif
 }
 
 template<typename T>

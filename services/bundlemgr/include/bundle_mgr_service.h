@@ -18,9 +18,9 @@
 
 #include <memory>
 
-#include "singleton.h"
-#include "system_ability.h"
-
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+#include "ability_pixel_map_host_impl.h"
+#endif
 #ifdef DEVICE_MANAGER_ENABLE
 #include "bms_device_manager.h"
 #endif
@@ -40,6 +40,8 @@
 #include "bundle_user_mgr_host_impl.h"
 #include "distributed_monitor.h"
 #include "hidump_helper.h"
+#include "singleton.h"
+#include "system_ability.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -92,6 +94,10 @@ public:
 
 #ifdef DEVICE_MANAGER_ENABLE
     const std::shared_ptr<BmsDeviceManager> GetDeviceManager() const;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    sptr<Media::IAbilityPixelMap> GetAbilityPixelMapProxy() const;
 #endif
 
     /**
@@ -160,6 +166,10 @@ private:
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     sptr<DefaultAppHostImpl> defaultAppHostImpl_;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    sptr<AbilityPixelMapHostImpl> abilityPixelMapImpl_;
 #endif
 
     DISALLOW_COPY_AND_MOVE(BundleMgrService);
