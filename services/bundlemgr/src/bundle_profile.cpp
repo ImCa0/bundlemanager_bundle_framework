@@ -2182,6 +2182,11 @@ uint32_t GetBackgroundModes(const std::vector<std::string>& backgroundModes)
 
 bool ToInnerModuleInfo(const ProfileReader::ConfigJson &configJson, InnerModuleInfo &innerModuleInfo)
 {
+    if (configJson.module.name.substr(0, 1) == ".") {
+        innerModuleInfo.name = configJson.module.package + configJson.module.name;
+    } else {
+        innerModuleInfo.name = configJson.module.name;
+    }
     innerModuleInfo.modulePackage = configJson.module.package;
     innerModuleInfo.moduleName = configJson.module.distro.moduleName;
     innerModuleInfo.installationFree = configJson.module.distro.installationFree;

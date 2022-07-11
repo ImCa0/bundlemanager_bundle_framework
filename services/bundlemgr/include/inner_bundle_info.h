@@ -55,6 +55,7 @@ struct DefinePermission {
 };
 
 struct InnerModuleInfo {
+    std::string name;
     std::string modulePackage;
     std::string moduleName;
     std::string modulePath;

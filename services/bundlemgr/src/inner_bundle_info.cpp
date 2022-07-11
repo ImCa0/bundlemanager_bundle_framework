@@ -41,6 +41,7 @@ const std::string SKILL_INFOS = "skillInfos";
 const std::string USER_ID = "userId_";
 const std::string APP_FEATURE = "appFeature";
 const std::string CAN_UNINSTALL = "canUninstall";
+const std::string NAME = "name";
 const std::string MODULE_PACKAGE = "modulePackage";
 const std::string MODULE_PATH = "modulePath";
 const std::string MODULE_NAME = "moduleName";
@@ -401,6 +402,7 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
 void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
 {
     jsonObject = nlohmann::json {
+        {NAME, info.name},
         {MODULE_PACKAGE, info.modulePackage},
         {MODULE_NAME, info.moduleName},
         {MODULE_PATH, info.modulePath},
@@ -516,6 +518,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
 {
     // these are not required fields.
     const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        NAME,
+        info.name,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MODULE_PACKAGE,
@@ -1380,7 +1390,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         return std::nullopt;
     }
     HapModuleInfo hapInfo;
-    hapInfo.name = it->second.modulePackage;
+    hapInfo.name = it->second.name;
     hapInfo.moduleName = it->second.moduleName;
     hapInfo.description = it->second.description;
     hapInfo.descriptionId = it->second.descriptionId;

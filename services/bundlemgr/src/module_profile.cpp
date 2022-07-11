@@ -1679,6 +1679,7 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
     bool isSystemApp, bool isPreInstallApp)
 {
     APP_LOGD("transform ModuleJson to InnerModuleInfo");
+    innerModuleInfo.name = configJson.module.name;
     innerModuleInfo.modulePackage = moduleJson.module.name;
     innerModuleInfo.moduleName = moduleJson.module.name;
     innerModuleInfo.description = moduleJson.module.description;
