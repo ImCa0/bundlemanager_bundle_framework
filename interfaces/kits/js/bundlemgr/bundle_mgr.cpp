@@ -1091,6 +1091,10 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
         env, napi_create_string_utf8(env, formInfo.formConfigAbility.c_str(), NAPI_AUTO_LENGTH, &nFormConfigAbility));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "formConfigAbility", nFormConfigAbility));
 
+    napi_value nResizeable;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, formInfo.resizeable, &nResizeable));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "resizeable", nResizeable));
+
     napi_value nType;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(formInfo.type), &nType));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "type", nType));
@@ -2209,6 +2213,9 @@ static void ConvertFormsInfo(napi_env env, napi_value &abilityObject,
         napi_value updateEnabled;
         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, form.updateEnabled, &updateEnabled));
         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "updateEnabled", updateEnabled));
+        napi_value resizeable;
+        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, form.resizeable, &resizeable));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, formObjdect, "resizeable", resizeable));
         napi_value scheduledUpdateTime;
         NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, form.scheduledUpdateTime.c_str(),
             NAPI_AUTO_LENGTH, &scheduledUpdateTime));

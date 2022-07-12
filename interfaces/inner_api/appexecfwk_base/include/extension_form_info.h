@@ -32,6 +32,7 @@ struct ExtensionFormInfo {
     bool formVisibleNotify = false;
     bool isDefault = false;
     bool updateEnabled = false;
+    bool resizeable = false;
     std::string scheduledUpdateTime = "";
     int32_t updateDuration = 0;
     std::int32_t defaultDimension;
