@@ -40,6 +40,7 @@ enum class ModuleType {
 // configuration information about an module
 struct HapModuleInfo : public Parcelable {
     std::string name;        // module.name in config.json
+    std::string package;
     std::string moduleName;  // module.distro.moduleName in config.json
     std::string description;
     int32_t descriptionId = 0;

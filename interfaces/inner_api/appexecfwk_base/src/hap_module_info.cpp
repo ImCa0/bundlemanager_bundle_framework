@@ -25,6 +25,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string HAP_MODULE_INFO_NAME = "name";
+const std::string HAP_MODULE_INFO_PACKAGE = "package";
 const std::string HAP_MODULE_INFO_MODULE_NAME = "moduleName";
 const std::string HAP_MODULE_INFO_DESCRIPTION = "description";
 const std::string HAP_MODULE_INFO_DESCRIPTION_ID = "descriptionId";
@@ -66,6 +67,7 @@ const std::string HAP_MODULE_INFO_COMPILE_MODE = "compileMode";
 bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
 {
     name = Str16ToStr8(parcel.ReadString16());
+    package = Str16ToStr8(parcel.ReadString16());
     moduleName = Str16ToStr8(parcel.ReadString16());
     description = Str16ToStr8(parcel.ReadString16());
     descriptionId = parcel.ReadInt32();
@@ -173,6 +175,7 @@ HapModuleInfo *HapModuleInfo::Unmarshalling(Parcel &parcel)
 bool HapModuleInfo::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(name));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(package));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(description));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, descriptionId);
@@ -248,6 +251,7 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
 {
     jsonObject = nlohmann::json {
         {HAP_MODULE_INFO_NAME, hapModuleInfo.name},
+        {HAP_MODULE_INFO_PACKAGE, hapModuleInfo.package},
         {HAP_MODULE_INFO_MODULE_NAME, hapModuleInfo.moduleName},
         {HAP_MODULE_INFO_DESCRIPTION, hapModuleInfo.description},
         {HAP_MODULE_INFO_DESCRIPTION_ID, hapModuleInfo.descriptionId},
@@ -295,6 +299,14 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         jsonObjectEnd,
         HAP_MODULE_INFO_NAME,
         hapModuleInfo.name,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        HAP_MODULE_INFO_PACKAGE,
+        hapModuleInfo.package,
         JsonType::STRING,
         false,
         parseResult,

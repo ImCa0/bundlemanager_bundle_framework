@@ -1411,6 +1411,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     }
     HapModuleInfo hapInfo;
     hapInfo.name = it->second.name;
+    hapInfo.package = it->second.package;
     hapInfo.moduleName = it->second.moduleName;
     hapInfo.description = it->second.description;
     hapInfo.descriptionId = it->second.descriptionId;
