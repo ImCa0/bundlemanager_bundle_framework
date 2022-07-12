@@ -33,7 +33,10 @@ private:
     ErrCode Init() override;
 
     ErrCode RunAsHelpCommand();
+    ErrCode RunAsTestCommand();
 
+    std::condition_variable cv_;
+    std::mutex mutex_;
     sptr<IBundleMgr> bundleMgrProxy_;
     sptr<IBundleInstaller> bundleInstallerProxy_;
 };
