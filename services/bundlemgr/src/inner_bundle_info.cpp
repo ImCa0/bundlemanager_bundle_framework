@@ -47,6 +47,8 @@ const std::string MODULE_PATH = "modulePath";
 const std::string MODULE_NAME = "moduleName";
 const std::string MODULE_DESCRIPTION = "description";
 const std::string MODULE_DESCRIPTION_ID = "descriptionId";
+const std::string MODULE_ICON = "icon";
+const std::string MODULE_ICON_ID = "iconId";
 const std::string MODULE_LABEL = "label";
 const std::string MODULE_LABEL_ID = "labelId";
 const std::string MODULE_DESCRIPTION_INSTALLATION_FREE = "installationFree";
@@ -414,6 +416,8 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_DISTRO, info.distro},
         {MODULE_DESCRIPTION, info.description},
         {MODULE_DESCRIPTION_ID, info.descriptionId},
+        {MODULE_ICON, info.icon},
+        {MODULE_ICON_ID, info.iconId},
         {MODULE_LABEL, info.label},
         {MODULE_LABEL_ID, info.labelId},
         {MODULE_DESCRIPTION_INSTALLATION_FREE, info.installationFree},
@@ -618,6 +622,22 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_DESCRIPTION_ID,
         info.descriptionId,
+        JsonType::NUMBER,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ICON,
+        info.icon,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ICON_ID,
+        info.iconId,
         JsonType::NUMBER,
         false,
         ProfileReader::parseResult,
