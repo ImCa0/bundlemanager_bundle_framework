@@ -66,6 +66,8 @@ struct InnerModuleInfo {
     int32_t labelId = 0;
     std::string description;
     int32_t descriptionId = 0;
+    std::string icon;
+    int32_t iconId = 0;
     std::string mainAbility; // config.json : mainAbility; module.json : mainElement
     std::string entryAbilityKey; // skills contains "action.system.home" and "entity.system.home"
     std::string srcPath;

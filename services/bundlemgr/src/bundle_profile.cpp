@@ -2384,6 +2384,12 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
             APP_LOGE("parse to abilityInfo failed");
             return false;
         }
+        if (innerModuleInfo.mainAbility == abilityInfo.name) {
+            innerModuleInfo.icon = abilityInfo.iconPath;
+            innerModuleInfo.iconId = abilityInfo.iconId;
+            innerModuleInfo.label = abilityInfo.label;
+            innerModuleInfo.labelId = abilityInfo.labelId;
+        }
         std::string keyName;
         keyName.append(configJson.app.bundleName).append(".")
             .append(configJson.module.package).append(".").append(abilityInfo.name);
@@ -2424,10 +2430,6 @@ bool ToInnerBundleInfo(ProfileReader::ConfigJson &configJson, const BundleExtrac
                         configJson.app.bundleName, configJson.module.distro.moduleName, ability.labelId);
                     applicationInfo.descriptionResource = BundleUtil::GetResource(
                         configJson.app.bundleName, configJson.module.distro.moduleName, ability.descriptionId);
-                    if (innerModuleInfo.label.empty()) {
-                        innerModuleInfo.label = ability.label;
-                        innerModuleInfo.labelId = ability.labelId;
-                    }
                     find = true;
                 }
                 if (std::find(skill.entities.begin(), skill.entities.end(), Constants::FLAG_HOME_INTENT_FROM_SYSTEM) !=

@@ -1396,6 +1396,8 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.descriptionId = it->second.descriptionId;
     hapInfo.label = it->second.label;
     hapInfo.labelId = it->second.labelId;
+    hapInfo.iconPath = it->second.icon;
+    hapInfo.iconId = it->second.iconId;
     hapInfo.mainAbility = it->second.mainAbility;
     hapInfo.srcPath = it->second.srcPath;
     hapInfo.hapPath = it->second.hapPath;
@@ -1439,7 +1441,6 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     for (auto &ability : baseAbilityInfos_) {
         if (ability.first.find(key) != std::string::npos) {
             if (!first) {
-                hapInfo.iconPath = ability.second.iconPath;
                 hapInfo.deviceTypes = ability.second.deviceTypes;
                 first = true;
             }
