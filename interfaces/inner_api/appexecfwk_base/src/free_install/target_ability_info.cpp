@@ -16,6 +16,7 @@
 #include "target_ability_info.h"
 
 #include "app_log_wrapper.h"
+#include "bundle_constants.h"
 #include "json_util.h"
 #include "nlohmann/json.hpp"
 #include "parcel_macro.h"
@@ -29,10 +30,8 @@ const std::string JSON_KEY_TARGETINFO = "targetInfo";
 const std::string JSON_KEY_TARGETEXTSETTING = "targetExtSetting";
 const std::string JSON_KEY_EXTINFO = "extInfo";
 const std::string JSON_KEY_TRANSACTID = "transactId";
-const std::string JSON_KEY_BUNDLENAME = "bundleName";
-const std::string JSON_KEY_MODULENAME = "moduleName";
-const std::string JSON_KEY_ABILITYNAME = "abilityName";
 const std::string JSON_KEY_FLAGS = "flags";
+const std::string JSON_KEY_REASONFLAG = "reasonFlag";
 const std::string JSON_KEY_CALLINGUID = "callingUid";
 const std::string JSON_KEY_CALLINGAPPTYPE = "callingAppType";
 const std::string JSON_KEY_CALLINGBUNDLENAMES = "callingBundleNames";
@@ -100,10 +99,11 @@ void to_json(nlohmann::json &jsonObject, const TargetInfo &targetInfo)
 {
     jsonObject = nlohmann::json {
         {JSON_KEY_TRANSACTID, targetInfo.transactId},
-        {JSON_KEY_BUNDLENAME, targetInfo.bundleName},
-        {JSON_KEY_MODULENAME, targetInfo.moduleName},
-        {JSON_KEY_ABILITYNAME, targetInfo.abilityName},
+        {Constants::BUNDLE_NAME, targetInfo.bundleName},
+        {Constants::MODULE_NAME, targetInfo.moduleName},
+        {Constants::ABILITY_NAME, targetInfo.abilityName},
         {JSON_KEY_FLAGS, targetInfo.flags},
+        {JSON_KEY_REASONFLAG, targetInfo.reasonFlag},
         {JSON_KEY_CALLINGUID, targetInfo.callingUid},
         {JSON_KEY_CALLINGAPPTYPE, targetInfo.callingAppType},
         {JSON_KEY_CALLINGBUNDLENAMES, targetInfo.callingBundleNames},
@@ -125,7 +125,7 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        JSON_KEY_BUNDLENAME,
+        Constants::BUNDLE_NAME,
         targetInfo.bundleName,
         JsonType::STRING,
         false,
@@ -133,7 +133,7 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        JSON_KEY_MODULENAME,
+        Constants::MODULE_NAME,
         targetInfo.moduleName,
         JsonType::STRING,
         false,
@@ -141,7 +141,7 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        JSON_KEY_ABILITYNAME,
+        Constants::ABILITY_NAME,
         targetInfo.abilityName,
         JsonType::STRING,
         false,
@@ -151,6 +151,14 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
         jsonObjectEnd,
         JSON_KEY_FLAGS,
         targetInfo.flags,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_REASONFLAG,
+        targetInfo.reasonFlag,
         JsonType::NUMBER,
         false,
         parseResult,
@@ -199,6 +207,7 @@ bool TargetInfo::ReadFromParcel(Parcel &parcel)
     moduleName = Str16ToStr8(parcel.ReadString16());
     abilityName = Str16ToStr8(parcel.ReadString16());
     flags = parcel.ReadInt32();
+    reasonFlag = parcel.ReadInt32();
     callingUid = parcel.ReadInt32();
     callingAppType = parcel.ReadInt32();
     int32_t callingBundleNamesSize = 0;
@@ -221,6 +230,7 @@ bool TargetInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(abilityName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, flags);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, reasonFlag);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, callingUid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, callingAppType);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, callingBundleNames.size());

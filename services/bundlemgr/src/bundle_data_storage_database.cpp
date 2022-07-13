@@ -19,7 +19,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_exception_handler.h"
-#include "bundle_sandbox_exception_handler.h"
+#include "bundle_sandbox_app_helper.h"
 
 #include "kvstore_death_recipient_callback.h"
 
@@ -74,8 +74,7 @@ void BundleDataStorageDatabase::SaveEntries(
         bool isBundleValid = true;
         auto handler = std::make_shared<BundleExceptionHandler>(shared_from_this());
         handler->HandleInvalidBundle(innerBundleInfo, isBundleValid);
-        auto sandboxHandler = std::make_shared<BundleSandboxExceptionHandler>(shared_from_this());
-        sandboxHandler->RemoveSandboxApp(innerBundleInfo);
+        DelayedSingleton<BundleSandboxAppHelper>::GetInstance()->RemoveSandboxApp(shared_from_this(), innerBundleInfo);
         if (!isBundleValid) {
             continue;
         }
@@ -218,9 +217,7 @@ Status BundleDataStorageDatabase::GetKvStore()
         .createIfMissing = true,
         .encrypt = false,
         .autoSync = false,
-        .kvStoreType = KvStoreType::SINGLE_VERSION,
-        .area = Constants::EL1,
-        .baseDir = Constants::BMS_KV_BASE_DIR + appId_.appId
+        .kvStoreType = KvStoreType::SINGLE_VERSION
         };
 
     Status status = dataManager_.GetSingleKvStore(options, appId_, storeId_, kvStorePtr_);

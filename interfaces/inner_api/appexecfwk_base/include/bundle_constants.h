@@ -189,8 +189,6 @@ const std::string ABILITY_USAGE_STORE_ID = "ability_usage_datas";
 const std::string PRE_INSTALL_DATA_STORE_ID = "preinstall_usage_datas";
 const std::string DISTRIBUTE_DATA_STORE_ID = "distribute_bundle_datas";
 const std::string DEFAULT_APP_DATA_STORE_ID = "default_app_datas";
-const std::string BMS_KV_BASE_DIR = "/data/service/el1/public/database/";
-constexpr int32_t EL1 = 1;
 
 // single max hap size
 constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
@@ -199,6 +197,8 @@ constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 const std::string UID = "uid";
 const std::string USER_ID = "userId";
 const std::string BUNDLE_NAME = "bundleName";
+const std::string MODULE_NAME = "moduleName";
+const std::string ABILITY_NAME = "abilityName";
 constexpr int32_t MAX_LIMIT_SIZE = 4;
 
 const std::string DATA_ABILITY_URI_PREFIX = "dataability://";

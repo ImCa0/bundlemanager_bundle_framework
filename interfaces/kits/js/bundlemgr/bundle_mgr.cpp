@@ -2942,10 +2942,6 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
         APP_LOGE("install param error");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_PARAM_ERROR;
         installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
-    } else if (res == ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR) {
-        APP_LOGE("install internal error");
-        installResult.resultCode = IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR;
-        installResult.resultMsg = "STATUS_INSTALL_FAILURE";
     } else if (res == ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) {
         APP_LOGE("install invalid path");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID;
@@ -6905,7 +6901,7 @@ static void ConvertDispatcherVersion(napi_env env, napi_value &value, std::strin
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &value));
     napi_value napiVersion;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, version.c_str(), NAPI_AUTO_LENGTH, &napiVersion));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "verison", napiVersion));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "version", napiVersion));
     napi_value napiDispatchAPI;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, dispatchAPI.c_str(), NAPI_AUTO_LENGTH, &napiDispatchAPI));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "dispatchAPI", napiDispatchAPI));
