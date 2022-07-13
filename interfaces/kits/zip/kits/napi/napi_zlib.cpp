@@ -375,6 +375,11 @@ napi_value ZipFilePromise(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackIn
         return nullptr;
     }
 
+    if (asyncZipCallbackInfo->aceCallback == nullptr) {
+        APP_LOGE("%{public}s, asyncZipCallbackInfo callback is nullptr.", __func__);
+        return nullptr;
+    }
+
     napi_value resourceName = 0;
     NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
     napi_deferred deferred;
@@ -389,6 +394,16 @@ napi_value ZipFilePromise(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackIn
         [](napi_env env, napi_status status, void *data) {
             APP_LOGI("NAPI_ZipFile_Promise, main event thread complete.");
             AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
+
+            if (asyncCallbackInfo->executeResult != 0) {
+                napi_deferred deferred;
+                napi_value promise = 0;
+                NAPI_CALL_RETURN_VOID(env, napi_create_promise(env, &deferred, &promise));
+                napi_value result = nullptr;
+                napi_create_int32(env, asyncCallbackInfo->executeResult, &result);
+                NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, deferred, result));
+            }
+
             napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
             delete asyncCallbackInfo;
             asyncCallbackInfo = nullptr;
@@ -671,6 +686,16 @@ napi_value UnzipFilePromise(napi_env env, AsyncZipCallbackInfo *asyncZipCallback
         [](napi_env env, napi_status status, void *data) {
             APP_LOGI("NAPI_UnzipFile_Promise, main event thread complete.");
             AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
+
+            if (asyncCallbackInfo->executeResult != 0) {
+                napi_deferred deferred;
+                napi_value promise = 0;
+                NAPI_CALL_RETURN_VOID(env, napi_create_promise(env, &deferred, &promise));
+                napi_value result = nullptr;
+                napi_create_int32(env, asyncCallbackInfo->executeResult, &result);
+                NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, deferred, result));
+            }
+
             napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
             delete asyncCallbackInfo;
             asyncCallbackInfo = nullptr;
@@ -728,21 +753,27 @@ void ZipFileAsyncExecute(napi_env env, void *data)
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr || asyncCallbackInfo->aceCallback == nullptr) {
         APP_LOGE("NAPI_ZipFile_Async_Execute, input parameters error.");
+        asyncCallbackInfo->executeResult = -1;
         return;
     }
 
     auto zipCallBack = [zipCallBackInfo = asyncCallbackInfo->aceCallback](int result) {
         if (zipCallBackInfo != nullptr) {
-            zipCallBackInfo->isCallBack = true;
+            APP_LOGE("NAPI_ZipFile_Async_Execute, task callbackInfo parameters error.");
+            return;
         }
+
+        zipCallBackInfo->isCallBack = true;
         ZipAndUnzipFileAsyncCallBack(zipCallBackInfo, result);
     };
 
-    Zip(FilePath(asyncCallbackInfo->aceCallback->param.src),
+    if (!Zip(FilePath(asyncCallbackInfo->aceCallback->param.src),
         FilePath(asyncCallbackInfo->aceCallback->param.dest),
         asyncCallbackInfo->aceCallback->param.options,
         zipCallBack,
-        false);
+        false)) {
+        asyncCallbackInfo->executeResult = -1;
+    }
     APP_LOGI("NAPI_ZipFile_Async_Execute, worker pool thread execute end.");
 }
 
@@ -753,21 +784,27 @@ void ZipFilePromiseExecute(napi_env env, void *data)
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr || asyncCallbackInfo->aceCallback == nullptr) {
         APP_LOGE("NAPI_ZipFile_Promise_Execute, input parameters error.");
+        asyncCallbackInfo->executeResult = -1;
         return;
     }
 
     auto zipCallBack = [zipCallBackInfo = asyncCallbackInfo->aceCallback](int result) {
-        if (zipCallBackInfo != nullptr) {
-            zipCallBackInfo->isCallBack = false;
+        if (zipCallBackInfo == nullptr) {
+            APP_LOGE("NAPI_ZipFile_Promise_Execute, task callbackInfo parameters error.");
+            return;
         }
+
+        zipCallBackInfo->isCallBack = false;
         ZipAndUnzipFileAsyncCallBack(zipCallBackInfo, result);
     };
 
-    Zip(FilePath(asyncCallbackInfo->aceCallback->param.src),
+    if (!Zip(FilePath(asyncCallbackInfo->aceCallback->param.src),
         FilePath(asyncCallbackInfo->aceCallback->param.dest),
         asyncCallbackInfo->aceCallback->param.options,
         zipCallBack,
-        false);
+        false)) {
+        asyncCallbackInfo->executeResult = -1;
+    }
     APP_LOGI("NAPI_ZipFile_Promise_Execute, worker pool thread execute end.");
 }
 
@@ -779,19 +816,25 @@ void UnzipFileAsyncExecute(napi_env env, void *data)
     // Unzip
     if (asyncCallbackInfo != nullptr && asyncCallbackInfo->aceCallback != nullptr) {
         APP_LOGE("NAPI_UnzipFile_Async_Execute, input parameters error.");
+        asyncCallbackInfo->executeResult = -1;
         return;
     }
 
     auto unZipCallBack = [zipCallBackInfo = asyncCallbackInfo->aceCallback](int result) {
-        if (zipCallBackInfo != nullptr) {
-            zipCallBackInfo->isCallBack = true;
+        if (zipCallBackInfo == nullptr) {
+            APP_LOGE("NAPI_UnzipFile_Async_Execute, task callbackInfo parameters error.");
+            return;
         }
+
+        zipCallBackInfo->isCallBack = true;
         ZipAndUnzipFileAsyncCallBack(zipCallBackInfo, result);
     };
-    Unzip(FilePath(asyncCallbackInfo->aceCallback->param.src),
+    if (!Unzip(FilePath(asyncCallbackInfo->aceCallback->param.src),
         FilePath(asyncCallbackInfo->aceCallback->param.dest),
         asyncCallbackInfo->aceCallback->param.options,
-        unZipCallBack);
+        unZipCallBack)) {
+        asyncCallbackInfo->executeResult = -1;
+    }
     APP_LOGI("NAPI_UnzipFile_Async_Execute, worker pool thread execute end.");
 }
 // UnzipFile Promise
@@ -801,19 +844,25 @@ void UnzipFilePromiseExecute(napi_env env, void *data)
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
     if (asyncCallbackInfo != nullptr && asyncCallbackInfo->aceCallback != nullptr) {
         APP_LOGE("NAPI_UnzipFile_Promise_Execute, input parameters error.");
+        asyncCallbackInfo->executeResult = -1;
         return;
     }
 
     auto unZipCallBack = [zipCallBackInfo = asyncCallbackInfo->aceCallback](int result) {
-        if (zipCallBackInfo != nullptr) {
-            zipCallBackInfo->isCallBack = false;
+        if (zipCallBackInfo == nullptr) {
+            APP_LOGE("NAPI_UnzipFile_Promise_Execute, task callbackInfo parameters error.");
+            return;
         }
+
+        zipCallBackInfo->isCallBack = false;
         ZipAndUnzipFileAsyncCallBack(zipCallBackInfo, result);
     };
-    Unzip(FilePath(asyncCallbackInfo->aceCallback->param.src),
+    if (!Unzip(FilePath(asyncCallbackInfo->aceCallback->param.src),
         FilePath(asyncCallbackInfo->aceCallback->param.dest),
         asyncCallbackInfo->aceCallback->param.options,
-        unZipCallBack);
+        unZipCallBack)) {
+        asyncCallbackInfo->executeResult = -1;
+    }
     APP_LOGI("NAPI_UnzipFile_Promise_Execute, worker pool thread execute end.");
 }
 
