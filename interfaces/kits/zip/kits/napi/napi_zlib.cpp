@@ -751,14 +751,19 @@ void ZipFileAsyncExecute(napi_env env, void *data)
 {
     APP_LOGI("NAPI_ZipFile_Async_Execute, worker pool thread execute.");
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
-    if (asyncCallbackInfo == nullptr || asyncCallbackInfo->aceCallback == nullptr) {
-        APP_LOGE("NAPI_ZipFile_Async_Execute, input parameters error.");
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("NAPI_ZipFile_Async_Execute, input info parameters error.");
+        return;
+    }
+
+    if (asyncCallbackInfo->aceCallback == nullptr) {
+        APP_LOGE("NAPI_ZipFile_Async_Execute, input callback parameters error.");
         asyncCallbackInfo->executeResult = -1;
         return;
     }
 
     auto zipCallBack = [zipCallBackInfo = asyncCallbackInfo->aceCallback](int result) {
-        if (zipCallBackInfo != nullptr) {
+        if (zipCallBackInfo == nullptr) {
             APP_LOGE("NAPI_ZipFile_Async_Execute, task callbackInfo parameters error.");
             return;
         }
@@ -782,8 +787,13 @@ void ZipFilePromiseExecute(napi_env env, void *data)
 {
     APP_LOGI("NAPI_ZipFile_Promise_Execute, worker pool thread execute.");
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
-    if (asyncCallbackInfo == nullptr || asyncCallbackInfo->aceCallback == nullptr) {
-        APP_LOGE("NAPI_ZipFile_Promise_Execute, input parameters error.");
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("NAPI_ZipFile_Promise_Execute, input info parameters error.");
+        return;
+    }
+
+    if (asyncCallbackInfo->aceCallback == nullptr) {
+        APP_LOGE("NAPI_ZipFile_Promise_Execute, input callback parameters error.");
         asyncCallbackInfo->executeResult = -1;
         return;
     }
@@ -814,8 +824,13 @@ void UnzipFileAsyncExecute(napi_env env, void *data)
     APP_LOGI("NAPI_UnzipFile_Async_Execute, worker pool thread execute.");
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
     // Unzip
-    if (asyncCallbackInfo != nullptr && asyncCallbackInfo->aceCallback != nullptr) {
-        APP_LOGE("NAPI_UnzipFile_Async_Execute, input parameters error.");
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("NAPI_UnzipFile_Async_Execute, input info parameters error.");
+        return;
+    }
+
+    if (asyncCallbackInfo->aceCallback == nullptr) {
+        APP_LOGE("NAPI_UnzipFile_Async_Execute, input callback parameters error.");
         asyncCallbackInfo->executeResult = -1;
         return;
     }
@@ -842,8 +857,13 @@ void UnzipFilePromiseExecute(napi_env env, void *data)
 {
     APP_LOGI("NAPI_UnzipFile_Promise_Execute, worker pool thread execute.");
     AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
-    if (asyncCallbackInfo != nullptr && asyncCallbackInfo->aceCallback != nullptr) {
-        APP_LOGE("NAPI_UnzipFile_Promise_Execute, input parameters error.");
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("NAPI_UnzipFile_Promise_Execute, input info parameters error.");
+        return;
+    }
+
+    if (asyncCallbackInfo->aceCallback == nullptr) {
+        APP_LOGE("NAPI_UnzipFile_Promise_Execute, input callback parameters error.");
         asyncCallbackInfo->executeResult = -1;
         return;
     }
