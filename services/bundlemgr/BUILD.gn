@@ -153,6 +153,7 @@ ohos_shared_library("libbms") {
     "src/bundle_state_storage.cpp",
     "src/bundle_status_callback_death_recipient.cpp",
     "src/bundle_user_mgr_host_impl.cpp",
+    "src/common_profile.cpp",
     "src/distributed_data_storage.cpp",
     "src/hidump_helper.cpp",
     "src/kvstore_death_recipient_callback.cpp",
@@ -288,6 +289,7 @@ ohos_shared_library("libbms") {
 
 ohos_executable("installs") {
   sources = [
+    "src/common_profile.cpp",
     "src/installd/installd_main.cpp",
     "src/system_ability_helper.cpp",
   ]
