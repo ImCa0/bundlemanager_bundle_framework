@@ -257,6 +257,7 @@ struct Module {
     std::vector<RequestPermission> requestPermissions;
     std::vector<DefinePermission> definePermissions;
     std::vector<std::string> dependencies;
+    std::string language;
     std::string compileMode;
 };
 
@@ -1220,6 +1221,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         ArrayType::STRING);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
+        MODULE_LANGUAGE,
+        module.language,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
         MODULE_COMPILE_MODE,
         module.compileMode,
         JsonType::STRING,
@@ -1718,6 +1727,7 @@ bool ToInnerModuleInfo(const Profile::ModuleJson &moduleJson, InnerModuleInfo &i
     innerModuleInfo.compileMode = moduleJson.module.compileMode;
     innerModuleInfo.isModuleJson = true;
     innerModuleInfo.isStageBasedModel = true;
+    innerModuleInfo.language = moduleJson.module.language;
     // abilities and extensionAbilities store in InnerBundleInfo
     return true;
 }

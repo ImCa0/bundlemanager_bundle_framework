@@ -67,6 +67,7 @@ const std::string MODULE_COMMON_EVENT = "commonEvents";
 const std::string MODULE_MAIN_ABILITY = "mainAbility";
 const std::string MODULE_ENTRY_ABILITY_KEY = "entryAbilityKey";
 const std::string MODULE_DEPENDENCIES = "dependencies";
+const std::string MODULE_LANGUAGE = "language";
 const std::string NEW_BUNDLE_NAME = "newBundleName";
 const std::string MODULE_SRC_PATH = "srcPath";
 const std::string MODULE_HASH_VALUE = "hashValue";
@@ -436,6 +437,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_IS_MODULE_JSON, info.isModuleJson},
         {MODULE_IS_STAGE_BASED_MODEL, info.isStageBasedModel},
         {MODULE_DEPENDENCIES, info.dependencies},
+        {MODULE_LANGUAGE, info.language},
         {MODULE_HAP_PATH, info.hapPath},
         {MODULE_COMPILE_MODE, info.compileMode}
     };
@@ -818,6 +820,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         ProfileReader::parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_LANGUAGE,
+        info.language,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MODULE_COMPILE_MODE,
@@ -1420,6 +1430,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         }
     }
     hapInfo.dependencies = it->second.dependencies;
+    hapInfo.language = it->second.language;
     hapInfo.compileMode = ConvertCompileMode(it->second.compileMode);
     return hapInfo;
 }

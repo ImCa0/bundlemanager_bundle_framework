@@ -355,6 +355,7 @@ const std::string MODULE_EXTENSION_ABILITIES = "extensionAbilities";
 const std::string MODULE_REQUEST_PERMISSIONS = "requestPermissions";
 const std::string MODULE_DEFINE_PERMISSIONS = "definePermissions";
 const std::string MODULE_DEPENDENCIES = "dependencies";
+const std::string MODULE_LANGUAGE = "language";
 const std::string MODULE_COMPILE_MODE = "compileMode";
 // module type
 const std::string MODULE_TYPE_ENTRY = "entry";
