@@ -47,6 +47,7 @@ struct AbilityFormInfo {
     std::string name;
     std::string type;
     bool updateEnabled = false;
+    bool resizeable = false;
     std::string scheduledUpdateTime;
     uint32_t updateDuration = 0;
     std::vector<std::string> supportDimensions;

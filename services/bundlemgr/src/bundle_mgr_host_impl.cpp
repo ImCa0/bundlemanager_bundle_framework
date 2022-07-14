@@ -886,6 +886,15 @@ bool BundleMgrHostImpl::DumpBundleInfo(
     jsonObject["userInfo"] = innerBundleUserInfos;
     result.append(jsonObject.dump(Constants::DUMP_INDENT));
     result.append("\n");
+    std::vector<FormInfo> formInfos;
+    if(!GetFormsInfoByApp(bundleName, formInfos)) return false;
+    for (const auto &info : formInfos) {
+        result.append("\"formInfos\"");
+        result.append(":\n");
+        nlohmann::json jsonObject = info;
+        result.append(jsonObject.dump(Constants::DUMP_INDENT));
+        result.append("\n");
+    }
     APP_LOGI("DumpBundleInfo success with bundleName %{public}s", bundleName.c_str());
     return true;
 }

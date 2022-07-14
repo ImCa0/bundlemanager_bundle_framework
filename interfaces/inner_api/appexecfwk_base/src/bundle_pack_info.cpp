@@ -45,6 +45,7 @@ const std::string PACK_SUMMARY_MODULE_EXTENSION_ABILITIES_FORMS = "forms";
 const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_NAME = "name";
 const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_TYPE = "type";
 const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_ENABLED = "updateEnabled";
+const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_RESIZEABLE = "resizeable";
 const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_SCHEDULE_DUPDATETIME = "scheduledUpdateTime";
 const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_DURATION = "updateDuration";
 const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_SUPPORT_DIMENSIONS = "supportDimensions";
@@ -250,6 +251,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityFormInfo &abilityFormInfo)
         {PACK_SUMMARY_MODULE_ABILITY_FORMS_NAME, abilityFormInfo.name},
         {PACK_SUMMARY_MODULE_ABILITY_FORMS_TYPE, abilityFormInfo.type},
         {PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_ENABLED, abilityFormInfo.updateEnabled},
+        {PACK_SUMMARY_MODULE_ABILITY_FORMS_RESIZEABLE, abilityFormInfo.resizeable},
         {PACK_SUMMARY_MODULE_ABILITY_FORMS_SCHEDULE_DUPDATETIME, abilityFormInfo.scheduledUpdateTime},
         {PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_DURATION, abilityFormInfo.updateDuration},
         {PACK_SUMMARY_MODULE_ABILITY_FORMS_SUPPORT_DIMENSIONS, abilityFormInfo.supportDimensions},
@@ -266,6 +268,8 @@ void from_json(const nlohmann::json &jsonObject, AbilityFormInfo &abilityFormInf
         abilityFormInfo.type, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_ENABLED,
         abilityFormInfo.updateEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_ABILITY_FORMS_RESIZEABLE,
+        abilityFormInfo.resizeable, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_ABILITY_FORMS_SCHEDULE_DUPDATETIME,
         abilityFormInfo.scheduledUpdateTime, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<uint32_t>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_DURATION,
