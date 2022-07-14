@@ -51,6 +51,7 @@ struct FormInfo : public Parcelable {
     bool formVisibleNotify = false;
     bool updateEnabled = false;
     bool isStatic = true;
+    bool resizeable = false;
     FormType type = FormType::JS;
     std::vector<int32_t> supportDimensions;
     FormsColorMode colorMode = FormsColorMode::AUTO_MODE;

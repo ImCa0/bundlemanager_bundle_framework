@@ -19,12 +19,14 @@
 #include <future>
 
 #include "app_log_wrapper.h"
+#include "bundle_mgr_client.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
 #include "directory_ex.h"
 #include "element_name.h"
+#include "extension_form_profile.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
@@ -871,6 +873,34 @@ bool BundleMgrHostImpl::DumpBundleInfo(
     jsonObject["userInfo"] = innerBundleUserInfos;
     result.append(jsonObject.dump(Constants::DUMP_INDENT));
     result.append("\n");
+
+    std::shared_ptr<BundleMgrClient> client = DelayedSingleton<BundleMgrClient>::GetInstance();
+    std::vector<std::string> profileInfos {};
+    ExtensionAbilityInfo extensionInfo;
+    std::vector<FormInfo> formInfos;
+    const std::string FORM_METADATA_NAME = "ohos.extension.form";
+    if (!client->GetResConfigFile(extensionInfo, FORM_METADATA_NAME, profileInfos)) {
+        return false;
+    }
+
+    for (const auto &profileInfo: profileInfos) {
+        std::vector<ExtensionFormInfo> extensionFormInfos;
+        ErrCode errCode = ExtensionFormProfile::TransformTo(profileInfo, extensionFormInfos);
+        if (errCode != ERR_OK) {
+            continue;
+        }
+        for (const auto &extensionFormInfo: extensionFormInfos) {
+            formInfos.emplace_back(extensionInfo, extensionFormInfo);
+        }
+    }
+
+    for (const auto &info : formInfos) {
+        result.append("\"formInfos\"");
+        result.append(":\n");
+        nlohmann::json jsonObject = info;
+        result.append(jsonObject.dump(Constants::DUMP_INDENT));
+        result.append("\n");
+    }
     APP_LOGI("DumpBundleInfo success with bundleName %{public}s", bundleName.c_str());
     return true;
 }

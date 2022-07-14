@@ -210,6 +210,7 @@ struct Forms {
     std::string deepLink;
     std::string formConfigAbility;
     bool formVisibleNotify = false;
+    bool resizeable = false;
     std::string jsComponentName;
     FormsMetaData metaData;
 };
@@ -1077,6 +1078,14 @@ void from_json(const nlohmann::json &jsonObject, Forms &forms)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_FORMS_RESIZEABLE,
+        forms.resizeable,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<FormsMetaData>(jsonObject,
         jsonObjectEnd,
         BUNDLE_MODULE_PROFILE_KEY_META_DATA,
@@ -1914,6 +1923,7 @@ bool ConvertFormInfo(FormInfo &formInfo, const ProfileReader::Forms &form)
     formInfo.descriptionId = form.descriptionId;
     formInfo.formConfigAbility = form.formConfigAbility;
     formInfo.formVisibleNotify = form.formVisibleNotify;
+    formInfo.resizeable = form.resizeable;
     formInfo.deepLink = form.deepLink;
     formInfo.defaultFlag = form.isDefault;
     auto type = std::find_if(std::begin(ProfileReader::formTypeMap),
