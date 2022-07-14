@@ -778,11 +778,13 @@ public:
     void SetAppType(Constants::AppType appType)
     {
         appType_ = appType;
+#ifndef USE_PRE_BUNDLE_PROFILE
         if (appType_ == Constants::AppType::SYSTEM_APP) {
             baseApplicationInfo_->isSystemApp = true;
         } else {
             baseApplicationInfo_->isSystemApp = false;
         }
+#endif
     }
     /**
      * @brief Get application user id.
@@ -1482,6 +1484,36 @@ public:
     void SetCpuAbi(const std::string &cpuAbi)
     {
         baseApplicationInfo_->cpuAbi = cpuAbi;
+    }
+
+    void SetKeepAlive(bool keepAlive)
+    {
+        baseApplicationInfo_->keepAlive = keepAlive;
+    }
+
+    void SetRemovable(bool removable)
+    {
+        baseApplicationInfo_->removable = removable;
+    }
+
+    void SetSingleton(bool singleton)
+    {
+        baseApplicationInfo_->singleton = singleton;
+    }
+
+    void SetBootable(bool bootable)
+    {
+        baseApplicationInfo_->bootable = bootable;
+    }
+
+    void SetRunningResourcesApply(bool runningResourcesApply)
+    {
+        baseApplicationInfo_->runningResourcesApply = runningResourcesApply;
+    }
+
+    void SetAssociatedWakeUp(bool associatedWakeUp)
+    {
+        baseApplicationInfo_->associatedWakeUp = associatedWakeUp;
     }
 
     void SetDisposedStatus(int32_t status);

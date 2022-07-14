@@ -15,6 +15,7 @@
 
 #include "bundle_install_checker.h"
 
+#include "bundle_mgr_service_event_handler.h"
 #include "bundle_parser.h"
 #include "bundle_util.h"
 #include "parameter.h"
@@ -183,6 +184,21 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         newInfo.SetCertificateFingerprint(provisionInfo.fingerprint);
         newInfo.SetAppDistributionType(GetAppDistributionType(provisionInfo.distributionType));
         newInfo.SetAppProvisionType(GetAppProvisionType(provisionInfo.type));
+#ifdef USE_PRE_BUNDLE_PROFILE
+        if (checkParam.isPreInstallApp) {
+            newInfo.SetRemovable(BMSEventHandler::IsPreInstallRemovable(newInfo.GetBundleName()));
+            PreBundleConfigInfo preBundleConfigInfo;
+            preBundleConfigInfo.bundleName = newInfo.GetBundleName();
+            bool ret = BMSEventHandler::GetPreInstallCapability(preBundleConfigInfo);
+            if (ret) {
+                newInfo.SetKeepAlive(preBundleConfigInfo.keepAlive);
+                newInfo.SetSingleton(preBundleConfigInfo.singleton);
+                newInfo.SetBootable(preBundleConfigInfo.bootable);
+                newInfo.SetRunningResourcesApply(preBundleConfigInfo.runningResourcesApply);
+                newInfo.SetAssociatedWakeUp(preBundleConfigInfo.associatedWakeUp);
+            }
+        }
+#endif
         if (provisionInfo.distributionType == Security::Verify::AppDistType::CROWDTESTING) {
             newInfo.SetAppCrowdtestDeadline(checkParam.crowdtestDeadline);
         } else {
