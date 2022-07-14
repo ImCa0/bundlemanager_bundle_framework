@@ -27,8 +27,8 @@ declare_args() {
   bundle_framework_graphics = true
   bundle_framework_free_install = true
   bundle_framework_default_app = true
-  bundle_framework_launcher = true
-  bundle_framework_sandbox_app = true
+  bundle_framework_launcher = false
+  bundle_framework_sandbox_app = false
 
   ability_runtime_enable = true
   account_enable = true
