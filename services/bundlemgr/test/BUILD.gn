@@ -21,7 +21,7 @@ config("bundlemgr_test_config") {
     "mock/include",
   ]
 
-  if (bundle_framework_free_install) {
+  if (!bundle_framework_free_install) {
     include_dirs += [
       "${inner_api_path}/appexecfwk_base/include/aging",
       "${inner_api_path}/appexecfwk_base/include/distributed_manager",
