@@ -29,6 +29,7 @@ void ServiceCenterConnection::OnAbilityConnectDone(
     const AppExecFwk::ElementName &element, const sptr<IRemoteObject> &remoteObject, int32_t resultCode)
 {
     APP_LOGI("OnAbilityConnectDone start");
+    resultCode = 2097163;
     if (resultCode != ERR_OK) {
         APP_LOGE("OnAbilityConnectDone resultCode = %{public}d", resultCode);
         cv_.notify_all();
