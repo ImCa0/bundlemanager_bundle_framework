@@ -12,6 +12,7 @@
 # limitations under the License.
 
 import("//build/ohos.gni")
+import("appexecfwk.gni")
 
 group("bms_target") {
   deps = [
@@ -24,6 +25,9 @@ group("bms_target") {
     "sa_profile:appexecfwk_sa_profile",
     "services/bundlemgr:bms_target",
   ]
+  if (bundle_framework_graphics) {
+    deps += [ "interfaces/kits/bundlemgr_graphics:bundlemgr_graphics" ]
+  }
 }
 
 group("test_target") {
@@ -36,6 +40,7 @@ group("test_target") {
     "test/benchmarktest:benchmarktest",
     "test/fuzztest:fuzztest",
     "test/resource/bmssystemtestability/abilitySrc:bms_system_test_app",
+    "test/sceneProject:test_hap",
     "test/systemtest/common/bms:systemtest_bms",
   ]
 }

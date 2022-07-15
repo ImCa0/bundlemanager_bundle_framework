@@ -41,11 +41,14 @@ const std::string SKILL_INFOS = "skillInfos";
 const std::string USER_ID = "userId_";
 const std::string APP_FEATURE = "appFeature";
 const std::string CAN_UNINSTALL = "canUninstall";
+const std::string NAME = "name";
 const std::string MODULE_PACKAGE = "modulePackage";
 const std::string MODULE_PATH = "modulePath";
 const std::string MODULE_NAME = "moduleName";
 const std::string MODULE_DESCRIPTION = "description";
 const std::string MODULE_DESCRIPTION_ID = "descriptionId";
+const std::string MODULE_ICON = "icon";
+const std::string MODULE_ICON_ID = "iconId";
 const std::string MODULE_LABEL = "label";
 const std::string MODULE_LABEL_ID = "labelId";
 const std::string MODULE_DESCRIPTION_INSTALLATION_FREE = "installationFree";
@@ -87,7 +90,6 @@ const std::string MODULE_PAGES = "pages";
 const std::string MODULE_META_DATA = "metadata";
 const std::string MODULE_REQUEST_PERMISSIONS = "requestPermissions";
 const std::string MODULE_DEFINE_PERMISSIONS = "definePermissions";
-const std::string MODULE_DEF_PERMS = "defPermissions";
 const std::string MODULE_EXTENSION_KEYS = "extensionKeys";
 const std::string MODULE_EXTENSION_SKILL_KEYS = "extensionSkillKeys";
 const std::string MODULE_IS_MODULE_JSON = "isModuleJson";
@@ -388,7 +390,6 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
         {Profile::DEFINEPERMISSION_NAME, definePermission.name},
         {Profile::DEFINEPERMISSION_GRANT_MODE, definePermission.grantMode},
         {Profile::DEFINEPERMISSION_AVAILABLE_LEVEL, definePermission.availableLevel},
-        {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DEF_PERMISSIONS_AVAILABLESCOPE, definePermission.availableScope},
         {Profile::DEFINEPERMISSION_PROVISION_ENABLE, definePermission.provisionEnable},
         {Profile::DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE, definePermission.distributedSceneEnable},
         {Profile::LABEL, definePermission.label},
@@ -401,6 +402,7 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
 void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
 {
     jsonObject = nlohmann::json {
+        {NAME, info.name},
         {MODULE_PACKAGE, info.modulePackage},
         {MODULE_NAME, info.moduleName},
         {MODULE_PATH, info.modulePath},
@@ -412,6 +414,8 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_DISTRO, info.distro},
         {MODULE_DESCRIPTION, info.description},
         {MODULE_DESCRIPTION_ID, info.descriptionId},
+        {MODULE_ICON, info.icon},
+        {MODULE_ICON_ID, info.iconId},
         {MODULE_LABEL, info.label},
         {MODULE_LABEL_ID, info.labelId},
         {MODULE_DESCRIPTION_INSTALLATION_FREE, info.installationFree},
@@ -433,7 +437,6 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_META_DATA, info.metadata},
         {MODULE_REQUEST_PERMISSIONS, info.requestPermissions},
         {MODULE_DEFINE_PERMISSIONS, info.definePermissions},
-        {MODULE_DEF_PERMS, info.defPermissions},
         {MODULE_EXTENSION_KEYS, info.extensionKeys},
         {MODULE_EXTENSION_SKILL_KEYS, info.extensionSkillKeys},
         {MODULE_IS_MODULE_JSON, info.isModuleJson},
@@ -516,6 +519,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
 {
     // these are not required fields.
     const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        NAME,
+        info.name,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MODULE_PACKAGE,
@@ -608,6 +619,22 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_DESCRIPTION_ID,
         info.descriptionId,
+        JsonType::NUMBER,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ICON,
+        info.icon,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ICON_ID,
+        info.iconId,
         JsonType::NUMBER,
         false,
         ProfileReader::parseResult,
@@ -780,14 +807,6 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         JsonType::ARRAY,
         false,
         parseResult,
-        ArrayType::OBJECT);
-    GetValueIfFindKey<std::vector<DefinePermission>>(jsonObject,
-        jsonObjectEnd,
-        MODULE_DEF_PERMS,
-        info.defPermissions,
-        JsonType::ARRAY,
-        false,
-        ProfileReader::parseResult,
         ArrayType::OBJECT);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
@@ -1067,14 +1086,6 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DEF_PERMISSIONS_AVAILABLESCOPE,
-        definePermission.availableScope,
-        JsonType::ARRAY,
-        false,
-        ProfileReader::parseResult,
-        ArrayType::STRING);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         Profile::DEFINEPERMISSION_PROVISION_ENABLE,
@@ -1380,12 +1391,15 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         return std::nullopt;
     }
     HapModuleInfo hapInfo;
-    hapInfo.name = it->second.modulePackage;
+    hapInfo.name = it->second.name;
+    hapInfo.package = it->second.modulePackage;
     hapInfo.moduleName = it->second.moduleName;
     hapInfo.description = it->second.description;
     hapInfo.descriptionId = it->second.descriptionId;
     hapInfo.label = it->second.label;
     hapInfo.labelId = it->second.labelId;
+    hapInfo.iconPath = it->second.icon;
+    hapInfo.iconId = it->second.iconId;
     hapInfo.mainAbility = it->second.mainAbility;
     hapInfo.srcPath = it->second.srcPath;
     hapInfo.hapPath = it->second.hapPath;
@@ -1429,7 +1443,6 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     for (auto &ability : baseAbilityInfos_) {
         if (ability.first.find(key) != std::string::npos) {
             if (!first) {
-                hapInfo.iconPath = ability.second.iconPath;
                 hapInfo.deviceTypes = ability.second.deviceTypes;
                 first = true;
             }
@@ -1611,6 +1624,8 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     }
     baseApplicationInfo_->appDistributionType = applicationInfo.appDistributionType;
     baseApplicationInfo_->appProvisionType = applicationInfo.appProvisionType;
+    baseApplicationInfo_->cpuAbi = applicationInfo.cpuAbi;
+    baseApplicationInfo_->nativeLibraryPath = applicationInfo.nativeLibraryPath;
 }
 
 void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
@@ -1788,10 +1803,6 @@ void InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
                 [](const auto &p) { return p.name; });
             std::transform(info.second.definePermissions.begin(),
                 info.second.definePermissions.end(),
-                std::back_inserter(bundleInfo.defPermissions),
-                [](const auto &p) { return p.name; });
-            std::transform(info.second.defPermissions.begin(),
-                info.second.defPermissions.end(),
                 std::back_inserter(bundleInfo.defPermissions),
                 [](const auto &p) { return p.name; });
         }

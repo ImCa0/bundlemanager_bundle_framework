@@ -40,9 +40,6 @@
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-#include "image_source.h"
-#endif
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
 #include "nlohmann/json.hpp"
@@ -51,6 +48,29 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+static const std::unordered_map<NotifyType, std::string> COMMON_EVENT_MAP = {
+    { NotifyType::INSTALL, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_ADDED },
+    { NotifyType::UNINSTALL_BUNDLE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED },
+    { NotifyType::UNINSTALL_MODULE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED },
+    { NotifyType::UPDATE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED },
+    { NotifyType::ABILITY_ENABLE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED },
+    { NotifyType::APPLICATION_ENABLE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED },
+    { NotifyType::BUNDLE_DATA_CLEARED, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_DATA_CLEARED },
+    { NotifyType::BUNDLE_CACHE_CLEARED, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CACHE_CLEARED },
+};
+
+const std::string GetCommonEventData(const NotifyType type)
+{
+    auto iter = COMMON_EVENT_MAP.find(type);
+    if (iter == COMMON_EVENT_MAP.end()) {
+        APP_LOGW("event type error");
+        return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
+    }
+    return iter->second;
+}
+}
+
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -62,7 +82,7 @@ BundleDataMgr::BundleDataMgr()
     preInstallDataStorage_ = std::make_shared<PreInstallDataStorage>();
 #endif
     distributedDataStorage_ = DistributedDataStorage::GetInstance();
-    sandboxDataMgr_ = std::make_shared<BundleSandboxDataMgr>();
+    sandboxAppHelper_ = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
     bundleStateStorage_ = std::make_shared<BundleStateStorage>();
     APP_LOGI("BundleDataMgr instance is created");
 }
@@ -488,11 +508,11 @@ bool BundleDataMgr::ExplicitQueryAbilityInfo(const Want &want, int32_t flags, in
     }
     // explict query from sandbox manager
     if (appIndex > 0) {
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return false;
         }
-        auto ret = sandboxDataMgr_->GetSandboxAppInfo(bundleName, appIndex, requestUserId, innerBundleInfo);
+        auto ret = sandboxAppHelper_->GetSandboxAppInfo(bundleName, appIndex, requestUserId, innerBundleInfo);
         if (ret != ERR_OK) {
             APP_LOGE("obtain innerBundleInfo of sandbox app failed due to errCode %{public}d", ret);
             return false;
@@ -605,11 +625,11 @@ bool BundleDataMgr::ImplicitQueryCurAbilityInfos(const Want &want, int32_t flags
         return false;
     }
     if (appIndex > 0) {
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return false;
         }
-        auto ret = sandboxDataMgr_->GetSandboxAppInfo(bundleName, appIndex, userId, innerBundleInfo);
+        auto ret = sandboxAppHelper_->GetSandboxAppInfo(bundleName, appIndex, userId, innerBundleInfo);
         if (ret != ERR_OK) {
             APP_LOGE("obtain innerBundleInfo of sandbox app failed due to errCode %{public}d", ret);
             return false;
@@ -640,11 +660,11 @@ void BundleDataMgr::ImplicitQueryAllAbilityInfos(const Want &want, int32_t flags
         }
     } else {
         // query from sandbox manager for sandbox bundle
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return;
         }
-        auto sandboxMap = sandboxDataMgr_->GetSandboxAppInfoMap();
+        auto sandboxMap = sandboxAppHelper_->GetSandboxAppInfoMap();
         for (const auto &item : sandboxMap) {
             InnerBundleInfo info;
             size_t pos = item.first.rfind(Constants::FILE_UNDERLINE);
@@ -653,7 +673,7 @@ void BundleDataMgr::ImplicitQueryAllAbilityInfos(const Want &want, int32_t flags
                 continue;
             }
             std::string innerBundleName = item.first.substr(0, pos);
-            if (sandboxDataMgr_->GetSandboxAppInfo(innerBundleName, appIndex, userId, info) != ERR_OK) {
+            if (sandboxAppHelper_->GetSandboxAppInfo(innerBundleName, appIndex, userId, info) != ERR_OK) {
                 APP_LOGW("obtain innerBundleInfo of sandbox app failed");
                 continue;
             }
@@ -989,6 +1009,7 @@ bool BundleDataMgr::GetBundlePackInfo(
     }
     if (static_cast<uint32_t>(flags) & GET_BUNDLE_SUMMARY) {
         bundlePackInfo.summary.app = innerBundlePackInfo.summary.app;
+        bundlePackInfo.summary.modules = innerBundlePackInfo.summary.modules;
         return true;
     }
     if (static_cast<uint32_t>(flags) & GET_MODULE_SUMMARY) {
@@ -1128,12 +1149,12 @@ bool BundleDataMgr::GetBundleNameForUid(const int uid, std::string &bundleName) 
     InnerBundleInfo innerBundleInfo;
     if (!GetInnerBundleInfoByUid(uid, innerBundleInfo)) {
         APP_LOGW("get innerBundleInfo from bundleInfo_ by uid failed.");
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return false;
         }
-        if (sandboxDataMgr_->GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
-            APP_LOGE("get innerBundleInfo from sandboxDataMgr by uid failed.");
+        if (sandboxAppHelper_->GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
+            APP_LOGE("get innerBundleInfo by uid failed.");
             return false;
         }
     }
@@ -1762,60 +1783,11 @@ bool BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEna
     return true;
 }
 
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleDataMgr::GetAbilityPixelMapIcon(const std::string &bundleName,
-    const std::string &moduleName, const std::string &abilityName) const
+std::shared_ptr<BundleSandboxAppHelper> BundleDataMgr::GetSandboxAppHelper() const
 {
-#ifdef GLOBAL_RESMGR_ENABLE
-    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    if (bundleInfos_.empty()) {
-        APP_LOGW("bundleInfos_ data is empty");
-        return nullptr;
-    }
-    APP_LOGD("GetAbilityPixelMapIcon %{public}s", bundleName.c_str());
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
-        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
-        return nullptr;
-    }
-    auto ability = infoItem->second.FindAbilityInfo(bundleName, moduleName, abilityName, GetUserId());
-    if (!ability) {
-        APP_LOGE("abilityName:%{public}s not find", abilityName.c_str());
-        return nullptr;
-    }
-    BundleInfo bundleInfo;
-    int32_t flags = 0;
-    infoItem->second.GetBundleInfo(flags, bundleInfo, GetUserId());
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
-    if (resourceManager == nullptr) {
-        APP_LOGE("InitResourceManager failed");
-        return nullptr;
-    }
-    std::string iconPath;
-    OHOS::Global::Resource::RState iconPathErrval =
-        resourceManager->GetMediaById(static_cast<uint32_t>((*ability).iconId), iconPath);
-    if (iconPathErrval != OHOS::Global::Resource::RState::SUCCESS) {
-        APP_LOGE("GetMediaById iconPath failed");
-        return nullptr;
-    }
-    APP_LOGD("GetMediaById iconPath: %{private}s", iconPath.c_str());
-    auto pixelMapPtr = LoadImageFile(iconPath);
-    if (!pixelMapPtr) {
-        APP_LOGE("LoadImageFile failed");
-        return nullptr;
-    }
-    return pixelMapPtr;
-#else
-    APP_LOGW("GLOBAL_RESMGR_ENABLE is false");
-    return nullptr;
-#endif
+    return sandboxAppHelper_;
 }
-#endif
 
-std::shared_ptr<BundleSandboxDataMgr> BundleDataMgr::GetSandboxDataMgr() const
-{
-    return sandboxDataMgr_;
-}
 bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
     APP_LOGD("RegisterBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
@@ -2045,25 +2017,7 @@ bool BundleDataMgr::NotifyBundleStatus(const std::string& bundleName, const std:
     if (resultCode != ERR_OK) {
         return true;
     }
-    std::string eventData = [type]() -> std::string {
-        switch (type) {
-            case NotifyType::INSTALL:
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_ADDED;
-            case NotifyType::UNINSTALL_BUNDLE:
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED;
-            case NotifyType::UNINSTALL_MODULE:
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED;
-            case NotifyType::UPDATE:
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
-            case NotifyType::ABILITY_ENABLE:
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
-            case NotifyType::APPLICATION_ENABLE:
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
-            default:
-                APP_LOGE("event type error");
-                return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
-        }
-    }();
+    std::string eventData = GetCommonEventData(type);
     APP_LOGD("will send event data %{public}s", eventData.c_str());
     Want want;
     want.SetAction(eventData);
@@ -2577,11 +2531,11 @@ bool BundleDataMgr::ExplicitQueryExtensionInfo(const Want &want, int32_t flags, 
         return false;
     }
     if (appIndex > 0) {
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return false;
         }
-        auto ret = sandboxDataMgr_->GetSandboxAppInfo(bundleName, appIndex, requestUserId, innerBundleInfo);
+        auto ret = sandboxAppHelper_->GetSandboxAppInfo(bundleName, appIndex, requestUserId, innerBundleInfo);
         if (ret != ERR_OK) {
             APP_LOGE("obtain innerBundleInfo of sandbox app failed due to errCode %{public}d", ret);
             return false;
@@ -2670,11 +2624,11 @@ bool BundleDataMgr::ImplicitQueryCurExtensionInfos(const Want &want, int32_t fla
         return false;
     }
     if (appIndex > 0) {
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return false;
         }
-        auto ret = sandboxDataMgr_->GetSandboxAppInfo(bundleName, appIndex, userId, innerBundleInfo);
+        auto ret = sandboxAppHelper_->GetSandboxAppInfo(bundleName, appIndex, userId, innerBundleInfo);
         if (ret != ERR_OK) {
             APP_LOGE("obtain innerBundleInfo of sandbox app failed due to errCode %{public}d", ret);
             return false;
@@ -2704,11 +2658,11 @@ void BundleDataMgr::ImplicitQueryAllExtensionInfos(const Want &want, int32_t fla
         }
     } else {
         // query from sandbox manager for sandbox bundle
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("sandboxDataMgr_ is nullptr");
+        if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("sandboxAppHelper_ is nullptr");
             return;
         }
-        auto sandboxMap = sandboxDataMgr_->GetSandboxAppInfoMap();
+        auto sandboxMap = sandboxAppHelper_->GetSandboxAppInfoMap();
         for (const auto &item : sandboxMap) {
             InnerBundleInfo info;
             size_t pos = item.first.rfind(Constants::FILE_UNDERLINE);
@@ -2717,7 +2671,7 @@ void BundleDataMgr::ImplicitQueryAllExtensionInfos(const Want &want, int32_t fla
                 continue;
             }
             std::string innerBundleName = item.first.substr(0, pos);
-            if (sandboxDataMgr_->GetSandboxAppInfo(innerBundleName, appIndex, userId, info) != ERR_OK) {
+            if (sandboxAppHelper_->GetSandboxAppInfo(innerBundleName, appIndex, userId, info) != ERR_OK) {
                 APP_LOGW("obtain innerBundleInfo of sandbox app failed");
                 continue;
             }
@@ -3062,33 +3016,6 @@ int32_t BundleDataMgr::GetDisposedStatus(const std::string &bundleName)
     return info.GetDisposedStatus();
 }
 
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleDataMgr::LoadImageFile(const std::string &path) const
-{
-    APP_LOGD("BundleDataMgr::LoadImageFile IN");
-    uint32_t errorCode = 0;
-    Media::SourceOptions opts;
-    std::unique_ptr<Media::ImageSource> imageSource = Media::ImageSource::CreateImageSource(path,
-                                                                                            opts,
-                                                                                            errorCode);
-    if (errorCode != 0) {
-        APP_LOGE("Failed to create image source path %{private}s err %{public}d",
-            path.c_str(), errorCode);
-        return nullptr;
-    }
-
-    Media::DecodeOptions decodeOpts;
-    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
-    if (errorCode != 0) {
-        APP_LOGE("Failed to create pixelmap path %{private}s err %{public}d",
-            path.c_str(), errorCode);
-        return nullptr;
-    }
-    APP_LOGD("BundleDataMgr::LoadImageFile OUT");
-    return std::shared_ptr<Media::PixelMap>(std::move(pixelMapPtr));
-}
-#endif
-
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
     AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const
@@ -3196,5 +3123,49 @@ bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, E
     return false;
 }
 #endif
+
+int32_t BundleDataMgr::GetMediaFileDescriptor(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName) const
+{
+    APP_LOGI("begin to GetMediaFileDescriptor.");
+    int32_t fd = -1;
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGW("bundleInfos_ data is empty");
+        return fd;
+    }
+    APP_LOGD("GetMediaFileDescriptor %{public}s", bundleName.c_str());
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return fd;
+    }
+    auto ability = infoItem->second.FindAbilityInfo(bundleName, moduleName, abilityName, GetUserId());
+    if (!ability) {
+        APP_LOGE("abilityName:%{public}s not find", abilityName.c_str());
+        return fd;
+    }
+    BundleInfo bundleInfo;
+    int32_t flags = fd;
+    infoItem->second.GetBundleInfo(flags, bundleInfo, GetUserId());
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return fd;
+    }
+    std::string iconPath;
+    OHOS::Global::Resource::RState iconPathErrval =
+        resourceManager->GetMediaById(static_cast<uint32_t>((*ability).iconId), iconPath);
+    if (iconPathErrval != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetMediaById iconPath failed");
+        return fd;
+    }
+    APP_LOGD("GetMediaById iconPath: %{public}s", iconPath.c_str());
+    fd = BundleUtil::CreateFileDescriptorForReadOnly(iconPath, 0);
+    if (fd < 0) {
+        APP_LOGE("create file descriptor failed");
+    }
+    return fd;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

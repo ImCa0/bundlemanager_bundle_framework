@@ -118,6 +118,7 @@ const std::map<std::string, std::string> ABI_MAP = {
     {X86_64, "x86_64"},
 };
 const std::string SO_SUFFIX = ".so";
+const std::string SYSTEM_LIB64 = "/system/lib64";
 
 // uid and gid
 constexpr int32_t INVALID_UID = -1;
@@ -196,6 +197,8 @@ constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 const std::string UID = "uid";
 const std::string USER_ID = "userId";
 const std::string BUNDLE_NAME = "bundleName";
+const std::string MODULE_NAME = "moduleName";
+const std::string ABILITY_NAME = "abilityName";
 constexpr int32_t MAX_LIMIT_SIZE = 4;
 
 const std::string DATA_ABILITY_URI_PREFIX = "dataability://";
@@ -219,6 +222,7 @@ const std::string OHOS_SYSTEM_APP = "ohos_system_app";
 const std::string BUNDLE_RDB_NAME = "/bmsdb.db";
 const std::string BUNDLE_RDB_TABLE_NAME = "installed_bundle";
 const std::string PRE_BUNDLE_RDB_TABLE_NAME = "preinstalled_bundle";
+const std::string DEFAULT_APP_RDB_TABLE_NAME = "default_app";
 const std::string JOURNAL_MODE = "DELETE";
 const std::string SYNC_MODE = "MODE_OFF";
 const int32_t BUNDLE_RDB_VERSION = 1;

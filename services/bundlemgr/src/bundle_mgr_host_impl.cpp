@@ -22,6 +22,7 @@
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_sandbox_app_helper.h"
 #include "bundle_util.h"
 #include "directory_ex.h"
 #include "element_name.h"
@@ -568,12 +569,13 @@ bool BundleMgrHostImpl::CleanBundleCacheFiles(
         return false;
     }
 
-    CleanBundleCacheTask(bundleName, cleanCacheCallback, userId);
+    CleanBundleCacheTask(bundleName, cleanCacheCallback, dataMgr, userId);
     return true;
 }
 
 void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
     const sptr<ICleanCacheCallback> &cleanCacheCallback,
+    const std::shared_ptr<BundleDataMgr> &dataMgr,
     int32_t userId)
 {
     std::vector<std::string> rootDir;
@@ -583,12 +585,12 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
         rootDir.emplace_back(dataDir);
     }
 
-    auto cleanCache = [bundleName, userId, rootDir, cleanCacheCallback]() {
+    auto cleanCache = [bundleName, userId, rootDir, dataMgr, cleanCacheCallback, this]() {
         std::vector<std::string> caches;
         for (const auto &st : rootDir) {
             std::vector<std::string> cache;
             if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-                APP_LOGE("GetBundleCachePath failed, path: %{public}s", st.c_str());
+                APP_LOGW("GetBundleCachePath failed, path: %{public}s", st.c_str());
             }
             for (const auto &item : cache) {
                 caches.emplace_back(item);
@@ -604,10 +606,16 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
                 }
             }
         }
-
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, error);
         APP_LOGD("CleanBundleCacheFiles with error %{public}d", error);
         cleanCacheCallback->OnCleanCacheFinished(error);
+        InnerBundleUserInfo innerBundleUserInfo;
+        if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
+            APP_LOGW("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
+            return;
+        }
+        dataMgr->NotifyBundleStatus(bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, ERR_OK,
+                                    NotifyType::BUNDLE_CACHE_CLEARED, innerBundleUserInfo.uid);
     };
     handler_->PostTask(cleanCache);
 }
@@ -661,6 +669,13 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
     }
 
     EventReport::SendCleanCacheSysEvent(bundleName, userId, false, false);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
+        return false;
+    }
+    dataMgr->NotifyBundleStatus(bundleName, Constants::EMPTY_STRING, Constants::EMPTY_STRING, ERR_OK,
+                                NotifyType::BUNDLE_DATA_CLEARED, innerBundleUserInfo.uid);
     return true;
 }
 
@@ -1059,42 +1074,6 @@ bool BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool i
                                 innerBundleUserInfo.uid);
     return true;
 }
-
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-std::shared_ptr<Media::PixelMap> BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
-    const std::string &abilityName)
-{
-    APP_LOGD("start GetAbilityPixelMapIcon, bundleName : %{public}s, abilityName : %{public}s",
-        bundleName.c_str(), abilityName.c_str());
-    if (!VerifyQueryPermission(bundleName)) {
-        APP_LOGE("verify permission failed");
-        return nullptr;
-    }
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return nullptr;
-    }
-    return dataMgr->GetAbilityPixelMapIcon(bundleName, Constants::EMPTY_STRING, abilityName);
-}
-
-std::shared_ptr<Media::PixelMap> BundleMgrHostImpl::GetAbilityPixelMapIcon(const std::string &bundleName,
-    const std::string &moduleName, const std::string &abilityName)
-{
-    APP_LOGD("start GetAbilityPixelMapIcon, bundleName : %{public}s, moduleName: %{public}s, abilityName : %{public}s",
-        bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
-    if (!VerifyQueryPermission(bundleName)) {
-        APP_LOGE("verify permission failed");
-        return nullptr;
-    }
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return nullptr;
-    }
-    return dataMgr->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
-}
-#endif
 
 sptr<IBundleInstaller> BundleMgrHostImpl::GetBundleInstaller()
 {
@@ -1526,16 +1505,16 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
         APP_LOGE("DataMgr is nullptr");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
-    auto sandboxDataMgr = dataMgr->GetSandboxDataMgr();
-    if (sandboxDataMgr == nullptr) {
-        APP_LOGE("sandDataMgr is nullptr");
+    auto sandboxAppHelper = dataMgr->GetSandboxAppHelper();
+    if (sandboxAppHelper == nullptr) {
+        APP_LOGE("sandboxAppHelper is nullptr");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     int32_t requestUserId = dataMgr->GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_SANDBOX_QUERY_INVALID_USER_ID;
     }
-    return sandboxDataMgr->GetSandboxAppBundleInfo(bundleName, appIndex, requestUserId, info);
+    return sandboxAppHelper->GetSandboxAppBundleInfo(bundleName, appIndex, requestUserId, info);
 }
 
 bool BundleMgrHostImpl::SetDisposedStatus(const std::string &bundleName, int32_t status)
@@ -1641,16 +1620,34 @@ ErrCode BundleMgrHostImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityInf
         APP_LOGE("DataMgr is nullptr");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
-    auto sandboxDataMgr = dataMgr->GetSandboxDataMgr();
-    if (sandboxDataMgr == nullptr) {
-        APP_LOGE("sandDataMgr is nullptr");
+    auto sandboxAppHelper = dataMgr->GetSandboxAppHelper();
+    if (sandboxAppHelper == nullptr) {
+        APP_LOGE("sandboxAppHelper is nullptr");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     int32_t requestUserId = dataMgr->GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_SANDBOX_QUERY_INVALID_USER_ID;
     }
-    return sandboxDataMgr->GetSandboxHapModuleInfo(abilityInfo, appIndex, requestUserId, info);
+    return sandboxAppHelper->GetSandboxHapModuleInfo(abilityInfo, appIndex, requestUserId, info);
+}
+
+int32_t BundleMgrHostImpl::GetMediaFileDescriptor(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName)
+{
+    APP_LOGI("start to get file fd");
+    int32_t fd = -1;
+    if (!VerifyQueryPermission(bundleName)) {
+        APP_LOGE("verify permission failed");
+        return fd;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return fd;
+    }
+    fd = dataMgr->GetMediaFileDescriptor(bundleName, moduleName, abilityName);
+    return fd;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

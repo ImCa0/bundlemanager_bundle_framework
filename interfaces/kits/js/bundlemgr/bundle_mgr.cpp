@@ -31,6 +31,7 @@
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
+#include "bundle_graphics_client.h"
 #include "pixel_map_napi.h"
 #endif
 #include "securec.h"
@@ -738,12 +739,11 @@ static void ConvertHapModuleInfo(napi_env env, napi_value objHapModuleInfo, cons
     APP_LOGI("ConvertHapModuleInfo description=%{public}s.", hapModuleInfo.description.c_str());
 
     napi_value ndescriptionId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 0, &ndescriptionId));
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, hapModuleInfo.descriptionId, &ndescriptionId));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "descriptionId", ndescriptionId));
 
     napi_value nIcon;
-    std::string theIcon = "";
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, theIcon.c_str(), NAPI_AUTO_LENGTH, &nIcon));
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hapModuleInfo.iconPath.c_str(), NAPI_AUTO_LENGTH, &nIcon));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "icon", nIcon));
 
     napi_value nLabel;
@@ -758,11 +758,11 @@ static void ConvertHapModuleInfo(napi_env env, napi_value objHapModuleInfo, cons
     APP_LOGI("ConvertHapModuleInfo hashValue=%{public}s.", hapModuleInfo.hashValue.c_str());
 
     napi_value nLabelId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 0, &nLabelId));
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, hapModuleInfo.labelId, &nLabelId));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "labelId", nLabelId));
 
     napi_value nIconId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 0, &nIconId));
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, hapModuleInfo.iconId, &nIconId));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, "iconId", nIconId));
 
     napi_value nBackgroundImg;
@@ -2354,10 +2354,7 @@ static void ConvertBundlePackInfo(
     if (static_cast<uint32_t>(flags) & BundlePackFlag::GET_BUNDLE_SUMMARY) {
         napi_value jsSummary;
         NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &jsSummary));
-        napi_value app;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &app));
-        ConvertSummaryApp(env, app, bundleInPackfos);
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, jsSummary, "app", app));
+        ConvertPackageSummary(env, jsSummary, bundleInPackfos);
         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "summary", jsSummary));
         return;
     }
@@ -2942,10 +2939,6 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
         APP_LOGE("install param error");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_PARAM_ERROR;
         installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
-    } else if (res == ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR) {
-        APP_LOGE("install internal error");
-        installResult.resultCode = IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR;
-        installResult.resultMsg = "STATUS_INSTALL_FAILURE";
     } else if (res == ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) {
         APP_LOGE("install invalid path");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID;
@@ -3359,6 +3352,7 @@ static void ConvertInstallResult(InstallResult &installResult)
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_NOT_COMPATIBLE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_APP_DISTRIBUTION_TYPE_NOT_SAME):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_APP_PROVISION_TYPE_NOT_SAME):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SO_INCOMPATIBLE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_TYPE_ERROR):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE_CONFLICT";
@@ -4590,7 +4584,7 @@ void SetDisposedStatusExecute(napi_env env, void *data)
         asyncCallbackInfo->result = InnerSetDisposedStatus(asyncCallbackInfo->bundleName, asyncCallbackInfo->status);
         if (!asyncCallbackInfo->result) {
             asyncCallbackInfo->errCode = OPERATION_FAILED;
-            asyncCallbackInfo->errMssage = "invalid parameters";
+            asyncCallbackInfo->errMssage = "set failed due to invalid parameters or no permission";
         }
     }
 }
@@ -5917,15 +5911,11 @@ static std::shared_ptr<Media::PixelMap> InnerGetAbilityIcon(
         APP_LOGE("bundleName or abilityName is invalid param");
         return nullptr;
     }
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return nullptr;
-    }
+    BundleGraphicsClient client;
     if (hasModuleName) {
-        return iBundleMgr->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
+        return client.GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
     }
-    return iBundleMgr->GetAbilityPixelMapIcon(bundleName, abilityName);
+    return client.GetAbilityPixelMapIcon(bundleName, "", abilityName);
 }
 
 napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
@@ -6914,7 +6904,7 @@ static void ConvertDispatcherVersion(napi_env env, napi_value &value, std::strin
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &value));
     napi_value napiVersion;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, version.c_str(), NAPI_AUTO_LENGTH, &napiVersion));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "verison", napiVersion));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "version", napiVersion));
     napi_value napiDispatchAPI;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, dispatchAPI.c_str(), NAPI_AUTO_LENGTH, &napiDispatchAPI));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "dispatchAPI", napiDispatchAPI));

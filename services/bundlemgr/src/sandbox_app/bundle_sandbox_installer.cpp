@@ -22,10 +22,10 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_sandbox_data_mgr.h"
 #include "bundle_util.h"
-#include "hitrace_meter.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
 #include "datetime_ex.h"
+#include "hitrace_meter.h"
 #include "installd_client.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
@@ -38,12 +38,12 @@ using namespace OHOS::Security;
 
 BundleSandboxInstaller::BundleSandboxInstaller()
 {
-    APP_LOGD("bundle sandbox installer instance is created");
+    APP_LOGI("bundle sandbox installer instance is created");
 }
 
 BundleSandboxInstaller::~BundleSandboxInstaller()
 {
-    APP_LOGD("bundle sandbox installer instance is destroyed");
+    APP_LOGI("bundle sandbox installer instance is destroyed");
 }
 
 ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName, const int32_t &dlpType,
@@ -67,7 +67,6 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
         APP_LOGE("the bundle is not installed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_APP_NOT_EXISTED;
     }
-    InnerBundleInfo oldInfo = info;
 
     // 2. obtain userId
     if (userId < Constants::DEFAULT_USERID) {
@@ -87,10 +86,9 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
         APP_LOGE("the origin application is not installed at current user");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
-    info.CleanInnerBundleUserInfos();
     ScopeGuard sandboxAppGuard([&] { SandboxAppRollBack(info, userId_); });
 
-    // 4. generate the accesstoken id
+    // 4. generate the accesstoken id and inherit original permissions
     if (GetSandboxDataMgr() != ERR_OK) {
         APP_LOGE("get sandbox data mgr failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -102,16 +100,20 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     }
     info.SetAppIndex(newAppIndex);
     info.SetIsSandbox(true);
-    uint32_t newTokenId = BundlePermissionMgr::CreateAccessTokenId(info, info.GetBundleName(), userId_, dlpType);
 
-    // 5. grant permission
-    // to be completed further
-    if (!BundlePermissionMgr::GrantRequestPermissions(info, newTokenId)) {
-        APP_LOGE("InstallSandboxApp grant permission failed");
-        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+    // 4.1 get full permissions
+    std::vector<AccessToken::PermissionStateFull> allPermissions;
+    if (!BundlePermissionMgr::GetAllReqPermissionStateFull(info.GetAccessTokenId(userId_), allPermissions)) {
+        APP_LOGE("InstallSandboxApp get all permission failed");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_GET_PERMISSIONS_FAILED;
     }
+    // 4.2 generate accesstoken id
+    Security::AccessToken::HapPolicyParams hapPolicy = BundlePermissionMgr::CreateHapPolicyParam(info, allPermissions);
+    uint32_t newTokenId =
+        BundlePermissionMgr::CreateAccessTokenId(info, info.GetBundleName(), userId_, dlpType, hapPolicy);
 
     // 6. create data dir and generate uid and gid
+    info.CleanInnerBundleUserInfos();
     userInfo.bundleName = bundleName_ + Constants::FILE_UNDERLINE + std::to_string(newAppIndex);
     userInfo.gids.clear();
     dataMgr_->GenerateUidAndGid(userInfo);
@@ -227,7 +229,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
 
-    APP_LOGD("UninstallSandboxApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
+    APP_LOGI("UninstallSandboxApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
     return result;
 }
 
@@ -245,7 +247,7 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
         Constants::DATABASE + innerDataDir;
     info.SetAppDataBaseDir(dataBaseDir);
-    APP_LOGD("CreateSandboxDataDir successfully");
+    APP_LOGI("CreateSandboxDataDir successfully");
     return result;
 }
 
@@ -277,7 +279,7 @@ void BundleSandboxInstaller::SandboxAppRollBack(InnerBundleInfo &info, const int
 {
     // when a sandbox is installed failed, some stuff, including uid, gid, appIndex,
     // accessToken Id and the data dir will be removed.
-    APP_LOGD("SandboxAppRollBack begin");
+    APP_LOGI("SandboxAppRollBack begin");
     BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId));
     auto bundleName = info.GetBundleName();
     auto appIndex = info.GetAppIndex();
@@ -298,13 +300,13 @@ void BundleSandboxInstaller::SandboxAppRollBack(InnerBundleInfo &info, const int
     if (InstalldClient::GetInstance()->RemoveBundleDataDir(key, userId) != ERR_OK) {
         APP_LOGW("SandboxAppRollBack cannot remove the data dir");
     }
-    APP_LOGD("SandboxAppRollBack finish");
+    APP_LOGI("SandboxAppRollBack finish");
 }
 
 ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundleName, int32_t userId)
 {
     // All sandbox will be uninstalled when the original application is updated or uninstalled
-    APP_LOGD("UninstallAllSandboxApps begin");
+    APP_LOGI("UninstallAllSandboxApps begin");
     if (bundleName.empty()) {
         APP_LOGE("UninstallAllSandboxApps failed due to empty bundle name");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
@@ -319,7 +321,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     auto sandboxAppInfoMap = sandboxDataMgr_->GetSandboxAppInfoMap();
-    for_each(sandboxAppInfoMap.begin(), sandboxAppInfoMap.end(), [&bundleName, &sandboxAppInfoMap, &userId, this](
+    for_each(sandboxAppInfoMap.begin(), sandboxAppInfoMap.end(), [&bundleName, &userId, this](
         std::unordered_map<std::string, InnerBundleInfo>::reference info)->void {
         auto pos = info.first.find(bundleName);
         if (pos != std::string::npos) {
@@ -329,7 +331,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
                 APP_LOGE("UninstallAllSandboxApps obtain appIndex failed");
                 return;
             }
-            auto userInfos = sandboxAppInfoMap[info.first].GetInnerBundleUserInfos();
+            auto userInfos = info.second.GetInnerBundleUserInfos();
             auto specifiedUserId = (userInfos.begin()->second).bundleUserInfo.userId;
             if (specifiedUserId == userId || userId == Constants::INVALID_USERID) {
                 if (this->UninstallSandboxApp(bundleName, appIndex, specifiedUserId) != ERR_OK) {
@@ -340,7 +342,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
         }
     });
 
-    APP_LOGD("UninstallAllSandboxApps finish");
+    APP_LOGI("UninstallAllSandboxApps finish");
     return ERR_OK;
 }
 
@@ -362,7 +364,7 @@ ErrCode BundleSandboxInstaller::GetSandboxDataMgr()
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
 
-        sandboxDataMgr_ = dataMgr_->GetSandboxDataMgr();
+        sandboxDataMgr_ = dataMgr_->GetSandboxAppHelper()->GetSandboxDataMgr();
         if (sandboxDataMgr_ == nullptr) {
             APP_LOGE("Get sandbox dataMgr shared_ptr nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;

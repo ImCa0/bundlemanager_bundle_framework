@@ -62,7 +62,7 @@ ohos_source_set("parser_common") {
 
   deps = [
     "${common_path}:libappexecfwk_common",
-    "//third_party/zlib:libz",
+    "//third_party/zlib:shared_libz",
   ]
 
   external_deps = [
@@ -79,9 +79,10 @@ ohos_source_set("rpcid_decode") {
 
   sources = [ "src/rpcid_decode/syscap_tool.c" ]
 
-  deps = [ "//third_party/bounds_checking_function:libsec_static" ]
-
-  external_deps = [ "hiviewdfx_hilog_native:libhilog" ]
+  external_deps = [
+    "hiviewdfx_hilog_native:libhilog",
+    "utils_base:utils",
+  ]
 
   part_name = "bundle_framework"
 }
@@ -96,6 +97,7 @@ ohos_source_set("bundle_parser") {
     "src/bundle_extractor.cpp",
     "src/bundle_parser.cpp",
     "src/bundle_profile.cpp",
+    "src/common_profile.cpp",
     "src/default_permission_profile.cpp",
     "src/module_profile.cpp",
     "src/pre_bundle_profile.cpp",
@@ -169,6 +171,7 @@ ohos_shared_library("libbms") {
     ":bundle_parser",
     ":parser_common",
     "${common_path}:libappexecfwk_common",
+    "//third_party/zlib:shared_libz",
   ]
 
   external_deps = [
@@ -177,7 +180,6 @@ ohos_shared_library("libbms") {
     "appverify:libhapverify",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
-    "common_event_service:cesfwk_core",
     "common_event_service:cesfwk_innerkits",
     "device_profile_core:distributed_device_profile_client",
     "distributeddatamgr:distributeddata_inner",
@@ -190,6 +192,11 @@ ohos_shared_library("libbms") {
     "samgr_standard:samgr_proxy",
     "syscap_codec:syscap_interface_shared",
   ]
+
+  if (bundle_framework_sandbox_app) {
+    sources += sandbox_app
+    defines += [ "BUNDLE_FRAMEWORK_SANDBOX_APP" ]
+  }
 
   if (ability_runtime_enable) {
     external_deps += [ "ability_runtime:ability_manager" ]
@@ -225,11 +232,6 @@ ohos_shared_library("libbms") {
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
-  }
-
-  if (bundle_framework_graphics) {
-    external_deps += [ "multimedia_image_standard:image_native" ]
-    defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
   }
 
   if (device_manager_enable) {

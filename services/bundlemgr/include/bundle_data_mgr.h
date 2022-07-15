@@ -30,7 +30,7 @@
 #include "application_info.h"
 #include "bundle_data_storage_interface.h"
 #include "bundle_promise.h"
-#include "bundle_sandbox_data_mgr.h"
+#include "bundle_sandbox_app_helper.h"
 #include "bundle_state_storage.h"
 #include "bundle_status_callback_interface.h"
 #include "common_event_manager.h"
@@ -38,9 +38,6 @@
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
 #include "module_usage_record.h"
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-#include "pixel_map.h"
-#endif
 #include "preinstall_data_storage_interface.h"
 #ifdef GLOBAL_RESMGR_ENABLE
 #include "resource_manager.h"
@@ -51,7 +48,16 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-enum class NotifyType { INSTALL, UPDATE, UNINSTALL_BUNDLE, UNINSTALL_MODULE, ABILITY_ENABLE, APPLICATION_ENABLE };
+enum class NotifyType {
+    INSTALL = 1,
+    UPDATE,
+    UNINSTALL_BUNDLE,
+    UNINSTALL_MODULE,
+    ABILITY_ENABLE,
+    APPLICATION_ENABLE,
+    BUNDLE_DATA_CLEARED,
+    BUNDLE_CACHE_CLEARED,
+};
 
 enum class InstallState {
     INSTALL_START = 1,
@@ -652,10 +658,6 @@ public:
 
     bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos);
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-    std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
-        const std::string &moduleName, const std::string &abilityName) const;
-#endif
 
     /**
      * @brief Sets whether to enable isRemovable based on given bundle name, module name and isEnable.
@@ -701,7 +703,7 @@ public:
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
 
-    std::shared_ptr<BundleSandboxDataMgr> GetSandboxDataMgr() const;
+    std::shared_ptr<BundleSandboxAppHelper> GetSandboxAppHelper() const;
     void StoreSandboxPersistentInfo(const std::string &bundleName, const SandboxAppPersistentInfo &info);
     void DeleteSandboxPersistentInfo(const std::string &bundleName, const SandboxAppPersistentInfo &info);
 
@@ -717,6 +719,9 @@ public:
 #endif
 
     int32_t GetUserId(int32_t userId = Constants::UNSPECIFIED_USERID) const;
+
+    int32_t GetMediaFileDescriptor(const std::string &bundleName, const std::string &moduleName,
+        const std::string &abilityName) const;
 
 private:
     /**
@@ -779,9 +784,6 @@ private:
     std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(
         const AppExecFwk::BundleInfo &bundleInfo) const;
 #endif
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-    std::shared_ptr<Media::PixelMap> LoadImageFile(const std::string &path) const;
-#endif
 
     void FilterAbilityInfosByModuleName(const std::string &moduleName, std::vector<AbilityInfo> &abilityInfos) const;
 
@@ -833,7 +835,7 @@ private:
     std::shared_ptr<BundleStateStorage> bundleStateStorage_;
     std::vector<PreInstallBundleInfo> preInstallBundleInfos_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
-    std::shared_ptr<BundleSandboxDataMgr> sandboxDataMgr_;
+    std::shared_ptr<BundleSandboxAppHelper> sandboxAppHelper_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
