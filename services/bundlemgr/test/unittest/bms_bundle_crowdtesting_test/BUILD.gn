@@ -100,7 +100,7 @@ ohos_unittest("BmsBundleCrowdtestingTest") {
     external_deps += [ "os_account:os_account_innerkits" ]
     defines += [ "ACCOUNT_ENABLE" ]
   }
-  if (bundle_framework_free_install) {
+  if (!bundle_framework_free_install) {
     sources += aging
     sources += free_install
     sources += distributed_manager
