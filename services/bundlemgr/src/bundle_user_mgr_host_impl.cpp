@@ -89,9 +89,13 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
     g_installedHapNum = 0;
     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
     int32_t totalHapNum = static_cast<int32_t>(preInstallBundleInfos.size());
+#ifdef USE_PRE_BUNDLE_PROFILE
+    BMSEventHandler::LoadPreInstallProFile();
+#endif
     if (!BundlePermissionMgr::Init()) {
         APP_LOGW("BundlePermissionMgr::Init failed");
     }
+
     // Read apps installed by other users that are visible to all users
     for (const auto &info : preInstallBundleInfos) {
         InstallParam installParam;
@@ -113,6 +117,9 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
     BundlePermissionMgr::UnInit();
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     DefaultAppMgr::GetInstance().HandleCreateUser(userId);
+#endif
+#ifdef USE_PRE_BUNDLE_PROFILE
+    BMSEventHandler::ClearPreInstallCache();
 #endif
     APP_LOGD("CreateNewUser end userId: (%{public}d)", userId);
 }

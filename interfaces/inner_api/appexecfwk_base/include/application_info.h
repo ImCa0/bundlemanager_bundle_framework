@@ -141,6 +141,10 @@ struct ApplicationInfo : public Parcelable {
     bool userDataClearable = true;
     bool accessible = false;
 
+    bool bootable = false;
+    bool runningResourcesApply = false;
+    bool associatedWakeUp = false;
+
     bool isSystemApp = false;
     bool isLauncherApp = false;
     bool isFreeInstallApp = false;
