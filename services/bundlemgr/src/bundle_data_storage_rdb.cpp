@@ -17,7 +17,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_exception_handler.h"
-#include "bundle_sandbox_exception_handler.h"
+#include "bundle_sandbox_app_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -28,6 +28,11 @@ BundleDataStorageRdb::BundleDataStorageRdb()
     bmsRdbConfig.dbName = Constants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = Constants::BUNDLE_RDB_TABLE_NAME;
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
+    if (rdbDataManager_ == nullptr) {
+        APP_LOGE("rdbDataManager is null");
+        return;
+    }
+
     rdbDataManager_->Init();
 }
 
@@ -83,8 +88,7 @@ void BundleDataStorageRdb::TransformStrToInfo(
         bool isBundleValid = true;
         auto handler = std::make_shared<BundleExceptionHandler>(shared_from_this());
         handler->HandleInvalidBundle(innerBundleInfo, isBundleValid);
-        auto sandboxHandler = std::make_shared<BundleSandboxExceptionHandler>(shared_from_this());
-        sandboxHandler->RemoveSandboxApp(innerBundleInfo);
+        DelayedSingleton<BundleSandboxAppHelper>::GetInstance()->RemoveSandboxApp(shared_from_this(), innerBundleInfo);
         if (!isBundleValid) {
             continue;
         }
@@ -102,7 +106,7 @@ void BundleDataStorageRdb::TransformStrToInfo(
     }
 }
 
-void BundleDataStorageRdb::UpdateDataBase(std::map<std::string, InnerBundleInfo>& infos)
+void BundleDataStorageRdb::UpdateDataBase(std::map<std::string, InnerBundleInfo> &infos)
 {
     APP_LOGD("Begin to update database");
     if (rdbDataManager_ == nullptr) {

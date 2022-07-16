@@ -16,7 +16,9 @@
         "features": [
             "bundle_framework_graphics",
             "bundle_framework_free_install",
-            "bundle_framework_default_app"
+            "bundle_framework_default_app",
+            "bundle_framework_launcher",
+            "bundle_framework_sandbox_app"
         ],
         "hisysevent_config": [
             "//foundation/bundlemanager/bundle_framework/hisysevent.yaml"
@@ -39,7 +41,7 @@
                 "device_manager",
                 "device_profile_core",
                 "device_usage_statistics",
-                "display_manager_native",
+                "display_manager",
                 "distributeddatamgr",
                 "eventhandler",
                 "hicollie_native",

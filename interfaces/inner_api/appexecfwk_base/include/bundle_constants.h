@@ -198,6 +198,8 @@ constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 const std::string UID = "uid";
 const std::string USER_ID = "userId";
 const std::string BUNDLE_NAME = "bundleName";
+const std::string MODULE_NAME = "moduleName";
+const std::string ABILITY_NAME = "abilityName";
 constexpr int32_t MAX_LIMIT_SIZE = 4;
 
 const std::string DATA_ABILITY_URI_PREFIX = "dataability://";
@@ -243,10 +245,12 @@ const std::string BUNDLE_ID_FILE = { "bid" };
 const std::string PATH_SEPERATE {"/"};
 
 // pre bundle profile
-const std::string DEFAULT_PRE_BUNDLE_PROFILE = "/system/etc/bundle";
-const std::string PREINSTALL_CONFIG = "/preinstall_config.json";
-const std::string PREINSTALL_UNINSTALL_CONFIG = "/pre_uninstall_config.json";
-const std::string PREINSTALL_ABILITY_CONFIG = "/preinstall_ability_config.json";
+const std::string DEFAULT_PRE_BUNDLE_ROOT_DIR = "/system";
+const std::string PRODUCT_SUFFIX = "/etc/app";
+const std::string INSTALL_LIST_CONFIG = "/install_list.json";
+const std::string UNINSTALL_LIST_CONFIG = "/uninstall_list.json";
+const std::string INSTALL_LIST_CAPABILITY_CONFIG = "/install_list_capability.json";
+const std::string INSTALL_LIST_PERMISSIONS_CONFIG = "/install_list_permissions.json";
 
 // sandbox application
 const std::string SANDBOX_APP_INDEX = "sandbox_app_index";

@@ -198,6 +198,11 @@ ohos_shared_library("libbms") {
     "syscap_codec:syscap_interface_shared",
   ]
 
+  if (bundle_framework_sandbox_app) {
+    sources += sandbox_app
+    defines += [ "BUNDLE_FRAMEWORK_SANDBOX_APP" ]
+  }
+
   if (ability_runtime_enable) {
     external_deps += [ "ability_runtime:ability_manager" ]
     defines += [ "ABILITY_RUNTIME_ENABLE" ]
@@ -218,7 +223,7 @@ ohos_shared_library("libbms") {
       "ability_runtime:app_manager",
       "battery_manager_native:batterysrv_client",
       "device_usage_statistics:usagestatsinner",
-      "display_manager_native:displaymgr",
+      "display_manager:displaymgr",
       "power_manager_native:powermgr_client",
     ]
     defines += [ "BUNDLE_FRAMEWORK_FREE_INSTALL" ]
@@ -232,11 +237,6 @@ ohos_shared_library("libbms") {
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
-  }
-
-  if (bundle_framework_graphics) {
-    external_deps += [ "multimedia_image_standard:image_native" ]
-    defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
   }
 
   if (device_manager_enable) {
@@ -283,6 +283,7 @@ ohos_shared_library("libbms") {
 
 ohos_executable("installs") {
   sources = [
+    "src/bundle_extractor.cpp",
     "src/installd/installd_main.cpp",
     "src/system_ability_helper.cpp",
   ]
@@ -297,7 +298,6 @@ ohos_executable("installs") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
-    ":bundle_parser",
     ":parser_common",
     "${common_path}:libappexecfwk_common",
   ]

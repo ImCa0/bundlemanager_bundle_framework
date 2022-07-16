@@ -640,14 +640,6 @@ public:
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId,
         std::vector<int64_t> &bundleStats) override;
 
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-    virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
-        const std::string &abilityName) override;
-
-    virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
-        const std::string &moduleName, const std::string &abilityName) override;
-#endif
-
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;
 #endif
@@ -658,6 +650,8 @@ public:
         std::vector<ExtensionAbilityInfo> &infos) override;
     virtual ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &info) override;
+    virtual int32_t GetMediaFileDescriptor(const std::string &bundleName, const std::string &moduleName,
+        const std::string &abilityName) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
@@ -678,7 +672,7 @@ private:
     std::set<int32_t> GetExistsCommonUserIs();
     bool VerifyQueryPermission(const std::string &queryBundleName);
     void CleanBundleCacheTask(const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback,
-        int32_t userId);
+        const std::shared_ptr<BundleDataMgr> &dataMgr, int32_t userId);
 
     std::shared_ptr<BMSEventHandler> handler_;
 };
