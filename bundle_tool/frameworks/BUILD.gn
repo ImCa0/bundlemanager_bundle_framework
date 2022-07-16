@@ -17,6 +17,7 @@ import("../bundletool.gni")
 config("tools_bm_config") {
   include_dirs = [
     "include",
+    "include/command",
     "${common_path}/log/include",
     "${kits_path}/js/bundlemgr",
     "//utils/system/safwk/native/include",
@@ -114,9 +115,54 @@ ohos_executable("bundle_test_tool") {
   part_name = "bundle_tool"
 }
 
+ohos_source_set("command_bm_source_set") {
+  sources = [
+    "${common_path}/log/src/app_log_wrapper.cpp",
+    "${kits_path}/js/bundlemgr/bundle_death_recipient.cpp",
+    "src/command/main.cpp",
+    "src/command/bundle_command_clean_receiver.cpp",
+    "src/command/bundle_command_clean.cpp",
+    "src/command/bundle_command_client.cpp",
+    "src/command/bundle_command_invoker.cpp",
+    "src/command/bundle_command_receiver_interface.cpp",
+    "src/bundle_command_common.cpp",
+  ]
+
+  public_configs = [ ":tools_bm_config" ]
+
+  cflags = []
+  if (target_cpu == "arm") {
+    cflags += [ "-DBINDER_IPC_32BIT" ]
+  }
+
+  external_deps = [
+    "ability_base:want",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+    "hiviewdfx_hilog_native:libhilog",
+    "ipc:ipc_core",
+    "os_account:os_account_innerkits",
+    "resource_management:global_resmgr",
+    "samgr_standard:samgr_proxy",
+    "startup_l2:syspara",
+    "utils_base:utils",
+  ]
+
+  part_name = "bundle_tool"
+}
+
+ohos_executable("bm2") {
+  deps = [ ":command_bm_source_set" ]
+
+  install_enable = true
+
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_tool"
+}
+
 group("tools_bm") {
   deps = [
-    ":bm",
+    ":bm2",
     ":bundle_test_tool",
   ]
 }
