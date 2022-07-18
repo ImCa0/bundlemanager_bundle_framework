@@ -56,7 +56,7 @@ private:
 #define AFWK_PRINT_LOG(LEVEL, Level, fmt, ...)                  \
     if (OHOS::AppExecFwk::AppLogWrapper::JudgeLevel(OHOS::AppExecFwk::AppLogLevel::LEVEL))     \
     OHOS::HiviewDFX::HiLog::Level(OHOS::AppExecFwk::APP_LABEL,               \
-        "[%{public}s(%{public}s):%{public}d] " fmt,        \
+        "![%{public}s(%{public}s):%{public}d] " fmt,        \
         OHOS::AppExecFwk::AppLogWrapper::GetBriefFileName(__FILE__).c_str(), \
         __FUNCTION__,                                      \
         __LINE__,                                          \
