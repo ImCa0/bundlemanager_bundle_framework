@@ -16,6 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BMS_RDB_OPEN_CALLBACK_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BMS_RDB_OPEN_CALLBACK_H
 
+#include <mutex>
+
 #include "bms_rdb_config.h"
 #include "rdb_errno.h"
 #include "rdb_open_callback.h"
@@ -33,6 +35,8 @@ public:
 
 private:
     BmsRdbConfig bmsRdbConfig_;
+    bool tableInit_ = false;
+    mutable std::mutex tableInitMutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

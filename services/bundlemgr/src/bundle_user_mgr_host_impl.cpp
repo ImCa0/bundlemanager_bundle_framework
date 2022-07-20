@@ -21,6 +21,9 @@
 #include "bundle_promise.h"
 #include "bundle_util.h"
 #include "hitrace_meter.h"
+#ifdef BMS_RDB_ENABLE
+#include "rdb_data_manager.h"
+#endif
 #include "status_receiver_host.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
@@ -114,6 +117,9 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     DefaultAppMgr::GetInstance().HandleCreateUser(userId);
 #endif
+#ifdef BMS_RDB_ENABLE
+    RdbDataManager::ClearCache();
+#endif
     APP_LOGD("CreateNewUser end userId: (%{public}d)", userId);
 }
 
@@ -167,6 +173,9 @@ void BundleUserMgrHostImpl::RemoveUser(int32_t userId)
     dataMgr->RemoveUserId(userId);
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     DefaultAppMgr::GetInstance().HandleRemoveUser(userId);
+#endif
+#ifdef BMS_RDB_ENABLE
+    RdbDataManager::ClearCache();
 #endif
     APP_LOGD("RemoveUser end userId: (%{public}d)", userId);
 }
