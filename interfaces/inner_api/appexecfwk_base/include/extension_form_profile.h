@@ -36,6 +36,7 @@ const std::string FORM_CONFIG_ABILITY = "formConfigAbility";
 const std::string FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 const std::string IS_DEFAULT = "isDefault";
 const std::string UPDATE_ENABLED = "updateEnabled";
+const std::string RESIZEABLE = "resizeable";
 const std::string SCHEDULED_UPDATE_TIME = "scheduledUpdateTime";
 const std::string UPDATE_DURATION = "updateDuration";
 const std::string DEFAULT_DIMENSION = "defaultDimension";

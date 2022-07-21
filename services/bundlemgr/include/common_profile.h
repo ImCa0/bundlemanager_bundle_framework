@@ -190,6 +190,7 @@ const std::string BUNDLE_MODULE_PROFILE_FORM_DEFAULT_WIDTH = "defaultWidth";
 const std::string BUNDLE_MODULE_PROFILE_FORMS_IS_DEFAULT = "isDefault";
 const std::string BUNDLE_MODULE_PROFILE_FORMS_COLOR_MODE = "colorMode";
 const std::string BUNDLE_MODULE_PROFILE_FORMS_SUPPORT_DIMENSIONS = "supportDimensions";
+const std::string BUNDLE_MODULE_PROFILE_FORMS_RESIZEABLE = "resizeble";
 const std::string BUNDLE_MODULE_PROFILE_FORMS_DEFAULT_DIMENSION = "defaultDimension";
 const std::string BUNDLE_MODULE_PROFILE_FORMS_LANDSCAPE_LAYOUTS = "landscapeLayouts";
 const std::string BUNDLE_MODULE_PROFILE_FORMS_PORTRAIT_LAYOUTS = "portraitLayouts";
