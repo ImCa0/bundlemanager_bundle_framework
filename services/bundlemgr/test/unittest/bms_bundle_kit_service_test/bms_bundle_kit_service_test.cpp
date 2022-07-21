@@ -251,6 +251,7 @@ public:
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
     std::shared_ptr<InstalldService> service_ = std::make_shared<InstalldService>();
     std::shared_ptr<LauncherService> launcherService_ = std::make_shared<LauncherService>();
+    std::shared_ptr<BundleCommonEventMgr> commonEventMgr_ = std::make_shared<BundleCommonEventMgr>();
 };
 
 void BmsBundleKitServiceTest::SetUpTestCase()
@@ -2886,10 +2887,17 @@ HWTEST_F(BmsBundleKitServiceTest, RegisterBundleStatus_0100, Function | SmallTes
     bundleStatusCallback->SetBundleName(HAP_FILE_PATH);
     bool result = GetBundleDataMgr()->RegisterBundleStatusCallback(bundleStatusCallback);
     EXPECT_TRUE(result);
+    NotifyInstalflResult installRes = {
+        .bundleName = HAP_FILE_PATH,
+        .modulePackage = HAP_FILE_PATH,
+        .abilityName = ABILITY_NAME_DEMO,
+        .resultCode = ERR_OK,
+        .type = NotifyType::INSTALL,
+        .uid = Constants::INVALID_UID,
+    };
+    EXPECT_NE(commonEventMgr_, nullptr);
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
-    bool resultNotify = GetBundleDataMgr()->NotifyBundleStatus(
-        HAP_FILE_PATH, HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify);
     int32_t callbackResult = bundleStatusCallback->GetResultCode();
     EXPECT_EQ(callbackResult, ERR_OK);
 }
@@ -2907,9 +2915,16 @@ HWTEST_F(BmsBundleKitServiceTest, RegisterBundleStatus_0200, Function | SmallTes
     bool result = GetBundleDataMgr()->RegisterBundleStatusCallback(bundleStatusCallback);
     EXPECT_TRUE(result);
 
-    bool resultNotify = GetBundleDataMgr()->NotifyBundleStatus(
-        "", HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify);
+    NotifyInstalflResult installRes = {
+        .bundleName = "",
+        .modulePackage = HAP_FILE_PATH,
+        .abilityName = ABILITY_NAME_DEMO,
+        .resultCode = ERR_OK,
+        .type = NotifyType::INSTALL,
+        .uid = Constants::INVALID_UID,
+    };
+    EXPECT_NE(commonEventMgr_, nullptr);
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
     int32_t callbackResult = bundleStatusCallback->GetResultCode();
     EXPECT_EQ(callbackResult, ERR_TIMED_OUT);
@@ -2928,9 +2943,16 @@ HWTEST_F(BmsBundleKitServiceTest, RegisterBundleStatus_0300, Function | SmallTes
     bool result = GetBundleDataMgr()->RegisterBundleStatusCallback(bundleStatusCallback);
     EXPECT_TRUE(result);
 
-    bool resultNotify = GetBundleDataMgr()->NotifyBundleStatus(
-        ERROR_HAP_FILE_PATH, HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify);
+    NotifyInstalflResult installRes = {
+        .bundleName = ERROR_HAP_FILE_PATH,
+        .modulePackage = HAP_FILE_PATH,
+        .abilityName = ABILITY_NAME_DEMO,
+        .resultCode = ERR_OK,
+        .type = NotifyType::INSTALL,
+        .uid = Constants::INVALID_UID,
+    };
+    EXPECT_NE(commonEventMgr_, nullptr);
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
     int32_t callbackResult = bundleStatusCallback->GetResultCode();
     EXPECT_EQ(callbackResult, ERR_TIMED_OUT);
@@ -2957,16 +2979,22 @@ HWTEST_F(BmsBundleKitServiceTest, ClearBundleStatus_0100, Function | SmallTest |
     bool result = GetBundleDataMgr()->RegisterBundleStatusCallback(bundleStatusCallback);
     EXPECT_TRUE(result);
 
-    bool resultNotify = GetBundleDataMgr()->NotifyBundleStatus(
-        HAP_FILE_PATH, HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify);
+    NotifyInstalflResult installRes = {
+        .bundleName = HAP_FILE_PATH,
+        .modulePackage = HAP_FILE_PATH,
+        .abilityName = ABILITY_NAME_DEMO,
+        .resultCode = ERR_OK,
+        .type = NotifyType::INSTALL,
+        .uid = Constants::INVALID_UID,
+    };
+    EXPECT_NE(commonEventMgr_, nullptr);
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
     int32_t callbackResult = bundleStatusCallback->GetResultCode();
     EXPECT_EQ(callbackResult, ERR_OK);
 
-    bool resultNotify1 = GetBundleDataMgr()->NotifyBundleStatus(
-        HAP_FILE_PATH1, HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify1);
+    installRes.bundleName = HAP_FILE_PATH1;
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
     int32_t callbackResult1 = bundleStatusCallback1->GetResultCode();
     EXPECT_EQ(callbackResult1, ERR_TIMED_OUT);
@@ -2993,16 +3021,23 @@ HWTEST_F(BmsBundleKitServiceTest, UnregisterBundleStatus_0100, Function | SmallT
     bool result2 = GetBundleDataMgr()->UnregisterBundleStatusCallback();
     EXPECT_TRUE(result2);
 
-    bool resultNotify = GetBundleDataMgr()->NotifyBundleStatus(
-        HAP_FILE_PATH, HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify);
+    NotifyInstalflResult installRes = {
+        .bundleName = HAP_FILE_PATH,
+        .modulePackage = HAP_FILE_PATH,
+        .abilityName = ABILITY_NAME_DEMO,
+        .resultCode = ERR_OK,
+        .type = NotifyType::INSTALL,
+        .uid = Constants::INVALID_UID,
+    };
+
+    EXPECT_NE(commonEventMgr_, nullptr);
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
     int32_t callbackResult = bundleStatusCallback->GetResultCode();
     EXPECT_EQ(callbackResult, ERR_TIMED_OUT);
 
-    bool resultNotify1 = GetBundleDataMgr()->NotifyBundleStatus(
-        HAP_FILE_PATH1, HAP_FILE_PATH, ABILITY_NAME_DEMO, ERR_OK, NotifyType::INSTALL, Constants::INVALID_UID);
-    EXPECT_TRUE(resultNotify1);
+    installRes.bundleName = HAP_FILE_PATH1;
+    commonEventMgr_->NotifyBundleStatus(installRes, GetBundleDataMgr());
 
     int32_t callbackResult1 = bundleStatusCallback1->GetResultCode();
     EXPECT_EQ(callbackResult1, ERR_TIMED_OUT);
