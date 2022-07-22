@@ -1588,10 +1588,21 @@ std::string BundleManagerShellCommand::DumpBundleInfos(int32_t userId) const
 std::string BundleManagerShellCommand::DumpBundleInfo(const std::string &bundleName, int32_t userId) const
 {
     std::string dumpResults;
+    /*
     bool dumpRet = bundleMgrProxy_->DumpInfos(
         DumpFlag::DUMP_BUNDLE_INFO, bundleName, userId, dumpResults);
     if (!dumpRet) {
         APP_LOGE("failed to dump bundle info.");
+    }
+    */
+    std::vector<int64_t> stats;
+    bool dumpRet = bundleMgrProxy_->GetBundleStats(bundleName, userId, stats);
+    if (!dumpRet) {
+        APP_LOGE("failed to dump bundle info.");
+    }
+    for (const auto temp : stats) {
+        dumpResults.append(std::to_string(temp));
+        dumpResults.append("\n");
     }
     return dumpResults;
 }
