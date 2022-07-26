@@ -941,6 +941,18 @@ public:
         return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
     }
 
+    /**
+    * @brief zhaogan's demo function
+    * @param name input information
+    * @param res the output from server
+    * @return Returns true if this function is successfunlly called; return false otherwise.
+    */
+    virtual bool Sayhi(const string& name)
+    {
+        return true;
+    }
+
+
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     virtual std::shared_ptr<Media::PixelMap> GetAbilityPixelMapIcon(const std::string &bundleName,
         const std::string &abilityName)
@@ -1044,7 +1056,8 @@ public:
         CHECK_ABILITY_ENABLE_INSTALL,
         GET_SANDBOX_APP_ABILITY_INFO,
         GET_SANDBOX_APP_EXTENSION_INFOS,
-        GET_SANDBOX_MODULE_INFO
+        GET_SANDBOX_MODULE_INFO,
+        SAYHI
     };
 };
 }  // namespace AppExecFwk

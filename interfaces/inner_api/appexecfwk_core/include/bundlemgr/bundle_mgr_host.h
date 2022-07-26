@@ -541,6 +541,14 @@ private:
 
     ErrCode HandleGetSandboxHapModuleInfo(Parcel &data, Parcel &reply);
 
+    /**
+     * @brief Handles the HandleSayhi function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise. 
+     */
+    ErrCode HandleSayhi(Parcel&data, Parcel &reply);
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     ErrCode HandleGetDefaultAppProxy(Parcel &data, Parcel &reply);
 #endif

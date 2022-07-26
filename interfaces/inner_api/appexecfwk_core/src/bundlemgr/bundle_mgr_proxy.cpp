@@ -2740,6 +2740,26 @@ ErrCode BundleMgrProxy::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, 
     return GetParcelableInfoWithErrCode<HapModuleInfo>(IBundleMgr::Message::GET_SANDBOX_MODULE_INFO, data, info);
 }
 
+bool BundleMgrProxy::Sayhi(const std::string &name)
+{
+    APP_LOGD("my custom-function Sayhi begin!!!:sayhi");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to Sayhi due to write InterfaceToken fail:sayhi");
+        return false;
+    }
+    if (!data.WriteString(name)) {
+        APP_LOGE("fail to Sayhi due to write name fail:sayhi");
+        return false;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::SAYHI,data,reply)) {
+        APP_LOGE("fail to sendRequest:sayhi");
+        return false;
+    }
+    return reply.ReadBool();
+}
+
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
 {

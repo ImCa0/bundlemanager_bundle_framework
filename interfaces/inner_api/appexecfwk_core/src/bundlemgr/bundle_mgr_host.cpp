@@ -174,6 +174,7 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_STATS, &BundleMgrHost::HandleGetBundleStats);
     funcMap_.emplace(IBundleMgr::Message::CHECK_ABILITY_ENABLE_INSTALL,
         &BundleMgrHost::HandleCheckAbilityEnableInstall);
+    funcMap_.emplace(IBundleMgr::Message::SAYHI,&BundleMgrHost::HandleSayhi);
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     funcMap_.emplace(IBundleMgr::Message::GET_DEFAULT_APP_PROXY, &BundleMgrHost::HandleGetDefaultAppProxy);
 #endif
@@ -2031,6 +2032,18 @@ ErrCode BundleMgrHost::HandleGetBundleStats(Parcel &data, Parcel &reply)
     }
     if (ret && !reply.WriteInt64Vector(bundleStats)) {
         APP_LOGE("write bundleStats failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSayhi(Parcel &data, Parcel &reply)
+{
+    std::string name = data.ReadString();
+    APP_LOGI("sayhi function called successfully:sayhi");
+    bool ret = true;
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
