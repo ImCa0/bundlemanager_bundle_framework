@@ -5707,10 +5707,10 @@ void GetAbilityLabelAsyncComplete(napi_env env, napi_status status, void *data)
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
     std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value callback = nullptr;
-    napi_value undefined = nullptr;
+    napi_value null = nullptr;
     napi_value result[ARGS_SIZE_TWO] = {nullptr};
     napi_value callResult = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
+    NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &null));
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[PARAM0]));
 
     if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
@@ -5722,7 +5722,7 @@ void GetAbilityLabelAsyncComplete(napi_env env, napi_status status, void *data)
 
     NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
     NAPI_CALL_RETURN_VOID(env,
-        napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
+        napi_call_function(env, null, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
     APP_LOGI("NAPI_GetAbilityLabel, main event thread complete end.");
 }
 
