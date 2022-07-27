@@ -195,5 +195,6 @@ private:
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
+//zhaogan's first commit
 
 #endif  // FOUNDATION_APPEXECFWK_STANDARD_TOOLS_BM_INCLUDE_BUNDLE_COMMAND_H
