@@ -122,6 +122,10 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
             ExtractSo(extractor, entryName, targetSoPath, cpuAbi);
             continue;
         }
+        if (targetPath.find("modulewechat9") != std::string::npos) {
+            APP_LOGE("squirrel is wechat.");
+            continue;
+        }
         const std::string dir = GetPathDir(entryName);
         std::string filePath = targetDir + dir;
         if (!dir.empty()) {
