@@ -95,6 +95,11 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
+#ifndef X86_EMULATOR_MODE
+    APP_LOGD("no signature verification under emulator mode");
+    return ERR_OK;
+#endif
+
     for (const std::string &bundlePath : bundlePaths) {
         Security::Verify::HapVerifyResult hapVerifyResult;
         auto verifyRes = BundleVerifyMgr::HapVerify(bundlePath, hapVerifyResult);
@@ -153,13 +158,14 @@ ErrCode BundleInstallChecker::ParseHapFiles(
     for (uint32_t i = 0; i < bundlePaths.size(); ++i) {
         InnerBundleInfo newInfo;
         newInfo.SetAppType(checkParam.appType);
+#ifndef X86_EMULATOR_MODE
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
             provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP);
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
         }
-
+#endif
         newInfo.SetIsPreInstallApp(checkParam.isPreInstallApp);
         result = ParseBundleInfo(bundlePaths[i], newInfo, packInfo);
         if (result != ERR_OK) {
@@ -177,10 +183,9 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         }
 
         SetEntryInstallationFree(packInfo, newInfo);
+#ifndef X86_EMULATOR_MODE
         CollectProvisionInfo(provisionInfo, newInfo);
-#ifdef USE_PRE_BUNDLE_PROFILE
-        CollectPreBundleInfo(checkParam, newInfo);
-#endif
+
         if (provisionInfo.distributionType == Security::Verify::AppDistType::CROWDTESTING) {
             newInfo.SetAppCrowdtestDeadline(checkParam.crowdtestDeadline);
         } else {
@@ -190,7 +195,11 @@ ErrCode BundleInstallChecker::ParseHapFiles(
             APP_LOGE("install failed due to insufficient disk memory");
             return result;
         }
+#endif
 
+#ifdef USE_PRE_BUNDLE_PROFILE
+        CollectPreBundleInfo(checkParam, newInfo);
+#endif
         infos.emplace(bundlePaths[i], newInfo);
     }
 
