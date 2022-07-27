@@ -108,7 +108,7 @@ bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, c
     std::vector<std::string> &profileInfos) const
 {
     std::vector<Metadata> data = hapModuleInfo.metadata;
-    std::string resourcePath = hapModuleInfo.resourcePath;
+    std::string resourcePath = hapModuleInfo.hapPath.empty() ? hapModuleInfo.resourcePath : hapModuleInfo.hapPath;
     if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
         APP_LOGE("GetResProfileByMetadata failed");
         return false;
@@ -124,7 +124,7 @@ bool BundleMgrClientImpl::GetResConfigFile(const ExtensionAbilityInfo &extension
     std::vector<std::string> &profileInfos) const
 {
     std::vector<Metadata> data = extensionInfo.metadata;
-    std::string resourcePath = extensionInfo.resourcePath;
+    std::string resourcePath = extensionInfo.hapPath.empty() ? extensionInfo.resourcePath : extensionInfo.hapPath;
     if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
         APP_LOGE("GetResProfileByMetadata failed");
         return false;
@@ -140,7 +140,7 @@ bool BundleMgrClientImpl::GetResConfigFile(const AbilityInfo &abilityInfo, const
     std::vector<std::string> &profileInfos) const
 {
     std::vector<Metadata> data = abilityInfo.metadata;
-    std::string resourcePath = abilityInfo.resourcePath;
+    std::string resourcePath = abilityInfo.hapPath.empty() ? abilityInfo.resourcePath : abilityInfo.hapPath;
     if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
         APP_LOGE("GetResProfileByMetadata failed");
         return false;
@@ -156,9 +156,9 @@ bool BundleMgrClientImpl::GetProfileFromExtension(const ExtensionAbilityInfo &ex
     const std::string &metadataName, std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get extension config file from extension dir begin");
-    std::string resPath = extensionInfo.resourcePath;
+    std::string resPath = extensionInfo.hapPath.empty() ? extensionInfo.resourcePath : extensionInfo.hapPath;
     if (!ConvertResourcePath(extensionInfo.bundleName, resPath)) {
-        APP_LOGE("ConvertResourcePath failed %{public}s", extensionInfo.resourcePath.c_str());
+        APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
         return false;
     }
     ExtensionAbilityInfo innerExtension = extensionInfo;
@@ -170,9 +170,9 @@ bool BundleMgrClientImpl::GetProfileFromAbility(const AbilityInfo &abilityInfo, 
     std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get ability config file from ability begin");
-    std::string resPath = abilityInfo.resourcePath;
+    std::string resPath = abilityInfo.hapPath.empty() ? abilityInfo.resourcePath : abilityInfo.hapPath;
     if (!ConvertResourcePath(abilityInfo.bundleName, resPath)) {
-        APP_LOGE("ConvertResourcePath failed %{public}s", abilityInfo.resourcePath.c_str());
+        APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
         return false;
     }
     AbilityInfo innerAbilityInfo = abilityInfo;
@@ -184,9 +184,9 @@ bool BundleMgrClientImpl::GetProfileFromHap(const HapModuleInfo &hapModuleInfo, 
     std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get hap module config file from hap begin");
-    std::string resPath = hapModuleInfo.resourcePath;
+    std::string resPath = hapModuleInfo.hapPath.empty() ? hapModuleInfo.resourcePath : hapModuleInfo.hapPath;
     if (!ConvertResourcePath(hapModuleInfo.bundleName, resPath)) {
-        APP_LOGE("ConvertResourcePath failed %{public}s", hapModuleInfo.resourcePath.c_str());
+        APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
         return false;
     }
     HapModuleInfo innerHapModuleInfo = hapModuleInfo;
