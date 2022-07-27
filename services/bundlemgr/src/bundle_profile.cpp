@@ -114,6 +114,7 @@ struct App {
     int32_t labelId = 0;
     bool userDataClearable = true;
     std::vector<std::string> targetBundleList;
+    bool restartAfterKilled = false;
 };
 
 struct ReqVersion {
@@ -494,6 +495,14 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_APP_PROFILE_KEY_RESTART_AFTER_KILLED,
+        app.restartAfterKilled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);  
 }
 
 void from_json(const nlohmann::json &jsonObject, ReqVersion &reqVersion)
@@ -2070,6 +2079,9 @@ bool ToApplicationInfo(const ProfileReader::ConfigJson &configJson,
         } else {
             applicationInfo.removable = false;
         }
+    }
+    if (applicationInfo.isSystemApp) {
+        applicationInfo.restartAfterKilled = configJson.app.restartAfterKilled;
     }
 
     applicationInfo.debug = configJson.deveicConfig.defaultDevice.debug;

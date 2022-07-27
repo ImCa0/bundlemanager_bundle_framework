@@ -660,6 +660,7 @@ public:
         const std::string &bundleName, const std::string &moduleName, uint32_t resId, int32_t userId) override;
     virtual std::string GetIconById(const std::string &bundleName, const std::string &moduleName,
         uint32_t resId, uint32_t density, int32_t userId) override;
+    virtual ErrCode GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool &restartAfterKilled) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

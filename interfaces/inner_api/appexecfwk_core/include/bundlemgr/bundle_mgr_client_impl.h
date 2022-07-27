@@ -63,6 +63,7 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
+    ErrCode GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool &restartAfterKilled);
 
 private:
     ErrCode Connect();

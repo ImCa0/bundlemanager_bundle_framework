@@ -961,6 +961,17 @@ public:
     {
         return Constants::EMPTY_STRING;
     }
+    /**
+     * @brief Obtain the restartAfterKilled for bundle.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param userId Indocated the user id to be queried.
+     * @param restartAfterKilled Indicated the input param to get the restartAfterKilled for bundle.
+     * @return Returns true the bundle is restart after killed; returns false otherwise.
+     */
+    virtual ErrCode GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool &restartAfterKilled)
+    {
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
 
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
@@ -1054,6 +1065,7 @@ public:
         GET_QUICK_FIX_MANAGER_PROXY,
         GET_STRING_BY_ID,
         GET_ICON_BY_ID,
+        GET_RESTART_AFTER_KILLED,
     };
 };
 }  // namespace AppExecFwk

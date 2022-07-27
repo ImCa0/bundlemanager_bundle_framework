@@ -519,6 +519,8 @@ private:
 
     ErrCode HandleGetAllDependentModuleNames(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetBundleRestartAfterKilled(MessageParcel &data, MessageParcel &reply);
+
     ErrCode HandleGetSandboxBundleInfo(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleSetDisposedStatus(MessageParcel &data, MessageParcel &reply);

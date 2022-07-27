@@ -2616,6 +2616,35 @@ std::string BundleMgrProxy::GetIconById(
     return reply.ReadString();
 }
 
+ErrCode BundleMgrProxy::GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool& restartAfterKilled)
+{
+    APP_LOGI("begin to IsBundleRestartAfterKilled.");
+    if (bundleName.empty()) {
+        APP_LOGE("fail to get restartAfterKilled due to params empty");
+        return ERR_APPEXECFWK_PARSE_MISSING_BUNDLE;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to get restartAfterKilled due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to get restartAfterKilled due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to get restartAfterKilled due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::GET_RESTART_AFTER_KILLED, data, reply)) {
+        APP_LOGE("fail to get restartAfterKilled from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    restartAfterKilled = reply.ReadBool();
+    return ERR_OK;
+}
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 sptr<IDefaultApp> BundleMgrProxy::GetDefaultAppProxy()
 {

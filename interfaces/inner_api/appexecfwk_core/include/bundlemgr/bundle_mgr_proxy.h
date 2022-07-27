@@ -631,6 +631,13 @@ public:
      */
     virtual bool SetModuleUpgradeFlag(
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
+    /**
+     * @brief Obtain the restartAfterKilled for bundle.
+     * @param bundleName Indicates the bundle name to be queried.
+     * @param userId Indocated the user id to be queried.
+     * @return Returns true the bundle is restart after killed; returns false otherwise.
+     */
+    virtual ErrCode GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool &restartAfterKilled) override;
 
     virtual bool SetDisposedStatus(const std::string &bundleName, int32_t status) override;
 

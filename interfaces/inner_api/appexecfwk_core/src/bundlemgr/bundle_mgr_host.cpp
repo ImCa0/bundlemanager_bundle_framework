@@ -174,6 +174,7 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleCheckAbilityEnableInstall);
     funcMap_.emplace(IBundleMgr::Message::GET_STRING_BY_ID, &BundleMgrHost::HandleGetStringById);
     funcMap_.emplace(IBundleMgr::Message::GET_ICON_BY_ID, &BundleMgrHost::HandleGetIconById);
+    funcMap_.emplace(IBundleMgr::Message::GET_RESTART_AFTER_KILLED, &BundleMgrHost::HandleGetBundleRestartAfterKilled);
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     funcMap_.emplace(IBundleMgr::Message::GET_DEFAULT_APP_PROXY, &BundleMgrHost::HandleGetDefaultAppProxy);
 #endif
@@ -1769,6 +1770,23 @@ ErrCode BundleMgrHost::HandleGetIconById(MessageParcel &data, MessageParcel &rep
         label = GetIconById(bundleName, moduleName, resId, density, userId);
     }
     if (!reply.WriteString(label)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetBundleRestartAfterKilled(MessageParcel &data, MessageParcel &reply)
+{
+    std::string bundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+    APP_LOGD("HandleIsBundleRestartAfterKilled bundleName is %{public}s", bundleName.c_str());
+    bool restartAfterKilled = false;
+    ErrCode ret = GetBundleRestartAfterKilled(bundleName, userId, restartAfterKilled);
+    if (ret != ERR_OK) {
+        return ret;
+    }
+    if (!reply.WriteBool(restartAfterKilled)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }

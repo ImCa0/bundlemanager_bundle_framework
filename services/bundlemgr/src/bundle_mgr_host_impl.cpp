@@ -1609,6 +1609,17 @@ std::string BundleMgrHostImpl::GetIconById(
     return dataMgr->GetIconById(bundleName, moduleName, resId, density, userId);
 }
 
+ErrCode BundleMgrHostImpl::GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool &restartAfterKilled)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_PARSE_MISSING_BUNDLE;
+    }
+    restartAfterKilled = dataMgr->GetBundleRestartAfterKilled(bundleName, userId);
+    return ERR_OK;
+}
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 sptr<IDefaultApp> BundleMgrHostImpl::GetDefaultAppProxy()
 {

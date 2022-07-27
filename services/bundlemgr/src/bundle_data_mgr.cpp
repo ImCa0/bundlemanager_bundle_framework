@@ -3161,6 +3161,19 @@ int32_t BundleDataMgr::GetMediaFileDescriptor(const std::string &bundleName, con
     return fd;
 }
 
+bool BundleDataMgr::GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId)
+{
+    APP_LOGI("begin to GetBundleRestartAfterKilled.");
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("GetAllDependentModuleNames: bundleName not find");
+        return false;
+    }
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    return innerBundleInfo.GetRestartAfterKilled();
+}
+
 std::shared_mutex &BundleDataMgr::GetStatusCallbackMutex()
 {
     return callbackMutex_;

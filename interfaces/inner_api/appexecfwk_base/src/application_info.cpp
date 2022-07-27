@@ -101,6 +101,7 @@ const std::string APPLICATION_DESCRIPTION_RESOURCE = "descriptionResource";
 const std::string APPLICATION_MULTI_PROJECTS = "multiProjects";
 const std::string APPLICATION_CROWDTEST_DEADLINE = "crowdtestDeadline";
 const std::string RESOURCE_ID = "id";
+const std::string APPLICATION_RESTARTAFTERKILLED = "restartAfterKilled";
 }
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
