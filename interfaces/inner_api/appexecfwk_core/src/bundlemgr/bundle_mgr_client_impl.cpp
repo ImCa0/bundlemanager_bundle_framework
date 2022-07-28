@@ -256,14 +256,15 @@ bool BundleMgrClientImpl::GetResProfileByMetadata(const std::vector<Metadata> &m
     }
 
     if (metadataName.empty()) {
-        for_each(metadata.begin(), metadata.end(), [this, &resMgr, &profileInfos](const Metadata& data)->void {
+        for_each(metadata.begin(), metadata.end(),
+            [this, &resMgr, isCompressed, &profileInfos](const Metadata& data)->void {
             if (!GetResFromResMgr(data.resource, resMgr, isCompressed, profileInfos)) {
                 APP_LOGW("GetResFromResMgr failed");
             }
         });
     } else {
         for_each(metadata.begin(), metadata.end(),
-            [this, &resMgr, &metadataName, &profileInfos](const Metadata& data)->void {
+            [this, &resMgr, &metadataName, isCompressed, &profileInfos](const Metadata& data)->void {
             if ((metadataName.compare(data.name) == 0)
                 && (!GetResFromResMgr(data.resource, resMgr, isCompressed, profileInfos))) {
                 APP_LOGW("GetResFromResMgr failed");
