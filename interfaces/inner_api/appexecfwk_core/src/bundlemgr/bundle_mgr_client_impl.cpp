@@ -107,9 +107,9 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const 
 bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
     std::vector<std::string> &profileInfos) const
 {
-    std::vector<Metadata> data = hapModuleInfo.metadata;
-    std::string resourcePath = hapModuleInfo.hapPath.empty() ? hapModuleInfo.resourcePath : hapModuleInfo.hapPath;
-    if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
+    bool isCompressed = !hapModuleInfo.hapPath.empty();
+    std::string resourcePath = isCompressed ? hapModuleInfo.hapPath : hapModuleInfo.resourcePath;
+    if (!GetResProfileByMetadata(hapModuleInfo.metadata, metadataName, resourcePath, isCompressed, profileInfos)) {
         APP_LOGE("GetResProfileByMetadata failed");
         return false;
     }
@@ -123,9 +123,9 @@ bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, c
 bool BundleMgrClientImpl::GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
     std::vector<std::string> &profileInfos) const
 {
-    std::vector<Metadata> data = extensionInfo.metadata;
-    std::string resourcePath = extensionInfo.hapPath.empty() ? extensionInfo.resourcePath : extensionInfo.hapPath;
-    if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
+    bool isCompressed = !extensionInfo.hapPath.empty();
+    std::string resourcePath = isCompressed ? extensionInfo.hapPath : extensionInfo.resourcePath;
+    if (!GetResProfileByMetadata(extensionInfo.metadata, metadataName, resourcePath, isCompressed, profileInfos)) {
         APP_LOGE("GetResProfileByMetadata failed");
         return false;
     }
@@ -139,9 +139,9 @@ bool BundleMgrClientImpl::GetResConfigFile(const ExtensionAbilityInfo &extension
 bool BundleMgrClientImpl::GetResConfigFile(const AbilityInfo &abilityInfo, const std::string &metadataName,
     std::vector<std::string> &profileInfos) const
 {
-    std::vector<Metadata> data = abilityInfo.metadata;
-    std::string resourcePath = abilityInfo.hapPath.empty() ? abilityInfo.resourcePath : abilityInfo.hapPath;
-    if (!GetResProfileByMetadata(data, metadataName, resourcePath, profileInfos)) {
+    bool isCompressed = !abilityInfo.hapPath.empty();
+    std::string resourcePath = isCompressed ? abilityInfo.hapPath : abilityInfo.resourcePath;
+    if (!GetResProfileByMetadata(abilityInfo.metadata, metadataName, resourcePath, isCompressed, profileInfos)) {
         APP_LOGE("GetResProfileByMetadata failed");
         return false;
     }
@@ -257,14 +257,15 @@ bool BundleMgrClientImpl::GetResProfileByMetadata(const std::vector<Metadata> &m
 
     if (metadataName.empty()) {
         for_each(metadata.begin(), metadata.end(), [this, &resMgr, &profileInfos](const Metadata& data)->void {
-            if (!GetResFromResMgr(data.resource, resMgr, profileInfos)) {
+            if (!GetResFromResMgr(data.resource, resMgr, isCompressed, profileInfos)) {
                 APP_LOGW("GetResFromResMgr failed");
             }
         });
     } else {
         for_each(metadata.begin(), metadata.end(),
             [this, &resMgr, &metadataName, &profileInfos](const Metadata& data)->void {
-            if ((metadataName.compare(data.name) == 0) && (!GetResFromResMgr(data.resource, resMgr, profileInfos))) {
+            if ((metadataName.compare(data.name) == 0)
+                && (!GetResFromResMgr(data.resource, resMgr, isCompressed, profileInfos))) {
                 APP_LOGW("GetResFromResMgr failed");
             }
         });
