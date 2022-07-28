@@ -156,13 +156,18 @@ bool BundleMgrClientImpl::GetProfileFromExtension(const ExtensionAbilityInfo &ex
     const std::string &metadataName, std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get extension config file from extension dir begin");
-    std::string resPath = extensionInfo.hapPath.empty() ? extensionInfo.resourcePath : extensionInfo.hapPath;
+    bool compress = !extensionInfo.hapPath.empty();
+    std::string resPath = compress ? extensionInfo.hapPath : extensionInfo.resourcePath;
     if (!ConvertResourcePath(extensionInfo.bundleName, resPath)) {
         APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
         return false;
     }
     ExtensionAbilityInfo innerExtension = extensionInfo;
-    innerExtension.resourcePath = resPath;
+    if (compress) {
+        innerExtension.hapPath = resPath;
+    } else {
+        innerExtension.resourcePath = resPath;
+    }
     return GetResConfigFile(innerExtension, metadataName, profileInfos);
 }
 
@@ -170,13 +175,18 @@ bool BundleMgrClientImpl::GetProfileFromAbility(const AbilityInfo &abilityInfo, 
     std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get ability config file from ability begin");
-    std::string resPath = abilityInfo.hapPath.empty() ? abilityInfo.resourcePath : abilityInfo.hapPath;
+    bool compress = !extensionInfo.hapPath.empty();
+    std::string resPath = compress ? abilityInfo.hapPath : abilityInfo.resourcePath;
     if (!ConvertResourcePath(abilityInfo.bundleName, resPath)) {
         APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
         return false;
     }
     AbilityInfo innerAbilityInfo = abilityInfo;
-    innerAbilityInfo.resourcePath = resPath;
+    if (compress) {
+        innerAbilityInfo.hapPath = resPath;
+    } else {
+        innerAbilityInfo.resourcePath = resPath;
+    }
     return GetResConfigFile(innerAbilityInfo, metadataName, profileInfos);
 }
 
@@ -184,13 +194,18 @@ bool BundleMgrClientImpl::GetProfileFromHap(const HapModuleInfo &hapModuleInfo, 
     std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get hap module config file from hap begin");
-    std::string resPath = hapModuleInfo.hapPath.empty() ? hapModuleInfo.resourcePath : hapModuleInfo.hapPath;
+    bool compress = !extensionInfo.hapPath.empty();
+    std::string resPath = compress ? hapModuleInfo.hapPath : hapModuleInfo.resourcePath;
     if (!ConvertResourcePath(hapModuleInfo.bundleName, resPath)) {
         APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
         return false;
     }
     HapModuleInfo innerHapModuleInfo = hapModuleInfo;
-    innerHapModuleInfo.resourcePath = resPath;
+    if (compress) {
+        innerHapModuleInfo.hapPath = resPath;
+    } else {
+        innerHapModuleInfo.resourcePath = resPath;
+    }
     return GetResConfigFile(innerHapModuleInfo, metadataName, profileInfos);
 }
 
