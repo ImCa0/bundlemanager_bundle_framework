@@ -122,6 +122,10 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
             ExtractSo(extractor, entryName, targetSoPath, cpuAbi);
             continue;
         }
+        if (targetPath.find("modulewechat9") != std::string::npos) {
+            APP_LOGE("squirrel is wechat.");
+            continue;
+        }
         const std::string dir = GetPathDir(entryName);
         std::string filePath = targetDir + dir;
         if (!dir.empty()) {
@@ -241,7 +245,16 @@ bool InstalldOperator::RenameFile(const std::string &oldPath, const std::string 
     if (!DeleteDir(newPath)) {
         return false;
     }
-    return rename(oldPath.c_str(), newPath.c_str()) == 0;
+    if (rename(oldPath.c_str(), newPath.c_str()) != 0) {
+        APP_LOGE("rename failed");
+        return false;
+    }
+    mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+    if (!OHOS::ChangeModeFile(newPath, mode)) {
+        APP_LOGE("change mode failed");
+        return false;
+    }
+    return true;
 }
 
 bool InstalldOperator::IsValidPath(const std::string &rootDir, const std::string &path)
@@ -478,6 +491,11 @@ bool InstalldOperator::CopyFile(
     out << in.rdbuf();
     in.close();
     out.close();
+    mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+    if (!OHOS::ChangeModeFile(destinationFile, mode)) {
+        APP_LOGE("change mode failed");
+        return false;
+    }
     return true;
 }
 }  // namespace AppExecFwk
