@@ -175,7 +175,7 @@ bool BundleMgrClientImpl::GetProfileFromAbility(const AbilityInfo &abilityInfo, 
     std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get ability config file from ability begin");
-    bool compress = !extensionInfo.hapPath.empty();
+    bool compress = !abilityInfo.hapPath.empty();
     std::string resPath = compress ? abilityInfo.hapPath : abilityInfo.resourcePath;
     if (!ConvertResourcePath(abilityInfo.bundleName, resPath)) {
         APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
@@ -194,7 +194,7 @@ bool BundleMgrClientImpl::GetProfileFromHap(const HapModuleInfo &hapModuleInfo, 
     std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("get hap module config file from hap begin");
-    bool compress = !extensionInfo.hapPath.empty();
+    bool compress = !hapModuleInfo.hapPath.empty();
     std::string resPath = compress ? hapModuleInfo.hapPath : hapModuleInfo.resourcePath;
     if (!ConvertResourcePath(hapModuleInfo.bundleName, resPath)) {
         APP_LOGE("ConvertResourcePath failed %{public}s", resPath.c_str());
