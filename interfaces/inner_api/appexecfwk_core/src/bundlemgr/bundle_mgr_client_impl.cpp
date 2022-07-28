@@ -237,8 +237,8 @@ std::vector<std::string> BundleMgrClientImpl::GetAccessibleAppCodePaths(int32_t 
     return bundleMgr_->GetAccessibleAppCodePaths(userId);
 }
 
-bool BundleMgrClientImpl::GetResProfileByMetadata(const std::vector<Metadata> &metadata,
-    const std::string &metadataName, const std ::string &resourcePath, std::vector<std::string> &profileInfos) const
+bool BundleMgrClientImpl::GetResProfileByMetadata(const std::vector<Metadata> &metadata, const std::string &metadataName,
+    const std ::string &resourcePath, bool isCompressed, std::vector<std::string> &profileInfos) const
 {
 #ifdef GLOBAL_RESMGR_ENABLE
     if (metadata.empty()) {
@@ -307,7 +307,7 @@ std::shared_ptr<ResourceManager> BundleMgrClientImpl::InitResMgr(const std::stri
 }
 
 bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std::shared_ptr<ResourceManager> &resMgr,
-    std::vector<std::string> &profileInfos) const
+    bool isCompressed, std::vector<std::string> &profileInfos) const
 {
     APP_LOGD("GetResFromResMgr begin");
     if (resName.empty()) {
@@ -321,6 +321,22 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
         return false;
     }
     std::string profileName = resName.substr(pos + strlen(Constants::PROFILE_FILE_PREFIX));
+    // hap is compressed status, get file content.
+    if (isCompressed) {
+        std::string content;
+        if (resMgr->GetProfileByName(profileName.c_str(), content) != SUCCESS) {
+            APP_LOGE("GetProfileByName failed.");
+            return false;
+        }
+        nlohmann::json profileJson = nlohmann::json::parse(content, nullptr, false);
+        if (profileJson.is_discarded()) {
+            APP_LOGE("bad profile file");
+            return false;
+        }
+        profileInfos.emplace_back(profileJson.dump());
+        return true;
+    }
+    // hap is decompressed status, get file path then read file.
     std::string resPath;
     if (resMgr->GetProfileByName(profileName.c_str(), resPath) != SUCCESS) {
         APP_LOGE("GetResFromResMgr profileName cannot be found");
