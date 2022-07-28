@@ -27,12 +27,14 @@ declare_args() {
   bundle_framework_default_app = true
   bundle_framework_launcher = true
   bundle_framework_sandbox_app = true
+  bundle_framework_quick_fix = false
 
   ability_runtime_enable = true
   account_enable = true
   configpolicy_enable = true
   device_manager_enable = true
   global_resmgr_enable = true
+  global_i18n_enable = true
   hicollie_enable = true
   hisysevent_enable = true
   bms_rdb_enable = false
@@ -65,6 +67,10 @@ declare_args() {
     global_resmgr_enable = false
   }
 
+  if (defined(global_parts_info) && !defined(global_parts_info.global_i18n)) {
+    global_i18n_enable = false
+  }
+
   if (defined(global_parts_info) &&
       !defined(global_parts_info.hiviewdfx_hicollie_native)) {
     hicollie_enable = false
@@ -93,6 +99,7 @@ declare_args() {
   print("bundle_framework_default_app = " + "$bundle_framework_default_app")
   print("bundle_framework_launcher = " + "$bundle_framework_launcher")
   print("bundle_framework_sandbox_app = " + "$bundle_framework_sandbox_app")
+  print("bundle_framework_quick_fix = " + "$bundle_framework_quick_fix")
   print("ability_runtime_enable = " + "$ability_runtime_enable")
   print("account_enable = " + "$account_enable")
   print("configpolicy_enable = " + "$configpolicy_enable")

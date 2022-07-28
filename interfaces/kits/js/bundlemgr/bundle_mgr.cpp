@@ -19,7 +19,6 @@
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
-#include "bundle_death_recipient.h"
 #include "bundle_mgr_client.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
@@ -124,9 +123,16 @@ struct PermissionsKey {
 };
 
 static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgr_ = nullptr;
-std::mutex bundleMgrMutex_;
-
+static std::mutex bundleMgrMutex_;
+static sptr<BundleMgrDeathRecipient> bundleMgrDeathRecipient(new (std::nothrow) BundleMgrDeathRecipient());
 }  // namespace
+
+void BundleMgrDeathRecipient::OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote)
+{
+    APP_LOGD("BundleManagerService dead.");
+    std::lock_guard<std::mutex> lock(bundleMgrMutex_);
+    bundleMgr_ = nullptr;
+};
 
 AsyncWorkData::AsyncWorkData(napi_env napiEnv)
 {
@@ -169,6 +175,7 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
                 APP_LOGE("GetBundleMgr iface_cast get null");
             }
             bundleMgr_ = bundleMgr;
+            bundleMgr_->AsObject()->AddDeathRecipient(bundleMgrDeathRecipient);
         }
     }
     return bundleMgr_;
@@ -3401,6 +3408,7 @@ static void ConvertInstallResult(InstallResult &installResult)
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_GET_BUNDLEPATH_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_INVALID_BUNDLE_NAME):
+        case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_NOT_ALLOWED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_RECOVER_FAILURE_INVALID);
             installResult.resultMsg = "STATUS_RECOVER_FAILURE_INVALID";
             break;

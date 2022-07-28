@@ -60,14 +60,25 @@ public:
     static void GetPreInstallRootDirList(std::vector<std::string> &rootDirList);
     /**
      * @brief Load all preInstall infos from proFile.
-     * @return
+     * @return Returns true if get the preInstall list successfully; returns false otherwise.
      */
-    static void LoadPreInstallProFile();
+    static bool LoadPreInstallProFile();
     /**
      * @brief Clear all preInstall infos cache.
      * @return
      */
     static void ClearPreInstallCache();
+    /**
+     * @brief Get the preInstall capability.
+     * @param preBundleConfigInfo Indicates the preBundleConfigInfo.
+     * @return Returns true if get the preInstall capability successfully; returns false otherwise.
+     */
+    static bool GetPreInstallCapability(PreBundleConfigInfo &preBundleConfigInfo);
+    /**
+     * @brief Has preInstall profile or not.
+     * @return Returns result.
+     */
+    static bool HasPreInstallProfile();
 
     enum {
         BMS_START = 0,
@@ -240,12 +251,6 @@ private:
      */
     void ProcessBootBundleInstallFromScan(int32_t userId);
     /**
-     * @brief Process boot bundle install from pre bundle profile.
-     * @param userId Indicates the userId.
-     * @return
-     */
-    void ProcessBootBundleInstallFromPreBundleProFile(int32_t userId);
-    /**
      * @brief Process bundle install by scanInfos.
      * @param userId Indicates the userId.
      * @return
@@ -258,8 +263,21 @@ private:
      * @param userId Indicates userId.
      * @return
      */
-    void ProcessSystemBundleInstall(const std::string &scanDir,
-        Constants::AppType appType, int32_t userId = Constants::UNSPECIFIED_USERID);
+    void ProcessSystemBundleInstall(
+        const std::string &scanDir,
+        Constants::AppType appType,
+        int32_t userId = Constants::UNSPECIFIED_USERID);
+    /**
+     * @brief Install bundles by preScanInfo.
+     * @param preScanInfo Indicates the preScanInfo.
+     * @param appType Indicates the bundle type.
+     * @param userId Indicates userId.
+     * @return
+     */
+    void ProcessSystemBundleInstall(
+        const PreScanInfo &preScanInfo,
+        Constants::AppType appType,
+        int32_t userId = Constants::UNSPECIFIED_USERID);
     /**
      * @brief start reboot scan.
      * @return
@@ -280,11 +298,6 @@ private:
      * @return
      */
     void ProcessRebootBundleInstall();
-    /**
-     * @brief Process reboot bundle install from pre bundle profile.
-     * @return
-     */
-    void ProcessRebootBundleInstallFromPreBundleProFile();
     /**
      * @brief Process reboot bundle install by scanInfos.
      * @return
@@ -354,9 +367,15 @@ private:
      * @brief OTA Install system app and system vendor bundles.
      * @param filePaths Indicates the filePaths.
      * @param appType Indicates the bundle type.
+     * @param recoverable Indicates the bundle type.
+     * @param removable Indicates the bundle type.
      * @return Returns true if this function called successfully; returns false otherwise.
      */
-    bool OTAInstallSystemBundle(const std::vector<std::string> &filePaths, Constants::AppType appType);
+    bool OTAInstallSystemBundle(
+        const std::vector<std::string> &filePaths,
+        Constants::AppType appType,
+        bool recoverable,
+        bool removable);
     /**
      * @brief Used to determine whether the module has been installed. If the installation has
      *        been uninstalled, OTA install and upgrade will not be allowed.
@@ -384,6 +403,21 @@ private:
      * @brief Clear cache.
      */
     void ClearCache();
+    /**
+     * @brief Judge whether the preInstall app can be recovered.
+     * @param path Indicates the path.
+     * @return Returns true if the preInstall is recovable; returns false otherwise.
+     */
+    bool IsPreInstallRecoverable(const std::string &path);
+    /**
+     * @brief Judge whether the preInstall app can be removable.
+     * @param path Indicates the path.
+     * @return Returns true if the preInstall is removable; returns false otherwise.
+     */
+    bool IsPreInstallRemovable(const std::string &path);
+
+    void GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs);
+    void GetPreInstallDirFromScan(std::vector<std::string> &bundleDirs);
 
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;

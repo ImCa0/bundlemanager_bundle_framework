@@ -47,16 +47,6 @@ std::set<std::string> recoverList_;
 std::set<PreBundleConfigInfo> installListCapabilities_;
 bool hasLoadPreInstallProFile_ = false;
 
-std::string GetBundleNameFromPathStr(const std::string &str)
-{
-    auto index = str.find_last_of('/');
-    if (index != std::string::npos) {
-        return str.substr(index + 1);
-    }
-    
-    return "";
-}
-
 class InnerReceiverImpl : public StatusReceiverHost {
 public:
     InnerReceiverImpl() = default;
@@ -173,6 +163,7 @@ void BMSEventHandler::AfterBmsStart()
     ClearCache();
     if (needNotifyBundleScanStatus_) {
         DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+        ClearPreInstallCache();
     }
 }
 
@@ -198,6 +189,7 @@ bool BMSEventHandler::LoadInstallInfosFromDb()
 void BMSEventHandler::BundleBootStartEvent()
 {
     OnBundleBootStart(Constants::DEFAULT_USERID);
+    PerfProfile::GetInstance().Dump();
 }
 
 void BMSEventHandler::BundleRebootStartEvent()
@@ -269,7 +261,7 @@ ScanResultCode BMSEventHandler::ScanAndAnalyzeUserDatas(
 
         dataMgr->AddUserId(userIdInt);
         std::vector<std::string> userDataBundleNames;
-        std::string userDataDir = baseDataDir + Constants::FILE_SEPARATOR_CHAR + userId + Constants::BASE;
+        std::string userDataDir = baseDataDir + Constants::PATH_SEPARATOR + userId + Constants::BASE;
         if (!ScanDir(userDataDir, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, userDataBundleNames)) {
             APP_LOGD("Check the user installation directory(%{public}s) failed", userDataDir.c_str());
             continue;
@@ -345,7 +337,10 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
     GetPreInstallDir(preInstallDirs);
     for (const auto &preInstallDir : preInstallDirs) {
         std::vector<std::string> filePaths { preInstallDir };
-        if (!OTAInstallSystemBundle(filePaths, Constants::AppType::SYSTEM_APP)) {
+        bool recoverable = IsPreInstallRecoverable(preInstallDir);
+        bool removable = IsPreInstallRemovable(preInstallDir);
+        if (!OTAInstallSystemBundle(
+            filePaths, Constants::AppType::SYSTEM_APP, recoverable, removable)) {
             APP_LOGE("Reinstall bundle(%{public}s) error.", preInstallDir.c_str());
             continue;
         }
@@ -458,6 +453,10 @@ void BMSEventHandler::GetPreInstallRootDirList(std::vector<std::string> &rootDir
 
 void BMSEventHandler::ClearPreInstallCache()
 {
+    if (!hasLoadPreInstallProFile_) {
+        return;
+    }
+
     installList_.clear();
     uninstallList_.clear();
     recoverList_.clear();
@@ -465,17 +464,17 @@ void BMSEventHandler::ClearPreInstallCache()
     hasLoadPreInstallProFile_ = false;
 }
 
-void BMSEventHandler::LoadPreInstallProFile()
+bool BMSEventHandler::LoadPreInstallProFile()
 {
     if (hasLoadPreInstallProFile_) {
-        return;
+        return !installList_.empty();
     }
 
     std::vector<std::string> rootDirList;
     GetPreInstallRootDirList(rootDirList);
     if (rootDirList.empty()) {
         APP_LOGE("dirList is empty");
-        return;
+        return false;
     }
 
     for (const auto &rootDir : rootDirList) {
@@ -483,6 +482,12 @@ void BMSEventHandler::LoadPreInstallProFile()
     }
 
     hasLoadPreInstallProFile_ = true;
+    return !installList_.empty();
+}
+
+bool BMSEventHandler::HasPreInstallProfile()
+{
+    return !installList_.empty();
 }
 
 void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
@@ -499,23 +504,34 @@ void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
 void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs)
 {
 #ifdef USE_PRE_BUNDLE_PROFILE
-    LoadPreInstallProFile();
+    if (LoadPreInstallProFile()) {
+        GetPreInstallDirFromLoadProFile(bundleDirs);
+        return;
+    }
+#endif
+
+    GetPreInstallDirFromScan(bundleDirs);
+}
+
+void BMSEventHandler::GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs)
+{
     for (const auto &installInfo : installList_) {
-        std::string installBundleName = GetBundleNameFromPathStr(installInfo.bundleDir);
-        if (uninstallList_.find(installBundleName) != uninstallList_.end()) {
-            APP_LOGW("bundle(%{public}s) not allowed installed", installBundleName.c_str());
+        if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
+            APP_LOGW("bundle(%{public}s) not allowed installed", installInfo.bundleDir.c_str());
             continue;
         }
 
         bundleDirs.emplace_back(installInfo.bundleDir);
     }
-#else
+}
+
+void BMSEventHandler::GetPreInstallDirFromScan(std::vector<std::string> &bundleDirs)
+{
     std::list<std::string> scanbundleDirs;
     GetBundleDirFromScan(scanbundleDirs);
     for (const auto &scanbundleDir : scanbundleDirs) {
         bundleDirs.emplace_back(scanbundleDir);
     }
-#endif
 }
 
 void BMSEventHandler::AnalyzeHaps(
@@ -670,11 +686,14 @@ bool BMSEventHandler::ScanDir(
 void BMSEventHandler::OnBundleBootStart(int32_t userId)
 {
 #ifdef USE_PRE_BUNDLE_PROFILE
-    ProcessBootBundleInstallFromPreBundleProFile(userId);
-#else
-    ProcessBootBundleInstallFromScan(userId);
+    if (LoadPreInstallProFile()) {
+        APP_LOGD("Process boot bundle install from pre bundle proFile");
+        InnerProcessBootPreBundleProFileInstall(userId);
+        return;
+    }
 #endif
-    PerfProfile::GetInstance().Dump();
+
+    ProcessBootBundleInstallFromScan(userId);
 }
 
 void BMSEventHandler::ProcessBootBundleInstallFromScan(int32_t userId)
@@ -719,25 +738,35 @@ void BMSEventHandler::ProcessScanDir(const std::string &dir, std::list<std::stri
     }
 }
 
-void BMSEventHandler::ProcessBootBundleInstallFromPreBundleProFile(int32_t userId)
-{
-    APP_LOGD("Process boot bundle install from pre bundle proFile");
-    LoadPreInstallProFile();
-    InnerProcessBootPreBundleProFileInstall(userId);
-}
-
 void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
 {
     for (const auto &installInfo : installList_) {
         APP_LOGD("Inner process boot preBundle proFile install %{public}s", installInfo.ToString().c_str());
-        std::string installBundleName = GetBundleNameFromPathStr(installInfo.bundleDir);
-        if (uninstallList_.find(installBundleName) != uninstallList_.end()) {
-            APP_LOGW("bundle(%{public}s) not allowed installed when boot", installBundleName.c_str());
+        if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
+            APP_LOGW("bundle(%{public}s) not allowed installed when boot", installInfo.bundleDir.c_str());
             continue;
         }
 
         ProcessSystemBundleInstall(
-            installInfo.bundleDir, Constants::AppType::SYSTEM_APP, userId);
+            installInfo, Constants::AppType::SYSTEM_APP, userId);
+    }
+}
+
+void BMSEventHandler::ProcessSystemBundleInstall(
+    const PreScanInfo &preScanInfo, Constants::AppType appType, int32_t userId)
+{
+    APP_LOGD("Process system bundle install by bundleDir(%{public}s)", preScanInfo.bundleDir.c_str());
+    InstallParam installParam;
+    installParam.userId = userId;
+    installParam.isPreInstallApp = true;
+    installParam.noSkipsKill = false;
+    installParam.needSendEvent = false;
+    installParam.recoverable = IsPreInstallRecoverable(preScanInfo.bundleDir);
+    installParam.removable = preScanInfo.removable;
+    installParam.needSavePreInstallInfo = true;
+    SystemBundleInstaller installer;
+    if (!installer.InstallSystemBundle(preScanInfo.bundleDir, installParam, appType)) {
+        APP_LOGW("Install System app:%{public}s error", preScanInfo.bundleDir.c_str());
     }
 }
 
@@ -745,8 +774,16 @@ void BMSEventHandler::ProcessSystemBundleInstall(
     const std::string &bundleDir, Constants::AppType appType, int32_t userId)
 {
     APP_LOGD("Process system bundle install by bundleDir(%{public}s)", bundleDir.c_str());
+    InstallParam installParam;
+    installParam.userId = userId;
+    installParam.isPreInstallApp = true;
+    installParam.noSkipsKill = false;
+    installParam.needSendEvent = false;
+    installParam.recoverable = true;
+    installParam.removable = false;
+    installParam.needSavePreInstallInfo = true;
     SystemBundleInstaller installer;
-    if (!installer.InstallSystemBundle(bundleDir, appType, userId)) {
+    if (!installer.InstallSystemBundle(bundleDir, installParam, appType)) {
         APP_LOGW("Install System app:%{public}s error", bundleDir.c_str());
     }
 }
@@ -802,17 +839,13 @@ void BMSEventHandler::ProcessRebootBundleInstall()
 {
     APP_LOGD("Process reboot bundle install start");
 #ifdef USE_PRE_BUNDLE_PROFILE
-    ProcessRebootBundleInstallFromPreBundleProFile();
-#else
-    ProcessRebootBundleInstallFromScan();
+    if (LoadPreInstallProFile()) {
+        ProcessReBootPreBundleProFileInstall();
+        return;
+    }
 #endif
-}
 
-void BMSEventHandler::ProcessRebootBundleInstallFromPreBundleProFile()
-{
-    APP_LOGD("Process reboot bundle install from pre bundle proFile");
-    LoadPreInstallProFile();
-    ProcessReBootPreBundleProFileInstall();
+    ProcessRebootBundleInstallFromScan();
 }
 
 void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
@@ -820,9 +853,8 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
     std::list<std::string> bundleDirs;
     for (const auto &installInfo : installList_) {
         APP_LOGD("Process reboot preBundle proFile install %{public}s", installInfo.ToString().c_str());
-        std::string installBundleName = GetBundleNameFromPathStr(installInfo.bundleDir);
-        if (uninstallList_.find(installBundleName) != uninstallList_.end()) {
-            APP_LOGW("bundle(%{public}s) not allowed installed when reboot", installBundleName.c_str());
+        if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
+            APP_LOGW("bundle(%{public}s) not allowed installed when reboot", installInfo.bundleDir.c_str());
             continue;
         }
 
@@ -851,6 +883,8 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
 
     for (auto &scanPathIter : scanPathList) {
         APP_LOGD("reboot scan bundle path: %{public}s ", scanPathIter.c_str());
+        bool recoverable = IsPreInstallRecoverable(scanPathIter);
+        bool removable = IsPreInstallRemovable(scanPathIter);
         std::unordered_map<std::string, InnerBundleInfo> infos;
         if (!ParseHapFiles(scanPathIter, infos) || infos.empty()) {
             APP_LOGE("obtain bundleinfo failed : %{public}s ", scanPathIter.c_str());
@@ -865,7 +899,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             APP_LOGD("OTA Install new bundle(%{public}s) by path(%{private}s).",
                 bundleName.c_str(), scanPathIter.c_str());
             std::vector<std::string> filePaths { scanPathIter };
-            if (!OTAInstallSystemBundle(filePaths, appType)) {
+            if (!OTAInstallSystemBundle(filePaths, appType, recoverable, removable)) {
                 APP_LOGE("OTA Install new bundle(%{public}s) error.", bundleName.c_str());
             }
 
@@ -928,7 +962,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             continue;
         }
 
-        if (!OTAInstallSystemBundle(filePaths, appType)) {
+        if (!OTAInstallSystemBundle(filePaths, appType, recoverable, removable)) {
             APP_LOGE("OTA bundle(%{public}s) failed", bundleName.c_str());
         }
     }
@@ -1069,15 +1103,26 @@ bool BMSEventHandler::HasModuleSavedInPreInstalledDb(
 }
 
 bool BMSEventHandler::OTAInstallSystemBundle(
-    const std::vector<std::string> &filePaths, Constants::AppType appType)
+    const std::vector<std::string> &filePaths,
+    Constants::AppType appType,
+    bool recoverable,
+    bool removable)
 {
     if (filePaths.empty()) {
         APP_LOGE("File path is empty");
         return false;
     }
 
+    InstallParam installParam;
+    installParam.isPreInstallApp = true;
+    installParam.noSkipsKill = false;
+    installParam.needSendEvent = false;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    installParam.recoverable = recoverable;
+    installParam.removable = removable;
+    installParam.needSavePreInstallInfo = true;
     SystemBundleInstaller installer;
-    return installer.OTAInstallSystemBundle(filePaths, appType);
+    return installer.OTAInstallSystemBundle(filePaths, installParam, appType);
 }
 
 bool BMSEventHandler::CheckAndParseHapFiles(
@@ -1159,6 +1204,81 @@ bool BMSEventHandler::ParseHapFiles(
         return false;
     }
 
+    return true;
+}
+
+bool BMSEventHandler::IsPreInstallRecoverable(const std::string &path)
+{
+#ifdef USE_PRE_BUNDLE_PROFILE
+    if (!HasPreInstallProfile()) {
+        return true;
+    }
+
+    if (!hasLoadPreInstallProFile_) {
+        APP_LOGE("Not load preInstall proFile or release.");
+        return false;
+    }
+
+    if (path.empty() || recoverList_.empty()) {
+        APP_LOGE("path or recoverList is empty.");
+        return false;
+    }
+
+    return recoverList_.find(path) != recoverList_.end();
+#else
+    return true;
+#endif
+}
+
+bool BMSEventHandler::IsPreInstallRemovable(const std::string &path)
+{
+#ifdef USE_PRE_BUNDLE_PROFILE
+    if (!HasPreInstallProfile()) {
+        return false;
+    }
+
+    if (!hasLoadPreInstallProFile_) {
+        APP_LOGE("Not load preInstall proFile or release.");
+        return false;
+    }
+
+    if (path.empty() || installList_.empty()) {
+        APP_LOGE("path or installList is empty.");
+        return false;
+    }
+
+    for (const auto &installInfo : installList_) {
+        if (installInfo.bundleDir == path) {
+            return installInfo.removable;
+        }
+    }
+
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool BMSEventHandler::GetPreInstallCapability(PreBundleConfigInfo &preBundleConfigInfo)
+{
+    if (!hasLoadPreInstallProFile_) {
+        APP_LOGE("Not load preInstall proFile or release.");
+        return false;
+    }
+
+    if (preBundleConfigInfo.bundleName.empty() || installListCapabilities_.empty()) {
+        APP_LOGE("BundleName or installListCapabilities is empty.");
+        return false;
+    }
+
+    auto iter = installListCapabilities_.find(preBundleConfigInfo);
+    if (iter == installListCapabilities_.end()) {
+        APP_LOGE("BundleName(%{public}s) no has preinstall capability.",
+            preBundleConfigInfo.bundleName.c_str());
+        return false;
+    }
+
+    preBundleConfigInfo = *iter;
     return true;
 }
 }  // namespace AppExecFwk

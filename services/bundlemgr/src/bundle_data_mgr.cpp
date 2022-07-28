@@ -19,7 +19,7 @@
 #include <cinttypes>
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-#include "installd/installd_operator.h"
+#include "installd_client.h"
 #include "os_account_info.h"
 #endif
 #include "account_helper.h"
@@ -35,42 +35,20 @@
 #include "bundle_mgr_service.h"
 #include "bundle_status_callback_death_recipient.h"
 #include "bundle_util.h"
-#include "common_event_manager.h"
-#include "common_event_support.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
+#ifdef GLOBAL_I18_ENABLE
+#include "locale_config.h"
+#endif
 #include "nlohmann/json.hpp"
 #include "free_install_params.h"
 #include "singleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace {
-static const std::unordered_map<NotifyType, std::string> COMMON_EVENT_MAP = {
-    { NotifyType::INSTALL, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_ADDED },
-    { NotifyType::UNINSTALL_BUNDLE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED },
-    { NotifyType::UNINSTALL_MODULE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED },
-    { NotifyType::UPDATE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED },
-    { NotifyType::ABILITY_ENABLE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED },
-    { NotifyType::APPLICATION_ENABLE, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED },
-    { NotifyType::BUNDLE_DATA_CLEARED, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_DATA_CLEARED },
-    { NotifyType::BUNDLE_CACHE_CLEARED, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CACHE_CLEARED },
-};
-
-const std::string GetCommonEventData(const NotifyType type)
-{
-    auto iter = COMMON_EVENT_MAP.find(type);
-    if (iter == COMMON_EVENT_MAP.end()) {
-        APP_LOGW("event type error");
-        return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
-    }
-    return iter->second;
-}
-}
-
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -386,9 +364,11 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         || statusItem->second == InstallState::USER_CHANGE) {
         APP_LOGD("begin to update, bundleName : %{public}s, moduleName : %{public}s",
             bundleName.c_str(), newInfo.GetCurrentModulePackage().c_str());
+        bool isOldInfoHasEntry = oldInfo.HasEntry();
+        oldInfo.UpdateModuleInfo(newInfo);
         // 1.exist entry, update entry.
         // 2.only exist feature, update feature.
-        if (newInfo.HasEntry() || !oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree()) {
+        if (newInfo.HasEntry() || !isOldInfoHasEntry || oldInfo.GetEntryInstallationFree()) {
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
             oldInfo.SetAppType(newInfo.GetAppType());
@@ -398,7 +378,6 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         }
         oldInfo.SetAppCrowdtestDeadline(newInfo.GetAppCrowdtestDeadline());
         oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
-        oldInfo.UpdateModuleInfo(newInfo);
         oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         if (!dataStorage_->SaveStorageBundleInfo(oldInfo)) {
             APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
@@ -591,6 +570,7 @@ bool BundleDataMgr::QueryAbilityInfoWithFlags(const std::optional<AbilityInfo> &
     APP_LOGD("begin to QueryAbilityInfoWithFlags.");
     if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_SYSTEMAPP_ONLY) == GET_ABILITY_INFO_SYSTEMAPP_ONLY &&
         !innerBundleInfo.IsSystemApp()) {
+        APP_LOGE("no system app ability info for this calling");
         return false;
     }
     if (!(static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_DISABLE)) {
@@ -1199,24 +1179,19 @@ bool BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &inne
 int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
 {
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
-    int64_t curSize = 0;
     int64_t spaceSize = 0;
-    BundleInfo bundleInfo;
-
-    if (userId != Constants::INVALID_USERID
-        && GetBundleInfo(bundleName, GET_ALL_APPLICATION_INFO, bundleInfo, userId) == true) {
-        if (!bundleInfo.applicationInfo.codePath.empty()) {
-            curSize = InstalldOperator::GetDiskUsage(bundleInfo.applicationInfo.codePath);
-            spaceSize += curSize;
-            APP_LOGI("Code %{public}s:%{public}" PRId64, bundleInfo.applicationInfo.codePath.c_str(), curSize);
-        }
-        if (!bundleInfo.applicationInfo.dataDir.empty()) {
-            curSize = InstalldOperator::GetDiskUsage(bundleInfo.applicationInfo.dataDir);
-            spaceSize += curSize;
-            APP_LOGI("Data %{public}s:%{public}" PRId64, bundleInfo.applicationInfo.dataDir.c_str(), curSize);
-        }
+    if (userId == Constants::INVALID_USERID) {
+        APP_LOGE("userId is invalid");
+        return spaceSize;
     }
-
+    std::vector<int64_t> bundleStats;
+    if (InstalldClient::GetInstance()->GetBundleStats(bundleName, userId, bundleStats) != ERR_OK) {
+        APP_LOGE("GetBundleStats: bundleName: %{public}s failed", bundleName.c_str());
+        return spaceSize;
+    }
+    for (const auto &size : bundleStats) {
+        spaceSize += size;
+    }
     APP_LOGI("%{public}s spaceSize:%{public}" PRId64, bundleName.c_str(), spaceSize);
     return spaceSize;
 }
@@ -1225,29 +1200,18 @@ int64_t BundleDataMgr::GetAllFreeInstallBundleSpaceSize() const
 {
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
     int64_t allSize = 0;
-    int64_t curSize = 0;
     std::vector<BundleInfo> bundleInfos;
 
-    if (userId != Constants::INVALID_USERID
-        && GetBundleInfos(GET_ALL_APPLICATION_INFO, bundleInfos, userId) == true) {
+    if (userId != Constants::INVALID_USERID && GetBundleInfos(GET_ALL_APPLICATION_INFO, bundleInfos, userId) == true) {
         for (const auto &item : bundleInfos) {
-            APP_LOGI("%{public}s freeInstall:%{public}d", item.name.c_str(), item.applicationInfo.isFreeInstallApp);
+            APP_LOGD("%{public}s freeInstall:%{public}d", item.name.c_str(), item.applicationInfo.isFreeInstallApp);
             if (item.applicationInfo.isFreeInstallApp) {
-                if (!item.applicationInfo.codePath.empty()) {
-                    curSize = InstalldOperator::GetDiskUsage(item.applicationInfo.codePath);
-                    allSize += curSize;
-                    APP_LOGI("Code %{public}s:%{public}" PRId64, item.applicationInfo.codePath.c_str(), curSize);
-                }
-                if (!item.applicationInfo.dataDir.empty()) {
-                    curSize = InstalldOperator::GetDiskUsage(item.applicationInfo.dataDir);
-                    allSize += curSize;
-                    APP_LOGI("Data %{public}s:%{public}" PRId64, item.applicationInfo.dataDir.c_str(), curSize);
-                }
+                allSize += GetBundleSpaceSize(item.name);
             }
         }
     }
 
-    APP_LOGI("All sfreeInstall:%{public}" PRId64, allSize);
+    APP_LOGI("All freeInstall app size:%{public}" PRId64, allSize);
     return allSize;
 }
 #endif
@@ -1342,14 +1306,13 @@ std::string BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const 
     if ((*ability).labelId == 0) {
         return (*ability).label;
     }
-    std::string abilityLabel;
-    BundleInfo bundleInfo;
-    innerBundleInfo.GetBundleInfo(0, bundleInfo, GetUserIdByCallingUid());
-    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, GetUserId());
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
         return Constants::EMPTY_STRING;
     }
+    std::string abilityLabel;
     OHOS::Global::Resource::RState errval =
         resourceManager->GetStringById(static_cast<uint32_t>((*ability).labelId), abilityLabel);
     if (errval != OHOS::Global::Resource::RState::SUCCESS) {
@@ -1791,7 +1754,7 @@ std::shared_ptr<BundleSandboxAppHelper> BundleDataMgr::GetSandboxAppHelper() con
 bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
     APP_LOGD("RegisterBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
-    std::lock_guard<std::mutex> lock(callbackMutex_);
+    std::unique_lock<std::shared_mutex> lock(callbackMutex_);
     callbackList_.emplace_back(bundleStatusCallback);
     if (bundleStatusCallback->AsObject() != nullptr) {
         sptr<BundleStatusCallbackDeathRecipient> deathRecipient =
@@ -1808,7 +1771,7 @@ bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallbac
 bool BundleDataMgr::ClearBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
     APP_LOGD("ClearBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
-    std::lock_guard<std::mutex> lock(callbackMutex_);
+    std::unique_lock<std::shared_mutex> lock(callbackMutex_);
     callbackList_.erase(std::remove_if(callbackList_.begin(),
         callbackList_.end(),
         [&](const sptr<IBundleStatusCallback> &callback) {
@@ -1820,7 +1783,7 @@ bool BundleDataMgr::ClearBundleStatusCallback(const sptr<IBundleStatusCallback> 
 
 bool BundleDataMgr::UnregisterBundleStatusCallback()
 {
-    std::lock_guard<std::mutex> lock(callbackMutex_);
+    std::unique_lock<std::shared_mutex> lock(callbackMutex_);
     callbackList_.clear();
     return true;
 }
@@ -1990,46 +1953,6 @@ bool BundleDataMgr::RestoreUidAndGid()
             }
         }
     }
-    return true;
-}
-
-bool BundleDataMgr::NotifyBundleStatus(const std::string& bundleName, const std::string& modulePackage,
-    const std::string& abilityName, const ErrCode resultCode, const NotifyType type, const int32_t& uid)
-{
-    APP_LOGD("notify type %{public}d with %{public}d for %{public}s-%{public}s in %{public}s", type, resultCode,
-        modulePackage.c_str(), abilityName.c_str(), bundleName.c_str());
-    uint8_t installType = [&]() -> uint8_t {
-        if ((type == NotifyType::UNINSTALL_BUNDLE) || (type == NotifyType::UNINSTALL_MODULE)) {
-            return static_cast<uint8_t>(InstallType::UNINSTALL_CALLBACK);
-        }
-        return static_cast<uint8_t>(InstallType::INSTALL_CALLBACK);
-    }();
-    {
-        std::lock_guard<std::mutex> lock(callbackMutex_);
-        for (const auto& callback : callbackList_) {
-            if (callback->GetBundleName() == bundleName) {
-                // if the msg needed, it could convert in the proxy node
-                callback->OnBundleStateChanged(installType, resultCode, Constants::EMPTY_STRING, bundleName);
-            }
-        }
-    }
-
-    if (resultCode != ERR_OK) {
-        return true;
-    }
-    std::string eventData = GetCommonEventData(type);
-    APP_LOGD("will send event data %{public}s", eventData.c_str());
-    Want want;
-    want.SetAction(eventData);
-    ElementName element;
-    element.SetBundleName(bundleName);
-    element.SetAbilityName(abilityName);
-    want.SetElement(element);
-    want.SetParam(Constants::UID, uid);
-    want.SetParam(Constants::USER_ID, GetUserIdByUid(uid));
-    want.SetParam(Constants::ABILITY_NAME, abilityName);
-    EventFwk::CommonEventData commonData { want };
-    EventFwk::CommonEventManager::PublishCommonEvent(commonData);
     return true;
 }
 
@@ -2847,22 +2770,88 @@ void BundleDataMgr::GetAllUriPrefix(std::vector<std::string> &uriPrefixList, int
     }
 }
 
+std::string BundleDataMgr::GetStringById(
+    const std::string &bundleName, const std::string &moduleName, uint32_t resId, int32_t userId)
+{
+    APP_LOGD("GetStringById:%{public}s , %{public}s, %{public}d", bundleName.c_str(), moduleName.c_str(), resId);
+#ifdef GLOBAL_RESMGR_ENABLE
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, userId);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return Constants::EMPTY_STRING;
+    }
+    std::string label;
+    OHOS::Global::Resource::RState errValue = resourceManager->GetStringById(resId, label);
+    if (errValue != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetStringById failed");
+        return Constants::EMPTY_STRING;
+    }
+    return label;
+#else
+    APP_LOGW("GLOBAL_RESMGR_ENABLE is false");
+    return Constants::EMPTY_STRING;
+#endif
+}
+
+std::string BundleDataMgr::GetIconById(
+    const std::string &bundleName, const std::string &moduleName, uint32_t resId, uint32_t density, int32_t userId)
+{
+    APP_LOGI("GetIconById bundleName:%{public}s, moduleName:%{public}s, resId:%{public}d, density:%{public}d",
+        bundleName.c_str(), moduleName.c_str(), resId, density);
+#ifdef GLOBAL_RESMGR_ENABLE
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, userId);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return Constants::EMPTY_STRING;
+    }
+    std::string base64;
+    OHOS::Global::Resource::RState errValue = resourceManager->GetMediaBase64ByIdData(resId, density, base64);
+    if (errValue != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetIconById failed");
+        return Constants::EMPTY_STRING;
+    }
+    return base64;
+#else
+    APP_LOGW("GLOBAL_RESMGR_ENABLE is false");
+    return Constants::EMPTY_STRING;
+#endif
+}
+
 #ifdef GLOBAL_RESMGR_ENABLE
 std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
-    const AppExecFwk::BundleInfo &bundleInfo) const
+    const std::string &bundleName, const std::string &moduleName, int32_t userId) const
 {
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+    if (!GetInnerBundleInfoWithFlags(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, innerBundleInfo, userId)) {
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+        return nullptr;
+    }
+    BundleInfo bundleInfo;
+    innerBundleInfo.GetBundleInfo(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId);
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
-    for (auto moduleResPath : bundleInfo.moduleResPaths) {
+    for (auto hapModuleInfo : bundleInfo.hapModuleInfos) {
+        std::string moduleResPath;
+        if (moduleName.empty() || moduleName == hapModuleInfo.moduleName) {
+            moduleResPath = hapModuleInfo.resourcePath;
+        }
         if (!moduleResPath.empty()) {
             APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{private}s", moduleResPath.c_str());
             if (!resourceManager->AddResource(moduleResPath.c_str())) {
-                APP_LOGE("DistributedBms::InitResourceManager AddResource failed");
+                APP_LOGW("DistributedBms::InitResourceManager AddResource failed");
             }
         }
     }
 
     std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
-    resConfig->SetLocaleInfo("zh", "Hans", "CN");
+#ifdef GLOBAL_I18_ENABLE
+    std::string language = Global::I18n::LocaleConfig::GetSystemLanguage();
+    std::string locale = Global::I18n::LocaleConfig::GetSystemLocale();
+    std::string region = Global::I18n::LocaleConfig::GetSystemRegion();
+    resConfig->SetLocaleInfo(language.c_str(), locale.c_str(), region.c_str());
+#endif
     resourceManager->UpdateResConfig(*resConfig);
     return resourceManager;
 }
@@ -3151,10 +3140,8 @@ int32_t BundleDataMgr::GetMediaFileDescriptor(const std::string &bundleName, con
         APP_LOGE("abilityName:%{public}s not find", abilityName.c_str());
         return fd;
     }
-    BundleInfo bundleInfo;
-    int32_t flags = fd;
-    infoItem->second.GetBundleInfo(flags, bundleInfo, GetUserId());
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = GetResourceManager(bundleInfo);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, GetUserId());
     if (resourceManager == nullptr) {
         APP_LOGE("InitResourceManager failed");
         return fd;
@@ -3172,6 +3159,16 @@ int32_t BundleDataMgr::GetMediaFileDescriptor(const std::string &bundleName, con
         APP_LOGE("create file descriptor failed");
     }
     return fd;
+}
+
+std::shared_mutex &BundleDataMgr::GetStatusCallbackMutex()
+{
+    return callbackMutex_;
+}
+
+std::vector<sptr<IBundleStatusCallback>> BundleDataMgr::GetCallBackList() const
+{
+    return callbackList_;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

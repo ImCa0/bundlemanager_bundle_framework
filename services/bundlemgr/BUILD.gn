@@ -21,6 +21,7 @@ config("bundlemgr_common_config") {
     "include/default_app",
     "include/free_install",
     "include/distributed_manager",
+    "include/quick_fix",
     "include/sandbox_app",
     "//utils/system/safwk/native/include",
   ]
@@ -67,8 +68,8 @@ ohos_source_set("parser_common") {
 
   external_deps = [
     "bundle_framework:appexecfwk_base",
+    "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
-    "utils_base:utils",
   ]
 
   part_name = "bundle_framework"
@@ -80,8 +81,8 @@ ohos_source_set("rpcid_decode") {
   sources = [ "src/rpcid_decode/syscap_tool.c" ]
 
   external_deps = [
+    "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
-    "utils_base:utils",
   ]
 
   part_name = "bundle_framework"
@@ -117,10 +118,10 @@ ohos_source_set("bundle_parser") {
     "ability_base:want",
     "access_token:libaccesstoken_sdk",
     "bundle_framework:appexecfwk_base",
+    "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_single",
-    "utils_base:utils",
   ]
 
   part_name = "bundle_framework"
@@ -143,6 +144,7 @@ ohos_shared_library("libbms") {
 
   sources = [
     "src/account_helper.cpp",
+    "src/bundle_common_event_mgr.cpp",
     "src/bundle_data_mgr.cpp",
     "src/bundle_data_storage.cpp",
     "src/bundle_data_storage_database.cpp",
@@ -168,7 +170,19 @@ ohos_shared_library("libbms") {
   ]
 
   configs = [ ":bundlemgr_common_config" ]
-  cflags = []
+  cflags = [
+    "-fvisibility=hidden",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-Wno-non-c-typedef-for-linkage",
+    "-Os",
+  ]
+
+  cflags_cc = [
+    "-fvisibility-inlines-hidden",
+    "-Wno-non-c-typedef-for-linkage",
+    "-Os",
+  ]
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
@@ -186,7 +200,7 @@ ohos_shared_library("libbms") {
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "common_event_service:cesfwk_innerkits",
-    "device_profile_core:distributed_device_profile_client",
+    "device_info_manager:distributed_device_profile_client",
     "distributeddatamgr:distributeddata_inner",
     "eventhandler:libeventhandler",
     "hitrace_native:hitrace_meter",
@@ -217,7 +231,6 @@ ohos_shared_library("libbms") {
     sources += aging
     sources += free_install
     sources += distributed_manager
-    sources += [ "src/installd/installd_operator.cpp" ]
     external_deps += [
       "ability_runtime:ability_manager",
       "ability_runtime:app_manager",
@@ -234,6 +247,11 @@ ohos_shared_library("libbms") {
     defines += [ "BUNDLE_FRAMEWORK_DEFAULT_APP" ]
   }
 
+  if (bundle_framework_quick_fix) {
+    sources += quick_fix
+    defines += [ "BUNDLE_FRAMEWORK_QUICK_FIX" ]
+  }
+
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
@@ -248,6 +266,11 @@ ohos_shared_library("libbms") {
   if (global_resmgr_enable) {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]
     external_deps += [ "resource_management:global_resmgr" ]
+  }
+
+  if (global_i18n_enable) {
+    defines += [ "GLOBAL_I18_ENABLE" ]
+    external_deps += [ "i18n:intl_util" ]
   }
 
   if (hicollie_enable) {
