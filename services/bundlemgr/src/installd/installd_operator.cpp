@@ -254,6 +254,7 @@ bool InstalldOperator::RenameFile(const std::string &oldPath, const std::string 
         APP_LOGE("change mode failed");
         return false;
     }
+    return true;
 }
 
 bool InstalldOperator::IsValidPath(const std::string &rootDir, const std::string &path)
