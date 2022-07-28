@@ -1547,6 +1547,11 @@ public:
         baseApplicationInfo_->restartAfterKilled = restartAfterKilled;
     }
 
+    bool GetRestartAfterKilled() const
+    {
+        return baseApplicationInfo_->restartAfterKilled;
+    }
+
     void SetUsePrivilegeExtension(bool usePrivilegeExtension)
     {
         baseApplicationInfo_->usePrivilegeExtension = usePrivilegeExtension;

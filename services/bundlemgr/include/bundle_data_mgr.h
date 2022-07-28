@@ -709,6 +709,8 @@ public:
     std::string GetIconById(
         const std::string &bundleName, const std::string &moduleName, uint32_t resId, uint32_t density, int32_t userId);
 
+    bool GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId);
+
 private:
     /**
      * @brief Init transferStates.

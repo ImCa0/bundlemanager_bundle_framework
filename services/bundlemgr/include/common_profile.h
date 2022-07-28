@@ -49,6 +49,7 @@ constexpr const char* BUNDLE_APP_PROFILE_KEY_SINGLETON = "singleton";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_REMOVABLE = "removable";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_USER_DATA_CLEARABLE = "userDataClearable";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_TARGETET_BUNDLE_LIST = "targetBundleList";
+constexpr const char* BUNDLE_APP_PROFILE_KEY_RESTART_AFTER_KILLED = "restartAfterKilled";
 // sub BUNDLE_APP_PROFILE_KEY_VERSION
 constexpr const char* BUNDLE_APP_PROFILE_KEY_CODE = "code";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
@@ -336,6 +337,7 @@ constexpr const char* APP_SMART_VISION = "smartVision";
 constexpr const char* APP_ROUTER = "router";
 constexpr const char* APP_ACCESSIBLE = "accessible";
 constexpr const char* APP_TARGETBUNDLELIST = "targetBundleList";
+constexpr const char* APP_RESTART_AFTERKILLED = "restartAfterKilled";
 constexpr const char* APP_MULTI_PROJECTS = "multiProjects";
 // module
 constexpr const char* MODULE_NAME = "name";

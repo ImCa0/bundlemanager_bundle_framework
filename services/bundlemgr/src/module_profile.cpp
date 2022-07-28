@@ -237,6 +237,7 @@ struct App {
     std::vector<std::string> targetBundleList;
     std::map<std::string, DeviceConfig> deviceConfigs;
     bool multiProjects = false;
+    bool restartAfterKilled = false;
 };
 
 struct Module {
@@ -1062,6 +1063,14 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APP_RESTART_AFTERKILLED,
+        app.restartAfterKilled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1417,6 +1426,9 @@ bool ToApplicationInfo(const Profile::ModuleJson &moduleJson, ApplicationInfo &a
             applicationInfo.removable = false;
         }
         applicationInfo.accessible = app.accessible;
+    }
+    if (applicationInfo.isSystemApp) {
+        applicationInfo.restartAfterKilled = app.restartAfterKilled;
     }
 
     applicationInfo.apiReleaseType = app.apiReleaseType;

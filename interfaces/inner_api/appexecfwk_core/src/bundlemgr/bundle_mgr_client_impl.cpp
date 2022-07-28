@@ -482,6 +482,21 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
     return bundleMgr_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
 }
 
+ErrCode BundleMgrClientImpl::GetBundleRestartAfterKilled(const std::string &bundleName, int32_t userId, bool &restartAfterKilled)
+{
+    APP_LOGI("GetBundleRestartAfterKilled begin");
+    if (bundleName.empty()) {
+        APP_LOGE("GetBundleRestartAfterKilled params are invalid");
+        return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
+    }
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("failed to connect");
+        return ERR_APPEXECFWK_FAILED_GET_REMOTE_PROXY;
+    }
+    return bundleMgr_->GetBundleRestartAfterKilled(bundleName, userId, restartAfterKilled);
+}
+
 ErrCode BundleMgrClientImpl::Connect()
 {
     APP_LOGI("connect begin");
