@@ -21,6 +21,7 @@ config("tools_bm_config") {
     "${common_path}/log/include",
     "${kits_path}/js/bundlemgr",
     "//utils/system/safwk/native/include",
+    "${appexecfwk_path}/services/bundlemgr/include",
   ]
 
   defines = [
@@ -64,7 +65,10 @@ ohos_source_set("tools_bm_source_set") {
 }
 
 ohos_executable("bm") {
-  deps = [ ":tools_bm_source_set" ]
+  deps = [ 
+      ":tools_bm_source_set",
+      "${appexecfwk_path}/services/bundlemgr:libbms",
+    ]
 
   install_enable = true
 

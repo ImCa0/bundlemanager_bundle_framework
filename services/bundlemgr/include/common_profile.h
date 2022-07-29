@@ -427,6 +427,23 @@ constexpr const char* COMPILE_MODE_ES_MODULE = "esmodule";
 
 extern thread_local int32_t parseResult;
 }  // namespace Profile
+
+namespace PatchProfileReader{
+// sub  BUNDLE_PATCH_PROFILE_APP_KEY 
+constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_BUNDLE_NAME = "bundleName";
+constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_VERSION_CODE = "versionCode";
+constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_VERSION_NAME = "versionName";
+constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_PATCH_VERSION_CODE = "patchVersionCode";
+constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_PATCH_VERSION_NAME = "patchVersionName";
+// sub  BUNDLE_PATCH_PROFILE_MODULE_KEY 
+constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_NAME = "name";
+constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_TYPE = "type";
+constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_DEVICE_TYPES = "deviceTypes";
+constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_ORIGINAL_MODULE_HASH = "originalModuleHash";
+// sub  BUNDLE_PATCH_PROFILE_KEY 
+constexpr const char* BUNDLE_PATCH_PROFILE_KEY_APP = "app";
+constexpr const char* BUNDLE_PATCH_PROFILE_KEY_MODULE = "module";
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_COMMON_PROFILE_H

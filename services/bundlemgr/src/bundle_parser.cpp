@@ -18,6 +18,7 @@
 #include <fstream>
 #include <sstream>
 #include <unistd.h>
+#include <iostream>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -266,5 +267,53 @@ ErrCode BundleParser::ParseDefaultPermission(
     DefaultPermissionProfile profile;
     return profile.TransformTo(jsonBuf, defaultPermissions);
 }
+
+ErrCode BundleParser::ParsePatchInfo(const std::string &pathName, AppQuickFix &appQuickFix) const
+{
+    APP_LOGD("Parse patch.json from %{private}s", pathName.c_str());
+    /* BundleExtractor bundleExtractor(pathName);
+    if (!bundleExtractor.Init()) {
+        APP_LOGE("bundle extractor init failed");
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
+
+    if (!bundleExtractor.HasEntry(Constants::PATCH_PROFILE_NAME)) {
+        APP_LOGW("cannot find patch.json in the patch file");
+        return ERR_OK;
+    }
+
+    std::ostringstream outStreamForHatchInfo;
+    if (!bundleExtractor.ExtractPatchProfile(outStreamForHatchInfo)) {
+        APP_LOGE("extract patch.json failed");
+        return ERR_APPEXECFWK_PARSE_NO_PROFILE;
+    } */
+
+    std::fstream in;
+    std::ostringstream outStreamForHatchInfo;
+    if (access(pathName.c_str(), F_OK) != 0) {
+        APP_LOGE("can not access the file: %{public}s", pathName.c_str());
+        return false;
+    }
+    in.open(pathName, std::ios_base::in);
+    if(in.bad())
+    {
+        APP_LOGE("can not open the file: %{public}s", pathName.c_str());
+        return 0;
+    }
+    std::cout<<"wow1\n";
+    outStreamForHatchInfo << in.rdbuf();
+    std::cout<<"wow2\n";
+    std::string str(outStreamForHatchInfo.str());
+    printf("%s\n", str.c_str());
+    BundleProfile bundleProfile;
+    ErrCode ret = bundleProfile.TransformTo(outStreamForHatchInfo, appQuickFix);
+    if (ret != ERR_OK) {
+        APP_LOGE("transform stream to patchInfo failed %{public}d", ret);
+        return ret;
+    }
+    in.close();
+    return ERR_OK;
+}
+        
 }  // namespace AppExecFwk
 }  // namespace OHOS
