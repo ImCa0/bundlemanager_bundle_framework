@@ -38,6 +38,8 @@ public:
      * @return Returns true if the file is successfully extracted; returns false otherwise.
      */
     virtual bool ExtractPackFile(std::ostream &dest) const override;
+
+    bool ExtractPatchProfile(std::ostream &dest) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

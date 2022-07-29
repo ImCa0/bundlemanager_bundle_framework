@@ -17,6 +17,7 @@
 
 #include <fstream>
 #include <sstream>
+#include <iostream>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -2473,6 +2474,181 @@ ErrCode BundleProfile::TransformTo(const std::ostringstream &source, BundlePackI
         return ERR_APPEXECFWK_PARSE_BAD_PROFILE;
     }
     bundlePackInfo = jsonObject.get<BundlePackInfo>();
+    return ERR_OK;
+}
+
+namespace PatchProfileReader{
+
+thread_local int32_t parseResult;
+struct App {
+    std::string bundleName;
+    int32_t versionCode; 
+    std::string versionName;
+    int32_t patchVersionCode;
+    std::string patchVersionName;
+};
+
+struct Module {
+    std::string name;
+    std::string type;
+    std::vector<std::string> deviceTypes;
+    std::string originalModuleHash;
+};
+
+struct PatchJson {
+    App app;
+    std::vector<Module> modules;
+};
+
+void from_json(const nlohmann::json &jsonObject, App &app)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_APP_KEY_BUNDLE_NAME,
+        app.bundleName,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_APP_KEY_VERSION_CODE,
+        app.versionCode,
+        JsonType::NUMBER,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_APP_KEY_VERSION_NAME,
+        app.versionName,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_APP_KEY_PATCH_VERSION_CODE,
+        app.patchVersionCode,
+        JsonType::NUMBER,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_APP_KEY_PATCH_VERSION_NAME,
+        app.patchVersionName,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, Module &module)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_MODULE_KEY_NAME,
+        module.name,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_MODULE_KEY_TYPE,
+        module.type,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_MODULE_KEY_DEVICE_TYPES,
+        module.deviceTypes,
+        JsonType::ARRAY,
+        true,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_MODULE_KEY_ORIGINAL_MODULE_HASH,
+        module.originalModuleHash,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, PatchJson &patchJson)
+{
+    APP_LOGI("read 'App' tag from patch.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<App>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_KEY_APP,
+        patchJson.app,
+        JsonType::OBJECT,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    APP_LOGI("read 'Module' tag from patch.json");
+    GetValueIfFindKey<std::vector<Module>>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_PATCH_PROFILE_KEY_MODULE,
+        patchJson.modules,
+        JsonType::ARRAY,
+        true,
+        parseResult,
+        ArrayType::OBJECT);
+}
+}
+
+void ToPatchInfo(PatchProfileReader::PatchJson &patchJson, AppQuickFix &appQuickFix)
+{
+    appQuickFix.bundleName = patchJson.app.bundleName;
+    appQuickFix.versionCode = patchJson.app.versionCode;
+    appQuickFix.versionName = patchJson.app.versionName;
+    appQuickFix.deployingAppqfInfo.versionCode = patchJson.app.patchVersionCode;
+    appQuickFix.deployingAppqfInfo.versionName = patchJson.app.patchVersionName;
+    for (const auto &module : patchJson.modules) {
+        HqfInfo hqfInfo;
+        hqfInfo.moduleName = module.name;
+        hqfInfo.hapSha256 = module.originalModuleHash;
+        appQuickFix.deployingAppqfInfo.hqfInfos.emplace_back(hqfInfo);
+        std::cout<<"wow9\n";
+    }
+}
+
+ErrCode BundleProfile::TransformTo(const std::ostringstream &source, AppQuickFix &appQuickFix)
+{
+    APP_LOGI("transform patch profile stream to patch info");
+    PatchProfileReader::PatchJson patchJson;
+    std::cout<<"wow3\n";
+    nlohmann::json jsonObject = nlohmann::json::parse(source.str(), nullptr, false);
+    std::cout<<"wow4\n";
+    if (jsonObject.is_discarded()) {
+        APP_LOGE("bad profile");
+        return ERR_APPEXECFWK_PARSE_BAD_PROFILE;
+    }
+    std::cout<<"wow5\n";
+    patchJson = jsonObject.get<PatchProfileReader::PatchJson>();
+    std::cout<<"wow6\n";
+    std::cout<<patchJson.app.bundleName<<" "<<patchJson.app.versionCode<<" "<<patchJson.app.versionName<<" "<<patchJson.app.patchVersionCode<<"\n";
+    std::cout<<patchJson.app.patchVersionName<<" "<<patchJson.modules[0].name<<" "<<patchJson.modules[0].originalModuleHash<<" "<<patchJson.modules[0].type<<"\n";
+    std::cout<<patchJson.modules[0].deviceTypes[0]<<" "<<patchJson.modules[0].deviceTypes[1]<<" "<<patchJson.modules[1].name<<" "<<patchJson.modules[1].originalModuleHash<<"\n";
+    if (PatchProfileReader::parseResult != ERR_OK) {
+        APP_LOGE("parseResult is %{public}d", PatchProfileReader::parseResult);
+        int32_t ret = PatchProfileReader::parseResult;
+        // need recover parse result to ERR_OK
+        PatchProfileReader::parseResult = ERR_OK;
+        return ret;
+    }
+    std::cout<<"wow7\n";
+    ToPatchInfo(patchJson, appQuickFix);
+    std::cout<<"wow8\n";
     return ERR_OK;
 }
 }  // namespace AppExecFwk
