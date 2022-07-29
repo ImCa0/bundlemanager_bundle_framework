@@ -35,8 +35,6 @@ public:
         InnerBundleInfo &innerBundleInfo) const;
 
     ErrCode TransformTo(const std::ostringstream &source, BundlePackInfo &bundlePackInfo);
-
-    ErrCode TransformTo(const std::ostringstream &source, AppQuickFix &appQuickFix);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -178,7 +178,6 @@ ErrCode BundleManagerShellCommand::Init()
 ErrCode BundleManagerShellCommand::RunAsHelpCommand()
 {
     resultReceiver_.append(HELP_MSG);
-    std::cout<<"wow10\n";
     AppQuickFix appQuickFix;
     BundleParser bundleParser;
     std::string path = "/data/local/tmp/patch.json";
@@ -186,7 +185,6 @@ ErrCode BundleManagerShellCommand::RunAsHelpCommand()
     nlohmann::json object;
     to_json(object,appQuickFix);
     std::cout<<object.dump();
-    std::cout<<"wow11\n";
     return OHOS::ERR_OK;
 }
 

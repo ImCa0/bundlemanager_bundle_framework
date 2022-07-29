@@ -18,7 +18,6 @@
 #include <fstream>
 #include <sstream>
 #include <unistd.h>
-#include <iostream>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -29,6 +28,7 @@
 #include "pre_bundle_profile.h"
 #include "rpcid_decode/syscap_tool.h"
 #include "securec.h"
+#include "patch_profile.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -300,13 +300,10 @@ ErrCode BundleParser::ParsePatchInfo(const std::string &pathName, AppQuickFix &a
         APP_LOGE("can not open the file: %{public}s", pathName.c_str());
         return 0;
     }
-    std::cout<<"wow1\n";
     outStreamForHatchInfo << in.rdbuf();
-    std::cout<<"wow2\n";
     std::string str(outStreamForHatchInfo.str());
-    printf("%s\n", str.c_str());
-    BundleProfile bundleProfile;
-    ErrCode ret = bundleProfile.TransformTo(outStreamForHatchInfo, appQuickFix);
+    PatchProfile patchProfile;
+    ErrCode ret = patchProfile.TransformTo(outStreamForHatchInfo, appQuickFix);
     if (ret != ERR_OK) {
         APP_LOGE("transform stream to patchInfo failed %{public}d", ret);
         return ret;
