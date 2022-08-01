@@ -506,6 +506,19 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
     return bundleMgr_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
 }
 
+bool BundleMgrClientImpl::GetApplicationInfo(const std::string &appName, const ApplicationFlag flag, const int userId,
+    ApplicationInfo &appInfo)
+{
+    APP_LOGD("GetApplicationInfo begin");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("failed to connect");
+        return false;
+    }
+
+    return bundleMgr_->GetApplicationInfo(appName, flag, userId, appInfo);
+}
+
 ErrCode BundleMgrClientImpl::Connect()
 {
     APP_LOGI("connect begin");
