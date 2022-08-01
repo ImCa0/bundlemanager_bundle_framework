@@ -16,6 +16,7 @@
 #include "module_profile.h"
 
 #include <sstream>
+#include <random>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -1253,6 +1254,22 @@ void from_json(const nlohmann::json &jsonObject, ModuleJson &moduleJson)
 }  // namespace Profile
 
 namespace {
+constexpr int32_t EXTENSION_PROCESS_NAME_SUFFIX_LENTH = 8;
+std::string GetRandomExtensionProcessSuffix()
+{
+    static std::string charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+    std::random_device randomDevice;
+    std::mt19937 genRand(randomDevice());
+    std::uniform_int_distribution<int> disRand(0, charset.length() - 1);
+
+    std::string result;
+    result.resize(EXTENSION_PROCESS_NAME_SUFFIX_LENTH);
+    for (int i = 0; i < EXTENSION_PROCESS_NAME_SUFFIX_LENTH; i++) {
+        result[i] = charset[disRand(genRand) % charset.length()];
+    }
+    return result;
+}
+
 void GetMetadata(std::vector<Metadata> &metadata, const std::vector<Profile::Metadata> &profileMetadata)
 {
     for (const Profile::Metadata &item : profileMetadata) {
@@ -1646,6 +1663,8 @@ bool ToExtensionInfo(const Profile::ModuleJson &moduleJson, const Profile::Exten
         extensionInfo.process.append(extensionInfo.moduleName);
         extensionInfo.process.append(":");
         extensionInfo.process.append(extensionInfo.name);
+        extensionInfo.process.append("_");
+        extensionInfo.process.append(GetRandomExtensionProcessSuffix());
     }
 
     return true;
