@@ -35,6 +35,7 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv)
             std::exit(EXIT_FAILURE);
         }
     }
+    OHOS::IPCSkeleton::SetMaxWorkThreadNum(2);
     OHOS::IPCSkeleton::JoinWorkThread();
     service->Stop();
     APP_LOGE("installd service stopped");
