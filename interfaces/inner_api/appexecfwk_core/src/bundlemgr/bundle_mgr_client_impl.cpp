@@ -489,7 +489,7 @@ bool BundleMgrClientImpl::GetApplicationInfo(const std::string &appName, const A
     ErrCode result = Connect();
     if (result != ERR_OK) {
         APP_LOGE("failed to connect");
-        return ERR_APPEXECFWK_FAILED_GET_APPLICATION_INFO;
+        return false;
     }
 
     return bundleMgr_->GetApplicationInfo(appName, flag, userId, appInfo);

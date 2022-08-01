@@ -206,7 +206,7 @@ bool BundleMgrClient::GetApplicationInfo(const std::string &appName, const Appli
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr");
-        return ERR_APPEXECFWK_FAILED_GET_APPLICATION_INFO;
+        return false;
     }
     return impl_->GetApplicationInfo(appName, flag, userId, appInfo);
 }
