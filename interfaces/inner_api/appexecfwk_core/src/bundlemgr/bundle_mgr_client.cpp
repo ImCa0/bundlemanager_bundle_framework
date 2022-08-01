@@ -200,5 +200,15 @@ ErrCode BundleMgrClient::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo,
     }
     return impl_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
 }
+
+bool BundleMgrClient::GetApplicationInfo(const std::string &appName, const ApplicationFlag flag, const int userId,
+        ApplicationInfo &appInfo)
+{
+    if (impl_ == nullptr) {
+        APP_LOGE("Bundle mgr client impl is nullptr");
+        return ERR_APPEXECFWK_FAILED_GET_APPLICATION_INFO;
+    }
+    return impl_->GetApplicationInfo(appName, flag, userId, appInfo);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
