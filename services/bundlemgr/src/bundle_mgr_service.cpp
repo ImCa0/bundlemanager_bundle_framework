@@ -62,6 +62,9 @@ BundleMgrService::~BundleMgrService()
     if (hidumpHelper_) {
         hidumpHelper_.reset();
     }
+
+    installersPool_.Stop();
+
     APP_LOGI("instance is destroyed");
 }
 
@@ -226,6 +229,8 @@ bool BundleMgrService::Init()
     }
 #endif
 
+    installersPool_.Start(THREAD_NUMBER);
+    installersPool_.SetMaxTaskNum(MAX_TASK_NUMBER);
     ready_ = true;
     APP_LOGI("init end success");
     return true;
@@ -382,6 +387,11 @@ bool BundleMgrService::Hidump(const std::vector<std::string> &args, std::string&
 
     APP_LOGD("HidumpHelper failed");
     return false;
+}
+
+ThreadPool &BundleMgrService::GetThreadPppl()
+{
+    return installersPool_;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

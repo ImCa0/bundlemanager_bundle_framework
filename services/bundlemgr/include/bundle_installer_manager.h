@@ -22,7 +22,6 @@
 #include <unordered_map>
 
 #include "nocopyable.h"
-#include "thread_pool.h"
 
 #include "bundle_installer.h"
 #include "event_handler.h"
@@ -114,10 +113,6 @@ private:
     void RemoveInstaller(const int64_t installerId);
 
 private:
-    const int MAX_TASK_NUMBER = 10;
-    const int THREAD_NUMBER = std::thread::hardware_concurrency();
-    // Thread pool used to start multipule installer in parallel.
-    ThreadPool installersPool_;
     std::mutex mutex_;
     // map key will use timestamp.
     std::unordered_map<int64_t, std::shared_ptr<BundleInstaller>> installers_;
