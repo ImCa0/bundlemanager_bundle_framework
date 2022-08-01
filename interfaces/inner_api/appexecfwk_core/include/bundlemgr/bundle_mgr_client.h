@@ -111,7 +111,17 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
-
+    /**
+     * @brief Obtains the ApplicationInfo based on a given bundle name through the client object.
+     * @param appName Indicates the application bundle name to be queried.
+     * @param flag Indicates the flag used to specify information contained
+     *             in the ApplicationInfo object that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfo Indicates the obtained ApplicationInfo object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    bool GetApplicationInfo(const std::string &appName, const ApplicationFlag flag, const int userId,
+        ApplicationInfo &appInfo);
 private:
     std::shared_ptr<BundleMgrClientImpl> impl_;
 };

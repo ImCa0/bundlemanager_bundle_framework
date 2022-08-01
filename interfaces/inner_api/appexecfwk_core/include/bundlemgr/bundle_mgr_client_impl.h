@@ -63,6 +63,8 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
+    bool GetApplicationInfo(const std::string &appName, const ApplicationFlag flag, const int userId,
+        ApplicationInfo &appInfo);
 
 private:
     ErrCode Connect();
