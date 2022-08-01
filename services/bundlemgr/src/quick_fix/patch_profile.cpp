@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,41 +13,38 @@
  * limitations under the License.
  */
 
-#include "patch_profile.h"
+#include "quick_fix/patch_profile.h"
 
 #include <fstream>
 #include <sstream>
 
 #include "app_log_wrapper.h"
 #include "bundle_util.h"
+#include "json_util.h"
 #include "parameter.h"
 #include "string_ex.h"
-#include "json_util.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace PatchProfileReader{
-// sub  BUNDLE_PATCH_PROFILE_APP_KEY 
+namespace PatchProfileReader {
 constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_BUNDLE_NAME = "bundleName";
 constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_VERSION_CODE = "versionCode";
 constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_VERSION_NAME = "versionName";
 constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_PATCH_VERSION_CODE = "patchVersionCode";
 constexpr const char* BUNDLE_PATCH_PROFILE_APP_KEY_PATCH_VERSION_NAME = "patchVersionName";
-// sub  BUNDLE_PATCH_PROFILE_MODULE_KEY 
 constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_NAME = "name";
 constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_TYPE = "type";
 constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_DEVICE_TYPES = "deviceTypes";
 constexpr const char* BUNDLE_PATCH_PROFILE_MODULE_KEY_ORIGINAL_MODULE_HASH = "originalModuleHash";
-// sub  BUNDLE_PATCH_PROFILE_KEY 
 constexpr const char* BUNDLE_PATCH_PROFILE_KEY_APP = "app";
 constexpr const char* BUNDLE_PATCH_PROFILE_KEY_MODULE = "module";
 
-thread_local int32_t parseResult;
+thread_local int32_t parseResult = 0;
 struct App {
     std::string bundleName;
-    int32_t versionCode; 
+    int32_t versionCode = 0;
     std::string versionName;
-    int32_t patchVersionCode;
+    int32_t patchVersionCode = 0;
     std::string patchVersionName;
 };
 
@@ -60,7 +57,7 @@ struct Module {
 
 struct PatchJson {
     App app;
-    std::vector<Module> modules;
+    Module module;
 };
 
 void from_json(const nlohmann::json &jsonObject, App &app)
@@ -158,14 +155,14 @@ void from_json(const nlohmann::json &jsonObject, PatchJson &patchJson)
         parseResult,
         ArrayType::NOT_ARRAY);
     APP_LOGI("read 'Module' tag from patch.json");
-    GetValueIfFindKey<std::vector<Module>>(jsonObject,
+    GetValueIfFindKey<Module>(jsonObject,
         jsonObjectEnd,
         BUNDLE_PATCH_PROFILE_KEY_MODULE,
-        patchJson.modules,
-        JsonType::ARRAY,
+        patchJson.module,
+        JsonType::OBJECT,
         true,
         parseResult,
-        ArrayType::OBJECT);
+        ArrayType::NOT_ARRAY);
 }
 }
 
@@ -176,28 +173,24 @@ void ToPatchInfo(PatchProfileReader::PatchJson &patchJson, AppQuickFix &appQuick
     appQuickFix.versionName = patchJson.app.versionName;
     appQuickFix.deployingAppqfInfo.versionCode = patchJson.app.patchVersionCode;
     appQuickFix.deployingAppqfInfo.versionName = patchJson.app.patchVersionName;
-    for (const auto &module : patchJson.modules) {
-        HqfInfo hqfInfo;
-        hqfInfo.moduleName = module.name;
-        hqfInfo.hapSha256 = module.originalModuleHash;
-        appQuickFix.deployingAppqfInfo.hqfInfos.emplace_back(hqfInfo);
-    }
+    HqfInfo hqfInfo;
+    hqfInfo.moduleName = patchJson.module.name;
+    hqfInfo.hapSha256 = patchJson.module.originalModuleHash;
+    appQuickFix.deployingAppqfInfo.hqfInfos.emplace_back(hqfInfo);
 }
 
 ErrCode PatchProfile::TransformTo(const std::ostringstream &source, AppQuickFix &appQuickFix)
 {
     APP_LOGI("transform patch profile stream to patch info");
-    PatchProfileReader::PatchJson patchJson;
     nlohmann::json jsonObject = nlohmann::json::parse(source.str(), nullptr, false);
     if (jsonObject.is_discarded()) {
         APP_LOGE("bad profile");
         return ERR_APPEXECFWK_PARSE_BAD_PROFILE;
     }
-    patchJson = jsonObject.get<PatchProfileReader::PatchJson>();
+    PatchProfileReader::PatchJson patchJson = jsonObject.get<PatchProfileReader::PatchJson>();
     if (PatchProfileReader::parseResult != ERR_OK) {
         APP_LOGE("parseResult is %{public}d", PatchProfileReader::parseResult);
         int32_t ret = PatchProfileReader::parseResult;
-        // need recover parse result to ERR_OK
         PatchProfileReader::parseResult = ERR_OK;
         return ret;
     }

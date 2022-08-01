@@ -45,11 +45,5 @@ bool BundleExtractor::ExtractPackFile(std::ostream &dest) const
     APP_LOGD("start to parse pack.info");
     return ExtractByName(Constants::BUNDLE_PACKFILE_NAME, dest);
 }
-
-bool BundleExtractor::ExtractPatchProfile(std::ostream &dest) const
-{
-    APP_LOGD("start to parse patch.json");
-    return ExtractByName(Constants::PATCH_PROFILE_NAME, dest);
-}
 }  // namespace AppExecFwk
 }  // namespace OHOS

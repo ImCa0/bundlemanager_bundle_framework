@@ -23,7 +23,6 @@
 #include "default_permission.h"
 #include "inner_bundle_info.h"
 #include "pre_scan_info.h"
-#include "app_quick_fix.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -82,8 +81,6 @@ public:
      */
     ErrCode ParseDefaultPermission(
         const std::string &permissionFile, std::set<DefaultPermission> &defaultPermissions) const;
-    
-    ErrCode ParsePatchInfo(const std::string &pathName, AppQuickFix &appQuickFix) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

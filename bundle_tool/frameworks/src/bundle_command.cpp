@@ -21,7 +21,6 @@
 #include <getopt.h>
 #include <unistd.h>
 #include <vector>
-#include <iostream>
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
@@ -33,9 +32,6 @@
 #include "parameter.h"
 #include "status_receiver_impl.h"
 #include "string_ex.h"
-#include "bundle_parser.h"
-#include "app_quick_fix.h"
-#include "json_serializer.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -178,13 +174,7 @@ ErrCode BundleManagerShellCommand::Init()
 ErrCode BundleManagerShellCommand::RunAsHelpCommand()
 {
     resultReceiver_.append(HELP_MSG);
-    AppQuickFix appQuickFix;
-    BundleParser bundleParser;
-    std::string path = "/data/local/tmp/patch.json";
-    bundleParser.ParsePatchInfo(path, appQuickFix);
-    nlohmann::json object;
-    to_json(object,appQuickFix);
-    std::cout<<object.dump();
+
     return OHOS::ERR_OK;
 }
 
