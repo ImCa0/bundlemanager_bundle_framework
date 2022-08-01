@@ -483,7 +483,7 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
 }
 
 bool BundleMgrClientImpl::GetApplicationInfo(const std::string &appName, const ApplicationFlag flag, const int userId,
-        ApplicationInfo &appInfo)
+    ApplicationInfo &appInfo)
 {
     APP_LOGD("GetApplicationInfo begin");
     ErrCode result = Connect();

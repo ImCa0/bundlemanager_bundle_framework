@@ -202,7 +202,7 @@ ErrCode BundleMgrClient::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo,
 }
 
 bool BundleMgrClient::GetApplicationInfo(const std::string &appName, const ApplicationFlag flag, const int userId,
-        ApplicationInfo &appInfo)
+    ApplicationInfo &appInfo)
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr");
