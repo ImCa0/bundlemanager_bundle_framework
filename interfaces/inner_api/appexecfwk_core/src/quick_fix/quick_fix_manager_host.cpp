@@ -124,7 +124,7 @@ ErrCode QuickFixManagerHost::HandleDeleteQuickFix(MessageParcel& data, MessagePa
 
 ErrCode QuickFixManagerHost::HandleCreateFd(MessageParcel& data, MessageParcel& reply)
 {
-    APP_LOGI("begin to HandleCreateFd.");
+    APP_LOGD("begin to HandleCreateFd.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string fileName = data.ReadString();
     int32_t fd = -1;
