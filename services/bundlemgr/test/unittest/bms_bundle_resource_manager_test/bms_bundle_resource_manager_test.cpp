@@ -57,7 +57,7 @@ public:
     static void SetUpTestCase();
     static void TearDownTestCase();
     void SetUp();
-    void TearDown();
+    void TearDown() const;
 
     ErrCode InstallBundle(const std::string &bundlePath) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
@@ -88,7 +88,7 @@ void BmsBundleResourceManagerTest::SetUp()
     InstallBundle(BUNDLE_PATH);
 }
 
-void BmsBundleResourceManagerTest::TearDown()
+void BmsBundleResourceManagerTest::TearDown() const
 {
     UnInstallBundle(BUNDLE_NAME);
 }
