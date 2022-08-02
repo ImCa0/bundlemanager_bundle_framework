@@ -15,6 +15,8 @@
 
 #include "quick_fix_manager_proxy.h"
 
+#include <unistd.h>
+
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "hitrace_meter.h"

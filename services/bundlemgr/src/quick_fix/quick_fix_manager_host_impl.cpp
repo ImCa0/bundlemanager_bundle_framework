@@ -15,6 +15,8 @@
 
 #include "quick_fix_manager_host_impl.h"
 
+#include <unistd.h>
+
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_permission_mgr.h"
