@@ -1598,6 +1598,9 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     baseApplicationInfo_->labelId = applicationInfo.labelId;
     baseApplicationInfo_->description = applicationInfo.description;
     baseApplicationInfo_->descriptionId = applicationInfo.descriptionId;
+    baseApplicationInfo_->iconResource = applicationInfo.iconResource;
+    baseApplicationInfo_->labelResource = applicationInfo.labelResource;
+    baseApplicationInfo_->descriptionResource = applicationInfo.descriptionResource;
 
     baseApplicationInfo_->keepAlive = applicationInfo.keepAlive;
     baseApplicationInfo_->removable = applicationInfo.removable;
@@ -1632,13 +1635,9 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     baseApplicationInfo_->bootable = applicationInfo.bootable;
     baseApplicationInfo_->runningResourcesApply = applicationInfo.runningResourcesApply;
     baseApplicationInfo_->associatedWakeUp = applicationInfo.associatedWakeUp;
-    baseApplicationInfo_->multiProcess = applicationInfo.multiProcess;
     baseApplicationInfo_->hideDesktopIcon = applicationInfo.hideDesktopIcon;
-    baseApplicationInfo_->queryPriority = applicationInfo.queryPriority;
-    baseApplicationInfo_->excludeFromMissions = applicationInfo.excludeFromMissions;
-    baseApplicationInfo_->restartAfterKilled = applicationInfo.restartAfterKilled;
-    baseApplicationInfo_->usePrivilegeExtension = applicationInfo.usePrivilegeExtension;
     baseApplicationInfo_->formVisibleNotify = applicationInfo.formVisibleNotify;
+    SetAllowCommonEvent(applicationInfo.allowCommonEvent);
 }
 
 void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
