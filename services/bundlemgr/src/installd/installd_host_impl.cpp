@@ -38,16 +38,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-InstalldHostImpl::InstalldHostImpl()
-{
-    APP_LOGI("installd service instance is created");
-}
-
-InstalldHostImpl::~InstalldHostImpl()
-{
-    APP_LOGI("installd service instance is destroyed");
-}
-
 ErrCode InstalldHostImpl::CreateBundleDir(const std::string &bundleDir)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_PROCESS_NAME)) {

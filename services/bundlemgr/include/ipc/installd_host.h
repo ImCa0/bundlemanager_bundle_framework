@@ -27,9 +27,9 @@ namespace AppExecFwk {
 class InstalldHost : public IRemoteStub<IInstalld> {
 public:
     InstalldHost();
-    virtual ~InstalldHost() override;
+    virtual ~InstalldHost() = default;
 
-    virtual int OnRemoteRequest(
+    int OnRemoteRequest(
         uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option) override;
 
 private:
