@@ -29,6 +29,8 @@ class QuickFixManagerHostImpl : public QuickFixManagerHost {
 
     virtual bool DeleteQuickFix(const std::string &bundleName,
         const sptr<IQuickFixStatusCallback> &statusCallback) override;
+    
+    virtual bool CreateFd(const std::string &fileName, int32_t &fd, std::string &path) override;
 };
 } // AppExecFwk
 } // OHOS
