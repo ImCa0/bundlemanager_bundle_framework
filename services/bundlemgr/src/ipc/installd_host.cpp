@@ -29,11 +29,6 @@ InstalldHost::InstalldHost()
     APP_LOGI("installd host instance is created");
 }
 
-InstalldHost::~InstalldHost()
-{
-    APP_LOGI("installd host instance is destroyed");
-}
-
 void InstalldHost::init()
 {
     funcMap_.emplace(IInstalld::Message::CREATE_BUNDLE_DIR, &InstalldHost::HandleCreateBundleDir);

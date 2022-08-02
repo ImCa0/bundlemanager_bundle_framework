@@ -23,8 +23,8 @@ namespace OHOS {
 namespace AppExecFwk {
 class InstalldHostImpl : public InstalldHost {
 public:
-    InstalldHostImpl();
-    virtual ~InstalldHostImpl();
+    InstalldHostImpl(){}
+    virtual ~InstalldHostImpl(){}
     /**
      * @brief Create a bundle code directory.
      * @param bundleDir Indicates the bundle code directory path that to be created.
