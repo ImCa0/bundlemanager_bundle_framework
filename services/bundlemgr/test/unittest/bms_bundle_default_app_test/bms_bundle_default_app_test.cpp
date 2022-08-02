@@ -91,7 +91,7 @@ public:
     static void SetUpTestCase();
     static void TearDownTestCase();
     void SetUp();
-    void TearDown();
+    void TearDown() const;
     ErrCode InstallBundle(const std::string &bundlePath) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
     sptr<IDefaultApp> GetDefaultAppProxy();
@@ -127,7 +127,7 @@ void BmsBundleDefaultAppTest::SetUp()
     InstallBundle(BUNDLE_PATH);
 }
 
-void BmsBundleDefaultAppTest::TearDown()
+void BmsBundleDefaultAppTest::TearDown() const
 {
     UnInstallBundle(BUNDLE_NAME);
 }
