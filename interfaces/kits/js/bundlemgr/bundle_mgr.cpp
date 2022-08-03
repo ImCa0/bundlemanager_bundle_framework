@@ -1852,6 +1852,41 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
     return promise;
 }
 
+napi_value NativeApplicationInfo(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    napi_value thisVar = nullptr;
+    size_t argCount = 0;
+    APP_LOGD("Native start success");
+    napi_status status = napi_get_cb_info(env, info, &argCount, nullptr, &thisVar, nullptr);
+    if (status != napi_ok) {
+        napi_get_undefined(env, &result);
+        APP_LOGD("Failed to retrieve details about the callback");
+        return result;
+    }
+    AsyncApplicationInfoCallbackInfo *appInfo = new (std::nothrow) AsyncApplicationInfoCallbackInfo(env);
+    appInfo->message = "test native";
+    status = napi_wrap(env, thisVar, appInfo, [](napi_env env, void* data, void* hin) {
+        APP_LOGD("native application wrap success");
+        AsyncApplicationInfoCallbackInfo *appInfo = reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
+        delete appInfo;
+    }, nullptr, nullptr);
+    if (status != napi_ok) {
+        napi_get_undefined(env, &result);
+        APP_LOGD("Failed to wrap native");
+        return result;
+    }
+
+    AsyncApplicationInfoCallbackInfo *obj = nullptr;
+    status = napi_unwrap(env, thisVar, reinterpret_cast<void **>(&obj));
+    if ((status != napi_ok) || (obj == nullptr)) {
+        APP_LOGD("Get Native ptr failed");
+        return nullptr;
+    }
+    APP_LOGI("get cpp obj success, message = {%s} ", obj->message.c_str());
+    return thisVar;
+}
+
 /**
  * Promise and async callback
  */
