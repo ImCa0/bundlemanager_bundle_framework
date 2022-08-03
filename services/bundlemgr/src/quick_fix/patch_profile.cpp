@@ -15,7 +15,6 @@
 
 #include "quick_fix/patch_profile.h"
 
-#include <fstream>
 #include <sstream>
 
 #include "app_log_wrapper.h"
@@ -144,7 +143,6 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
 
 void from_json(const nlohmann::json &jsonObject, PatchJson &patchJson)
 {
-    APP_LOGI("read 'App' tag from patch.json");
     const auto &jsonObjectEnd = jsonObject.end();
     GetValueIfFindKey<App>(jsonObject,
         jsonObjectEnd,
@@ -154,7 +152,6 @@ void from_json(const nlohmann::json &jsonObject, PatchJson &patchJson)
         true,
         parseResult,
         ArrayType::NOT_ARRAY);
-    APP_LOGI("read 'Module' tag from patch.json");
     GetValueIfFindKey<Module>(jsonObject,
         jsonObjectEnd,
         BUNDLE_PATCH_PROFILE_KEY_MODULE,
@@ -181,7 +178,6 @@ void ToPatchInfo(PatchProfileReader::PatchJson &patchJson, AppQuickFix &appQuick
 
 ErrCode PatchProfile::TransformTo(const std::ostringstream &source, AppQuickFix &appQuickFix)
 {
-    APP_LOGI("transform patch profile stream to patch info");
     nlohmann::json jsonObject = nlohmann::json::parse(source.str(), nullptr, false);
     if (jsonObject.is_discarded()) {
         APP_LOGE("bad profile");

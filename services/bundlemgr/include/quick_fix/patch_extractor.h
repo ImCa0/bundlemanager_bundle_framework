@@ -25,8 +25,7 @@ namespace AppExecFwk {
 class PatchExtractor : public BaseExtractor {
 public:
     explicit PatchExtractor(const std::string &source);
-    virtual ~PatchExtractor() override;
-    virtual bool ExtractPatchProfile(std::ostream &dest) const override;
+    bool ExtractPatchProfile(std::ostream &dest) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

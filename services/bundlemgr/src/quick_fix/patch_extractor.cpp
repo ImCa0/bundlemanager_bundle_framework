@@ -20,19 +20,11 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-PatchExtractor::PatchExtractor(const std::string &source) : BaseExtractor(source)
-{
-    APP_LOGI("PatchExtractor is created");
-}
-
-PatchExtractor::~PatchExtractor()
-{
-    APP_LOGI("PatchExtractoris destroyed");
-}
+PatchExtractor::PatchExtractor(const std::string &source) : BaseExtractor(source) {}
 
 bool PatchExtractor::ExtractPatchProfile(std::ostream &dest) const
 {
-    APP_LOGD("start to parse patch.json");
+    APP_LOGD("start to extract patch.json");
     
     return ExtractByName(Constants::PATCH_PROFILE_NAME, dest);
 }
