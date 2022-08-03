@@ -61,7 +61,7 @@ ohos_unittest("BmsDistributedDataStorageTest") {
     "ipc:ipc_core",
     "resource_management:global_resmgr",
     "safwk:system_ability_fwk",
-    "samgr_standard:samgr_proxy",
+    "samgr:samgr_proxy",
   ]
 
   defines = []
