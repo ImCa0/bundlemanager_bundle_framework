@@ -15,6 +15,8 @@
 
 #include "quick_fix_manager_host.h"
 
+#include <unistd.h>
+
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "hitrace_meter.h"
@@ -139,12 +141,15 @@ ErrCode QuickFixManagerHost::HandleCreateFd(MessageParcel& data, MessageParcel& 
     }
     if (!reply.WriteFileDescriptor(fd)) {
         APP_LOGE("write fd failed.");
+        close(fd);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!reply.WriteString(path)) {
         APP_LOGE("write path failed.");
+        close(fd);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    close(fd);
     return ERR_OK;
 }
 } // AppExecFwk
