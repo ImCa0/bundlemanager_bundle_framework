@@ -23,7 +23,7 @@
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
-std::map<std::string, std::map<std::string, bool>> BundlePermissionMgr::defaultPermissions_;
+std::map<std::string, DefaultPermission> BundlePermissionMgr::defaultPermissions_;
 
 bool BundlePermissionMgr::Init()
 {
@@ -54,14 +54,7 @@ bool BundlePermissionMgr::Init()
 
     defaultPermissions_.clear();
     for (const auto &permission : permissions) {
-        std::map<std::string, bool> permissionInfo;
-        APP_LOGD("BundlePermissionMgr::Init bundleName: %{public}s", permission.bundleName.c_str());
-        for (const auto &info : permission.grantPermission) {
-            APP_LOGD("BundlePermissionMgr::Init permissionName: %{public}s, userCancellable: %{public}d",
-                info.name.c_str(), info.userCancellable);
-            permissionInfo.try_emplace(info.name, info.userCancellable);
-        }
-        defaultPermissions_.try_emplace(permission.bundleName, permissionInfo);
+        defaultPermissions_.try_emplace(permission.bundleName, permission);
     }
     APP_LOGD("BundlePermissionMgr::Init success");
     return true;
@@ -444,7 +437,8 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(Security::AccessToken::Ac
     if (innerBundleInfo.IsPreInstallApp()) {
         for (const auto &perm: userGrantPermList) {
             bool userCancellable = false;
-            if (!CheckPermissionInDefaultPermissions(bundleName, perm, userCancellable)) {
+            if (!CheckPermissionInDefaultPermissions(
+                bundleName, perm, innerBundleInfo.GetCertificateFingerprint(), userCancellable)) {
                 continue;
             }
             AccessToken::PermissionFlag flag = userCancellable ?
@@ -623,23 +617,37 @@ bool BundlePermissionMgr::GetPermissionDef(const std::string &permissionName, Pe
     return false;
 }
 
-bool BundlePermissionMgr::CheckPermissionInDefaultPermissions(const std::string &bundleName,
-    const std::string &permissionName, bool &userCancellable)
+bool BundlePermissionMgr::CheckPermissionInDefaultPermissions(
+    const std::string &bundleName,
+    const std::string &permissionName,
+    const std::string &fingerprint,
+    bool &userCancellable)
 {
-    auto iterBundleName = defaultPermissions_.find(bundleName);
-    if (iterBundleName == defaultPermissions_.end()) {
+    auto iter = defaultPermissions_.find(bundleName);
+    if (iter == defaultPermissions_.end()) {
         APP_LOGW("bundleName: %{public}s does not exist in defaultPermissions",
             bundleName.c_str());
         return false;
     }
-    std::map<std::string, bool> info = iterBundleName->second;
-    auto iterPermission = info.find(permissionName);
-    if (iterPermission == info.end()) {
+
+    auto &defaultPermission = iter->second;
+#ifdef USE_PRE_BUNDLE_PROFILE
+    if (!defaultPermission.MatchSignature(fingerprint)) {
+        APP_LOGW("Signatures(%{private}s) do not match, permission is not allowed",
+            fingerprint.c_str());
+        return false;
+    }
+#endif
+
+    PermissionInfo permissionInfo;
+    permissionInfo.name = permissionName;
+    if (!defaultPermission.GetPermissionInfo(permissionInfo)) {
         APP_LOGW("bundleName: %{public}s, permissionName: %{public}s does not exist in defaultPermissions",
             bundleName.c_str(), permissionName.c_str());
         return false;
     }
-    userCancellable = iterPermission->second;
+
+    userCancellable = permissionInfo.userCancellable;
     return true;
 }
 }  // namespace AppExecFwk
