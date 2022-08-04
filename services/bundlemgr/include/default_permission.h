@@ -19,11 +19,18 @@
 #include <string>
 #include <vector>
 
+#include "app_log_wrapper.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 struct PermissionInfo {
     std::string name;
     bool userCancellable;
+
+    bool operator() (const PermissionInfo& info) const
+    {
+        return name == info.name;
+    }
 };
 
 struct DefaultPermission {
@@ -33,6 +40,30 @@ struct DefaultPermission {
     bool operator < (const DefaultPermission &defaultPermission) const
     {
         return bundleName < defaultPermission.bundleName;
+    }
+
+    bool GetPermissionInfo(PermissionInfo &permissionInfo)
+    {
+        auto info = std::find_if(
+            grantPermission.begin(), grantPermission.end(), permissionInfo);
+        if (info == grantPermission.end()) {
+            APP_LOGW("can not find permission(%{public}s)", permissionInfo.name.c_str());
+            return false;
+        }
+
+        permissionInfo = *info;
+        return true;
+    }
+
+    bool MatchSignature(const std::string &signature)
+    {
+        if (appSignature.empty()) {
+            APP_LOGW("appSignature is empty");
+            return true;
+        }
+
+        return std::find(appSignature.begin(),
+            appSignature.end(), signature) != appSignature.end();
     }
 };
 } // AppExecFwk
