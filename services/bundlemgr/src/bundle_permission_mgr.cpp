@@ -164,10 +164,33 @@ AccessToken::AccessTokenID BundlePermissionMgr::CreateAccessTokenId(
     hapInfo.instIndex = innerBundleInfo.GetAppIndex();
     hapInfo.appIDDesc = innerBundleInfo.GetAppId();
     hapInfo.dlpType = dlpType;
+    /* for access_token move to foundation begin */
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    /* for access_token move to foundation end */
     AccessToken::AccessTokenIDEx accessToken = AccessToken::AccessTokenKit::AllocHapToken(hapInfo, hapPolicy);
+    /* for access_token move to foundation begin */
+    IPCSkeleton::SetCallingIdentity(identity);
+    /* for access_token move to foundation end */
     APP_LOGD("BundlePermissionMgr::CreateAccessTokenId accessTokenId = %{public}u",
              accessToken.tokenIdExStruct.tokenID);
     return accessToken.tokenIdExStruct.tokenID;
+}
+
+bool BundlePermissionMgr::UpdateHapToken(const Security::AccessToken::AccessTokenID tokenId, std::string appId,
+    Security::AccessToken::HapPolicyParams hapPolicy)
+{
+    /* for access_token move to foundation begin */
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    /* for access_token move to foundation end */
+    int32_t ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenId, appId, hapPolicy);
+    if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+        APP_LOGE("UpdateDefineAndRequestPermissions UpdateHapToken failed errcode: %{public}d", ret);
+        return false;
+    }
+    /* for access_token move to foundation begin */
+    IPCSkeleton::SetCallingIdentity(identity);
+    /* for access_token move to foundation end */
+    return true;
 }
 
 bool BundlePermissionMgr::UpdateDefineAndRequestPermissions(const Security::AccessToken::AccessTokenID tokenId,
@@ -175,19 +198,18 @@ bool BundlePermissionMgr::UpdateDefineAndRequestPermissions(const Security::Acce
 {
     APP_LOGD("BundlePermissionMgr::UpdateDefineAndRequestPermissions bundleName = %{public}s",
         newInfo.GetBundleName().c_str());
-    std::vector<AccessToken::PermissionDef> defPermList = GetPermissionDefList(newInfo);
-    std::vector<AccessToken::PermissionDef> newDefPermList;
-    if (!GetNewPermissionDefList(tokenId, defPermList, newDefPermList)) {
-        return false;
-    }
     std::vector<AccessToken::PermissionStateFull> reqPermissionStateList = GetPermissionStateFullList(newInfo);
     std::vector<AccessToken::PermissionStateFull> newPermissionStateList;
     if (!GetNewPermissionStateFull(tokenId, reqPermissionStateList, newPermissionStateList, newRequestPermName)) {
         return false;
     }
-    // delete old definePermission
+    std::vector<AccessToken::PermissionDef> defPermList = GetPermissionDefList(newInfo);
+    std::vector<AccessToken::PermissionDef> newDefPermList;
+    if (!GetNewPermissionDefList(tokenId, defPermList, newDefPermList)) {
+        return false;
+    }
     std::vector<std::string> needDeleteDefinePermission = GetNeedDeleteDefinePermissionName(oldInfo, newInfo);
-    for (const auto &name : needDeleteDefinePermission) {
+    for (const auto &name : needDeleteDefinePermission) { // delete old definePermission
         auto iter = std::find_if(newDefPermList.begin(), newDefPermList.end(), [&name](const auto &defPerm) {
             return defPerm.permissionName == name;
         });
@@ -196,9 +218,8 @@ bool BundlePermissionMgr::UpdateDefineAndRequestPermissions(const Security::Acce
             newDefPermList.erase(iter);
         }
     }
-    // delete old requestPermission
     std::vector<std::string> needDeleteRequestPermission = GetNeedDeleteRequestPermissionName(oldInfo, newInfo);
-    for (const auto &name : needDeleteRequestPermission) {
+    for (const auto &name : needDeleteRequestPermission) { // delete old requestPermission
         auto iter = std::find_if(newPermissionStateList.begin(), newPermissionStateList.end(),
             [&name](const auto &defPerm) {
             return defPerm.permissionName == name;
@@ -217,9 +238,7 @@ bool BundlePermissionMgr::UpdateDefineAndRequestPermissions(const Security::Acce
     hapPolicy.permList = newDefPermList;
     hapPolicy.permStateList = newPermissionStateList;
     std::string appId = newInfo.GetAppId();
-    int32_t ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenId, appId, hapPolicy);
-    if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-        APP_LOGE("UpdateDefineAndRequestPermissions UpdateHapToken failed errcode: %{public}d", ret);
+    if (!UpdateHapToken(tokenId, appId, hapPolicy)) {
         return false;
     }
     APP_LOGD("BundlePermissionMgr::UpdateDefineAndRequestPermissions end");
@@ -333,18 +352,31 @@ bool BundlePermissionMgr::AddDefineAndRequestPermissions(const Security::AccessT
     hapPolicy.permList = newDefPermList;
     hapPolicy.permStateList = newPermissionStateList;
     std::string appId = innerBundleInfo.GetAppId();
+    /* for access_token move to foundation begin */
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    /* for access_token move to foundation end */
     int32_t ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenId, appId, hapPolicy);
     if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         APP_LOGE("BundlePermissionMgr::AddDefineAndRequestPermissions UpdateHapToken failed errcode: %{public}d", ret);
         return false;
     }
+    /* for access_token move to foundation begin */
+    IPCSkeleton::SetCallingIdentity(identity);
+    /* for access_token move to foundation end */
     APP_LOGD("BundlePermissionMgr::AddDefineAndRequestPermissions end");
     return true;
 }
 
 int32_t BundlePermissionMgr::DeleteAccessTokenId(const AccessToken::AccessTokenID tokenId)
 {
-    return AccessToken::AccessTokenKit::DeleteToken(tokenId);
+    /* for access_token move to foundation begin */
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    /* for access_token move to foundation end */
+    int result = AccessToken::AccessTokenKit::DeleteToken(tokenId);
+    /* for access_token move to foundation begin */
+    IPCSkeleton::SetCallingIdentity(identity);
+    /* for access_token move to foundation end */
+    return result;
 }
 
 int32_t BundlePermissionMgr::ClearUserGrantedPermissionState(const AccessToken::AccessTokenID tokenId)
@@ -397,12 +429,18 @@ bool BundlePermissionMgr::GrantPermission(
     const Security::AccessToken::PermissionFlag flag,
     const std::string &bundleName)
 {
+    /* for access_token move to foundation begin */
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    /* for access_token move to foundation end */
     int32_t ret = AccessToken::AccessTokenKit::GrantPermission(tokenId, permissionName, flag);
     if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         APP_LOGE("GrantPermission failed, bundleName:%{public}s, request permission:%{public}s, err:%{public}d",
             bundleName.c_str(), permissionName.c_str(), ret);
         return false;
     }
+    /* for access_token move to foundation begin */
+    IPCSkeleton::SetCallingIdentity(identity);
+    /* for access_token move to foundation end */
     return true;
 }
 
