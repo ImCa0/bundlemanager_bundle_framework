@@ -21,6 +21,7 @@
 #include "ability_info.h"
 #include "bundle_data_mgr.h"
 #include "bundle_info.h"
+#include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_mgr_service.h"
 #include "bundle_mgr_host.h"
@@ -4406,5 +4407,37 @@ HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_003, Function | SmallTest | 
     int32_t status = GetBundleDataMgr()->GetDisposedStatus(BUNDLE_NAME_TEST);
     EXPECT_EQ(status, DISPOSED_STATUS);
     MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: BmsBundleDefaultPermissionTest
+ * Function: GetBundleInfo
+ * @tc.name: test default permission
+ * @tc.desc: 1. system running normally
+ *           2. parse install_list_permissions.json
+ *           3. GetBundleInfo
+ */
+HWTEST_F(BmsBundleKitServiceTest, BmsBundleDefaultPermissionTest_0100, Function | SmallTest | Level0)
+{
+    std::set<DefaultPermission> defaultPermissions;
+    BundleParser parser;
+    ErrCode ret = parser.ParseDefaultPermission(Constants::INSTALL_LIST_PERMISSIONS_FILE_PATH, defaultPermissions);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(defaultPermissions.empty());
+    for (auto iter = defaultPermissions.begin(); iter != defaultPermissions.end(); ++iter) {
+        BundleInfo bundleInfo;
+        if (GetBundleDataMgr()->GetBundleInfo(iter->bundleName, BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION,
+            bundleInfo, DEFAULT_USERID)) {
+            std::vector<PermissionInfo> grantPermission = iter->grantPermission;
+            for (size_t index = 0; index < bundleInfo.reqPermissions.size(); ++index) {
+                if (std::find_if(grantPermission.begin(), grantPermission.end(),
+                    [bundleInfo, index](const auto &perm) {
+                        return bundleInfo.reqPermissions[index] == perm.name;
+                    }) != grantPermission.end()) {
+                    EXPECT_EQ(bundleInfo.reqPermissionStates[index], 0);
+                }
+            }
+        }
+    }
 }
 }
