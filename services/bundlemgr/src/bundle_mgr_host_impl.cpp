@@ -920,7 +920,10 @@ bool BundleMgrHostImpl::DumpAllBundleInfos(int32_t userId, std::string &result)
         nlohmann::json extensionJosn;
         extensionJosn["extensionNum"] = info.extensionInfos.size();
         for (auto &extension : info.extensionInfos) {
-            extensionJosn[extension.name] = extension.type;
+            nlohmann::json innerJosn;
+            innerJosn["priority"] = extension.priority;
+            innerJosn["type"] = extension.type;
+            extensionJosn[extension.name] = innerJosn;
         }
         bundleJosn["extension"] = extensionJosn;
 

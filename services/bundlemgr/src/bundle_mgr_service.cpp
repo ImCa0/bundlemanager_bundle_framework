@@ -115,7 +115,7 @@ bool BundleMgrService::Init()
         }
     }
 
-    APP_LOGI("init begin");
+    APP_LOGI("init begin---------------------- %{public}d", THREAD_NUMBER);
     if (runner_ == nullptr) {
         runner_ = EventRunner::Create(Constants::BMS_SERVICE_NAME);
         if (runner_ == nullptr) {
