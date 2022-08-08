@@ -21,7 +21,7 @@
 #include <mutex>
 #include <unordered_map>
 
-#include "quick_fix/quick_fix_status_callback_interface.h"
+#include "interfaces/inner_api/appexecfwk_core/include/quick_fix/quick_fix_status_callback_interface.h"
 #include "singleton.h"
 
 namespace OHOS {
