@@ -26,6 +26,7 @@
 #include "extension_ability_info.h"
 #include "hap_module_info.h"
 #include "message_parcel.h"
+#include "quick_fix/app_quick_fix.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -40,6 +41,8 @@ enum BundleFlag {
     GET_BUNDLE_WITH_EXTENSION_INFO = 0x00000020,
     // get bundle info include hash value
     GET_BUNDLE_WITH_HASH_VALUE = 0x00000030,
+        // get bundle info include app_quick_fix
+    GET_BUNDLE_WITH_APP_QUICK_FIX = 0x00000080,
 };
 
 struct RequestPermissionUsedScene : public Parcelable {
@@ -107,6 +110,8 @@ struct BundleInfo : public Parcelable {
     std::vector<std::string> defPermissions;
     std::vector<int32_t> reqPermissionStates;
     std::vector<RequestPermission> reqPermissionDetails;
+
+    AppQuickFix appQuickFix;
 
     // unused
     std::string cpuAbi;
