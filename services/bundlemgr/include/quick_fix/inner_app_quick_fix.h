@@ -22,7 +22,7 @@
 #include "nocopyable.h"
 
 #include "quick_fix/app_quick_fix.h"
-#include "appqf_info.h"
+#include "quick_fix/appqf_info.h"
 #include "hqf_info.h"
 
 namespace OHOS {
