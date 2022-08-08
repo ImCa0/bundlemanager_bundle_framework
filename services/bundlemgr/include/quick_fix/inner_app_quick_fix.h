@@ -21,7 +21,7 @@
 #include "nlohmann/json.hpp"
 #include "nocopyable.h"
 
-#include "hqf_info.h"
+#include "quick_fix/hqf_info.h"
 #include "quick_fix/app_quick_fix.h"
 #include "quick_fix/appqf_info.h"
 
