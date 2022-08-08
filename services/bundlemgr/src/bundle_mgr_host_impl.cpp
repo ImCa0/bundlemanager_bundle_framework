@@ -886,41 +886,57 @@ bool BundleMgrHostImpl::DumpAllBundleInfoNamesByUserId(int32_t userId, std::stri
 
 bool BundleMgrHostImpl::DumpAllBundleInfos(int32_t userId, std::string &result)
 {
-    APP_LOGD("DumpAllBundleInfos begin");
+    APP_LOGD("DumpAllBundleInfos begin----------djc");
     std::vector<BundleInfo> bundleInfos;
     if (!GetBundleInfos(
         BundleFlag::GET_BUNDLE_WITH_ABILITIES |
         BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_HASH_VALUE,
-        bundleInfos, userId)) {
+        bundleInfos, 100)) {
         APP_LOGE("get bundleInfos failed.");
         return false;
     }
 
+    nlohmann::json allJosn;
     for (const auto &info : bundleInfos) {
-        std::vector<InnerBundleUserInfo> innerBundleUserInfos;
-        if (userId == Constants::ALL_USERID) {
-            if (!GetBundleUserInfos(info.name, innerBundleUserInfos)) {
-                APP_LOGE("get all userInfos in bundle(%{public}s) failed", info.name.c_str());
-                return false;
-            }
-        } else {
-            InnerBundleUserInfo innerBundleUserInfo;
-            if (!GetBundleUserInfo(info.name, userId, innerBundleUserInfo)) {
-                APP_LOGI("get all userInfo in bundle(%{public}s) failed", info.name.c_str());
-            }
-            innerBundleUserInfos.emplace_back(innerBundleUserInfo);
+        nlohmann::json bundleJosn;
+        nlohmann::json abilityJosn;
+        abilityJosn["abilityNum"] = info.abilityInfos.size();
+        for (auto &ability : info.abilityInfos) {
+            nlohmann::json innerabilityJosn;
+            innerabilityJosn["priority"] = ability.priority;
+            innerabilityJosn["excludeFromMissions"] = ability.excludeFromMissions;
+            abilityJosn[ability.name] = innerabilityJosn;
         }
+        bundleJosn["ability"] = abilityJosn;
 
-        result.append(info.name);
-        result.append(":\n");
-        nlohmann::json jsonObject = info;
-        jsonObject["hapModuleInfos"] = info.hapModuleInfos;
-        jsonObject["userInfo"] = innerBundleUserInfos;
-        result.append(jsonObject.dump(Constants::DUMP_INDENT));
-        result.append("\n");
+        nlohmann::json moduleJosn;
+        moduleJosn["moduleNum"] = info.hapModuleInfos.size();
+        for (auto &module : info.hapModuleInfos) {
+            moduleJosn[module.name] = module.process;
+        }
+        bundleJosn["module"] = moduleJosn;
+
+        nlohmann::json extensionJosn;
+        extensionJosn["extensionNum"] = info.extensionInfos.size();
+        for (auto &extension : info.extensionInfos) {
+            nlohmann::json innerJosn;
+            innerJosn["priority"] = extension.priority;
+            innerJosn["type"] = extension.type;
+            extensionJosn[extension.name] = innerJosn;
+        }
+        bundleJosn["extension"] = extensionJosn;
+
+        bundleJosn["userDataClearable"] = info.applicationInfo.userDataClearable;
+        bundleJosn["keepAlive"] = info.applicationInfo.keepAlive;
+        bundleJosn["removable"] = info.applicationInfo.removable;
+        bundleJosn["singleton"] = info.applicationInfo.singleton;
+
+        allJosn[info.name] = bundleJosn;
     }
-    APP_LOGD("DumpAllBundleInfos successfully");
+
+    result.append(allJosn.dump(Constants::DUMP_INDENT));
+    APP_LOGD("DumpAllBundleInfos successfully-----djc");
     return true;
 }
 
