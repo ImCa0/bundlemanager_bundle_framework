@@ -25,6 +25,8 @@
 #include "distributed_ability_info.h"
 #include "free_install_params.h"
 
+#include "quick_fix/quick_fix_data_mgr.h"
+#include "quick_fix/inner_app_quick_fix.h"
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
@@ -1848,6 +1850,7 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
     }
     GetBundleWithAbilities(flags, bundleInfo, userId);
     GetBundeleWithExtension(flags, bundleInfo, userId);
+    GetBundeleWithAppQuickFix(flags, bundleInfo, userId);
     return true;
 }
 
@@ -1898,6 +1901,20 @@ void InnerBundleInfo::GetBundeleWithExtension(int32_t flags, BundleInfo &bundleI
         }
     }
     APP_LOGD("get bundleInfo with extensionInfo end");
+}
+
+void InnerBundleInfo::GetBundeleWithAppQuickFix(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
+{
+    APP_LOGI("get bundleInfo with app_quick_fix begin");
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_APP_QUICK_FIX) == GET_BUNDLE_WITH_APP_QUICK_FIX) {
+        auto quickFixDataMgr = DelayedSingleton<QuickFixDataMgr>::GetInstance();
+        InnerAppQuickFix innerAppQuickFix;
+        if (!quickFixDataMgr->QueryInnerAppQuickFix(bundleInfo.name, innerAppQuickFix)) {
+            APP_LOGE("queryInnerAppQuickFix from QuickFixDataMgr failed.");
+        }
+        bundleInfo.appQuickFix = innerAppQuickFix.GetAppQuickFix();
+    }
+    APP_LOGI("get bundleInfo with app_quick_fix end");
 }
 
 bool InnerBundleInfo::CheckSpecialMetaData(const std::string &metaData) const
