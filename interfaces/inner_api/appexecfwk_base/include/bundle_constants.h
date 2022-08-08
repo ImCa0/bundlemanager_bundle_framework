@@ -64,6 +64,8 @@ constexpr const char* BUNDLE_BACKUP_HOME_PATH  = "/data/service/el2/%/backup/bun
 constexpr const char* DISTRIBUTED_FILE = "/data/service/el2/%/hmdfs/account/data/";
 constexpr const char* DISTRIBUTED_FILE_NON_ACCOUNT = "/data/service/el2/%/hmdfs/non_account/data/";
 constexpr const char* DISTRIBUTED_FILE_PROPERTY = "const.distributed_file_property.enabled";
+constexpr const char* SANDBOX_DATA_PATH = "/data/storage/el2/base";
+constexpr const char* REAL_DATA_PATH = "/data/app/el2";
 const std::vector<std::string> BUNDLE_EL = {"el1", "el2"};
 const std::vector<std::string> BUNDLE_DATA_DIR = {
     "/cache",
@@ -115,6 +117,7 @@ const std::map<std::string, std::string> ABI_MAP = {
 };
 constexpr const char* SO_SUFFIX = ".so";
 constexpr const char* SYSTEM_LIB64 = "/system/lib64";
+constexpr const char* DIFF_SUFFIX = ".diff";
 
 // uid and gid
 constexpr int32_t INVALID_UID = -1;

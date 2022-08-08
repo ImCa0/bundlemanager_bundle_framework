@@ -45,7 +45,9 @@ ohos_unittest("BmsBundleDefaultAppTest") {
   ]
 
   sources += [
+    "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_bundle_status.cpp",
+    "${services_path}/bundlemgr/test/mock/src/mock_clean_cache.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
@@ -85,7 +87,7 @@ ohos_unittest("BmsBundleDefaultAppTest") {
     "hitrace_native:hitrace_meter",
     "init:libbegetutil",
     "safwk:system_ability_fwk",
-    "samgr_standard:samgr_proxy",
+    "samgr:samgr_proxy",
   ]
   defines = []
   if (configpolicy_enable) {
