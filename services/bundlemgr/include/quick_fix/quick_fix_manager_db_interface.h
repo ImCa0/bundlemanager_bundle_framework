@@ -18,7 +18,7 @@
 
 #include <map>
 #include <string>
-#include "inner_app_quick_fix.h"
+#include "quick_fix/inner_app_quick_fix.h"
 
 namespace OHOS {
 namespace AppExecFwk {

@@ -18,8 +18,8 @@
 
 #include <atomic>
 
-#include "quick_fix_async_mgr.h"
-#include "quick_fix_manager_host.h"
+#include "quick_fix/quick_fix_async_mgr.h"
+#include "quick_fix/quick_fix_manager_host.h"
 
 namespace OHOS {
 namespace AppExecFwk {

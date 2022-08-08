@@ -16,8 +16,8 @@
 #ifndef FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_QUICK_FIX_QUICK_FIX_MANAGER_RDB_H
 #define FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_QUICK_FIX_QUICK_FIX_MANAGER_RDB_H
 
-#include "quick_fix_manager_db_interface.h"
-#include "rdb_data_manager.h"
+#include "quick_fix/quick_fix_manager_db_interface.h"
+#include "rdb/rdb_data_manager.h"
 
 namespace OHOS {
 namespace AppExecFwk {

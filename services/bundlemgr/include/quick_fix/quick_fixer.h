@@ -17,7 +17,7 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_QUICK_FIXER_H
 
 #include "event_handler.h"
-#include "quick_fix_status_callback_interface.h"
+#include "quick_fix/quick_fix_status_callback_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {
