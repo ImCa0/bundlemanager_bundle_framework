@@ -111,7 +111,7 @@ struct BundleInfo : public Parcelable {
     std::vector<int32_t> reqPermissionStates;
     std::vector<RequestPermission> reqPermissionDetails;
 
-    AppQuickFix appQuickFix;
+    AppQuickFix appQuickFix;    //AppQuickFix info
 
     // unused
     std::string cpuAbi;
