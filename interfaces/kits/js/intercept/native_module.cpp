@@ -20,7 +20,7 @@
 
 #include "app_log_wrapper.h"
 #include "js_intercept.h"
-
+// hhhhh
 namespace OHOS {
 namespace AppExecFwk {
 static napi_value Intercept(napi_env env, napi_value exports)
