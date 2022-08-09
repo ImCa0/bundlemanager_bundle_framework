@@ -318,8 +318,10 @@ ErrCode BundleTestTool::CheckOperation(int userId, std::string deviceId, std::st
         APP_LOGE("CheckAbilityEnableInstall failed");
         return OHOS::ERR_OK;
     }
-    APP_LOGI("CheckAbilityEnableInstall wait");
-    cv_.wait(lock);
+    if (!AppExecFwk::dataReady) {
+        APP_LOGI("CheckAbilityEnableInstall wait");
+        cv_.wait(lock);
+    }
     return OHOS::ERR_OK;
 }
 

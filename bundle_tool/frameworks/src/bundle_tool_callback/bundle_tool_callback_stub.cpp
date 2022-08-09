@@ -36,6 +36,7 @@ int32_t BundleToolCallbackStub::OnRemoteRequest(
     int32_t missionId = data.ReadInt32();
     APP_LOGI("BundleToolCallbackStub: resultCode:%{public}d, versionCode:%{public}d, missionId:%{public}d",
         resultCode, versionCode, missionId);
+    dataReady = true;
     cv_.notify_all();
     return ERR_OK;
 }
