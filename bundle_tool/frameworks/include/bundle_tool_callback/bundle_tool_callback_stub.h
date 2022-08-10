@@ -23,6 +23,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+static bool dataReady = false;
 /**
  * @class BundleToolCallbackStub
  * BundleToolCallbackStub.
