@@ -22,7 +22,7 @@
 #include <unordered_map>
 
 #include "nocopyable.h"
-#include "quick_fixer.h"
+#include "quick_fix/quick_fixer.h"
 
 namespace OHOS {
 namespace AppExecFwk {
