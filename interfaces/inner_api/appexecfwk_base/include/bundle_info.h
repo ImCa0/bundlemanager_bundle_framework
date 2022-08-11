@@ -109,7 +109,6 @@ struct BundleInfo : public Parcelable {
     std::vector<std::string> defPermissions;
     std::vector<int32_t> reqPermissionStates;
     std::vector<RequestPermission> reqPermissionDetails;
-
     AppqfInfo appqfInfo;
 
     // unused
