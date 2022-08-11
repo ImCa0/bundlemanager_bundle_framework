@@ -395,14 +395,13 @@ napi_value ZipFilePromise(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackIn
             APP_LOGI("NAPI_ZipFile_Promise, main event thread complete.");
             AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
 
-            if (asyncCallbackInfo->executeResult != 0) {
-                napi_deferred deferred;
-                napi_value promise = 0;
-                NAPI_CALL_RETURN_VOID(env, napi_create_promise(env, &deferred, &promise));
-                napi_value result = nullptr;
-                napi_create_int32(env, asyncCallbackInfo->executeResult, &result);
-                NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, deferred, result));
-            }
+            napi_deferred deferred;
+            napi_value promise = 0;
+            NAPI_CALL_RETURN_VOID(env, napi_create_promise(env, &deferred, &promise));
+            napi_value result = nullptr;
+            napi_create_int32(env, asyncCallbackInfo->executeResult, &result);
+            APP_LOGE("complete do ******** LWLWLWLW ********");
+            napi_resolve_deferred(env, deferred, result);
 
             napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
             delete asyncCallbackInfo;
@@ -687,14 +686,12 @@ napi_value UnzipFilePromise(napi_env env, AsyncZipCallbackInfo *asyncZipCallback
             APP_LOGI("NAPI_UnzipFile_Promise, main event thread complete.");
             AsyncZipCallbackInfo *asyncCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
 
-            if (asyncCallbackInfo->executeResult != 0) {
-                napi_deferred deferred;
-                napi_value promise = 0;
-                NAPI_CALL_RETURN_VOID(env, napi_create_promise(env, &deferred, &promise));
-                napi_value result = nullptr;
-                napi_create_int32(env, asyncCallbackInfo->executeResult, &result);
-                NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, deferred, result));
-            }
+            napi_deferred deferred;
+            napi_value promise = 0;
+            NAPI_CALL_RETURN_VOID(env, napi_create_promise(env, &deferred, &promise));
+            napi_value result = nullptr;
+            napi_create_int32(env, asyncCallbackInfo->executeResult, &result);
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, deferred, result));
 
             napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
             delete asyncCallbackInfo;
@@ -916,6 +913,7 @@ void ZipAndUnzipFileAsyncCallBackInnerJsThread(uv_work_t *work)
         }
     } else {
         // promise
+        APP_LOGE("excute done ******** LWLWLWLW ********");
         napi_resolve_deferred(asyncCallbackInfo->env, asyncCallbackInfo->deferred, result[PARAM1]);
     }
     if (asyncCallbackInfo != nullptr) {
