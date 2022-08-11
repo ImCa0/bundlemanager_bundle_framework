@@ -536,7 +536,7 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
         {BUNDLE_INFO_MODULE_RES_PATHS, bundleInfo.moduleResPaths},
         {BUNDLE_INFO_SINGLETON, bundleInfo.singleton},
         {BUNDLE_INFO_APP_INDEX, bundleInfo.appIndex},
-        {BUNDLE_INFO_APPQF_INFO, bundleInfo.appqfInfo},
+        {BUNDLE_INFO_APPQF_INFO, bundleInfo.appqfInfo}
     };
 }
 
