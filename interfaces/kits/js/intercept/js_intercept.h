@@ -24,6 +24,14 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+// struct AsyncWorkData {
+//     explicit AsyncWorkData(napi_env napiEnv);
+//     virtual ~AsyncWorkData();
+//     napi_env env;
+//     napi_async_work asyncWork = nullptr;
+//     napi_deferred deferred = nullptr;
+//     napi_ref callback = nullptr;
+// };
 struct DisposedStatus {
     explicit DisposedStatus(napi_env napiEnv);
     ~DisposedStatus();

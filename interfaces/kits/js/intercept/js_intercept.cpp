@@ -20,6 +20,7 @@
 #include "app_log_wrapper.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
+#include "napi_data_wrapper.h"
 #include "want.h"
 namespace OHOS {
 namespace AppExecFwk {
@@ -40,9 +41,9 @@ constexpr int32_t NAPI_RETURN_ZERO = 0;
 constexpr int32_t NAPI_RETURN_ONE = 1;
 }
 
-DisposedStatus::DisposedStatus(napi_env env)
+DisposedStatus::DisposedStatus(napi_env napiEnv)
 {
-    env = env;
+    env = napiEnv;
 }
 
 DisposedStatus::~DisposedStatus()
@@ -120,6 +121,18 @@ static napi_value WrapVoidToJS(napi_env env)
     return result;
 }
 
+static bool InnerGetDisposedStatus(napi_env, void *callbackInfo)
+{
+    auto disposedStatus = static_cast<DisposedStatus *>(callbackInfo);
+    auto interceptProxy = GetInterceptProxy();
+    //TODO: 等待接口
+    if (interceptProxy != nullptr) {
+        APP_LOGE("interceptProxy is null.");
+        return false;
+    }
+    return interceptProxy->GetDisposedStatus(disposedStatus->appId, disposedStatus->want);
+}
+
 static bool InnerGetDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
 {
     auto interceptProxy = GetInterceptProxy();
@@ -129,6 +142,18 @@ static bool InnerGetDisposedStatus(napi_env, const std::string& appId, Want& dis
         return false;
     }
     return interceptProxy->GetDisposedStatus(appId, disposedWant);
+}
+
+static bool InnerSetDisposedStatus(napi_env, void *callbackInfo)
+{
+    auto disposedStatus = static_cast<DisposedStatus *>(callbackInfo);
+    auto interceptProxy = GetInterceptProxy();
+    //TODO: 等待接口
+    if (interceptProxy != nullptr) {
+        APP_LOGE("interceptProxy is null.");
+        return false;
+    }
+    return interceptProxy->SetDisposedStatus(disposedStatus->appId, disposedStatus->want);
 }
 
 static bool InnerSetDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
@@ -142,7 +167,7 @@ static bool InnerSetDisposedStatus(napi_env, const std::string& appId, Want& dis
     return interceptProxy->SetDisposedStatus(appId, disposedWant);
 }
 
-static bool InnerDeleteDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
+static bool InnerDeleteDisposedStatus(napi_env, const std::string& appId)
 {
     auto interceptProxy = GetInterceptProxy();
     //TODO: 等待接口
@@ -150,13 +175,78 @@ static bool InnerDeleteDisposedStatus(napi_env, const std::string& appId, Want& 
         APP_LOGE("interceptProxy is null.");
         return false;
     }
-    return interceptProxy->DeleteDisposedStatus(appId, disposedWant);
-    }
+    return interceptProxy->DeleteDisposedStatus(appId);
+}
 
-napi_value SetDisposedStatus(napi_env env, napi_callback_info info) {
+static bool InnerDeleteDisposedStatus(napi_env, void* callbackInfo)
+{
+    auto disposedStatus = static_cast<DisposedStatus *>(callbackInfo);
+    auto interceptProxy = GetInterceptProxy();
+    //TODO: 等待接口
+    if (interceptProxy != nullptr) {
+        APP_LOGE("interceptProxy is null.");
+        return false;
+    }
+    return interceptProxy->DeleteDisposedStatus(disposedStatus->appId);
+}
+
+static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &want)
+{
+    ElementName elementName = want.GetElement();
+    napi_value nbundleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nbundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "bundleName", nbundleName));
+
+    napi_value ndeviceId;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &ndeviceId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "deviceId", ndeviceId));
+
+    napi_value nabilityName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nabilityName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "abilityName", nabilityName));
+
+    napi_value naction;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, want.GetAction().c_str(), NAPI_AUTO_LENGTH, &naction));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "action", naction));
+
+    auto entities = want.GetEntities();
+    napi_value nGetEntities;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nGetEntities));
+    if (entities.size() > 0) {
+        size_t index = 0;
+        for (const auto &item:entities) {
+            napi_value objEntities;
+            NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, item.c_str(), NAPI_AUTO_LENGTH, &objEntities));
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nGetEntities, index, objEntities));
+            index++;
+        }
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "entities", nGetEntities));
+    }
+}
+
+bool CheckArgumentCount(napi_env env, napi_callback_info info, size_t minArgc, size_t &argc, napi_value* argv)
+{
+    size_t maxArgc = argc;
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    if (argc > maxArgc || argc < minArgc) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
+{
     APP_LOGI("begin to SetDisposedStatus");
-    size_t argc = ARGS_SIZE_TWO;
-    napi_value argv[ARGS_SIZE_TWO] = {nullptr}; // 两个。但也可能是三个
+    size_t minArgc = ARGS_SIZE_TWO;
+    size_t argc = ARGS_SIZE_THREE, maxArgc = argc;
+    napi_value argv[ARGS_SIZE_THREE] = {nullptr}; // 两个。但也可能是三个
     napi_value thisArg = nullptr;
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info ,&argc, argv, &thisArg, &data));
@@ -169,6 +259,10 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info) {
         APP_LOGE("asyncCallbackInfo is null.");
         return WrapVoidToJS(env);
     }
+    if (!CheckArgumentCount(env, info, minArgc, maxArgc, argv)) {
+        APP_LOGE("param count invalid.");
+        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
 
     for (size_t i = 0; i < argc; ++i) {
@@ -178,14 +272,16 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info) {
             ParseString(env, argv[i], asyncCallbackInfo->appId);
         } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_object)) {
             ParseElementName(env, argv[i], asyncCallbackInfo->want);
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)){
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
             asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
         }
     }
-    if (argc < ARGS_SIZE_TWO) {
-        APP_LOGE("param less than 2.");
-        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
-    }
+    // if (argc < ARGS_SIZE_TWO) {
+    //     APP_LOGE("param less than 2.");
+    //     asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    // }
 
     napi_value promise = nullptr;
     if (asyncCallbackInfo->callback == nullptr) {
@@ -200,8 +296,8 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info) {
         [](napi_env env, void *data) {
             DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
             if (asyncCallbackInfo->errCode == NO_ERROR) {
-                asyncCallBackInfo->result = InnerSetDisposedStatus(env, asyncCallbackInfo->appId,
-                    asyncCallBackInfo->want);
+                asyncCallbackInfo->result = InnerSetDisposedStatus(env, asyncCallbackInfo->appId,
+                    asyncCallbackInfo->want);
             }
         },
         [](napi_env env, napi_status status, void *data) {
@@ -210,10 +306,12 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info) {
             if (asyncCallbackInfo->errCode == NO_ERROR && !asyncCallbackInfo->result) {
                 asyncCallbackInfo->errCode = EXECUTE_ERROR;
             }
-            napi_value[1] = {0};
+            napi_value result[1] = {0};
             if (asyncCallbackInfo->errCode != NO_ERROR) {
                 NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->errCode),
                     &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "type mismatch",
+                    NAPI_AUTO_LENGTH, &result[1]));
             }
             if (asyncCallbackInfo->deferred) {
                 if (asyncCallbackInfo->errCode == NO_ERROR) {
@@ -230,42 +328,82 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info) {
                     sizeof(result) / sizeof(result[0]), result, &placeHolder));
             }
         },
-        (void*)asyncCallbackInfo, &asyncCallBackInfo->asyncWork));
+        (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
     callbackPtr.release();
     APP_LOGI("call SetDisposedStatus done.");
     return promise;
 }
 
-napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
-{
-    APP_LOGI("begin to DeleteDisposedStatus.");
-    size_t argc = ARGS_SIZE_TWO;
-    napi_value argv[ARGS_SIZE_TWO] = {nullptr};
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGD("argc = [%{public}zu]", argc);
-    if (argc > ARGS_SIZE_TWO) {
-        APP_LOGE("param count invalid.");
-        return WrapVoidToJS(env);
-    }
+napi_value SetDisposedStatusWithTplt(napi_env env, napi_callback_info info) {
+    APP_LOGI("begin to SetDisposedStatus");
+    size_t minArgc = ARGS_SIZE_TWO;
+    size_t argc = ARGS_SIZE_THREE, &maxArgc = argc;
+    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null.");
         return WrapVoidToJS(env);
+    }
+    if (!CheckArgumentCount(env, info, minArgc, maxArgc, argv)) {
+        APP_LOGE("param count invalid.");
+        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    }
+    NapiDataWrapper<DisposedStatus> tplt(env, asyncCallbackInfo);
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[i], &valueType);
+        if ((i == ARGS_SIZE_ONE) && (valueType == napi_string)) {
+            ParseString(env, argv[i], asyncCallbackInfo->appId);
+        } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_object)) {
+            ParseElementName(env, argv[i], asyncCallbackInfo->want);
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)){
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+        }
+    }
+    return tplt.CallNativeMethod("SetDisposedStatus", InnerSetDisposedStatus_, nullptr);
+
+}
+
+napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
+{
+    APP_LOGI("begin to DeleteDisposedStatus.");
+    size_t minArgc = ARGS_SIZE_ONE;
+    size_t argc = ARGS_SIZE_TWO, &maxArgc = argc;
+    napi_value argv[ARGS_SIZE_TWO] = {nullptr};
+    // CheckArgumentCount(env, argc, argv);
+    // napi_value thisArg = nullptr;
+    // void *data = nullptr;
+    // NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    // APP_LOGD("argc = [%{public}zu]", argc);
+    DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return WrapVoidToJS(env);
+    }
+    if (!CheckArgumentCount(env, info, minArgc, maxArgc, argv)) {
+        APP_LOGE("param count invalid.");
+        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
     
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, argv[i], &valueType);
-        // TODO:parser
+        if ((i == ARGS_SIZE_ZERO) && (valueType == napi_string)) {
+            ParseString(env, argv[i], asyncCallbackInfo->appId);
+        } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+        }
     }
-    if (argc == ARGS_SIZE_ZERO) {
-        APP_LOGE("param is zero");
-        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
-    }
+    // if (argc == ARGS_SIZE_ZERO) {
+    //     APP_LOGE("param is zero");
+    //     asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    // }
     napi_value promise = nullptr;
     if (asyncCallbackInfo->callback == nullptr) {
         NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
@@ -316,45 +454,33 @@ napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
 napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
 {
     APP_LOGD("NAPI GetDisposedStatus called");
-    size_t argc = ARGS_SIZE_THREE; //应该是一个或两个
-    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGD("argc = [%{public}zu]", argc);
-    if (argc > ARGS_SIZE_THREE) {
-        APP_LOGE("param count invalid.");
-        return WrapVoidToJS(env);
-    }
+    size_t minArgc = ARGS_SIZE_ONE;
+    size_t argc = ARGS_SIZE_TWO, &maxArgc = argc;
+    napi_value argv[ARGS_SIZE_TWO] = {nullptr};
+    // napi_value thisArg = nullptr;
+    // void *data = nullptr;
+    // NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    // APP_LOGD("argc = [%{public}zu]", argc);
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null.");
         return WrapVoidToJS(env);
     }
+    if (!CheckArgumentCount(env, info, minArgc, maxArgc, argv)) {
+        APP_LOGE("param count invalid.");
+        asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
+    }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
-//TODO: parser
     for (size_t i = 0; i < argc; i++) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, argv[1], &valueType);
         if ((i == ARGS_SIZE_ZERO) && (valueType == napi_string)) {
-            ParseString(env, argv[i], asyncCallbackInfo->type);
-        } else if (i == ARGS_SIZE_ONE) {
-            if (valueType == napi_number) {
-                napi_get_value_int32(env, argv[i], &asyncCallbackInfo->userId);
-            } else if (valueType == napi_function) {
-                NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-            } else {
-                asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
-            }
-        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)) {
+            ParseString(env, argv[i], asyncCallbackInfo->appId);
+        } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_function)) {
             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
             asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
         }
-    }
-    if (argc == ARGS_SIZE_ZERO) {
-       APP_LOGE("param is zero.");
-       asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
     napi_value promise = nullptr;
     if (asyncCallbackInfo->callback == nullptr) {
@@ -367,7 +493,7 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            DisposedStatus *asyncDisposedStatus = (DisposedStatus *)data;
+            DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
             if (asyncCallbackInfo->errCode == NO_ERROR) {
                 asyncCallbackInfo->result = InnerGetDisposedStatus(env, asyncCallbackInfo->appId,
                     asyncCallbackInfo->want);
@@ -386,7 +512,7 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
                 if (asyncCallbackInfo->result) {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-                    ConvertWant(env, result[1], asyncCallbackInfo->want);
+                    ConvertWantInfo(env, result[1], asyncCallbackInfo->want);
                 } else {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, EXECUTE_ERROR, &result[0]));
                     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
