@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,6 +27,10 @@ constexpr int32_t PARAM_ZERO = 0;
 constexpr int32_t PARAM_ONE = 1;
 constexpr int32_t PARAM_TWO = 2;
 
+constexpr int32_t PARSE_TYPE_STRING = 0;
+constexpr int32_t PARSE_TYPE_WANT = 1;
+constexpr int32_t PARSE_TYPE_OTHERS = -1;
+
 }
 
 template <typename T> class NapiDataWrapper {
@@ -37,7 +41,7 @@ public:
         asyncCallbackInfo = nullptr;
     };
 
-    napi_value CallNativeMethod(std::string methodName, bool (*innerMethod)(napi_env, T*), void (*parseMethod)(napi_env, napi_value, void*)) {
+    napi_value CallNativeMethod(std::string methodName, bool (*innerMethod)(napi_env, T*), int32_t parseType, void (*parseMethod)(napi_env, napi_value, void*)) {
         napi_value promise = nullptr;
         if (asyncCallbackInfo->callback == nullptr) {
             NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
@@ -47,7 +51,7 @@ public:
         napi_value resource = nullptr;
         NAPI_CALL(env, napi_create_string_utf8(env, methodName, NAPI_AUTO_LENGTH, &resource));
         NAPI_CALL(env, napi_create_async_work(
-            env, nullptr, resource, GenarateExecuteFunc(innerMethod), GenerateCompelteFunc(parseMethod, resultSize),
+            env, nullptr, resource, GenarateExecuteFunc(innerMethod), GenerateCompelteFunc(parseType, parseMethod, resultSize),
             (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
         NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
         return promise;
@@ -62,7 +66,7 @@ public:
         }
     }
 
-    void* GenerateCompelteFunc(void (*parseMethod)(napi_env, napi_value, void*), size_t resultSize) {
+    void* GenerateCompelteFunc(size_t parseType, void (*parseMethod)(napi_env, napi_value, void*), size_t resultSize) {
         return [](napi_env env, napi_status status, void *data) {
             T *asyncCallbackInfo = (T *)data;
             std::unique_ptr<T> callbackPtr {asyncCallbackInfo};
@@ -79,10 +83,16 @@ public:
                 }
             } else {
                 if (asyncCallbackInfo->result) {
-                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
-                    if (resultSize == PARAM_TWO && parseMethod != nullptr) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));                    
+                    if (resultSize == PARAM_TWO) {
                         NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-                        parseMethod(env, result[1], asyncCallbackInfo);
+                        if (parseType == PARSE_TYPE_STRING) {
+                            ParseString(env, result[1], asyncCallbackInfo);
+                        } else if (parseType == PARSE_TYPE_WANT) {
+                            ParseWantInfo(env, result[1], asyncCallbackInfo);
+                        } else {
+                            parseMethod(env, result[1], asyncCallbackInfo);
+                        }
                     }
                 } else {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, EXECUTE_ERROR, &result[0]));
@@ -115,6 +125,63 @@ private:
     T *asyncCallbackInfo;
     size_t resultSize;
 };
+
+    void ParseString(napi_env env, napi_value value, std::string& result)
+    {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, value, &valueType);
+        if (valueType != napi_string) {
+            APP_LOGE("ParseString type mismatch!");
+            return;
+        }
+        size_t size = 0;
+        if (napi_get_value_string_utf8(env, value, nullptr, NAPI_RETURN_ZERO, &size) != napi_ok) {
+            APP_LOGE("napi_get_value_string_utf8 error.");
+            return;
+        }
+        result.reserve(size + 1);
+        result.resize(size);
+        if (napi_get_value_string_utf8(env, value, result.data(), (size + 1), &size) != napi_ok) {
+            APP_LOGE("napi_get_value_string_utf8 error");
+        }
+    }
+
+    void ParseWantInfo(napi_env env, napi_value objWantInfo, const Want &want)
+    {
+        ElementName elementName = want.GetElement();
+        napi_value nbundleName;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nbundleName));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "bundleName", nbundleName));
+
+        napi_value ndeviceId;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &ndeviceId));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "deviceId", ndeviceId));
+
+        napi_value nabilityName;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nabilityName));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "abilityName", nabilityName));
+
+        napi_value naction;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, want.GetAction().c_str(), NAPI_AUTO_LENGTH, &naction));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "action", naction));
+
+        auto entities = want.GetEntities();
+        napi_value nGetEntities;
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nGetEntities));
+        if (entities.size() > 0) {
+            size_t index = 0;
+            for (const auto &item:entities) {
+                napi_value objEntities;
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, item.c_str(), NAPI_AUTO_LENGTH, &objEntities));
+                NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nGetEntities, index, objEntities));
+                index++;
+            }
+            NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "entities", nGetEntities));
+        }
+    }
 }
 }
 #endif

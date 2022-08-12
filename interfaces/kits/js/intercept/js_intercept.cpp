@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -47,6 +47,10 @@ constexpr size_t ARGS_PARAM = 1;
 constexpr size_t ARGS_PARAM = 2;
 constexpr size_t ARGS_PARAM = 3;
 constexpr size_t ARGS_PARAM = 4;
+
+constexpr int32_t PARSE_TYPE_STRING = 0;
+constexpr int32_t PARSE_TYPE_WANT = 1;
+constexpr int32_t PARSE_TYPE_OTHERS = -1;
 }
 
 DisposedStatus::DisposedStatus(napi_env napiEnv)
@@ -368,7 +372,7 @@ napi_value SetDisposedStatusWithTplt(napi_env env, napi_callback_info info) {
         }
     }
     NapiDataWrapper<DisposedStatus> tplt(env, asyncCallbackInfo, PARAM_ONE);
-    return tplt.CallNativeMethod("SetDisposedStatus", InnerSetDisposedStatus, nullptr);
+    return tplt.CallNativeMethod("SetDisposedStatus", InnerSetDisposedStatus, PARSE_TYPE_OTHERS, nullptr);
 }
 
 napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
@@ -489,7 +493,7 @@ napi_value DeleteDisposedStatusWithTplt(napi_env env, napi_callback_info info)
         }
     }
     NapiDataWrapper<DisposedStatus> tplt(env, asyncCallbackInfo, PARAM_ONE);
-    return tplt.CallNativeMethod("DeleteDisposedStatus", InnerDeleteDisposedStatus, nullptr);
+    return tplt.CallNativeMethod("DeleteDisposedStatus", InnerDeleteDisposedStatus, PARSE_TYPE_OTHERS, nullptr);
 }
 
 napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
@@ -608,7 +612,7 @@ napi_value GetDisposedStatusWithTplt(napi_env env, napi_callback_info info)
         }
     }
     NapiDataWrapper<DisposedStatus> tplt(env, asyncCallbackInfo, PARAM_ONE);
-    return tplt.CallNativeMethod("DeleteDisposedStatus", InnerDeleteDisposedStatus, nullptr);
+    return tplt.CallNativeMethod("GetDisposedStatus", InnerGetDisposedStatus, PARSE_TYPE_WANT, nullptr);
 }
 }
 }
