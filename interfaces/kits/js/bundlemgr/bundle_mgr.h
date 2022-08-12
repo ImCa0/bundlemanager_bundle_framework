@@ -41,6 +41,22 @@ struct AsyncWorkData {
     napi_ref callback = nullptr;
 };
 
+class JS_Application_Test {
+    JS_Application_Test(napi_env env, napi_value thisVar) : env_(env), thisVarRef_(nullptr)
+    {
+        napi_create_reference(env, thisVar, 1, &thisVarRef_);
+    }
+    virtual ~JS_Application_Test() {};
+public:
+    static napi_value Export(napi_env &env, napi_value &exports);
+    OHOS::AppExecFwk::ApplicationInfo appInfo;
+    napi_env env_;
+    napi_ref thisVarRef_;
+private:
+    static napi_value JS_Start(napi_env env, napi_callback_info cbinfo);
+    static napi_value JS_Constructor(napi_env env, napi_callback_info cbinfo);
+};
+
 struct QueryParameter {
     int flags;
     std::string userId;

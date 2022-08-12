@@ -1864,6 +1864,98 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
     return promise;
 }
 
+napi_value JS_Application_Test::JS_Constructor(napi_env env, napi_callback_info cbinfo)
+{
+    APP_LOGD("JS_Application_Test::JS_Constructor called");
+    size_t argc = ARGS_SIZE_FOUR;
+    napi_value argv[ARGS_SIZE_FOUR] = {nullptr};
+    napi_value thisVar = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, cbinfo, &argc, argv, &thisVar, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    JS_Application_Test* jsTest = new JS_Application_Test(env, thisVar);
+    
+    AsyncApplicationInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncApplicationInfoCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("JS_Application_Test::JS_Constructor asyncCallbackInfo is nullptr");
+        return nullptr;
+    }
+    std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (argc == 0) {
+        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+    }
+
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[i], &valueType);
+        if ((i == 0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
+        } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
+            ParseInt(env, asyncCallbackInfo->flags, argv[i]);
+            if (argc == ARGS_SIZE_TWO) {
+                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+            }
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
+            ParseInt(env, asyncCallbackInfo->userId, argv[i]);
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)) {
+            asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else {
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+        }
+    }
+    if (asyncCallbackInfo->err) {
+        APP_LOGD("JS_Application_Test::JS_Constructor failed");
+        return nullptr;
+    }
+    InnerGetApplicationInfo(asyncCallbackInfo->env,
+        asyncCallbackInfo->bundleName, asyncCallbackInfo->flags, asyncCallbackInfo->userId, asyncCallbackInfo->appInfo);
+    jsTest->appInfo = asyncCallbackInfo->appInfo;
+    napi_wrap(
+        env, thisVar, jsTest,
+        [](napi_env env, void* data, void* hint) {
+            JS_Application_Test* jsTest = (JS_Application_Test*)data;
+            delete jsTest;
+        },
+        nullptr, nullptr);
+
+    return thisVar;
+}
+
+napi_value JS_Application_Test::JS_Start(napi_env env, napi_callback_info cbinfo)
+{
+    napi_value thisVar = nullptr;
+    void* data = nullptr;
+    napi_get_cb_info(env, cbinfo, nullptr, nullptr, &thisVar, &data);
+
+    JS_Application_Test* cppThis = nullptr;
+    napi_unwrap(env, thisVar, (void**)&cppThis);
+    APP_LOGI("jun: get cppThis success, message = %{public}s", cppThis->appInfo.bundleName.c_str());
+
+    napi_value result = nullptr;
+    napi_get_undefined(env, &result);
+    return result;
+}
+
+napi_value JS_Application_Test::Export(napi_env &env, napi_value &exports)
+{
+    const char className[] = "JS_Start";
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_FUNCTION("getJS", JS_Start),
+    };
+    napi_value jsClass = nullptr;
+
+    napi_define_class(env, className, sizeof(className), JS_Constructor, nullptr,
+        sizeof(properties) / sizeof(properties[0]), properties, &jsClass);
+
+    napi_set_named_property(env, exports, "JS_Start", jsClass);
+
+    return exports;
+}
+
 /**
  * Promise and async callback
  */

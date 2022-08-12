@@ -158,6 +158,7 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_PROPERTY("UpgradeFlag", nUpgradeFlag)
     };
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
+    JS_Application_Test::Export(env, exports);
 
     napi_value m_classBundleInstaller;
     napi_property_descriptor properties[] = {
