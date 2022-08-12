@@ -31,7 +31,7 @@ constexpr int32_t PARAM_TWO = 2;
 
 template <typename T> class NapiDataWrapper {
 public:
-    NapiDataWrapper(napi_env env, T *ayncCallbackInfo) :env(env) asyncCallbackInfo(aysncCallbackInfo){}
+    NapiDataWrapper(napi_env env, T *ayncCallbackInfo, size_t resultSize) :env(env) asyncCallbackInfo(aysncCallbackInfo) resultSize(resultSize){}
     ~NapiDataWrapper() {
         delete asyncCallbackInfo;
         asyncCallbackInfo = nullptr;
@@ -113,6 +113,7 @@ public:
 private:
     napi_env env;
     T *asyncCallbackInfo;
+    size_t resultSize;
 };
 }
 }
