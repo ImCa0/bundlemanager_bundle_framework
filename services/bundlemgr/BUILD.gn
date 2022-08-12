@@ -23,6 +23,7 @@ config("bundlemgr_common_config") {
     "include/distributed_manager",
     "include/quick_fix",
     "include/sandbox_app",
+    "//base/update/updater/interfaces/kits/include",
     "//utils/system/safwk/native/include",
   ]
 
