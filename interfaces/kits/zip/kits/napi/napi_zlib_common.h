@@ -20,6 +20,7 @@
 #include "napi/native_api.h"
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
+#include "zlibCallback.h"
 #include "zip_utils.h"
 
 namespace OHOS {
@@ -38,19 +39,14 @@ struct CallZipUnzipParam {
     OPTIONS options;
 };
 
-struct ZlibCallbackInfo {
+struct AsyncZipCallbackInfo {
+    napi_async_work asyncWork;
+    std::shared_ptr<ZlibCallback> aceCallback;
+    int executeResult = 0;
+    CallZipUnzipParam param;
     napi_env env;
     napi_ref callback = 0;
     napi_deferred deferred;
-    CallZipUnzipParam param;
-    bool isCallBack = false;
-    int callbackResult = 0;
-};
-
-struct AsyncZipCallbackInfo {
-    napi_async_work asyncWork;
-    std::shared_ptr<ZlibCallbackInfo> aceCallback;
-    int executeResult = 0;
 };
 bool UnwrapIntValue(napi_env env, napi_value jsValue, int &result);
 bool IsTypeForNapiValue(napi_env env, napi_value param, napi_valuetype expectType);

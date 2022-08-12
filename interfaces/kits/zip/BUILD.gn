@@ -42,6 +42,7 @@ ohos_shared_library("zlib") {
     "src/zip_reader.cpp",
     "src/zip_utils.cpp",
     "src/zip_writer.cpp",
+    "kits/napi/zlibCallback.cpp",
   ]
 
   cflags = []

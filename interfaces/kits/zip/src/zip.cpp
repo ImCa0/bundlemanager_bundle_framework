@@ -278,6 +278,12 @@ bool UnzipWithFilterCallback(
 
     close(zipFd);
 
+    if (ret) {
+        CALLING_CALL_BACK(unzipParam.callback, ERROR_CODE_OK)
+    } else {
+        CALLING_CALL_BACK(unzipParam.callback, ERROR_CODE_ERRNO)
+    }
+
     return ret;
 }
 bool Unzip(const FilePath &srcFile, const FilePath &destDir, const OPTIONS &options, CALLBACK callback)
@@ -291,6 +297,7 @@ bool Unzip(const FilePath &srcFile, const FilePath &destDir, const OPTIONS &opti
     if (destDirTemp.Value().size() == 0
         || srcFileDir.Value().size() == 0 || srcFileDir.Value().size() <= ZIP_SIZE) {
         APP_LOGI("%{public}s called fail, srcFile isn't Exist.", __func__);
+        APP_LOGE("%{public}s called fail, srcFile isn't Exist. LWLWLWLW", __func__);
         CALLING_CALL_BACK(callback, ERROR_CODE_ERRNO)
         return false;
     }
@@ -361,7 +368,13 @@ bool ZipWithFilterCallback(const FilePath &srcDir, const FilePath &destFile, con
 
     ZipParams params(srcDir, FilePath(destPath.CheckDestDirTail()));
     params.SetFilterCallback(filterCB);
-    return Zip(params, options, callback);
+    if (!Zip(params, options, callback)) {
+        CALLING_CALL_BACK(callback, ERROR_CODE_ERRNO)
+        return false;
+    } else {
+        CALLING_CALL_BACK(callback, ERROR_CODE_OK)
+    }
+    return true;
 }
 
 bool Zip(const FilePath &srcDir, const FilePath &destFile, const OPTIONS &options, CALLBACK callback,
