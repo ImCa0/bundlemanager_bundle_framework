@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#ifndef JS_INTERCEPT_H
+#define JS_INTERCEPT_H
 
 #include "js_intercept.h"
 
@@ -540,3 +542,4 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
 }
 }
 }
+#endif
