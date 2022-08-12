@@ -17,6 +17,7 @@ group("test_bundle") {
 
   deps += [
     # deps file
+    "bmsAccessTokentest1:bmsAccessTokentest1",
     "defaultAppTest:defaultAppTest",
     "first_right:first_right",
     "first_right_with_diff_moduleName:first_right_with_diff_moduleName",
