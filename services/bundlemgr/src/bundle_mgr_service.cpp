@@ -104,9 +104,35 @@ bool BundleMgrService::Init()
         return false;
     }
 
+    bool ret = BmsBaseCapabilityInit();
+    if (!ret) {
+        APP_LOGE("Bms base capability init failed");
+        return false;
+    }
+
+    HandleBmsStartAsyn();
+
+    ret = BmsIncrementCapabilityInit();
+    if (!ret) {
+        APP_LOGE("Bms increment capability init failed");
+        return false;
+    }
+
+    ready_ = true;
+    APP_LOGI("init end success");
+    return true;
+}
+
+void BundleMgrService::BmsThreadPoolInit()
+{
     bmsThreadPool_.Start(THREAD_NUMBER);
     bmsThreadPool_.SetMaxTaskNum(Constants::MAX_TASK_NUMBER);
+}
 
+bool BundleMgrService::BmsBaseCapabilityInit()
+{
+    APP_LOGI("Bms base capability init");
+    BmsThreadPoolInit();
     if (host_ == nullptr) {
         host_ = new (std::nothrow) BundleMgrHostImpl();
         if (host_ == nullptr) {
@@ -114,8 +140,8 @@ bool BundleMgrService::Init()
             return false;
         }
     }
+    APP_LOGD("create host success");
 
-    APP_LOGI("init begin");
     if (runner_ == nullptr) {
         runner_ = EventRunner::Create(Constants::BMS_SERVICE_NAME);
         if (runner_ == nullptr) {
@@ -127,10 +153,6 @@ bool BundleMgrService::Init()
 
     if (handler_ == nullptr) {
         handler_ = std::make_shared<BMSEventHandler>(runner_);
-        if (handler_ == nullptr) {
-            APP_LOGE("create bms event handler fail");
-            return false;
-        }
     }
     APP_LOGD("create handler success");
 
@@ -146,11 +168,6 @@ bool BundleMgrService::Init()
     if (dataMgr_ == nullptr) {
         APP_LOGI("Create BundledataMgr");
         dataMgr_ = std::make_shared<BundleDataMgr>();
-        if (dataMgr_ == nullptr) {
-            APP_LOGE("create data manager fail");
-            return false;
-        }
-
         dataMgr_->AddUserId(Constants::DEFAULT_USERID);
     }
     APP_LOGD("create dataManager success");
@@ -163,8 +180,12 @@ bool BundleMgrService::Init()
         }
     }
     APP_LOGD("create userMgrHost success");
-    BmsStart();
+    return true;
+}
 
+bool BundleMgrService::BmsIncrementCapabilityInit()
+{
+    APP_LOGI("Bms increment capability init");
 #ifdef DEVICE_MANAGER_ENABLE
     if (deviceManager_ == nullptr) {
         APP_LOGI("Create device manager");
@@ -182,13 +203,14 @@ bool BundleMgrService::Init()
         APP_LOGI("Create aging manager");
         agingMgr_ = DelayedSingleton<BundleAgingMgr>::GetInstance();
         if (agingMgr_ == nullptr) {
-            APP_LOGE("Create aging manager faild.");
+            APP_LOGW("Create aging manager faild.");
         } else {
             APP_LOGI("Create aging manager success.");
             agingMgr_->InitAgingRunner();
             agingMgr_->InitAgingtTimer();
         }
     }
+
     if (connectAbilityMgr_ == nullptr) {
         APP_LOGI("Create BundleConnectAbility");
         connectAbilityMgr_ = std::make_shared<BundleConnectAbilityMgr>();
@@ -196,7 +218,7 @@ bool BundleMgrService::Init()
     APP_LOGI("create BundleConnectAbility success");
 
     if (bundleDistributedManager_ == nullptr) {
-        APP_LOGI("Create bundleDistributedManager_");
+        APP_LOGI("Create bundleDistributedManager");
         bundleDistributedManager_ = std::make_shared<BundleDistributedManager>();
     }
 #endif
@@ -220,13 +242,10 @@ bool BundleMgrService::Init()
         }
     }
 #endif
-
-    ready_ = true;
-    APP_LOGI("init end success");
     return true;
 }
 
-void BundleMgrService::BmsStart()
+void BundleMgrService::HandleBmsStartAsyn()
 {
     handler_->SendEvent(BMSEventHandler::BMS_START);
 }
