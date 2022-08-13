@@ -132,6 +132,7 @@ void BundleMgrService::BmsThreadPoolInit()
 bool BundleMgrService::BmsBaseCapabilityInit()
 {
     APP_LOGI("Bms base capability init");
+    BmsParamInit();
     BmsThreadPoolInit();
     if (host_ == nullptr) {
         host_ = new (std::nothrow) BundleMgrHostImpl();
@@ -248,6 +249,24 @@ bool BundleMgrService::BmsIncrementCapabilityInit()
 void BundleMgrService::HandleBmsStartAsyn()
 {
     handler_->SendEvent(BMSEventHandler::BMS_START);
+}
+
+void BundleMgrService::BmsParamInit()
+{
+    if (bmsParam_) {
+        return;
+    }
+
+    bmsParam_ = std::make_shared<BmsParam>();
+    bool result = bmsParam_->Init();
+    if (!result) {
+        APP_LOGW("bmsParam init failed.");
+    }
+}
+
+std::shared_ptr<BmsParam> BundleMgrService::GetBmsParam() const
+{
+    return bmsParam_;
 }
 
 sptr<IBundleInstaller> BundleMgrService::GetBundleInstaller() const

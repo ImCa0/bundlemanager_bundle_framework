@@ -33,6 +33,7 @@
 #endif
 #include "event_report.h"
 #include "installd_client.h"
+#include "parameter.h"
 #include "perf_profile.h"
 #include "status_receiver_host.h"
 #include "system_bundle_installer.h"
@@ -234,13 +235,21 @@ bool BMSEventHandler::LoadInstallInfosFromDb()
 void BMSEventHandler::BundleBootStartEvent()
 {
     OnBundleBootStart(Constants::DEFAULT_USERID);
+    SaveSystemVersion();
     PerfProfile::GetInstance().Dump();
 }
 
 void BMSEventHandler::BundleRebootStartEvent()
 {
+    if (!CheckSystemVersion()) {
+        APP_LOGI("The system version is no larger than the last one");
+        return;
+    }
+
+    APP_LOGI("The system version is larger than the last one");
     OnBundleRebootStart();
     needNotifyBundleScanStatus_ = true;
+    SaveSystemVersion();
 }
 
 ResultCode BMSEventHandler::GuardAgainstInstallInfosLossedStrategy()
@@ -1331,6 +1340,71 @@ bool BMSEventHandler::GetPreInstallCapability(PreBundleConfigInfo &preBundleConf
 
     preBundleConfigInfo = *iter;
     return true;
+}
+
+bool BMSEventHandler::CheckSystemVersion()
+{
+    auto bmsParam = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsParam == nullptr) {
+        APP_LOGE("bmsParam is nullptr");
+        return true;
+    }
+
+    std::string oldVersion;
+    if (!GetOldSystemVersion(oldVersion)) {
+        APP_LOGE("GetOldSystemVersion failed");
+        return true;
+    }
+
+    auto curVersion = GetCurSystemVersion();
+    APP_LOGI("oldVersion: %{public}s, curVersion: %{public}s",
+        oldVersion.c_str(), curVersion.c_str());
+    if (curVersion.empty()) {
+        APP_LOGE("curVersion is empty");
+        return true;
+    }
+
+    return curVersion.compare(oldVersion) > 0;
+}
+
+std::string BMSEventHandler::GetCurSystemVersion()
+{
+    const char *curVersionPtr = GetDisplayVersion();
+    if (curVersionPtr == nullptr) {
+        APP_LOGE("GetDisplayVersion failed");
+        return "";
+    }
+
+    std::string curVersion(curVersionPtr);
+    return curVersion;
+}
+
+bool BMSEventHandler::GetOldSystemVersion(std::string &version)
+{
+    auto bmsParam = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsParam == nullptr) {
+        APP_LOGE("bmsParam is nullptr");
+        return false;
+    }
+
+    return bmsParam->GetParam(Constants::SYSTEM_VERSION, version);
+}
+
+bool BMSEventHandler::SaveSystemVersion()
+{
+    auto bmsParam = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsParam == nullptr) {
+        APP_LOGE("bmsParam is nullptr");
+        return false;
+    }
+
+    auto curVersion = GetCurSystemVersion();
+    if (curVersion.empty()) {
+        APP_LOGE("curVersion is empty");
+        return false;
+    }
+
+    return bmsParam->SaveParam(Constants::SYSTEM_VERSION, curVersion);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
