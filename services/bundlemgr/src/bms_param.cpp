@@ -15,6 +15,8 @@
 
 #include "bms_param.h"
 
+#include <fstream>
+
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_util.h"
@@ -27,15 +29,15 @@ namespace AppExecFwk {
 bool BmsParam::Init()
 {
     APP_LOGI("BmsParam init start");
-    auto paramFilePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
+    auto filePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
         +  Constants::PATH_SEPARATOR + Constants::BMS_PARAM_FILE;
-    if (BundleUtil::IsExistFile(paramFilePath)) {
+    if (BundleUtil::IsExistFile(filePath)) {
         APP_LOGI("ParamFile exist");
         return true;
     }
 
     APP_LOGI("Param file not exist, and create it");
-    auto file = fopen(paramFilePath, "at++");
+    auto file = fopen(filePath.c_str(), "at++");
     if (file == nullptr) {
         APP_LOGE("Create file failed");
         return false;
@@ -59,19 +61,19 @@ bool BmsParam::GetParam(const std::string &key, std::string &value)
     }
 
     std::lock_guard<std::mutex> lock(paramMutex_);
-    auto paramFilePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
+    auto filePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
         +  Constants::PATH_SEPARATOR + Constants::BMS_PARAM_FILE;
-    std::fstream f(paramFilePath);
+    std::fstream f(filePath);
     if (!f.is_open()) {
         APP_LOGE("Failed to open param file");
         return false;
     }
 
-    i.seekg(0, std::ios::end);
-    int len = static_cast<int>(i.tellg());
+    f.seekg(0, std::ios::end);
+    int len = static_cast<int>(f.tellg());
     if (len == 0) {
-        i.close();
-        APP_LOGE("File(%{public}s) is empty", paramFilePath.c_str());
+        f.close();
+        APP_LOGE("File(%{public}s) is empty", filePath.c_str());
         return true;
     }
 
@@ -88,7 +90,7 @@ bool BmsParam::GetParam(const std::string &key, std::string &value)
         APP_LOGD("GetParam failed due to key(%{public}s) not exist", key.c_str());
         f.close();
         return false;
-    } 
+    }
 
     value = jsonFile[key];
     f.close();
@@ -104,9 +106,9 @@ bool BmsParam::SaveParam(const std::string &key, const std::string &value)
     }
 
     std::lock_guard<std::mutex> lock(paramMutex_);
-    auto paramFilePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
+    auto filePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
         +  Constants::PATH_SEPARATOR + Constants::BMS_PARAM_FILE;
-    std::fstream f(paramFilePath);
+    std::fstream f(filePath);
     if (!f.is_open()) {
         APP_LOGE("Failed to open param file");
         return false;
@@ -141,9 +143,9 @@ bool BmsParam::DeleteParam(const std::string &key)
 
     std::lock_guard<std::mutex> lock(paramMutex_);
     bool isEmpty = false;
-    auto paramFilePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
+    auto filePath = Constants::BUNDLE_MANAGER_SERVICE_PATH
         +  Constants::PATH_SEPARATOR + Constants::BMS_PARAM_FILE;
-    std::ifstream i(paramFilePath);
+    std::ifstream i(filePath);
     nlohmann::json jParse;
     if (!i.is_open()) {
         APP_LOGE("Failed to open param file");
@@ -154,7 +156,7 @@ bool BmsParam::DeleteParam(const std::string &key)
     int len = static_cast<int>(i.tellg());
     if (len == 0) {
         i.close();
-        APP_LOGE("File(%{public}s) is empty", paramFilePath.c_str());
+        APP_LOGE("File(%{public}s) is empty", filePath.c_str());
         return true;
     }
 
@@ -169,7 +171,7 @@ bool BmsParam::DeleteParam(const std::string &key)
     jParse.erase(key);
     isEmpty = (jParse.size() == 0) ? true : false;
     i.close();
-    std::ofstream o(paramFilePath);
+    std::ofstream o(filePath);
     if (!o.is_open()) {
         APP_LOGE("Failed to open param file");
         return false;

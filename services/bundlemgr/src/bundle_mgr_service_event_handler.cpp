@@ -246,7 +246,6 @@ void BMSEventHandler::BundleRebootStartEvent()
         return;
     }
 
-    APP_LOGI("The system version is larger than the last one");
     OnBundleRebootStart();
     needNotifyBundleScanStatus_ = true;
     SaveSystemVersion();
@@ -1344,12 +1343,6 @@ bool BMSEventHandler::GetPreInstallCapability(PreBundleConfigInfo &preBundleConf
 
 bool BMSEventHandler::CheckSystemVersion()
 {
-    auto bmsParam = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
-    if (bmsParam == nullptr) {
-        APP_LOGE("bmsParam is nullptr");
-        return true;
-    }
-
     std::string oldVersion;
     if (!GetOldSystemVersion(oldVersion)) {
         APP_LOGE("GetOldSystemVersion failed");
@@ -1357,7 +1350,7 @@ bool BMSEventHandler::CheckSystemVersion()
     }
 
     auto curVersion = GetCurSystemVersion();
-    APP_LOGI("oldVersion: %{public}s, curVersion: %{public}s",
+    APP_LOGD("oldVersion: %{public}s, curVersion: %{public}s",
         oldVersion.c_str(), curVersion.c_str());
     if (curVersion.empty()) {
         APP_LOGE("curVersion is empty");

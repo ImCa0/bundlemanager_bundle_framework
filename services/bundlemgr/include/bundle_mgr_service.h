@@ -130,12 +130,19 @@ protected:
     void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
 
 private:
+    /**
+     * @brief Initialize the bundle manager service context.
+     * @return Returns true if initialized successfully; returns false otherwise.
+     */
     bool Init();
+    /**
+     * @brief Clean the context of this bundle manager service.
+     * @return
+     */
     void SelfClean();
-    void BmsThreadPoolInit();
-    bool BmsBaseCapabilityInit();
-    void HandleBmsStartAsyn();
-    bool BmsIncrementCapabilityInit();
+
+    void BmsStart();
+
     void BmsParamInit();
 
 private:
