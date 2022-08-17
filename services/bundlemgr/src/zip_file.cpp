@@ -17,6 +17,7 @@
 
 #include <cassert>
 #include <cstring>
+#include <ctime>
 #include <ostream>
 
 #include "app_log_wrapper.h"
@@ -215,7 +216,10 @@ bool ZipFile::Open()
     file_ = tmpFile;
     bool result = ParseEndDirectory();
     if (result) {
+        std::time_t begin = std::time(0);
         result = ParseAllEntries();
+        std::time_t end = std::time(0);
+        APP_LOGE("squirrel ParseAllEntries cost %{public}lld s", end - begin);
     }
     // it means open file success.
     isOpen_ = true;
