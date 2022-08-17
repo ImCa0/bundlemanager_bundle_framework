@@ -109,6 +109,7 @@ bool BundleMgrService::Init()
 
     bmsThreadPool_.Start(THREAD_NUMBER);
     bmsThreadPool_.SetMaxTaskNum(Constants::MAX_TASK_NUMBER);
+    BmsParamInit();
 
     if (host_ == nullptr) {
         host_ = new (std::nothrow) BundleMgrHostImpl();
@@ -237,6 +238,24 @@ bool BundleMgrService::Init()
     ready_ = true;
     APP_LOGI("init end success");
     return true;
+}
+
+void BundleMgrService::BmsParamInit()
+{
+    if (bmsParam_) {
+        return;
+    }
+
+    bmsParam_ = std::make_shared<BmsParam>();
+    bool result = bmsParam_->Init();
+    if (!result) {
+        APP_LOGW("bmsParam init failed.");
+    }
+}
+
+std::shared_ptr<BmsParam> BundleMgrService::GetBmsParam() const
+{
+    return bmsParam_;
 }
 
 void BundleMgrService::BmsStart()

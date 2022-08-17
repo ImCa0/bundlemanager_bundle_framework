@@ -245,6 +245,10 @@ constexpr const char* LISTEN_BUNDLE_CHANGE = "ohos.permission.LISTEN_BUNDLE_CHAN
 constexpr const char* HMDFS_CONFIG_PATH {"/config/hmdfs/"};
 constexpr const char* BUNDLE_ID_FILE = { "bid" };
 
+// bms param
+constexpr const char* BMS_PARAM_FILE = "bms_param.json";
+constexpr const char* SYSTEM_VERSION = "systemVersion";
+
 // pre bundle profile
 constexpr const char* DEFAULT_PRE_BUNDLE_ROOT_DIR = "/system";
 constexpr const char* PRODUCT_SUFFIX = "/etc/app";
