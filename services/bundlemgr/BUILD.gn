@@ -23,6 +23,7 @@ config("bundlemgr_common_config") {
     "include/distributed_manager",
     "include/quick_fix",
     "include/sandbox_app",
+    "//base/update/updater/interfaces/kits/include",
     "//utils/system/safwk/native/include",
   ]
 
@@ -355,6 +356,7 @@ ohos_executable("installs") {
     "init:libbegetutil",
     "ipc:ipc_single",
     "samgr:samgr_proxy",
+    "updater:libdiff_patch_shared",
   ]
 
   if (build_selinux) {
