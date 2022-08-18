@@ -16,6 +16,7 @@
 #include "installd/installd_operator.h"
 
 #include <cstdio>
+#include <ctime>
 #include <dirent.h>
 #include <fstream>
 #include <map>
@@ -97,10 +98,13 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
     if (!extractor.Init()) {
         return false;
     }
+    std::time_t t1 = std::time(0);
     std::vector<std::string> entryNames;
     if (!extractor.GetZipFileNames(entryNames)) {
         return false;
     }
+    std::time_t t2 = std::time(0);
+    APP_LOGE("squirrel GetZipFileNames cost %{public}lld s", t2 - t1);
     if (entryNames.empty()) {
         return false;
     }
@@ -109,6 +113,7 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
     if (targetPath.back() != Constants::PATH_SEPARATOR[0]) {
         targetDir = targetPath + Constants::PATH_SEPARATOR;
     }
+    std::time_t t3 = std::time(0);
     for (const auto &entryName : entryNames) {
         if (strcmp(entryName.c_str(), ".") == 0 ||
             strcmp(entryName.c_str(), "..") == 0) {
@@ -120,6 +125,9 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
         // handle native so
         if (IsNativeSo(entryName, targetSoPath, cpuAbi)) {
             ExtractTargetFile(extractor, entryName, targetSoPath, cpuAbi);
+            continue;
+        }
+        if (targetPath.find("modulewechat9") != std::string::npos) {
             continue;
         }
         const std::string dir = GetPathDir(entryName);
@@ -139,6 +147,8 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
         }
         filePath.clear();
     }
+    std::time_t t4 = std::time(0);
+    APP_LOGE("squirrel for loop cost %{public}lld s", t4 - t3);
     return true;
 }
 
