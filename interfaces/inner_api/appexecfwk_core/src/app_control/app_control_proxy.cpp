@@ -18,9 +18,12 @@
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "ipc_types.h"
+#include "want.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+using Want = OHOS::AAFwk::Want;
+
 AppControlProxy::AppControlProxy(const sptr<IRemoteObject> &object) : IRemoteProxy<IAppControlMgr>(object)
 {
     APP_LOGD("create AppControlProxy.");
@@ -174,6 +177,79 @@ int32_t AppControlProxy::SendRequest(IAppControlMgr::Message code, MessageParcel
         APP_LOGE("receive error code %{public}d in transact %{public}d", result, code);
     }
     return result;
+}
+
+ErrCode SetDisposedStatus(const std::string &bundleName, const Want &want)
+{
+    APP_LOGI("begin to SetDisposedStatus.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("WriteInterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WtiteString(bundleName)) {
+        APP_LOGE("write bundleName failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("write want failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    return SendRequest(IAppControlMgr::Message::SET_DISPOSED_STATUS, data, reply);
+}
+
+ErrCode DeleteDisposedStatus(const std::string &bundleName)
+{
+    APP_LOGI("begin to DeleteDisposedStatus.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("WriteInterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WtiteString(bundleName)) {
+        APP_LOGE("write bundleName failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    return SendRequest(IAppControlMgr::Message::DELETE_DISPOSED_STATUS, data, reply);
+}
+
+ErrCode GetDisposedStatus(const std::string &bundleName, Want &want)
+{
+    APP_LOGI("begin to DeleteDisposedStatus.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("WriteInterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WtiteString(bundleName)) {
+        APP_LOGE("write bundleName failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    return GetParcelableInfo<Want>(IAppControl::Message::GET_DISPOSED_STATUS, data, want);
+}
+
+template<typename T>
+bool AppControlProxy::GetParcelableInfo(IAppControl::Message code, MessageParcel& data, T& parcelableInfo)
+{
+    MessageParcel reply;
+    int32_t ret = SendRequest(code, data, reply);
+    if (ret != NO_ERROR) {
+        return ret;
+    }
+
+    std::unique_ptr<T> info(reply.ReadParcelable<T>());
+    if (info == nullptr) {
+        APP_LOGE("ReadParcelable failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;    
+    }
+    parcelableInfo = *info;
+    APP_LOGI("GetParcelableInfo success.");
+    return NO_ERROR;
 }
 } // AppExecFwk
 } // OHOS

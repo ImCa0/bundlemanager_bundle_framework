@@ -35,8 +35,14 @@ public:
     virtual ErrCode GetAppInstallControlRule(
         const AppInstallControlRuleType controlRuleType, int32_t userId, std::vector<std::string> &appIds) override;
 
+    virtual ErrCode SetDisposedStatus(const std::string &bundleName, const Want &want) override;
+    virtual ErrCode DeleteDisposedStatus(const std::string &bundleName) override;
+    virtual ErrCode GetDisposedStatus(const std::string &bundleName, Want &want) override;
+
 private:
     bool WriteParcelableVector(const std::vector<std::string> &stringVector, MessageParcel &data);
+    template <typename T>
+    bool GetParcelableInfo(IDefaultApp::Message code, MessageParcel& data, T& parcelableInfo);
     int32_t GetParcelableInfos(
         IAppControlMgr::Message code, MessageParcel &data, std::vector<std::string> &stringVector);
 
