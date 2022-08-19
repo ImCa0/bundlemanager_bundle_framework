@@ -82,10 +82,6 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         APP_LOGE("Calling the function ExtractModuleFiles with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    if (!InstalldOperator::MkRecursiveDir(targetPath, true)) {
-        APP_LOGE("create target dir %{private}s failed", targetPath.c_str());
-        return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
-    }
     if (!InstalldOperator::ExtractFiles(srcModulePath, targetPath, targetSoPath, cpuAbi)) {
         APP_LOGE("extract %{private}s to %{private}s failed", srcModulePath.c_str(), targetPath.c_str());
         InstalldOperator::DeleteDir(targetPath);
