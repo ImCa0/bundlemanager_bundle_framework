@@ -65,12 +65,14 @@ private:
 
 void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 {
+    EventReport::SendCleanCacheSysEvent("CreateNewUserstart", userId, true, true);
     HITRACE_METER(HITRACE_TAG_APP);
     APP_LOGD("CreateNewUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     CheckInitialUser();
     BeforeCreateNewUser(userId);
     OnCreateNewUser(userId);
+    EventReport::SendCleanCacheSysEvent("CreateNewUserend", userId, true, true);
     AfterCreateNewUser(userId);
     APP_LOGD("CreateNewUser end userId: (%{public}d)", userId);
 }
@@ -97,6 +99,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
     }
 
     if (dataMgr->HasUserId(userId)) {
+        EventReport::SendCleanCacheSysEvent("CreateNewUser failed user exist", userId, true, true);
         APP_LOGE("Has create user %{public}d.", userId);
         return;
     }
