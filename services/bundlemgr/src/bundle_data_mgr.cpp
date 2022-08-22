@@ -882,22 +882,23 @@ bool BundleDataMgr::QueryAbilityInfosByUri(const std::string &abilityUri, std::v
 }
 
 bool BundleDataMgr::GetApplicationInfo(
-    const std::string &appName, int32_t flags, const int userId, ApplicationInfo &appInfo) const
+    const std::string &bundleName, int32_t flags, const int userId, ApplicationInfo &appInfo) const
 {
-    int32_t requestUserId = GetUserId(userId);
-    if (requestUserId == Constants::INVALID_USERID) {
-        return false;
-    }
-
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    InnerBundleInfo innerBundleInfo;
-    if (!GetInnerBundleInfoWithFlags(appName, flags, innerBundleInfo, requestUserId)) {
-        APP_LOGE("GetApplicationInfo failed");
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("GetApplicationInfo: bundleName not find");
         return false;
     }
-
-    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    innerBundleInfo.GetApplicationInfo(flags, responseUserId, appInfo);
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    if (innerBundleInfo.IsDisabled()) {
+        APP_LOGE("bundleName: %{public}s install status is disabled", bundleName.c_str());
+        return false;
+    }
+    if (!innerBundleInfo.GetApplicationInfo(flags, userId, appInfo)) {
+        APP_LOGE("bundleName: %{public}s GetApplicationInfo failed", bundleName.c_str());
+        return false;
+    }
     return true;
 }
 

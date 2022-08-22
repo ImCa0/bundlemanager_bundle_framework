@@ -1753,12 +1753,18 @@ std::string InnerBundleInfo::ToString() const
     return j.dump();
 }
 
-void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, ApplicationInfo &appInfo) const
+bool InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, ApplicationInfo &appInfo) const
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
         APP_LOGE("can not find userId %{public}d when get applicationInfo", userId);
-        return;
+        return false;
+    }
+
+    if (!innerBundleUserInfo.bundleUserInfo.enabled &&
+        !(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)) {
+        APP_LOGE("bundleName: %{public}s is disabled", baseBundleInfo_->name.c_str());
+        return false;
     }
 
     appInfo = *baseApplicationInfo_;
@@ -1800,6 +1806,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+    return true;
 }
 
 bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const

@@ -20,6 +20,7 @@ ohos_shared_library("bundle") {
     "//third_party/libuv/include",
     "//utils/system/safwk/native/include",
     "${kits_path}/bundlemgr_graphics/include",
+    "include",
   ]
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
@@ -31,6 +32,7 @@ ohos_shared_library("bundle") {
     "cleancache_callback.cpp",
     "installer_callback.cpp",
     "native_module.cpp",
+    "src/js_application_info.cpp",
   ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]
