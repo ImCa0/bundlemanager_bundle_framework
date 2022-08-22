@@ -46,7 +46,6 @@ constexpr const char* THIRD_SYSTEM_APP_SCAN_PATH = "/system/vendor";
 constexpr const char* THIRD_SYSTEM_APP_INSTALL_PATH = "/data/app/el1/bundle";
 constexpr const char* THIRD_PARTY_APP_INSTALL_PATH = "/data/app/el1/bundle";
 constexpr const char* HAP_COPY_PATH = "/data/service/el1/public/bms/bundle_manager_service";
-constexpr const char* QUICK_FIX_COPY_PATH = "/data/service/el1/public/bms/bundle_manager_service/quickFix";
 constexpr const char* CACHE_DIR = "cache";
 constexpr const char* TMP_SUFFIX = "_tmp";
 constexpr const char* ASSETS_DIR = "assets";
@@ -118,6 +117,8 @@ const std::map<std::string, std::string> ABI_MAP = {
 constexpr const char* SO_SUFFIX = ".so";
 constexpr const char* SYSTEM_LIB64 = "/system/lib64";
 constexpr const char* DIFF_SUFFIX = ".diff";
+constexpr const char* PATCH_PATH = "patch_";
+constexpr const char* HOT_RELOAD_PATH = "hotreload_";
 
 // uid and gid
 constexpr int32_t INVALID_UID = -1;
@@ -226,7 +227,7 @@ constexpr const char* BUNDLE_RDB_TABLE_NAME = "installed_bundle";
 constexpr const char* PRE_BUNDLE_RDB_TABLE_NAME = "preinstalled_bundle";
 constexpr const char* DEFAULT_APP_RDB_TABLE_NAME = "default_app";
 constexpr const char* QUICK_FIX_RDB_TABLE_NAME = "quick_fix";
-constexpr const char* JOURNAL_MODE = "DELETE";
+constexpr const char* JOURNAL_MODE = "WAL";
 constexpr const char* SYNC_MODE = "MODE_OFF";
 const int32_t BUNDLE_RDB_VERSION = 1;
 
