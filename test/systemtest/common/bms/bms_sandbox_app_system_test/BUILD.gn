@@ -52,7 +52,7 @@ ohos_systemtest("BundleMgrSandboxAppSystemTest") {
     "samgr:samgr_proxy",
   ]
   resource_config_file =
-      "${appexecfwk_path}/test/resource/bundlemgrsst/ohos_test.xml"
+      "${appexecfwk_path}/test/resource/bundlemgrsst/ohos_test1.xml"
 }
 
 group("systemtest") {

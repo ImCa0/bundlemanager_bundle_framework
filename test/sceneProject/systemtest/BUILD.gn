@@ -17,6 +17,7 @@ group("systemtest_hap") {
 
   deps += [
     # deps file
-    
+    "stSystemBundle:stSystemBundle",
+    "stThirdBundle:stThirdBundle",
   ]
 }

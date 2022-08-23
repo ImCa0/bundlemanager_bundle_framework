@@ -24,6 +24,11 @@ ohos_systemtest("BmsInstallSystemTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${appexecfwk_path}/test/sceneProject/systemtest/ohos_test:copy_ohos_test",
+    "${appexecfwk_path}/test/sceneProject/systemtest/stSystemBundle/bmsSystemBundle1:bmsSystemBundle1",
+    "${appexecfwk_path}/test/sceneProject/systemtest/stThirdBundle/bmsThirdBundle1:bmsThirdBundle1",
+    "${appexecfwk_path}/test/sceneProject/systemtest/stThirdBundle/bmsThirdBundle2:bmsThirdBundle2",
+    "${appexecfwk_path}/test/sceneProject/systemtest/stThirdBundle/bmsThirdBundle4:bmsThirdBundle4",
     "${common_path}:libappexecfwk_common",
     "${services_path}/test/moduletest/utils:tool_common",
     "//third_party/googletest:gtest_main",
@@ -41,7 +46,7 @@ ohos_systemtest("BmsInstallSystemTest") {
     "samgr:samgr_proxy",
   ]
   resource_config_file =
-      "${appexecfwk_path}/test/resource/bundlemgrsst/ohos_test.xml"
+      "${appexecfwk_path}/test/resource/bundlemgrsst/ohos_test1.xml"
 }
 
 group("systemtest") {
