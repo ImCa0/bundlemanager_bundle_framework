@@ -18,5 +18,6 @@ group("test_hap") {
   deps += [
     # deps file
     "unittest:unittest_hap",
+    "systemtest:systemtest_hap",
   ]
 }
