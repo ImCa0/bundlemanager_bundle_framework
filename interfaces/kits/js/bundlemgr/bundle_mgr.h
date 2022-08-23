@@ -93,6 +93,8 @@ struct AsyncApplicationInfoCallbackInfo : public AsyncWorkData {
     bool ret = false;
     int32_t err = 0;
     std::string message;
+    int32_t callingUid = 0;
+    napi_value applicationInfoObject = nullptr;
 };
 
 struct AsyncPermissionDefCallbackInfo : public AsyncWorkData {
@@ -315,6 +317,35 @@ struct AsyncGetProfileInfo : public AsyncWorkData {
     bool ret = false;
     int32_t errCode = 0;
 };
+
+struct Query {
+    std::string bundleName;
+    std::string interfaceType;
+    int32_t flags;
+    int32_t userId;
+    Query(const std::string bundleName, const std::string interfaceType, int32_t flags, int32_t userId)
+    {
+        this->bundleName = bundleName;
+        this->interfaceType = interfaceType;
+        this->flags = flags;
+        this->userId = userId;
+    }
+
+    bool operator==(const Query &query) const
+    {
+        return bundleName == query.bundleName && interfaceType == query.interfaceType &&
+            flags == query.flags && userId == query.userId;
+    }
+};
+
+struct query_hash {
+    size_t operator()(const Query &query) const {
+        return std::hash<std::string>()(query.bundleName) ^ std::hash<std::string>()(query.interfaceType) ^
+            std::hash<int32_t>()(query.flags) ^ std::hash<int32_t>()(query.userId);
+    }
+};
+
+
 
 class BundleMgrDeathRecipient : public IRemoteObject::DeathRecipient {
     virtual void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote) override;

@@ -15,6 +15,7 @@
 #include "bundle_mgr.h"
 
 #include <string>
+#include <unordered_map>
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
@@ -128,6 +129,7 @@ struct PermissionsKey {
 
 static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgr_ = nullptr;
 static std::mutex bundleMgrMutex_;
+static std::unordered_map<Query, napi_ref, query_hash> cache;
 static sptr<BundleMgrDeathRecipient> bundleMgrDeathRecipient(new (std::nothrow) BundleMgrDeathRecipient());
 }  // namespace
 
@@ -1883,7 +1885,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
         return nullptr;
     }
     std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
-
+    asyncCallbackInfo->callingUid = IPCSkeleton::GetCallingUid();
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, argv[i], &valueType);
@@ -1892,12 +1894,12 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
         } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
             ParseInt(env, asyncCallbackInfo->flags, argv[i]);
             if (argc == ARGS_SIZE_TWO) {
-                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                asyncCallbackInfo->userId = asyncCallbackInfo->callingUid / Constants::BASE_USER_RANGE;
             }
         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
             ParseInt(env, asyncCallbackInfo->userId, argv[i]);
         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)) {
-            asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+            asyncCallbackInfo->userId = asyncCallbackInfo->callingUid / Constants::BASE_USER_RANGE;
             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_function)) {
             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -1928,6 +1930,18 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
         [](napi_env env, void* data) {
             AsyncApplicationInfoCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfoCallbackInfo*)data;
             if (!asyncCallbackInfo->err) {
+                APP_LOGI("getApplicationInfo ==>1");
+                auto item = cache.find(Query(asyncCallbackInfo->bundleName, "GetApplicationInfo",
+                    asyncCallbackInfo->flags, asyncCallbackInfo->userId));
+                APP_LOGI("getApplicationInfo ==>2");
+                if (item != cache.end()) {
+                    APP_LOGI("getApplicationInfo from cache");
+                    asyncCallbackInfo->ret = true;
+                    NAPI_CALL_RETURN_VOID(env,
+                        napi_get_reference_value(env, item->second, &asyncCallbackInfo->applicationInfoObject));
+                    return;
+                }
+                APP_LOGI("getApplicationInfo ==>4");
                 asyncCallbackInfo->ret = InnerGetApplicationInfo(asyncCallbackInfo->env,
                                                                  asyncCallbackInfo->bundleName,
                                                                  asyncCallbackInfo->flags,
@@ -1946,9 +1960,21 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
                     NAPI_AUTO_LENGTH, &result[1]));
             } else {
                 if (asyncCallbackInfo->ret) {
-                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-                    ConvertApplicationInfo(env, result[1], asyncCallbackInfo->appInfo);
+                    if (asyncCallbackInfo->applicationInfoObject != nullptr) {
+                        result[1] = asyncCallbackInfo->applicationInfoObject;
+                    } else {
+                        NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                        ConvertApplicationInfo(env, result[1], asyncCallbackInfo->appInfo);
+                        if (asyncCallbackInfo->appInfo.uid == asyncCallbackInfo->callingUid) {
+                            APP_LOGI("put getApplicationInfo to cache");
+                            napi_ref cacheApplicationInfo = nullptr;
+                            NAPI_CALL_RETURN_VOID(env,
+                                napi_create_reference(env, result[1], NAPI_RETURN_ONE, &cacheApplicationInfo));
+                            cache[Query(asyncCallbackInfo->bundleName, "GetApplicationInfo",
+                                asyncCallbackInfo->flags, asyncCallbackInfo->userId)] = cacheApplicationInfo;
+                        }
+                    }
                 } else {
                     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
                     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
