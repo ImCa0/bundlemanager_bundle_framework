@@ -100,7 +100,7 @@ static bool InnerGetDisposedStatus(napi_env, DisposedStatus *callbackInfo)
         APP_LOGE("AppControlProxy is null.");
         return false;
     }
-    return AppControlProxy->GetDisposedStatus(callbackInfo->bundleName, &callbackInfo->want);
+    return AppControlProxy->GetDisposedStatus(callbackInfo->bundleName, callbackInfo->want);
 }
 
 static bool InnerGetDisposedStatus(napi_env, const std::string& bundleName, Want& disposedWant)

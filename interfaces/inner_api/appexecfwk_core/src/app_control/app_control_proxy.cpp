@@ -131,6 +131,59 @@ ErrCode AppControlProxy::GetAppInstallControlRule(
     return GetParcelableInfos(IAppControlMgr::Message::GET_APP_INSTALL_CONTROL_RULE, data, appIds);
 }
 
+ErrCode AppControlProxy::SetDisposedStatus(const std::string &appId, const Want &want)
+{
+    APP_LOGI("begin to SetDisposedStatus.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("WriteInterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(appId)) {
+        APP_LOGE("write bundleName failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteParcelable(&want)) {
+        APP_LOGE("write want failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel reply;
+    return SendRequest(IAppControlMgr::Message::SET_DISPOSED_STATUS, data, reply);
+}
+
+ErrCode AppControlProxy::DeleteDisposedStatus(const std::string &appId)
+{
+    APP_LOGI("begin to DeleteDisposedStatus.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("WriteInterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(appId)) {
+        APP_LOGE("write bundleName failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    return SendRequest(IAppControlMgr::Message::DELETE_DISPOSED_STATUS, data, reply);
+}
+
+ErrCode AppControlProxy::GetDisposedStatus(const std::string &appId, Want &want)
+{
+    APP_LOGI("begin to DeleteDisposedStatus.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("WriteInterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(appId)) {
+        APP_LOGE("write bundleName failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    return GetParcelableInfo<Want>(IAppControlMgr::Message::GET_DISPOSED_STATUS, data, want);
+}
+
 bool AppControlProxy::WriteParcelableVector(const std::vector<std::string> &stringVector, MessageParcel &data)
 {
     if (!data.WriteInt32(stringVector.size())) {
@@ -179,62 +232,8 @@ int32_t AppControlProxy::SendRequest(IAppControlMgr::Message code, MessageParcel
     return result;
 }
 
-ErrCode SetDisposedStatus(const std::string &bundleName, const Want &want)
-{
-    APP_LOGI("begin to SetDisposedStatus.");
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("WriteInterfaceToken failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WtiteString(bundleName)) {
-        APP_LOGE("write bundleName failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteParcelable(&want)) {
-        APP_LOGE("write want failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-
-    MessageParcel reply;
-    return SendRequest(IAppControlMgr::Message::SET_DISPOSED_STATUS, data, reply);
-}
-
-ErrCode DeleteDisposedStatus(const std::string &bundleName)
-{
-    APP_LOGI("begin to DeleteDisposedStatus.");
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("WriteInterfaceToken failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WtiteString(bundleName)) {
-        APP_LOGE("write bundleName failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-
-    MessageParcel reply;
-    return SendRequest(IAppControlMgr::Message::DELETE_DISPOSED_STATUS, data, reply);
-}
-
-ErrCode GetDisposedStatus(const std::string &bundleName, Want &want)
-{
-    APP_LOGI("begin to DeleteDisposedStatus.");
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("WriteInterfaceToken failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WtiteString(bundleName)) {
-        APP_LOGE("write bundleName failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-
-    return GetParcelableInfo<Want>(IAppControl::Message::GET_DISPOSED_STATUS, data, want);
-}
-
 template<typename T>
-bool AppControlProxy::GetParcelableInfo(IAppControl::Message code, MessageParcel& data, T& parcelableInfo)
+bool AppControlProxy::GetParcelableInfo(IAppControlMgr::Message code, MessageParcel& data, T& parcelableInfo)
 {
     MessageParcel reply;
     int32_t ret = SendRequest(code, data, reply);

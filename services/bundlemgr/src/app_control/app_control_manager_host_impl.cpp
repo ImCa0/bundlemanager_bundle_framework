@@ -31,7 +31,7 @@ AppControlManagerHostImpl::AppControlManagerHostImpl()
     ruleTypeMap_ = {
         {AppInstallControlRuleType::DISALLOWED_UNINSTALL, AppControlConstants::APP_DISALLOWED_UNINSTALL},
         {AppInstallControlRuleType::DISALLOWED_INSTALL, AppControlConstants::APP_DISALLOWED_INSTALL},
-        {AppInstallControlRuleType::ALLOWED_INSTALL, AppControlConstants::APP_ALLOWED_INSTALL}
+        {AppInstallControlRuleType::ALLOWED_INSTALL, AppControlConstants::APP_ALLOWED_INSTALL},
     };
 }
 
@@ -101,6 +101,25 @@ ErrCode AppControlManagerHostImpl::GetAppInstallControlRule(
     return appControlManager_->GetAppInstallControlRule(callingName, ruleType, userId, appIds);
 }
 
+ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, const Want &want)
+{
+   APP_LOGD("SetDisposedStatus start");
+
+   return appControlManager_->SetDisposedStatus(appId, want);
+}
+
+ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId)
+{
+    APP_LOGD("DeleteDisposedStatus start");
+    return appControlManager_->DeleteDisposedStatus(appId);
+}
+
+ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, Want &want)
+{
+    APP_LOGE("GetDisposedStatus start");
+    return appControlManager_->GetDisposedStatus(appId, want);
+}
+
 std::string AppControlManagerHostImpl::GetCallingName()
 {
     int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
@@ -121,5 +140,7 @@ std::string AppControlManagerHostImpl::GetControlRuleType(const AppInstallContro
     }
     return item->second;
 }
+
+
 }
 }
