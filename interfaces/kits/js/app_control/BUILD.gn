@@ -14,23 +14,23 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
-ohos_shared_library("interceptmanager") {
+ohos_shared_library("appcontrolmanager") {
   include_dirs = [
     "//third_party/node/src",
     "//third_party/libuv/include",
-    "//utils/system/safwk/native/include",
-    "//foundation/bundlemanager_bundle_framework_1/interfaces/kits/js/common"
+    "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common",
   ]
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
   ]
   sources = [
-    "js_intercept.cpp",
+    "js_app_control.cpp",
     "native_module.cpp",
   ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]
+  deps += [ "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:common" ]
 
   external_deps = [
     "ability_base:want",

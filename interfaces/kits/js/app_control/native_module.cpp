@@ -19,11 +19,11 @@
 #include <unistd.h>
 
 #include "app_log_wrapper.h"
-#include "js_intercept.h"
-// hhhhh
+#include "js_app_control.h"
+
 namespace OHOS {
 namespace AppExecFwk {
-static napi_value Intercept(napi_env env, napi_value exports)
+static napi_value AppControlExport(napi_env env, napi_value exports)
 {
     napi_value applicationType = nullptr;
     NAPI_CALL(env, napi_create_object(env, &applicationType));
@@ -35,23 +35,23 @@ static napi_value Intercept(napi_env env, napi_value exports)
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
-    APP_LOGD("init js interceptor success.");
+    APP_LOGD("init js app control success.");
     return exports;
 }
 
-static napi_module interceptor_module = {
+static napi_module app_control_module = {
     .nm_version = 1,
     .nm_flags = 0,
     .nm_filename = nullptr,
-    .nm_register_func = Intercept,
-    .nm_modname = "bundle.interceptor", //待定
+    .nm_register_func = AppControlExport,
+    .nm_modname = "bundle.appControlManager",
     .nm_priv = ((void *)0),
     .reserved = {0}
 };
 
 extern "C" __attribute__((constructor)) void InterceptorRegister(void)
 {
-    napi_module_register(&interceptor_module);
+    napi_module_register(&app_control_module);
 }
 }
 }

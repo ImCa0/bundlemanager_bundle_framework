@@ -15,33 +15,33 @@ import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
 ohos_shared_library("common") {
-    include_dirs = [
-        "//third_party/node/src",
-        "//third_party/libuv/include",
-        "//utils/system/safwk/native/inlcude",
-    ]
-}
-defines = [
-"APP_LOG_TAG = \"BundleMgrService\"",
-"LOG_DOMAIN = 0xD001120",
-]
-sources = [
+  include_dirs = [
+    "//third_party/node/src",
+    "//third_party/libuv/include",
+    "//utils/system/safwk/native/inlcude",
+  ]
+  defines = [
+    "APP_LOG_TAG = \"BundleMgrService\"",
+    "LOG_DOMAIN = 0xD001120",
+  ]
+  sources = [
+    "base_cb_info.cpp",
     "napi_arg.cpp",
-    "base_cb_info.h",
-    "napi_func_wrapper.cpp",
-]
+    "napi_func_wrapper.h",
+  ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
     "napi:ace_napi",
-          "bundle_framework:appexecfwk_base",
-      "bundle_framework:appexecfwk_core",
-      "safwk:system_ability_fwk",
+    "safwk:system_ability_fwk",
   ]
 
-    relative_install_dir = "module/bundle"
+  relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
+}

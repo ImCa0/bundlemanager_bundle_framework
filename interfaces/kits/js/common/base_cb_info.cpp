@@ -35,6 +35,5 @@ namespace AppExecFwk {
             asyncWork = nullptr;
         }
     }
-
 }
 }

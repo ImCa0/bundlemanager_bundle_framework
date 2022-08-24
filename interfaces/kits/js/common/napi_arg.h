@@ -27,67 +27,22 @@ namespace AppExecFwk {
 
 class NapiArg {
 public:
-    NapiArg(napi_env env_, napi_callback_info info_): env(env_) info(info_) {}
+    NapiArg(napi_env env_, napi_callback_info info_): env(env_), info(info_) {}
     ~NapiArg() {}
 
-    bool Init(size_t expectedArgc)
-    {
-        argv = std::make_unique<napi_value[]>(argc);
-        napi_value thisVar = nullptr;
-        napi_status status = napi_get_cb_info(env, info, &argc, argv, &thisVar, nullptr);
-        if (status != napi_ok) {
-            APP_LOGE("Cannot get num of func args for %{public}d", status);
-            return false;
-        }
-        if (argc != expectedArgc) {
-            APP_LOGE("Incorrect number of arguments for %{public}d", status);
-            return false;
-        } else {
-            return true;
-        }
-    }
+    bool Init(size_t expectedArgc);
 
-    bool Init(size_t minArgc, size_t maxArgc)
-    {
-        argv = std::make_unique<napi_value[]>(argc);
-        napi_value thisVar = nullptr;
-        napi_status status = napi_get_cb_info(env, info, &argc, argv, &thisVar, nullptr);
-        if (status != napi_ok) {
-            APP_LOGE("Cannot get num of func args for %{public}d", status);
-            return false;
-        }
-        if (argc < minArgc || argc > maxArgc) {
-            APP_LOGE("Incorrect number of arguments for %{public}d", status);
-            return false;
-        } else {
-            return true;
-        }
-    }
+    bool Init(size_t minArgc, size_t maxArgc);
 
-    size_t GetArgc() const
-    {
-        return argc;
-    }
+    size_t GetArgc() const;
 
-    void SetArgc(size_t argc_)
-    {
-        argc = argc_;
-    }
+    void SetArgc(size_t argc_);
 
-    napi_value GetThisArg() const
-    {
-        return thisArg;
-    }
+    napi_value GetThisArg() const;
 
-    napi_value GetArgv(size_t pos) const
-    {
-        return pos < argc ? argv[pos] : nullptr;
-    }
+    napi_value GetArgv(size_t pos) const;
 
-    napi_value operator[](size_t pos) const
-    {
-        return GetArgv(pos);
-    }
+    napi_value operator[](size_t pos) const;
 
 private:
     napi_env env = nullptr;

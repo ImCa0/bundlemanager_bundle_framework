@@ -290,14 +290,14 @@ struct AsyncAbilityInfo : public AsyncWorkData {
     std::string errMssage;
 };
 
-struct DisposedStatusInfo : public AsyncWorkData {
-    explicit DisposedStatusInfo(napi_env env) : AsyncWorkData(env) {}
-    std::string bundleName;
-    int32_t status = Constants::DEFAULT_DISPOSED_STATUS;
-    bool result = false;
-    int32_t errCode = 0;
-    std::string errMssage;
-};
+// struct DisposedStatusInfo : public AsyncWorkData {
+//     explicit DisposedStatusInfo(napi_env env) : AsyncWorkData(env) {}
+//     std::string bundleName;
+//     int32_t status = Constants::DEFAULT_DISPOSED_STATUS;
+//     bool result = false;
+//     int32_t errCode = 0;
+//     std::string errMssage;
+// };
 
 enum ProfileType : uint32_t {
     ABILITY_PROFILE = 0,
@@ -364,8 +364,8 @@ napi_value GetProfileAsync(napi_env env, napi_value value,
 napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo);
 napi_value GetDispatcherVersionWrap(
     napi_env env, napi_value promise, AsyncDispatcherVersionCallbackInfo *asyncCallbackInfo);
-napi_value SetDisposedStatus(napi_env env, napi_callback_info info);
-napi_value GetDisposedStatus(napi_env env, napi_callback_info info);
+// napi_value SetDisposedStatus(napi_env env, napi_callback_info info);
+// napi_value GetDisposedStatus(napi_env env, napi_callback_info info);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 void CreateAbilityTypeObject(napi_env env, napi_value value);
 void CreateAbilitySubTypeObject(napi_env env, napi_value value);
