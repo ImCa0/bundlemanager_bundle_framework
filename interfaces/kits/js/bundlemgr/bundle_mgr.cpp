@@ -4783,7 +4783,7 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
     callbackPtr.release();
     return promise;
-}*/
+} */
 
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
 {

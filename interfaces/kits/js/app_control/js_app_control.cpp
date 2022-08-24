@@ -454,11 +454,6 @@ napi_value DeleteDisposedStatusWithTplt(napi_env env, napi_callback_info info)
     size_t minArgc = ARGS_SIZE_ONE;
     size_t argc = ARGS_SIZE_TWO, &maxArgc = argc;
     napi_value argv[ARGS_SIZE_TWO] = {nullptr};
-    // CheckArgumentCount(env, argc, argv);
-    // napi_value thisArg = nullptr;
-    // void *data = nullptr;
-    // NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    // APP_LOGD("argc = [%{public}zu]", argc);
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null.");
