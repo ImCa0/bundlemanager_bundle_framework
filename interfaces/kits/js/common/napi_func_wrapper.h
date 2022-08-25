@@ -40,6 +40,7 @@ constexpr int32_t PARSE_TYPE_WANT = 3;
 constexpr int32_t PARSE_TYPE_OTHERS = -1;
 
 }
+    template<typename T>
     OHOS::sptr<T> GetProxy()
     {
         auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();

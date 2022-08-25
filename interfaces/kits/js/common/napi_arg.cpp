@@ -21,7 +21,7 @@ namespace AppExecFwk {
     {
         argv = std::make_unique<napi_value[]>(argc);
         napi_value thisVar = nullptr;
-        napi_status status = napi_get_cb_info(env, info, &argc, argv, &thisVar, nullptr);
+        napi_status status = napi_get_cb_info(env, info, &argc, argv.get(), &thisVar, nullptr);
         if (status != napi_ok) {
             APP_LOGE("Cannot get num of func args for %{public}d", status);
             return false;
@@ -38,7 +38,7 @@ namespace AppExecFwk {
     {
         argv = std::make_unique<napi_value[]>(argc);
         napi_value thisVar = nullptr;
-        napi_status status = napi_get_cb_info(env, info, &argc, argv, &thisVar, nullptr);
+        napi_status status = napi_get_cb_info(env, info, &argc, argv.get(), &thisVar, nullptr);
         if (status != napi_ok) {
             APP_LOGE("Cannot get num of func args for %{public}d", status);
             return false;

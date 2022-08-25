@@ -18,10 +18,10 @@ group("napi_packages") {
   deps = []
   if (support_jsapi) {
     deps += [
+      "app_control:appcontrolmanager",
       "bundlemgr:bundle",
       "common:common",
       "default_app:defaultappmanager",
-      "intercept:interceptmanager",
       "launchermgr:innerbundlemanager",
       "package:package",
     ]

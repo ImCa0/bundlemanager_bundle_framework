@@ -23,25 +23,19 @@
 #include "napi/native_node_api.h"
 #include "want.h"
 
-#include "want.h"
-
 namespace OHOS {
 namespace AppExecFwk {
-
 struct DisposedStatus : public BaseCallbackInfo{
-    explicit DisposedStatus(napi_env napiEnv);
-    ~DisposedStatus();
+    explicit DisposedStatus(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
 
-    std::string bundleName;
+    std::string appId;
     OHOS::AAFwk::Want want;
     
 };
 
-
-
 napi_value GetDisposedStatus(napi_env env, napi_callback_info info);
 napi_value SetDisposedStatus(napi_env env, napi_callback_info info);
-napi_value DeketeDisposedStatus(napi_env env, napi_callback_info info);
+napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* JS_INTERCEPT_H */

@@ -12,11 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+#ifndef BASE_CB_INFO_H
+#define BASE_CB_INFO_H
 #include "napi/native_api.h"
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
 
+namespace OHOS {
+namespace AppExecFwk {
 struct AsyncWorkData {
     explicit AsyncWorkData(napi_env napiEnv);
     virtual ~AsyncWorkData();
@@ -27,7 +30,11 @@ struct AsyncWorkData {
 };
 
 struct BaseCallbackInfo: public AsyncWorkData {
+    explicit BaseCallbackInfo(napi_env napiEnv) : AsyncWorkData(napiEnv) {}
     bool ret = false;
     int32_t err = 0;
     std::string message;
 };
+}
+}
+#endif
