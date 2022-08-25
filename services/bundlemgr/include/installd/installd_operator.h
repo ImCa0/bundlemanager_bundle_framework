@@ -171,6 +171,8 @@ public:
 
     static bool ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
         const std::string &newSoPath);
+private:
+    static void DeleteNewSo(const std::vector<std::string> &newSoList, bool isNewSoPathExist);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
