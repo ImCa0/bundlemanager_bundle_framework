@@ -14,4 +14,10 @@
 group("systemtest_hap") {
   testonly = true
   deps = []
+
+  deps += [
+    # deps file
+    "stSystemBundle:stSystemBundle",
+    "stThirdBundle:stThirdBundle",
+  ]
 }
