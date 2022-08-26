@@ -280,7 +280,7 @@ int32_t DistributedBms::GetAbilityInfo(const OHOS::AppExecFwk::ElementName &elem
     // hap is compressed status
     if (isCompressed) {
         APP_LOGD("DistributedBms GetAbilityInfo label:%{public}s", remoteAbilityInfo.label.c_str());
-        return OHOS::NO_ERROR; 
+        return OHOS::NO_ERROR;
     }
     // hap is decompressed status
     std::string iconPath;
