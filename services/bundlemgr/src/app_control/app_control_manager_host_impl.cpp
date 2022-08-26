@@ -140,7 +140,5 @@ std::string AppControlManagerHostImpl::GetControlRuleType(const AppInstallContro
     }
     return item->second;
 }
-
-
 }
 }

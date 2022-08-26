@@ -32,7 +32,6 @@ constexpr int32_t PARAM_ZERO = 0;
 constexpr int32_t PARAM_ONE = 1;
 constexpr int32_t PARAM_TWO = 2;
 
-
 constexpr int32_t PARSE_TYPE_BOOL = 0;
 constexpr int32_t PARSE_TYPE_INT = 1;
 constexpr int32_t PARSE_TYPE_STRING = 2;
