@@ -92,7 +92,8 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
     if (OHOS::IsEmptyFolder(targetPath)) {
-        remove(targetPath);
+        APP_LOGE("squirrel remove dir %{public}s", targetPath.c_str());
+        remove(targetPath.c_str());
     }
     return ERR_OK;
 }
