@@ -91,11 +91,11 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         InstalldOperator::DeleteDir(targetPath);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
-    std::string tmp = targetPath + "/";
-    if (OHOS::IsEmptyFolder(tmp)) {
-        APP_LOGE("squirrel remove dir %{public}s", tmp.c_str());
-        remove(tmp.c_str());
-    }
+    // std::string tmp = targetPath + "/";
+    // if (OHOS::IsEmptyFolder(tmp)) {
+    //     APP_LOGE("squirrel remove dir %{public}s", tmp.c_str());
+    //     remove(tmp.c_str());
+    // }
     return ERR_OK;
 }
 
