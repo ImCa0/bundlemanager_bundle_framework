@@ -561,7 +561,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 
     SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
-    RemoveEmptyDir(newInfos);
+    RemoveEmptyDirs(newInfos);
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
@@ -1474,12 +1474,17 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) co
     return result;
 }
 
-void BaseBundleInstaller::RemoveEmptyDir(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+void BaseBundleInstaller::RemoveEmptyDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
 {
     for (const auto &item : infos) {
-        InnerBundleInfo &info = item.second;
+        const InnerBundleInfo &info = item.second;
         std::string moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
         InstalldClient::GetInstance()->RemoveDir(moduleDir);
+        // bool dirEmpty = false;
+        // InstalldClient::GetInstance()->IsDirEmpty(dirEmpty);
+        // if (dirEmpty) {
+        //     InstalldClient::GetInstance()->RemoveDir(moduleDir);
+        // }
     }
 }
 
