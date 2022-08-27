@@ -66,8 +66,7 @@ ErrCode AppControlManager::GetAppInstallControlRule(const std::string &callingNa
     return appControlManagerDb_->GetAppInstallControlRule(callingName, controlRuleType, userId, appIds);
 }
 
-ErrCode AppControlManager::SetDisposedStatus(const std::string &controlRuleType,
-    const std::string &appId, const Want& want)
+ErrCode AppControlManager::SetDisposedStatus(const std::string &appId, const Want& want)
 {
     APP_LOGD("SetDisposedStatus");
     if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
@@ -77,7 +76,7 @@ ErrCode AppControlManager::SetDisposedStatus(const std::string &controlRuleType,
     return appControlManagerDb_->SetDisposedStatus(PERMISSION_DISPOSED_STATUS, APP_DISALLOWED_RUN, appId, want);
 }
 
-ErrCode AppControlManager::DeleteDisposedStatus(const std::string &controlRuleType, const std::string &appId)
+ErrCode AppControlManager::DeleteDisposedStatus(const std::string &appId)
 {
     APP_LOGD("DeleteDisposedStatus");
     if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
@@ -87,7 +86,7 @@ ErrCode AppControlManager::DeleteDisposedStatus(const std::string &controlRuleTy
     return appControlManagerDb_->DeleteDisposedStatus(PERMISSION_DISPOSED_STATUS, APP_DISALLOWED_RUN, appId);    
 }
 
-ErrCode AppControlManager::GetDisposedStatus(const std::string &controlRuleType, const std::string &appId, Want& want)
+ErrCode AppControlManager::GetDisposedStatus(const std::string &appId, Want& want)
 {
     APP_LOGD("GetDisposedStatus");
     if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {

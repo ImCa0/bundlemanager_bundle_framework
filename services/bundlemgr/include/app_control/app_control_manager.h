@@ -43,11 +43,11 @@ public:
     ErrCode GetAppInstallControlRule(const std::string &callingName,
         const std::string &controlRuleType, int32_t userId, std::vector<std::string> &appIds);
 
-    ErrCode SetDisposedStatus(const std::string &controlRuleType, const std::string &appId, const Want& want);
+    ErrCode SetDisposedStatus(const std::string &appId, const Want& want);
 
-    ErrCode DeleteDisposedStatus(const std::string &controlRuleType, const std::string &appId);
+    ErrCode DeleteDisposedStatus(const std::string &appId);
 
-    ErrCode GetDisposedStatus(const std::string &controlRuleType, const std::string &appId, Want& want);
+    ErrCode GetDisposedStatus(const std::string &appId, Want& want);
     
 private:
     std::shared_ptr<IAppControlManagerDb> appControlManagerDb_;
