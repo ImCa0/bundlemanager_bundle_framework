@@ -20,7 +20,7 @@ group("napi_packages") {
     deps += [
       "app_control:appcontrolmanager",
       "bundlemgr:bundle",
-      "common:common",
+      # "common:common",
       "default_app:defaultappmanager",
       "launchermgr:innerbundlemanager",
       "package:package",

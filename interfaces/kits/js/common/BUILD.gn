@@ -11,36 +11,36 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//build/ohos.gni")
-import("../../../../appexecfwk.gni")
+# import("//build/ohos.gni")
+# import("../../../../appexecfwk.gni")
 
-ohos_shared_library("common") {
-  include_dirs = [
-    "//third_party/node/src",
-    "//third_party/libuv/include",
-    "//utils/system/safwk/native/inlcude",
-  ]
-  defines = [
-    "APP_LOG_TAG = \"BundleMgrService\"",
-    "LOG_DOMAIN = 0xD001120",
-  ]
-  sources = [
-    "base_cb_info.cpp",
-    "napi_arg.cpp",
-    "napi_func_wrapper.h",
-  ]
+# ohos_shared_library("common") {
+#   include_dirs = [
+#     "//third_party/node/src",
+#     "//third_party/libuv/include",
+#     "//utils/system/safwk/native/inlcude",
+#   ]
+#   defines = [
+#     "APP_LOG_TAG = \"BundleMgrService\"",
+#     "LOG_DOMAIN = 0xD001120",
+#   ]
+#   sources = [
+#     "base_cb_info.cpp",
+#     "napi_arg.cpp",
+#     "napi_func_wrapper.h",
+#   ]
 
-  deps = [ "${common_path}:libappexecfwk_common" ]
+#   deps = [ "${common_path}:libappexecfwk_common" ]
 
-  external_deps = [
-    "bundle_framework:appexecfwk_base",
-    "bundle_framework:appexecfwk_core",
-    "c_utils:utils",
-    "hiviewdfx_hilog_native:libhilog",
-    "napi:ace_napi",
-    "safwk:system_ability_fwk",
-  ]
+#   external_deps = [
+#     "bundle_framework:appexecfwk_base",
+#     "bundle_framework:appexecfwk_core",
+#     "c_utils:utils",
+#     "hiviewdfx_hilog_native:libhilog",
+#     "napi:ace_napi",
+#     "safwk:system_ability_fwk",
+#   ]
 
-  subsystem_name = "bundlemanager"
-  part_name = "bundle_framework"
-}
+#   subsystem_name = "bundlemanager"
+#   part_name = "bundle_framework"
+# }
