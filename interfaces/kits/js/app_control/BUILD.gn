@@ -27,9 +27,9 @@ ohos_shared_library("appcontrolmanager") {
   sources = [
     "js_app_control.cpp",
     "native_module.cpp",
-    "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common/base_bundle_info.cpp",
-    "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common/napi_arg.cpp",
-    "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common/common_parse_func.h",
+    # "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common/base_bundle_info.cpp",
+    # "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common/napi_arg.cpp",
+    # "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common/common_parse_func.h",
   ]
   
   deps = [ "${common_path}:libappexecfwk_common" ]
