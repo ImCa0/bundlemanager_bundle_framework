@@ -38,4 +38,18 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info);
 napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info);
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif /* JS_INTERCEPT_H */
+#endif /* JS_APP_CONTROL_H */
+
+// #ifndef NAPI_JS_APP_CONTROL_H
+// #define NAPI_JS_APP_CONTROL_H
+
+// #include "napi/native_api.h"
+// #include "napi/native_common.h"
+// #include "napi/native_node_api.h"
+
+// namespace OHOS {
+// namespace AppExecFwk {
+// napi_value SetDisposedStatus(napi_env env, napi_callback_info info);
+// } // AppExecFwk
+// } // OHOS
+// #endif // NAPI_JS_APP_CONTROL_H

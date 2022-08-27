@@ -41,7 +41,6 @@ ohos_shared_library("common") {
     "safwk:system_ability_fwk",
   ]
 
-  relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }

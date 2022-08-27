@@ -18,7 +18,7 @@ group("napi_packages") {
   deps = []
   if (support_jsapi) {
     deps += [
-      "app_control:appcontrolmanager",
+      "app_control:appcontrolmgr",
       "bundlemgr:bundle",
       "common:common",
       "default_app:defaultappmanager",
@@ -27,3 +27,19 @@ group("napi_packages") {
     ]
   }
 }
+
+# import("//build/ohos.gni")
+# import("../../../appexecfwk.gni")
+
+# group("napi_packages") {
+#   deps = []
+#   if (support_jsapi) {
+#     deps += [
+#       "app_control:appcontrol",
+#       "bundlemgr:bundle",
+#       "default_app:defaultappmanager",
+#       "launchermgr:innerbundlemanager",
+#       "package:package",
+#     ]
+#   }
+# }
