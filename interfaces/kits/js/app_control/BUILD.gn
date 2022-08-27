@@ -14,7 +14,7 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
-ohos_shared_library("appcontrolmgr") {
+ohos_shared_library("appcontrolmanager") {
   include_dirs = [
     "//third_party/node/src",
     "//third_party/libuv/include",
@@ -27,10 +27,6 @@ ohos_shared_library("appcontrolmgr") {
   sources = [
     "js_app_control.cpp",
     "native_module.cpp",
-
-    # "base_cb_info.cpp",
-    # "napi_arg.cpp",
-    # "napi_func_wrapper.h",
   ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]

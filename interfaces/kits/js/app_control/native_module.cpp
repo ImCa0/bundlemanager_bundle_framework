@@ -44,12 +44,12 @@ static napi_module app_control_module = {
     .nm_flags = 0,
     .nm_filename = nullptr,
     .nm_register_func = AppControlExport,
-    .nm_modname = "bundle.appControlMgr",
+    .nm_modname = "bundle.appControlManager",
     .nm_priv = ((void *)0),
     .reserved = {0}
 };
 
-extern "C" __attribute__((constructor)) void AppControlRegister(void)
+extern "C" __attribute__((constructor)) void InterceptorRegister(void)
 {
     napi_module_register(&app_control_module);
 }
