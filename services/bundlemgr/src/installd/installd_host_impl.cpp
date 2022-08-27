@@ -91,6 +91,9 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         InstalldOperator::DeleteDir(targetPath);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
+    if (OHOS::IsEmptyFolder(targetPath)) {
+        OHOS::ForceRemoveDirectory(targetPath);
+    }
     return ERR_OK;
 }
 
