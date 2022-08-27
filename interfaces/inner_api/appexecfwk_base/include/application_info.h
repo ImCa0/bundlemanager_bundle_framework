@@ -143,7 +143,7 @@ struct ApplicationInfo : public Parcelable {
     bool bootable = false;
     bool runningResourcesApply = false;
     bool associatedWakeUp = false;
-    bool hideDesktopIcon = false;
+    bool hideDesktopIcon = true;
     bool formVisibleNotify = false;
     std::vector<std::string> allowCommonEvent;
 
