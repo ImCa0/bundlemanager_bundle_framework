@@ -16,7 +16,7 @@
 #ifndef JS_APP_CONTROL_H
 #define JS_APP_CONTROL_H
 
-#include "base_cb_info.h"
+#include "../common/base_cb_info.h"
 #include "bundle_info.h"
 #include "napi/native_api.h"
 #include "napi/native_common.h"

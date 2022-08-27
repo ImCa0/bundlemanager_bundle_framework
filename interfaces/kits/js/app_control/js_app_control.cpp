@@ -21,9 +21,9 @@
 #include "bundle_mgr_proxy.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
-#include "common_parse_func.h"
+#include "../common/common_parse_func.h"
 #include "ipc_skeleton.h"
-#include "napi_arg.h"
+#include "../common/napi_arg.h"
 
 #ifdef USING_FUNC_TEMPLATE
 #include "napi_data_wrapper.h"
