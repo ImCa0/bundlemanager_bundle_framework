@@ -149,6 +149,8 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
 {
     APP_LOGI("begin to SetDisposedStatus");
     NapiArg args(env, info);
+    APP_LOGI("SetDisposedStatus napi_args sucess!");
+
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null.");
@@ -158,6 +160,8 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
         APP_LOGE("Napi func init failed");
         asyncCallbackInfo->err = PARAM_TYPE_ERROR;
     }
+    APP_LOGI("SetDisposedStatus init sucess!");
+
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
 
     for (size_t i = 0; i < args.GetArgc(); ++i) {
@@ -181,6 +185,8 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
         NAPI_CALL(env, napi_get_undefined(env, &promise));
     }
     napi_value resource = nullptr;
+    APP_LOGI("SetDisposedStatus before napi_call!");
+
     NAPI_CALL(env, napi_create_string_utf8(env, "SetDisposedStatus", NAPI_AUTO_LENGTH, &resource));
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource, SetDisposedStatusExec,

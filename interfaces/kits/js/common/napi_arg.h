@@ -27,7 +27,9 @@ namespace AppExecFwk {
 
 class NapiArg {
 public:
-    NapiArg(napi_env env_, napi_callback_info info_): env(env_), info(info_) {}
+    NapiArg(napi_env env_, napi_callback_info info_): env(env_), info(info_) {
+        APP_LOGI("Init NapiArg!");
+    }
     ~NapiArg() {}
 
     bool Init(size_t expectedArgc);

@@ -15,7 +15,7 @@ import("//build/ohos.gni")
 import("../../../appexecfwk.gni")
 
 group("napi_common") {
-  deps = ["common:napi_common"]
+  deps = [ "common:napi_common" ]
 }
 
 group("napi_packages") {
@@ -24,6 +24,7 @@ group("napi_packages") {
     deps += [
       "app_control:appcontrolmanager",
       "bundlemgr:bundle",
+
       # "common:common",
       "default_app:defaultappmanager",
       "launchermgr:innerbundlemanager",
