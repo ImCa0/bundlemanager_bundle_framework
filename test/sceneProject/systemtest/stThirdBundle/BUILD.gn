@@ -31,5 +31,7 @@ group("stThirdBundle") {
     "bmsThirdBundle7:stbmsThirdBundle7",
     "bmsThirdBundle8:stbmsThirdBundle8",
     "bmsThirdBundle9:stbmsThirdBundle9",
+    "bmsThirdBundle13:bmsThirdBundle13",
+    "bmsThirdBundle17:bmsThirdBundle17",
   ]
 }
