@@ -167,7 +167,7 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     for (size_t i = 0; i < args.GetArgc(); ++i) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, args.GetArgv(i), &valueType);
-        if ((i == ARGS_SIZE_ONE) && (valueType == napi_string)) {
+        if ((i == ARGS_SIZE_ZERO) && (valueType == napi_string)) {
             ParseString(env, args.GetArgv(i), asyncCallbackInfo->appId);
         } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_object)) {
             ParseElementName(env, args.GetArgv(i), asyncCallbackInfo->want);
@@ -177,6 +177,7 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
         }
     }
+    APP_LOGI("SetDisposedStatus check arg type success!");
 
     napi_value promise = nullptr;
     if (asyncCallbackInfo->callback == nullptr) {
