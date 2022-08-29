@@ -103,20 +103,20 @@ ErrCode AppControlManagerHostImpl::GetAppInstallControlRule(
 
 ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, const Want &want)
 {
-   APP_LOGD("SetDisposedStatus start");
+   APP_LOGD("host begin to SetDisposedStatus");
 
    return appControlManager_->SetDisposedStatus(appId, want);
 }
 
 ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId)
 {
-    APP_LOGD("DeleteDisposedStatus start");
+    APP_LOGD("host begin to DeleteDisposedStatus");
     return appControlManager_->DeleteDisposedStatus(appId);
 }
 
 ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, Want &want)
 {
-    APP_LOGE("GetDisposedStatus start");
+    APP_LOGE("host begin to GetDisposedStatus");
     return appControlManager_->GetDisposedStatus(appId, want);
 }
 

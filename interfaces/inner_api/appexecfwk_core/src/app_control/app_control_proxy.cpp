@@ -133,7 +133,7 @@ ErrCode AppControlProxy::GetAppInstallControlRule(
 
 ErrCode AppControlProxy::SetDisposedStatus(const std::string &appId, const Want &want)
 {
-    APP_LOGI("begin to SetDisposedStatus.");
+    APP_LOGI("proxy begin to SetDisposedStatus.");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("WriteInterfaceToken failed.");
@@ -153,7 +153,7 @@ ErrCode AppControlProxy::SetDisposedStatus(const std::string &appId, const Want 
 
 ErrCode AppControlProxy::DeleteDisposedStatus(const std::string &appId)
 {
-    APP_LOGI("begin to DeleteDisposedStatus.");
+    APP_LOGI("proxy begin to DeleteDisposedStatus.");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("WriteInterfaceToken failed.");
@@ -170,7 +170,7 @@ ErrCode AppControlProxy::DeleteDisposedStatus(const std::string &appId)
 
 ErrCode AppControlProxy::GetDisposedStatus(const std::string &appId, Want &want)
 {
-    APP_LOGI("begin to DeleteDisposedStatus.");
+    APP_LOGI("proxy begin to GetDisposedStatus.");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("WriteInterfaceToken failed.");
