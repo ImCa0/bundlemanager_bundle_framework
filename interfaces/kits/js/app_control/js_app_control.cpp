@@ -111,37 +111,48 @@ static bool InnerDeleteDisposedStatus(napi_env, const std::string& appId)
 
 void SetDisposedStatusExec(napi_env env, void *data) {
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
+    APP_LOGI("SetDisposedStatus init sucess!==>16");
     if (asyncCallbackInfo->err == NO_ERROR) {
         asyncCallbackInfo->ret = InnerSetDisposedStatus(env, asyncCallbackInfo->appId,
             asyncCallbackInfo->want);
     }
+    APP_LOGI("SetDisposedStatus init sucess!==>17");
     return;
 }
 
 void SetDisposedStatusComplete(napi_env env, napi_status status, void *data) {
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
+    APP_LOGI("SetDisposedStatus init sucess!==>18");
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo->err == NO_ERROR && !asyncCallbackInfo->ret) {
         asyncCallbackInfo->err = EXECUTE_ERROR;
     }
+    APP_LOGI("SetDisposedStatus init sucess!==>19");
     napi_value result[1] = {0};
     if (asyncCallbackInfo->err != NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
             &result[0]));
     }
+    APP_LOGI("SetDisposedStatus init sucess!==>20");
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == NO_ERROR) {
             NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[0]));
             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
         } else {
             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
-        }        
+        }
+        APP_LOGI("SetDisposedStatus init sucess!==>21");
+        
     } else {
         napi_value callback = nullptr;
         napi_value placeHolder = nullptr;
         NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        APP_LOGI("SetDisposedStatus init sucess!==>22");
+
         NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
             sizeof(result) / sizeof(result[0]), result, &placeHolder));
+        APP_LOGI("SetDisposedStatus init sucess!==>23");
+
     }    
 }
 
@@ -165,30 +176,45 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
 
     for (size_t i = 0; i < args.GetArgc(); ++i) {
+        APP_LOGI("SetDisposedStatus init sucess!==>1");
         napi_valuetype valueType = napi_undefined;
+        APP_LOGI("SetDisposedStatus init sucess!==>2");
         napi_typeof(env, args.GetArgv(i), &valueType);
+        APP_LOGI("SetDisposedStatus init sucess!==>3");
         if ((i == ARGS_SIZE_ZERO) && (valueType == napi_string)) {
+            APP_LOGI("SetDisposedStatus init sucess!==>4");
             ParseString(env, args.GetArgv(i), asyncCallbackInfo->appId);
+            APP_LOGI("SetDisposedStatus init sucess!==>5");
         } else if ((i == ARGS_SIZE_ONE) && (valueType == napi_object)) {
+            APP_LOGI("SetDisposedStatus init sucess!==>6");
             ParseElementName(env, args.GetArgv(i), asyncCallbackInfo->want);
+            APP_LOGI("SetDisposedStatus init sucess!==>7");
         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)){
+            APP_LOGI("SetDisposedStatus init sucess!==>8");
             NAPI_CALL(env, napi_create_reference(env, args.GetArgv(i), NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            APP_LOGI("SetDisposedStatus init sucess!==>9");
         } else {
+            APP_LOGI("SetDisposedStatus init sucess!==>10");
             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
         }
+        APP_LOGI("SetDisposedStatus init sucess!==>11");
     }
     APP_LOGI("SetDisposedStatus check arg type success!");
 
     napi_value promise = nullptr;
+    APP_LOGI("SetDisposedStatus init sucess!==>12");
     if (asyncCallbackInfo->callback == nullptr) {
+        APP_LOGI("SetDisposedStatus init sucess!==>13");
         NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
     } else {
+        APP_LOGI("SetDisposedStatus init sucess!==>14");
         NAPI_CALL(env, napi_get_undefined(env, &promise));
     }
     napi_value resource = nullptr;
     APP_LOGI("SetDisposedStatus before napi_call!");
 
     NAPI_CALL(env, napi_create_string_utf8(env, "SetDisposedStatus", NAPI_AUTO_LENGTH, &resource));
+    APP_LOGI("SetDisposedStatus init sucess!==>15");
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource, SetDisposedStatusExec,
         SetDisposedStatusComplete, (void*)asyncCallbackInfo,
