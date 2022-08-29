@@ -19,7 +19,7 @@ namespace OHOS {
 namespace AppExecFwk {
     bool NapiArg::Init(size_t expectedArgc)
     {
-        argv = std::make_unique<napi_value[]>(argc);
+        argv = std::make_unique<napi_value[]>(expectedArgc);
         napi_value thisVar = nullptr;
         napi_status status = napi_get_cb_info(env, info, &argc, argv.get(), &thisVar, nullptr);
         if (status != napi_ok) {
@@ -36,7 +36,7 @@ namespace AppExecFwk {
 
     bool NapiArg::Init(size_t minArgc, size_t maxArgc)
     {
-        argv = std::make_unique<napi_value[]>(argc);
+        argv = std::make_unique<napi_value[]>(maxArgc);
         napi_value thisVar = nullptr;
         napi_status status = napi_get_cb_info(env, info, &argc, argv.get(), &thisVar, nullptr);
         if (status != napi_ok) {
