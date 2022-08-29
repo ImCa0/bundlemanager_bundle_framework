@@ -14,7 +14,7 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
-ohos_shared_library("common") {
+ohos_shared_library("napi_common") {
   include_dirs = [
     "//third_party/node/src",
     "//third_party/libuv/include",
