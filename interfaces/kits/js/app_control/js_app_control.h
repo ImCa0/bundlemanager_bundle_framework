@@ -25,7 +25,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-struct DisposedStatus : public BaseCallbackInfo{
+struct DisposedStatus : public BaseCallbackInfo {
     explicit DisposedStatus(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
 
     std::string appId;

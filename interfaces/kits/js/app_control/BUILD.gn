@@ -33,7 +33,7 @@ ohos_shared_library("appcontrolmanager") {
   ]
   
   deps = [ "${common_path}:libappexecfwk_common" ]
-  # deps += [ "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:common" ]
+  deps += [ "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:common" ]
 
   external_deps = [
     "ability_base:want",
