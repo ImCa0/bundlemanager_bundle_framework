@@ -143,7 +143,7 @@ ErrCode AppControlManagerRdb::GetAppInstallControlRule(const std::string &callin
 ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName, 
     const std::string &controlRuleType, const std::string &appId, const Want &want)
 {
-    APPLOG_I("rdb begin to SetDisposedStatus");
+    APP_LOGI("rdb begin to SetDisposedStatus");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(CALLING_NAME, callingName);
@@ -162,7 +162,7 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
 ErrCode AppControlManagerRdb::DeleteDisposedStatus(const std::string &callingName, 
     const std::string &controlRuleType, const std::string &appId)
 {
-    APPLOG_I("rdb begin to DeleteDisposedStatus");
+    APP_LOGI("rdb begin to DeleteDisposedStatus");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, controlRuleType);
@@ -179,7 +179,7 @@ ErrCode AppControlManagerRdb::DeleteDisposedStatus(const std::string &callingNam
 ErrCode AppControlManagerRdb::GetDisposedStatus(const std::string &callingName, 
     const std::string &controlRuleType, const std::string &appId, Want &want)
 {
-    APPLOG_I("rdb begin to GetDisposedStatus");
+    APP_LOGI("rdb begin to GetDisposedStatus");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, controlRuleType);
