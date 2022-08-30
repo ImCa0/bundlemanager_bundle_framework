@@ -144,7 +144,11 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     const std::string &controlRuleType, const std::string &appId, const Want &want)
 {
     APP_LOGI("rdb begin to SetDisposedStatus");
-    DeleteDisposedStatus(callingName, controlRuleType, appId);
+    ErrCode code = DeleteDisposedStatus(callingName, controlRuleType, appId);
+    if (code != ERR_OK) {
+        APP_LOGW("DeleteDisposedStatus failed.");
+        return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }    
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(CALLING_NAME, callingName);
     valuesBucket.PutString(APP_CONTROL_LIST, controlRuleType);

@@ -128,6 +128,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data) {
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo->err == NO_ERROR && !asyncCallbackInfo->ret) {
         asyncCallbackInfo->err = EXECUTE_ERROR;
+        APP_LOGE("DisposedStatus err = %{public}d", asyncCallbackInfo->err);
     }
     APP_LOGI("SetDisposedStatus complete sucess!==>19");
     napi_value result[1] = {0};
