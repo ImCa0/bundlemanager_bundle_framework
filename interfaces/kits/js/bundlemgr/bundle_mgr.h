@@ -290,15 +290,6 @@ struct AsyncAbilityInfo : public AsyncWorkData {
     std::string errMssage;
 };
 
-// struct DisposedStatusInfo : public AsyncWorkData {
-//     explicit DisposedStatusInfo(napi_env env) : AsyncWorkData(env) {}
-//     std::string bundleName;
-//     int32_t status = Constants::DEFAULT_DISPOSED_STATUS;
-//     bool result = false;
-//     int32_t errCode = 0;
-//     std::string errMssage;
-// };
-
 enum ProfileType : uint32_t {
     ABILITY_PROFILE = 0,
     EXTENSION_PROFILE,

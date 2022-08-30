@@ -67,10 +67,10 @@ constexpr int32_t PARSE_TYPE_OTHERS = -1;
 
     template<typename T>
     napi_value AsyncCallNativeMethod(napi_env env,
-                                T *asyncCallbackInfo,
-                                std::string methodName,
-                                void (*execFunc)(napi_env, void *),
-                                void (*completeFunc)(napi_env, napi_status, void *))
+                                     T *asyncCallbackInfo,
+                                     std::string methodName,
+                                     void (*execFunc)(napi_env, void *),
+                                     void (*completeFunc)(napi_env, napi_status, void *))
     {
         napi_value promise = nullptr;
         if (asyncCallbackInfo->callback == nullptr) {
@@ -89,11 +89,11 @@ constexpr int32_t PARSE_TYPE_OTHERS = -1;
 
     template<typename T>
     napi_value AsyncCallNativeMethod(napi_env env,
-                                T *asyncCallbackInfo,
-                                std::string methodName,
-                                bool (*innerMethod)(napi_env, T*),
-                                size_t parseType,
-                                void (*parseMethod)(napi_env, napi_value, void*))
+                                     T *asyncCallbackInfo,
+                                     std::string methodName,
+                                     bool (*innerMethod)(napi_env, T*),
+                                     size_t parseType,
+                                     void (*parseMethod)(napi_env, napi_value, void*))
     {
         napi_value promise = nullptr;
         if (asyncCallbackInfo->callback == nullptr) {

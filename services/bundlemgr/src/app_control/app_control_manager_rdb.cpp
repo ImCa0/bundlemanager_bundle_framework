@@ -156,7 +156,7 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     valuesBucket.PutString(DISPOSED_STATUS, want.ToString());
     bool ret = rdbDataManager_->InsertData(valuesBucket);
     if (!ret) {
-        APP_LOGE("SetData callingName:%{public}s controlRuleType:%{public}s appId:%{public}s failed.",
+        APP_LOGE("SetDisposedStatus callingName:%{public}s controlRuleType:%{public}s appId:%{public}s failed.",
             callingName.c_str(), controlRuleType.c_str(), appId.c_str());
         return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
@@ -173,7 +173,7 @@ ErrCode AppControlManagerRdb::DeleteDisposedStatus(const std::string &callingNam
     absRdbPredicates.EqualTo(APP_ID, appId);
     bool ret = rdbDataManager_->DeleteData(absRdbPredicates);
     if (!ret) {
-        APP_LOGE("DeleteData callingName:%{public}s controlRuleType:%{public}s appId:%{public}s failed.",
+        APP_LOGE("DeleteDisposedStatus callingName:%{public}s controlRuleType:%{public}s appId:%{public}s failed.",
             callingName.c_str(), controlRuleType.c_str(), appId.c_str());
         return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;        
     }

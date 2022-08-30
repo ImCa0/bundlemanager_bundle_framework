@@ -103,21 +103,31 @@ ErrCode AppControlManagerHostImpl::GetAppInstallControlRule(
 
 ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, const Want &want)
 {
-   APP_LOGD("host begin to SetDisposedStatus");
-
-   return appControlManager_->SetDisposedStatus(appId, want);
+    APP_LOGD("host begin to SetDisposedStatus");
+    ErrCode ret = appControlManager_->SetDisposedStatus(appId, want);
+    if (ret != ERR_OK) {
+        APP_LOGW("host SetDisposedStatus error:%{public}d", ret);
+    }
+    return ret;
 }
 
 ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId)
 {
     APP_LOGD("host begin to DeleteDisposedStatus");
-    return appControlManager_->DeleteDisposedStatus(appId);
-}
+    ErrCode ret = appControlManager_->DeleteDisposedStatus(appId);
+    if (ret != ERR_OK) {
+        APP_LOGW("host SetDisposedStatus error:%{public}d", ret);
+    }
+    return ret;}
 
 ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, Want &want)
 {
     APP_LOGE("host begin to GetDisposedStatus");
-    return appControlManager_->GetDisposedStatus(appId, want);
+    ErrCode ret = appControlManager_->GetDisposedStatus(appId, want);
+    if (ret != ERR_OK) {
+        APP_LOGW("host SetDisposedStatus error:%{public}d", ret);
+    }
+    return ret;
 }
 
 std::string AppControlManagerHostImpl::GetCallingName()

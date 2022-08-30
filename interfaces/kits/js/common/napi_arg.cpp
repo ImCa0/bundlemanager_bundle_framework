@@ -37,20 +37,6 @@ namespace AppExecFwk {
 
     bool NapiArg::Init(size_t minArgc, size_t maxArgc)
     {
-        // argc = maxArgc;
-        // argv = std::make_unique<napi_value[]>(maxArgc);
-        // napi_value thisVar = nullptr;
-        // napi_status status = napi_get_cb_info(env, info, &argc, argv.get(), &thisVar, nullptr);
-        // if (status != napi_ok) {
-        //     APP_LOGE("Cannot get num of func args for %{public}d", status);
-        //     return false;
-        // }
-        // if (argc < minArgc || argc > maxArgc) {
-        //     APP_LOGE("Incorrect number of arguments for %{public}d", status);
-        //     return false;
-        // } else {
-        //     return true;
-        // }
         SetArgc(0);
         argv.reset();
 
