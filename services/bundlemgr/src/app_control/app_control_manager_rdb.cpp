@@ -144,7 +144,7 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     const std::string &controlRuleType, const std::string &appId, const Want &want)
 {
     APP_LOGI("rdb begin to SetDisposedStatus");
-    NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
+    DeleteDisposedStatus(callingName, controlRuleType, appId);
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(CALLING_NAME, callingName);
     valuesBucket.PutString(APP_CONTROL_LIST, controlRuleType);
