@@ -669,7 +669,7 @@ bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::s
 {
     APP_LOGI("ApplyDiffPatch start");
     std::vector<std::string> oldSoFileNames, diffFileNames;
-    if (InstalldOperator::IsDirEmpty(oldSoPath) || InstalldOperator::IsDirEmpty(diffFilePath)) {
+    if (IsDirEmpty(oldSoPath) || IsDirEmpty(diffFilePath)) {
         APP_LOGD("oldSoPath or diffFilePath is empty, not require ApplyPatch");
         return ERR_OK;
     }
