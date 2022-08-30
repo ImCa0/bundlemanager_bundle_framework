@@ -118,7 +118,8 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId
     if (ret != ERR_OK) {
         APP_LOGW("host SetDisposedStatus error:%{public}d", ret);
     }
-    return ret;}
+    return ret;
+}
 
 ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, Want &want)
 {

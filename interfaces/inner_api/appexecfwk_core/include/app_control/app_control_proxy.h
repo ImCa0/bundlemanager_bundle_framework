@@ -42,7 +42,7 @@ public:
 private:
     bool WriteParcelableVector(const std::vector<std::string> &stringVector, MessageParcel &data);
     template <typename T>
-    bool GetParcelableInfo(IAppControlMgr::Message code, MessageParcel& data, T& parcelableInfo);
+    ErrCode GetParcelableInfo(IAppControlMgr::Message code, MessageParcel& data, T& parcelableInfo);
     int32_t GetParcelableInfos(
         IAppControlMgr::Message code, MessageParcel &data, std::vector<std::string> &stringVector);
     int32_t SendRequest(IAppControlMgr::Message code, MessageParcel &data, MessageParcel &reply);

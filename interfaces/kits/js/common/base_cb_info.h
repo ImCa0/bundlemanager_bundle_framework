@@ -31,7 +31,6 @@ struct AsyncWorkData {
 
 struct BaseCallbackInfo: public AsyncWorkData {
     explicit BaseCallbackInfo(napi_env napiEnv) : AsyncWorkData(napiEnv) {}
-    bool ret = false;
     int32_t err = 0;
     std::string message;
 };

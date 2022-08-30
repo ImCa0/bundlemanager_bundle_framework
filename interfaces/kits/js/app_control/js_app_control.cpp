@@ -79,34 +79,34 @@ static napi_value WrapVoidToJS(napi_env env)
     return result;
 }
 
-static bool InnerGetDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
+static ErrCode InnerGetDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
 {
     auto AppControlProxy = GetAppControlProxy();
     if (AppControlProxy == nullptr) {
         APP_LOGE("AppControlProxy is null.");
-        return false;
+        return false; //inner error
     }
     APP_LOGI("begin to innerGetDisposedStatus");
     return AppControlProxy->GetDisposedStatus(appId, disposedWant);
 }
 
-static bool InnerSetDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
+static ErrCode InnerSetDisposedStatus(napi_env, const std::string& appId, Want& disposedWant)
 {
     auto AppControlProxy = GetAppControlProxy();
     if (AppControlProxy == nullptr) {
         APP_LOGE("AppControlProxy is null.");
-        return false;
+        return false; //inner error
     }
     APP_LOGI("begin to innerSetDisposedStatus");
     return AppControlProxy->SetDisposedStatus(appId, disposedWant);
 }
 
-static bool InnerDeleteDisposedStatus(napi_env, const std::string& appId)
+static ErrCode InnerDeleteDisposedStatus(napi_env, const std::string& appId)
 {
     auto AppControlProxy = GetAppControlProxy();
     if (AppControlProxy == nullptr) {
         APP_LOGE("AppControlProxy is null.");
-        return false;
+        return false; //inner error
     }
     return AppControlProxy->DeleteDisposedStatus(appId);
 }
@@ -115,7 +115,7 @@ void SetDisposedStatusExec(napi_env env, void *data) {
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
     APP_LOGI("SetDisposedStatus exec sucess!==>16");
     if (asyncCallbackInfo->err == NO_ERROR) {
-        asyncCallbackInfo->ret = InnerSetDisposedStatus(env, asyncCallbackInfo->appId,
+        asyncCallbackInfo->err = InnerSetDisposedStatus(env, asyncCallbackInfo->appId,
             asyncCallbackInfo->want);
     }
     APP_LOGI("SetDisposedStatus exec sucess!==>17");
@@ -127,7 +127,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
     APP_LOGI("SetDisposedStatus complete sucess!==>18");
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
-    if (asyncCallbackInfo->err == NO_ERROR && !asyncCallbackInfo->ret) {
+    if (asyncCallbackInfo->err != NO_ERROR) {
         asyncCallbackInfo->err = EXECUTE_ERROR;
         APP_LOGE("DisposedStatus err = %{public}d", asyncCallbackInfo->err);
     }
@@ -148,8 +148,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
             APP_LOGI("SetDisposedStatus complete failed!==>21");
 
         }
-        APP_LOGI("SetDisposedStatus complete sucess!==>22");
-        
+        APP_LOGI("SetDisposedStatus complete sucess!==>22");       
     } else {
         napi_value callback = nullptr;
         napi_value placeHolder = nullptr;
@@ -159,7 +158,6 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
             sizeof(result) / sizeof(result[0]), result, &placeHolder));
         APP_LOGI("SetDisposedStatus complete sucess!==>24");
-
     }    
 }
 
@@ -220,7 +218,7 @@ void DeleteDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
     if (asyncCallbackInfo->err == NO_ERROR) {
-        asyncCallbackInfo->ret = InnerDeleteDisposedStatus(env, asyncCallbackInfo->appId);
+        asyncCallbackInfo->err = InnerDeleteDisposedStatus(env, asyncCallbackInfo->appId);
     }   
 }
 
@@ -228,7 +226,7 @@ void DeleteDisposedStatusComplete(napi_env env, napi_status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
-    if (asyncCallbackInfo->err == NO_ERROR && !asyncCallbackInfo->ret) {
+    if (asyncCallbackInfo->err == NO_ERROR) {
         asyncCallbackInfo->err = EXECUTE_ERROR;
     }
     napi_value result[1] = {0};
@@ -298,7 +296,7 @@ void GetDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = (DisposedStatus *)data;
     if (asyncCallbackInfo->err == NO_ERROR) {
-        asyncCallbackInfo->ret = InnerGetDisposedStatus(env, asyncCallbackInfo->appId,
+        asyncCallbackInfo->err = InnerGetDisposedStatus(env, asyncCallbackInfo->appId,
             asyncCallbackInfo->want);
     }
 }
@@ -314,7 +312,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "failed to get disposed data",
             NAPI_AUTO_LENGTH, &result[1]));
     } else {
-        if (asyncCallbackInfo->ret) {
+        if (asyncCallbackInfo->err) {
             NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
             NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
             ConvertWantInfo(env, result[1], asyncCallbackInfo->want);
@@ -324,7 +322,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
         }
     }
     if (asyncCallbackInfo->deferred) {
-        if (asyncCallbackInfo->ret) {
+        if (asyncCallbackInfo->err) {
             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
         } else {
             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));

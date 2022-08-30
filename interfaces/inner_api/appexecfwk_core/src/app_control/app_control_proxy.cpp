@@ -180,8 +180,11 @@ ErrCode AppControlProxy::GetDisposedStatus(const std::string &appId, Want &want)
         APP_LOGE("write bundleName failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-
-    return GetParcelableInfo<Want>(IAppControlMgr::Message::GET_DISPOSED_STATUS, data, want);
+    if (!GetParcelableInfo<Want>(IAppControlMgr::Message::GET_DISPOSED_STATUS, data, want)) {
+        APP_LOGE("fail to GetDisposedStatus want from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;    
+    }
+    return ERR_OK;
 }
 
 bool AppControlProxy::WriteParcelableVector(const std::vector<std::string> &stringVector, MessageParcel &data)
@@ -233,7 +236,7 @@ int32_t AppControlProxy::SendRequest(IAppControlMgr::Message code, MessageParcel
 }
 
 template<typename T>
-bool AppControlProxy::GetParcelableInfo(IAppControlMgr::Message code, MessageParcel& data, T& parcelableInfo)
+ErrCode AppControlProxy::GetParcelableInfo(IAppControlMgr::Message code, MessageParcel& data, T& parcelableInfo)
 {
     MessageParcel reply;
     int32_t ret = SendRequest(code, data, reply);

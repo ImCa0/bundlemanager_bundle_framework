@@ -159,14 +159,15 @@ ErrCode AppControlHost::HandleDeleteDisposedStatus(MessageParcel& data, MessageP
 ErrCode AppControlHost::HandleGetDisposedStatus(MessageParcel& data, MessageParcel &reply)
 {
     std::string appId = data.ReadString();
-    std::unique_ptr<Want> want(data.ReadParcelable<Want>());
-    if (want == nullptr) {
-        APP_LOGE("ReadParcelable<Want> failed.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;        
-    }  
-    int32_t ret = SetDisposedStatus(appId, *want);
+    Want want;
+    int32_t ret = GetDisposedStatus(appId, want);
     if (ret != ERR_OK) {
         APP_LOGE("HandleGetDisposedStatus failed");
+    } else {
+        if (!reply.WriteParcelable(&want)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }        
     }
     return ret;
 }
