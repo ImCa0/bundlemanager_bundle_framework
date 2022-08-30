@@ -1503,6 +1503,7 @@ public:
     {
         baseApplicationInfo_->removable = removable;
     }
+    
 
     void SetKeepAlive(bool keepAlive)
     {
