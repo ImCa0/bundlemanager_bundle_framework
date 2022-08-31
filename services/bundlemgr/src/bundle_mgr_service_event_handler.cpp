@@ -139,6 +139,7 @@ void BMSEventHandler::BeforeBmsStart()
         APP_LOGW("BundlePermissionMgr::Init failed");
     }
 
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
 }
 
