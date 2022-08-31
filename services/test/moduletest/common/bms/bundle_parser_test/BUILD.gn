@@ -35,6 +35,9 @@ ohos_moduletest("BmsBundleParserModuleTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${appexecfwk_path}/test/sceneProject/moduletest/mst_bundle/other_bundle/bmsThirdBundle1:bmsThirdBundle1",
+    "${appexecfwk_path}/test/sceneProject/moduletest/mst_bundle/other_bundle/bmsThirdBundle2:bmsThirdBundle2",
+    "${appexecfwk_path}/test/sceneProject/moduletest/ohos_test:copy_ohos_test",
     "${common_path}:libappexecfwk_common",
     "${services_path}/bundlemgr:bundle_parser",
   ]
@@ -49,7 +52,7 @@ ohos_moduletest("BmsBundleParserModuleTest") {
     "ipc:ipc_core",
   ]
   resource_config_file =
-      "${appexecfwk_path}/test/resource/mstbundlemgrservice/ohos_test.xml"
+      "${appexecfwk_path}/test/resource/mstbundlemgrservice/ohos_test1.xml"
 }
 
 group("moduletest") {
