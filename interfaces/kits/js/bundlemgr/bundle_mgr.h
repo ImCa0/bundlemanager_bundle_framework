@@ -100,7 +100,7 @@ struct AsyncPermissionDefCallbackInfo : public AsyncWorkData {
     std::string permissionName;
     OHOS::AppExecFwk::PermissionDef permissionDef;
     bool ret = false;
-    int32_t err = 0;
+    ErrCode err = 0;
     std::string message;
 };
 

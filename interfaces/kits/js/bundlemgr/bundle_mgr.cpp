@@ -2957,15 +2957,15 @@ static void ConvertPermissionDef(napi_env env, napi_value result, const Permissi
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "descriptionId", nDescriptionId));
 }
 
-static bool InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
+static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
         return false;
     };
-    bool ret = iBundleMgr->GetPermissionDef(permissionName, permissionDef);
-    if (!ret) {
+    ErrCode ret = iBundleMgr->GetPermissionDef(permissionName, permissionDef);
+    if (ret != ERR_OK) {
         APP_LOGE("permissionName is not find");
     }
     return ret;
@@ -3016,6 +3016,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
                                                                asyncCallbackInfo->permissionDef);
+                asyncCallbackInfo->message = "Get failed";
             }
         },
         [](napi_env env, napi_status status, void *data) {
@@ -3028,13 +3029,15 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
                 NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
                     NAPI_AUTO_LENGTH, &result[PARAM1]));
             } else {
-                if (asyncCallbackInfo->ret) {
+                if (asyncCallbackInfo->ret == ERR_OK) {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[PARAM1]));
                     ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
                 } else {
-                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, OPERATION_FAILED, &result[PARAM0]));
-                    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[PARAM1]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+                        &result[PARAM0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+                        NAPI_AUTO_LENGTH, &result[PARAM1]));
                 }
             }
             if (asyncCallbackInfo->deferred) {
