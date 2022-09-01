@@ -1578,6 +1578,8 @@ public:
     AppqfInfo GetAppqfInfo() const;
 
     void SetAppqfInfo(const AppqfInfo &appqfInfo);
+    void SetAppQuickFix(const AppQuickFix &appQuickFix);
+    void GetAppQuickFix() const;
     void UpdatePrivilegeCapability(const ApplicationInfo &applicationInfo);
     void UpdateRemovable(bool isPreInstall, bool removable);
 

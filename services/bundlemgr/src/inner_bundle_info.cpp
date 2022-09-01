@@ -2655,9 +2655,19 @@ AppqfInfo InnerBundleInfo::GetAppqfInfo() const
     return baseBundleInfo_->appqfInfo;
 }
 
+AppQuickFix InnerBundleInfo::GetAppQuickFix() const
+{
+    return baseApplicationInfo_->appQuickFix;
+}
+
 void InnerBundleInfo::SetAppqfInfo(const AppqfInfo &appqfInfo)
 {
     baseBundleInfo_->appqfInfo = appqfInfo;
+}
+
+void InnerBundleInfo::SetAppQuickFix(const AppQuickFix &appQuickFix)
+{
+    baseApplicationInfo_->appQuickFix = appQuickFix;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
