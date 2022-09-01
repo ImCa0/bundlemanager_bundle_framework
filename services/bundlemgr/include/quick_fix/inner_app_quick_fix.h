@@ -31,7 +31,8 @@ enum QuickFixStatus : int32_t {
     DEFAULT_STATUS = 0,
     DEPLOY_START,
     DEPLOY_END,
-    SWITCH_START,
+    SWITCH_ENABLE_START,
+    SWITCH_DISABLE_START,
     SWITCH_END,
     DELETE_START,
     DELETE_END
@@ -39,7 +40,6 @@ enum QuickFixStatus : int32_t {
 
 struct QuickFixMark {
     std::string bundleName;
-    std::string moduleName;
     int32_t status = QuickFixStatus::DEFAULT_STATUS;
 };
 

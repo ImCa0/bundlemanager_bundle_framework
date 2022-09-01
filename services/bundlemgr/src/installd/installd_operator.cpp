@@ -15,8 +15,10 @@
 
 #include "installd/installd_operator.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <dirent.h>
+#include <dlfcn.h>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -32,6 +34,11 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+static const char LIB_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib/libdiff_patch_shared.z.so";
+static const char LIB64_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib64/libdiff_patch_shared.z.so";
+static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
+using ApplyPatch = int32_t (*)(const std::string, const std::string, const std::string);
+
 static std::string HandleScanResult(
     const std::string &dir, const std::string &subName, ResultMode resultMode)
 {
@@ -42,6 +49,7 @@ static std::string HandleScanResult(
     return dir + Constants::PATH_SEPARATOR + subName;
 }
 }
+
 bool InstalldOperator::IsExistFile(const std::string &path)
 {
     if (path.empty()) {
@@ -66,6 +74,11 @@ bool InstalldOperator::IsExistDir(const std::string &path)
         return false;
     }
     return S_ISDIR(buf.st_mode);
+}
+
+bool InstalldOperator::IsDirEmpty(const std::string &dir)
+{
+    return OHOS::IsEmptyFolder(dir);
 }
 
 bool InstalldOperator::MkRecursiveDir(const std::string &path, bool isReadByOthers)
@@ -93,6 +106,7 @@ bool InstalldOperator::DeleteDir(const std::string &path)
 bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::string &targetPath,
     const std::string &targetSoPath, const std::string &cpuAbi)
 {
+    APP_LOGD("InstalldOperator::ExtractFiles start");
     BundleExtractor extractor(sourcePath);
     if (!extractor.Init()) {
         return false;
@@ -139,6 +153,7 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
         }
         filePath.clear();
     }
+    APP_LOGD("InstalldOperator::ExtractFiles end");
     return true;
 }
 
@@ -578,12 +593,127 @@ bool InstalldOperator::ExtractDiffFiles(const std::string &filePath, const std::
     return true;
 }
 
-bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-    const std::string &newSoPath)
+bool InstalldOperator::OpenHandle(void **handle)
 {
+    APP_LOGI("InstalldOperator::OpenHandle start");
+    if (handle == nullptr) {
+        APP_LOGE("InstalldOperator::OpenHandle error handle is nullptr.");
+        return false;
+    }
+    if (IsExistDir(Constants::SYSTEM_LIB64)) {
+        *handle = dlopen(LIB64_DIFF_PATCH_SHARED_SO_PATH, RTLD_NOW | RTLD_GLOBAL);
+    } else {
+        *handle = dlopen(LIB_DIFF_PATCH_SHARED_SO_PATH, RTLD_NOW | RTLD_GLOBAL);
+    }
+    if (*handle == nullptr) {
+        APP_LOGE("ApplyDiffPatch failed to open libdiff_patch_shared.z.so, err:%{public}s", dlerror());
+        return false;
+    }
+    APP_LOGI("InstalldOperator::OpenHandle end");
+    return true;
+}
+
+void InstalldOperator::CloseHandle(void **handle)
+{
+    APP_LOGI("InstalldOperator::CloseHandle start");
+    if ((handle != nullptr) && (*handle != nullptr)) {
+        dlclose(*handle);
+        *handle = nullptr;
+        APP_LOGD("InstalldOperator::CloseHandle, err:%{public}s", dlerror());
+    }
+    APP_LOGI("InstalldOperator::CloseHandle end");
+}
+
+bool InstalldOperator::ProcessApplyDiffPatchPath(
+    const std::string &oldSoPath, const std::string &diffFilePath,
+    const std::string &newSoPath, std::vector<std::string> &oldSoFileNames, std::vector<std::string> &diffFileNames)
+{
+    APP_LOGI("ProcessApplyDiffPatchPath oldSoPath: %{private}s, diffFilePath: %{private}s, newSoPath: %{public}s",
+        oldSoPath.c_str(), diffFilePath.c_str(), newSoPath.c_str());
     if (oldSoPath.empty() || diffFilePath.empty() || newSoPath.empty()) {
         return false;
     }
+    if (!IsExistDir(oldSoPath) || !IsExistDir(diffFilePath)) {
+        APP_LOGE("ProcessApplyDiffPatchPath oldSoPath or diffFilePath not exist");
+        return false;
+    }
+
+    if (!ScanDir(oldSoPath, ScanMode::SUB_FILE_FILE, ResultMode::RELATIVE_PATH, oldSoFileNames)) {
+        APP_LOGE("ProcessApplyDiffPatchPath ScanDir oldSoPath failed");
+        return false;
+    }
+
+    if (!ScanDir(diffFilePath, ScanMode::SUB_FILE_FILE, ResultMode::RELATIVE_PATH, diffFileNames)) {
+        APP_LOGE("ProcessApplyDiffPatchPath ScanDir diffFilePath failed");
+        return false;
+    }
+
+    if (oldSoFileNames.empty() || diffFileNames.empty()) {
+        APP_LOGE("ProcessApplyDiffPatchPath so or diff files empty");
+        return false;
+    }
+
+    if (!IsExistDir(newSoPath)) {
+        APP_LOGD("ProcessApplyDiffPatchPath create newSoPath");
+        if (!MkRecursiveDir(newSoPath, true)) {
+            APP_LOGE("ProcessApplyDiffPatchPath create newSo dir (%{private}s) failed", newSoPath.c_str());
+            return false;
+        }
+    }
+    APP_LOGI("ProcessApplyDiffPatchPath end");
+    return true;
+}
+
+bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
+    const std::string &newSoPath)
+{
+    APP_LOGI("ApplyDiffPatch start");
+    std::vector<std::string> oldSoFileNames, diffFileNames;
+    if (InstalldOperator::IsDirEmpty(oldSoPath) || InstalldOperator::IsDirEmpty(diffFilePath)) {
+        APP_LOGD("oldSoPath or diffFilePath is empty, not require ApplyPatch");
+        return ERR_OK;
+    }
+    if (!ProcessApplyDiffPatchPath(oldSoPath, diffFilePath, newSoPath, oldSoFileNames, diffFileNames)) {
+        APP_LOGE("ApplyDiffPatch ProcessApplyDiffPatchPath failed");
+        return false;
+    }
+    std::string realOldSoPath, realDiffFilePath, realNewSoPath;
+    if (!PathToRealPath(oldSoPath, realOldSoPath) || !PathToRealPath(diffFilePath, realDiffFilePath) ||
+        !PathToRealPath(newSoPath, realNewSoPath)) {
+        APP_LOGE("ApplyDiffPatch Path is not real path");
+        return false;
+    }
+    void *handle = nullptr;
+    if (!OpenHandle(&handle)) {
+        return false;
+    }
+    auto applyPatch = reinterpret_cast<ApplyPatch>(dlsym(handle, APPLY_PATCH_FUNCTION_NAME));
+    if (applyPatch == nullptr) {
+        APP_LOGE("ApplyDiffPatch failed to get applyPatch err:%{public}s", dlerror());
+        CloseHandle(&handle);
+        return false;
+    }
+    std::vector<std::string> newSoList;
+    for (const auto &diffFileName : diffFileNames) {
+        std::string soFileName = diffFileName.substr(0, diffFileName.rfind(Constants::DIFF_SUFFIX));
+        APP_LOGD("ApplyDiffPatch soName: %{public}s, diffName: %{public}s", soFileName.c_str(), diffFileName.c_str());
+        if (find(oldSoFileNames.begin(), oldSoFileNames.end(), soFileName) != oldSoFileNames.end()) {
+            int32_t ret = applyPatch(realDiffFilePath + Constants::PATH_SEPARATOR + diffFileName,
+                                     realOldSoPath + Constants::PATH_SEPARATOR + soFileName,
+                                     realNewSoPath + Constants::PATH_SEPARATOR + soFileName);
+            if (ret != ERR_OK) {
+                APP_LOGE("ApplyDiffPatch failed, applyPatch errcode: %{public}d", ret);
+                for (const auto &file : newSoList) {
+                    DeleteDir(file);
+                }
+                CloseHandle(&handle);
+                return false;
+            }
+            newSoList.emplace_back(realNewSoPath + Constants::PATH_SEPARATOR + soFileName);
+        }
+    }
+    CloseHandle(&handle);
+    APP_LOGI("ApplyDiffPatch end");
     return true;
 }
 }  // namespace AppExecFwk

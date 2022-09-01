@@ -45,17 +45,12 @@ ohos_unittest("BmsBundleQuickFixTest") {
     "${services_path}/bundlemgr/test/mock/src/installd_permission_mgr.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_bundle_status.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_clean_cache.cpp",
+    "${services_path}/bundlemgr/test/mock/src/mock_quick_fix_callback.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
   sources += bundle_install_sources
-  if (bundle_framework_quick_fix) {
-    include_dirs += [ "${services_path}/bundlemgr/src/include/quick_fix" ]
-    sources += quick_fix
-    sources += [ "bms_bundle_quick_fix_test.cpp" ]
-  }
-
   configs = [
     "${services_path}/bundlemgr/test:bundlemgr_test_config",
     "//base/notification/eventhandler/frameworks/eventhandler:libeventhandler_config",
@@ -100,6 +95,12 @@ ohos_unittest("BmsBundleQuickFixTest") {
   if (account_enable) {
     external_deps += [ "os_account:os_account_innerkits" ]
     defines += [ "ACCOUNT_ENABLE" ]
+  }
+  if (bundle_framework_quick_fix) {
+    include_dirs += [ "${services_path}/bundlemgr/src/include/quick_fix" ]
+    sources += quick_fix
+    sources += [ "bms_bundle_quick_fix_test.cpp" ]
+    defines += [ "BUNDLE_FRAMEWORK_QUICK_FIX" ]
   }
   if (bundle_framework_free_install) {
     sources += aging

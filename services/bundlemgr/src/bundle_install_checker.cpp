@@ -268,11 +268,15 @@ void BundleInstallChecker::CollectProvisionInfo(
 void BundleInstallChecker::GetPrivilegeCapability(
     const InstallCheckParam &checkParam, InnerBundleInfo &newInfo)
 {
+    // Reset privilege capability
+    newInfo.SetKeepAlive(false);
+    newInfo.SetSingleton(false);
+
     newInfo.SetRemovable(checkParam.removable);
     PreBundleConfigInfo preBundleConfigInfo;
     preBundleConfigInfo.bundleName = newInfo.GetBundleName();
     BMSEventHandler::GetPreInstallCapability(preBundleConfigInfo);
-    bool ret = true;
+    bool ret = false;
     if (!preBundleConfigInfo.appSignature.empty()) {
         ret = std::find(
             preBundleConfigInfo.appSignature.begin(),

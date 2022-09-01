@@ -24,6 +24,8 @@
 #include "default_app_mgr.h"
 #endif
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+#include "quick_fix/app_quick_fix.h"
+#include "quick_fix/inner_app_quick_fix.h"
 #include "quick_fix/quick_fix_data_mgr.h"
 #include "quick_fix/quick_fix_switcher.h"
 #include "quick_fix/quick_fix_deleter.h"
@@ -329,10 +331,8 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             preInstallBundleInfo.AddBundlePath(item.first);
         }
 #ifdef USE_PRE_BUNDLE_PROFILE
-    preInstallBundleInfo.SetRecoverable(installParam.recoverable);
     preInstallBundleInfo.SetRemovable(installParam.removable);
 #else
-    preInstallBundleInfo.SetRecoverable(true);
     preInstallBundleInfo.SetRemovable(newInfos.begin()->second.IsRemovable());
 #endif
         dataMgr_->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo);
@@ -561,6 +561,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 
     SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
+    RemoveEmptyDirs(newInfos);
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
@@ -570,10 +571,13 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 #endif
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
-    if (isModuleUpdate_) {
+    if (needDeleteQuickFixInfo_) {
         APP_LOGD("module update, quick fix old patch need to delete, bundleName:%{public}s", bundleName_.c_str());
-        auto quickFixSwitcher = std::make_unique<QuickFixSwitcher>(bundleName_, false);
-        quickFixSwitcher->Execute();
+        if (!oldInfo.GetAppqfInfo().hqfInfos.empty()) {
+            APP_LOGD("InnerBundleInfo quickFixInfo need disable, bundleName:%{public}s", bundleName_.c_str());
+            auto quickFixSwitcher = std::make_unique<QuickFixSwitcher>(bundleName_, false);
+            quickFixSwitcher->Execute();
+        }
         auto quickFixDeleter = std::make_unique<QuickFixDeleter>(bundleName_);
         quickFixDeleter->Execute();
     }
@@ -985,18 +989,12 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             APP_LOGE("recover failed due to not system app");
             return ERR_APPEXECFWK_RECOVER_GET_BUNDLEPATH_ERROR;
         }
-
-        if (!preInstallBundleInfo.IsRecoverable()) {
-            APP_LOGE("recover failed due to recover is not allowed.");
-            return ERR_APPEXECFWK_RECOVER_NOT_ALLOWED;
-        }
     }
 
     APP_LOGD("Get preInstall bundlePath success.");
     std::vector<std::string> pathVec { preInstallBundleInfo.GetBundlePaths() };
     auto innerInstallParam = installParam;
     innerInstallParam.isPreInstallApp = true;
-    innerInstallParam.recoverable = preInstallBundleInfo.IsRecoverable();
     innerInstallParam.removable = preInstallBundleInfo.IsRemovable();
     return ProcessBundleInstall(pathVec, innerInstallParam, preInstallBundleInfo.GetAppType(), uid);
 }
@@ -1203,8 +1201,11 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
             "add module %{public}s to innerBundleInfo %{public}s failed", modulePackage_.c_str(), bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-
     moduleGuard.Dismiss();
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+    // hqf extract diff file or apply diff patch failed does not affect the hap installation
+    ProcessHqfInfo(oldInfo, newInfo);
+#endif
     return ERR_OK;
 }
 
@@ -1315,7 +1316,77 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         APP_LOGE("SetDirApl failed");
         return ret;
     }
-    isModuleUpdate_ = true;
+    needDeleteQuickFixInfo_ = true;
+    return ERR_OK;
+}
+
+void BaseBundleInstaller::ProcessHqfInfo(const InnerBundleInfo &oldInfo,
+    const InnerBundleInfo &newInfo) const
+{
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+    APP_LOGI("ProcessHqfInfo start, bundleName: %{public}s, moduleName: %{public}s", bundleName_.c_str(),
+        modulePackage_.c_str());
+    AppqfInfo appQfInfo = oldInfo.GetAppqfInfo();
+    const std::string &nativeLibraryPath = newInfo.GetBaseApplicationInfo().nativeLibraryPath;
+    ErrCode ret = ERR_OK;
+    if (!isFeatureNeedUninstall_ && !appQfInfo.hqfInfos.empty()) {
+        ret = ProcessDiffFiles(appQfInfo, nativeLibraryPath);
+    }
+    if (ret != ERR_OK) {
+        APP_LOGE("ProcessHqfInfo failed, errcode: %{public}d", ret);
+    }
+    std::shared_ptr<QuickFixDataMgr> quickFixDataMgr = DelayedSingleton<QuickFixDataMgr>::GetInstance();
+    InnerAppQuickFix innerAppQuickFix;
+    if ((quickFixDataMgr != nullptr) && (!quickFixDataMgr->QueryInnerAppQuickFix(bundleName_, innerAppQuickFix))) {
+        return;
+    }
+    appQfInfo = innerAppQuickFix.GetAppQuickFix().deployingAppqfInfo;
+    ret = ProcessDiffFiles(appQfInfo, nativeLibraryPath);
+    if (ret != ERR_OK) {
+        APP_LOGE("ProcessHqfInfo failed, errcode: %{public}d", ret);
+    }
+    APP_LOGI("ProcessHqfInfo end");
+#endif
+}
+
+ErrCode BaseBundleInstaller::ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath) const
+{
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+    if (appQfInfo.nativeLibraryPath.empty() || nativeLibraryPath.empty()) {
+        return ERR_OK;
+    }
+    const std::string moduleName = modulePackage_;
+    auto iter = find_if(appQfInfo.hqfInfos.begin(), appQfInfo.hqfInfos.end(),
+        [&moduleName](const auto &hqfInfo) {
+        return hqfInfo.moduleName == moduleName;
+    });
+    if (iter != appQfInfo.hqfInfos.end()) {
+        if (nativeLibraryPath != appQfInfo.nativeLibraryPath) {
+            APP_LOGE("error: nativeLibraryPath not same, newInfo: %{private}s, hqf: %{private}s",
+                     nativeLibraryPath.c_str(), appQfInfo.nativeLibraryPath.c_str());
+            return ERR_BUNDLEMANAGER_QUICK_FIX_SO_INCOMPATIBLE;
+        }
+        const std::string tempDiffPath = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
+            bundleName_ + Constants::TMP_SUFFIX;
+        ScopeGuard removeDiffPath([tempDiffPath] { InstalldClient::GetInstance()->RemoveDir(tempDiffPath); });
+        ErrCode ret = InstalldClient::GetInstance()->ExtractDiffFiles(iter->hqfFilePath,
+            tempDiffPath, appQfInfo.cpuAbi);
+        if (ret != ERR_OK) {
+            APP_LOGE("error: ExtractDiffFiles failed errcode :%{public}d", ret);
+            return ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED;
+        }
+        std::string oldSoPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName_ +
+            Constants::PATH_SEPARATOR + appQfInfo.nativeLibraryPath;
+        std::string newSoPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName_ +
+            Constants::PATH_SEPARATOR + Constants::PATCH_PATH +
+            std::to_string(appQfInfo.versionCode) + Constants::PATH_SEPARATOR + appQfInfo.nativeLibraryPath;
+        ret = InstalldClient::GetInstance()->ApplyDiffPatch(oldSoPath, tempDiffPath, newSoPath);
+        if (ret != ERR_OK) {
+            APP_LOGE("error: ApplyDiffPatch failed errcode :%{public}d", ret);
+            return ERR_BUNDLEMANAGER_QUICK_FIX_APPLY_DIFF_PATCH_FAILED;
+        }
+    }
+#endif
     return ERR_OK;
 }
 
@@ -1471,6 +1542,20 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) co
             info.GetBundleName().c_str(), result);
     }
     return result;
+}
+
+void BaseBundleInstaller::RemoveEmptyDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+{
+    for (const auto &item : infos) {
+        const InnerBundleInfo &info = item.second;
+        std::string moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
+        bool isDirEmpty = false;
+        InstalldClient::GetInstance()->IsDirEmpty(moduleDir, isDirEmpty);
+        if (isDirEmpty) {
+            APP_LOGD("remove empty dir : %{public}s", moduleDir.c_str());
+            InstalldClient::GetInstance()->RemoveDir(moduleDir);
+        }
+    }
 }
 
 ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
@@ -1731,6 +1816,7 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     if (ret != ERR_OK) {
         return ret;
     }
+    needDeleteQuickFixInfo_ = true;
     APP_LOGD("finish to uninstall lower version feature hap");
     return ERR_OK;
 }

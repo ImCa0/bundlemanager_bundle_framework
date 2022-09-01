@@ -15,7 +15,11 @@ import("//build/ohos.gni")
 import("../../../appexecfwk.gni")
 
 config("bundlemgr_graphics_config") {
-  include_dirs = [ "include" ]
+  include_dirs = [
+    "include",
+    "//third_party/json/include/",
+    "../../inner_api/appexecfwk_base/include",
+  ]
 }
 
 ohos_shared_library("bundlemgr_graphics") {
