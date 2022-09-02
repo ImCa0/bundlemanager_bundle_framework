@@ -14,11 +14,18 @@
 import("//build/ohos.gni")
 import("../../../appexecfwk.gni")
 
+group("napi_common") {
+  deps = [ "common:napi_common" ]
+}
+
 group("napi_packages") {
   deps = []
   if (support_jsapi) {
     deps += [
+      "app_control:appcontrolmanager",
       "bundlemgr:bundle",
+
+      # "common:common",
       "default_app:defaultappmanager",
       "launchermgr:innerbundlemanager",
       "package:package",
