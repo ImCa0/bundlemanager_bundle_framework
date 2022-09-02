@@ -20,32 +20,22 @@
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
 
+#include "base_cb_info.h"
 #include "bundle_death_recipient.h"
 #include "bundle_mgr_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 
-struct AsyncWorkData {
-    explicit AsyncWorkData(napi_env napiEnv);
-    virtual ~AsyncWorkData();
-    napi_env env;
-    napi_async_work asyncWork = nullptr;
-    napi_deferred deferred = nullptr;
-    napi_ref callback = nullptr;
-};
-
 class BundleMgrDeathRecipient : public IRemoteObject::DeathRecipient {
     virtual void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote) override;
 };
 
-struct AsyncPermissionDefineCallbackInfo : public AsyncWorkData {
-    explicit AsyncPermissionDefineCallbackInfo(napi_env env) : AsyncWorkData(env) {}
+struct AsyncPermissionDefineCallbackInfo : public BaseCallbackInfo {
+    explicit AsyncPermissionDefineCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
     std::string permissionName;
     OHOS::AppExecFwk::PermissionDef permissionDef;
     ErrCode ret = false;
-    int32_t err = 0;
-    std::string message;
 };
 
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);

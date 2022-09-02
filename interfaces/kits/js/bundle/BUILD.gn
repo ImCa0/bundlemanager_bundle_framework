@@ -18,6 +18,7 @@ ohos_shared_library("bundlemgr") {
   include_dirs = [
     "${kits_path}/js/bundlemgr",
     "${kits_path}/js/bundle",
+    "${kits_path}/js/common",
     "//third_party/node/src",
     "//third_party/libuv/include",
     "//utils/system/safwk/native/include",
@@ -33,6 +34,7 @@ ohos_shared_library("bundlemgr") {
   ]
 
   deps = [ "${common_path}:libappexecfwk_common" ]
+  deps += [ "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common" ]
 
   external_deps = [
     "ability_base:want",

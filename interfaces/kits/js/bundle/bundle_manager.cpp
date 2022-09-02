@@ -21,6 +21,7 @@
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
 #include "cleancache_callback.h"
+#include "common_func.h"
 #include "if_system_ability_manager.h"
 #include "installer_callback.h"
 #include "ipc_skeleton.h"
@@ -43,7 +44,6 @@ namespace {
 constexpr size_t ARGS_SIZE_TWO = 2;
 constexpr int32_t PARAM0 = 0;
 constexpr int32_t PARAM1 = 1;
-constexpr int32_t NAPI_RETURN_ZERO = 0;
 constexpr int32_t NAPI_RETURN_ONE = 1;
 constexpr int32_t CODE_SUCCESS = 0;
 constexpr int32_t PARAM_TYPE_ERROR = 1;
@@ -59,62 +59,6 @@ void BundleMgrDeathRecipient::OnRemoteDied([[maybe_unused]] const wptr<IRemoteOb
     std::lock_guard<std::mutex> lock(bundleMgrMutex_);
     bundleMgr_ = nullptr;
 };
-
-AsyncWorkData::AsyncWorkData(napi_env napiEnv)
-{
-    env = napiEnv;
-}
-
-AsyncWorkData::~AsyncWorkData()
-{
-    if (callback) {
-        napi_delete_reference(env, callback);
-        callback = nullptr;
-    }
-    if (asyncWork) {
-        napi_delete_async_work(env, asyncWork);
-        asyncWork = nullptr;
-    }
-}
-
-static std::string GetStringFromNAPI(napi_env env, napi_value value)
-{
-    napi_valuetype valueType = napi_undefined;
-    napi_typeof(env, value, &valueType);
-    if (valueType != napi_string) {
-        APP_LOGE("GetStringFromNAPI type mismatch!");
-        return "";
-    }
-    std::string result;
-    size_t size = 0;
-
-    if (napi_get_value_string_utf8(env, value, nullptr, NAPI_RETURN_ZERO, &size) != napi_ok) {
-        APP_LOGE("can not get string size");
-        return "";
-    }
-    result.reserve(size + NAPI_RETURN_ONE);
-    result.resize(size);
-    if (napi_get_value_string_utf8(env, value, result.data(), (size + NAPI_RETURN_ONE), &size) != napi_ok) {
-        APP_LOGE("can not get string value");
-        return "";
-    }
-    return result;
-}
-
-static napi_value ParseString(napi_env env, std::string &param, napi_value args)
-{
-    napi_status status;
-    napi_valuetype valuetype;
-    NAPI_CALL(env, napi_typeof(env, args, &valuetype));
-    NAPI_ASSERT(env, valuetype == napi_string, "Wrong argument type. String expected.");
-    param = GetStringFromNAPI(env, args);
-    APP_LOGD("param=%{public}s.", param.c_str());
-    // create result code
-    napi_value result;
-    status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
-    NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
-    return result;
-}
 
 static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
 {
@@ -142,17 +86,6 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
     return bundleMgr_;
 }
 
-
-static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    };
-    return iBundleMgr->GetPermissionDef(permissionName, permissionDef);
-}
-
 static void ConvertPermissionDef(napi_env env, napi_value result, const PermissionDef &permissionDef)
 {
     napi_value nPermissionName;
@@ -172,6 +105,31 @@ static void ConvertPermissionDef(napi_env env, napi_value result, const Permissi
     napi_value nDescriptionId;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.descriptionId, &nDescriptionId));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "descriptionId", nDescriptionId));
+}
+
+static napi_value ParseString(napi_env env, std::string &param, napi_value args)
+{
+    napi_status status;
+    napi_valuetype valuetype;
+    NAPI_CALL(env, napi_typeof(env, args, &valuetype));
+    NAPI_ASSERT(env, valuetype == napi_string, "Wrong argument type. String expected.");
+    param = GetStringFromNAPI(env, args);
+    APP_LOGD("param=%{public}s.", param.c_str());
+    // create result code
+    napi_value result;
+    status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
+    NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
+    return result;
+}
+
+static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    };
+    return iBundleMgr->GetPermissionDef(permissionName, permissionDef);
 }
 
 /**
