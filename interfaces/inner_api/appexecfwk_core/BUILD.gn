@@ -26,7 +26,7 @@ config("bundlemgr_sdk_config") {
 config("appexecfwk_core_config") {
   include_dirs = [
     "include",
-    "//foundation/multimedia/image_standard/interfaces/innerkits/include",
+    "//foundation/multimedia/image_framework/interfaces/innerkits/include",
   ]
 }
 
@@ -64,7 +64,10 @@ ohos_shared_library("appexecfwk_core") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [ "${common_path}:libappexecfwk_common" ]
+  deps = [
+    "${common_path}:libappexecfwk_common",
+    "//third_party/jsoncpp:jsoncpp",
+  ]
 
   external_deps = [
     "ability_base:want",
@@ -80,6 +83,7 @@ ohos_shared_library("appexecfwk_core") {
 
   if (bundle_framework_graphics) {
     defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
+    external_deps += [ "multimedia_image_framework:image_native" ]
   }
 
   if (bundle_framework_default_app) {
