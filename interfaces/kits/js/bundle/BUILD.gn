@@ -14,7 +14,7 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
-ohos_shared_library("bundlemgr") {
+ohos_shared_library("bundlemanager") {
   include_dirs = [
     "${kits_path}/js/bundlemgr",
     "${kits_path}/js/bundle",

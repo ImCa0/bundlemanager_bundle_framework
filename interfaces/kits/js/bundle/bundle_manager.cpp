@@ -129,7 +129,10 @@ static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permission
         APP_LOGE("can not get iBundleMgr");
         return false;
     };
-    return iBundleMgr->GetPermissionDef(permissionName, permissionDef);
+    APP_LOGD("permissionName: %{public}s",permissionName.c_str());
+    int32_t ret=iBundleMgr->GetPermissionDef(permissionName, permissionDef);
+    APP_LOGD("return: %{public}d",ret);
+    return ret;
 }
 
 /**
@@ -157,6 +160,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
         } else {
             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
             asyncCallbackInfo->message = "type mismatch";
+            APP_LOGD("ERR: %{public}d; MESSAGE: %{public}s",asyncCallbackInfo->err,asyncCallbackInfo->message.c_str());
         }
     }
 
@@ -177,7 +181,8 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
                                                                asyncCallbackInfo->permissionDef);
-                asyncCallbackInfo->message = "get failed";
+                APP_LOGD("permissionName: %{public}s  permissionName: %{public}s",asyncCallbackInfo->permissionName.c_str(),(asyncCallbackInfo->permissionDef).permissionName.c_str());
+                asyncCallbackInfo->message = "get";
             }
         },
         [](napi_env env, napi_status status, void *data) {
@@ -190,7 +195,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
                 NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
                     NAPI_AUTO_LENGTH, &result[PARAM1]));
             } else {
-                if (asyncCallbackInfo->ret != ERR_OK) {
+                if (asyncCallbackInfo->ret == ERR_OK) {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[PARAM1]));
                     ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
@@ -199,6 +204,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
                         &result[PARAM0]));
                     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
                         NAPI_AUTO_LENGTH, &result[PARAM1]));
+                    APP_LOGD("ERR: %{public}d; MESSAGE: %{public}s",asyncCallbackInfo->err,asyncCallbackInfo->message.c_str());
                 }
             }
             if (asyncCallbackInfo->deferred) {

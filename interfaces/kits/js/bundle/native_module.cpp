@@ -26,8 +26,6 @@ namespace AppExecFwk {
 static napi_value bundleManager(napi_env env, napi_value exports)
 {
     APP_LOGD("init: GetPermissionDefine start.");
-    napi_value info = nullptr;
-    NAPI_CALL(env, napi_create_object(env, &info));
 
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("getPermissionDef", GetPermissionDef),
@@ -38,7 +36,7 @@ static napi_value bundleManager(napi_env env, napi_value exports)
     return exports;
 }
 
-static napi_module _module = {
+static napi_module bundle_manager_module = {
     .nm_version = 1,
     .nm_flags = 0,
     .nm_filename = nullptr,
@@ -48,10 +46,10 @@ static napi_module _module = {
     .reserved = {0}
 };
 
-extern "C" __attribute__((constructor)) void GetPerDefRegister(void)
+extern "C" __attribute__((constructor)) void BundleManagerRegister(void)
 {
     APP_LOGD("Register start.");
-    napi_module_register(&_module);
+    napi_module_register(&bundle_manager_module);
     APP_LOGD("Register end.");
 }
 }
