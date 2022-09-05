@@ -27,6 +27,7 @@
 #include "bundle_installer_interface.h"
 #include "bundle_mgr_client.h"
 #include "bundle_mgr_interface.h"
+#include "bundle_mgr_proxy.h"
 #include "common_event_manager.h"
 #include "common_event_subscriber.h"
 #include "common_event_support.h"
@@ -150,7 +151,7 @@ public:
     static void CheckPathAreExisted(const std::string &bundleName, int32_t appIndex);
     static void CheckPathAreNonExisted(const std::string &bundleName, int32_t appIndex);
     static void CheckSandboxAppInfo(const std::string &bundleName, int32_t appIndex);
-    static sptr<IBundleMgr> GetBundleMgrProxy();
+    static sptr<BundleMgrProxy> GetBundleMgrProxy();
     static sptr<IBundleInstaller> GetInstallerProxy();
 };
 
@@ -166,7 +167,7 @@ void BundleMgrSandboxAppSystemTest::SetUp()
 void BundleMgrSandboxAppSystemTest::TearDown()
 {}
 
-sptr<IBundleMgr> BundleMgrSandboxAppSystemTest::GetBundleMgrProxy()
+sptr<BundleMgrProxy> BundleMgrSandboxAppSystemTest::GetBundleMgrProxy()
 {
     sptr<ISystemAbilityManager> systemAbilityManager =
         SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -182,12 +183,12 @@ sptr<IBundleMgr> BundleMgrSandboxAppSystemTest::GetBundleMgrProxy()
     }
 
     APP_LOGI("get bundle manager proxy success.");
-    return iface_cast<IBundleMgr>(remoteObject);
+    return iface_cast<BundleMgrProxy>(remoteObject);
 }
 
 sptr<IBundleInstaller> BundleMgrSandboxAppSystemTest::GetInstallerProxy()
 {
-    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
         APP_LOGE("bundle mgr proxy is nullptr.");
         return nullptr;
@@ -705,6 +706,98 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest001, TestSize.Le
     BundleInfo info;
     auto res = bundleMgrClient.GetSandboxBundleInfo(BUNDLE_NAME, 1, DEFAULT_USERID, info);
     EXPECT_EQ(res, ERR_OK);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: GetSandboxAbilityInfoTest001
+ * @tc.name: GetSandboxAbilityInfo
+ * @tc.desc: Test the interface of GetSandboxAbilityInfo
+ *           1. Install application 
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxAbilityInfoTest001, TestSize.Level1)
+{
+    auto name = std::string("GetSandboxAbilityInfoTest001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    Want want;
+    int32_t appIndex = 0;
+    int32_t flags = 0;
+    AbilityInfo info;
+    auto ret = bundleMgrProxy->GetSandboxAbilityInfo(want, appIndex, flags, DEFAULT_USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: GetSandboxAbilityInfoTest001
+ * @tc.name: GetSandboxAbilityInfo
+ * @tc.desc: Test the interface of GetSandboxAbilityInfos
+ *           1. Install application 
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxAbilityInfosTest001, TestSize.Level1)
+{
+    auto name = std::string("GetSandboxAbilityInfosTest001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    Want want;
+    int32_t appIndex = 0;
+    int32_t flags = 0;
+    std::vector<ExtensionAbilityInfo> info;
+    auto ret = bundleMgrProxy->GetSandboxExtAbilityInfos(want, appIndex, flags, DEFAULT_USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: GetSandboxAbilityInfoTest001
+ * @tc.name: GetSandboxAbilityInfo
+ * @tc.desc: Test the interface of GetSandboxAbilityInfos
+ *           1. Install application 
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxHapModuleInfoTest001, TestSize.Level1)
+{
+    auto name = std::string("GetSandboxHapModuleInfoTest001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    AbilityInfo abilityInfo;
+    int32_t appIndex = 0;
+    HapModuleInfo info;
+    auto ret = bundleMgrProxy->GetSandboxHapModuleInfo(abilityInfo, appIndex, DEFAULT_USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR);
 
     std::string uninstallMsg;
     UninstallBundle(BUNDLE_NAME, uninstallMsg);
