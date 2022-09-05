@@ -627,7 +627,7 @@ ErrCode BundlePermissionMgr::GetPermissionDef(const std::string &permissionName,
         ConvertPermissionDef(accessTokenPermDef, permissionDef);
         return ERR_OK;
     }
-    return ERR_BUNDLEMANAGER_PERMISSION_GET_DEFINE_PERMISSION_FAILED;
+    return ERR_BUNDLEMANAGER_PERMISSION_GET_PERMISSION_DEFINE_FAILED;
 }
 
 bool BundlePermissionMgr::CheckPermissionInDefaultPermissions(const DefaultPermission &defaultPermission,

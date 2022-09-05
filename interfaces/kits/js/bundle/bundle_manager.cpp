@@ -16,24 +16,12 @@
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
-#include "bundle_constants.h"
-#include "bundle_mgr_client.h"
-#include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
-#include "cleancache_callback.h"
 #include "common_func.h"
-#include "if_system_ability_manager.h"
-#include "installer_callback.h"
-#include "ipc_skeleton.h"
 #include "iservice_registry.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 #include "napi_arg.h"
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
-#include "bundle_graphics_client.h"
-#include "pixel_map_napi.h"
-#endif
-#include "securec.h"
 #include "system_ability_definition.h"
 
 namespace OHOS {
@@ -42,6 +30,7 @@ using namespace OHOS;
 using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
 namespace {
+constexpr size_t ARGS_SIZE_ONE = 1;
 constexpr size_t ARGS_SIZE_TWO = 2;
 constexpr int32_t PARAM0 = 0;
 constexpr int32_t PARAM1 = 1;
@@ -93,7 +82,6 @@ static void ConvertPermissionDef(napi_env env, napi_value result, const Permissi
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, permissionDef.permissionName.c_str(), NAPI_AUTO_LENGTH, &nPermissionName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "permissionName", nPermissionName));
-    APP_LOGI("InnerGetPermissionDef name=%{public}s.", permissionDef.permissionName.c_str());
 
     napi_value nGrantMode;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.grantMode, &nGrantMode));
@@ -114,9 +102,7 @@ static napi_value ParseString(napi_env env, std::string &param, napi_value args)
     napi_valuetype valuetype;
     NAPI_CALL(env, napi_typeof(env, args, &valuetype));
     NAPI_ASSERT(env, valuetype == napi_string, "Wrong argument type. String expected.");
-    param = GetStringFromNAPI(env, args);
-    APP_LOGD("param=%{public}s.", param.c_str());
-    // create result code
+    param = CommonFunc::GetStringFromNAPI(env, args);
     napi_value result;
     status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
     NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
@@ -130,26 +116,21 @@ static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permission
         APP_LOGE("can not get iBundleMgr");
         return false;
     };
-    APP_LOGD("permissionName: %{public}s",permissionName.c_str());
-    int32_t ret=iBundleMgr->GetPermissionDef(permissionName, permissionDef);
-    APP_LOGD("return: %{public}d",ret);
-    return ret;
+    return iBundleMgr->GetPermissionDef(permissionName, permissionDef);
 }
 
 void GetPermissionDefExec(napi_env env, void *data)
 {
-    AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefineCallbackInfo *)data;
-    APP_LOGD("asyncCallbackInfo->permissionName=%{public}s.", asyncCallbackInfo->permissionName.c_str());
+    AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = static_cast<AsyncPermissionDefineCallbackInfo *>(data);
     if (!asyncCallbackInfo->err) {
-        asyncCallbackInfo->ret = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
-                                                        asyncCallbackInfo->permissionDef);
-        APP_LOGD("permissionName: %{public}s  permissionName: %{public}s",asyncCallbackInfo->permissionName.c_str(),(asyncCallbackInfo->permissionDef).permissionName.c_str());
+        asyncCallbackInfo->err = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
+            asyncCallbackInfo->permissionDef);
     }
 }
 
 void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
 {
-    AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefineCallbackInfo *)data;
+    AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = static_cast<AsyncPermissionDefineCallbackInfo *>(data);
     std::unique_ptr<AsyncPermissionDefineCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     if (asyncCallbackInfo->err == ERR_OK) {
@@ -161,7 +142,6 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
             &result[PARAM0]));
         NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "failed to get permission define",
             NAPI_AUTO_LENGTH, &result[PARAM1]));
-        APP_LOGD("ERR: %{public}d",asyncCallbackInfo->err);
     }
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == ERR_OK) {
@@ -187,26 +167,29 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncPermissionDefineCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
         return nullptr;
     }
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+        APP_LOGE("Napi func init failed");
+        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+    }
     std::unique_ptr<AsyncPermissionDefineCallbackInfo> callbackPtr {asyncCallbackInfo};
-    for (size_t i = 0; i < argc; ++i) {
+    for (size_t i = 0; i < args.GetArgc(); ++i) {
         napi_valuetype valuetype = napi_undefined;
-        NAPI_CALL(env, napi_typeof(env, argv[i], &valuetype));
+        NAPI_CALL(env, napi_typeof(env, args[i], &valuetype));
         if ((i == PARAM0) && (valuetype == napi_string)) {
-            ParseString(env, asyncCallbackInfo->permissionName, argv[i]);
+            ParseString(env, asyncCallbackInfo->permissionName, args[i]);
         } else if ((i == PARAM1) && (valuetype == napi_function)) {
-            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-            APP_LOGD("ERR: %{public}d",asyncCallbackInfo->err);
         }
     }
 
-    auto promise = AsyncCallNativeMethod<AsyncPermissionDefineCallbackInfo>(
+    auto promise = CommonFunc::AsyncCallNativeMethod<AsyncPermissionDefineCallbackInfo>(
         env, asyncCallbackInfo, "GetPermissionDef", GetPermissionDefExec, GetPermissionDefComplete);
     callbackPtr.release();
-    APP_LOGI("call GetPermissionDef done.");
     return promise;
 }
 }

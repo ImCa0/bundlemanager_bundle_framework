@@ -28,7 +28,7 @@ namespace OHOS {
 namespace AppExecFwk {
 
 class BundleMgrDeathRecipient : public IRemoteObject::DeathRecipient {
-    virtual void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote) override;
+    virtual void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject> &remote) override;
 };
 
 struct AsyncPermissionDefineCallbackInfo : public BaseCallbackInfo {

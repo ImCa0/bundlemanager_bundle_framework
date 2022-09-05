@@ -17,12 +17,8 @@ import("../../../../appexecfwk.gni")
 ohos_shared_library("bundlemanager") {
   include_dirs = [
     "${kits_path}/js/bundlemgr",
-    "${kits_path}/js/bundle",
     "${kits_path}/js/common",
-    "//third_party/node/src",
-    "//third_party/libuv/include",
     "//utils/system/safwk/native/include",
-    "${kits_path}/bundlemgr_graphics/include",
   ]
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
@@ -37,7 +33,6 @@ ohos_shared_library("bundlemanager") {
   deps += [ "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common" ]
 
   external_deps = [
-    "ability_base:want",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
