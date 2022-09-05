@@ -28,6 +28,7 @@
 #include "iservice_registry.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
+#include "napi_arg.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include "bundle_graphics_client.h"
 #include "pixel_map_napi.h"
@@ -135,16 +136,55 @@ static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permission
     return ret;
 }
 
+void GetPermissionDefExec(napi_env env, void *data)
+{
+    AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefineCallbackInfo *)data;
+    APP_LOGD("asyncCallbackInfo->permissionName=%{public}s.", asyncCallbackInfo->permissionName.c_str());
+    if (!asyncCallbackInfo->err) {
+        asyncCallbackInfo->ret = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
+                                                        asyncCallbackInfo->permissionDef);
+        APP_LOGD("permissionName: %{public}s  permissionName: %{public}s",asyncCallbackInfo->permissionName.c_str(),(asyncCallbackInfo->permissionDef).permissionName.c_str());
+    }
+}
+
+void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
+{
+    AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefineCallbackInfo *)data;
+    std::unique_ptr<AsyncPermissionDefineCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err == ERR_OK) {
+        NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[PARAM1]));
+        ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
+    } else {
+        NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+            &result[PARAM0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "failed to get permission define",
+            NAPI_AUTO_LENGTH, &result[PARAM1]));
+        APP_LOGD("ERR: %{public}d",asyncCallbackInfo->err);
+    }
+    if (asyncCallbackInfo->deferred) {
+        if (asyncCallbackInfo->err == ERR_OK) {
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[PARAM1]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[PARAM0]));
+        }
+    } else {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+            sizeof(result) / sizeof(result[PARAM0]), result, &placeHolder));
+    }
+}
+
 /**
  * Promise and async callback
  */
 napi_value GetPermissionDef(napi_env env, napi_callback_info info)
 {
     APP_LOGD("GetPermissionDef called");
-    size_t argc = ARGS_SIZE_TWO;
-    napi_value argv[ARGS_SIZE_TWO] = {nullptr};
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
-    APP_LOGD("argc = [%{public}zu]", argc);
+    NapiArg args(env, info);
     AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncPermissionDefineCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
         return nullptr;
@@ -159,71 +199,14 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-            asyncCallbackInfo->message = "type mismatch";
-            APP_LOGD("ERR: %{public}d; MESSAGE: %{public}s",asyncCallbackInfo->err,asyncCallbackInfo->message.c_str());
+            APP_LOGD("ERR: %{public}d",asyncCallbackInfo->err);
         }
     }
 
-    napi_value promise = nullptr;
-    if (asyncCallbackInfo->callback == nullptr) {
-        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
-    } else {
-        NAPI_CALL(env, napi_get_undefined(env, &promise));
-    }
-
-    napi_value resourceName;
-    NAPI_CALL(env, napi_create_string_latin1(env, "GetPermissionDef", NAPI_AUTO_LENGTH, &resourceName));
-    NAPI_CALL(env, napi_create_async_work(
-        env, nullptr, resourceName,
-        [](napi_env env, void *data) {
-            AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefineCallbackInfo *)data;
-            APP_LOGD("asyncCallbackInfo->permissionName=%{public}s.", asyncCallbackInfo->permissionName.c_str());
-            if (!asyncCallbackInfo->err) {
-                asyncCallbackInfo->ret = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
-                                                               asyncCallbackInfo->permissionDef);
-                APP_LOGD("permissionName: %{public}s  permissionName: %{public}s",asyncCallbackInfo->permissionName.c_str(),(asyncCallbackInfo->permissionDef).permissionName.c_str());
-                asyncCallbackInfo->message = "get";
-            }
-        },
-        [](napi_env env, napi_status status, void *data) {
-            AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefineCallbackInfo *)data;
-            std::unique_ptr<AsyncPermissionDefineCallbackInfo> callbackPtr {asyncCallbackInfo};
-            napi_value result[ARGS_SIZE_TWO] = {0};
-            if (asyncCallbackInfo->err) {
-                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
-                    &result[PARAM0]));
-                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
-                    NAPI_AUTO_LENGTH, &result[PARAM1]));
-            } else {
-                if (asyncCallbackInfo->ret == ERR_OK) {
-                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
-                    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[PARAM1]));
-                    ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
-                } else {
-                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
-                        &result[PARAM0]));
-                    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
-                        NAPI_AUTO_LENGTH, &result[PARAM1]));
-                    APP_LOGD("ERR: %{public}d; MESSAGE: %{public}s",asyncCallbackInfo->err,asyncCallbackInfo->message.c_str());
-                }
-            }
-            if (asyncCallbackInfo->deferred) {
-                if (asyncCallbackInfo->ret) {
-                    NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[PARAM1]));
-                } else {
-                    NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[PARAM0]));
-                }
-            } else {
-                napi_value callback = nullptr;
-                napi_value placeHolder = nullptr;
-                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
-                    sizeof(result) / sizeof(result[PARAM0]), result, &placeHolder));
-            }
-        },
-        (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    auto promise = AsyncCallNativeMethod<AsyncPermissionDefineCallbackInfo>(
+        env, asyncCallbackInfo, "GetPermissionDef", GetPermissionDefExec, GetPermissionDefComplete);
     callbackPtr.release();
+    APP_LOGI("call GetPermissionDef done.");
     return promise;
 }
 }

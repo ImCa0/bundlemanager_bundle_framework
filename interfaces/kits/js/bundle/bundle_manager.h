@@ -35,7 +35,6 @@ struct AsyncPermissionDefineCallbackInfo : public BaseCallbackInfo {
     explicit AsyncPermissionDefineCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
     std::string permissionName;
     OHOS::AppExecFwk::PermissionDef permissionDef;
-    ErrCode ret = false;
 };
 
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
