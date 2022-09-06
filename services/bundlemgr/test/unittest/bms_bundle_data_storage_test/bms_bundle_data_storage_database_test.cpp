@@ -130,8 +130,28 @@ protected:
                         "versionName": "",
                         "appDistributionType": "none",
                         "appProvisionType": "release",
+                        "appQuickFix": {
+                            "bundleName": "",
+                            "deployedAppqfInfo": {
+                                "cpuAbi": "",
+                                "hqfInfos": [],
+                                "nativeLibraryPath": "",
+                                "type": 0,
+                                "versionCode": 0,
+                                "versionName": ""
+                            },
+                            "deployingAppqfInfo": {
+                                "cpuAbi": "",
+                                "hqfInfos": [],
+                                "nativeLibraryPath": "",
+                                "type": 0,
+                                "versionCode": 0,
+                                "versionName": ""
+                            },
+                            "versionCode": 0,
+                            "versionName": ""
+                        },
                         "crowdtestDeadline": -1,
-                        "bootable": false,
                         "runningResourcesApply": false,
                         "associatedWakeUp": false,
                         "hideDesktopIcon": false,
@@ -447,8 +467,28 @@ protected:
                 "versionName": "1.0.0",
                 "appDistributionType": "none",
                 "appProvisionType": "release",
+                "appQuickFix": {
+                    "bundleName": "",
+                    "deployedAppqfInfo": {
+                        "cpuAbi": "",
+                        "hqfInfos": [],
+                        "nativeLibraryPath": "",
+                        "type": 0,
+                        "versionCode": 0,
+                        "versionName": ""
+                    },
+                    "deployingAppqfInfo": {
+                        "cpuAbi": "",
+                        "hqfInfos": [],
+                        "nativeLibraryPath": "",
+                        "type": 0,
+                        "versionCode": 0,
+                        "versionName": ""
+                    },
+                    "versionCode": 0,
+                    "versionName": ""
+                },
                 "crowdtestDeadline": -1,
-                "bootable": false,
                 "runningResourcesApply": false,
                 "associatedWakeUp": false,
                 "hideDesktopIcon": false,
@@ -536,8 +576,28 @@ protected:
                     "versionName": "",
                     "appDistributionType": "none",
                     "appProvisionType": "release",
+                    "appQuickFix": {
+                        "bundleName": "",
+                        "deployedAppqfInfo": {
+                            "cpuAbi": "",
+                            "hqfInfos": [],
+                            "nativeLibraryPath": "",
+                            "type": 0,
+                            "versionCode": 0,
+                            "versionName": ""
+                        },
+                        "deployingAppqfInfo": {
+                            "cpuAbi": "",
+                            "hqfInfos": [],
+                            "nativeLibraryPath": "",
+                            "type": 0,
+                            "versionCode": 0,
+                            "versionName": ""
+                        },
+                        "versionCode": 0,
+                        "versionName": ""
+                    },
                     "crowdtestDeadline": -1,
-                    "bootable": false,
                     "runningResourcesApply": false,
                     "associatedWakeUp": false,
                     "hideDesktopIcon": false,
@@ -545,14 +605,6 @@ protected:
                     "allowCommonEvent": []
                 },
                 "compatibleVersion": 8,
-                "appqfInfo": {
-                    "cpuAbi": "",
-                    "hqfInfos": [],
-                    "nativeLibraryPath": "",
-                    "type": 0,
-                    "versionCode": 0,
-                    "versionName": ""
-                },
                 "cpuAbi": "",
                 "defPermissions": [
                 ],

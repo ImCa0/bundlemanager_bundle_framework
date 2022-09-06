@@ -34,7 +34,7 @@ class BundleMgrHostImpl : public BundleMgrHost {
 public:
     BundleMgrHostImpl()
     {
-        auto myRunner = EventRunner::Create(true);
+        auto myRunner = EventRunner::Create(BUNDLE_MGR_THREAD);
         handler_ = std::make_shared<BMSEventHandler>(myRunner);
     }
     virtual ~BundleMgrHostImpl() {}
@@ -286,6 +286,16 @@ public:
      * @return Returns true if the AbilityInfos is successfully obtained; returns false otherwise.
      */
     virtual bool QueryAbilityInfos(
+        const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
+    /**
+     * @brief Query the AbilityInfo of list by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
     /**
      * @brief Query the AbilityInfo of list of all service on launcher.
@@ -716,7 +726,10 @@ private:
         const std::shared_ptr<BundleDataMgr> &dataMgr, int32_t userId);
     void NotifyBundleStatus(const NotifyBundleEvents &installRes);
     bool GetBundleArchiveInfoBySandBoxPath(const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo);
+    
+private:
     std::shared_ptr<BMSEventHandler> handler_;
+    const std::string BUNDLE_MGR_THREAD = "bundle_mgr_thread";
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
