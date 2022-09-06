@@ -1372,8 +1372,115 @@ HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfo_0600, Function | SmallTest 
 
     ApplicationInfo testResult;
     bool testRet = GetBundleDataMgr()->GetApplicationInfo(BUNDLE_NAME_TEST,
-        GET_APPLICATION_INFO_WITH_PERMISSION | GET_APPLICATION_INFO_WITH_METADATA, DEFAULT_USER_ID_TEST, testResult);
+        ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION | ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA,
+        DEFAULT_USER_ID_TEST, testResult);
     EXPECT_TRUE(testRet);
+    EXPECT_EQ(PERMISSION_SIZE_TWO, testResult.permissions.size());
+    EXPECT_EQ(META_DATA_SIZE_ONE, testResult.metaData.size());
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0100
+ * @tc.name: test can get the appName's application info
+ * @tc.desc: 1.system run normally
+ *           2.get application info successfully
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfoV9_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+
+    ApplicationInfo testResult;
+    auto testRet = GetBundleDataMgr()->GetApplicationInfoV9(
+        BUNDLE_NAME_TEST, ApplicationFlagV9::GET_APPLICATION_INFO_DEFAULT_V9, DEFAULT_USER_ID_TEST, testResult);
+    EXPECT_EQ(testRet, 0);
+    CheckApplicationInfo(BUNDLE_NAME_TEST, PERMISSION_SIZE_ZERO, testResult);
+
+    ApplicationInfo demoResult;
+    auto demoRet = GetBundleDataMgr()->GetApplicationInfoV9(
+        BUNDLE_NAME_DEMO, ApplicationFlagV9::GET_APPLICATION_INFO_WITH_PERMISSION_V9, DEFAULT_USER_ID_TEST, demoResult);
+    EXPECT_EQ(demoRet, 0);
+    CheckApplicationInfo(BUNDLE_NAME_DEMO, PERMISSION_SIZE_TWO, demoResult);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0200
+ * @tc.name: test can not get the appName's application info which not exist in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfoV9_0200, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    ApplicationInfo result;
+    auto ret = GetBundleDataMgr()->GetApplicationInfoV9(
+        BUNDLE_NAME_DEMO, ApplicationFlagV9::GET_APPLICATION_INFO_DEFAULT_V9, DEFAULT_USER_ID_TEST, result);
+    EXPECT_EQ(ret, 600001);
+    EXPECT_EQ(EMPTY_STRING, result.name);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0300
+ * @tc.name: test can not get application info with empty appName
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed with empty appName
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfoV9_0300, Function | SmallTest | Level0)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    ApplicationInfo result;
+    auto ret = GetBundleDataMgr()->GetApplicationInfoV9(
+        EMPTY_STRING, ApplicationFlagV9::GET_APPLICATION_INFO_DEFAULT_V9, DEFAULT_USER_ID_TEST, result);
+    EXPECT_NE(ret, 0);
+    EXPECT_EQ(ret, 600001);
+    EXPECT_EQ(EMPTY_STRING, result.name);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0400
+ * @tc.name: test can not get the appName's application info with no bundle in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed with no bundle in system
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfoV9_0400, Function | SmallTest | Level0)
+{
+    ApplicationInfo result;
+    auto ret = GetBundleDataMgr()->GetApplicationInfoV9(
+        BUNDLE_NAME_TEST, ApplicationFlagV9::GET_APPLICATION_INFO_DEFAULT_V9, DEFAULT_USER_ID_TEST, result);
+    EXPECT_NE(ret, 0);
+    EXPECT_EQ(ret, 600001);
+    EXPECT_EQ(EMPTY_STRING, result.name);
+    EXPECT_EQ(EMPTY_STRING, result.label);
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0600
+ * @tc.name: test can parceable application info(permissions and metaData)
+ * @tc.desc: 1.system run normally
+ *           2.get application info successfully
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfoV9_0600, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    ApplicationInfo testResult;
+    auto testRet = GetBundleDataMgr()->GetApplicationInfoV9(BUNDLE_NAME_TEST,
+        ApplicationFlagV9::GET_APPLICATION_INFO_WITH_PERMISSION_V9 | ApplicationFlagV9::GET_APPLICATION_INFO_WITH_METADATA_V9,
+        DEFAULT_USER_ID_TEST, testResult);
+    EXPECT_EQ(testRet, 0);
     EXPECT_EQ(PERMISSION_SIZE_TWO, testResult.permissions.size());
     EXPECT_EQ(META_DATA_SIZE_ONE, testResult.metaData.size());
 

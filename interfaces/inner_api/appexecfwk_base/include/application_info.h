@@ -39,6 +39,21 @@ enum ApplicationFlag {
     GET_ALL_APPLICATION_INFO = 0xFFFF0000,
 };
 
+enum ApplicationFlagV9 {
+    // get basic ApplicationInfo
+    GET_APPLICATION_INFO_DEFAULT_V9 = 0x00000000,
+    // get ApplicationInfo include permission information
+    GET_APPLICATION_INFO_WITH_PERMISSION_V9 = 0x00000001,
+    // get ApplicationInfo include metadata information
+    GET_APPLICATION_INFO_WITH_METADATA_V9 = 0x00000002,
+    // get ApplicationInfo include the disabled ApplicationInfo
+    GET_APPLICATION_INFO_WITH_DISABLE_V9 = 0x00000004,
+    // get ApplicationInfo include fingerprint information
+    GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT_V9 = 0x00000008,
+    // get complete ApplicationInfo
+    GET_ALL_APPLICATION_INFO_V9 = 0xFFFF0000,
+};
+
 struct Metadata : public Parcelable {
     std::string name;
     std::string value;

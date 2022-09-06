@@ -908,6 +908,28 @@ bool BundleDataMgr::GetApplicationInfo(
     return true;
 }
 
+ErrCode BundleDataMgr::GetApplicationInfoV9(
+    const std::string &appName, int32_t flags, const int userId, ApplicationInfo &appInfo) const
+{
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return 600004;
+    }
+
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+    if (auto ret = GetInnerBundleInfoWithFlagsV9(appName, flags, innerBundleInfo, requestUserId)) {
+        APP_LOGE("GetApplicationInfo failed");
+        return ret;
+    }
+
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+    if (auto ret = innerBundleInfo.GetApplicationInfoV9(flags, responseUserId, appInfo)) {
+        return ret;
+    }
+    return ERR_OK;
+}
+
 bool BundleDataMgr::GetApplicationInfos(
     int32_t flags, const int userId, std::vector<ApplicationInfo> &appInfos) const
 {
@@ -930,7 +952,7 @@ bool BundleDataMgr::GetApplicationInfos(
             continue;
         }
         int32_t responseUserId = info.GetResponseUserId(requestUserId);
-        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
+        if (!(static_cast<uint32_t>(flags) & ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE)
             && !info.GetApplicationEnabled(responseUserId)) {
             APP_LOGD("bundleName: %{public}s is disabled", info.GetBundleName().c_str());
             continue;
@@ -1214,7 +1236,8 @@ int64_t BundleDataMgr::GetAllFreeInstallBundleSpaceSize() const
     int64_t allSize = 0;
     std::vector<BundleInfo> bundleInfos;
 
-    if (userId != Constants::INVALID_USERID && GetBundleInfos(GET_ALL_APPLICATION_INFO, bundleInfos, userId) == true) {
+    if (userId != Constants::INVALID_USERID && 
+        GetBundleInfos(ApplicationFlag::GET_ALL_APPLICATION_INFO, bundleInfos, userId) == true) {
         for (const auto &item : bundleInfos) {
             APP_LOGD("%{public}s freeInstall:%{public}d", item.name.c_str(), item.applicationInfo.isFreeInstallApp);
             if (item.applicationInfo.isFreeInstallApp) {
@@ -1522,13 +1545,47 @@ bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
     }
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
+    if (!(static_cast<uint32_t>(flags) & ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE)
         && !innerBundleInfo.GetApplicationEnabled(responseUserId)) {
         APP_LOGE("bundleName: %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
     info = innerBundleInfo;
     return true;
+}
+
+ErrCode BundleDataMgr::GetInnerBundleInfoWithFlagsV9(const std::string &bundleName,
+    const int32_t flags, InnerBundleInfo &info, int32_t userId) const
+{
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return 600004;
+    }
+
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ data is empty");
+        return 600101;
+    }
+    APP_LOGD("GetInnerBundleInfoWithFlags: %{public}s", bundleName.c_str());
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("GetInnerBundleInfoWithFlags: bundleName not find");
+        return 600001;
+    }
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    if (innerBundleInfo.IsDisabled()) {
+        APP_LOGE("bundleName: %{public}s status is disabled", innerBundleInfo.GetBundleName().c_str());
+        return 600101;
+    }
+
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+    if (!(static_cast<uint32_t>(flags) & ApplicationFlagV9::GET_APPLICATION_INFO_WITH_DISABLE_V9)
+        && !innerBundleInfo.GetApplicationEnabled(responseUserId)) {
+        APP_LOGE("bundleName: %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
+        return 600101;
+    }
+    info = innerBundleInfo;
+    return ERR_OK;
 }
 
 bool BundleDataMgr::GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)

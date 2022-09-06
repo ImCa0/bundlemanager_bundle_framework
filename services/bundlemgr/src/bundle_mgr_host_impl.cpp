@@ -65,6 +65,30 @@ bool BundleMgrHostImpl::GetApplicationInfo(
     return dataMgr->GetApplicationInfo(appName, flags, userId, appInfo);
 }
 
+ErrCode BundleMgrHostImpl::GetApplicationInfoV9(
+    const std::string &appName, const ApplicationFlagV9 flag, const int userId, ApplicationInfo &appInfo)
+{
+    return GetApplicationInfoV9(appName, static_cast<int32_t>(flag), userId, appInfo);
+}
+
+ErrCode BundleMgrHostImpl::GetApplicationInfoV9(
+    const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
+{
+    APP_LOGD("start GetApplicationInfo, bundleName : %{public}s, flags : %{public}d, userId : %{public}d",
+        appName.c_str(), flags, userId);
+    if (!VerifyQueryPermission(appName)) {
+        APP_LOGE("verify permission failed");
+        return 600001;
+    }
+    APP_LOGD("verify permission success, bgein to GetApplicationInfo");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return 600101;
+    }
+    return dataMgr->GetApplicationInfoV9(appName, flags, userId, appInfo);
+}
+
 bool BundleMgrHostImpl::GetApplicationInfos(
     const ApplicationFlag flag, const int userId, std::vector<ApplicationInfo> &appInfos)
 {

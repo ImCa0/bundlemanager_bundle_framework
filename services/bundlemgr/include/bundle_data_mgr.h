@@ -206,6 +206,17 @@ public:
      */
     bool GetApplicationInfo(
         const std::string &appName, int32_t flags, const int userId, ApplicationInfo &appInfo) const;
+        /**
+     * @brief Obtains the ApplicationInfo based on a given bundle name.
+     * @param appName Indicates the application bundle name to be queried.
+     * @param flags Indicates the flag used to specify information contained
+     *             in the ApplicationInfo object that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfo Indicates the obtained ApplicationInfo object.
+     * @return Returns ERR_OK if the application is successfully obtained; returns error code otherwise.
+     */
+    ErrCode GetApplicationInfoV9(
+        const std::string &appName, int32_t flags, const int userId, ApplicationInfo &appInfo) const;
     /**
      * @brief Obtains information about all installed applications of a specified user.
      * @param flags Indicates the flag used to specify information contained
@@ -677,6 +688,16 @@ public:
      * @return Returns true if get inner bundle info is successfully obtained; returns false otherwise.
      */
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
+        InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    /**
+     * @brief Get the Inner Bundle Info With Flags object
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param info Indicates the innerBundleInfo of the bundle.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if get inner bundle info is successfully obtained; returns error code otherwise.
+     */
+    ErrCode GetInnerBundleInfoWithFlagsV9(const std::string &bundleName, const int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
 
     std::shared_ptr<BundleSandboxAppHelper> GetSandboxAppHelper() const;
