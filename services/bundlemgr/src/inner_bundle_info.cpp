@@ -1776,14 +1776,15 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         if (info.second.isEntry) {
             appInfo.entryDir = info.second.modulePath;
         }
-        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_PERMISSION) ==
-            GET_APPLICATION_INFO_WITH_PERMISSION) {
+        if ((static_cast<uint32_t>(flags) & ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION) ==
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION) {
             std::transform(info.second.requestPermissions.begin(),
                 info.second.requestPermissions.end(),
                 std::back_inserter(appInfo.permissions),
                 [](const auto &p) { return p.name; });
         }
-        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_METADATA) == GET_APPLICATION_INFO_WITH_METADATA) {
+        if ((static_cast<uint32_t>(flags) & ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA) == 
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA) {
             bool isModuleJson = info.second.isModuleJson;
             if (!isModuleJson && info.second.metaData.customizeData.size() > 0) {
                 appInfo.metaData[info.second.moduleName] = info.second.metaData.customizeData;
@@ -1792,14 +1793,67 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
                 appInfo.metadata[info.second.moduleName] = info.second.metadata;
             }
         }
-        if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT) !=
-            GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT) {
+        if ((static_cast<uint32_t>(flags) & 
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT) !=
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT) {
             appInfo.fingerprint.clear();
         }
     }
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+}
+
+ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, ApplicationInfo &appInfo) const
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        APP_LOGE("can not find userId %{public}d when get applicationInfo", userId);
+        return 600101;
+    }
+
+    appInfo = *baseApplicationInfo_;
+
+    appInfo.accessTokenId = innerBundleUserInfo.accessTokenId;
+    appInfo.enabled = innerBundleUserInfo.bundleUserInfo.enabled;
+    appInfo.uid = innerBundleUserInfo.uid;
+
+    for (const auto &info : innerModuleInfos_) {
+        ModuleInfo moduleInfo;
+        moduleInfo.moduleName = info.second.moduleName;
+        moduleInfo.moduleSourceDir = info.second.modulePath;
+        appInfo.moduleInfos.emplace_back(moduleInfo);
+        appInfo.moduleSourceDirs.emplace_back(info.second.modulePath);
+        if (info.second.isEntry) {
+            appInfo.entryDir = info.second.modulePath;
+        }
+        if ((static_cast<uint32_t>(flags) & ApplicationFlagV9::GET_APPLICATION_INFO_WITH_PERMISSION_V9) ==
+            ApplicationFlagV9::GET_APPLICATION_INFO_WITH_PERMISSION_V9) {
+            std::transform(info.second.requestPermissions.begin(),
+                info.second.requestPermissions.end(),
+                std::back_inserter(appInfo.permissions),
+                [](const auto &p) { return p.name; });
+        }
+        if ((static_cast<uint32_t>(flags) & ApplicationFlagV9::GET_APPLICATION_INFO_WITH_METADATA_V9) == 
+            ApplicationFlagV9::GET_APPLICATION_INFO_WITH_METADATA_V9) {
+            bool isModuleJson = info.second.isModuleJson;
+            if (!isModuleJson && info.second.metaData.customizeData.size() > 0) {
+                appInfo.metaData[info.second.moduleName] = info.second.metaData.customizeData;
+            }
+            if (isModuleJson && info.second.metadata.size() > 0) {
+                appInfo.metadata[info.second.moduleName] = info.second.metadata;
+            }
+        }
+        if ((static_cast<uint32_t>(flags) & 
+            ApplicationFlagV9::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT_V9) !=
+            ApplicationFlagV9::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT_V9) {
+            appInfo.fingerprint.clear();
+        }
+    }
+    if (!appInfo.permissions.empty()) {
+        RemoveDuplicateName(appInfo.permissions);
+    }
+    return ERR_OK;
 }
 
 bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
