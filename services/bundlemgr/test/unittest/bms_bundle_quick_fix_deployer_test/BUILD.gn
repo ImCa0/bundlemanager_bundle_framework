@@ -16,7 +16,7 @@ import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
 
 module_output_path = "bundle_framework/bundlemgrservice"
 
-ohos_unittest("BmsBundleQuickFixTest") {
+ohos_unittest("BmsBundleQuickFixDeployerTest") {
   use_exceptions = true
   module_out_path = module_output_path
   include_dirs = [
@@ -99,7 +99,7 @@ ohos_unittest("BmsBundleQuickFixTest") {
   if (bundle_framework_quick_fix) {
     include_dirs += [ "${services_path}/bundlemgr/src/include/quick_fix" ]
     sources += quick_fix
-    sources += [ "bms_bundle_quick_fix_test.cpp" ]
+    sources += [ "bms_bundle_quick_fix_deployer_test.cpp" ]
     defines += [ "BUNDLE_FRAMEWORK_QUICK_FIX" ]
   }
   if (bundle_framework_free_install) {
@@ -164,6 +164,6 @@ ohos_unittest("BmsBundleQuickFixTest") {
 group("unittest") {
   testonly = true
   if (ability_runtime_enable) {
-    deps = [ ":BmsBundleQuickFixTest" ]
+    deps = [ ":BmsBundleQuickFixDeployerTest" ]
   }
 }
