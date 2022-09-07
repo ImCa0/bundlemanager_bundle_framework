@@ -560,7 +560,7 @@ ErrCode BundleDataMgr::ExplicitQueryAbilityInfoV9(const Want &want, int32_t flag
     APP_LOGD("flags:%{public}d, userId:%{public}d", flags, userId);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        return false;
+        return ERR_BUNDLE_MANAGER_QUERY_INVALID_USER_ID;
     }
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
@@ -1160,6 +1160,29 @@ bool BundleDataMgr::GetApplicationInfo(
     innerBundleInfo.GetApplicationInfo(flags, responseUserId, appInfo);
     return true;
 }
+
+ErrCode BundleDataMgr::GetApplicationInfoV9(
+    const std::string &appName, int32_t flags, const int userId, ApplicationInfo &appInfo) const
+{
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return ERR_BUNDLE_MANAGER_QUERY_INVALID_USER_ID;
+    }
+
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+    if (auto ret = GetInnerBundleInfoWithFlagsV9(appName, flags, innerBundleInfo, requestUserId)) {
+        APP_LOGE("GetApplicationInfo failed");
+        return ret;
+    }
+
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+    if (auto ret = innerBundleInfo.GetApplicationInfoV9(flags, responseUserId, appInfo)) {
+        return ret;
+    }
+    return ERR_OK;
+}
+
 
 bool BundleDataMgr::GetApplicationInfos(
     int32_t flags, const int userId, std::vector<ApplicationInfo> &appInfos) const
@@ -1800,7 +1823,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoWithFlagsV9(const std::string &bundleNa
     auto item = bundleInfos_.find(bundleName);
     if (item == bundleInfos_.end()) {
         APP_LOGE("GetInnerBundleInfoWithFlagsV9: bundleName not find");
-        return false;
+        return ERR_BUNDLE_MANAGER_QUERY_BUNDLE_NOT_EXIST;
     }
     const InnerBundleInfo &innerBundleInfo = item->second;
     if (innerBundleInfo.IsDisabled()) {
