@@ -22,6 +22,7 @@
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_user_mgr_proxy.h"
 #include "bundle_verify_mgr.h"
 #include "inner_bundle_info.h"
 #include "installd/installd_service.h"
@@ -59,8 +60,10 @@ public:
     void SetUp();
     void TearDown();
     ErrCode InstallBundle(const std::string &bundlePath) const;
+    ErrCode InstallBundle(const std::string &bundlePath, int userId) const;
     ErrCode UpdateBundle(const std::string &bundlePath) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
+    ErrCode UnInstallBundle(const std::string &bundleName, int userId) const;
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
     void StartInstalldService() const;
     void StartBundleService();
@@ -114,6 +117,29 @@ ErrCode BmsBundleAccessTokenIdTest::InstallBundle(const std::string &bundlePath)
     return receiver->GetResultCode();
 }
 
+ErrCode BmsBundleAccessTokenIdTest::InstallBundle(const std::string &bundlePath, int userId) const
+{
+    if (!bundleMgrService_) {
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    auto installer = bundleMgrService_->GetBundleInstaller();
+    if (!installer) {
+        EXPECT_FALSE(true) << "the installer is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
+    if (!receiver) {
+        EXPECT_FALSE(true) << "the receiver is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    InstallParam installParam;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.userId = userId;
+    bool result = installer->Install(bundlePath, installParam, receiver);
+    EXPECT_TRUE(result);
+    return receiver->GetResultCode();
+}
+
 ErrCode BmsBundleAccessTokenIdTest::UpdateBundle(const std::string &bundlePath) const
 {
     if (!bundleMgrService_) {
@@ -155,6 +181,29 @@ ErrCode BmsBundleAccessTokenIdTest::UnInstallBundle(const std::string &bundleNam
     InstallParam installParam;
     installParam.installFlag = InstallFlag::NORMAL;
     installParam.userId = USERID;
+    bool result = installer->Uninstall(bundleName, installParam, receiver);
+    EXPECT_TRUE(result);
+    return receiver->GetResultCode();
+}
+
+ErrCode BmsBundleAccessTokenIdTest::UnInstallBundle(const std::string &bundleName, int userId) const
+{
+    if (!bundleMgrService_) {
+        return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+    auto installer = bundleMgrService_->GetBundleInstaller();
+    if (!installer) {
+        EXPECT_FALSE(true) << "the installer is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
+    if (!receiver) {
+        EXPECT_FALSE(true) << "the receiver is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    InstallParam installParam;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.userId = userId;
     bool result = installer->Uninstall(bundleName, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
@@ -437,6 +486,36 @@ HWTEST_F(BmsBundleAccessTokenIdTest, BmsBundleAccessTokenId_1100, Function | Sma
     EXPECT_TRUE(result);
     EXPECT_NE(bundleInfo.reqPermissionStates.size(), ZERO);
     ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateNewUser_001
+ * @tc.name: CreateNewUser
+ * @tc.desc: 1.Test CreateNewUser and then remove it
+ */
+HWTEST_F(BmsBundleAccessTokenIdTest, CreateNewUser_001, Function | SmallTest | Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    APP_LOGI("get bundle usermgr proxy success.");
+    int userId = 10001;
+    auto bundleUserMgrProxy = iface_cast<BundleUserMgrProxy>(remoteObject);
+    ApplicationInfo appInfo;
+    bundleUserMgrProxy->CreateNewUser(userId);
+
+    ErrCode installResult = InstallBundle(HAP_FILE_PATH1, userId);
+    EXPECT_EQ(installResult, ERR_OK);
+    bool ret = GetBundleDataMgr()->GetApplicationInfo(BUNDLE_NAME,
+        ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
+    EXPECT_TRUE(ret);
+
+    bundleUserMgrProxy->RemoveUser(userId);
+    ret = GetBundleDataMgr()->GetApplicationInfo(BUNDLE_NAME,
+        ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
+    EXPECT_FALSE(ret);
+    ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME, userId);
     EXPECT_EQ(unInstallResult, ERR_OK);
 }
 } // OHOS
