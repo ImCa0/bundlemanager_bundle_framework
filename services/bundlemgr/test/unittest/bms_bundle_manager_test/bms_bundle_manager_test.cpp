@@ -98,7 +98,7 @@ HWTEST_F(BmsBundleManagerTest, Test_0002, Function | SmallTest | Level0)
     std::string permissionName = "";
     PermissionDef info;
     ErrCode ret = bundleMgrProxy_->GetPermissionDef(permissionName, info);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_PERMISSION_PARAM_ERROR);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_QUERY_EMPTY_BUNDLE_NAME);
 }
 
 /**
@@ -114,6 +114,6 @@ HWTEST_F(BmsBundleManagerTest, Test_0003, Function | SmallTest | Level0)
     std::string permissionName = "ohos.permission.ERROR_NAME";
     PermissionDef info;
     ErrCode ret = bundleMgrProxy_->GetPermissionDef(permissionName, info);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_PERMISSION_GET_PERMISSION_DEFINE_FAILED);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_QUERY_GET_PERMISSION_DEFINE_FAILED);
 }
 }
