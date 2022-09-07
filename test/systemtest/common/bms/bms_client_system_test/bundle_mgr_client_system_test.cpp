@@ -24,6 +24,8 @@
 #include "bundle_installer_interface.h"
 #include "bundle_mgr_client.h"
 #include "bundle_mgr_interface.h"
+#include "bundle_status_callback_proxy.h"
+#include "bundle_user_mgr_proxy.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
 #include "common_tool.h"
@@ -112,6 +114,8 @@ public:
         const std::string &bundleFilePath, const InstallFlag installFlag, std::string &installMsg, const int userId);
     static void UninstallBundle(const std::string &bundleName, std::string &uninstallMsg, const int userId);
     static sptr<IBundleMgr> GetBundleMgrProxy();
+    static sptr<BundleUserMgrProxy> GetBundleUserMgrProxy();
+    static sptr<BundleStatusCallbackProxy> GetBundleStatusCallbackProxy();
     static sptr<IBundleInstaller> GetInstallerProxy();
     bool GetProfileFromAbility(const AbilityInfo &info, const std::string &metadataName,
         std::vector<std::string> &profiles);
@@ -151,6 +155,44 @@ sptr<IBundleMgr> BundleMgrClientSystemTest::GetBundleMgrProxy()
 
     APP_LOGI("get bundle manager proxy success.");
     return iface_cast<IBundleMgr>(remoteObject);
+}
+
+sptr<BundleUserMgrProxy> BundleMgrClientSystemTest::GetBundleUserMgrProxy()
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (!systemAbilityManager) {
+        APP_LOGE("fail to get system ability mgr.");
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (!remoteObject) {
+        APP_LOGE("fail to get bundle manager proxy.");
+        return nullptr;
+    }
+
+    APP_LOGI("get bundle manager proxy success.");
+    return iface_cast<BundleUserMgrProxy>(remoteObject);
+}
+
+sptr<BundleStatusCallbackProxy> BundleMgrClientSystemTest::GetBundleStatusCallbackProxy()
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (!systemAbilityManager) {
+        APP_LOGE("fail to get system ability mgr.");
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (!remoteObject) {
+        APP_LOGE("fail to get bundle manager proxy.");
+        return nullptr;
+    }
+
+    APP_LOGI("get bundle manager proxy success.");
+    return iface_cast<BundleStatusCallbackProxy>(remoteObject);
 }
 
 sptr<IBundleInstaller> BundleMgrClientSystemTest::GetInstallerProxy()
@@ -1769,5 +1811,177 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfos_0001, TestSize.Le
     std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
+
+/**
+ * @tc.number: CreateNewUser_0001
+ * @tc.name: QueryExtensionAbilityInfos
+ * @tc.desc: Test the interface of QueryExtensionAbilityInfos
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrClientSystemTest, CreateNewUser_0001, TestSize.Level1)
+{
+
+    auto name = std::string("QueryExtensionAbilityInfos_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+
+    auto bundleUserMgrProxy = GetBundleUserMgrProxy();
+    const int USERID = 101;
+    bundleUserMgrProxy->CreateNewUser(USERID);
+    ApplicationInfo appInfo;
+    bool getUserIdResult =
+        GetBundleMgrProxy()->GetApplicationInfo(BUNDLE_NAME, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, appInfo);
+    EXPECT_TRUE(getUserIdResult);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: CreateNewUser_0001
+ * @tc.name: QueryExtensionAbilityInfos
+ * @tc.desc: Test the interface of QueryExtensionAbilityInfos
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrClientSystemTest, RemoveUser_0001, TestSize.Level1)
+{
+    auto bundleUserMgrProxy = GetBundleUserMgrProxy();
+    const int USERID = 101;
+    std::vector<ApplicationInfo> appInfos;
+    bundleUserMgrProxy->RemoveUser(USERID);
+    bool getUserIdResult =
+        GetBundleMgrProxy()->GetApplicationInfos(
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, USERID, appInfos);
+    EXPECT_FALSE(getUserIdResult);
+}
+
+/**
+ * @tc.number: CreateNewUser_0001
+ * @tc.name: QueryExtensionAbilityInfos
+ * @tc.desc: Test the interface of QueryExtensionAbilityInfos
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrClientSystemTest, StateCallbck_0001, TestSize.Level1)
+{
+    auto name = std::string("QueryExtensionAbilityInfos_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+    
+    auto bundleStatusCallbackProxy = GetBundleStatusCallbackProxy();
+    int32_t resultCode = 0;
+    std::vector<ApplicationInfo> appInfos;
+    uint8_t installType = static_cast<uint8_t>(InstallType::UNINSTALL_CALLBACK);
+    bundleStatusCallbackProxy->OnBundleStateChanged(installType, resultCode, Constants::EMPTY_STRING, BUNDLE_NAME);
+    bool getUserIdResult =
+        GetBundleMgrProxy()->GetApplicationInfos(
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, DEFAULT_USERID, appInfos);
+    EXPECT_TRUE(getUserIdResult);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: CreateNewUser_0001
+ * @tc.name: QueryExtensionAbilityInfos
+ * @tc.desc: Test the interface of QueryExtensionAbilityInfos
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrClientSystemTest, StateCallbck_0002, TestSize.Level1)
+{
+    auto name = std::string("QueryExtensionAbilityInfos_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+    
+    auto bundleStatusCallbackProxy = GetBundleStatusCallbackProxy();
+    std::vector<ApplicationInfo> appInfos;
+    bundleStatusCallbackProxy->OnBundleAdded(BUNDLE_NAME, DEFAULT_USERID);
+    bool getUserIdResult =
+        GetBundleMgrProxy()->GetApplicationInfos(
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, DEFAULT_USERID, appInfos);
+    EXPECT_TRUE(getUserIdResult);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: CreateNewUser_0001
+ * @tc.name: QueryExtensionAbilityInfos
+ * @tc.desc: Test the interface of QueryExtensionAbilityInfos
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrClientSystemTest, StateCallbck_0003, TestSize.Level1)
+{
+    auto name = std::string("QueryExtensionAbilityInfos_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+    
+    auto bundleStatusCallbackProxy = GetBundleStatusCallbackProxy();
+    std::vector<ApplicationInfo> appInfos;
+    bundleStatusCallbackProxy->OnBundleUpdated(BUNDLE_NAME, DEFAULT_USERID);
+    bool getUserIdResult =
+        GetBundleMgrProxy()->GetApplicationInfos(
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, DEFAULT_USERID, appInfos);
+    EXPECT_TRUE(getUserIdResult);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
+/**
+ * @tc.number: CreateNewUser_0001
+ * @tc.name: QueryExtensionAbilityInfos
+ * @tc.desc: Test the interface of QueryExtensionAbilityInfos
+ * @tc.require: AR000GNT9D
+ */
+HWTEST_F(BundleMgrClientSystemTest, StateCallbck_0004, TestSize.Level1)
+{
+    auto name = std::string("QueryExtensionAbilityInfos_0001");
+    GTEST_LOG_(INFO) << name << " start";
+    std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    std::string installMsg;
+    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+    
+    auto bundleStatusCallbackProxy = GetBundleStatusCallbackProxy();
+    std::vector<ApplicationInfo> appInfos;
+    bundleStatusCallbackProxy->OnBundleRemoved(BUNDLE_NAME, DEFAULT_USERID);
+    bool getUserIdResult =
+        GetBundleMgrProxy()->GetApplicationInfos(
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, DEFAULT_USERID, appInfos);
+    EXPECT_TRUE(getUserIdResult);
+
+    std::string uninstallMsg;
+    UninstallBundle(BUNDLE_NAME, uninstallMsg);
+    EXPECT_EQ(uninstallMsg, "Success") << "uninstall fail!" << bundleFilePath;
+    std::cout << "END QueryExtensionAbilityInfos_0001" << std::endl;
+    GTEST_LOG_(INFO) << name << " end";
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
