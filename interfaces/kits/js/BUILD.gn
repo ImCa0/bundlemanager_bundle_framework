@@ -23,6 +23,7 @@ group("napi_packages") {
   if (support_jsapi) {
     deps += [
       "bundle:bundlemanager",
+      "app_control:appcontrol",
       "bundlemgr:bundle",
       "default_app:defaultappmanager",
       "launchermgr:innerbundlemanager",

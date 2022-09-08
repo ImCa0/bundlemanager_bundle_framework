@@ -96,19 +96,6 @@ static void ConvertPermissionDef(napi_env env, napi_value result, const Permissi
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "descriptionId", nDescriptionId));
 }
 
-static napi_value ParseString(napi_env env, std::string &param, napi_value args)
-{
-    napi_status status;
-    napi_valuetype valuetype;
-    NAPI_CALL(env, napi_typeof(env, args, &valuetype));
-    NAPI_ASSERT(env, valuetype == napi_string, "Wrong argument type. String expected.");
-    param = CommonFunc::GetStringFromNAPI(env, args);
-    napi_value result;
-    status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
-    NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
-    return result;
-}
-
 static ErrCode InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
 {
     auto iBundleMgr = GetBundleMgr();
@@ -179,7 +166,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, args[i], &valuetype));
         if ((i == PARAM0) && (valuetype == napi_string)) {
-            ParseString(env, asyncCallbackInfo->permissionName, args[i]);
+            CommonFunc::ParseString(env, args[i], asyncCallbackInfo->permissionName);
         } else if ((i == PARAM1) && (valuetype == napi_function)) {
             NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
