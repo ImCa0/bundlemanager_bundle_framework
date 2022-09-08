@@ -33,7 +33,7 @@ using namespace OHOS::AAFwk;
 static ErrCode InnerQueryAbilityInfos(napi_env env, const Want &want,
     int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
-    auto iBundleMgr = GetBundleMgr();
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("iBundleMgr is null");
         return INTERNAL_ERROR;
@@ -109,10 +109,10 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
                 return nullptr;
             }
         } else if ((i == ARGS_POS_ONE) && (valueType == napi_number)) {
-            ParseInt(env, asyncCallbackInfo->flags, args[i]);
+            CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
         } else if (i == ARGS_POS_TWO) {
             if (valueType == napi_number) {
-                ParseInt(env, asyncCallbackInfo->userId, args[i]);
+                CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
             } else if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
                 break;
@@ -122,7 +122,7 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
                 return nullptr;
             }
         } else if ((i == ARGS_POS_THREE) && (valueType == napi_function)) {
-            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
             APP_LOGE("param check error");
             BusinessError::ThrowError(env, PARAM_CHECK_ERROR);

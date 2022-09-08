@@ -24,6 +24,7 @@ group("napi_packages") {
     deps += [
       "app_control:appcontrol",
       "bundlemgr:bundle",
+      "bundle_manager:bundlemanager",
       "default_app:defaultappmanager",
       "launchermgr:innerbundlemanager",
       "package:package",

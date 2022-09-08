@@ -18,6 +18,7 @@
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
+#include "bundle_errors.h"
 #include "bundle_mgr_interface.h"
 #include "iservice_registry.h"
 #include "napi/native_api.h"
@@ -496,7 +497,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, con
     napi_value nWindowSize;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nWindowSize));
     ConvertWindowSize(env, nWindowSize, abilityInfo);
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "windowSize", nWindowSize));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "windowSize", nWindowSize));
 }
 }
 }

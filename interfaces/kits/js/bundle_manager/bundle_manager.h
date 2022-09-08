@@ -16,6 +16,7 @@
 #ifndef NAPI_BUNDLE_MANAGER_H
 #define NAPI_BUNDLE_MANAGER_H
 
+#include "ability_info.h"
 #include "base_cb_info.h"
 #include "bundle_constants.h"
 #include "napi/native_api.h"
