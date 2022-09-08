@@ -80,6 +80,20 @@ public:
         return false;
     }
     /**
+     * @brief Obtains the ApplicationInfo based on a given bundle name.
+     * @param appName Indicates the application bundle name to be queried.
+     * @param flag Indicates the flag used to specify information contained
+     *             in the ApplicationInfo object that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfo Indicates the obtained ApplicationInfo object.
+     * @return Returns ERR_OK if the application is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode GetApplicationInfoV9(
+        const std::string &appName, int32_t flag, const int userId, ApplicationInfo &appInfo)
+    {
+        return ERR_OK;
+    }
+    /**
      * @brief Obtains information about all installed applications of a specified user.
      * @param flag Indicates the flag used to specify information contained
      *             in the ApplicationInfo objects that will be returned.
@@ -1114,6 +1128,7 @@ public:
         QUERY_ABILITY_INFOS_V9,
         QUERY_EXTENSION_INFO_WITHOUT_TYPE_V9,
         QUERY_EXTENSION_INFO_V9,
+        GET_APPLICATION_INFOV9,
     };
 };
 }  // namespace AppExecFwk
