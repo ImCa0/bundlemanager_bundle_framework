@@ -69,13 +69,6 @@ private:
      * @param reply Indicates the reply to be sent;
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
-    ErrCode HandleGetApplicationInfosV9(MessageParcel &data, MessageParcel &reply);
-    /**
-     * @brief Handles the GetApplicationInfos function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
     ErrCode HandleGetApplicationInfosWithIntFlags(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the GetApplicationInfos function called from a IBundleMgr proxy object.

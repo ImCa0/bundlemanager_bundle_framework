@@ -68,7 +68,6 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9,
         &BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9);    
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS, &BundleMgrHost::HandleGetApplicationInfos);
-    funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS_V9, &BundleMgrHost::HandleGetApplicationInfosV9);
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS_WITH_INT_FLAGS,
         &BundleMgrHost::HandleGetApplicationInfosWithIntFlags);
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS_WITH_INT_FLAGS_V9,
@@ -301,26 +300,6 @@ ErrCode BundleMgrHost::HandleGetApplicationInfos(MessageParcel &data, MessagePar
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret) {
-        if (!WriteParcelableVector(infos, reply)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BundleMgrHost::HandleGetApplicationInfosV9(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    int32_t flags = data.ReadInt32();
-    int32_t userId = data.ReadInt32();
-    std::vector<ApplicationInfo> infos;
-    auto ret = GetApplicationInfosV9(flags, userId, infos);
-    if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret == ERR_OK) {
         if (!WriteParcelableVector(infos, reply)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
