@@ -46,6 +46,16 @@ static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &wa
 
 static bool ParseElementName(napi_env env, napi_value args, Want &want);
 
+static ErrCode ConvertErrCode(ErrCode nativeErrCode);
+
+static bool ParseWant(napi_env env, napi_value args, Want &want);
+
+static void ConvertWindowSize(napi_env env, napi_value value, const AbilityInfo &abilityInfo);
+
+static void ConvertMetadata(napi_env env, napi_value value, const Metadata &metadata);
+
+static void ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, const AbilityInfo &abilityInfo);
+
 template<typename T>
 static napi_value AsyncCallNativeMethod(napi_env env,
                                  T *asyncCallbackInfo,
