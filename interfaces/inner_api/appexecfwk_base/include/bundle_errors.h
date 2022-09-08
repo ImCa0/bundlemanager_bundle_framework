@@ -20,7 +20,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-constexpr ErrCode ERR_OK = 0;
 constexpr ErrCode PERMISSION_DENIED_ERROR = 201;
 constexpr ErrCode PARAM_CHECK_ERROR = 401;
 constexpr ErrCode SYSTEM_ABILITY_NOT_FOUND = 801;
