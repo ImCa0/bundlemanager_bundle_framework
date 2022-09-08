@@ -92,6 +92,16 @@ public:
     virtual bool GetApplicationInfos(
         int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos) override;
     /**
+     * @brief Obtains information about all installed applications of a specified user.
+     * @param flags Indicates the flag used to specify information contained
+     *             in the ApplicationInfo objects that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfos Indicates all of the obtained ApplicationInfo objects.
+     * @return Returns ERR_OK if the applications is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode GetApplicationInfosV9(
+        int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos) override;
+    /**
      * @brief Obtains the BundleInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
      * @param flag Indicates the information contained in the BundleInfo object to be returned.
