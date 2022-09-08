@@ -1,10 +1,10 @@
-# Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+# Copyright (c) 2022 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
-#
+
 #     http://www.apache.org/licenses/LICENSE-2.0
-#
+
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -14,26 +14,24 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
-ohos_shared_library("bundle") {
+ohos_shared_library("bundlemanager") {
   include_dirs = [
     "//third_party/node/src",
-    "//third_party/libuv/include",
-    "//utils/system/safwk/native/include",
-    "${kits_path}/bundlemgr_graphics/include",
+    "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common",
   ]
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
   ]
   sources = [
-    "bundle_death_recipient.cpp",
-    "bundle_mgr.cpp",
-    "cleancache_callback.cpp",
-    "installer_callback.cpp",
+    "bundle_manager.cpp",
     "native_module.cpp",
   ]
 
-  deps = [ "${common_path}:libappexecfwk_common" ]
+  deps = [
+    "${common_path}:libappexecfwk_common",
+    "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common",
+  ]
 
   external_deps = [
     "ability_base:want",
@@ -41,18 +39,11 @@ ohos_shared_library("bundle") {
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
-    "ipc:ipc_core",
+    "ipc:ipc_single",
     "napi:ace_napi",
-    "samgr:samgr_proxy",
   ]
 
-  if (bundle_framework_graphics) {
-    defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
-    deps += [ "${kits_path}/bundlemgr_graphics:bundlemgr_graphics" ]
-    external_deps += [ "multimedia_image_standard:image" ]
-  }
-
-  relative_install_dir = "module"
+  relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }
