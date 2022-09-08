@@ -323,6 +323,11 @@ bool CommonFunc::ParseWant(napi_env env, napi_value args, Want &want)
         bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
     APP_LOGD("action:%{public}s, uri:%{private}s, type:%{public}s, flags:%{public}d",
         action.c_str(), uri.c_str(), type.c_str(), flags);
+    bool isExplicit = !bundleName.empty() && !abilityName.empty();
+    if (!isExplicit && action.empty() && entities.empty() && uri.empty() && type.empty()) {
+        APP_LOGE("implicit params all empty");
+        return false;
+    }
     want.SetAction(action);
     want.SetUri(uri);
     want.SetType(type);
