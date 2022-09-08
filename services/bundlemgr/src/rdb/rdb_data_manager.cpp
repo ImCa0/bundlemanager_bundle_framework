@@ -217,8 +217,10 @@ bool RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
         return false;
     }
 
+    APP_LOGE("djcdjcdjc --------1-----------------------------");
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
     auto absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
+    APP_LOGE("djcdjcdjc --------2-----------------------------");
     if (absSharedResultSet == nullptr || !absSharedResultSet->HasBlock()) {
         APP_LOGE("absSharedResultSet failed");
         return false;
@@ -230,20 +232,23 @@ bool RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
     }
 
     do {
+        APP_LOGE("djcdjcdjc --------3----------------------------");
         std::string key;
         if (absSharedResultSet->GetString(BMS_KEY_INDEX, key) != NativeRdb::E_OK) {
             APP_LOGE("GetString key failed");
             return false;
         }
 
+        APP_LOGE("djcdjcdjc --------4----------------------------");
         std::string value;
         if (absSharedResultSet->GetString(BMS_VALUE_INDEX, value) != NativeRdb::E_OK) {
             APP_LOGE("GetString value failed");
             return false;
         }
-
+        APP_LOGE("djcdjcdjc --------5----------------------------");
         datas.emplace(key, value);
     } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
+    APP_LOGE("djcdjcdjc --------6----------------------------");
     return !datas.empty();
 }
 }  // namespace AppExecFwk
