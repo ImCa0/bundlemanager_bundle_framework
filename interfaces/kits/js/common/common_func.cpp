@@ -31,6 +31,21 @@ namespace AppExecFwk {
 namespace {
 constexpr int32_t NAPI_RETURN_ZERO = 0;
 constexpr int32_t NAPI_RETURN_ONE = 1;
+constexpr const char* BUNDLE_NAME = "bundleName";
+constexpr const char* MODULE_NAME = "moduleName";
+constexpr const char* ABILITY_NAME = "abilityName";
+constexpr const char* URI = "uri";
+constexpr const char* TYPE = "type";
+constexpr const char* ACTION = "action";
+constexpr const char* ENTITIES = "entities";
+constexpr const char* FLAGS = "flags";
+constexpr const char* DEVICE_ID = "deviceId";
+constexpr const char* LABEL = "label";
+constexpr const char* LABEL_ID = "labelId";
+constexpr const char* DESCRIPTION = "description";
+constexpr const char* DESCRIPTION_ID = "descriptionId";
+constexpr const char* ICON = "icon";
+constexpr const char* ICON_ID = "iconId";
 }
 using Want = OHOS::AAFwk::Want;
 
