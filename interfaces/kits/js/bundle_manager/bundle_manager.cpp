@@ -17,9 +17,9 @@
 #include <string>
 
 #include "app_log_wrapper.h"
+#include "bundle_errors.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
-#include "bundle_errors.h"
 #include "business_error.h"
 #include "common_func.h"
 #include "ipc_skeleton.h"
