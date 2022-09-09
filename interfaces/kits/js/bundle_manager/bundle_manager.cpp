@@ -61,16 +61,18 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
         return;
     }
     std::unique_ptr<AbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
-    napi_value result[1] = {0};
+    napi_value result[2] = {0};
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
+        ConvertAbilityInfos(env, result[1], asyncCallbackInfo->abilityInfos);
     } else {
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
         result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "");
     }
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == NO_ERROR) {
-            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
         } else {
             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
         }
@@ -93,6 +95,7 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
         BusinessError::ThrowError(env, OUT_OF_MEMORY_ERROR);
         return nullptr;
     }
+    asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     std::unique_ptr<AbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_FOUR)) {
         APP_LOGE("Napi func init failed");

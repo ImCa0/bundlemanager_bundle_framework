@@ -337,7 +337,7 @@ bool CommonFunc::ParseWant(napi_env env, napi_value args, Want &want)
     return true;
 }
 
-void CommonFunc::ConvertWindowSize(napi_env env, napi_value value, const AbilityInfo &abilityInfo)
+void CommonFunc::ConvertWindowSize(napi_env env, const AbilityInfo &abilityInfo, napi_value value)
 {
     napi_value nMaxWindowRatio;
     NAPI_CALL_RETURN_VOID(env, napi_create_double(env, abilityInfo.maxWindowRatio, &nMaxWindowRatio));
@@ -364,7 +364,7 @@ void CommonFunc::ConvertWindowSize(napi_env env, napi_value value, const Ability
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "minWindowHeight", nMinWindowHeight));
 }
 
-void CommonFunc::ConvertMetadata(napi_env env, napi_value value, const Metadata &metadata)
+void CommonFunc::ConvertMetadata(napi_env env, const Metadata &metadata, napi_value value)
 {
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, metadata.name.c_str(), NAPI_AUTO_LENGTH, &nName));
@@ -379,7 +379,17 @@ void CommonFunc::ConvertMetadata(napi_env env, napi_value value, const Metadata 
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "resource", nResource));
 }
 
-void CommonFunc::ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, const AbilityInfo &abilityInfo)
+void CommonFunc::ConvertAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos, napi_value value)
+{
+    for (size_t index = 0; index < abilityInfos.size(); ++index) {
+        napi_value objAbilityInfo = nullptr;
+        napi_create_object(env, &objAbilityInfo);
+        ConvertAbilityInfo(env, abilityInfos[index], objAbilityInfo);
+        napi_set_element(env, value, index, objAbilityInfo);
+    }
+}
+
+void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo, napi_value objAbilityInfo)
 {
     napi_value nBundleName;
     NAPI_CALL_RETURN_VOID(
@@ -481,7 +491,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, con
     for (size_t index = 0; index < size; ++index) {
         napi_value nMetaData;
         NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));
-        ConvertMetadata(env, nMetaData, abilityInfo.metadata[index]);
+        ConvertMetadata(env, abilityInfo.metadata[index], nMetaData);
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, index, nMetaData));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "metadata", nMetadata));
@@ -503,7 +513,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, napi_value objAbilityInfo, con
 
     napi_value nWindowSize;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nWindowSize));
-    ConvertWindowSize(env, nWindowSize, abilityInfo);
+    ConvertWindowSize(env, abilityInfo, nWindowSize);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "windowSize", nWindowSize));
 }
 }
