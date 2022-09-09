@@ -29,6 +29,7 @@
 #include "clean_cache_callback_proxy.h"
 #include "directory_ex.h"
 #include "install_param.h"
+#include "extension_ability_info.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "inner_bundle_info.h"
@@ -2392,6 +2393,26 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfoByUri_0700, Function | SmallTe
 }
 
 /**
+ * @tc.number: QueryExtensionAbilityInfoByUri_0100
+ * @tc.name: test can get the extensio ability info by uri
+ * @tc.desc: 1.system run normally
+ *           2.uri not include :///, invalid
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfoByUri_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    AbilityInfo result;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    bool testRet = bundleMgrProxy->QueryExtensionAbilityInfoByUri(
+        URI, DEFAULT_USERID, extensionAbilityInfo);
+    EXPECT_EQ(false, testRet);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
  * @tc.number: QueryKeepAliveBundleInfos_0100
  * @tc.name: test can get the keep alive bundle infos
  * @tc.desc: 1.system run normally
@@ -2448,7 +2469,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0200, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.get bundle info failed
  */
-HWTEST_F(BmsBundleKitServiceTest, QueryKeepAliveBundleInfos_03000, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, QueryKeepAliveBundleInfos_0300, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> bundleInfos;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
@@ -5101,5 +5122,31 @@ HWTEST_F(BmsBundleKitServiceTest, SeriviceStatusCallback_005, Function | SmallTe
     CleanFileDir();
     CheckFileNonExist();
     MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: SetDebugMode_0100
+ * @tc.name: test SetDebugMode
+ * @tc.desc: SetDebugMode
+ */
+HWTEST_F(BmsBundleKitServiceTest, SetDebugMode_0100, Function | SmallTest | Level1)
+{
+    bool isDebug = false;
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t result = hostImpl->SetDebugMode(isDebug);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: SetDebugMode_0200
+ * @tc.name: test SetDebugMode
+ * @tc.desc: SetDebugMode
+ */
+HWTEST_F(BmsBundleKitServiceTest, SetDebugMode_0200, Function | SmallTest | Level1)
+{
+    bool isDebug = true;
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t result = hostImpl->SetDebugMode(isDebug);
+    EXPECT_EQ(result, ERR_OK);
 }
 }
