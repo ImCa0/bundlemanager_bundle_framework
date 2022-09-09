@@ -174,7 +174,8 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!GetParcelableInfo<ApplicationInfo>(IBundleMgr::Message::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9, data, appInfo)) {
+    if (!GetParcelableInfo<ApplicationInfo>(
+        IBundleMgr::Message::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9, data, appInfo)) {
         APP_LOGE("fail to GetApplicationInfo from server");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
