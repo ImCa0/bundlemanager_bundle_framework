@@ -22,6 +22,7 @@ group("napi_packages") {
   deps = []
   if (support_jsapi) {
     deps += [
+      "bundle:bundlemanager",
       "app_control:appcontrol",
       "bundle_manager:bundlemanager",
       "bundlemgr:bundle",
