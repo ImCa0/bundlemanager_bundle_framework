@@ -42,6 +42,54 @@ static ErrCode InnerQueryAbilityInfos(napi_env env, const Want &want,
     return CommonFunc::ConvertErrCode(ret);
 }
 
+static ErrCode InnerGetApplicationInfo(napi_env env, const std::string &bundleName, int32_t flags,
+    int32_t userId, ApplicationInfo &appInfo)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return INTERNAL_ERROR;
+    }
+    ErrCode ret = iBundleMgr->GetApplicationInfoV9(bundleName, flags, userId, appInfo);
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+static ErrCode InnerGetApplicationInfos(napi_env env, int32_t flags,
+    int32_t userId, std::vector<OHOS::AppExecFwk::ApplicationInfo> &appInfos)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return INTERNAL_ERROR;
+    }
+    ErrCode ret = iBundleMgr->GetApplicationInfosV9(flags, userId, appInfos);
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+static void ProcessApplicationInfos(
+    napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::ApplicationInfo> &appInfos)
+{
+    if (appInfos.size() > 0) {
+        APP_LOGI("-----appInfos is not null-----");
+        size_t index = 0;
+        for (const auto &item : appInfos) {
+            APP_LOGI("name{%s} ", item.name.c_str());
+            APP_LOGI("bundleName{%s} ", item.bundleName.c_str());
+            for (const auto &moduleInfo : item.moduleInfos) {
+                APP_LOGI("moduleName{%s} ", moduleInfo.moduleName.c_str());
+                APP_LOGI("bundleName{%s} ", moduleInfo.moduleSourceDir.c_str());
+            }
+            napi_value objAppInfo;
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objAppInfo));
+            CommonFunc::ConvertApplicationInfo(env, objAppInfo, item);
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, objAppInfo));
+            index++;
+        }
+    } else {
+        APP_LOGI("-----appInfos is null-----");
+    }
+}
+
 void QueryAbilityInfosExec(napi_env env, void *data)
 {
     AbilityCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityCallbackInfo *>(data);
@@ -83,6 +131,98 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
             sizeof(result) / sizeof(result[0]), result, &placeHolder));
     }
 }
+
+void GetApplicationInfoComplete(napi_env env, napi_status status, void *data)
+{
+    ApplicationInfoCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<ApplicationInfoCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    std::unique_ptr<ApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[2] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
+        CommonFunc::ConvertApplicationInfo(env, result[1], asyncCallbackInfo->appInfo);
+    } else {
+        result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "");
+    }
+    if (asyncCallbackInfo->deferred) {
+        if (asyncCallbackInfo->err == NO_ERROR) {
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        }
+    } else {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+            sizeof(result) / sizeof(result[0]), result, &placeHolder));
+    }
+}
+
+void GetApplicationInfosComplete(napi_env env, napi_status status, void *data)
+{
+    ApplicationInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<ApplicationInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    std::unique_ptr<ApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[2] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
+        ProcessApplicationInfos(env, result[1], asyncCallbackInfo->appInfos);
+    } else {
+        result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "");
+    }
+    if (asyncCallbackInfo->deferred) {
+        if (asyncCallbackInfo->err == NO_ERROR) {
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        }
+    } else {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+            sizeof(result) / sizeof(result[0]), result, &placeHolder));
+    }
+}
+
+void GetApplicationInfoExec(napi_env env, void *data)
+{
+    ApplicationInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationInfoCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    asyncCallbackInfo->err = InnerGetApplicationInfo(asyncCallbackInfo->env,
+                                                     asyncCallbackInfo->bundleName,
+                                                     asyncCallbackInfo->flags,
+                                                     asyncCallbackInfo->userId,
+                                                     asyncCallbackInfo->appInfo);
+}
+
+void GetApplicationInfosExec(napi_env env, void *data)
+{
+    ApplicationInfosCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    asyncCallbackInfo->err = InnerGetApplicationInfos(asyncCallbackInfo->env,
+                                                     asyncCallbackInfo->flags,
+                                                     asyncCallbackInfo->userId,
+                                                     asyncCallbackInfo->appInfos);
+}
+
 
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
 {
@@ -138,6 +278,121 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
     return promise;
 }
 
+napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI_GetApplicationInfoV9 called");
+    NapiArg args(env, info);
+    ApplicationInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationInfoCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        BusinessError::ThrowError(env, OUT_OF_MEMORY_ERROR);
+        return nullptr;
+    }
+    std::unique_ptr<ApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_FOUR)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    for (size_t i = 0; i < args.GetMaxArgc(); i++) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if ((i == ARGS_POS_ZERO) && (valueType == napi_string)) {
+            if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->bundleName)) {
+                APP_LOGE("appId %{public}s invalid!", asyncCallbackInfo->bundleName.c_str());
+                BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+                return nullptr;
+            }
+        } else if (i == ARGS_SIZE_ONE) {
+            if(valueType == napi_number) {
+                CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
+                if (args.GetArgc() == ARGS_SIZE_TWO) {
+                    asyncCallbackInfo->userId =
+                        IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                }
+            } else {
+                APP_LOGE("param check error");
+                BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+                return nullptr;
+            }
+        } else if (i == ARGS_SIZE_TWO){
+            if (valueType == napi_number) {
+                CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
+            } else if (valueType == napi_function) {
+                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            } else {
+                APP_LOGE("param check error");
+                BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+                return nullptr;
+            }
+        } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+            return nullptr;
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationInfoCallbackInfo>(
+        env, asyncCallbackInfo, "GetApplicationInfo", GetApplicationInfoExec, GetApplicationInfoComplete);
+    callbackPtr.release();
+    APP_LOGD("call NAPI_GetApplicationInfoV9 done.");
+    return promise;
+}
+
+napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI_GetApplicationInfosV9 called");
+    NapiArg args(env, info);
+    ApplicationInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationInfosCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        BusinessError::ThrowError(env, OUT_OF_MEMORY_ERROR);
+        return nullptr;
+    }
+    std::unique_ptr<ApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if ((i == ARGS_POS_ZERO) && (valueType == napi_number)) {
+            CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
+            if (args.GetArgc() == ARGS_SIZE_ONE) {
+                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType == napi_number) {
+                CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
+            } else if (valueType == napi_function) {
+                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            } else {
+                APP_LOGE("param check error");
+                BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+                return nullptr;  
+            }
+        } else if ((i == ARGS_POS_TWO) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
+            return nullptr;
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationInfosCallbackInfo>(
+        env, asyncCallbackInfo, "GetApplicationInfos", GetApplicationInfosExec, GetApplicationInfosComplete);
+    callbackPtr.release();
+    APP_LOGD("call NAPI_GetApplicationInfosV9 done.");
+    return promise;
+}
+
 void CreateAbilityFlagObject(napi_env env, napi_value value)
 {
     napi_value nGetAbilityInfoDefault;
@@ -175,6 +430,39 @@ void CreateAbilityFlagObject(napi_env env, napi_value value)
         &nGetAbilityInfOnlySystemApp));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_ABILITY_INFO_ONLY_SYSTEM_APP",
         nGetAbilityInfOnlySystemApp));
+}
+
+void CreateApplicationFlagObject(napi_env env, napi_value value)
+{
+    napi_value nGetApplicationInfoDefault;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(GET_APPLICATION_INFO_DEFAULT_V9),
+        &nGetApplicationInfoDefault));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_APPLICATION_INFO_DEFAULT",
+        nGetApplicationInfoDefault));
+
+    napi_value nGetApplicationInfoWithPermission;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(GET_APPLICATION_INFO_WITH_PERMISSION_V9),
+        &nGetApplicationInfoWithPermission));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_PERMISSION",
+        nGetApplicationInfoWithPermission));
+
+    napi_value nGetApplicationInfoWithMetadata;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(GET_APPLICATION_INFO_WITH_METADATA_V9),
+        &nGetApplicationInfoWithMetadata));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_METADATA",
+        nGetApplicationInfoWithMetadata));
+
+    napi_value nGetApplicationInfoWithDisable;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(GET_APPLICATION_INFO_WITH_DISABLE_V9),
+        &nGetApplicationInfoWithDisable));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_APPLICATION_INFO_WITH_DISABLE",
+        nGetApplicationInfoWithDisable));
+
+    napi_value nGetAllApplicationInfo;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(GET_ALL_APPLICATION_INFO_V9),
+        &nGetAllApplicationInfo));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_ALL_APPLICATION_INFO",
+        nGetAllApplicationInfo));
 }
 }
 }

@@ -35,8 +35,28 @@ struct AbilityCallbackInfo : public BaseCallbackInfo {
     std::vector<AbilityInfo> abilityInfos;
 };
 
+struct ApplicationInfoCallbackInfo : public BaseCallbackInfo {
+    explicit ApplicationInfoCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+
+    std::string bundleName;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    OHOS::AppExecFwk::ApplicationInfo appInfo;
+};
+
+struct ApplicationInfosCallbackInfo : public BaseCallbackInfo {
+    explicit ApplicationInfosCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::vector<OHOS::AppExecFwk::ApplicationInfo> appInfos;
+};
+
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
+napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
+napi_value GetApplicationsInfo(napi_env env, napi_callback_info info);
+void CreateApplicationFlagObject(napi_env env, napi_value value);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // NAPI_BUNDLE_MANAGER_H

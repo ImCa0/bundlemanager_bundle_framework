@@ -29,9 +29,16 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
     NAPI_CALL(env, napi_create_object(env, &abilityFlag));
     CreateAbilityFlagObject(env, abilityFlag);
 
+    napi_value applicationFlag = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &applicationFlag));
+    CreateApplicationFlagObject(env, applicationFlag);
+
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("queryAbilityInfos", QueryAbilityInfos),
         DECLARE_NAPI_PROPERTY("AbilityFlag", abilityFlag),
+        DECLARE_NAPI_FUNCTION("getApplicationInfo", GetApplicationInfo),
+        DECLARE_NAPI_FUNCTION("getAllApplicationInfo", GetApplicationsInfo),
+        DECLARE_NAPI_PROPERTY("ApplicationFlag", applicationFlag),
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
