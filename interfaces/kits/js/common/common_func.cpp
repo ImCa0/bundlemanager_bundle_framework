@@ -543,7 +543,8 @@ void CommonFunc::ConvertExtensionInfos(napi_env env, const std::vector<Extension
     }
 }
 
-void CommonFunc::ConvertExtensionInfo(napi_env env, const ExtensionAbilityInfo &extensionInfo, napi_value objExtensionInfo)
+void CommonFunc::ConvertExtensionInfo(napi_env env, const ExtensionAbilityInfo &extensionInfo,
+    napi_value objExtensionInfo)
 {
     napi_value nBundleName;
     NAPI_CALL_RETURN_VOID(
@@ -578,7 +579,8 @@ void CommonFunc::ConvertExtensionInfo(napi_env env, const ExtensionAbilityInfo &
     napi_value nExtensionAbilityType;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_int32(env, static_cast<int32_t>(extensionInfo.type), &nExtensionAbilityType));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, "extensionAbilityType", nExtensionAbilityType));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, objExtensionInfo, "extensionAbilityType", nExtensionAbilityType));
 
     napi_value nPermissions;
     size_t size = extensionInfo.permissions.size();
