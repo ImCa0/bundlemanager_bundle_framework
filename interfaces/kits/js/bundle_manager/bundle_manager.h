@@ -55,7 +55,7 @@ struct ApplicationInfosCallbackInfo : public BaseCallbackInfo {
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
-napi_value GetApplicationsInfo(napi_env env, napi_callback_info info);
+napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 }  // namespace AppExecFwk
 }  // namespace OHOS
