@@ -19,11 +19,17 @@
 #include <string>
 
 #include "parcel.h"
+#include "want.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+enum class AppRunningControlRuleType {
+    DISALLOWED_RUNNING_NOW = 0, // L1 edm
+    DISALLOWED_RUNNING_NEXT, // L2
+    UNSPECIFIED,
+};
 struct AppRunningControlRuleParam : public Parcelable {
-    std::string appId;
+    std::shared_ptr<AAFwk::Want> controlWant;
     std::string controlMessage;
 
     bool ReadFromParcel(Parcel &parcel);

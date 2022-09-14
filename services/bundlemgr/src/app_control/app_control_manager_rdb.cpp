@@ -27,10 +27,12 @@ namespace {
     const std::string USER_ID = "USER_ID";
     const std::string APP_ID = "APP_ID";
     const int32_t APP_ID_INDEX = 4;
+    const int32_t CONTROL_MESSAGE_INDEX = 5;
+    const int32_t CONTROL_RULE_TYPE_INDEX = 6;
     // running control
     const std::string RUNNING_CONTROL = "RunningControl";
-    const std::string APP_RUNNING_CONTROL_RULE_TYPE = "APP_RUNNING_CONTROL_RULE_TYPE";
-    const std::string APP_RUNNING_CONTROL_RULE_PARAM_CONTROL_MESSAGE = "APP_RUNNING_CONTROL_RULE_PARAM_CONTROL_MESSAGE";
+    const std::string CONTROL_RULE_TYPE = "CONTROL_RULE_TYPE";
+    const std::string CONTROL_MESSAGE = "CONTROL_MESSAGE";
 }
 AppControlManagerRdb::AppControlManagerRdb()
 {
@@ -42,8 +44,8 @@ AppControlManagerRdb::AppControlManagerRdb()
         "CREATE TABLE IF NOT EXISTS "
         + APP_CONTROL_RDB_TABLE_NAME
         + "(ID INTEGER PRIMARY KEY AUTOINCREMENT, CALLING_NAME TEXT NOT NULL, "
-        + "APP_CONTROL_LIST TEXT, USER_ID INTEGER, APP_ID TEXT, APP_RUNNING_CONTROL_RULE_PARAM_CONTROL_MESSAGE TEXT, "
-        + "APP_RUNNING_CONTROL_RULE_TYPE INTEGER);");
+        + "APP_CONTROL_LIST TEXT, USER_ID INTEGER, APP_ID TEXT, CONTROL_MESSAGE TEXT, "
+        + "CONTROL_RULE_TYPE INTEGER);");
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
 }
 
@@ -157,7 +159,7 @@ ErrCode AppControlManagerRdb::GetAppInstallControlRule(const std::string &callin
 }
 
 ErrCode AppControlManagerRdb::AddAppRunningControlRule(const std::string &callingName,
-    const std::vector<InnerAppRunningControlRule> &controlRule, int32_t userId)
+    const std::vector<AppRunningControlRule> &controlRules, int32_t userId)
 {
     ErrCode code = DeleteAppRunningControlRule(callingName, userId);
     if (code != ERR_OK) {
@@ -166,15 +168,15 @@ ErrCode AppControlManagerRdb::AddAppRunningControlRule(const std::string &callin
     }
 
     std::vector<NativeRdb::ValuesBucket> valuesBuckets;
-    for (auto &rule : controlRule) {
+    for (auto &controlRule : controlRules) {
         NativeRdb::ValuesBucket valuesBucket;
         valuesBucket.PutString(CALLING_NAME, callingName);
         valuesBucket.PutString(APP_CONTROL_LIST, RUNNING_CONTROL);
         valuesBucket.PutInt(USER_ID, static_cast<int>(userId));
-        valuesBucket.PutString(APP_ID, rule.GetControlRuleParam().appId);
-        valuesBucket.PutString(APP_RUNNING_CONTROL_RULE_PARAM_CONTROL_MESSAGE,
-            rule.GetControlRuleParam().controlMessage);
-        valuesBucket.PutInt(APP_RUNNING_CONTROL_RULE_TYPE, static_cast<int>(rule.GetControlRuleType()));
+        valuesBucket.PutString(APP_ID, controlRule.appId);
+        valuesBucket.PutString(CONTROL_MESSAGE,
+            controlRule.ruleParam.controlMessage);
+        valuesBucket.PutInt(CONTROL_RULE_TYPE, static_cast<int>(controlRule.ruleType));
         valuesBuckets.emplace_back(valuesBucket);
     }
     int64_t insertNum = 0;
@@ -191,18 +193,18 @@ ErrCode AppControlManagerRdb::AddAppRunningControlRule(const std::string &callin
 }
 
 ErrCode AppControlManagerRdb::DeleteAppRunningControlRule(const std::string &callingName,
-    const std::vector<InnerAppRunningControlRule> &controlRule, int32_t userId)
+    const std::vector<AppRunningControlRule> &controlRules, int32_t userId)
 {
-    for (auto &rule : controlRule) {
+    for (auto &rule : controlRules) {
         NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
         absRdbPredicates.EqualTo(CALLING_NAME, callingName);
         absRdbPredicates.EqualTo(APP_CONTROL_LIST, RUNNING_CONTROL);
         absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
-        absRdbPredicates.EqualTo(APP_ID, rule.GetControlRuleParam().appId);
+        absRdbPredicates.EqualTo(APP_ID, rule.appId);
         bool ret = rdbDataManager_->DeleteData(absRdbPredicates);
         if (!ret) {
             APP_LOGE("DeleteAppInstallControlRule callingName:%{public}s appid:%{public}s userId:%{public}d failed.",
-                callingName.c_str(), rule.GetControlRuleParam().appId.c_str(), userId);
+                callingName.c_str(), rule.appId.c_str(), userId);
             return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
         }
     }
@@ -258,6 +260,55 @@ ErrCode AppControlManagerRdb::GetAppRunningControlRule(const std::string &callin
             return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
         }
         appIds.push_back(appId);
+    } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
+    return ERR_OK;
+}
+
+ErrCode AppControlManagerRdb::GetAppRunningControlRule(const std::string &appId,
+    int32_t userId, std::vector<AppRunningControlRule> &controlRules)
+{
+    NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(APP_ID, appId);
+    absRdbPredicates.EqualTo(APP_CONTROL_LIST, RUNNING_CONTROL);
+    absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("QueryData failed");
+        return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    int32_t count;
+    int ret = absSharedResultSet->GetRowCount(count);
+    if (ret != NativeRdb::E_OK) {
+        APP_LOGE("GetRowCount failed, ret: %{public}d", ret);
+        return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    if (count == 0) {
+        APP_LOGI("GetAppRunningControlRule size 0");
+        return ERR_OK;
+    }
+    ret = absSharedResultSet->GoToFirstRow();
+    if (ret != NativeRdb::E_OK) {
+        APP_LOGE("GoToFirstRow failed, ret: %{public}d", ret);
+        return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    do {
+        AppRunningControlRule controlRule;
+        AppRunningControlRuleParam ruleParam;
+        ret = absSharedResultSet->GetString(CONTROL_MESSAGE_INDEX, ruleParam.controlMessage);
+        if (ret != NativeRdb::E_OK) {
+            APP_LOGE("GetString appId failed, ret: %{public}d", ret);
+            return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
+        }
+        int32_t ruleType = static_cast<int>(AppRunningControlRuleType::UNSPECIFIED);
+        ret = absSharedResultSet->GetInt(CONTROL_RULE_TYPE_INDEX, ruleType);
+        if (ret != NativeRdb::E_OK) {
+            APP_LOGE("GetString appId failed, ret: %{public}d", ret);
+            return ERR_BUNDLEMANAGER_APP_CONTROL_INTERNAL_ERROR;
+        }
+        controlRule.ruleType = static_cast<AppRunningControlRuleType>(ruleType);
+        controlRule.appId = appId;
+        controlRule.ruleParam = ruleParam;
+        controlRules.push_back(controlRule);
     } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
     return ERR_OK;
 }
