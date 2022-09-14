@@ -94,10 +94,10 @@ std::string BUNDLE_PATCH_PROFILE_KEY_APP = "app";
 std::string BUNDLE_PATCH_PROFILE_KEY_MODULE = "module";
 }  // namespace
 
-class BmsBundleQuickFixTest : public testing::Test {
+class BmsBundleQuickFixDeployerTest : public testing::Test {
 public:
-    BmsBundleQuickFixTest();
-    ~BmsBundleQuickFixTest();
+    BmsBundleQuickFixDeployerTest();
+    ~BmsBundleQuickFixDeployerTest();
     static void SetUpTestCase();
     static void TearDownTestCase();
     void SetUp();
@@ -123,19 +123,19 @@ private:
     std::shared_ptr<QuickFixDataMgr> quickFixDataMgr_ = DelayedSingleton<QuickFixDataMgr>::GetInstance();
 };
 
-BmsBundleQuickFixTest::BmsBundleQuickFixTest()
+BmsBundleQuickFixDeployerTest::BmsBundleQuickFixDeployerTest()
 {}
 
-BmsBundleQuickFixTest::~BmsBundleQuickFixTest()
+BmsBundleQuickFixDeployerTest::~BmsBundleQuickFixDeployerTest()
 {}
 
-void BmsBundleQuickFixTest::SetUpTestCase()
+void BmsBundleQuickFixDeployerTest::SetUpTestCase()
 {}
 
-void BmsBundleQuickFixTest::TearDownTestCase()
+void BmsBundleQuickFixDeployerTest::TearDownTestCase()
 {}
 
-void BmsBundleQuickFixTest::SetUp()
+void BmsBundleQuickFixDeployerTest::SetUp()
 {
     StartInstalldService();
     StartBundleService();
@@ -145,10 +145,10 @@ void BmsBundleQuickFixTest::SetUp()
     }
 }
 
-void BmsBundleQuickFixTest::TearDown()
+void BmsBundleQuickFixDeployerTest::TearDown()
 {}
 
-ErrCode BmsBundleQuickFixTest::InstallBundle(const std::string &bundlePath) const
+ErrCode BmsBundleQuickFixDeployerTest::InstallBundle(const std::string &bundlePath) const
 {
     if (!bundleMgrService_) {
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -171,7 +171,7 @@ ErrCode BmsBundleQuickFixTest::InstallBundle(const std::string &bundlePath) cons
     return receiver->GetResultCode();
 }
 
-ErrCode BmsBundleQuickFixTest::UpdateBundle(const std::string &bundlePath) const
+ErrCode BmsBundleQuickFixDeployerTest::UpdateBundle(const std::string &bundlePath) const
 {
     if (!bundleMgrService_) {
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -194,7 +194,7 @@ ErrCode BmsBundleQuickFixTest::UpdateBundle(const std::string &bundlePath) const
     return receiver->GetResultCode();
 }
 
-ErrCode BmsBundleQuickFixTest::UnInstallBundle(const std::string &bundleName) const
+ErrCode BmsBundleQuickFixDeployerTest::UnInstallBundle(const std::string &bundleName) const
 {
     if (!bundleMgrService_) {
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -217,7 +217,7 @@ ErrCode BmsBundleQuickFixTest::UnInstallBundle(const std::string &bundleName) co
     return receiver->GetResultCode();
 }
 
-void BmsBundleQuickFixTest::AddInnerBundleInfo(const std::string bundleName,
+void BmsBundleQuickFixDeployerTest::AddInnerBundleInfo(const std::string bundleName,
     const std::string provisionType,
     QuickFixType type)
 {
@@ -261,7 +261,7 @@ void BmsBundleQuickFixTest::AddInnerBundleInfo(const std::string bundleName,
     EXPECT_TRUE(endRet);
 }
 
-void BmsBundleQuickFixTest::UninstallBundleInfo(const std::string bundleName)
+void BmsBundleQuickFixDeployerTest::UninstallBundleInfo(const std::string bundleName)
 {
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -272,14 +272,14 @@ void BmsBundleQuickFixTest::UninstallBundleInfo(const std::string bundleName)
     EXPECT_TRUE(finishRet);
 }
 
-void BmsBundleQuickFixTest::StartInstalldService() const
+void BmsBundleQuickFixDeployerTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
         installdService_->Start();
     }
 }
 
-void BmsBundleQuickFixTest::StartBundleService()
+void BmsBundleQuickFixDeployerTest::StartBundleService()
 {
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -287,12 +287,12 @@ void BmsBundleQuickFixTest::StartBundleService()
     }
 }
 
-const std::shared_ptr<BundleDataMgr> BmsBundleQuickFixTest::GetBundleDataMgr() const
+const std::shared_ptr<BundleDataMgr> BmsBundleQuickFixDeployerTest::GetBundleDataMgr() const
 {
     return bundleMgrService_->GetDataMgr();
 }
 
-const std::shared_ptr<QuickFixDeployer> BmsBundleQuickFixTest::GetQuickFixDeployer()
+const std::shared_ptr<QuickFixDeployer> BmsBundleQuickFixDeployerTest::GetQuickFixDeployer()
 {
     if (deployer_ == nullptr) {
         std::vector<std::string> path;
@@ -301,12 +301,12 @@ const std::shared_ptr<QuickFixDeployer> BmsBundleQuickFixTest::GetQuickFixDeploy
     return deployer_;
 }
 
-const std::shared_ptr<QuickFixDataMgr> BmsBundleQuickFixTest::GetQuickFixDataMgr() const
+const std::shared_ptr<QuickFixDataMgr> BmsBundleQuickFixDeployerTest::GetQuickFixDataMgr() const
 {
     return quickFixDataMgr_;
 }
 
-AppQuickFix BmsBundleQuickFixTest::CreateAppQuickFix(const nlohmann::json &object)
+AppQuickFix BmsBundleQuickFixDeployerTest::CreateAppQuickFix(const nlohmann::json &object)
 {
     std::ostringstream profileFileBuffer;
     profileFileBuffer << object.dump();
@@ -318,7 +318,7 @@ AppQuickFix BmsBundleQuickFixTest::CreateAppQuickFix(const nlohmann::json &objec
     return appQuickFix;
 }
 
-sptr<IQuickFixManager> BmsBundleQuickFixTest::GetQuickFixManagerProxy()
+sptr<IQuickFixManager> BmsBundleQuickFixDeployerTest::GetQuickFixManagerProxy()
 {
     auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (systemAbilityManager == nullptr) {
@@ -338,13 +338,13 @@ sptr<IQuickFixManager> BmsBundleQuickFixTest::GetQuickFixManagerProxy()
     return bundleMgr->GetQuickFixManagerProxy();
 }
 /**
- * @tc.number: BmsBundleQuickFixTest_0001
+ * @tc.number: BmsBundleQuickFixDeployerTest_0001
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check bundle name not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0001, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0001, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -362,13 +362,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0001, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0002
+ * @tc.number: BmsBundleQuickFixDeployerTest_0002
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check bundle version code not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0002, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0002, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -387,13 +387,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0002, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0003
+ * @tc.number: BmsBundleQuickFixDeployerTest_0003
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check bundle version name not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0003, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0003, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -412,13 +412,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0003, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0004
+ * @tc.number: BmsBundleQuickFixDeployerTest_0004
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check patch version code not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0004, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0004, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -437,13 +437,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0004, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0005
+ * @tc.number: BmsBundleQuickFixDeployerTest_0005
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check patch version code not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0005, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0005, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -462,13 +462,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0005, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0006
+ * @tc.number: BmsBundleQuickFixDeployerTest_0006
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check patch version code not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0006, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0006, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -487,13 +487,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0006, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0007
+ * @tc.number: BmsBundleQuickFixDeployerTest_0007
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check module not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0007, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0007, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -511,13 +511,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0007, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0008
+ * @tc.number: BmsBundleQuickFixDeployerTest_0008
  * Function: CheckAppQuickFixInfos
  * @tc.name: test QuickFixChecker
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check module not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0008, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0008, Function | SmallTest | Level0)
 {
     // parse patch.json
     std::unordered_map<std::string, AppQuickFix> infos;
@@ -535,13 +535,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0008, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0009
+ * @tc.number: BmsBundleQuickFixDeployerTest_0009
  * Function: Query inner app quick fix
  * @tc.name: test QuickFixDataMgr
  * @tc.require: issueI5N7AD
  * @tc.desc: 1. check module not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0009, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0009, Function | SmallTest | Level0)
 {
     // parse patch.json
     nlohmann::json object = PATCH_JSON;
@@ -570,13 +570,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0009, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0010
+ * @tc.number: BmsBundleQuickFixDeployerTest_0010
  * Function: Query DeployQuickFixResult
  * @tc.name: test ToDeployQuickFixResult
  * @tc.require: issueI5N7AD
  * @tc.desc: parse and check ToDeployQuickFixResult
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0010, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0010, Function | SmallTest | Level0)
 {
     auto deployer = GetQuickFixDeployer();
     EXPECT_FALSE(deployer == nullptr);
@@ -594,13 +594,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0010, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0011
+ * @tc.number: BmsBundleQuickFixDeployerTest_0011
  * Function: GetBundleInfo
  * @tc.name: test GetBundleInfo
  * @tc.require: issueI5N7AD
  * @tc.desc: GetBundleInfo
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0011, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0011, Function | SmallTest | Level0)
 {
     auto deployer = GetQuickFixDeployer();
     EXPECT_FALSE(deployer == nullptr);
@@ -615,13 +615,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0011, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0012
+ * @tc.number: BmsBundleQuickFixDeployerTest_0012
  * Function: GetBundleInfo
  * @tc.name: test GetBundleInfo
  * @tc.require: issueI5N7AD
  * @tc.desc: GetBundleInfo
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0012, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0012, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -642,13 +642,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0012, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0013
+ * @tc.number: BmsBundleQuickFixDeployerTest_0013
  * Function: GetBundleInfo
  * @tc.name: test GetBundleInfo
  * @tc.require: issueI5N7AD
  * @tc.desc: GetBundleInfo
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0013, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0013, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -669,13 +669,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0013, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0014
+ * @tc.number: BmsBundleQuickFixDeployerTest_0014
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckCommonWithInstalledBundle
  * @tc.require: issueI5MZ5L
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0014, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0014, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -699,13 +699,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0014, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0015
+ * @tc.number: BmsBundleQuickFixDeployerTest_0015
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckCommonWithInstalledBundle
  * @tc.require: issueI5MZ5L
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0015, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0015, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -730,13 +730,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0015, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0016
+ * @tc.number: BmsBundleQuickFixDeployerTest_0016
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckCommonWithInstalledBundle
  * @tc.require: issueI5MZ5D
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0016, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0016, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -762,13 +762,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0016, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0017
+ * @tc.number: BmsBundleQuickFixDeployerTest_0017
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckHotReloadWithInstalledBundle
  * @tc.require: issueI5MZ5D
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0017, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0017, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME);
 
@@ -792,13 +792,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0017, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0018
+ * @tc.number: BmsBundleQuickFixDeployerTest_0018
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckHotReloadWithInstalledBundle
  * @tc.require: issueI5MZ7R
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0018, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0018, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME, PROVISION_TYPE_DEBUG);
 
@@ -822,13 +822,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0018, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0019
+ * @tc.number: BmsBundleQuickFixDeployerTest_0019
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckHotReloadWithInstalledBundle
  * @tc.require: issueI5MZ7R
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0019, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0019, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME, PROVISION_TYPE_DEBUG, QuickFixType::HOT_RELOAD);
 
@@ -852,13 +852,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0019, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0020
+ * @tc.number: BmsBundleQuickFixDeployerTest_0020
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckPatchWithInstalledBundle
  * @tc.require: issueI5N7AD
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0020, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0020, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME, PROVISION_TYPE_DEBUG, QuickFixType::HOT_RELOAD);
 
@@ -883,13 +883,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0020, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0021
+ * @tc.number: BmsBundleQuickFixDeployerTest_0021
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckPatchWithInstalledBundle
  * @tc.require: issueI5N7AD
  * @tc.desc: CheckCommonWithInstalledBundle
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0021, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0021, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME);
 
@@ -915,13 +915,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0021, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0022
+ * @tc.number: BmsBundleQuickFixDeployerTest_0022
  * Function: CheckCommonWithInstalledBundle
  * @tc.name: test CheckPatchWithInstalledBundle
  * @tc.require: issueI5N7AD
  * @tc.desc: CheckPatchWithInstalledBundle, signature info not same
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0022, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0022, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME);
 
@@ -947,13 +947,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0022, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0023
+ * @tc.number: BmsBundleQuickFixDeployerTest_0023
  * Function: SaveInnerAppQuickFix
  * @tc.name: test update
  * @tc.require: issueI5N7AD
  * @tc.desc: update hap, app quick fix info will be deleted
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0023, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0023, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -980,13 +980,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0023, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0024
+ * @tc.number: BmsBundleQuickFixDeployerTest_0024
  * Function: SaveInnerAppQuickFix
  * @tc.name: test add new module
  * @tc.require: issueI5N7AD
  * @tc.desc: update hap, app quick fix info will not be deleted
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0024, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0024, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -1013,13 +1013,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0024, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0025
+ * @tc.number: BmsBundleQuickFixDeployerTest_0025
  * Function: SaveInnerAppQuickFix
  * @tc.name: test uninstall
  * @tc.require: issueI5N7AD
  * @tc.desc: uninstall hap, app quick fix info will be deleted
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0025, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0025, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -1046,13 +1046,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0025, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0026
+ * @tc.number: BmsBundleQuickFixDeployerTest_0026
  * Function: GetDeployQuickFixResult
  * @tc.name: test GetDeployQuickFixResult
  * @tc.require: issueI5N7AD
  * @tc.desc: deploy hqf, GetDeployQuickFixResult.
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0026, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0026, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME);
 
@@ -1073,13 +1073,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0026, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0027
+ * @tc.number: BmsBundleQuickFixDeployerTest_0027
  * Function: DeployQuickFix
  * @tc.name: test DeployQuickFix
  * @tc.require: issueI5N7AD
  * @tc.desc: empty path, DeployQuickFix.
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0027, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0027, Function | SmallTest | Level0)
 {
     auto quickFixProxy= GetQuickFixManagerProxy();
     EXPECT_NE(quickFixProxy, nullptr) << "the quickFixProxy is nullptr";
@@ -1091,13 +1091,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0027, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0028
+ * @tc.number: BmsBundleQuickFixDeployerTest_0028
  * Function: DeployQuickFix
  * @tc.name: test DeployQuickFix
  * @tc.require: issueI5N7AD
  * @tc.desc: not hqf file, DeployQuickFix.
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0028, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0028, Function | SmallTest | Level0)
 {
     auto quickFixProxy= GetQuickFixManagerProxy();
     EXPECT_NE(quickFixProxy, nullptr) << "the quickFixProxy is nullptr";
@@ -1116,13 +1116,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0028, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleQuickFixTest_0029
+ * @tc.number: BmsBundleQuickFixDeployerTest_0029
  * Function: DeployQuickFix
  * @tc.name: test DeployQuickFix
  * @tc.require: issueI5N7AD
  * @tc.desc: not exist hqf file, DeployQuickFix.
  */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0029, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleQuickFixDeployerTest, BmsBundleQuickFixDeployerTest_0029, Function | SmallTest | Level0)
 {
     auto quickFixProxy= GetQuickFixManagerProxy();
     EXPECT_NE(quickFixProxy, nullptr) << "the quickFixProxy is nullptr";
