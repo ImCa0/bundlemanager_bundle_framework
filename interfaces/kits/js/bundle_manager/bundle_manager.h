@@ -35,8 +35,21 @@ struct AbilityCallbackInfo : public BaseCallbackInfo {
     std::vector<AbilityInfo> abilityInfos;
 };
 
+struct ExtensionCallbackInfo : public BaseCallbackInfo {
+    explicit ExtensionCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+
+    OHOS::AAFwk::Want want;
+    int32_t extensionAbilityType = static_cast<int32_t>(ExtensionAbilityType::UNSPECIFIED);
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+};
+
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
+napi_value QueryExtensionInfos(napi_env env, napi_callback_info info);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
+void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);
+void CreateExtensionAbilityTypeObject(napi_env env, napi_value value);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // NAPI_BUNDLE_MANAGER_H
