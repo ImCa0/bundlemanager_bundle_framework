@@ -223,7 +223,6 @@ void GetApplicationInfosExec(napi_env env, void *data)
                                                      asyncCallbackInfo->appInfos);
 }
 
-
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
 {
     APP_LOGD("begin to QueryAbilityInfos");
@@ -375,7 +374,7 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
             } else {
                 APP_LOGE("param check error");
                 BusinessError::ThrowError(env, PARAM_CHECK_ERROR);
-                return nullptr;  
+                return nullptr;
             }
         } else if ((i == ARGS_POS_TWO) && (valueType == napi_function)) {
             NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
