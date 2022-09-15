@@ -37,7 +37,6 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
     NAPI_CALL(env, napi_create_object(env, &applicationFlag));
     CreateApplicationFlagObject(env, abilityFlag);
 
-
     napi_value extensionType = nullptr;
     NAPI_CALL(env, napi_create_object(env, &extensionType));
     CreateExtensionAbilityTypeObject(env, extensionType);
