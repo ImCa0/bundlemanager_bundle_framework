@@ -1185,7 +1185,7 @@ ErrCode BundleDataMgr::GetApplicationInfoV9(
     InnerBundleInfo innerBundleInfo;
     auto ret = GetInnerBundleInfoWithFlagsV9(appName, flags, innerBundleInfo, requestUserId);
     if (ret != ERR_OK) {
-        APP_LOGE("GetApplicationInfoV9 failed");
+        APP_LOGE("GetApplicationInfoV9 failed, error code: %{public}d", ret);
         return ret;
     }
 
@@ -1258,6 +1258,7 @@ ErrCode BundleDataMgr::GetApplicationInfosV9(
         ApplicationInfo appInfo;
         auto res = info.GetApplicationInfoV9(flags, responseUserId, appInfo);
         if (res != ERR_OK) {
+            APP_LOGE("GetApplicationInfoV9 failed, error code: %{public}d", res);
             return res;
         }
         appInfos.emplace_back(appInfo);

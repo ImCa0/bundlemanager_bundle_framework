@@ -46,6 +46,23 @@ struct ExtensionCallbackInfo : public BaseCallbackInfo {
     std::vector<ExtensionAbilityInfo> extensionInfos;
 };
 
+struct ApplicationInfoCallbackInfo : public BaseCallbackInfo {
+    explicit ApplicationInfoCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+
+    std::string bundleName;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    OHOS::AppExecFwk::ApplicationInfo appInfo;
+};
+
+struct ApplicationInfosCallbackInfo : public BaseCallbackInfo {
+    explicit ApplicationInfosCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::vector<OHOS::AppExecFwk::ApplicationInfo> appInfos;
+};
+
 struct CleanBundleCacheCallbackInfo : public BaseCallbackInfo {
     explicit CleanBundleCacheCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
     std::string bundleName;
@@ -58,6 +75,9 @@ napi_value CleanBundleCacheFiles(napi_env env, napi_callback_info info);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityTypeObject(napi_env env, napi_value value);
+napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
+napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
+void CreateApplicationFlagObject(napi_env env, napi_value value);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // BUNDLE_FRAMEWORK_INTERFACES_KITS_JS_BUNDLE_MANAGER_BUNDLE_MANAGER_H
