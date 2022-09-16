@@ -52,7 +52,7 @@ struct ApplicationInfoCallbackInfo : public BaseCallbackInfo {
     std::string bundleName;
     int32_t flags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
-    OHOS::AppExecFwk::ApplicationInfo appInfo;
+    ApplicationInfo appInfo;
 };
 
 struct ApplicationInfosCallbackInfo : public BaseCallbackInfo {
@@ -60,7 +60,7 @@ struct ApplicationInfosCallbackInfo : public BaseCallbackInfo {
 
     int32_t flags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
-    std::vector<OHOS::AppExecFwk::ApplicationInfo> appInfos;
+    std::vector<ApplicationInfo> appInfos;
 };
 
 struct CleanBundleCacheCallbackInfo : public BaseCallbackInfo {

@@ -42,7 +42,7 @@ static ErrCode InnerQueryAbilityInfos(napi_env env, const Want &want,
     return CommonFunc::ConvertErrCode(ret);
 }
 
-static ErrCode InnerGetApplicationInfo(napi_env env, const std::string &bundleName, int32_t flags,
+static ErrCode InnerGetApplicationInfo(const std::string &bundleName, int32_t flags,
     int32_t userId, ApplicationInfo &appInfo)
 {
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -55,31 +55,27 @@ static ErrCode InnerGetApplicationInfo(napi_env env, const std::string &bundleNa
 }
 
 static void ProcessApplicationInfos(
-    napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::ApplicationInfo> &appInfos)
+    napi_env env, napi_value result, const std::vector<ApplicationInfo> &appInfos)
 {
-    if (appInfos.size() > 0) {
-        APP_LOGI("-----appInfos is not null-----");
-        size_t index = 0;
-        for (const auto &item : appInfos) {
-            APP_LOGI("name{%s} ", item.name.c_str());
-            APP_LOGI("bundleName{%s} ", item.bundleName.c_str());
-            for (const auto &moduleInfo : item.moduleInfos) {
-                APP_LOGI("moduleName{%s} ", moduleInfo.moduleName.c_str());
-                APP_LOGI("bundleName{%s} ", moduleInfo.moduleSourceDir.c_str());
-            }
-            napi_value objAppInfo;
-            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objAppInfo));
-            CommonFunc::ConvertApplicationInfo(env, objAppInfo, item);
-            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, objAppInfo));
-            index++;
+    size_t index = 0;
+    for (const auto &item : appInfos) {
+        APP_LOGD("name{%s} ", item.name.c_str());
+        APP_LOGD("bundleName{%s} ", item.bundleName.c_str());
+        for (const auto &moduleInfo : item.moduleInfos) {
+            APP_LOGD("moduleName{%s} ", moduleInfo.moduleName.c_str());
+            APP_LOGD("bundleName{%s} ", moduleInfo.moduleSourceDir.c_str());
         }
-    } else {
-        APP_LOGI("-----appInfos is null-----");
+        napi_value objAppInfo;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objAppInfo));
+        CommonFunc::ConvertApplicationInfo(env, objAppInfo, item);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, objAppInfo));
+        index++;
     }
+
 }
 
-static ErrCode InnerGetApplicationInfos(napi_env env, int32_t flags,
-    int32_t userId, std::vector<OHOS::AppExecFwk::ApplicationInfo> &appInfos)
+static ErrCode InnerGetApplicationInfos(int32_t flags, int32_t userId,
+    std::vector<ApplicationInfo> &appInfos)
 {
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
@@ -247,7 +243,7 @@ void GetApplicationInfoExec(napi_env env, void *data)
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
         return;
     }
-    asyncCallbackInfo->err = InnerGetApplicationInfo(asyncCallbackInfo->env, asyncCallbackInfo->bundleName,
+    asyncCallbackInfo->err = InnerGetApplicationInfo(asyncCallbackInfo->bundleName,
         asyncCallbackInfo->flags, asyncCallbackInfo->userId, asyncCallbackInfo->appInfo);
 }
 
@@ -258,7 +254,7 @@ void GetApplicationInfosExec(napi_env env, void *data)
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
         return;
     }
-    asyncCallbackInfo->err = InnerGetApplicationInfos(asyncCallbackInfo->env,
+    asyncCallbackInfo->err = InnerGetApplicationInfos(
         asyncCallbackInfo->flags, asyncCallbackInfo->userId, asyncCallbackInfo->appInfos);
 }
 
@@ -332,6 +328,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
         BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
+    int32_t defaultUserId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     for (size_t i = 0; i < args.GetMaxArgc(); i++) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, args[i], &valueType);
@@ -345,8 +342,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
             if (valueType == napi_number) {
                 CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
                 if (args.GetArgc() == ARGS_SIZE_TWO) {
-                    asyncCallbackInfo->userId =
-                        IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                    asyncCallbackInfo->userId = defaultUserId;
                 }
             } else {
                 APP_LOGE("param check error");
@@ -357,7 +353,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
             if (valueType == napi_number) {
                 CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
             } else if (valueType == napi_function) {
-                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                asyncCallbackInfo->userId = defaultUserId;
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
             } else {
                 APP_LOGE("param check error");
@@ -396,19 +392,20 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
         BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
+    int32_t defaultUserId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, args[i], &valueType);
         if ((i == ARGS_POS_ZERO) && (valueType == napi_number)) {
             CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
             if (args.GetArgc() == ARGS_SIZE_ONE) {
-                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                asyncCallbackInfo->userId = defaultUserId;
             }
         } else if (i == ARGS_POS_ONE) {
             if (valueType == napi_number) {
                 CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
             } else if (valueType == napi_function) {
-                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+                asyncCallbackInfo->userId = defaultUserId;
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
             } else {
                 APP_LOGE("param check error");
