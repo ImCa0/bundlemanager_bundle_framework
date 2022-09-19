@@ -402,12 +402,12 @@ ErrCode BundleMgrHost::HandleGetBundlePackInfo(MessageParcel &data, MessageParce
     int userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flag %{public}d", name.c_str(), flag);
     BundlePackInfo info;
-    bool ret = GetBundlePackInfo(name, flag, info, userId);
-    if (!reply.WriteBool(ret)) {
+    ErrCode ret = GetBundlePackInfo(name, flag, info, userId);
+    if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret) {
+    if (ret == ERR_OK) {
         if (!reply.WriteParcelable(&info)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -424,12 +424,12 @@ ErrCode BundleMgrHost::HandleGetBundlePackInfoWithIntFlags(MessageParcel &data, 
     int userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flags %{public}d", name.c_str(), flags);
     BundlePackInfo info;
-    bool ret = GetBundlePackInfo(name, flags, info, userId);
-    if (!reply.WriteBool(ret)) {
+    ErrCode ret = GetBundlePackInfo(name, flags, info, userId);
+    if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret) {
+    if (ret == ERR_OK) {
         if (!reply.WriteParcelable(&info)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -525,12 +525,12 @@ ErrCode BundleMgrHost::HandleGetNameForUid(MessageParcel &data, MessageParcel &r
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int uid = data.ReadInt32();
     std::string name;
-    bool ret = GetNameForUid(uid, name);
-    if (!reply.WriteBool(ret)) {
+    ErrCode ret = GetNameForUid(uid, name);
+    if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret) {
+    if (ret == ERR_OK) {
         if (!reply.WriteString(name)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -965,15 +965,16 @@ ErrCode BundleMgrHost::HandleGetLaunchWantForBundle(MessageParcel &data, Message
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
     APP_LOGI("name %{public}s", bundleName.c_str());
 
     Want want;
-    bool ret = GetLaunchWantForBundle(bundleName, want);
-    if (!reply.WriteBool(ret)) {
+    ErrCode ret = GetLaunchWantForBundle(bundleName, want, userId);
+    if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret) {
+    if (ret == ERR_OK) {
         if (!reply.WriteParcelable(&want)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1666,9 +1667,14 @@ ErrCode BundleMgrHost::HandleIsModuleRemovable(MessageParcel &data, MessageParce
     std::string moduleName = data.ReadString();
 
     APP_LOGD("bundleName %{public}s, moduleName %{public}s", bundleName.c_str(), moduleName.c_str());
-    bool ret = IsModuleRemovable(bundleName, moduleName);
-    if (!reply.WriteBool(ret)) {
-        APP_LOGE("write failed");
+    bool isRemovable = false;
+    ErrCode ret = IsModuleRemovable(bundleName, moduleName, isRemovable);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write ret failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!reply.WriteBool(isRemovable)) {
+        APP_LOGE("write isRemovable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1711,8 +1717,8 @@ ErrCode BundleMgrHost::HandleSetModuleUpgradeFlag(MessageParcel &data, MessagePa
     std::string moduleName = data.ReadString();
     int32_t upgradeFlag = data.ReadInt32();
     APP_LOGD("bundleName %{public}s, moduleName %{public}s", bundleName.c_str(), moduleName.c_str());
-    bool ret = SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
-    if (!reply.WriteBool(ret)) {
+    ErrCode ret = SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
+    if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
