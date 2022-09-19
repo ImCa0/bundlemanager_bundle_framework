@@ -340,7 +340,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
             }
         } else if (i == ARGS_SIZE_ONE) {
             if (valueType == napi_number) {
-                CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
+                CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags);
                 if (args.GetArgc() == ARGS_SIZE_TWO) {
                     asyncCallbackInfo->userId = defaultUserId;
                 }
@@ -351,7 +351,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
             }
         } else if (i == ARGS_SIZE_TWO) {
             if (valueType == napi_number) {
-                CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
+                CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId);
             } else if (valueType == napi_function) {
                 asyncCallbackInfo->userId = defaultUserId;
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -397,13 +397,13 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, args[i], &valueType);
         if ((i == ARGS_POS_ZERO) && (valueType == napi_number)) {
-            CommonFunc::ParseInt(env, asyncCallbackInfo->flags, args[i]);
+            CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags);
             if (args.GetArgc() == ARGS_SIZE_ONE) {
                 asyncCallbackInfo->userId = defaultUserId;
             }
         } else if (i == ARGS_POS_ONE) {
             if (valueType == napi_number) {
-                CommonFunc::ParseInt(env, asyncCallbackInfo->userId, args[i]);
+                CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId);
             } else if (valueType == napi_function) {
                 asyncCallbackInfo->userId = defaultUserId;
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
