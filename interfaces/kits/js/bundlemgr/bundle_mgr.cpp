@@ -1378,7 +1378,8 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfosCallbackInfo*)data;
+            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncApplicationInfosCallbackInfo *>data;
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetApplicationInfos(asyncCallbackInfo->env,
                                                                   asyncCallbackInfo->flags,
@@ -1387,7 +1388,8 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfosCallbackInfo*)data;
+            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncApplicationInfosCallbackInfo*>data;
             std::unique_ptr<AsyncApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
