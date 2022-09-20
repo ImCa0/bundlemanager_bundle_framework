@@ -14,6 +14,12 @@
  * limitations under the License.
  -->
 <configuration ver="2.0">
+  <target name="BmsBundleAppControlTest">
+  <preparer>
+      <option name="push" value="test_bundle/bmsThirdBundle1.hap -> /data/test/resource/bms/app_control/"
+        src="res" />
+    </preparer>
+  </target>
   <target name="BmsBundleResourceManagerTest">
   <preparer>
       <option name="push" value="test_bundle/resourceManagerTest.hap -> /data/test/resource/bms/resource_manager/"
@@ -55,6 +61,12 @@
   <target name="BmsBundleParserTest">
   <preparer>
       <option name="push" value="parse_bundle/new.hap -> /data/test/resource/bms/parse_bundle/" src="res" />
+    </preparer>
+  </target>
+  <target name="BmsBundleManagerTest">
+  <preparer>
+      <option name="push" value="test_bundle/bmsThirdBundle1.hap -> /data/test/resource/bms/bundle_manager/"
+        src="res" />
     </preparer>
   </target>
   <target name="BmsBundleInstallerTest">

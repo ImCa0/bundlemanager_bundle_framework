@@ -4270,6 +4270,90 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfosV9_0100, Function | MediumTest |
 }
 
 /**
+ * @tc.number: GetApplicationInfoV9_0100
+ * @tc.name: test GetApplicationInfoV9 proxy
+ * @tc.desc: 1.query ability infos
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfoV9_0100" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        EXPECT_EQ(bundleMgrProxy, nullptr);
+    }
+
+    ApplicationInfo appInfo;
+    auto ret = bundleMgrProxy->GetApplicationInfoV9(appName, GET_ABILITY_INFO_DEFAULT_V9, USERID, appInfo);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetApplicationInfoV9_0100" << std::endl;
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0100
+ * @tc.name: test GetApplicationInfoV9 proxy
+ * @tc.desc: 1.query ability infos failed by empty bundle name
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0200, Function | MediumTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        EXPECT_EQ(bundleMgrProxy, nullptr);
+    }
+
+    ApplicationInfo appInfo;
+    auto ret = bundleMgrProxy->GetApplicationInfoV9("", GET_ABILITY_INFO_DEFAULT_V9, USERID, appInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: GetApplicationInfosV9_0100
+ * @tc.name: test GetApplicationInfosV9 proxy
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfosV9_0100" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        EXPECT_EQ(bundleMgrProxy, nullptr);
+    }
+
+    std::vector<ApplicationInfo> appInfos;
+    auto ret = bundleMgrProxy->GetApplicationInfosV9(GET_ABILITY_INFO_DEFAULT_V9, USERID, appInfos);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetApplicationInfosV9_0100" << std::endl;
+}
+
+/**
  * @tc.number: QueryAllAbilityInfos_0100
  * @tc.name: test QueryAllAbilityInfos proxy
  * @tc.desc: 1.query all ability infos
@@ -4737,7 +4821,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetPermissionDef_0100, Function | SmallTest | Lev
     PermissionDef permissionDef;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     bool res = bundleMgrProxy->GetPermissionDef(PERMISSIONNAME, permissionDef);
-    EXPECT_TRUE(res);
+    EXPECT_FALSE(res);
 
 }
 
