@@ -595,7 +595,8 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
     APP_LOGD("callerToken : %{private}u", callerToken);
     AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
-    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
+    if ((tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE) ||
+        (tokenType == AccessToken::ATokenTypeEnum::TOKEN_SHELL)) {
         APP_LOGD("caller tokenType is native, verify success");
         return true;
     }
