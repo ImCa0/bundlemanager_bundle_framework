@@ -19,6 +19,7 @@
 #include <gtest/gtest.h>
 
 #include "app_log_wrapper.h"
+#include "app_control_proxy.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_proxy.h"
 #include "bundle_status_callback_host.h"
@@ -4012,7 +4013,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameForUid_0200, Function | MediumTest | Level
     if (result && stLevel_.BMSLevel > 1) {
         APP_LOGI("GetNameForUid_0200 success - cycle count: %{public}d", stLevel_.BMSLevel);
     }
-    EXPECT_TRUE(result);
+    EXPECT_FALSE(result);
     std::cout << "END GetNameForUid_0200" << std::endl;
 }
 
@@ -4894,5 +4895,69 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleUserMgr_0100, Function | SmallTest | Lev
         EXPECT_EQ(getBundleUserMgr, nullptr);
     }
 }
+
+/**
+ * @tc.number: AppInstallControlRule_0100
+ * @tc.name: test can not add app install control rule
+ * @tc.desc: 1.system run normally
+ *           2.AddAppInstallControlRule failed by empty appIds
+ *           3.DeleteAppInstallControlRule failed by empty appIds
+ *           4.GetAppInstallControlRule failed by empty appIds
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppInstallControlRule_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+
+    std::vector<std::string> appIds;
+    auto res = appControlProxy->AddAppInstallControlRule(appIds, AppInstallControlRuleType::DISALLOWED_UNINSTALL, USERID);
+    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    auto res1 = appControlProxy->DeleteAppInstallControlRule(appIds, USERID);
+    EXPECT_EQ(res1, ERR_INVALID_VALUE);
+    auto res2 = appControlProxy->DeleteAppInstallControlRule(AppInstallControlRuleType::ALLOWED_INSTALL, USERID);
+    EXPECT_EQ(res2, ERR_BUNDLE_MANAGER_APP_CONTROL_PERMISSION_DENIED);
+    auto res3 = appControlProxy->GetAppInstallControlRule(AppInstallControlRuleType::ALLOWED_INSTALL, USERID, appIds);
+    EXPECT_EQ(res3, ERR_BUNDLE_MANAGER_APP_CONTROL_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: AppInstallControlRule_0200
+ * @tc.name: test can not add app install control rule
+ * @tc.desc: 1.system run normally
+ *           2.AddAppInstallControlRule failed by wrong userId
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppInstallControlRule_0200, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+    std::vector<std::string> appIds;
+    appIds.push_back(APPID);
+    auto res = appControlProxy->AddAppInstallControlRule(appIds, AppInstallControlRuleType::ALLOWED_INSTALL, 1001);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: AppInstallControlRule_0300
+ * @tc.name: test can  add app install control rule
+ * @tc.desc: 1.system run normally
+ *           2.AddAppInstallControlRule success
+ *           3.DeleteAppInstallControlRule success
+ *           4.GetAppInstallControlRule success
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppInstallControlRule_0300, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+    std::vector<std::string> appIds;
+    seteuid(537);
+    appIds.push_back(APPID);
+    auto res = appControlProxy->AddAppInstallControlRule(appIds, AppInstallControlRuleType::ALLOWED_INSTALL, USERID);
+    auto res1 = appControlProxy->GetAppInstallControlRule(AppInstallControlRuleType::ALLOWED_INSTALL, USERID, appIds);
+    auto res2 = appControlProxy->DeleteAppInstallControlRule(appIds, USERID);
+    EXPECT_EQ(res, ERR_OK);
+    EXPECT_EQ(res1, ERR_OK);
+    EXPECT_EQ(res2, ERR_OK);
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
