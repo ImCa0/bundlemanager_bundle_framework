@@ -61,6 +61,17 @@ public:
     virtual bool GetApplicationInfo(
         const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo) override;
     /**
+     * @brief Obtains the ApplicationInfo based on a given bundle name.
+     * @param appName Indicates the application bundle name to be queried.
+     * @param flags Indicates the flag used to specify information contained
+     *             in the ApplicationInfo object that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfo Indicates the obtained ApplicationInfo object.
+     * @return Returns ERR_OK if the application is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode GetApplicationInfoV9(
+        const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo) override;
+    /**
      * @brief Obtains information about all installed applications of a specified user.
      * @param flag Indicates the flag used to specify information contained
      *             in the ApplicationInfo objects that will be returned.
@@ -79,6 +90,16 @@ public:
      * @return Returns true if the applications is successfully obtained; returns false otherwise.
      */
     virtual bool GetApplicationInfos(
+        int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos) override;
+    /**
+     * @brief Obtains information about all installed applications of a specified user.
+     * @param flags Indicates the flag used to specify information contained
+     *             in the ApplicationInfo objects that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfos Indicates all of the obtained ApplicationInfo objects.
+     * @return Returns ERR_OK if the applications is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode GetApplicationInfosV9(
         int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos) override;
     /**
      * @brief Obtains the BundleInfo based on a given bundle name.
@@ -100,16 +121,25 @@ public:
      */
     virtual bool GetBundleInfo(const std::string &bundleName,
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
-
+    /**
+     * @brief Obtains the BundleInfo based on a given bundle name.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfo Indicates the obtained BundleInfo object.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode GetBundleInfoV9(const std::string &bundleName,
+        int32_t flags, BundleInfo &bundleInfo, int32_t userId) override;
     /**
      * @brief Obtains the BundlePackInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
      * @param BundlePackInfo Indicates the obtained BundlePackInfo object.
      * @param userId Indicates the user ID.
-     * @return Returns true if the BundlePackInfo is successfully obtained; returns false otherwise.
+     * @return Returns ERR_OK if the BundlePackInfo is successfully obtained; returns other ErrCode otherwise.
      */
-    virtual bool GetBundlePackInfo(const std::string &bundleName, const BundlePackFlag flag,
+    virtual ErrCode GetBundlePackInfo(const std::string &bundleName, const BundlePackFlag flag,
         BundlePackInfo &bundlePackInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
 
     /**
@@ -118,9 +148,9 @@ public:
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
      * @param BundlePackInfo Indicates the obtained BundlePackInfo object.
      * @param userId Indicates the user ID.
-     * @return Returns true if the BundlePackInfo is successfully obtained; returns false otherwise.
+     * @return Returns ERR_OK if the BundlePackInfo is successfully obtained; returns other ErrCode otherwise.
      */
-    virtual bool GetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo,
+    virtual ErrCode GetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
 
     /**
@@ -159,9 +189,9 @@ public:
      * @brief Obtains the formal name associated with the given UID.
      * @param uid Indicates the uid.
      * @param name Indicates the obtained formal name.
-     * @return Returns true if the formal name is successfully obtained; returns false otherwise.
+     * @return Returns ERR_OK if execute success; returns errCode otherwise.
      */
-    virtual bool GetNameForUid(const int uid, std::string &name) override;
+    virtual ErrCode GetNameForUid(const int uid, std::string &name) override;
     /**
      * @brief Obtains an array of all group IDs associated with a specified bundle.
      * @param bundleName Indicates the bundle name.
@@ -325,10 +355,11 @@ public:
      * @param bundleName Indicates the bundle name.
      * @param moduleName Indicates the module name.
      * @param abilityName Indicates the ability name.
-     * @return Returns the label of the ability if exist; returns empty string otherwise.
+     * @param label Indicates the obtained label.
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
-    virtual std::string GetAbilityLabel(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName) override;
+    virtual ErrCode GetAbilityLabel(const std::string &bundleName, const std::string &moduleName,
+        const std::string &abilityName, std::string &label) override;
     /**
      * @brief Obtains information about an application bundle contained in an ohos Ability Package (HAP).
      * @param hapFilePath Indicates the absolute file path of the HAP.
@@ -346,6 +377,15 @@ public:
      * @return Returns true if the BundleInfo is successfully obtained; returns false otherwise.
      */
     virtual bool GetBundleArchiveInfo(
+        const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo) override;
+    /**
+     * @brief Obtains information about an application bundle contained in an ohos Ability Package (HAP).
+     * @param hapFilePath Indicates the absolute file path of the HAP.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfo Indicates the obtained BundleInfo object.
+     * @return Returns ERR_OK if this function is successfully called; returns errCode otherwise.
+     */
+    virtual ErrCode GetBundleArchiveInfoV9(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo) override;
     /**
      * @brief Obtain the HAP module info of a specific ability.
@@ -367,9 +407,11 @@ public:
      * @brief Obtains the Want for starting the main ability of an application based on the given bundle name.
      * @param bundleName Indicates the bundle name.
      * @param want Indicates the obtained launch Want object.
-     * @return Returns true if the launch Want object is successfully obtained; returns false otherwise.
+     * @param userId Indicates the userId.
+     * @return Returns ERR_OK if this function is successfully called; returns errCode otherwise.
      */
-    virtual bool GetLaunchWantForBundle(const std::string &bundleName, Want &want) override;
+    virtual ErrCode GetLaunchWantForBundle(
+        const std::string &bundleName, Want &want, int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
      * @brief Checks whether the publickeys of two bundles are the same.
      * @param firstBundleName Indicates the first bundle name.
@@ -385,7 +427,7 @@ public:
      * @param permissionDef Indicates the object containing detailed information about the given ohos permission.
      * @return Returns true if the PermissionDef object is successfully obtained; returns false otherwise.
      */
-    virtual bool GetPermissionDef(const std::string &permissionName, PermissionDef &permissionDef) override;
+    virtual ErrCode GetPermissionDef(const std::string &permissionName, PermissionDef &permissionDef) override;
     /**
      * @brief Checks whether the system has a specified capability.
      * @param capName Indicates the name of the system feature to check.
@@ -408,9 +450,9 @@ public:
      * @param bundleName Indicates the bundle name of the application whose cache data is to be cleared.
      * @param cleanCacheCallback Indicates the callback to be invoked for returning the operation result.
      * @param userId description the user id.
-     * @return Returns true if this function is successfully called; returns false otherwise.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
      */
-    virtual bool CleanBundleCacheFiles(
+    virtual ErrCode CleanBundleCacheFiles(
         const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
@@ -451,34 +493,36 @@ public:
     /**
      * @brief Checks whether a specified application is enabled.
      * @param bundleName Indicates the bundle name of the application.
-     * @return Returns true if the application is enabled; returns false otherwise.
+     * @param isEnable Indicates the application status is enabled.
+     * @return Returns result of the operation.
      */
-    virtual bool IsApplicationEnabled(const std::string &bundleName) override;
+    virtual ErrCode IsApplicationEnabled(const std::string &bundleName, bool &isEnable) override;
     /**
      * @brief Sets whether to enable a specified application.
      * @param bundleName Indicates the bundle name of the application.
      * @param isEnable Specifies whether to enable the application.
      *                 The value true means to enable it, and the value false means to disable it.
      * @param userId description the user id.
-     * @return Returns true if the application is enabled; returns false otherwise.
+     * @return Returns result of the operation.
      */
-    virtual bool SetApplicationEnabled(const std::string &bundleName, bool isEnable,
+    virtual ErrCode SetApplicationEnabled(const std::string &bundleName, bool isEnable,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
      * @brief Sets whether to enable a specified ability through the proxy object.
      * @param abilityInfo Indicates information about the ability to check.
-     * @return Returns true if the ability is enabled; returns false otherwise.
+     * @param isEnable Indicates the ability status is enabled.
+     * @return Returns result of the operation.
      */
-    virtual bool IsAbilityEnabled(const AbilityInfo &abilityInfo) override;
+    virtual ErrCode IsAbilityEnabled(const AbilityInfo &abilityInfo, bool &isEnable) override;
     /**
      * @brief Sets whether to enable a specified ability through the proxy object.
      * @param abilityInfo Indicates information about the ability.
      * @param isEnabled Specifies whether to enable the ability.
      *                 The value true means to enable it, and the value false means to disable it.
      * @param userId description the user id.
-     * @return Returns true if the ability is enabled; returns false otherwise.
+     * @return Returns result of the operation.
      */
-    virtual bool SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled,
+    virtual ErrCode SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
      * @brief Obtains the interface used to install and uninstall bundles.
@@ -623,9 +667,11 @@ public:
      * @brief Obtains the value of isRemovable based on a given bundle name and module name.
      * @param bundleName Indicates the bundle name to be queried.
      * @param moduleName Indicates the module name to be queried.
-     * @return Returns true if the isRemovable is successfully obtained; returns false otherwise.
+     * @param isRemovable Indicates the module whether is removable.
+     * @return Returns ERR_OK if the isRemovable is successfully obtained; returns other ErrCode otherwise.
      */
-    virtual bool IsModuleRemovable(const std::string &bundleName, const std::string &moduleName) override;
+    virtual ErrCode IsModuleRemovable(const std::string &bundleName, const std::string &moduleName,
+        bool &isRemovable) override;
     /**
      * @brief Sets whether to enable isRemovable based on a given bundle name and module name.
      * @param bundleName Indicates the bundle name to be queried.
@@ -659,9 +705,9 @@ public:
      * @param moduleName Indicates the module name to be queried.
      * @param isEnable Specifies whether to enable the upgradeFlag of InnerModuleInfo.
      *                 The value true means to enable it, and the value false means to disable it
-     * @return Returns true if the UpgradeFlag is successfully obtained; returns false otherwise.
+     * @return Returns ERR_OK if the UpgradeFlag is successfully obtained; returns other ErrCode otherwise.
      */
-    virtual bool SetModuleUpgradeFlag(
+    virtual ErrCode SetModuleUpgradeFlag(
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
     virtual ErrCode GetSandboxBundleInfo(
         const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info) override;
@@ -724,8 +770,9 @@ private:
     void CleanBundleCacheTask(const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback,
         const std::shared_ptr<BundleDataMgr> &dataMgr, int32_t userId);
     void NotifyBundleStatus(const NotifyBundleEvents &installRes);
-    bool GetBundleArchiveInfoBySandBoxPath(const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo);
-    
+    ErrCode GetBundleArchiveInfoBySandBoxPath(
+        const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo, bool fromV9 = false);
+
 private:
     std::shared_ptr<BMSEventHandler> handler_;
     const std::string BUNDLE_MGR_THREAD = "bundle_mgr_thread";

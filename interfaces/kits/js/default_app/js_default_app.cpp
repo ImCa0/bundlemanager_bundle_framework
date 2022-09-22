@@ -41,10 +41,8 @@ constexpr size_t ARGS_SIZE_THREE = 3;
 constexpr int32_t NAPI_RETURN_ONE = 1;
 }
 
-DefaultAppInfo::DefaultAppInfo(napi_env napiEnv)
-{
-    env = napiEnv;
-}
+DefaultAppInfo::DefaultAppInfo(napi_env napiEnv) : env(napiEnv)
+{}
 
 DefaultAppInfo::~DefaultAppInfo()
 {
@@ -253,7 +251,13 @@ static bool InnerIsDefaultApplication(napi_env env, const std::string& type)
         APP_LOGE("defaultAppProxy is null.");
         return false;
     }
-    return defaultAppProxy->IsDefaultApplication(type);
+    bool isDefaultApp = false;
+    ErrCode ret = defaultAppProxy->IsDefaultApplication(type, isDefaultApp);
+    APP_LOGD("IsDefaultApplication ErrCode : %{public}d", ret);
+    if (ret == ERR_OK) {
+        return isDefaultApp;
+    }
+    return false;
 }
 
 static bool InnerGetDefaultApplication(napi_env env, int32_t userId, const std::string& type, BundleInfo& bundleInfo)
@@ -263,7 +267,9 @@ static bool InnerGetDefaultApplication(napi_env env, int32_t userId, const std::
         APP_LOGE("defaultAppProxy is null.");
         return false;
     }
-    return defaultAppProxy->GetDefaultApplication(userId, type, bundleInfo);
+    ErrCode ret = defaultAppProxy->GetDefaultApplication(userId, type, bundleInfo);
+    APP_LOGD("GetDefaultApplication ErrCode : %{public}d", ret);
+    return ret == ERR_OK;
 }
 
 static bool InnerSetDefaultApplication(napi_env env, int32_t userId, const std::string& type, const Want& want)
@@ -273,7 +279,9 @@ static bool InnerSetDefaultApplication(napi_env env, int32_t userId, const std::
         APP_LOGE("defaultAppProxy is null.");
         return false;
     }
-    return defaultAppProxy->SetDefaultApplication(userId, type, want);
+    ErrCode ret = defaultAppProxy->SetDefaultApplication(userId, type, want);
+    APP_LOGD("SetDefaultApplication ErrCode : %{public}d", ret);
+    return ret == ERR_OK;
 }
 
 static bool InnerResetDefaultApplication(napi_env env, int32_t userId, const std::string& type)
@@ -283,7 +291,9 @@ static bool InnerResetDefaultApplication(napi_env env, int32_t userId, const std
         APP_LOGE("defaultAppProxy is null.");
         return false;
     }
-    return defaultAppProxy->ResetDefaultApplication(userId, type);
+    ErrCode ret = defaultAppProxy->ResetDefaultApplication(userId, type);
+    APP_LOGD("ResetDefaultApplication ErrCode : %{public}d", ret);
+    return ret == ERR_OK;
 }
 
 napi_value IsDefaultApplication(napi_env env, napi_callback_info info)
@@ -332,13 +342,13 @@ napi_value IsDefaultApplication(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             if (asyncCallbackInfo->errCode == NO_ERROR) {
                 asyncCallbackInfo->result = InnerIsDefaultApplication(env, asyncCallbackInfo->type);
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             std::unique_ptr<DefaultAppInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->errCode != NO_ERROR) {
@@ -426,14 +436,14 @@ napi_value GetDefaultApplication(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             if (asyncCallbackInfo->errCode == NO_ERROR) {
                 asyncCallbackInfo->result = InnerGetDefaultApplication(env, asyncCallbackInfo->userId,
                     asyncCallbackInfo->type, asyncCallbackInfo->bundleInfo);
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             std::unique_ptr<DefaultAppInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->errCode != NO_ERROR) {
@@ -529,14 +539,14 @@ napi_value SetDefaultApplication(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             if (asyncCallbackInfo->errCode == NO_ERROR) {
                 asyncCallbackInfo->result = InnerSetDefaultApplication(env, asyncCallbackInfo->userId,
                     asyncCallbackInfo->type, asyncCallbackInfo->want);
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             std::unique_ptr<DefaultAppInfo> callbackPtr {asyncCallbackInfo};
             if (asyncCallbackInfo->errCode == NO_ERROR && !asyncCallbackInfo->result) {
                 asyncCallbackInfo->errCode = EXECUTE_ERROR;
@@ -623,14 +633,14 @@ napi_value ResetDefaultApplication(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             if (asyncCallbackInfo->errCode == NO_ERROR) {
                 asyncCallbackInfo->result = InnerResetDefaultApplication(env, asyncCallbackInfo->userId,
                     asyncCallbackInfo->type);
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            DefaultAppInfo *asyncCallbackInfo = (DefaultAppInfo *)data;
+            DefaultAppInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppInfo *>(data);
             std::unique_ptr<DefaultAppInfo> callbackPtr {asyncCallbackInfo};
             if (asyncCallbackInfo->errCode == NO_ERROR && !asyncCallbackInfo->result) {
                 asyncCallbackInfo->errCode = EXECUTE_ERROR;

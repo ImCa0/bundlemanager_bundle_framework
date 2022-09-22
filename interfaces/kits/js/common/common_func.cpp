@@ -42,6 +42,13 @@ constexpr const char* ACTION = "action";
 constexpr const char* ENTITIES = "entities";
 constexpr const char* FLAGS = "flags";
 constexpr const char* DEVICE_ID = "deviceId";
+constexpr const char* NAME = "name";
+constexpr const char* IS_VISIBLE = "isVisible";
+constexpr const char* PERMISSIONS = "permissions";
+constexpr const char* META_DATA = "metadata";
+constexpr const char* ENABLED = "enabled";
+constexpr const char* READ_PERMISSION = "readPermission";
+constexpr const char* WRITE_PERMISSION = "writePermission";
 constexpr const char* LABEL = "label";
 constexpr const char* LABEL_ID = "labelId";
 constexpr const char* DESCRIPTION = "description";
@@ -61,7 +68,7 @@ napi_value CommonFunc::WrapVoidToJS(napi_env env)
     return result;
 }
 
-napi_value CommonFunc::ParseInt(napi_env env, int &param, napi_value args)
+napi_value CommonFunc::ParseInt(napi_env env, napi_value args, int32_t &param)
 {
     napi_valuetype valuetype = napi_undefined;
     NAPI_CALL(env, napi_typeof(env, args, &valuetype));
@@ -81,6 +88,122 @@ napi_value CommonFunc::ParseInt(napi_env env, int &param, napi_value args)
         return nullptr;
     }
     return result;
+}
+
+bool CommonFunc::ParsePropertyArray(napi_env env, napi_value args, const std::string &propertyName,
+    std::vector<napi_value> &valueVec)
+{
+    napi_valuetype type = napi_undefined;
+    NAPI_CALL_BASE(env, napi_typeof(env, args, &type), false);
+    if (type != napi_object) {
+        APP_LOGE("args is not an object!");
+        return false;
+    }
+
+    bool hasKey = false;
+    napi_has_named_property(env, args, propertyName.c_str(), &hasKey);
+    if (!hasKey) {
+        APP_LOGW("%{public}s is not existed", propertyName.c_str());
+        return true;
+    }
+    napi_value property = nullptr;
+    napi_status status = napi_get_named_property(env, args, propertyName.c_str(), &property);
+    if (status != napi_ok) {
+        APP_LOGE("napi get named hashParams property error!");
+        return false;
+    }
+    bool isArray = false;
+    NAPI_CALL_BASE(env, napi_is_array(env, property, &isArray), false);
+    if (!isArray) {
+        APP_LOGE("hashParams is not array!");
+        return false;
+    }
+    uint32_t arrayLength = 0;
+    NAPI_CALL_BASE(env, napi_get_array_length(env, property, &arrayLength), false);
+    APP_LOGD("ParseHashParams property is array, length=%{public}ud", arrayLength);
+
+    napi_value valueAry = 0;
+    for (uint32_t j = 0; j < arrayLength; j++) {
+        NAPI_CALL_BASE(env, napi_get_element(env, property, j, &valueAry), false);
+        valueVec.emplace_back(valueAry);
+    }
+    return true;
+}
+
+bool CommonFunc::ParseStringPropertyFromObject(napi_env env, napi_value args, const std::string &propertyName,
+    bool isNecessary, std::string &value)
+{
+    napi_valuetype type = napi_undefined;
+        NAPI_CALL_BASE(env, napi_typeof(env, args, &type), false);
+        if (type != napi_object) {
+            APP_LOGE("args is not an object!");
+            return false;
+        }
+        bool hasKey = false;
+        napi_has_named_property(env, args, propertyName.c_str(), &hasKey);
+        if (!hasKey) {
+            if (isNecessary) {
+                APP_LOGE("%{public}s is not existed", propertyName.c_str());
+                return false;
+            }
+            return true;
+        }
+        napi_value property = nullptr;
+        napi_status status = napi_get_named_property(env, args, propertyName.c_str(), &property);
+        if (status != napi_ok) {
+            APP_LOGE("napi get named %{public}s property error!", propertyName.c_str());
+            return false;
+        }
+        napi_typeof(env, property, &type);
+        if (type != napi_string) {
+            APP_LOGE("property type incorrect!");
+            return false;
+        }
+        if (property == nullptr) {
+            APP_LOGE("property is nullptr!");
+            return false;
+        }
+        if (!CommonFunc::ParseString(env, property, value)) {
+            APP_LOGE("parse string failed");
+            return false;
+        }
+        return true;
+}
+
+bool CommonFunc::ParsePropertyFromObject(napi_env env, napi_value args, const PropertyInfo &propertyInfo,
+    napi_value &property)
+{
+    napi_valuetype type = napi_undefined;
+    NAPI_CALL_BASE(env, napi_typeof(env, args, &type), false);
+    if (type != napi_object) {
+        APP_LOGE("args is not an object!");
+        return false;
+    }
+    bool hasKey = false;
+    napi_has_named_property(env, args, propertyInfo.propertyName.c_str(), &hasKey);
+    if (!hasKey) {
+        if (propertyInfo.isNecessary) {
+            APP_LOGE("%{public}s is not existed", propertyInfo.propertyName.c_str());
+            return false;
+        }
+        return true;
+    }
+
+    napi_status status = napi_get_named_property(env, args, propertyInfo.propertyName.c_str(), &property);
+    if (status != napi_ok) {
+        APP_LOGE("napi get named %{public}s property error!", propertyInfo.propertyName.c_str());
+        return false;
+    }
+    napi_typeof(env, property, &type);
+    if (type != propertyInfo.propertyType) {
+        APP_LOGE("property type incorrect!");
+        return false;
+    }
+    if (property == nullptr) {
+        APP_LOGE("property is nullptr");
+        return false;
+    }
+    return true;
 }
 
 bool CommonFunc::ParseString(napi_env env, napi_value value, std::string& result)
@@ -105,6 +228,42 @@ bool CommonFunc::ParseString(napi_env env, napi_value value, std::string& result
     return true;
 }
 
+bool CommonFunc::ParseAbilityInfo(napi_env env, napi_value param, AbilityInfo& abilityInfo)
+{
+    napi_valuetype valueType;
+    NAPI_CALL_BASE(env, napi_typeof(env, param, &valueType), false);
+    if (valueType != napi_object) {
+        APP_LOGE("ParseAbilityInfo type mismatch!");
+        return false;
+    }
+
+    napi_value prop = nullptr;
+    // parse bundleName
+    napi_get_named_property(env, param, "bundleName", &prop);
+    std::string bundleName;
+    if (!ParseString(env, prop, bundleName)) {
+        return false;
+    }
+    abilityInfo.bundleName = bundleName;
+
+    // parse moduleName
+    napi_get_named_property(env, param, "moduleName", &prop);
+    std::string moduleName;
+    if (!ParseString(env, prop, moduleName)) {
+        return false;
+    }
+    abilityInfo.moduleName = moduleName;
+
+    // parse abilityName
+    napi_get_named_property(env, param, "name", &prop);
+    std::string abilityName;
+    if (!ParseString(env, prop, abilityName)) {
+        return false;
+    }
+    abilityInfo.name = abilityName;
+    return true;
+}
+
 sptr<IBundleMgr> CommonFunc::GetBundleMgr()
 {
     if (bundleMgr_ == nullptr) {
@@ -126,6 +285,16 @@ sptr<IBundleMgr> CommonFunc::GetBundleMgr()
         }
     }
     return bundleMgr_;
+}
+
+sptr<IBundleInstaller> CommonFunc::GetBundleInstaller()
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return nullptr;
+    }
+    return iBundleMgr->GetBundleInstaller();
 }
 
 std::string CommonFunc::GetStringFromNAPI(napi_env env, napi_value value)
@@ -258,17 +427,19 @@ ErrCode CommonFunc::ConvertErrCode(ErrCode nativeErrCode)
 {
     switch (nativeErrCode) {
         case ERR_OK:
-            return NO_ERROR;
-        case ERR_BUNDLE_MANAGER_QUERY_INVALID_USER_ID:
-            return INVALID_USER_ID;
-        case ERR_BUNDLE_MANAGER_QUERY_BUNDLE_NOT_EXIST:
-            return BUNDLE_NOT_EXIST;
-        case ERR_BUNDLE_MANAGER_QUERY_ABILITY_NOT_EXIST:
-            return ABILITY_NOT_EXIST;
-        case ERR_BUNDLE_MANAGER_QUERY_PERMISSION_DENIED:
-            return PERMISSION_DENIED_ERROR;
+            return SUCCESS;
+        case ERR_BUNDLE_MANAGER_INVALID_USER_ID:
+            return ERROR_INVALID_USER_ID;
+        case ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST:
+            return ERROR_BUNDLE_NOT_EXIST;
+        case ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST:
+            return ERROR_MODULE_NOT_EXIST;
+        case ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST:
+            return ERROR_ABILITY_NOT_EXIST;
+        case ERR_BUNDLE_MANAGER_PERMISSION_DENIED:
+            return ERROR_PERMISSION_DENIED_ERROR;
         default:
-            return INTERNAL_ERROR;
+            return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
 }
 
@@ -375,7 +546,7 @@ void CommonFunc::ConvertMetadata(napi_env env, const Metadata &metadata, napi_va
 {
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, metadata.name.c_str(), NAPI_AUTO_LENGTH, &nName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "name", nName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, NAME, nName));
 
     napi_value nValue;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, metadata.value.c_str(), NAPI_AUTO_LENGTH, &nValue));
@@ -410,7 +581,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
 
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, abilityInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "name", nName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, NAME, nName));
 
     napi_value nLabel;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, abilityInfo.label.c_str(), NAPI_AUTO_LENGTH, &nLabel));
@@ -444,7 +615,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
 
     napi_value nVisible;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, abilityInfo.visible, &nVisible));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "isVisible", nVisible));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, IS_VISIBLE, nVisible));
 
     napi_value nType;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(abilityInfo.type), &nType));
@@ -459,24 +630,25 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "launchType", nLaunchType));
 
     napi_value nPermissions;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nPermissions));
-    for (size_t idx = 0; idx < abilityInfo.permissions.size(); ++idx) {
+    size_t size = abilityInfo.permissions.size();
+    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nPermissions));
+    for (size_t idx = 0; idx < size; ++idx) {
         napi_value nPermission;
         NAPI_CALL_RETURN_VOID(
             env, napi_create_string_utf8(env, abilityInfo.permissions[idx].c_str(), NAPI_AUTO_LENGTH, &nPermission));
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermissions, idx, nPermission));
     }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "permissions", nPermissions));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, PERMISSIONS, nPermissions));
 
     napi_value nReadPermission;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, abilityInfo.readPermission.c_str(), NAPI_AUTO_LENGTH, &nReadPermission));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "readPermission", nReadPermission));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, READ_PERMISSION, nReadPermission));
 
     napi_value nWritePermission;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, abilityInfo.writePermission.c_str(), NAPI_AUTO_LENGTH, &nWritePermission));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "writePermission", nWritePermission));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, WRITE_PERMISSION, nWritePermission));
 
     napi_value nUri;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, abilityInfo.uri.c_str(), NAPI_AUTO_LENGTH, &nUri));
@@ -493,7 +665,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "deviceTypes", nDeviceTypes));
     // ConvertApplicationInfo
     napi_value nMetadata;
-    size_t size = abilityInfo.metadata.size();
+    size = abilityInfo.metadata.size();
     NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nMetadata));
     for (size_t index = 0; index < size; ++index) {
         napi_value nMetaData;
@@ -501,11 +673,11 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
         ConvertMetadata(env, abilityInfo.metadata[index], nMetaData);
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, index, nMetaData));
     }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "metadata", nMetadata));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, META_DATA, nMetadata));
 
     napi_value nEnabled;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, abilityInfo.enabled, &nEnabled));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "enabled", nEnabled));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, ENABLED, nEnabled));
 
     napi_value nSupportWindowModes;
     size = abilityInfo.windowModes.size();
@@ -522,6 +694,287 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nWindowSize));
     ConvertWindowSize(env, abilityInfo, nWindowSize);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "windowSize", nWindowSize));
+}
+
+void CommonFunc::ConvertExtensionInfos(napi_env env, const std::vector<ExtensionAbilityInfo> &extensionInfos,
+    napi_value value)
+{
+    for (size_t index = 0; index < extensionInfos.size(); ++index) {
+        napi_value objExtensionInfo = nullptr;
+        napi_create_object(env, &objExtensionInfo);
+        ConvertExtensionInfo(env, extensionInfos[index], objExtensionInfo);
+        napi_set_element(env, value, index, objExtensionInfo);
+    }
+}
+
+void CommonFunc::ConvertStringArrays(napi_env env, const std::vector<std::string> &strs, napi_value value)
+{
+    for (size_t index = 0; index < strs.size(); ++index) {
+        napi_value nStr;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, strs[index].c_str(), NAPI_AUTO_LENGTH, &nStr));
+        napi_set_element(env, value, index, nStr);
+    }
+}
+
+void CommonFunc::ConvertExtensionInfo(napi_env env, const ExtensionAbilityInfo &extensionInfo,
+    napi_value objExtensionInfo)
+{
+    napi_value nBundleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, extensionInfo.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, BUNDLE_NAME, nBundleName));
+
+    napi_value nModuleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, extensionInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, MODULE_NAME, nModuleName));
+
+    napi_value nName;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, extensionInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, NAME, nName));
+
+    napi_value nLabelId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, extensionInfo.labelId, &nLabelId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, LABEL_ID, nLabelId));
+
+    napi_value nDescriptionId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, extensionInfo.descriptionId, &nDescriptionId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, DESCRIPTION_ID, nDescriptionId));
+
+    napi_value nIconId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, extensionInfo.iconId, &nIconId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, ICON_ID, nIconId));
+
+    napi_value nVisible;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, extensionInfo.visible, &nVisible));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, IS_VISIBLE, nVisible));
+
+    napi_value nExtensionAbilityType;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_int32(env, static_cast<int32_t>(extensionInfo.type), &nExtensionAbilityType));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_set_named_property(env, objExtensionInfo, "extensionAbilityType", nExtensionAbilityType));
+
+    napi_value nPermissions;
+    size_t size = extensionInfo.permissions.size();
+    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nPermissions));
+    for (size_t i = 0; i < size; ++i) {
+        napi_value permission;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, extensionInfo.permissions[i].c_str(), NAPI_AUTO_LENGTH, &permission));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermissions, i, permission));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, PERMISSIONS, nPermissions));
+    // ConvertApplicationInfo
+    napi_value nMetadata;
+    size = extensionInfo.metadata.size();
+    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nMetadata));
+    for (size_t i = 0; i < size; ++i) {
+        napi_value nMetaData;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));
+        ConvertMetadata(env, extensionInfo.metadata[i], nMetaData);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nMetadata, i, nMetaData));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, META_DATA, nMetadata));
+
+    napi_value nEnabled;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, extensionInfo.enabled, &nEnabled));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, ENABLED, nEnabled));
+
+    napi_value nReadPermission;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, extensionInfo.readPermission.c_str(), NAPI_AUTO_LENGTH, &nReadPermission));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, READ_PERMISSION, nReadPermission));
+
+    napi_value nWritePermission;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, extensionInfo.writePermission.c_str(), NAPI_AUTO_LENGTH, &nWritePermission));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objExtensionInfo, WRITE_PERMISSION, nWritePermission));
+}
+
+
+void CommonFunc::ConvertResource(napi_env env, const Resource &resource, napi_value objResource)
+{
+    napi_value nBundleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, resource.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objResource, BUNDLE_NAME, nBundleName));
+
+    napi_value nModuleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, resource.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objResource, MODULE_NAME, nModuleName));
+
+    napi_value nId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, resource.id, &nId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objResource, "id", nId));
+}
+
+void CommonFunc::ConvertModuleInfo(napi_env env, const ModuleInfo &moduleInfo, napi_value objMoudleInfo)
+{
+    napi_value nModuleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, moduleInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objMoudleInfo, MODULE_NAME, nModuleName));
+
+    napi_value nModuleSourceDir;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, moduleInfo.moduleSourceDir.c_str(), NAPI_AUTO_LENGTH, &nModuleSourceDir));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objMoudleInfo, "moduleSourceDir", nModuleSourceDir));
+}
+
+void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const ApplicationInfo &appInfo)
+{
+    napi_value nName;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, NAME, nName));
+    APP_LOGI("ConvertApplicationInfo name=%{public}s.", appInfo.name.c_str());
+
+    napi_value nDescription;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, appInfo.description.c_str(), NAPI_AUTO_LENGTH, &nDescription));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, DESCRIPTION, nDescription));
+
+    napi_value nDescriptionId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.descriptionId, &nDescriptionId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, DESCRIPTION_ID, nDescriptionId));
+
+    napi_value nEnabled;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.enabled, &nEnabled));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, ENABLED, nEnabled));
+
+    napi_value nLabel;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.label.c_str(), NAPI_AUTO_LENGTH, &nLabel));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, LABEL, nLabel));
+
+    napi_value nLabelId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.labelId, &nLabelId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, LABEL_ID, nLabelId));
+
+    napi_value nIconPath;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.iconPath.c_str(), NAPI_AUTO_LENGTH, &nIconPath));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, ICON, nIconPath));
+
+    napi_value nIconId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.iconId, &nIconId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, ICON_ID, nIconId));
+
+    napi_value nProcess;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.process.c_str(), NAPI_AUTO_LENGTH, &nProcess));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "process", nProcess));
+
+    napi_value nModuleSourceDirs;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nModuleSourceDirs));
+    for (size_t idx = 0; idx < appInfo.moduleSourceDirs.size(); idx++) {
+        napi_value nModuleSourceDir;
+        NAPI_CALL_RETURN_VOID(env,
+            napi_create_string_utf8(env, appInfo.moduleSourceDirs[idx].c_str(), NAPI_AUTO_LENGTH, &nModuleSourceDir));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nModuleSourceDirs, idx, nModuleSourceDir));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "moduleSourceDirs", nModuleSourceDirs));
+
+    napi_value nPermissions;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nPermissions));
+    for (size_t idx = 0; idx < appInfo.permissions.size(); idx++) {
+        napi_value nPermission;
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, appInfo.permissions[idx].c_str(), NAPI_AUTO_LENGTH, &nPermission));
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermissions, idx, nPermission));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, PERMISSIONS, nPermissions));
+
+    napi_value nModuleInfos;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nModuleInfos));
+    for (size_t idx = 0; idx < appInfo.moduleInfos.size(); idx++) {
+        napi_value objModuleInfos;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objModuleInfos));
+        ConvertModuleInfo(env, appInfo.moduleInfos[idx], objModuleInfos);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nModuleInfos, idx, objModuleInfos));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "modulesInfo", nModuleInfos));
+
+    napi_value nEntryDir;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, appInfo.entryDir.c_str(), NAPI_AUTO_LENGTH, &nEntryDir));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "entryDir", nEntryDir));
+
+    napi_value nCodePath;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, appInfo.codePath.c_str(), NAPI_AUTO_LENGTH, &nCodePath));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "codePath", nCodePath));
+
+    napi_value nMetaData;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));
+    for (const auto &item : appInfo.metadata) {
+        napi_value nmetaDataArray;
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nmetaDataArray));
+        for (size_t j = 0; j < item.second.size(); j++) {
+            napi_value nmetaData;
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nmetaData));
+            ConvertMetadata(env, item.second[j], nmetaData);
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nmetaDataArray, j, nmetaData));
+        }
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nMetaData, item.first.c_str(), nmetaDataArray));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, META_DATA, nMetaData));
+
+    napi_value nRemovable;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.removable, &nRemovable));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "removable", nRemovable));
+
+    napi_value nAccessTokenId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, appInfo.accessTokenId, &nAccessTokenId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "accessTokenId", nAccessTokenId));
+
+    napi_value nUid;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.uid, &nUid));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "uid", nUid));
+
+    napi_value nIconResource;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nIconResource));
+    ConvertResource(env, appInfo.iconResource, nIconResource);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "iconResource", nIconResource));
+
+    napi_value nLabelResource;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nLabelResource));
+    ConvertResource(env, appInfo.labelResource, nLabelResource);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "labelResource", nLabelResource));
+
+    napi_value nDescriptionResource;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nDescriptionResource));
+    ConvertResource(env, appInfo.descriptionResource, nDescriptionResource);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "descriptionResource", nDescriptionResource));
+
+    napi_value nAppDistributionType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.appDistributionType.c_str(), NAPI_AUTO_LENGTH,
+        &nAppDistributionType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "appDistributionType", nAppDistributionType));
+
+    napi_value nAppProvisionType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.appProvisionType.c_str(), NAPI_AUTO_LENGTH,
+        &nAppProvisionType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "appProvisionType", nAppProvisionType));
+}
+
+void CommonFunc::ConvertPermissionDef(napi_env env, napi_value result, const PermissionDef &permissionDef)
+{
+    napi_value nPermissionName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, permissionDef.permissionName.c_str(), NAPI_AUTO_LENGTH, &nPermissionName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "permissionName", nPermissionName));
+
+    napi_value nGrantMode;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.grantMode, &nGrantMode));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "grantMode", nGrantMode));
+
+    napi_value nLabelId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.labelId, &nLabelId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "labelId", nLabelId));
+
+    napi_value nDescriptionId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.descriptionId, &nDescriptionId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "descriptionId", nDescriptionId));
 }
 }
 }

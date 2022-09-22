@@ -29,15 +29,33 @@
 namespace OHOS {
 namespace AppExecFwk {
 using Want = OHOS::AAFwk::Want;
+
+struct PropertyInfo {
+    const std::string propertyName;
+    bool isNecessary = false;
+    napi_valuetype propertyType = napi_undefined;
+};
+
 class CommonFunc {
 public:
 static napi_value WrapVoidToJS(napi_env env);
 
-static napi_value ParseInt(napi_env env, int &param, napi_value args);
+static napi_value ParseInt(napi_env env, napi_value args, int32_t &param);
 
 static std::string GetStringFromNAPI(napi_env env, napi_value value);
 
 static sptr<IBundleMgr> GetBundleMgr();
+
+static sptr<IBundleInstaller> GetBundleInstaller();
+
+static bool ParsePropertyArray(napi_env env, napi_value args, const std::string &propertyName,
+    std::vector<napi_value> &valueVec);
+
+static bool ParseStringPropertyFromObject(napi_env env, napi_value args, const std::string &propertyName,
+    bool isNecessary, std::string &value);
+
+static bool ParsePropertyFromObject(napi_env env, napi_value args, const PropertyInfo &propertyInfo,
+    napi_value &property);
 
 static bool ParseString(napi_env env, napi_value value, std::string& result);
 
@@ -47,9 +65,11 @@ static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &wa
 
 static bool ParseElementName(napi_env env, napi_value args, Want &want);
 
-static ErrCode ConvertErrCode(ErrCode nativeErrCode);
-
 static bool ParseWant(napi_env env, napi_value args, Want &want);
+
+static bool ParseAbilityInfo(napi_env env, napi_value param, AbilityInfo& abilityInfo);
+
+static ErrCode ConvertErrCode(ErrCode nativeErrCode);
 
 static void ConvertWindowSize(napi_env env, const AbilityInfo &abilityInfo, napi_value value);
 
@@ -58,6 +78,21 @@ static void ConvertMetadata(napi_env env, const Metadata &metadata, napi_value v
 static void ConvertAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos, napi_value value);
 
 static void ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo, napi_value objAbilityInfo);
+
+static void ConvertExtensionInfos(napi_env env, const std::vector<ExtensionAbilityInfo> &extensionInfos,
+    napi_value value);
+
+static void ConvertStringArrays(napi_env env, const std::vector<std::string> &strs, napi_value value);
+
+static void ConvertExtensionInfo(napi_env env, const ExtensionAbilityInfo &extensionInfo, napi_value objExtensionInfo);
+
+static void ConvertResource(napi_env env, const Resource &resource, napi_value objResource);
+
+static void ConvertModuleInfo(napi_env env, const ModuleInfo &moduleInfo, napi_value objMoudleInfo);
+
+static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const ApplicationInfo &appInfo);
+
+static void ConvertPermissionDef(napi_env env, napi_value result, const PermissionDef &permissionDef);
 
 template<typename T>
 static napi_value AsyncCallNativeMethod(napi_env env,
@@ -89,6 +124,11 @@ private:
     static sptr<IBundleMgr> bundleMgr_;
     static std::mutex bundleMgrMutex_;
 };
-}
-}
+
+#define PARSE_PROPERTY(env, property, funcType, value)                                        \
+    do {                                                                                      \
+        NAPI_CALL_BASE(env, napi_get_value_##funcType(env, property, &value), false);         \
+    } while (0)
+} // AppExecFwk
+} // OHOS
 #endif

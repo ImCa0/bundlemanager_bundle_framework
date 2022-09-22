@@ -25,8 +25,43 @@ namespace OHOS {
 namespace AppExecFwk {
 static napi_value BundleManagerExport(napi_env env, napi_value exports)
 {
+    napi_value abilityFlag = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &abilityFlag));
+    CreateAbilityFlagObject(env, abilityFlag);
+
+    napi_value extensionFlag = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &extensionFlag));
+    CreateExtensionAbilityFlagObject(env, extensionFlag);
+
+    napi_value extensionType = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &extensionType));
+    CreateExtensionAbilityTypeObject(env, extensionType);
+
+    napi_value applicationFlag = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &applicationFlag));
+    CreateApplicationFlagObject(env, abilityFlag);
+
     napi_property_descriptor desc[] = {
-        DECLARE_NAPI_FUNCTION("queryAbilityInfos", QueryAbilityInfos),
+        DECLARE_NAPI_FUNCTION("getBundleArchiveInfo", GetBundleArchiveInfo),
+        DECLARE_NAPI_FUNCTION("getBundleNameByUid", GetBundleNameByUid),
+        DECLARE_NAPI_FUNCTION("queryAbilityInfo", QueryAbilityInfos),
+        DECLARE_NAPI_FUNCTION("queryExtensionAbilityInfo", QueryExtensionInfos),
+        DECLARE_NAPI_FUNCTION("setApplicationEnabled", SetApplicationEnabled),
+        DECLARE_NAPI_FUNCTION("setAbilityEnabled", SetAbilityEnabled),
+        DECLARE_NAPI_FUNCTION("isApplicationEnabled", IsApplicationEnabled),
+        DECLARE_NAPI_FUNCTION("isAbilityEnabled", IsAbilityEnabled),
+        DECLARE_NAPI_FUNCTION("getAbilityLabel", GetAbilityLabel),
+        DECLARE_NAPI_FUNCTION("cleanBundleCacheFiles", CleanBundleCacheFiles),
+        DECLARE_NAPI_FUNCTION("getLaunchWantForBundle", GetLaunchWantForBundle),
+        DECLARE_NAPI_FUNCTION("getProfileByAbility", GetProfileByAbility),
+        DECLARE_NAPI_FUNCTION("getProfileByExtensionAbility", GetProfileByExAbility),
+        DECLARE_NAPI_FUNCTION("getPermissionDef", GetPermissionDef),
+        DECLARE_NAPI_PROPERTY("AbilityFlag", abilityFlag),
+        DECLARE_NAPI_PROPERTY("ExtensionAbilityFlag", extensionFlag),
+        DECLARE_NAPI_PROPERTY("ExtensionAbilityType", extensionType),
+        DECLARE_NAPI_FUNCTION("getApplicationInfo", GetApplicationInfo),
+        DECLARE_NAPI_FUNCTION("getAllApplicationInfo", GetApplicationInfos),
+        DECLARE_NAPI_PROPERTY("ApplicationFlag", applicationFlag),
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
@@ -44,7 +79,7 @@ static napi_module bundle_manager_module = {
     .reserved = {0}
 };
 
-extern "C" __attribute__((constructor)) void BUndleManagerRegister(void)
+extern "C" __attribute__((constructor)) void BundleManagerRegister(void)
 {
     napi_module_register(&bundle_manager_module);
 }
