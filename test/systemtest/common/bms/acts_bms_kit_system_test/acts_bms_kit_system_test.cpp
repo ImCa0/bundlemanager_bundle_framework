@@ -19,6 +19,7 @@
 #include <gtest/gtest.h>
 
 #include "app_log_wrapper.h"
+#include "app_control_proxy.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_proxy.h"
 #include "bundle_status_callback_host.h"
@@ -4012,7 +4013,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameForUid_0200, Function | MediumTest | Level
     if (result && stLevel_.BMSLevel > 1) {
         APP_LOGI("GetNameForUid_0200 success - cycle count: %{public}d", stLevel_.BMSLevel);
     }
-    EXPECT_TRUE(result);
+    EXPECT_FALSE(result);
     std::cout << "END GetNameForUid_0200" << std::endl;
 }
 
@@ -4267,6 +4268,90 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfosV9_0100, Function | MediumTest |
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
     std::cout << "END QueryAbilityInfos_0100" << std::endl;
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0100
+ * @tc.name: test GetApplicationInfoV9 proxy
+ * @tc.desc: 1.query ability infos
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfoV9_0100" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        EXPECT_EQ(bundleMgrProxy, nullptr);
+    }
+
+    ApplicationInfo appInfo;
+    auto ret = bundleMgrProxy->GetApplicationInfoV9(appName, GET_ABILITY_INFO_DEFAULT_V9, USERID, appInfo);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetApplicationInfoV9_0100" << std::endl;
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0100
+ * @tc.name: test GetApplicationInfoV9 proxy
+ * @tc.desc: 1.query ability infos failed by empty bundle name
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0200, Function | MediumTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        EXPECT_EQ(bundleMgrProxy, nullptr);
+    }
+
+    ApplicationInfo appInfo;
+    auto ret = bundleMgrProxy->GetApplicationInfoV9("", GET_ABILITY_INFO_DEFAULT_V9, USERID, appInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: GetApplicationInfosV9_0100
+ * @tc.name: test GetApplicationInfosV9 proxy
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfosV9_0100" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        EXPECT_EQ(bundleMgrProxy, nullptr);
+    }
+
+    std::vector<ApplicationInfo> appInfos;
+    auto ret = bundleMgrProxy->GetApplicationInfosV9(GET_ABILITY_INFO_DEFAULT_V9, USERID, appInfos);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetApplicationInfosV9_0100" << std::endl;
 }
 
 /**
@@ -4737,7 +4822,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetPermissionDef_0100, Function | SmallTest | Lev
     PermissionDef permissionDef;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     bool res = bundleMgrProxy->GetPermissionDef(PERMISSIONNAME, permissionDef);
-    EXPECT_TRUE(res);
+    EXPECT_FALSE(res);
+
 }
 
 /**
@@ -4895,5 +4981,69 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleUserMgr_0100, Function | SmallTest | Lev
         EXPECT_EQ(getBundleUserMgr, nullptr);
     }
 }
+
+/**
+ * @tc.number: AppInstallControlRule_0100
+ * @tc.name: test can not add app install control rule
+ * @tc.desc: 1.system run normally
+ *           2.AddAppInstallControlRule failed by empty appIds
+ *           3.DeleteAppInstallControlRule failed by empty appIds
+ *           4.GetAppInstallControlRule failed by empty appIds
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppInstallControlRule_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+
+    std::vector<std::string> appIds;
+    auto res = appControlProxy->AddAppInstallControlRule(appIds, AppInstallControlRuleType::DISALLOWED_UNINSTALL, USERID);
+    EXPECT_EQ(res, ERR_INVALID_VALUE);
+    auto res1 = appControlProxy->DeleteAppInstallControlRule(appIds, USERID);
+    EXPECT_EQ(res1, ERR_INVALID_VALUE);
+    auto res2 = appControlProxy->DeleteAppInstallControlRule(AppInstallControlRuleType::ALLOWED_INSTALL, USERID);
+    EXPECT_EQ(res2, ERR_BUNDLE_MANAGER_APP_CONTROL_PERMISSION_DENIED);
+    auto res3 = appControlProxy->GetAppInstallControlRule(AppInstallControlRuleType::ALLOWED_INSTALL, USERID, appIds);
+    EXPECT_EQ(res3, ERR_BUNDLE_MANAGER_APP_CONTROL_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: AppInstallControlRule_0200
+ * @tc.name: test can not add app install control rule
+ * @tc.desc: 1.system run normally
+ *           2.AddAppInstallControlRule failed by wrong userId
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppInstallControlRule_0200, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+    std::vector<std::string> appIds;
+    appIds.push_back(APPID);
+    auto res = appControlProxy->AddAppInstallControlRule(appIds, AppInstallControlRuleType::ALLOWED_INSTALL, 1001);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: AppInstallControlRule_0300
+ * @tc.name: test can  add app install control rule
+ * @tc.desc: 1.system run normally
+ *           2.AddAppInstallControlRule success
+ *           3.DeleteAppInstallControlRule success
+ *           4.GetAppInstallControlRule success
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppInstallControlRule_0300, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+    std::vector<std::string> appIds;
+    seteuid(537);
+    appIds.push_back(APPID);
+    auto res = appControlProxy->AddAppInstallControlRule(appIds, AppInstallControlRuleType::ALLOWED_INSTALL, USERID);
+    auto res1 = appControlProxy->GetAppInstallControlRule(AppInstallControlRuleType::ALLOWED_INSTALL, USERID, appIds);
+    auto res2 = appControlProxy->DeleteAppInstallControlRule(appIds, USERID);
+    EXPECT_EQ(res, ERR_OK);
+    EXPECT_EQ(res1, ERR_OK);
+    EXPECT_EQ(res2, ERR_OK);
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
