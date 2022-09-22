@@ -198,42 +198,12 @@ struct AsyncGetBundleInstallerCallbackInfo : public AsyncWorkData {
     explicit AsyncGetBundleInstallerCallbackInfo(napi_env env) : AsyncWorkData(env) {}
 };
 
-struct AsyncFormInfosCallbackInfo : public AsyncWorkData {
-    explicit AsyncFormInfosCallbackInfo(napi_env env) : AsyncWorkData(env) {}
-    std::vector<OHOS::AppExecFwk::FormInfo> formInfos;
-    bool ret = false;
-};
-
-struct AsyncFormInfosByModuleCallbackInfo : public AsyncWorkData {
-    explicit AsyncFormInfosByModuleCallbackInfo(napi_env env) : AsyncWorkData(env) {}
-    std::string bundleName;
-    std::string moduleName;
-    std::vector<OHOS::AppExecFwk::FormInfo> formInfos;
-    bool ret = false;
-};
-
-struct AsyncFormInfosByAppCallbackInfo : public AsyncWorkData {
-    explicit AsyncFormInfosByAppCallbackInfo(napi_env env) : AsyncWorkData(env) {}
-    std::string bundleName;
-    std::vector<OHOS::AppExecFwk::FormInfo> formInfos;
-    bool ret = false;
-};
-
 struct AsyncLaunchWantForBundleCallbackInfo : public AsyncWorkData {
     explicit AsyncLaunchWantForBundleCallbackInfo(napi_env env) : AsyncWorkData(env) {}
     std::string bundleName;
     OHOS::AAFwk::Want want;
     bool ret = false;
     int32_t err = 0;
-};
-
-struct AsyncGetBundleGidsCallbackInfo : public AsyncWorkData {
-    explicit AsyncGetBundleGidsCallbackInfo(napi_env env) : AsyncWorkData(env) {}
-    std::string bundleName;
-    std::vector<int32_t> gids;
-    int32_t err = 0;
-    bool ret = false;
-    std::string message;
 };
 
 struct AsyncExtensionInfoCallbackInfo : public AsyncWorkData {
@@ -364,9 +334,6 @@ napi_value Install(napi_env env, napi_callback_info info);
 napi_value Recover(napi_env env, napi_callback_info info);
 napi_value Uninstall(napi_env env, napi_callback_info info);
 napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info);
-napi_value GetAllFormsInfo(napi_env env, napi_callback_info info);
-napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info);
-napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info);
 napi_value GetShortcutInfos(napi_env env, napi_callback_info info);
 napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info);
 napi_value ClearBundleCache(napi_env env, napi_callback_info info);
@@ -376,7 +343,6 @@ napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info);
 napi_value GetNameForUid(napi_env env, napi_callback_info info);
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info);
 napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
-napi_value GetBundleGids(napi_env env, napi_callback_info info);
 napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value IsModuleRemovable(napi_env env, napi_callback_info info);
@@ -397,7 +363,6 @@ void CreateAbilitySubTypeObject(napi_env env, napi_value value);
 void CreateDisplayOrientationObject(napi_env env, napi_value value);
 void CreateLaunchModeObject(napi_env env, napi_value value);
 void CreateModuleUpdateFlagObject(napi_env env, napi_value value);
-void CreateFormTypeObject(napi_env env, napi_value value);
 void CreateColorModeObject(napi_env env, napi_value value);
 void CreateGrantStatusObject(napi_env env, napi_value value);
 void CreateModuleRemoveFlagObject(napi_env env, napi_value value);
