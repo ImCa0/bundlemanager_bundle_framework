@@ -25,6 +25,7 @@ ohos_shared_library("bundlemanager") {
   ]
   sources = [
     "bundle_manager.cpp",
+    "clean_cache_callback.cpp",
     "native_module.cpp",
   ]
 
@@ -42,6 +43,14 @@ ohos_shared_library("bundlemanager") {
     "ipc:ipc_single",
     "napi:ace_napi",
   ]
+
+  if (bundle_framework_graphics) {
+    defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
+    external_deps += [
+      "multimedia_image_standard:image",
+      "multimedia_image_standard:image_native",
+    ]
+  }
 
   relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"

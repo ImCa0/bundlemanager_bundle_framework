@@ -24,6 +24,7 @@
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
 #include "cleancache_callback.h"
+#include "common_func.h"
 #include "if_system_ability_manager.h"
 #include "installer_callback.h"
 #include "ipc_skeleton.h"
@@ -95,8 +96,8 @@ enum class InstallErrorCode {
     STATUS_UNINSTALL_PERMISSION_DENIED = 0X45,
     STATUS_USER_NOT_EXIST = 0X50,
     STATUS_USER_FAILURE_INVALID = 0X51,
-    STATUS_USER_CREATE_FALIED = 0X52,
-    STATUS_USER_REMOVE_FALIED = 0X53,
+    STATUS_USER_CREATE_FAILED = 0X52,
+    STATUS_USER_REMOVE_FAILED = 0X53,
 };
 
 enum class UpgradeFlag {
@@ -196,7 +197,7 @@ static napi_value GetUndefinedValue(napi_env env)
     return jsObject;
 }
 
-static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, Query &query, napi_value jsObject)
+static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Query &query, napi_value jsObject)
 {
     if (uid != callingUid) {
         return;
@@ -1290,12 +1291,17 @@ static std::string InnerGetAbilityLabel(napi_env env, std::string &bundleName, s
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
-        return "";
+        return Constants::EMPTY_STRING;
     }
-    if (hasModuleName) {
-        return iBundleMgr->GetAbilityLabel(bundleName, moduleName, abilityName);
+    if (!hasModuleName) {
+        return iBundleMgr->GetAbilityLabel(bundleName, abilityName);
     }
-    return iBundleMgr->GetAbilityLabel(bundleName, abilityName);
+    std::string label;
+    ErrCode ret = iBundleMgr->GetAbilityLabel(bundleName, moduleName, abilityName, label);
+    if (ret != ERR_OK) {
+        return Constants::EMPTY_STRING;
+    }
+    return label;
 }
 
 static void ProcessApplicationInfos(
@@ -1378,7 +1384,8 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfosCallbackInfo*)data;
+            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncApplicationInfosCallbackInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetApplicationInfos(asyncCallbackInfo->env,
                                                                   asyncCallbackInfo->flags,
@@ -1387,7 +1394,8 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfosCallbackInfo*)data;
+            AsyncApplicationInfosCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncApplicationInfosCallbackInfo*>(data);
             std::unique_ptr<AsyncApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -1677,14 +1685,16 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            AsyncAbilityInfoCallbackInfo *asyncCallbackInfo = (AsyncAbilityInfoCallbackInfo *)data;
+            AsyncAbilityInfoCallbackInfo *asyncCallbackInfo =
+                reinterpret_cast<AsyncAbilityInfoCallbackInfo *>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerQueryAbilityInfos(env, asyncCallbackInfo->want, asyncCallbackInfo->flags,
                     asyncCallbackInfo->userId, asyncCallbackInfo->abilityInfos);
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            AsyncAbilityInfoCallbackInfo *asyncCallbackInfo = (AsyncAbilityInfoCallbackInfo *)data;
+            AsyncAbilityInfoCallbackInfo *asyncCallbackInfo =
+                reinterpret_cast<AsyncAbilityInfoCallbackInfo *>(data);
             std::unique_ptr<AsyncAbilityInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -1766,7 +1776,8 @@ static bool InnerGetAbilityInfo(const std::string &bundleName, const std::string
 void StartGetAbilityInfoExecuteCB(napi_env env, void *data)
 {
     APP_LOGI("%{public}s called.", __func__);
-    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo = (AsyncAbilityInfosCallbackInfo *)data;
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("%{public}s asyncCallbackInfo == nullptr", __func__);
         return;
@@ -1783,7 +1794,8 @@ void StartGetAbilityInfoExecuteCB(napi_env env, void *data)
 void StartGetAbilityInfoCompletedCB(napi_env env, napi_status status, void *data)
 {
     APP_LOGI("%{public}s called.", __func__);
-    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo = (AsyncAbilityInfosCallbackInfo *)data;
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
     std::unique_ptr<AsyncAbilityInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[2] = {0};
     if (asyncCallbackInfo->err) {
@@ -2003,7 +2015,8 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncApplicationInfoCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfoCallbackInfo*)data;
+            AsyncApplicationInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetApplicationInfo(asyncCallbackInfo->env,
                                                                  asyncCallbackInfo->bundleName,
@@ -2013,7 +2026,8 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncApplicationInfoCallbackInfo* asyncCallbackInfo = (AsyncApplicationInfoCallbackInfo*)data;
+            AsyncApplicationInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
             std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -2135,14 +2149,14 @@ napi_value GetBundleInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncBundleInfosCallbackInfo* asyncCallbackInfo = (AsyncBundleInfosCallbackInfo*)data;
+            AsyncBundleInfosCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfosCallbackInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetBundleInfos(
                     env, asyncCallbackInfo->flags, asyncCallbackInfo->userId, asyncCallbackInfo->bundleInfos);
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncBundleInfosCallbackInfo* asyncCallbackInfo = (AsyncBundleInfosCallbackInfo*)data;
+            AsyncBundleInfosCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfosCallbackInfo*>(data);
             std::unique_ptr<AsyncBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -2202,11 +2216,12 @@ static bool InnerGetBundlePackInfo(const std::string &bundleName, int32_t flags,
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    bool ret = iBundleMgr->GetBundlePackInfo(bundleName, flags, bundlePackInfo);
-    if (!ret) {
-        APP_LOGE("bundlePackInfo is not find");
+    auto ret = iBundleMgr->GetBundlePackInfo(bundleName, flags, bundlePackInfo);
+    if (ret == ERR_OK) {
+        return true;
     }
-    return ret;
+    APP_LOGE("bundlePackInfo is not find");
+    return false;
 }
 
 static void ConvertSummaryApp(napi_env env, napi_value &app, const OHOS::AppExecFwk::BundlePackInfo &bundleInPackfos)
@@ -2288,7 +2303,7 @@ static void ConvertDistro(napi_env env, napi_value &modulesObject, const OHOS::A
 }
 
 static void ConvertFormsInfo(napi_env env, napi_value &abilityObject,
-    const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms)
+    const std::vector<OHOS::AppExecFwk::AbilityFormInfo> &forms)
 {
     napi_value formsArray;
     NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &formsArray));
@@ -2492,6 +2507,7 @@ napi_value GetBundlePackInfo(napi_env env, napi_callback_info info)
         APP_LOGE("asyncCallbackInfo is nullptr");
         return nullptr;
     }
+    std::unique_ptr<AsyncBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
@@ -2518,25 +2534,27 @@ napi_value GetBundlePackInfo(napi_env env, napi_callback_info info)
     } else {
         NAPI_CALL(env, napi_get_undefined(env,  &promise));
     }
+    callbackPtr.release();
     return GetBundlePackInfoWrap(env, promise, asyncCallbackInfo);
 }
 
 napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePackInfoCallbackInfo *asyncCallbackInfo)
 {
+    std::unique_ptr<AsyncBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value resource = nullptr;
     NAPI_CALL(env, napi_create_string_utf8(env, "GetBundlePackInfoPromise", NAPI_AUTO_LENGTH, &resource));
-    std::unique_ptr<AsyncBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
-    NAPI_CALL(env, napi_create_async_work(
-        env, nullptr, resource,
+    NAPI_CALL(env, napi_create_async_work(env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncBundlePackInfoCallbackInfo* asyncCallbackInfo = (AsyncBundlePackInfoCallbackInfo*)data;
+            AsyncBundlePackInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncBundlePackInfoCallbackInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetBundlePackInfo(asyncCallbackInfo->bundleName,
                     asyncCallbackInfo->flags, asyncCallbackInfo->bundlePackInfo);
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncBundlePackInfoCallbackInfo* asyncCallbackInfo = (AsyncBundlePackInfoCallbackInfo*)data;
+            AsyncBundlePackInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncBundlePackInfoCallbackInfo*>(data);
             std::unique_ptr<AsyncBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -2584,7 +2602,7 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     APP_LOGD("argc = [%{public}zu]", argc);
     std::string bundleName;
-    int32_t flags;
+    int32_t flags = 0;
     BundleOptions bundleOptions;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -2687,14 +2705,14 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = (AsyncBundleInfoCallbackInfo*)data;
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetBundleInfo(asyncCallbackInfo->env, asyncCallbackInfo->param,
                     asyncCallbackInfo->flags, asyncCallbackInfo->bundleOptions, asyncCallbackInfo->bundleInfo);
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = (AsyncBundleInfoCallbackInfo*)data;
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
             std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -2793,14 +2811,16 @@ napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = (AsyncBundleInfoCallbackInfo*)data;
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetArchiveInfo(env, asyncCallbackInfo->param,
                     asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfo);
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = (AsyncBundleInfoCallbackInfo*)data;
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
             std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -2846,11 +2866,14 @@ static bool InnerGetLaunchWantForBundle(
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    bool ret = iBundleMgr->GetLaunchWantForBundle(bundleName, want);
-    if (!ret) {
+
+    ErrCode ret = iBundleMgr->GetLaunchWantForBundle(bundleName, want);
+    if (ret != ERR_OK) {
         APP_LOGE("-----launchWantForBundle is not find-----");
+        return false;
     }
-    return ret;
+
+    return true;
 }
 napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
 {
@@ -2890,14 +2913,16 @@ napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            AsyncLaunchWantForBundleCallbackInfo *asyncCallbackInfo = (AsyncLaunchWantForBundleCallbackInfo *)data;
+            AsyncLaunchWantForBundleCallbackInfo *asyncCallbackInfo =
+                reinterpret_cast<AsyncLaunchWantForBundleCallbackInfo *>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret =
                     InnerGetLaunchWantForBundle(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->want);
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncLaunchWantForBundleCallbackInfo* asyncCallbackInfo = (AsyncLaunchWantForBundleCallbackInfo*)data;
+            AsyncLaunchWantForBundleCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncLaunchWantForBundleCallbackInfo*>(data);
             std::unique_ptr<AsyncLaunchWantForBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->err) {
@@ -2934,27 +2959,6 @@ napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
     callbackPtr.release();
     return promise;
-}
-
-static void ConvertPermissionDef(napi_env env, napi_value result, const PermissionDef &permissionDef)
-{
-    napi_value nPermissionName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, permissionDef.permissionName.c_str(), NAPI_AUTO_LENGTH, &nPermissionName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "permissionName", nPermissionName));
-    APP_LOGI("InnerGetPermissionDef name=%{public}s.", permissionDef.permissionName.c_str());
-
-    napi_value nGrantMode;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.grantMode, &nGrantMode));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "grantMode", nGrantMode));
-
-    napi_value nLabelId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.labelId, &nLabelId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "labelId", nLabelId));
-
-    napi_value nDescriptionId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.descriptionId, &nDescriptionId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "descriptionId", nDescriptionId));
 }
 
 static bool InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
@@ -3011,7 +3015,8 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resourceName,
         [](napi_env env, void *data) {
-            AsyncPermissionDefCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefCallbackInfo *)data;
+            AsyncPermissionDefCallbackInfo *asyncCallbackInfo =
+                reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
             APP_LOGD("asyncCallbackInfo->permissionName=%{public}s.", asyncCallbackInfo->permissionName.c_str());
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetPermissionDef(env, asyncCallbackInfo->permissionName,
@@ -3019,7 +3024,8 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            AsyncPermissionDefCallbackInfo *asyncCallbackInfo = (AsyncPermissionDefCallbackInfo *)data;
+            AsyncPermissionDefCallbackInfo *asyncCallbackInfo =
+                reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
             std::unique_ptr<AsyncPermissionDefCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[ARGS_SIZE_TWO] = {0};
             if (asyncCallbackInfo->err) {
@@ -3031,7 +3037,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
                 if (asyncCallbackInfo->ret) {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[PARAM1]));
-                    ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
+                    CommonFunc::ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
                 } else {
                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, OPERATION_FAILED, &result[PARAM0]));
                     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[PARAM1]));
@@ -3166,7 +3172,8 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
             resourceName,
             [](napi_env env, void *data) {},
             [](napi_env env, napi_status status, void *data) {
-                AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo = (AsyncGetBundleInstallerCallbackInfo *)data;
+                AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncGetBundleInstallerCallbackInfo *>(data);
                 std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -3204,7 +3211,8 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
             [](napi_env env, void *data) {},
             [](napi_env env, napi_status status, void *data) {
                 APP_LOGI("=================load=================");
-                AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo = (AsyncGetBundleInstallerCallbackInfo *)data;
+                AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncGetBundleInstallerCallbackInfo *>(data);
                 std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result;
                 napi_value m_classBundleInstaller = nullptr;
@@ -3581,13 +3589,13 @@ static void ConvertInstallResult(InstallResult &installResult)
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_NOT_EXIST);
             installResult.resultMsg = "STATUS_USER_NOT_EXIST";
             break;
-        case static_cast<int32_t>(IStatusReceiver::ERR_USER_CREATE_FALIED):
-            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_CREATE_FALIED);
-            installResult.resultMsg = "STATUS_USER_CREATE_FALIED";
+        case static_cast<int32_t>(IStatusReceiver::ERR_USER_CREATE_FAILED):
+            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_CREATE_FAILED);
+            installResult.resultMsg = "STATUS_USER_CREATE_FAILED";
             break;
-        case static_cast<int32_t>(IStatusReceiver::ERR_USER_REMOVE_FALIED):
-            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_REMOVE_FALIED);
-            installResult.resultMsg = "STATUS_USER_REMOVE_FALIED";
+        case static_cast<int32_t>(IStatusReceiver::ERR_USER_REMOVE_FAILED):
+            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_REMOVE_FAILED);
+            installResult.resultMsg = "STATUS_USER_REMOVE_FAILED";
             break;
         default:
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
@@ -3630,7 +3638,6 @@ napi_value Install(napi_env env, napi_callback_info info)
         NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
         if (valuetype != napi_function) {
             APP_LOGE("Wrong argument type. Function expected.");
-            delete asyncCallbackInfo;
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -3642,7 +3649,8 @@ napi_value Install(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 if (!asyncCallbackInfo->errCode) {
                     InnerInstall(env,
                         asyncCallbackInfo->hapFiles,
@@ -3651,7 +3659,8 @@ napi_value Install(napi_env env, napi_callback_info info)
                 }
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -3704,7 +3713,8 @@ napi_value Install(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 InnerInstall(env,
                     asyncCallbackInfo->hapFiles,
                     asyncCallbackInfo->installParam,
@@ -3712,7 +3722,8 @@ napi_value Install(napi_env env, napi_callback_info info)
             },
             [](napi_env env, napi_status status, void *data) {
                 APP_LOGI("=================load=================");
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
                 ConvertInstallResult(asyncCallbackInfo->installResult);
                 napi_value result;
@@ -3772,7 +3783,8 @@ napi_value Recover(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 if (!asyncCallbackInfo->errCode) {
                     InnerRecover(env,
                         asyncCallbackInfo->bundleName,
@@ -3781,7 +3793,8 @@ napi_value Recover(napi_env env, napi_callback_info info)
                 }
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -3834,14 +3847,16 @@ napi_value Recover(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 InnerRecover(env,
                     asyncCallbackInfo->bundleName,
                     asyncCallbackInfo->installParam,
                     asyncCallbackInfo->installResult);
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
                 ConvertInstallResult(asyncCallbackInfo->installResult);
                 napi_value result;
@@ -3932,7 +3947,8 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 if (!asyncCallbackInfo->errCode) {
                     InnerUninstall(env,
                         asyncCallbackInfo->bundleName,
@@ -3941,7 +3957,8 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
                 }
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -3994,13 +4011,15 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 InnerUninstall(
                     env, asyncCallbackInfo->param, asyncCallbackInfo->installParam, asyncCallbackInfo->installResult);
             },
             [](napi_env env, napi_status status, void *data) {
                 APP_LOGI("=================load=================");
-                AsyncInstallCallbackInfo *asyncCallbackInfo = (AsyncInstallCallbackInfo *)data;
+                AsyncInstallCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncInstallCallbackInfo *>(data);
                 std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
                 ConvertInstallResult(asyncCallbackInfo->installResult);
                 napi_value result;
@@ -4090,11 +4109,13 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncFormInfosCallbackInfo *asyncCallbackInfo = (AsyncFormInfosCallbackInfo *)data;
+                AsyncFormInfosCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosCallbackInfo *>(data);
                 asyncCallbackInfo->ret = InnerGetAllFormsInfo(env, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncFormInfosCallbackInfo *asyncCallbackInfo = (AsyncFormInfosCallbackInfo *)data;
+                AsyncFormInfosCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -4129,12 +4150,14 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncFormInfosCallbackInfo *asyncCallbackInfo = (AsyncFormInfosCallbackInfo *)data;
+                AsyncFormInfosCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosCallbackInfo *>(data);
                 InnerGetAllFormsInfo(env, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
                 APP_LOGI("=================load=================");
-                AsyncFormInfosCallbackInfo *asyncCallbackInfo = (AsyncFormInfosCallbackInfo *)data;
+                AsyncFormInfosCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result;
                 NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result));
@@ -4198,12 +4221,14 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByModuleCallbackInfo *)data;
+                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByModuleCallbackInfo *>(data);
                 asyncCallbackInfo->ret = InnerGetFormInfosByModule(
                     env, asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByModuleCallbackInfo *)data;
+                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByModuleCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosByModuleCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -4238,13 +4263,15 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByModuleCallbackInfo *)data;
+                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByModuleCallbackInfo *>(data);
                 InnerGetFormInfosByModule(
                     env, asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
                 APP_LOGI("=================load=================");
-                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByModuleCallbackInfo *)data;
+                AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByModuleCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosByModuleCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result;
                 NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result));
@@ -4304,12 +4331,14 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByAppCallbackInfo *)data;
+                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByAppCallbackInfo *>(data);
                 asyncCallbackInfo->ret =
                     InnerGetFormInfosByApp(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByAppCallbackInfo *)data;
+                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByAppCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosByAppCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result[ARGS_SIZE_TWO] = {0};
                 napi_value callback = 0;
@@ -4344,12 +4373,14 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
             nullptr,
             resourceName,
             [](napi_env env, void *data) {
-                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByAppCallbackInfo *)data;
+                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByAppCallbackInfo *>(data);
                 InnerGetFormInfosByApp(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
                 APP_LOGI("=================load=================");
-                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo = (AsyncFormInfosByAppCallbackInfo *)data;
+                AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncFormInfosByAppCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosByAppCallbackInfo> callbackPtr {asyncCallbackInfo};
                 napi_value result;
                 NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result));
@@ -4591,11 +4622,12 @@ static bool InnerSetApplicationEnabled(napi_env env, const std::string &bundleNa
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    auto result = iBundleMgr->SetApplicationEnabled(bundleName, isEnable);
-    if (result) {
+    ErrCode result = iBundleMgr->SetApplicationEnabled(bundleName, isEnable);
+    if (result != ERR_OK) {
         APP_LOGE("InnerSetApplicationEnabled::SetApplicationEnabled");
+        return false;
     }
-    return result;
+    return true;
 }
 
 static bool InnerSetAbilityEnabled(napi_env env, const OHOS::AppExecFwk::AbilityInfo &abilityInfo, bool isEnable)
@@ -4605,11 +4637,12 @@ static bool InnerSetAbilityEnabled(napi_env env, const OHOS::AppExecFwk::Ability
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    auto result = iBundleMgr->SetAbilityEnabled(abilityInfo, isEnable);
-    if (result) {
+    ErrCode result = iBundleMgr->SetAbilityEnabled(abilityInfo, isEnable);
+    if (result != ERR_OK) {
         APP_LOGE("InnerSetAbilityEnabled::SetAbilityEnabled");
+        return false;
     }
-    return result;
+    return true;
 }
 
 static bool InnerCleanBundleCacheCallback(
@@ -4625,13 +4658,13 @@ static bool InnerCleanBundleCacheCallback(
         return false;
     }
     int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    auto result = iBundleMgr->CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
-    if (!result) {
+    ErrCode result = iBundleMgr->CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
+    if (result != ERR_OK) {
         APP_LOGE("CleanBundleDataFiles call error");
-        return result;
+        return false;
     }
 
-    return result;
+    return true;
 }
 
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
@@ -4679,7 +4712,8 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            EnabledInfo* asyncCallbackInfo = (EnabledInfo*)data;
+            EnabledInfo* asyncCallbackInfo =
+                reinterpret_cast<EnabledInfo*>(data);
             if (!asyncCallbackInfo->errCode) {
                 asyncCallbackInfo->result = InnerSetApplicationEnabled(asyncCallbackInfo->env,
                                                                        asyncCallbackInfo->bundleName,
@@ -4690,7 +4724,8 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            EnabledInfo* asyncCallbackInfo = (EnabledInfo*)data;
+            EnabledInfo* asyncCallbackInfo =
+                reinterpret_cast<EnabledInfo*>(data);
             std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[1] = { 0 };
             if (asyncCallbackInfo->errCode) {
@@ -4970,7 +5005,8 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            EnabledInfo* asyncCallbackInfo = (EnabledInfo*)data;
+            EnabledInfo* asyncCallbackInfo =
+                reinterpret_cast<EnabledInfo*>(data);
             if (!asyncCallbackInfo->errCode) {
                 asyncCallbackInfo->result = InnerSetAbilityEnabled(asyncCallbackInfo->env,
                                                                    asyncCallbackInfo->abilityInfo,
@@ -4981,7 +5017,8 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            EnabledInfo* asyncCallbackInfo = (EnabledInfo*)data;
+            EnabledInfo* asyncCallbackInfo =
+                reinterpret_cast<EnabledInfo*>(data);
             std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[1] = { 0 };
             NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result[0]));
@@ -5012,11 +5049,13 @@ static bool InnerIsAbilityEnabled(napi_env env, const OHOS::AppExecFwk::AbilityI
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    auto result = iBundleMgr->IsAbilityEnabled(abilityInfo);
-    if (result) {
+    bool isEnable = false;
+    ErrCode result = iBundleMgr->IsAbilityEnabled(abilityInfo, isEnable);
+    if (result != ERR_OK) {
         APP_LOGI("InnerIsAbilityEnabled::IsAbilityEnabled");
+        return false;
     }
-    return result;
+    return isEnable;
 }
 
 EnabledInfo *CreateAsyncIsAbilityEnabledCallbackInfo(napi_env env)
@@ -5200,11 +5239,13 @@ static bool InnerIsApplicationEnabled(napi_env env, const std::string &bundleNam
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    auto result = iBundleMgr->IsApplicationEnabled(bundleName);
-    if (result) {
+    bool isEnable = false;
+    ErrCode result = iBundleMgr->IsApplicationEnabled(bundleName, isEnable);
+    if (result != ERR_OK) {
         APP_LOGI("InnerIsApplicationEnabled::IsApplicationEnabled");
+        return false;
     }
-    return result;
+    return isEnable;
 }
 
 EnabledInfo *CreateAsyncIsApplicationEnabledCallbackInfo(napi_env env)
@@ -5388,11 +5429,12 @@ static bool InnerIsModuleRemovableExecute(napi_env env, const std::string &bundl
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    auto result = iBundleMgr->IsModuleRemovable(bundleName, moduleName);
-    if (result) {
-        APP_LOGI("InnerIsModuleRemovableExecute::IsModuleRemovable");
+    bool isRemovable = false;
+    auto result = iBundleMgr->IsModuleRemovable(bundleName, moduleName, isRemovable);
+    if (result != ERR_OK) {
+        APP_LOGE("InnerIsModuleRemovableExecute::IsModuleRemovable failed.");
     }
-    return result;
+    return isRemovable;
 }
 
 void IsModuleRemovableExecute(napi_env env, void *data)
@@ -5612,10 +5654,11 @@ static bool InnerSetModuleUpgradeFlagExecute(napi_env env,
         return false;
     }
     auto result = iBundleMgr->SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
-    if (result) {
-        APP_LOGI("InnerSetModuleUpgradeFlagExecute::SetModuleUpgradeFlag");
+    if (result != ERR_OK) {
+        APP_LOGE("InnerSetModuleUpgradeFlagExecute::SetModuleUpgradeFlag failed");
+        return false;
     }
-    return result;
+    return true;
 }
 
 void SetModuleUpgradeFlagExecute(napi_env env, void *data)
@@ -6069,15 +6112,17 @@ static std::shared_ptr<Media::PixelMap> InnerGetAbilityIcon(
         APP_LOGE("bundleName or abilityName is invalid param");
         return nullptr;
     }
-    BundleGraphicsClient client;
-    if (hasModuleName) {
-        if (moduleName.empty()) {
-            APP_LOGE("moduleName is invalid param");
-            return nullptr;
-        }
-        return client.GetAbilityPixelMapIcon(bundleName, moduleName, abilityName);
+    if (hasModuleName && moduleName.empty()) {
+        APP_LOGE("moduleName is invalid param");
+        return nullptr;
     }
-    return client.GetAbilityPixelMapIcon(bundleName, "", abilityName);
+    BundleGraphicsClient client;
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    ErrCode ret = client.GetAbilityPixelMapIcon(bundleName, moduleName, abilityName, pixelMap);
+    if (ret != ERR_OK) {
+        return nullptr;
+    }
+    return pixelMap;
 }
 
 napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
@@ -6129,7 +6174,8 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncAbilityInfo* asyncCallbackInfo = (AsyncAbilityInfo*)data;
+            AsyncAbilityInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncAbilityInfo*>(data);
             if (!asyncCallbackInfo->errCode) {
                 asyncCallbackInfo->pixelMap = InnerGetAbilityIcon(asyncCallbackInfo->env,
                                                                   asyncCallbackInfo->bundleName,
@@ -6142,7 +6188,8 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncAbilityInfo* asyncCallbackInfo = (AsyncAbilityInfo*)data;
+            AsyncAbilityInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncAbilityInfo*>(data);
             std::unique_ptr<AsyncAbilityInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[2] = { 0 };
             if (asyncCallbackInfo->errCode) {
@@ -6222,7 +6269,11 @@ static bool InnerGetNameForUid(int32_t uid, std::string &bundleName)
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
-    return iBundleMgr->GetNameForUid(uid, bundleName);
+    if (iBundleMgr->GetNameForUid(uid, bundleName) != ERR_OK) {
+        APP_LOGE("GetNameForUid failed");
+        return false;
+    }
+    return true;
 }
 
 napi_value GetNameForUid(napi_env env, napi_callback_info info)
@@ -6263,13 +6314,15 @@ napi_value GetNameForUid(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncGetNameByUidInfo* asyncCallbackInfo = (AsyncGetNameByUidInfo*)data;
+            AsyncGetNameByUidInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncGetNameByUidInfo*>(data);
             if (!asyncCallbackInfo->err) {
                 asyncCallbackInfo->ret = InnerGetNameForUid(asyncCallbackInfo->uid, asyncCallbackInfo->bundleName);
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncGetNameByUidInfo* asyncCallbackInfo = (AsyncGetNameByUidInfo*)data;
+            AsyncGetNameByUidInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncGetNameByUidInfo*>(data);
             std::unique_ptr<AsyncGetNameByUidInfo> callbackPtr {asyncCallbackInfo};
             napi_value result[ARGS_SIZE_TWO] = { 0 };
             // set error code
@@ -6345,7 +6398,8 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
-            AsyncHandleBundleContext* asyncCallbackInfo = (AsyncHandleBundleContext*)data;
+            AsyncHandleBundleContext* asyncCallbackInfo =
+                reinterpret_cast<AsyncHandleBundleContext*>(data);
             if (asyncCallbackInfo->cleanCacheCallback == nullptr) {
                 asyncCallbackInfo->cleanCacheCallback = new (std::nothrow) CleanCacheCallback(UNDEFINED_ERROR);
             }
@@ -6355,7 +6409,8 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
             }
         },
         [](napi_env env, napi_status status, void* data) {
-            AsyncHandleBundleContext* asyncCallbackInfo = (AsyncHandleBundleContext*)data;
+            AsyncHandleBundleContext* asyncCallbackInfo =
+                reinterpret_cast<AsyncHandleBundleContext*>(data);
             std::unique_ptr<AsyncHandleBundleContext> callbackPtr {asyncCallbackInfo};
             napi_value result[1] = { 0 };
             // set error code
@@ -6493,9 +6548,6 @@ void CreateLaunchModeObject(napi_env env, napi_value value)
     napi_value nSingleton;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(LaunchMode::SINGLETON), &nSingleton));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SINGLETON", nSingleton));
-    napi_value nSingletop;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(LaunchMode::SINGLETOP), &nSingletop));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SINGLETOP", nSingletop));
     napi_value nStandard;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(LaunchMode::STANDARD), &nStandard));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STANDARD", nStandard));
@@ -6976,13 +7028,15 @@ napi_value QueryExtensionInfoByWant(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void *data) {
-            AsyncExtensionInfoCallbackInfo *info = (AsyncExtensionInfoCallbackInfo *)data;
+            AsyncExtensionInfoCallbackInfo *info =
+                reinterpret_cast<AsyncExtensionInfoCallbackInfo *>(data);
             if (!info->err) {
                 info->ret = InnerQueryExtensionInfo(env, *info);
             }
         },
         [](napi_env env, napi_status status, void *data) {
-            AsyncExtensionInfoCallbackInfo *info = (AsyncExtensionInfoCallbackInfo *)data;
+            AsyncExtensionInfoCallbackInfo *info =
+                reinterpret_cast<AsyncExtensionInfoCallbackInfo *>(data);
             std::unique_ptr<AsyncExtensionInfoCallbackInfo> callbackPtr {info};
             napi_value result[2] = { 0 };
             if (info->err) {
@@ -7124,6 +7178,7 @@ napi_value GetDispatcherVersion(napi_env env, napi_callback_info info)
         APP_LOGE("asyncCallbackInfo is nullptr");
         return nullptr;
     }
+    std::unique_ptr<AsyncDispatcherVersionCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (argc != PARAM0 && argc != PARAM1) {
         asyncCallbackInfo->err = PARAM_TYPE_ERROR;
         asyncCallbackInfo->message = "type mismatch";
@@ -7141,6 +7196,7 @@ napi_value GetDispatcherVersion(napi_env env, napi_callback_info info)
     } else {
         NAPI_CALL(env, napi_get_undefined(env, &promise));
     }
+    callbackPtr.release();
     return GetDispatcherVersionWrap(env, promise, asyncCallbackInfo);
 }
 
@@ -7150,17 +7206,17 @@ napi_value GetDispatcherVersionWrap(
     napi_value resource = nullptr;
     NAPI_CALL(env, napi_create_string_utf8(env, "GetDispatcherVersionWrap", NAPI_AUTO_LENGTH, &resource));
     std::unique_ptr<AsyncDispatcherVersionCallbackInfo> callbackPtr { asyncCallbackInfo };
-    NAPI_CALL(env,
-        napi_create_async_work(
-            env, nullptr, resource,
+    NAPI_CALL(env, napi_create_async_work(env, nullptr, resource,
             [](napi_env env, void *data) {
-                AsyncDispatcherVersionCallbackInfo *asyncCallbackInfo = (AsyncDispatcherVersionCallbackInfo *)data;
+                AsyncDispatcherVersionCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncDispatcherVersionCallbackInfo *>(data);
                 asyncCallbackInfo->version = "1";
                 asyncCallbackInfo->dispatchAPI = "1.0";
                 asyncCallbackInfo->ret = 1;
             },
             [](napi_env env, napi_status status, void *data) {
-                AsyncDispatcherVersionCallbackInfo *asyncCallbackInfo = (AsyncDispatcherVersionCallbackInfo *)data;
+                AsyncDispatcherVersionCallbackInfo *asyncCallbackInfo =
+                    reinterpret_cast<AsyncDispatcherVersionCallbackInfo *>(data);
                 std::unique_ptr<AsyncDispatcherVersionCallbackInfo> callbackPtr { asyncCallbackInfo };
                 napi_value result[2] = { 0 };
                 if (asyncCallbackInfo->err) {
@@ -7314,7 +7370,8 @@ napi_value GetProfileAsync(napi_env env, napi_value value, std::unique_ptr<Async
     napi_value resource = nullptr;
     NAPI_CALL(env, napi_create_string_utf8(env, "GetProfileAsync", NAPI_AUTO_LENGTH, &resource));
     NAPI_CALL(env, napi_create_async_work(env, nullptr, resource, [](napi_env env, void *data) {
-        AsyncGetProfileInfo *info = (AsyncGetProfileInfo *)data;
+        AsyncGetProfileInfo *info =
+            reinterpret_cast<AsyncGetProfileInfo *>(data);
         if (info == nullptr) {
             APP_LOGE("GetProfileAsync failed with nullptr");
             return;
@@ -7323,7 +7380,8 @@ napi_value GetProfileAsync(napi_env env, napi_value value, std::unique_ptr<Async
             info->ret = InnerGetProfile(env, *info);
         }
     }, [](napi_env env, napi_status status, void *data) {
-        AsyncGetProfileInfo *info = (AsyncGetProfileInfo *)data;
+        AsyncGetProfileInfo *info =
+            reinterpret_cast<AsyncGetProfileInfo *>(data);
         std::unique_ptr<AsyncGetProfileInfo> callbackPtr {info};
         napi_value result[2] = { 0 };
         if (info->errCode) {

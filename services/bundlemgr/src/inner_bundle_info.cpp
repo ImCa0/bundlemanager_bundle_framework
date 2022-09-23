@@ -363,13 +363,15 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     this->baseApplicationInfo_ = std::make_shared<ApplicationInfo>();
     if (this->baseApplicationInfo_ == nullptr) {
         APP_LOGE("baseApplicationInfo_ is nullptr, create failed");
+    } else {
+        *(this->baseApplicationInfo_) = *(info.baseApplicationInfo_);
     }
-    *(this->baseApplicationInfo_) = *(info.baseApplicationInfo_);
     this->baseBundleInfo_ = std::make_shared<BundleInfo>();
     if (this->baseBundleInfo_ == nullptr) {
         APP_LOGE("baseBundleInfo_ is nullptr, create failed");
+    } else {
+        *(this->baseBundleInfo_) = *(info.baseBundleInfo_);
     }
-    *(this->baseBundleInfo_) = *(info.baseBundleInfo_);
     this->hqfInfos_ = info.hqfInfos_;
     return *this;
 }
@@ -1684,18 +1686,17 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     baseApplicationInfo_->process = applicationInfo.process;
     baseApplicationInfo_->supportedModes = applicationInfo.supportedModes;
     baseApplicationInfo_->vendor = applicationInfo.vendor;
-
-    if (baseApplicationInfo_->nativeLibraryPath.empty()) {
-        baseApplicationInfo_->nativeLibraryPath = applicationInfo.nativeLibraryPath;
-        baseApplicationInfo_->cpuAbi = applicationInfo.cpuAbi;
-    }
     baseApplicationInfo_->appDistributionType = applicationInfo.appDistributionType;
     baseApplicationInfo_->appProvisionType = applicationInfo.appProvisionType;
-    baseApplicationInfo_->cpuAbi = applicationInfo.cpuAbi;
-    baseApplicationInfo_->nativeLibraryPath = applicationInfo.nativeLibraryPath;
     baseApplicationInfo_->hideDesktopIcon = applicationInfo.hideDesktopIcon;
     baseApplicationInfo_->formVisibleNotify = applicationInfo.formVisibleNotify;
     UpdatePrivilegeCapability(applicationInfo);
+}
+
+void InnerBundleInfo::UpdateNativeLibAttrs(const ApplicationInfo &applicationInfo)
+{
+    baseApplicationInfo_->cpuAbi = applicationInfo.cpuAbi;
+    baseApplicationInfo_->nativeLibraryPath = applicationInfo.nativeLibraryPath;
 }
 
 void InnerBundleInfo::UpdatePrivilegeCapability(const ApplicationInfo &applicationInfo)
@@ -1865,6 +1866,53 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
     }
 }
 
+ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, ApplicationInfo &appInfo) const
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        APP_LOGE("can not find userId %{public}d when get applicationInfo", userId);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    appInfo = *baseApplicationInfo_;
+
+    appInfo.accessTokenId = innerBundleUserInfo.accessTokenId;
+    appInfo.enabled = innerBundleUserInfo.bundleUserInfo.enabled;
+    appInfo.uid = innerBundleUserInfo.uid;
+
+    for (const auto &info : innerModuleInfos_) {
+        ModuleInfo moduleInfo;
+        moduleInfo.moduleName = info.second.moduleName;
+        moduleInfo.moduleSourceDir = info.second.modulePath;
+        appInfo.moduleInfos.emplace_back(moduleInfo);
+        appInfo.moduleSourceDirs.emplace_back(info.second.modulePath);
+        if (info.second.isEntry) {
+            appInfo.entryDir = info.second.modulePath;
+        }
+        if ((static_cast<uint32_t>(flags) & ApplicationFlagV9::GET_APPLICATION_INFO_WITH_PERMISSION_V9) ==
+            ApplicationFlagV9::GET_APPLICATION_INFO_WITH_PERMISSION_V9) {
+            std::transform(info.second.requestPermissions.begin(),
+                info.second.requestPermissions.end(),
+                std::back_inserter(appInfo.permissions),
+                [](const auto &p) { return p.name; });
+        }
+        if ((static_cast<uint32_t>(flags) & ApplicationFlagV9::GET_APPLICATION_INFO_WITH_METADATA_V9) ==
+            ApplicationFlagV9::GET_APPLICATION_INFO_WITH_METADATA_V9) {
+            bool isModuleJson = info.second.isModuleJson;
+            if (!isModuleJson && info.second.metaData.customizeData.size() > 0) {
+                appInfo.metaData[info.second.moduleName] = info.second.metaData.customizeData;
+            }
+            if (isModuleJson && info.second.metadata.size() > 0) {
+                appInfo.metadata[info.second.moduleName] = info.second.metadata;
+            }
+        }
+    }
+    if (!appInfo.permissions.empty()) {
+        RemoveDuplicateName(appInfo.permissions);
+    }
+    return ERR_OK;
+}
+
 bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
     InnerBundleUserInfo innerBundleUserInfo;
@@ -1924,8 +1972,135 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
         bundleInfo.reqPermissionDetails = GetAllRequestPermissions();
     }
     GetBundleWithAbilities(flags, bundleInfo, userId);
-    GetBundeleWithExtension(flags, bundleInfo, userId);
+    GetBundleWithExtension(flags, bundleInfo, userId);
     return true;
+}
+
+ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        APP_LOGE("can not find userId %{public}d when GetBundleInfo", userId);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    bundleInfo = *baseBundleInfo_;
+
+    bundleInfo.uid = innerBundleUserInfo.uid;
+    if (!innerBundleUserInfo.gids.empty()) {
+        bundleInfo.gid = innerBundleUserInfo.gids[0];
+    }
+    bundleInfo.installTime = innerBundleUserInfo.installTime;
+    bundleInfo.updateTime = innerBundleUserInfo.updateTime;
+    bundleInfo.appIndex = appIndex_;
+
+    for (const auto &info : innerModuleInfos_) {
+        bundleInfo.hapModuleNames.emplace_back(info.second.modulePackage);
+        auto hapmoduleinfo = FindHapModuleInfo(info.second.modulePackage, userId);
+        if (hapmoduleinfo) {
+            auto it = innerModuleInfos_.find(info.second.modulePackage);
+            if (it == innerModuleInfos_.end()) {
+                APP_LOGE("can not find module %{public}s", info.second.modulePackage.c_str());
+            }
+            hapmoduleinfo->hashValue = it->second.hashValue;
+
+            if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_HAP_MODULE_V9)
+                == GET_BUNDLE_INFO_WITH_HAP_MODULE_V9) {
+                bundleInfo.hapModuleInfos.emplace_back(*hapmoduleinfo);
+                if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_METADATA_V9)
+                    != GET_BUNDLE_INFO_WITH_METADATA_V9) {
+                    for (HapModuleInfo &info : bundleInfo.hapModuleInfos) {
+                        info.metadata.clear();
+                    }
+                }
+            }
+            bundleInfo.moduleNames.emplace_back(info.second.moduleName);
+            bundleInfo.moduleDirs.emplace_back(info.second.modulePath);
+            bundleInfo.modulePublicDirs.emplace_back(info.second.moduleDataDir);
+            bundleInfo.moduleResPaths.emplace_back(info.second.moduleResPath);
+        } else {
+            APP_LOGE("can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
+        }
+    }
+    ProcessBundleFlags(flags, userId, bundleInfo);
+    return ERR_OK;
+}
+
+void InnerBundleInfo::ProcessBundleFlags(
+    int32_t flags, int32_t userId, BundleInfo &bundleInfo) const
+{
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_APPLICATION_V9)
+        == GET_BUNDLE_INFO_WITH_APPLICATION_V9) {
+        if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_METADATA_V9)
+            == GET_BUNDLE_INFO_WITH_METADATA_V9) {
+            GetApplicationInfoV9(GET_APPLICATION_INFO_WITH_METADATA_V9, userId,
+                bundleInfo.applicationInfo);
+        } else {
+            GetApplicationInfoV9(GET_APPLICATION_INFO_DEFAULT_V9, userId,
+                bundleInfo.applicationInfo);
+        }
+    }
+    GetBundleWithReqPermissionsV9(flags, bundleInfo);
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_ABILITY_V9)
+        == GET_BUNDLE_INFO_WITH_ABILITY_V9) {
+        if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_DISABLE_V9)
+            == GET_BUNDLE_INFO_WITH_DISABLE_V9) {
+            GetBundleWithAbilities(static_cast<uint32_t>(GET_BUNDLE_WITH_ABILITIES) |
+                static_cast<uint32_t>(GET_ABILITY_INFO_WITH_DISABLE), bundleInfo, userId);
+        } else {
+            GetBundleWithAbilities(GET_BUNDLE_WITH_ABILITIES, bundleInfo, userId);
+        }
+        if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_METADATA_V9)
+            != GET_BUNDLE_INFO_WITH_METADATA_V9) {
+            for (AbilityInfo &info : bundleInfo.abilityInfos) {
+                info.metaData.customizeData.clear();
+                info.metadata.clear();
+            }
+        }
+    }
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY_V9)
+        == GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY_V9) {
+        GetBundleWithExtension(GET_BUNDLE_WITH_EXTENSION_INFO, bundleInfo, userId);
+        if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_METADATA_V9)
+            != GET_BUNDLE_INFO_WITH_METADATA_V9) {
+            for (ExtensionAbilityInfo &info : bundleInfo.extensionInfos) {
+                info.metadata.clear();
+            }
+        }
+    }
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_SIGNATURE_INFO_V9)
+        == GET_BUNDLE_INFO_WITH_SIGNATURE_INFO_V9) {
+        bundleInfo.signatureInfo.appId = bundleInfo.appId;
+        bundleInfo.signatureInfo.fingerprint =baseApplicationInfo_->fingerprint;
+    }
+}
+
+void InnerBundleInfo::GetBundleWithReqPermissionsV9(int32_t flags, BundleInfo &bundleInfo) const
+{
+    if ((static_cast<uint32_t>(flags) & GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION_V9)
+        != GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION_V9) {
+        return;
+    }
+    for (const auto &info : innerModuleInfos_) {
+        std::transform(info.second.requestPermissions.begin(),
+            info.second.requestPermissions.end(),
+            std::back_inserter(bundleInfo.reqPermissions),
+            [](const auto &p) { return p.name; });
+        std::transform(info.second.definePermissions.begin(),
+            info.second.definePermissions.end(),
+            std::back_inserter(bundleInfo.defPermissions),
+            [](const auto &p) { return p.name; });
+    }
+    if (!bundleInfo.reqPermissions.empty()) {
+        RemoveDuplicateName(bundleInfo.reqPermissions);
+    }
+    if (!bundleInfo.defPermissions.empty()) {
+        RemoveDuplicateName(bundleInfo.defPermissions);
+    }
+    if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo)) {
+        APP_LOGE("get request permission state failed");
+    }
+    bundleInfo.reqPermissionDetails = GetAllRequestPermissions();
 }
 
 void InnerBundleInfo::GetModuleWithHashValue(
@@ -1962,7 +2137,7 @@ void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleIn
     }
 }
 
-void InnerBundleInfo::GetBundeleWithExtension(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
+void InnerBundleInfo::GetBundleWithExtension(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
     APP_LOGD("get bundleInfo with extensionInfo begin");
     if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_EXTENSION_INFO) == GET_BUNDLE_WITH_EXTENSION_INFO) {
@@ -2245,6 +2420,28 @@ bool InnerBundleInfo::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t u
     }
 }
 
+ErrCode InnerBundleInfo::IsAbilityEnabledV9(const AbilityInfo &abilityInfo, int32_t userId, bool &isEnable) const
+{
+    APP_LOGD("IsAbilityEnabled bundleName:%{public}s, userId:%{public}d", abilityInfo.bundleName.c_str(), userId);
+    if (userId == Constants::NOT_EXIST_USERID) {
+        isEnable = true;
+        return ERR_OK;
+    }
+    auto& key = NameAndUserIdToKey(abilityInfo.bundleName, userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("innerBundleUserInfos find key:%{public}s, error", key.c_str());
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    auto disabledAbilities = infoItem->second.bundleUserInfo.disabledAbilities;
+    if (std::find(disabledAbilities.begin(), disabledAbilities.end(), abilityInfo.name) != disabledAbilities.end()) {
+        isEnable = false;
+    } else {
+        isEnable = true;
+    }
+    return ERR_OK;
+}
+
 bool InnerBundleInfo::SetAbilityEnabled(const std::string &bundleName,
                                         const std::string &moduleName,
                                         const std::string &abilityName,
@@ -2361,7 +2558,9 @@ bool InnerBundleInfo::IsBundleRemovable(int32_t userId) const
         return false;
     }
     for (const auto &innerModuleInfo : innerModuleInfos_) {
-        if (!IsModuleRemovable(innerModuleInfo.second.moduleName, userId)) {
+        bool isRemovable = true;
+        if ((IsModuleRemovable(innerModuleInfo.second.moduleName, userId, isRemovable) == ERR_OK) &&
+            !isRemovable) {
             APP_LOGE("not all haps should be cleaned");
             return false;
         }
@@ -2389,7 +2588,8 @@ bool InnerBundleInfo::IsUserExistModule(const std::string &moduleName, int32_t u
     return true;
 }
 
-bool InnerBundleInfo::IsModuleRemovable(const std::string &moduleName, int32_t userId) const
+ErrCode InnerBundleInfo::IsModuleRemovable(const std::string &moduleName, int32_t userId,
+    bool &isRemovable) const
 {
     std::string stringUserId = "";
     stringUserId.append(std::to_string(userId));
@@ -2397,16 +2597,18 @@ bool InnerBundleInfo::IsModuleRemovable(const std::string &moduleName, int32_t u
     auto modInfoItem = GetInnerModuleInfoByModuleName(moduleName);
     if (!modInfoItem) {
         APP_LOGE("get InnerModuleInfo by moduleName(%{public}s) failed", moduleName.c_str());
-        return false;
+        return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     auto item = modInfoItem->isRemovable.find(stringUserId);
     if (item == modInfoItem->isRemovable.end()) {
-        APP_LOGE("userId:%{public}d has not moduleName:%{public}s", userId, moduleName.c_str());
-        return false;
+        APP_LOGW("userId:%{public}d has not moduleName:%{public}s", userId, moduleName.c_str());
+        isRemovable = false;
+        return ERR_OK;
     }
-    bool ret = item->second;
-    APP_LOGD("userId:%{public}d, moduleName:%{public}s, ret:%{public}d,", userId, moduleName.c_str(), ret);
-    return ret;
+    isRemovable = item->second;
+    APP_LOGD("userId:%{public}d, moduleName:%{public}s, isRemovable:%{public}d,", userId, moduleName.c_str(),
+        isRemovable);
+    return ERR_OK;
 }
 
 bool InnerBundleInfo::AddModuleRemovableInfo(
@@ -2468,16 +2670,16 @@ void InnerBundleInfo::DeleteModuleRemovable(const std::string &moduleName, int32
     }
 }
 
-bool InnerBundleInfo::SetModuleUpgradeFlag(std::string moduleName, int32_t upgradeFlag)
+ErrCode InnerBundleInfo::SetModuleUpgradeFlag(std::string moduleName, int32_t upgradeFlag)
 {
     APP_LOGD("moduleName= %{public}s, upgradeFlag = %{public}d", moduleName.c_str(), upgradeFlag);
     for (auto &innerModuleInfo : innerModuleInfos_) {
         if (innerModuleInfo.second.moduleName == moduleName) {
             innerModuleInfo.second.upgradeFlag = upgradeFlag;
-            return true;
+            return ERR_OK;
         }
     }
-    return false;
+    return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
 }
 
 int32_t InnerBundleInfo::GetModuleUpgradeFlag(std::string moduleName) const
@@ -2736,7 +2938,7 @@ void InnerBundleInfo::SetQuickFixHqfInfos(const std::vector<HqfInfo> &hqfInfos)
 }
 
 bool InnerBundleInfo::FetchNativeSoAttrs(
-    const std::string &requestPackage, std::string &cpuAbi, std::string &nativeLibraryPath)
+    const std::string &requestPackage, std::string &cpuAbi, std::string &nativeLibraryPath) const
 {
     auto moduleIter = innerModuleInfos_.find(requestPackage);
     if (moduleIter == innerModuleInfos_.end()) {
@@ -2754,6 +2956,17 @@ bool InnerBundleInfo::FetchNativeSoAttrs(
     }
 
     return !nativeLibraryPath.empty();
+}
+
+bool InnerBundleInfo::IsLibIsolated(const std::string &moduleName) const
+{
+    auto moduleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    if (!moduleInfo) {
+        APP_LOGE("Get moduleInfo(%{public}s) failed.", moduleName.c_str());
+        return false;
+    }
+
+    return moduleInfo->isLibIsolated;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
