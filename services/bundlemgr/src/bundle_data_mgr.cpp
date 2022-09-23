@@ -49,6 +49,9 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+constexpr int MAX_EVENT_CALL_BACK_SIZE = 100;
+}
 BundleDataMgr::BundleDataMgr()
 {
     InitStateTransferMap();
@@ -2180,6 +2183,41 @@ bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallbac
         bundleStatusCallback->AsObject()->AddDeathRecipient(deathRecipient);
     }
     return true;
+}
+
+bool BundleDataMgr::RegisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback)
+{
+    if (bundleEventCallback == nullptr) {
+        APP_LOGE("bundleEventCallback is null");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(eventCallbackMutex_);
+    if (eventCallbackList_.size() >= MAX_EVENT_CALL_BACK_SIZE) {
+        APP_LOGE("eventCallbackList_ reach max size %{public}d", MAX_EVENT_CALL_BACK_SIZE);
+        return false;
+    }
+    eventCallbackList_.emplace_back(bundleEventCallback);
+    if (bundleEventCallback->AsObject() != nullptr) {
+        // to do
+        sptr<BundleStatusCallbackDeathRecipient> deathRecipient =
+            new (std::nothrow) BundleStatusCallbackDeathRecipient();
+        if (deathRecipient == nullptr) {
+            APP_LOGE("deathRecipient is null");
+            return false;
+        }
+        bundleEventCallback->AsObject()->AddDeathRecipient(deathRecipient);
+    }
+    return true;
+}
+
+bool BundleDataMgr::UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback)
+{
+   if (bundleEventCallback == nullptr) {
+        APP_LOGE("bundleEventCallback is null");
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(eventCallbackMutex_);
+    
 }
 
 bool BundleDataMgr::ClearBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
