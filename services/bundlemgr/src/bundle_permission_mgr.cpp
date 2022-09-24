@@ -597,7 +597,7 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
         AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
         if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
-            APP_LOGD("caller tokenType is native, permisionName: %{public}s, callerTokenId:%{public}u", permissionName.c_str(),
+            APP_LOGE("caller tokenType is native, permisionName: %{public}s, callerTokenId:%{public}u", permissionName.c_str(),
                 callerToken);
             return true;
         }
