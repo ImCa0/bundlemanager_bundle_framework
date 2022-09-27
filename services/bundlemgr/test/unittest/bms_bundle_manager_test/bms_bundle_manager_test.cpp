@@ -640,8 +640,12 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfosV9_1500, Function | S
     want.SetElement(elementName);
     std::vector<ExtensionAbilityInfo> infos;
     ErrCode result = dataMgr->QueryExtensionAbilityInfosV9(want, 0, USERID, infos);
-    EXPECT_NE(result, ERR_OK);
+    EXPECT_EQ(result, ERR_OK);
 
+    int32_t flags = GET_EXTENSION_ABILITY_INFO_WITH_PERMISSION_V9 |
+        GET_EXTENSION_ABILITY_INFO_WITH_APPLICATION_V9 | GET_EXTENSION_ABILITY_INFO_WITH_METADATA_V9;
+    result = dataMgr->QueryExtensionAbilityInfosV9(want, flags, USERID, infos);
+    EXPECT_EQ(result, ERR_OK);
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
 
@@ -735,7 +739,7 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfosV9_1900, Function | S
 
 /**
  * @tc.name: QueryExtensionAbilityInfosV9_2000
- * @tc.desc: 1.query extensionAbilityInfos with more than one target
+ * @tc.desc: 1.query extensionAbilityInfos with flags
  * @tc.type: FUNC
  * @tc.require: issueI5MZ33
  */
@@ -841,6 +845,11 @@ HWTEST_F(BmsBundleInstallerTest, QueryAbilityInfosV9_0400, Function | MediumTest
 
     std::vector<AbilityInfo> abilityInfos;
     ErrCode ret = dataMgr->QueryAbilityInfosV9(want, 0, USERID, abilityInfos);
+    EXPECT_EQ(ret, ERR_OK);
+
+    int32_t flags = GET_ABILITY_INFO_WITH_PERMISSION_V9 | GET_ABILITY_INFO_WITH_APPLICATION_V9 |
+        GET_ABILITY_INFO_WITH_METADATA_V9 | GET_ABILITY_INFO_WITH_DISABLE_V9;
+    ret = dataMgr->QueryAbilityInfosV9(want, flags, USERID, abilityInfos);
     EXPECT_EQ(ret, ERR_OK);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
