@@ -133,8 +133,9 @@ struct PermissionsKey {
 };
 
 static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgr_ = nullptr;
-static std::unordered_map<Query, napi_ref, QueryHash> cache;
+// static std::unordered_map<Query, napi_ref, QueryHash> cache;
 static std::unordered_map<Query, napi_ref, QueryHash> abilityInfoCache;
+static std::unordered_map<Query, NativeReference*, QueryHash> jsCache;
 static std::mutex abilityInfoCacheMutex_;
 static std::mutex bundleMgrMutex_;
 static sptr<BundleMgrDeathRecipient> bundleMgrDeathRecipient(new (std::nothrow) BundleMgrDeathRecipient());
@@ -200,15 +201,26 @@ static napi_value GetUndefinedValue(napi_env env)
     return jsObject;
 }
 
-static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Query &query, napi_value jsObject)
+// static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Query &query, napi_value jsObject)
+// {
+//     if (uid != callingUid) {
+//         return;
+//     }
+//     APP_LOGD("put applicationInfo to cache");
+//     napi_ref cacheApplicationInfo = nullptr;
+//     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheApplicationInfo));
+//     cache[query] = cacheApplicationInfo;
+// }
+
+static void CheckToCache
+    (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
 {
     if (uid != callingUid) {
         return;
     }
     APP_LOGD("put applicationInfo to cache");
-    napi_ref cacheApplicationInfo = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheApplicationInfo));
-    cache[query] = cacheApplicationInfo;
+    auto cacheApplicationInfo = engine.CreateReference(jsObject, 1);
+    jsCache[query] = cacheApplicationInfo;
 }
 
 static void HandleAbilityInfoCache(
@@ -1978,61 +1990,61 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
     return promise;
 }
 
-napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
-{
-    APP_LOGD("NAPI GetApplicationInfoSync call");
-    size_t argc = ARGS_SIZE_THREE;
-    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGD("argc = [%{public}zu]", argc);
-    std::string bundleName;
-    int32_t flags = 0;
-    int32_t userId = Constants::UNSPECIFIED_USERID;
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[i], &valueType);
-        if ((i == 0) && (valueType == napi_string)) {
-            ParseString(env, bundleName, argv[i]);
-        } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
-            ParseInt(env, flags, argv[i]);
-        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
-            ParseInt(env, userId, argv[i]);
-        } else {
-            APP_LOGE("parameter is invalid");
-            return GetUndefinedValue(env);
-        }
-    }
+// napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
+// {
+//     APP_LOGD("NAPI GetApplicationInfoSync call");
+//     size_t argc = ARGS_SIZE_THREE;
+//     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+//     napi_value thisArg = nullptr;
+//     void *data = nullptr;
+//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+//     APP_LOGD("argc = [%{public}zu]", argc);
+//     std::string bundleName;
+//     int32_t flags = 0;
+//     int32_t userId = Constants::UNSPECIFIED_USERID;
+//     for (size_t i = 0; i < argc; ++i) {
+//         napi_valuetype valueType = napi_undefined;
+//         napi_typeof(env, argv[i], &valueType);
+//         if ((i == 0) && (valueType == napi_string)) {
+//             ParseString(env, bundleName, argv[i]);
+//         } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
+//             ParseInt(env, flags, argv[i]);
+//         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
+//             ParseInt(env, userId, argv[i]);
+//         } else {
+//             APP_LOGE("parameter is invalid");
+//             return GetUndefinedValue(env);
+//         }
+//     }
 
-    if (userId == Constants::UNSPECIFIED_USERID) {
-        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    }
-    napi_value nApplicationInfo = nullptr;
-    auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
-    if (item != cache.end()) {
-        APP_LOGD("getApplicationInfo param from cache");
-        NAPI_CALL(env,
-            napi_get_reference_value(env, item->second, &nApplicationInfo));
-        return nApplicationInfo;
-    }
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        APP_LOGE("can not get iBundleMgr");
-        return GetUndefinedValue(env);
-    }
-    AppExecFwk::ApplicationInfo appInfo;
-    bool ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
-    if (!ret) {
-        APP_LOGE("GetApplicationInfo failed");
-        return GetUndefinedValue(env);
-    }
-    NAPI_CALL(env, napi_create_object(env, &nApplicationInfo));
-    ConvertApplicationInfo(env, nApplicationInfo, appInfo);
-    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
-    CheckToCache(env, appInfo.uid, IPCSkeleton::GetCallingUid(), query, nApplicationInfo);
-    return nApplicationInfo;
-}
+//     if (userId == Constants::UNSPECIFIED_USERID) {
+//         userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+//     }
+//     napi_value nApplicationInfo = nullptr;
+//     auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
+//     if (item != cache.end()) {
+//         APP_LOGD("getApplicationInfo param from cache");
+//         NAPI_CALL(env,
+//             napi_get_reference_value(env, item->second, &nApplicationInfo));
+//         return nApplicationInfo;
+//     }
+//     auto iBundleMgr = GetBundleMgr();
+//     if (!iBundleMgr) {
+//         APP_LOGE("can not get iBundleMgr");
+//         return GetUndefinedValue(env);
+//     }
+//     AppExecFwk::ApplicationInfo appInfo;
+//     bool ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
+//     if (!ret) {
+//         APP_LOGE("GetApplicationInfo failed");
+//         return GetUndefinedValue(env);
+//     }
+//     NAPI_CALL(env, napi_create_object(env, &nApplicationInfo));
+//     ConvertApplicationInfo(env, nApplicationInfo, appInfo);
+//     Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
+//     CheckToCache(env, appInfo.uid, IPCSkeleton::GetCallingUid(), query, nApplicationInfo);
+//     return nApplicationInfo;
+// }
 
 /**
  * Promise and async callback
@@ -2672,63 +2684,63 @@ napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePa
     return promise;
 }
 
-napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
-{
-    APP_LOGD("NAPI GetBundleInfoSync call");
-    size_t argc = ARGS_SIZE_THREE;
-    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGD("argc = [%{public}zu]", argc);
-    std::string bundleName;
-    int32_t flags = 0;
-    BundleOptions bundleOptions;
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
-        if ((i == PARAM0) && (valueType == napi_string)) {
-            ParseString(env, bundleName, argv[i]);
-        } else if ((i == PARAM1) && valueType == napi_number) {
-            ParseInt(env, flags, argv[i]);
-        } else if ((i == PARAM2) && (valueType == napi_object)) {
-            bool ret = ParseBundleOptions(env, bundleOptions, argv[i]);
-            if (!ret) {
-                APP_LOGE("ParseBundleOptions failed");
-                return GetUndefinedValue(env);
-            }
-        } else {
-            APP_LOGE("parameter is invalid");
-            return GetUndefinedValue(env);
-        }
-    }
-    if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
-        bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    }
-    napi_value nBundleInfo = nullptr;
-    auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
-    if (item != cache.end()) {
-        APP_LOGD("GetBundleInfo param from cache");
-        NAPI_CALL(env,
-            napi_get_reference_value(env, item->second, &nBundleInfo));
-        return nBundleInfo;
-    }
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return GetUndefinedValue(env);
-    }
-    BundleInfo bundleInfo;
-    bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
-    if (!ret) {
-        return GetUndefinedValue(env);
-    }
-    NAPI_CALL(env, napi_create_object(env,  &nBundleInfo));
-    ConvertBundleInfo(env, nBundleInfo, bundleInfo);
-    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
-    CheckToCache(env, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
-    return nBundleInfo;
-}
+// napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
+// {
+//     APP_LOGD("NAPI GetBundleInfoSync call");
+//     size_t argc = ARGS_SIZE_THREE;
+//     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+//     napi_value thisArg = nullptr;
+//     void *data = nullptr;
+//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+//     APP_LOGD("argc = [%{public}zu]", argc);
+//     std::string bundleName;
+//     int32_t flags = 0;
+//     BundleOptions bundleOptions;
+//     for (size_t i = 0; i < argc; ++i) {
+//         napi_valuetype valueType = napi_undefined;
+//         NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+//         if ((i == PARAM0) && (valueType == napi_string)) {
+//             ParseString(env, bundleName, argv[i]);
+//         } else if ((i == PARAM1) && valueType == napi_number) {
+//             ParseInt(env, flags, argv[i]);
+//         } else if ((i == PARAM2) && (valueType == napi_object)) {
+//             bool ret = ParseBundleOptions(env, bundleOptions, argv[i]);
+//             if (!ret) {
+//                 APP_LOGE("ParseBundleOptions failed");
+//                 return GetUndefinedValue(env);
+//             }
+//         } else {
+//             APP_LOGE("parameter is invalid");
+//             return GetUndefinedValue(env);
+//         }
+//     }
+//     if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
+//         bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+//     }
+//     napi_value nBundleInfo = nullptr;
+//     auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
+//     if (item != cache.end()) {
+//         APP_LOGD("GetBundleInfo param from cache");
+//         NAPI_CALL(env,
+//             napi_get_reference_value(env, item->second, &nBundleInfo));
+//         return nBundleInfo;
+//     }
+//     auto iBundleMgr = GetBundleMgr();
+//     if (iBundleMgr == nullptr) {
+//         APP_LOGE("can not get iBundleMgr");
+//         return GetUndefinedValue(env);
+//     }
+//     BundleInfo bundleInfo;
+//     bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
+//     if (!ret) {
+//         return GetUndefinedValue(env);
+//     }
+//     NAPI_CALL(env, napi_create_object(env,  &nBundleInfo));
+//     ConvertBundleInfo(env, nBundleInfo, bundleInfo);
+//     Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
+//     CheckToCache(env, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
+//     return nBundleInfo;
+// }
 
 /**
  * Promise and async callback
