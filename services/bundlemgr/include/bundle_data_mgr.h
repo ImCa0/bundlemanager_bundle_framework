@@ -417,6 +417,10 @@ public:
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback);
+
+    bool RegisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
+
+    bool UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
     /**
      * @brief Clear the specific bundle status callback.
      * @param bundleStatusCallback Indicates the callback to be cleared.
@@ -868,6 +872,7 @@ private:
     mutable std::mutex stateMutex_;
     mutable std::mutex bundleIdMapMutex_;
     mutable std::shared_mutex callbackMutex_;
+    mutable std::mutex eventCallbackMutex_;
     mutable std::shared_mutex bundleMutex_;
     mutable std::mutex multiUserIdSetMutex_;
     mutable std::mutex preInstallInfoMutex_;
@@ -882,6 +887,8 @@ private:
     std::set<int32_t> multiUserIdsSet_;
     // use vector because these functions using for IPC, the bundleName may duplicate
     std::vector<sptr<IBundleStatusCallback>> callbackList_;
+    // common event callback
+    std::vector<sptr<IBundleStatusCallback>> eventCallbackList_;
     // all installed bundles
     // key:bundleName
     // value:innerbundleInfo
