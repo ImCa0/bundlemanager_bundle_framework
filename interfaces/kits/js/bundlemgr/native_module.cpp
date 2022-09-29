@@ -24,7 +24,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-using namespace OHOS::AbilityRuntime;
 EXTERN_C_START
 /*
  * function for module exports
