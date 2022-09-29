@@ -460,6 +460,9 @@ public:
     static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetBundleInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
+    std::string errMessage_;
+
+private:
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
@@ -490,6 +493,8 @@ public:
     NativeValue* CreateSupportWindowMode(NativeEngine &engine, const std::vector<SupportWindowMode> &windowModes);
     NativeValue* CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene);
     NativeValue* OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
+};
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* BUNDLE_MGR_H */
