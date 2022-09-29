@@ -154,7 +154,12 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         ConvertAbilityInfo(env, objAbilityInfo, bundleInfo.abilityInfos[idx]);
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nAbilityInfos, idx, objAbilityInfo));
     }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHapModulesInfo, "abilitiesInfo", nAbilityInfos));
+
+    napi_value nHapModuleInfo;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHapModuleInfo));
+    NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nHapModulesInfo, 0, nHapModuleInfo));
+
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHapModuleInfo, "abilitiesInfo", nAbilityInfos));
 
     napi_value nExtensionAbilityInfos;
     NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nExtensionAbilityInfos));
@@ -164,8 +169,8 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         ConvertExtensionInfo(env, objExtensionInfo, bundleInfo.extensionInfos[idx]);
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nExtensionAbilityInfos, idx, objExtensionInfo));
     }
-    NAPI_CALL_RETURN_VOID(env,
-        napi_set_named_property(env, nHapModulesInfo, "extensionAbilitiesInfo", nExtensionAbilityInfos));
+
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHapModuleInfo, "extensionAbilitiesInfo", nExtensionAbilityInfos));
     APP_LOGD("ConvertBundleInfo done");
 }
 
