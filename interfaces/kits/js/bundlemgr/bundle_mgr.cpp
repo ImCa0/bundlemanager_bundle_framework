@@ -194,12 +194,12 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
     return bundleMgr_;
 }
 
-static napi_value GetUndefinedValue(napi_env env)
-{
-    napi_value jsObject;
-    NAPI_CALL(env, napi_get_undefined(env,  &jsObject));
-    return jsObject;
-}
+// static napi_value GetUndefinedValue(napi_env env)
+// {
+//     napi_value jsObject;
+//     NAPI_CALL(env, napi_get_undefined(env,  &jsObject));
+//     return jsObject;
+// }
 
 // static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Query &query, napi_value jsObject)
 // {
@@ -1222,42 +1222,42 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "window", nWindow));
 }
 
-static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &want)
-{
-    ElementName elementName = want.GetElement();
-    napi_value nbundleName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nbundleName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "bundleName", nbundleName));
+// static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &want)
+// {
+//     ElementName elementName = want.GetElement();
+//     napi_value nbundleName;
+//     NAPI_CALL_RETURN_VOID(
+//         env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nbundleName));
+//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "bundleName", nbundleName));
 
-    napi_value ndeviceId;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &ndeviceId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "deviceId", ndeviceId));
+//     napi_value ndeviceId;
+//     NAPI_CALL_RETURN_VOID(
+//         env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &ndeviceId));
+//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "deviceId", ndeviceId));
 
-    napi_value nabilityName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nabilityName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "abilityName", nabilityName));
+//     napi_value nabilityName;
+//     NAPI_CALL_RETURN_VOID(
+//         env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nabilityName));
+//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "abilityName", nabilityName));
 
-    napi_value naction;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, want.GetAction().c_str(), NAPI_AUTO_LENGTH, &naction));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "action", naction));
+//     napi_value naction;
+//     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, want.GetAction().c_str(), NAPI_AUTO_LENGTH, &naction));
+//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "action", naction));
 
-    auto entities = want.GetEntities();
-    napi_value nGetEntities;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nGetEntities));
-    if (entities.size() > 0) {
-        size_t index = 0;
-        for (const auto &item:entities) {
-            napi_value objEntities;
-            NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, item.c_str(), NAPI_AUTO_LENGTH, &objEntities));
-            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nGetEntities, index, objEntities));
-            index++;
-        }
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "entities", nGetEntities));
-    }
-}
+//     auto entities = want.GetEntities();
+//     napi_value nGetEntities;
+//     NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nGetEntities));
+//     if (entities.size() > 0) {
+//         size_t index = 0;
+//         for (const auto &item:entities) {
+//             napi_value objEntities;
+//             NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, item.c_str(), NAPI_AUTO_LENGTH, &objEntities));
+//             NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nGetEntities, index, objEntities));
+//             index++;
+//         }
+//         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "entities", nGetEntities));
+//     }
+// }
 
 static std::string GetStringFromNAPI(napi_env env, napi_value value)
 {
