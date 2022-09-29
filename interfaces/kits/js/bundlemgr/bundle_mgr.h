@@ -472,6 +472,7 @@ private:
     NativeValue* OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> metaData);
+        
     NativeValue* CreateInnerMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<Metadata>>  metaData);
     NativeValue* CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> metaData);
@@ -492,6 +493,21 @@ private:
     NativeValue* CreateMetaData(NativeEngine &engine, const MetaData &metaData);
     NativeValue* CreateSupportWindowMode(NativeEngine &engine, const std::vector<SupportWindowMode> &windowModes);
     NativeValue* CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene);
+    NativeValue* CreateAppInfos(NativeEngine &engine, const std::vector<ApplicationInfo> &appInfos);
+    NativeValue* CreateBundleInfos(NativeEngine &engine, const std::vector<BundleInfo> &bundleInfos);
+    NativeValue* CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo);
+    NativeValue* CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos);
+    NativeValue* CreateHapModuleInfos(NativeEngine &engine, const std::vector<HapModuleInfo> &hapModuleInfos);
+    NativeValue* CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo);
+    NativeValue* CreateRequestPermissions(NativeEngine &engine, const std::vector<RequestPermission> &requestPermissions);
+    NativeValue* CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission);
+    NativeValue* CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want);
+    NativeValue* UnwarpQueryAbilityInfolastParams(NativeCallbackInfo &info);
+    bool UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
+    bool UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
+    bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
+    bool UnwarpBundleOptionsParams(
+        NativeEngine &engine, NativeCallbackInfo &info, BundleOptions &options, bool &result);
     NativeValue* OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
 };
 
