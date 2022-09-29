@@ -16,12 +16,42 @@
 #include <cstring>
 #include <unistd.h>
 
+#include "app_log_wrapper.h"
+#include "js_runtime_utils.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 #include "napi_zlib.h"
+#include "napi_zlib_common.h"
+#include "js_runtime_utils.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 namespace LIBZIP {
+
+using namespace OHOS::AbilityRuntime;
+static NativeValue* JsZlibInit(NativeEngine *engine, NativeValue *exports)
+{
+    APP_LOGE("JsZlibInit is called");
+    if (engine == nullptr || exports == nullptr) {
+        APP_LOGE("Invalid input parameters");
+        return nullptr;
+    }
+
+    NativeObject* object = OHOS::AbilityRuntime::ConvertNativeValueTo<NativeObject>(exports);
+    if (object == nullptr) {
+        APP_LOGE("object is nullptr");
+        return nullptr;
+    }
+
+    std::unique_ptr<JsZlib> jsZlib = std::make_unique<JsZlib>();
+    object->SetNativePointer(jsZlib.release(), JsZlib::Finalizer, nullptr);
+
+    const char *moduleName = "JsZlib";
+    OHOS::AbilityRuntime::BindNativeFunction(*engine, *object, "zipFile", moduleName, JsZlib::ZipFile);
+    OHOS::AbilityRuntime::BindNativeFunction(*engine, *object, "unzipFile", moduleName, JsZlib::UnzipFile);
+
+    return exports;
+}
 
 EXTERN_C_START
 /*
@@ -35,7 +65,9 @@ static napi_value Init(napi_env env, napi_value exports)
     MemLevelInit(env, exports);
     ErrorCodeInit(env, exports);
     ZlibInit(env, exports);
-    return exports;
+
+    return reinterpret_cast<napi_value>(JsZlibInit(reinterpret_cast<NativeEngine*>(env),
+        reinterpret_cast<NativeValue*>(exports)));
 }
 EXTERN_C_END
 
