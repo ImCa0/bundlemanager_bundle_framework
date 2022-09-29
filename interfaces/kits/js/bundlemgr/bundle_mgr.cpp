@@ -1839,74 +1839,74 @@ static napi_value ParseString(napi_env env, std::string &param, napi_value args)
     return result;
 }
 
-// static bool InnerGetAbilityInfo(const std::string &bundleName, const std::string &moduleName,
-//     const std::string &abilityName, AbilityInfo &abilityInfo, bool hasModuleName)
-// {
-//     auto iBundleMgr = GetBundleMgr();
-//     if (!iBundleMgr) {
-//         APP_LOGE("can not get iBundleMgr");
-//         return false;
-//     }
-//     if (hasModuleName) {
-//         return iBundleMgr->GetAbilityInfo(bundleName, moduleName, abilityName, abilityInfo);
-//     }
-//     return iBundleMgr->GetAbilityInfo(bundleName, abilityName, abilityInfo);
-// }
+static bool InnerGetAbilityInfo(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, AbilityInfo &abilityInfo, bool hasModuleName)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    if (hasModuleName) {
+        return iBundleMgr->GetAbilityInfo(bundleName, moduleName, abilityName, abilityInfo);
+    }
+    return iBundleMgr->GetAbilityInfo(bundleName, abilityName, abilityInfo);
+}
 
-// void StartGetAbilityInfoExecuteCB(napi_env env, void *data)
-// {
-//     APP_LOGI("%{public}s called.", __func__);
-//     AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
-//         reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s asyncCallbackInfo == nullptr", __func__);
-//         return;
-//     }
-//     if (!asyncCallbackInfo->err) {
-//         asyncCallbackInfo->ret = InnerGetAbilityInfo(
-//             asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName,
-//             asyncCallbackInfo->abilityName, asyncCallbackInfo->abilityInfo,
-//             asyncCallbackInfo->hasModuleName);
-//     }
-//     APP_LOGI("%{public}s end.", __func__);
-// }
+void StartGetAbilityInfoExecuteCB(napi_env env, void *data)
+{
+    APP_LOGI("%{public}s called.", __func__);
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s asyncCallbackInfo == nullptr", __func__);
+        return;
+    }
+    if (!asyncCallbackInfo->err) {
+        asyncCallbackInfo->ret = InnerGetAbilityInfo(
+            asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName,
+            asyncCallbackInfo->abilityName, asyncCallbackInfo->abilityInfo,
+            asyncCallbackInfo->hasModuleName);
+    }
+    APP_LOGI("%{public}s end.", __func__);
+}
 
-// void StartGetAbilityInfoCompletedCB(napi_env env, napi_status status, void *data)
-// {
-//     APP_LOGI("%{public}s called.", __func__);
-//     AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
-//         reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
-//     std::unique_ptr<AsyncAbilityInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value result[2] = {0};
-//     if (asyncCallbackInfo->err) {
-//         NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, asyncCallbackInfo->err, &result[0]));
-//         NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
-//             NAPI_AUTO_LENGTH, &result[1]));
-//     } else {
-//         if (asyncCallbackInfo->ret) {
-//             NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
-//             NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-//             ConvertAbilityInfo(env, result[1], asyncCallbackInfo->abilityInfo);
-//         } else {
-//             NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
-//             NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
-//         }
-//     }
-//     if (asyncCallbackInfo->deferred) {
-//         if (asyncCallbackInfo->ret) {
-//             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
-//         } else {
-//             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
-//         }
-//     } else {
-//         napi_value callback = nullptr;
-//         napi_value placeHolder = nullptr;
-//         NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-//         NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]),
-//             result, &placeHolder));
-//     }
-//     APP_LOGI("%{public}s end.", __func__);
-// }
+void StartGetAbilityInfoCompletedCB(napi_env env, napi_status status, void *data)
+{
+    APP_LOGI("%{public}s called.", __func__);
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
+    std::unique_ptr<AsyncAbilityInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[2] = {0};
+    if (asyncCallbackInfo->err) {
+        NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, asyncCallbackInfo->err, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+            NAPI_AUTO_LENGTH, &result[1]));
+    } else {
+        if (asyncCallbackInfo->ret) {
+            NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
+            ConvertAbilityInfo(env, result[1], asyncCallbackInfo->abilityInfo);
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+        }
+    }
+    if (asyncCallbackInfo->deferred) {
+        if (asyncCallbackInfo->ret) {
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        }
+    } else {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]),
+            result, &placeHolder));
+    }
+    APP_LOGI("%{public}s end.", __func__);
+}
 
 static bool HasModuleName(napi_env env, size_t argc, napi_value *argv)
 {
@@ -2937,7 +2937,6 @@ static bool InnerGetArchiveInfo(const std::string &hapFilePath, const int32_t fl
 //     return promise;
 // }
 
-static bool InnerGetLaunchWantForBundle(
 static bool InnerGetLaunchWantForBundle(const std::string &bundleName, Want &want)
 {
     auto iBundleMgr = GetBundleMgr();

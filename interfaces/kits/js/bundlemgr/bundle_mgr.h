@@ -347,7 +347,7 @@ class BundleMgrDeathRecipient : public IRemoteObject::DeathRecipient {
 extern thread_local napi_ref g_classBundleInstaller;
 
 napi_value WrapVoidToJS(napi_env env);
-// napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
+napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
 //napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info);
 napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
