@@ -25,6 +25,7 @@
 #include "bundle_death_recipient.h"
 #include "bundle_mgr_interface.h"
 #include "cleancache_callback.h"
+#include "js_runtime_utils.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include "pixel_map.h"
 #endif

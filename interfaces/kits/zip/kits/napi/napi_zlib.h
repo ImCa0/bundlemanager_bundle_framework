@@ -24,7 +24,7 @@
 #include "napi_zlib_common.h"
 #include "js_runtime_utils.h"
 #include "runtime.h"
-#include "zip_utils.h
+#include "zip_utils.h"
 
 namespace OHOS {
 namespace AppExecFwk {
