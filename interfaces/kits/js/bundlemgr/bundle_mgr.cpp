@@ -7532,6 +7532,147 @@ NativeValue* JsBundleMgr::GetBundleInfoSync(NativeEngine *engine, NativeCallback
     return (me != nullptr) ? me->OnGetBundleInfoSync(*engine, *info) : nullptr;
 }
 
+NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos)
+{
+    APP_LOGI("CreateModuleInfos is called.");
+    NativeValue *arrayValue = engine.CreateArray(moduleInfos.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (uint32_t i = 0; i < moduleInfos.size(); i++) {
+        array->SetElement(i, CreateModuleInfo(engine, moduleInfos.at(i)));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateCustomizeMetaDatas(
+    NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> metaData)
+{
+    APP_LOGI("CreateCustomizeMetaDatas is called.");
+    NativeValue *objValue = engine.CreateObject();
+    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    for (const auto &item : metaData) {
+        NativeValue *arrayValue = engine.CreateArray(item.second.size());
+        NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+        for (size_t i = 0; i < item.second.size(); i++) {
+            array->SetElement(i, CreateCustomizeMetaData(engine, item.second[i]));
+        }
+        object->SetProperty(item.first.c_str(), arrayValue);
+    }
+    return objValue;
+}
+
+NativeValue* JsBundleMgr::CreateInnerMetaDatas(
+    NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> metaData)
+{
+    APP_LOGI("CreateInnerMetaDatas is called.");
+    NativeValue *objValue = engine.CreateObject();
+    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    for (const auto &item : metaData) {
+        NativeValue *arrayValue = engine.CreateArray(item.second.size());
+        NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+        for (size_t i = 0; i < item.second.size(); i++) {
+            array->SetElement(i, CreateInnerMetaData(engine, item.second[i]));
+        }
+        object->SetProperty(item.first.c_str(), arrayValue);
+    }
+    return objValue;
+}
+
+NativeValue* JsBundleMgr::CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> metaData)
+{
+    APP_LOGI("CreateInnerMetaDatas is called.");
+    NativeValue *arrayValue = engine.CreateArray(metaData.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < metaData.size(); i++) {
+        array->SetElement(i, CreateInnerMetaData(engine, metaData[i]));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData)
+{
+    APP_LOGI("CreateCustomizeMetaData is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, customizeData.name));
+    object->SetProperty("value", CreateJsValue(engine, customizeData.value));
+    object->SetProperty("extra", CreateJsValue(engine, customizeData.extra));
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata)
+{
+    APP_LOGI("CreateInnerMetaData is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, metadata.name));
+    object->SetProperty("value", CreateJsValue(engine, metadata.value));
+    object->SetProperty("resource", CreateJsValue(engine, metadata.resource));
+    return objContext;
+}
+
+
+NativeValue* JsBundleMgr::CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo)
+{
+    APP_LOGI("CreateModuleInfo is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("moduleName", CreateJsValue(engine, modInfo.moduleName));
+    object->SetProperty("moduleSourceDir", CreateJsValue(engine, modInfo.moduleSourceDir));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateResource(NativeEngine &engine, const Resource &resource)
+{
+    APP_LOGI("CreateResource is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("bundleName", CreateJsValue(engine, resource.bundleName));
+    object->SetProperty("moduleName", CreateJsValue(engine, resource.moduleName));
+    object->SetProperty("id", CreateJsValue(engine, resource.id));
+    return objContext;
+}
+
 NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationInfo &appInfo)
 {
     APP_LOGI("CreateAppInfo is called.");
@@ -7627,6 +7768,309 @@ NativeValue* JsBundleMgr::CreateBundleInfo(NativeEngine &engine, const BundleInf
     object->SetProperty("minCompatibleVersionCode", CreateJsValue(engine, bundleInfo.minCompatibleVersionCode));
     object->SetProperty("entryInstallationFree", CreateJsValue(engine, bundleInfo.entryInstallationFree));
     object->SetProperty("extensionAbilityInfo", CreateExtensionInfo(engine, bundleInfo.extensionInfos));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateHapModuleInfos(NativeEngine &engine, const std::vector<HapModuleInfo> &hapModuleInfos)
+{
+    NativeValue* arrayValue = engine.CreateArray(hapModuleInfos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &hapModuleInfo : hapModuleInfos) {
+        array->SetElement(index++, CreateHapModuleInfo(engine, hapModuleInfo));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo)
+{
+    APP_LOGI("called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, hapModuleInfo.name));
+    object->SetProperty("moduleName", CreateJsValue(engine, hapModuleInfo.moduleName));
+    object->SetProperty("description", CreateJsValue(engine, hapModuleInfo.description));
+    object->SetProperty("descriptionId", CreateJsValue(engine, hapModuleInfo.descriptionId));
+    object->SetProperty("icon", CreateJsValue(engine, hapModuleInfo.iconPath));
+    object->SetProperty("label", CreateJsValue(engine, hapModuleInfo.label));
+    object->SetProperty("hashValue", CreateJsValue(engine, hapModuleInfo.hashValue));
+    object->SetProperty("labelId", CreateJsValue(engine, hapModuleInfo.labelId));
+    object->SetProperty("iconId", CreateJsValue(engine, hapModuleInfo.iconId));
+    object->SetProperty("backgroundImg", CreateJsValue(engine, hapModuleInfo.backgroundImg));
+    object->SetProperty("supportedModes", CreateJsValue(engine, hapModuleInfo.supportedModes));
+    object->SetProperty("reqCapabilities", CreateNativeArray(engine, hapModuleInfo.reqCapabilities));
+    object->SetProperty("deviceTypes", CreateNativeArray(engine, hapModuleInfo.deviceTypes));
+    object->SetProperty("abilityInfo", CreateAbilityInfos(engine, hapModuleInfo.abilityInfos));
+    object->SetProperty("mainAbilityName", CreateJsValue(engine, hapModuleInfo.mainAbility));
+    object->SetProperty("installationFree", CreateJsValue(engine, hapModuleInfo.installationFree));
+    object->SetProperty("mainElementName", CreateJsValue(engine, hapModuleInfo.mainElementName));
+    object->SetProperty("extensionAbilityInfo", CreateExtensionInfo(engine, hapModuleInfo.extensionInfos));
+    object->SetProperty("metadata", CreateInnerMetaDatas(engine, hapModuleInfo.metadata));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateProfiles(NativeEngine &engine, const std::vector<std::string> &profileInfos)
+{
+    NativeValue *arrayValue = engine.CreateArray(profileInfos.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (uint32_t i = 0; i < profileInfos.size(); i++) {
+        array->SetElement(i, CreateJsValue(engine, profileInfos.at(i)));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want)
+{
+    APP_LOGI("called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    ElementName elementName = want.GetElement();
+    object->SetProperty("bundleName", CreateJsValue(engine, elementName.GetBundleName()));
+    object->SetProperty("deviceId", CreateJsValue(engine, elementName.GetDeviceID()));
+    object->SetProperty("abilityName", CreateJsValue(engine, elementName.GetAbilityName()));
+    object->SetProperty("action", CreateJsValue(engine, want.GetAction()));
+    object->SetProperty("entities", CreateNativeArray(engine, want.GetEntities()));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateAppInfos(NativeEngine &engine, const std::vector<ApplicationInfo> &appInfos)
+{
+    NativeValue* arrayValue = engine.CreateArray(appInfos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &appInfo : appInfos) {
+        array->SetElement(index++, CreateAppInfo(engine, appInfo));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateBundleInfos(NativeEngine &engine, const std::vector<BundleInfo> &bundleInfos)
+{
+    NativeValue* arrayValue = engine.CreateArray(bundleInfos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &bundleInfo : bundleInfos) {
+        array->SetElement(index++, CreateBundleInfo(engine, bundleInfo));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateExtensionInfo(
+    NativeEngine &engine, const std::vector<OHOS::AppExecFwk::ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGI("CreateExtensionInfo is called.");
+    NativeValue *arrayValue = engine.CreateArray(extensionInfos.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < extensionInfos.size(); i++) {
+        array->SetElement(i, CreateExtensionInfo(engine, extensionInfos.at(i)));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateExtensionInfo(NativeEngine &engine,
+    const ExtensionAbilityInfo &extensionInfos)
+{
+    APP_LOGI("CreateExtensionInfo is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("bundleName", CreateJsValue(engine, extensionInfos.bundleName));
+    object->SetProperty("moduleName", CreateJsValue(engine, extensionInfos.moduleName));
+    object->SetProperty("name", CreateJsValue(engine, extensionInfos.name));
+    object->SetProperty("labelId", CreateJsValue(engine, extensionInfos.labelId));
+    object->SetProperty("descriptionId", CreateJsValue(engine, extensionInfos.descriptionId));
+    object->SetProperty("iconId", CreateJsValue(engine, extensionInfos.iconId));
+    object->SetProperty("isVisible", CreateJsValue(engine, extensionInfos.visible));
+    object->SetProperty("extensionAbilityType",
+        CreateJsValue(engine, static_cast<int32_t>(extensionInfos.type)));
+    object->SetProperty("permissions", CreateNativeArray(engine, extensionInfos.permissions));
+    object->SetProperty("applicationInfo", CreateAppInfo(engine, extensionInfos.applicationInfo));
+    object->SetProperty("metaData", CreateInnerMetaDatas(engine, extensionInfos.metadata));
+    object->SetProperty("enabled", CreateJsValue(engine, extensionInfos.enabled));
+    object->SetProperty("readPermission", CreateJsValue(engine, extensionInfos.readPermission));
+    object->SetProperty("writePermission", CreateJsValue(engine, extensionInfos.writePermission));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityInfo &abilityInfo)
+{
+    APP_LOGI("CreateAbilityInfo is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, abilityInfo.name));
+    object->SetProperty("label", CreateJsValue(engine, abilityInfo.label));
+    object->SetProperty("description", CreateJsValue(engine, abilityInfo.description));
+    object->SetProperty("icon", CreateJsValue(engine, abilityInfo.iconPath));
+    object->SetProperty("isVisible", CreateJsValue(engine, abilityInfo.visible));
+    object->SetProperty("permissions", CreateNativeArray(engine, abilityInfo.permissions));
+    object->SetProperty("deviceCapabilities", CreateNativeArray(engine, abilityInfo.deviceCapabilities));
+    object->SetProperty("deviceTypes", CreateNativeArray(engine, abilityInfo.deviceTypes));
+    object->SetProperty("process", CreateJsValue(engine, abilityInfo.process));
+    object->SetProperty("uri", CreateJsValue(engine, abilityInfo.uri));
+    object->SetProperty("bundleName", CreateJsValue(engine, abilityInfo.bundleName));
+    object->SetProperty("moduleName", CreateJsValue(engine, abilityInfo.moduleName));
+    object->SetProperty("applicationInfo", CreateAppInfo(engine, abilityInfo.applicationInfo));
+    object->SetProperty("type", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.type)));
+    object->SetProperty("orientation", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.orientation)));
+    object->SetProperty("launchMode", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.launchMode)));
+
+    if (!abilityInfo.isModuleJson) {
+        object->SetProperty("backgroundModes",CreateJsValue(engine, abilityInfo.backgroundModes));
+    } else {
+        object->SetProperty("backgroundModes", CreateJsValue(engine, 0));
+    }
+
+    object->SetProperty("descriptionId", CreateJsValue(engine, abilityInfo.descriptionId));
+    object->SetProperty("formEnabled", CreateJsValue(engine, abilityInfo.formEnabled));
+    object->SetProperty("iconId", CreateJsValue(engine, abilityInfo.iconId));
+    object->SetProperty("labelId", CreateJsValue(engine, abilityInfo.labelId));
+    object->SetProperty("subType", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.subType)));
+    object->SetProperty("readPermission", CreateJsValue(engine, abilityInfo.readPermission));
+    object->SetProperty("writePermission", CreateJsValue(engine, abilityInfo.writePermission));
+    object->SetProperty("targetAbility", CreateJsValue(engine, abilityInfo.targetAbility));
+    object->SetProperty("metaData", CreateMetaData(engine, abilityInfo.metaData));
+    object->SetProperty("metadata", CreateInnerMetaDatas(engine, abilityInfo.metadata));
+    object->SetProperty("enabled", CreateJsValue(engine, abilityInfo.enabled));
+    object->SetProperty("supportWindowMode", CreateSupportWindowMode(engine, abilityInfo.windowModes));
+    object->SetProperty("maxWindowRatio", CreateJsValue(engine, abilityInfo.maxWindowRatio));
+    object->SetProperty("minWindowRatio", CreateJsValue(engine, abilityInfo.minWindowRatio));
+    object->SetProperty("maxWindowWidth", CreateJsValue(engine, abilityInfo.maxWindowWidth));
+    object->SetProperty("minWindowWidth", CreateJsValue(engine, abilityInfo.minWindowWidth));
+    object->SetProperty("maxWindowHeight", CreateJsValue(engine, abilityInfo.maxWindowHeight));
+    object->SetProperty("minWindowHeight", CreateJsValue(engine, abilityInfo.minWindowHeight));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateMetaData(NativeEngine &engine, const MetaData &metaData)
+{
+    APP_LOGI("CreateMetaData is called.");
+    NativeValue *arrayValue = engine.CreateArray(metaData.customizeData.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < metaData.customizeData.size(); i++) {
+        array->SetElement(i, CreateCustomizeMetaData(engine, metaData.customizeData[i]));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateSupportWindowMode(
+    NativeEngine &engine, const std::vector<SupportWindowMode> &windowModes)
+{
+    APP_LOGI("CreateSupportWindowMode is called.");
+    NativeValue *arrayValue = engine.CreateArray(windowModes.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < windowModes.size(); i++) {
+        array->SetElement(i, CreateJsValue(engine, windowModes[i]));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos)
+{
+    NativeValue* arrayValue = engine.CreateArray(abilityInfos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &abilityInfo : abilityInfos) {
+        array->SetElement(index++, CreateAbilityInfo(engine, abilityInfo));
+    }
+    return arrayValue;
+}
+
+NativeValue *JsBundleMgr::CreateRequestPermissions(
+    NativeEngine &engine, const std::vector<RequestPermission> &requestPermissions)
+{
+    NativeValue* arrayValue = engine.CreateArray(requestPermissions.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &requestPermission : requestPermissions) {
+        array->SetElement(index++, CreateRequestPermission(engine, requestPermission));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission)
+{
+    APP_LOGI("called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, requestPermission.name));
+    object->SetProperty("reason", CreateJsValue(engine, requestPermission.reason));
+    object->SetProperty("reasonId", CreateJsValue(engine, requestPermission.reasonId));
+    object->SetProperty("usedScene", CreateUsedScene(engine, requestPermission.usedScene));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene)
+{
+    APP_LOGI("called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("abilities", CreateNativeArray(engine, usedScene.abilities));
+    object->SetProperty("when", CreateJsValue(engine, usedScene.when));
 
     return objContext;
 }
