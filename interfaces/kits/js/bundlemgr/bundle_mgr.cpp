@@ -7507,6 +7507,17 @@ NativeValue* JsBundleMgr::GetBundleInfoSync(NativeEngine *engine, NativeCallback
     return (me != nullptr) ? me->OnGetBundleInfoSync(*engine, *info) : nullptr;
 }
 
+static void CheckToCache
+    (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
+{
+    if (uid != callingUid) {
+        return;
+    }
+    APP_LOGD("put applicationInfo to cache");
+    auto cacheApplicationInfo = engine.CreateReference(jsObject, 1);
+    jsCache[query] = cacheApplicationInfo;
+}
+
 NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
 {
     APP_LOGI("OnGetApplicationInfoSync call");
