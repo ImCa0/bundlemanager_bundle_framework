@@ -191,7 +191,8 @@ static napi_value Init(napi_env env, napi_value exports)
             &m_classBundleInstaller));
     napi_create_reference(env, m_classBundleInstaller, 1, &g_classBundleInstaller);
     APP_LOGI("-----Init end------");
-    return exports;
+    return reinterpret_cast<napi_value>(JsBundleMgrInit(reinterpret_cast<NativeEngine*>(env),
+        reinterpret_cast<NativeValue*>(exports)));
 }
 EXTERN_C_END
 
