@@ -30,6 +30,16 @@ static inline void ThrowError(napi_env env, int32_t err)
 }
 
 static napi_value CreateError(napi_env env, int32_t err, const std::string& msg);
+
+static napi_value CreateError(napi_env env, int32_t err);
+
+static napi_value CreateError(napi_env env, int32_t err, size_t requiredArgc, size_t inputArgc);
+
+static napi_value CreateError(napi_env env, int32_t err,
+    const std::string& msgPartOne, const std::string& msgPartTwo);
+
+static std::string GenerateErrorMessage(int32_t err, const std::string& msgPartOne, const std::string& msgPartTwo);
+static std::string GenerateTooFewArgumentMsg(size_t requiredArgc, size_t inputArgc);
 };
 }
 }
