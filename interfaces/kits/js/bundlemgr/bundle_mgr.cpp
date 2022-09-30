@@ -133,7 +133,6 @@ struct PermissionsKey {
 };
 
 static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgr_ = nullptr;
-// static std::unordered_map<Query, napi_ref, QueryHash> cache;
 static std::unordered_map<Query, napi_ref, QueryHash> abilityInfoCache;
 static std::unordered_map<Query, NativeReference*, QueryHash> jsCache;
 static std::mutex abilityInfoCacheMutex_;
@@ -193,24 +192,6 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
     }
     return bundleMgr_;
 }
-
-// static napi_value GetUndefinedValue(napi_env env)
-// {
-//     napi_value jsObject;
-//     NAPI_CALL(env, napi_get_undefined(env,  &jsObject));
-//     return jsObject;
-// }
-
-// static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Query &query, napi_value jsObject)
-// {
-//     if (uid != callingUid) {
-//         return;
-//     }
-//     APP_LOGD("put applicationInfo to cache");
-//     napi_ref cacheApplicationInfo = nullptr;
-//     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheApplicationInfo));
-//     cache[query] = cacheApplicationInfo;
-// }
 
 static void CheckToCache
     (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
@@ -1222,43 +1203,6 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "window", nWindow));
 }
 
-// static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &want)
-// {
-//     ElementName elementName = want.GetElement();
-//     napi_value nbundleName;
-//     NAPI_CALL_RETURN_VOID(
-//         env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nbundleName));
-//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "bundleName", nbundleName));
-
-//     napi_value ndeviceId;
-//     NAPI_CALL_RETURN_VOID(
-//         env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &ndeviceId));
-//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "deviceId", ndeviceId));
-
-//     napi_value nabilityName;
-//     NAPI_CALL_RETURN_VOID(
-//         env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nabilityName));
-//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "abilityName", nabilityName));
-
-//     napi_value naction;
-//     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, want.GetAction().c_str(), NAPI_AUTO_LENGTH, &naction));
-//     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "action", naction));
-
-//     auto entities = want.GetEntities();
-//     napi_value nGetEntities;
-//     NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nGetEntities));
-//     if (entities.size() > 0) {
-//         size_t index = 0;
-//         for (const auto &item:entities) {
-//             napi_value objEntities;
-//             NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, item.c_str(), NAPI_AUTO_LENGTH, &objEntities));
-//             NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nGetEntities, index, objEntities));
-//             index++;
-//         }
-//         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "entities", nGetEntities));
-//     }
-// }
-
 static std::string GetStringFromNAPI(napi_env env, napi_value value)
 {
     napi_valuetype valueType = napi_undefined;
@@ -1990,172 +1934,61 @@ napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
     return promise;
 }
 
-// napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
-// {
-//     APP_LOGD("NAPI GetApplicationInfoSync call");
-//     size_t argc = ARGS_SIZE_THREE;
-//     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-//     napi_value thisArg = nullptr;
-//     void *data = nullptr;
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-//     APP_LOGD("argc = [%{public}zu]", argc);
-//     std::string bundleName;
-//     int32_t flags = 0;
-//     int32_t userId = Constants::UNSPECIFIED_USERID;
-//     for (size_t i = 0; i < argc; ++i) {
-//         napi_valuetype valueType = napi_undefined;
-//         napi_typeof(env, argv[i], &valueType);
-//         if ((i == 0) && (valueType == napi_string)) {
-//             ParseString(env, bundleName, argv[i]);
-//         } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
-//             ParseInt(env, flags, argv[i]);
-//         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
-//             ParseInt(env, userId, argv[i]);
-//         } else {
-//             APP_LOGE("parameter is invalid");
-//             return GetUndefinedValue(env);
-//         }
-//     }
+napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI GetApplicationInfoSync call");
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    std::string bundleName;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[i], &valueType);
+        if ((i == 0) && (valueType == napi_string)) {
+            ParseString(env, bundleName, argv[i]);
+        } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
+            ParseInt(env, flags, argv[i]);
+        } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
+            ParseInt(env, userId, argv[i]);
+        } else {
+            APP_LOGE("parameter is invalid");
+            return GetUndefinedValue(env);
+        }
+    }
 
-//     if (userId == Constants::UNSPECIFIED_USERID) {
-//         userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-//     }
-//     napi_value nApplicationInfo = nullptr;
-//     auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
-//     if (item != cache.end()) {
-//         APP_LOGD("getApplicationInfo param from cache");
-//         NAPI_CALL(env,
-//             napi_get_reference_value(env, item->second, &nApplicationInfo));
-//         return nApplicationInfo;
-//     }
-//     auto iBundleMgr = GetBundleMgr();
-//     if (!iBundleMgr) {
-//         APP_LOGE("can not get iBundleMgr");
-//         return GetUndefinedValue(env);
-//     }
-//     AppExecFwk::ApplicationInfo appInfo;
-//     bool ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
-//     if (!ret) {
-//         APP_LOGE("GetApplicationInfo failed");
-//         return GetUndefinedValue(env);
-//     }
-//     NAPI_CALL(env, napi_create_object(env, &nApplicationInfo));
-//     ConvertApplicationInfo(env, nApplicationInfo, appInfo);
-//     Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
-//     CheckToCache(env, appInfo.uid, IPCSkeleton::GetCallingUid(), query, nApplicationInfo);
-//     return nApplicationInfo;
-// }
-
-/**
- * Promise and async callback
- */
-// napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
-// {
-//     APP_LOGD("NAPI_GetApplicationInfo called");
-//     size_t argc = ARGS_SIZE_FOUR;
-//     napi_value argv[ARGS_SIZE_FOUR] = {nullptr};
-//     napi_value thisArg = nullptr;
-//     void *data = nullptr;
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-//     APP_LOGD("argc = [%{public}zu]", argc);
-
-//     AsyncApplicationInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncApplicationInfoCallbackInfo(env);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("asyncCallbackInfo is nullptr");
-//         return nullptr;
-//     }
-//     std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
-//     for (size_t i = 0; i < argc; ++i) {
-//         napi_valuetype valueType = napi_undefined;
-//         napi_typeof(env, argv[i], &valueType);
-//         if ((i == 0) && (valueType == napi_string)) {
-//             ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
-//         } else if ((i == ARGS_SIZE_ONE) && valueType == napi_number) {
-//             ParseInt(env, asyncCallbackInfo->flags, argv[i]);
-//             if (argc == ARGS_SIZE_TWO) {
-//                 asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-//             }
-//         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_number)) {
-//             ParseInt(env, asyncCallbackInfo->userId, argv[i]);
-//         } else if ((i == ARGS_SIZE_TWO) && (valueType == napi_function)) {
-//             asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-//             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-//         } else if ((i == ARGS_SIZE_THREE) && (valueType == napi_function)) {
-//             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-//             break;
-//         } else {
-//             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-//             asyncCallbackInfo->message = "type mismatch";
-//         }
-//     }
-
-//     if (argc == 0) {
-//         asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-//         asyncCallbackInfo->message = "type mismatch";
-//     }
-
-//     napi_value promise = nullptr;
-//     if (asyncCallbackInfo->callback == nullptr) {
-//         NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
-//     } else {
-//         NAPI_CALL(env, napi_get_undefined(env,  &promise));
-//     }
-
-//     napi_value resource = nullptr;
-//     NAPI_CALL(env, napi_create_string_utf8(env, "GetApplicationInfo", NAPI_AUTO_LENGTH, &resource));
-
-//     NAPI_CALL(env, napi_create_async_work(
-//         env, nullptr, resource,
-//         [](napi_env env, void* data) {
-//             AsyncApplicationInfoCallbackInfo* asyncCallbackInfo =
-//                 reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
-//             if (!asyncCallbackInfo->err) {
-//                 asyncCallbackInfo->ret = InnerGetApplicationInfo(asyncCallbackInfo->env,
-//                                                                  asyncCallbackInfo->bundleName,
-//                                                                  asyncCallbackInfo->flags,
-//                                                                  asyncCallbackInfo->userId,
-//                                                                  asyncCallbackInfo->appInfo);
-//             }
-//         },
-//         [](napi_env env, napi_status status, void* data) {
-//             AsyncApplicationInfoCallbackInfo* asyncCallbackInfo =
-//                 reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
-//             std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
-//             napi_value result[2] = { 0 };
-//             if (asyncCallbackInfo->err) {
-//                 NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
-//                     &result[0]));
-//                 NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
-//                     NAPI_AUTO_LENGTH, &result[1]));
-//             } else {
-//                 if (asyncCallbackInfo->ret) {
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-//                     ConvertApplicationInfo(env, result[1], asyncCallbackInfo->appInfo);
-//                 } else {
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
-//                 }
-//             }
-//             if (asyncCallbackInfo->deferred) {
-//               if (asyncCallbackInfo->ret) {
-//                   NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
-//               } else {
-//                   NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
-//               }
-//             } else {
-//                 napi_value callback = nullptr;
-//                 napi_value placeHolder = nullptr;
-//                 NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-//                 NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
-//                     sizeof(result) / sizeof(result[0]), result, &placeHolder));
-//             }
-//         },
-//         (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     callbackPtr.release();
-//     return promise;
-// }
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+    napi_value nApplicationInfo = nullptr;
+    auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
+    if (item != cache.end()) {
+        APP_LOGD("getApplicationInfo param from cache");
+        NAPI_CALL(env,
+            napi_get_reference_value(env, item->second, &nApplicationInfo));
+        return nApplicationInfo;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return GetUndefinedValue(env);
+    }
+    AppExecFwk::ApplicationInfo appInfo;
+    bool ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
+    if (!ret) {
+        APP_LOGE("GetApplicationInfo failed");
+        return GetUndefinedValue(env);
+    }
+    NAPI_CALL(env, napi_create_object(env, &nApplicationInfo));
+    ConvertApplicationInfo(env, nApplicationInfo, appInfo);
+    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
+    CheckToCache(env, appInfo.uid, IPCSkeleton::GetCallingUid(), query, nApplicationInfo);
+    return nApplicationInfo;
+}
 
 static bool InnerGetBundleInfos(
     napi_env env, int32_t flags, int32_t userId, std::vector<OHOS::AppExecFwk::BundleInfo> &bundleInfos)
@@ -2684,63 +2517,63 @@ napi_value GetBundlePackInfoWrap(napi_env env, napi_value promise, AsyncBundlePa
     return promise;
 }
 
-// napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
-// {
-//     APP_LOGD("NAPI GetBundleInfoSync call");
-//     size_t argc = ARGS_SIZE_THREE;
-//     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-//     napi_value thisArg = nullptr;
-//     void *data = nullptr;
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-//     APP_LOGD("argc = [%{public}zu]", argc);
-//     std::string bundleName;
-//     int32_t flags = 0;
-//     BundleOptions bundleOptions;
-//     for (size_t i = 0; i < argc; ++i) {
-//         napi_valuetype valueType = napi_undefined;
-//         NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
-//         if ((i == PARAM0) && (valueType == napi_string)) {
-//             ParseString(env, bundleName, argv[i]);
-//         } else if ((i == PARAM1) && valueType == napi_number) {
-//             ParseInt(env, flags, argv[i]);
-//         } else if ((i == PARAM2) && (valueType == napi_object)) {
-//             bool ret = ParseBundleOptions(env, bundleOptions, argv[i]);
-//             if (!ret) {
-//                 APP_LOGE("ParseBundleOptions failed");
-//                 return GetUndefinedValue(env);
-//             }
-//         } else {
-//             APP_LOGE("parameter is invalid");
-//             return GetUndefinedValue(env);
-//         }
-//     }
-//     if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
-//         bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-//     }
-//     napi_value nBundleInfo = nullptr;
-//     auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
-//     if (item != cache.end()) {
-//         APP_LOGD("GetBundleInfo param from cache");
-//         NAPI_CALL(env,
-//             napi_get_reference_value(env, item->second, &nBundleInfo));
-//         return nBundleInfo;
-//     }
-//     auto iBundleMgr = GetBundleMgr();
-//     if (iBundleMgr == nullptr) {
-//         APP_LOGE("can not get iBundleMgr");
-//         return GetUndefinedValue(env);
-//     }
-//     BundleInfo bundleInfo;
-//     bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
-//     if (!ret) {
-//         return GetUndefinedValue(env);
-//     }
-//     NAPI_CALL(env, napi_create_object(env,  &nBundleInfo));
-//     ConvertBundleInfo(env, nBundleInfo, bundleInfo);
-//     Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
-//     CheckToCache(env, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
-//     return nBundleInfo;
-// }
+napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI GetBundleInfoSync call");
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    std::string bundleName;
+    int32_t flags = 0;
+    BundleOptions bundleOptions;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, bundleName, argv[i]);
+        } else if ((i == PARAM1) && valueType == napi_number) {
+            ParseInt(env, flags, argv[i]);
+        } else if ((i == PARAM2) && (valueType == napi_object)) {
+            bool ret = ParseBundleOptions(env, bundleOptions, argv[i]);
+            if (!ret) {
+                APP_LOGE("ParseBundleOptions failed");
+                return GetUndefinedValue(env);
+            }
+        } else {
+            APP_LOGE("parameter is invalid");
+            return GetUndefinedValue(env);
+        }
+    }
+    if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
+        bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+    napi_value nBundleInfo = nullptr;
+    auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
+    if (item != cache.end()) {
+        APP_LOGD("GetBundleInfo param from cache");
+        NAPI_CALL(env,
+            napi_get_reference_value(env, item->second, &nBundleInfo));
+        return nBundleInfo;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return GetUndefinedValue(env);
+    }
+    BundleInfo bundleInfo;
+    bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
+    if (!ret) {
+        return GetUndefinedValue(env);
+    }
+    NAPI_CALL(env, napi_create_object(env,  &nBundleInfo));
+    ConvertBundleInfo(env, nBundleInfo, bundleInfo);
+    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
+    CheckToCache(env, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
+    return nBundleInfo;
+}
 
 /**
  * Promise and async callback
@@ -2855,99 +2688,6 @@ static bool InnerGetArchiveInfo(const std::string &hapFilePath, const int32_t fl
     }
     return ret;
 }
-/**
- * Promise and async callback
- */
-// napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
-// {
-//     APP_LOGD("NAPI GetBundleArchiveInfo called");
-//     size_t argc = ARGS_SIZE_THREE;
-//     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
-//     napi_value thisArg = nullptr;
-//     void *data = nullptr;
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-//     APP_LOGD("argc = [%{public}zu]", argc);
-//     AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfoCallbackInfo(env);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("asyncCallbackInfo is nullptr");
-//         return nullptr;
-//     }
-//     std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
-//     for (size_t i = 0; i < argc; ++i) {
-//         napi_valuetype valueType = napi_undefined;
-//         napi_typeof(env, argv[i], &valueType);
-//         if ((i == PARAM0) && (valueType == napi_string)) {
-//             ParseString(env, asyncCallbackInfo->param, argv[i]);
-//         } else if ((i == PARAM1) && (valueType == napi_number)) {
-//             ParseInt(env, asyncCallbackInfo->flags, argv[i]);
-//         } else if ((i == PARAM2) && (valueType == napi_function)) {
-//             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-//             break;
-//         } else {
-//             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-//             asyncCallbackInfo->message = "type mismatch";
-//         }
-//     }
-
-//     napi_value promise = nullptr;
-//     if (asyncCallbackInfo->callback == nullptr) {
-//         NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
-//     } else {
-//         NAPI_CALL(env, napi_get_undefined(env,  &promise));
-//     }
-
-//     napi_value resource = nullptr;
-//     NAPI_CALL(env, napi_create_string_utf8(env, "GetBundleArchiveInfo", NAPI_AUTO_LENGTH, &resource));
-
-//     NAPI_CALL(env, napi_create_async_work(
-//         env, nullptr, resource,
-//         [](napi_env env, void* data) {
-//             AsyncBundleInfoCallbackInfo* asyncCallbackInfo =
-//                 reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
-//             if (!asyncCallbackInfo->err) {
-//                 asyncCallbackInfo->ret = InnerGetArchiveInfo(env, asyncCallbackInfo->param,
-//                     asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfo);
-//             }
-//         },
-//         [](napi_env env, napi_status status, void* data) {
-//             AsyncBundleInfoCallbackInfo* asyncCallbackInfo =
-//                 reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
-//             std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
-//             napi_value result[2] = { 0 };
-//             if (asyncCallbackInfo->err) {
-//                 NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
-//                     &result[0]));
-//                 NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
-//                     NAPI_AUTO_LENGTH, &result[1]));
-//             } else {
-//                 if (asyncCallbackInfo->ret) {
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-//                     ConvertBundleInfo(env, result[1], asyncCallbackInfo->bundleInfo);
-//                 } else {
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
-//                 }
-//             }
-//             if (asyncCallbackInfo->deferred) {
-//               if (asyncCallbackInfo->ret) {
-//                   NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
-//               } else {
-//                   NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
-//               }
-//             } else {
-//                 napi_value callback = nullptr;
-//                 napi_value placeHolder = nullptr;
-//                 NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-//                 NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
-//                     sizeof(result) / sizeof(result[0]), result, &placeHolder));
-//             }
-//         },
-//         (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     callbackPtr.release();
-//     return promise;
-// }
 
 static bool InnerGetLaunchWantForBundle(const std::string &bundleName, Want &want)
 {
@@ -2965,91 +2705,6 @@ static bool InnerGetLaunchWantForBundle(const std::string &bundleName, Want &wan
 
     return true;
 }
-// napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
-// {
-//     size_t argc = 2;
-//     napi_value argv[PARAM2] = {nullptr};
-//     napi_value thisArg = nullptr;
-//     void *data = nullptr;
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-//     APP_LOGI("ARGCSIZE is =%{public}zu.", argc);
-//     std::string bundleName;
-//     AsyncLaunchWantForBundleCallbackInfo *asyncCallbackInfo =
-//         new (std::nothrow) AsyncLaunchWantForBundleCallbackInfo(env);
-//     if (asyncCallbackInfo == nullptr) {
-//         return nullptr;
-//     }
-//     std::unique_ptr<AsyncLaunchWantForBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
-//     for (size_t i = 0; i < argc; ++i) {
-//         napi_valuetype valueType = napi_undefined;
-//         napi_typeof(env, argv[i], &valueType);
-//         if ((i == 0) && (valueType == napi_string)) {
-//             ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
-//         } else if ((i == 1) && (valueType == napi_function)) {
-//             NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-//         } else {
-//             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-//         }
-//     }
-//     napi_value promise = nullptr;
-//     if (asyncCallbackInfo->callback == nullptr) {
-//         NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
-//     } else {
-//         NAPI_CALL(env, napi_get_undefined(env,  &promise));
-//     }
-//     napi_value resource = nullptr;
-//     NAPI_CALL(env, napi_create_string_utf8(env, "JSGetLaunchWantForBundle", NAPI_AUTO_LENGTH, &resource));
-
-//     NAPI_CALL(env, napi_create_async_work(
-//         env, nullptr, resource,
-//         [](napi_env env, void *data) {
-//             AsyncLaunchWantForBundleCallbackInfo *asyncCallbackInfo =
-//                 reinterpret_cast<AsyncLaunchWantForBundleCallbackInfo *>(data);
-//             if (!asyncCallbackInfo->err) {
-//                 asyncCallbackInfo->ret =
-//                     InnerGetLaunchWantForBundle(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->want);
-//             }
-//         },
-//         [](napi_env env, napi_status status, void* data) {
-//             AsyncLaunchWantForBundleCallbackInfo* asyncCallbackInfo =
-//                 reinterpret_cast<AsyncLaunchWantForBundleCallbackInfo*>(data);
-//             std::unique_ptr<AsyncLaunchWantForBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
-//             napi_value result[2] = { 0 };
-//             if (asyncCallbackInfo->err) {
-//                 NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
-//                     &result[0]));
-//                 NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "type mismatch", NAPI_AUTO_LENGTH, &result[1]));
-//             } else {
-//                 if (asyncCallbackInfo->ret) {
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
-//                     ConvertWantInfo(env, result[1], asyncCallbackInfo->want);
-//                 } else {
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 1, &result[0]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "getLaunchWantForBundle failed",
-//                         NAPI_AUTO_LENGTH, &result[1]));
-//                     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
-//                 }
-//             }
-//             if (asyncCallbackInfo->deferred) {
-//                 if (asyncCallbackInfo->ret) {
-//                     NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
-//                 } else {
-//                     NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
-//                 }
-//             } else {
-//                 napi_value callback = nullptr;
-//                 napi_value placeHolder = nullptr;
-//                 NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-//                 NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
-//                     sizeof(result) / sizeof(result[0]), result, &placeHolder));
-//             }
-//         },
-//         (void*)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     callbackPtr.release();
-//     return promise;
-// }
 
 static bool InnerGetPermissionDef(napi_env env, const std::string &permissionName, PermissionDef &permissionDef)
 {
@@ -5140,386 +4795,6 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
     callbackPtr.release();
     return promise;
 }
-
-// static bool InnerIsAbilityEnabled(napi_env env, const OHOS::AppExecFwk::AbilityInfo &abilityInfo)
-// {
-//     auto iBundleMgr = GetBundleMgr();
-//     if (iBundleMgr == nullptr) {
-//         APP_LOGE("can not get iBundleMgr");
-//         return false;
-//     }
-//     bool isEnable = false;
-//     ErrCode result = iBundleMgr->IsAbilityEnabled(abilityInfo, isEnable);
-//     if (result != ERR_OK) {
-//         APP_LOGI("InnerIsAbilityEnabled::IsAbilityEnabled");
-//         return false;
-//     }
-//     return isEnable;
-// }
-
-// EnabledInfo *CreateAsyncIsAbilityEnabledCallbackInfo(napi_env env)
-// {
-//     APP_LOGI("%{public}s called.", __func__);
-//     EnabledInfo *asyncCallbackInfo = new (std::nothrow) EnabledInfo(env);
-
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
-//         return nullptr;
-//     }
-
-//     APP_LOGI("%{public}s end.", __func__);
-//     return asyncCallbackInfo;
-// }
-
-// void IsAbilityEnabledExecute(napi_env env, void *data)
-// {
-//     APP_LOGI("NAPI_IsAbilityEnabled, worker pool thread execute.");
-//     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("NAPI_IsAbilityEnabled, asyncCallbackInfo == nullptr");
-//         return;
-//     }
-//     asyncCallbackInfo->result = InnerIsAbilityEnabled(env, asyncCallbackInfo->abilityInfo);
-// }
-
-// void IsAbilityEnabledAsyncComplete(napi_env env, napi_status status, void *data)
-// {
-//     APP_LOGI("NAPI_IsAbilityEnabled, main event thread complete.");
-//     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
-//     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value callback = nullptr;
-//     napi_value undefined = nullptr;
-//     napi_value result[ARGS_SIZE_TWO] = {nullptr};
-//     napi_value callResult = nullptr;
-//     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
-//     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result[PARAM0]));
-
-//     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-//         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]));
-//     } else {
-//         result[PARAM1] = WrapUndefinedToJS(env);
-//     }
-
-//     NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-//     NAPI_CALL_RETURN_VOID(env,
-//         napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
-//     APP_LOGI("NAPI_IsAbilityEnabled, main event thread complete end.");
-// }
-
-// void IsAbilityEnabledPromiseComplete(napi_env env, napi_status status, void *data)
-// {
-//     APP_LOGI("NAPI_GetBundleGids, main event thread complete.");
-//     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
-//     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value result = nullptr;
-//     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-//         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result));
-//         NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result));
-//     } else {
-//         NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result));
-//         NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result));
-//     }
-//     APP_LOGI("NAPI_GetApplicationInfo, main event thread complete end.");
-// }
-
-// napi_value IsAbilityEnabledAsync(
-//     napi_env env, napi_value args, EnabledInfo *asyncCallbackInfo)
-// {
-//     APP_LOGI("%{public}s, asyncCallback.", __func__);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, param == nullptr.", __func__);
-//         return nullptr;
-//     }
-
-//     napi_value resourceName = nullptr;
-//     NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
-
-//     napi_valuetype valuetype = napi_undefined;
-//     NAPI_CALL(env, napi_typeof(env, args, &valuetype));
-//     if (valuetype == napi_function) {
-//         NAPI_CALL(env, napi_create_reference(env, args, NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-//     } else {
-//         return nullptr;
-//     }
-
-//     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, IsAbilityEnabledExecute,
-//                        IsAbilityEnabledAsyncComplete, (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     napi_value result = nullptr;
-//     NAPI_CALL(env, napi_get_null(env, &result));
-//     APP_LOGI("%{public}s, asyncCallback end.", __func__);
-//     return result;
-// }
-
-// napi_value IsAbilityEnabledPromise(napi_env env, EnabledInfo *asyncCallbackInfo)
-// {
-//     APP_LOGI("%{public}s, promise.", __func__);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, param == nullptr.", __func__);
-//         return nullptr;
-//     }
-//     napi_value resourceName = nullptr;
-//     NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
-//     napi_deferred deferred;
-//     napi_value promise = nullptr;
-//     NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
-//     asyncCallbackInfo->deferred = deferred;
-
-//     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, IsAbilityEnabledExecute,
-//                        IsAbilityEnabledPromiseComplete, (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     APP_LOGI("%{public}s, promise end.", __func__);
-//     return promise;
-// }
-
-// napi_value IsAbilityEnabledWrap(napi_env env, napi_callback_info info, EnabledInfo *asyncCallbackInfo)
-// {
-//     APP_LOGI("%{public}s, asyncCallback.", __func__);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
-//         return nullptr;
-//     }
-
-//     size_t argcAsync = ARGS_SIZE_TWO;
-//     const size_t argcPromise = ARGS_SIZE_ONE;
-//     const size_t argCountWithAsync = argcPromise + ARGS_ASYNC_COUNT;
-//     napi_value args[ARGS_MAX_COUNT] = {nullptr};
-//     napi_value ret = nullptr;
-
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
-//     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
-//         APP_LOGE("%{public}s, Wrong argument count.", __func__);
-//         return nullptr;
-//     }
-
-//     napi_valuetype valueType = napi_undefined;
-//     napi_typeof(env, args[PARAM0], &valueType);
-//     if (valueType == napi_object) {
-//         if (!UnwrapAbilityInfo(env, args[PARAM0], asyncCallbackInfo->abilityInfo)) {
-//             asyncCallbackInfo->errCode = INVALID_PARAM;
-//         }
-//     } else {
-//         asyncCallbackInfo->errCode = INVALID_PARAM;
-//     }
-
-//     if (argcAsync > argcPromise) {
-//         ret = IsAbilityEnabledAsync(env, args[PARAM1], asyncCallbackInfo);
-//     } else {
-//         ret = IsAbilityEnabledPromise(env, asyncCallbackInfo);
-//     }
-//     APP_LOGI("%{public}s, asyncCallback end.", __func__);
-//     return ret;
-// }
-
-// napi_value IsAbilityEnabled(napi_env env, napi_callback_info info)
-// {
-//     APP_LOGI("NAPI_IsAbilityEnabled start");
-//     EnabledInfo *asyncCallbackInfo = CreateAsyncIsAbilityEnabledCallbackInfo(env);
-//     if (asyncCallbackInfo == nullptr) {
-//         return WrapVoidToJS(env);
-//     }
-//     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value ret = IsAbilityEnabledWrap(env, info, asyncCallbackInfo);
-
-//     if (ret == nullptr) {
-//         APP_LOGE("%{public}s ret == nullptr", __func__);
-//         ret = WrapVoidToJS(env);
-//     } else {
-//         callbackPtr.release();
-//     }
-//     APP_LOGI("%{public}s end.", __func__);
-//     return ret;
-// }
-
-// static bool InnerIsApplicationEnabled(napi_env env, const std::string &bundleName)
-// {
-//     auto iBundleMgr = GetBundleMgr();
-//     if (iBundleMgr == nullptr) {
-//         APP_LOGE("can not get iBundleMgr");
-//         return false;
-//     }
-//     bool isEnable = false;
-//     ErrCode result = iBundleMgr->IsApplicationEnabled(bundleName, isEnable);
-//     if (result != ERR_OK) {
-//         APP_LOGI("InnerIsApplicationEnabled::IsApplicationEnabled");
-//         return false;
-//     }
-//     return isEnable;
-// }
-
-// EnabledInfo *CreateAsyncIsApplicationEnabledCallbackInfo(napi_env env)
-// {
-//     APP_LOGI("%{public}s called.", __func__);
-//     EnabledInfo *asyncCallbackInfo = new (std::nothrow) EnabledInfo(env);
-
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
-//         return nullptr;
-//     }
-
-//     APP_LOGI("%{public}s end.", __func__);
-//     return asyncCallbackInfo;
-// }
-
-// void IsApplicationEnabledExecute(napi_env env, void *data)
-// {
-//     APP_LOGI("NAPI_IsApplicationEnabled, worker pool thread execute.");
-//     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("NAPI_IsApplicationEnabled, asyncCallbackInfo == nullptr");
-//         return;
-//     }
-//     asyncCallbackInfo->result = InnerIsApplicationEnabled(env, asyncCallbackInfo->bundleName);
-// }
-
-// void IsApplicationEnabledAsyncComplete(napi_env env, napi_status status, void *data)
-// {
-//     APP_LOGI("NAPI_ApplicationEnabled, main event thread complete.");
-//     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
-//     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value callback = nullptr;
-//     napi_value undefined = nullptr;
-//     napi_value result[ARGS_SIZE_TWO] = {nullptr};
-//     napi_value callResult = nullptr;
-//     NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
-//     if (asyncCallbackInfo->errCode) {
-//         napi_create_int32(env, asyncCallbackInfo->errCode, &result[PARAM0]);
-//     }
-
-//     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-//         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]));
-//     } else {
-//         result[PARAM1] = WrapUndefinedToJS(env);
-//     }
-
-//     NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-//     NAPI_CALL_RETURN_VOID(env,
-//         napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
-//     APP_LOGI("NAPI_ApplicationEnabled, main event thread complete end.");
-// }
-
-// void IsApplicationEnabledPromiseComplete(napi_env env, napi_status status, void *data)
-// {
-//     APP_LOGI("NAPI_IsApplicationEnabled, main event thread complete.");
-//     EnabledInfo *asyncCallbackInfo = static_cast<EnabledInfo *>(data);
-//     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value result = nullptr;
-//     if (asyncCallbackInfo->errCode == NAPI_ERR_NO_ERROR) {
-//         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result));
-//         NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result));
-//     } else {
-//         NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result));
-//         NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result));
-//     }
-//     APP_LOGI("NAPI_IsApplicationEnabled, main event thread complete end.");
-// }
-
-// napi_value IsApplicationEnabledAsync(
-//     napi_env env, napi_value *args, const size_t argCallback, EnabledInfo *asyncCallbackInfo)
-// {
-//     APP_LOGI("%{public}s, asyncCallback.", __func__);
-//     if (args == nullptr || asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, param == nullptr.", __func__);
-//         return nullptr;
-//     }
-
-//     napi_value resourceName = nullptr;
-//     NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
-
-//     napi_valuetype valuetype = napi_undefined;
-//     NAPI_CALL(env, napi_typeof(env, args[argCallback], &valuetype));
-//     if (valuetype == napi_function) {
-//         NAPI_CALL(env, napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-//     } else {
-//         return nullptr;
-//     }
-
-//     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, IsApplicationEnabledExecute,
-//                        IsApplicationEnabledAsyncComplete, (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     napi_value result = nullptr;
-//     NAPI_CALL(env, napi_get_null(env, &result));
-//     APP_LOGI("%{public}s, asyncCallback end.", __func__);
-//     return result;
-// }
-
-// napi_value IsApplicationEnabledPromise(napi_env env, EnabledInfo *asyncCallbackInfo)
-// {
-//     APP_LOGI("%{public}s, promise.", __func__);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, param == nullptr.", __func__);
-//         return nullptr;
-//     }
-//     napi_value resourceName = nullptr;
-//     NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
-//     napi_deferred deferred;
-//     napi_value promise = nullptr;
-//     NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
-//     asyncCallbackInfo->deferred = deferred;
-
-//     NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, IsApplicationEnabledExecute,
-//                        IsApplicationEnabledPromiseComplete, (void *)asyncCallbackInfo, &asyncCallbackInfo->asyncWork));
-//     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-//     APP_LOGI("%{public}s, promise end.", __func__);
-//     return promise;
-// }
-
-// napi_value IsApplicationEnabledWrap(napi_env env, napi_callback_info info, EnabledInfo *asyncCallbackInfo)
-// {
-//     APP_LOGI("%{public}s, asyncCallback.", __func__);
-//     if (asyncCallbackInfo == nullptr) {
-//         APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
-//         return nullptr;
-//     }
-
-//     size_t argcAsync = ARGS_SIZE_TWO;
-//     const size_t argcPromise = ARGS_SIZE_ONE;
-//     const size_t argCountWithAsync = argcPromise + ARGS_ASYNC_COUNT;
-//     napi_value args[ARGS_MAX_COUNT] = {nullptr};
-//     napi_value ret = nullptr;
-
-//     NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
-//     if (argcAsync > argCountWithAsync || argcAsync > ARGS_MAX_COUNT) {
-//         APP_LOGE("%{public}s, Wrong argument count.", __func__);
-//         return nullptr;
-//     }
-//     napi_valuetype valueType = napi_undefined;
-//     napi_typeof(env, args[PARAM0], &valueType);
-//     if (valueType == napi_string) {
-//         ParseString(env, asyncCallbackInfo->bundleName, args[PARAM0]);
-//     } else {
-//         asyncCallbackInfo->errCode = INVALID_PARAM;
-//         asyncCallbackInfo->errMssage = "type misMatch";
-//     }
-
-//     if (argcAsync > argcPromise) {
-//         ret = IsApplicationEnabledAsync(env, args, argcAsync - 1, asyncCallbackInfo);
-//     } else {
-//         ret = IsApplicationEnabledPromise(env, asyncCallbackInfo);
-//     }
-//     APP_LOGI("%{public}s, asyncCallback end.", __func__);
-//     return ret;
-// }
-
-// napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
-// {
-//     APP_LOGI("NAPI_IsApplicationEnabled start");
-//     EnabledInfo *asyncCallbackInfo = CreateAsyncIsApplicationEnabledCallbackInfo(env);
-//     if (asyncCallbackInfo == nullptr) {
-//         return WrapVoidToJS(env);
-//     }
-//     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
-//     napi_value ret = IsApplicationEnabledWrap(env, info, asyncCallbackInfo);
-
-//     if (ret == nullptr) {
-//         APP_LOGE("%{public}s ret == nullptr", __func__);
-//         ret = WrapVoidToJS(env);
-//     } else {
-//         callbackPtr.release();
-//     }
-//     APP_LOGI("%{public}s end.", __func__);
-//     return ret;
-// }
 
 static bool InnerIsModuleRemovableExecute(napi_env env, const std::string &bundleName, const std::string &moduleName)
 {
@@ -8365,63 +7640,6 @@ NativeValue* JsBundleMgr::OnGetLaunchWantForBundle(NativeEngine &engine, NativeC
     return result;
 }
 
-NativeValue* JsBundleMgr::GetApplicationInfoSync(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetApplicationInfoSync(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::GetBundleInfoSync(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetBundleInfoSync(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGI("OnGetApplicationInfoSync call");
-    std::string bundleName;
-    int32_t flags = 0;
-    int32_t userId = Constants::UNSPECIFIED_USERID;
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
-            ConvertFromJsValue(engine, info.argv[i], bundleName);
-        } else if ((i == ARGS_SIZE_ONE) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
-            ConvertFromJsValue(engine, info.argv[i], flags);
-        } else if ((i == ARGS_SIZE_TWO) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
-            ConvertFromJsValue(engine, info.argv[i], userId);
-        } else {
-            APP_LOGE("parameter is invalid");
-            return engine.CreateUndefined();
-        }
-    }
-    if (userId == Constants::UNSPECIFIED_USERID) {
-        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    }
-    NativeValue* applicationInfo = nullptr;
-    auto item = jsCache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
-    if (item != jsCache.end()) {
-        APP_LOGI("getApplicationInfo param from cache");
-        applicationInfo = item->second->Get();
-        return applicationInfo;
-    }
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        APP_LOGE("can not get iBundleMgr");
-        return engine.CreateUndefined();
-    }
-    AppExecFwk::ApplicationInfo appInfo;
-    auto ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
-    if (!ret) {
-        APP_LOGE("GetApplicationInfo failed");
-        return engine.CreateUndefined();
-    }
-    applicationInfo = CreateAppInfo(engine, appInfo);
-    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
-    CheckToCache(engine, appInfo.uid, IPCSkeleton::GetCallingUid(), query, applicationInfo);
-    return applicationInfo;
-}
-
 NativeValue* JsBundleMgr::OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info)
 {
     APP_LOGE("%{public}s is called", __FUNCTION__);
@@ -8492,55 +7710,6 @@ NativeValue* JsBundleMgr::OnIsApplicationEnabled(NativeEngine &engine, NativeCal
     AsyncTask::Schedule("JsBundleMgr::OnIsApplicationEnabled",
         engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
     return result;
-}
-
-NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGD("OnGetBundleInfoSync call");
-    std::string bundleName;
-    int32_t flags = 0;
-    BundleOptions bundleOptions;
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
-            ConvertFromJsValue(engine, info.argv[i], bundleName);
-        } else if ((i == ARGS_SIZE_ONE) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
-            ConvertFromJsValue(engine, info.argv[i], flags);
-        } else if ((i == ARGS_SIZE_TWO) && (info.argv[i]->TypeOf() == NATIVE_OBJECT)) {
-            bool ret = ConvertBundleOptions(engine, bundleOptions, info.argv[i]);
-            if (!ret) {
-                APP_LOGE("ConvertBundleOptions failed");
-                return engine.CreateUndefined();
-            }
-        } else {
-            APP_LOGE("parameter is invalid");
-            return engine.CreateUndefined();
-        }
-    }
-    if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
-        bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    }
-    NativeValue* nBundleInfo = nullptr;
-    auto item = jsCache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
-    if (item != jsCache.end()) {
-        APP_LOGD("GetBundleInfoSync param from cache");
-        nBundleInfo = item->second->Get();
-        return nBundleInfo;
-    }
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        APP_LOGE("can not get iBundleMgr");
-        return engine.CreateUndefined();
-    }
-    BundleInfo bundleInfo;
-    auto ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
-    if (!ret) {
-        APP_LOGE("GetBundleInfo failed");
-        return engine.CreateUndefined();
-    }
-    nBundleInfo = CreateBundleInfo(engine, bundleInfo);
-    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
-    CheckToCache(engine, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
-    return nBundleInfo;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

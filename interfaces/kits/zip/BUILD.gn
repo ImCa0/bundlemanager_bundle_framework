@@ -57,7 +57,6 @@ ohos_shared_library("zlib") {
   ]
 
   external_deps = [
-    "ability_runtime:runtime",
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "hilog_native:libhilog_base",

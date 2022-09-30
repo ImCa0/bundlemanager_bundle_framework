@@ -17,13 +17,7 @@
 #include <string>
 
 #include "napi/native_api.h"
-#include "napi/native_api.h"
-#include "napi/native_common.h"
-#include "napi/native_node_api.h"
-#include "napi/native_node_api.h"
 #include "napi_zlib_common.h"
-#include "js_runtime_utils.h"
-#include "runtime.h"
 #include "zip_utils.h"
 
 namespace OHOS {
@@ -160,23 +154,6 @@ napi_value NAPI_ZipFile(napi_env env, napi_callback_info info);
  *       };
  */
 napi_value NAPI_UnzipFile(napi_env env, napi_callback_info info);
-
-class JsZlib {
-public:
-    JsZlib() = default;
-    ~JsZlib() = default;
-
-    static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* ZipFile(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* UnzipFile(NativeEngine *engine, NativeCallbackInfo *info);
-private:
-    NativeValue* OnZipFile(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnUnzipFile(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* JsUnwrapZipParam(NativeEngine &engine, NativeCallbackInfo &info, CallZipUnzipParam &param,
-        size_t argc);
-    NativeValue* JsUnwrapUnzipParam(NativeEngine &engine, NativeCallbackInfo &info, CallZipUnzipParam &param,
-        size_t argc);
-};
 
 }  // namespace LIBZIP
 }  // namespace AppExecFwk

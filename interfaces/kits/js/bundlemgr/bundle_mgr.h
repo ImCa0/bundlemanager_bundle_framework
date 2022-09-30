@@ -349,15 +349,11 @@ extern thread_local napi_ref g_classBundleInstaller;
 napi_value WrapVoidToJS(napi_env env);
 napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
-//napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info);
 napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfo(napi_env env, napi_callback_info info);
-//napi_value GetBundleInfoSync(napi_env env, napi_callback_info info);
 napi_value GetBundlePackInfo(napi_env env, napi_callback_info info);
-// napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
-// napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value GetDispatcherVersion(napi_env env, napi_callback_info info);
 napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
@@ -458,8 +454,6 @@ public:
     static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetApplicationInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
@@ -469,7 +463,6 @@ private:
     NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> metaData);
         
@@ -509,7 +502,6 @@ private:
     bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
     bool UnwarpBundleOptionsParams(
         NativeEngine &engine, NativeCallbackInfo &info, BundleOptions &options, bool &result);
-    NativeValue* OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
 };
 
 }  // namespace AppExecFwk
