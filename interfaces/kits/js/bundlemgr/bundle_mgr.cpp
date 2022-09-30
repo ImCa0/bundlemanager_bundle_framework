@@ -135,6 +135,7 @@ struct PermissionsKey {
 static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> bundleMgr_ = nullptr;
 static std::unordered_map<Query, napi_ref, QueryHash> cache;
 static std::unordered_map<Query, napi_ref, QueryHash> abilityInfoCache;
+static std::unordered_map<Query, NativeReference*, QueryHash> jsCache;
 static std::mutex abilityInfoCacheMutex_;
 static std::mutex bundleMgrMutex_;
 static sptr<BundleMgrDeathRecipient> bundleMgrDeathRecipient(new (std::nothrow) BundleMgrDeathRecipient());
@@ -7477,6 +7478,30 @@ napi_value GetProfileByExAbility(napi_env env, napi_callback_info info)
 {
     APP_LOGD("GetProfileByExAbility start in NAPI");
     return GetProfile(env, info, ProfileType::EXTENSION_PROFILE);
+}
+
+static bool ConvertBundleOptions
+    (NativeEngine &engine, BundleOptions &bundleOptions, NativeValue* jsValue)
+{
+    APP_LOGD("begin to convert bundleOptions.");
+    if (jsValue->TypeOf() != NATIVE_OBJECT) {
+        APP_LOGI("jsValue not object type.");
+        return false;
+    }
+    auto obj = ConvertNativeValueTo<NativeObject>(jsValue);
+    if (obj == nullptr) {
+        APP_LOGI("ConvertNativeValueTo failed.");
+        return false;
+    }
+
+    auto jsUserId = obj->GetProperty("userId");
+    if (jsUserId->TypeOf() == NATIVE_NUMBER) {
+        if (!ConvertFromJsValue(engine, jsUserId, bundleOptions.userId)) {
+            APP_LOGE("ConvertFromJsValue failed.");
+            return false;
+        }
+    }
+    return true;
 }
 
 void CreateSupportWindowModesObject(napi_env env, napi_value value)
