@@ -133,8 +133,8 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
         APP_LOGE("Napi func init failed");
-        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR);
-        return nullptr;
+        napi_throw(env, BusinessError::CreateError(env, ERROR_PARAM_CHECK_ERROR, "hhhh"));
+        APP_LOGE("see if goes here");
     }
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
         napi_valuetype valueType = napi_undefined;
