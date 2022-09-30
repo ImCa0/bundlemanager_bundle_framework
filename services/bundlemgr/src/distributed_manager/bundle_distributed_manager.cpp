@@ -94,6 +94,7 @@ int32_t BundleDistributedManager::ComparePcIdString(const Want &want, const RpcI
         return ErrorCode::GET_DEVICE_PROFILE_FAILED;
     }
     std::string jsonData = profile.GetCharacteristicProfileJson();
+    APP_LOGI("DeviceProfile CharacteristicProfileJson:%{public}s", jsonData.c_str());
     nlohmann::json jsonObject = nlohmann::json::parse(jsonData, nullptr, false);
     if (jsonObject.is_discarded()) {
         APP_LOGE("jsonObject is_discarded");
@@ -128,15 +129,20 @@ int32_t BundleDistributedManager::ComparePcIdString(const Want &want, const RpcI
         APP_LOGE("decode private sys cap failed");
         return ErrorCode::DECODE_SYS_CAP_FAILED;
     }
+    APP_LOGI("decode Os syscap:%{public}s, private syscap:%{public}s", *osOutput, *priOutput);
+    APP_LOGI("decode Os syscap length:%{public}d, private syscap length:%{public}d", osLength, priLength);
     for (auto &id : rpcIdResult.abilityInfo.rpcId) {
+        APP_LOGI("rpcId id:%{public}s", id.c_str());
         CompareError compareError = {{0}, 0, 0};
         if (osLength != 0) {
             if (ComparePcidString(*osOutput, const_cast<char *>(id.c_str()), &compareError) != 0) {
+                APP_LOGE("ComparePcidString os failed:");
                 return ErrorCode::COMPARE_PC_ID_FAILED;
             }
         }
         if (priLength != 0) {
             if (ComparePcidString(*priOutput, const_cast<char *>(id.c_str()), &compareError) != 0) {
+                APP_LOGE("ComparePcidString private failed:");
                 return ErrorCode::COMPARE_PC_ID_FAILED;
             }
         }
@@ -250,6 +256,7 @@ void BundleDistributedManager::OutTimeMonitor(const std::string transactId)
 void BundleDistributedManager::OnQueryRpcIdFinished(const std::string &queryRpcIdResult)
 {
     RpcIdResult rpcIdResult;
+    APP_LOGI("queryRpcIdResult:%{pubic}s", queryRpcIdResult.c_str());
     if (!ParseInfoFromJsonStr(queryRpcIdResult.c_str(), rpcIdResult)) {
         APP_LOGE("Parse info from json fail");
         return;
