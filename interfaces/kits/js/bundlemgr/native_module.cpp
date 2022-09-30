@@ -24,10 +24,34 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+using namespace OHOS::AbilityRuntime;
 EXTERN_C_START
 /*
  * function for module exports
  */
+static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
+{
+    APP_LOGI("JsBundleMgrInit is called");
+    if (engine == nullptr || exports == nullptr) {
+        APP_LOGE("Invalid input parameters");
+        return nullptr;
+    }
+
+    NativeObject* object = ConvertNativeValueTo<NativeObject>(exports);
+    if (object == nullptr) {
+        APP_LOGE("object is nullptr");
+        return nullptr;
+    }
+
+    std::unique_ptr<JsBundleMgr> jsBundleMgr = std::make_unique<JsBundleMgr>();
+    object->SetNativePointer(jsBundleMgr.release(), JsBundleMgr::Finalizer, nullptr);
+
+    const char *moduleName = "JsBundleMgr";
+    BindNativeFunction(*engine, *object, "getApplicationInfoSync", moduleName, JsBundleMgr::GetApplicationInfoSync);
+    BindNativeFunction(*engine, *object, "getBundleInfoSync", moduleName, JsBundleMgr::GetBundleInfoSync);
+
+    return exports;
+}
 static napi_value Init(napi_env env, napi_value exports)
 {
     napi_value nAbilityType = nullptr;
@@ -104,11 +128,9 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getAllApplicationInfo", GetApplicationInfos),
         DECLARE_NAPI_FUNCTION("getApplicationInfos", GetApplicationInfos),
         DECLARE_NAPI_FUNCTION("getApplicationInfo", GetApplicationInfo),
-        DECLARE_NAPI_FUNCTION("getApplicationInfoSync", GetApplicationInfoSync),
         DECLARE_NAPI_FUNCTION("getAllBundleInfo", GetBundleInfos),
         DECLARE_NAPI_FUNCTION("getBundleInfos", GetBundleInfos),
         DECLARE_NAPI_FUNCTION("getBundleInfo", GetBundleInfo),
-        DECLARE_NAPI_FUNCTION("getBundleInfoSync", GetBundleInfoSync),
         DECLARE_NAPI_FUNCTION("getBundlePackInfo", GetBundlePackInfo),
         DECLARE_NAPI_FUNCTION("getBundleArchiveInfo", GetBundleArchiveInfo),
         DECLARE_NAPI_FUNCTION("getLaunchWantForBundle", GetLaunchWantForBundle),

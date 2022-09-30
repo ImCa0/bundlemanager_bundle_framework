@@ -7494,5 +7494,111 @@ void CreateSupportWindowModesObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(SupportWindowMode::FLOATING), &nFloat));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "FLOATING", nFloat));
 }
+
+NativeValue* JsBundleMgr::GetApplicationInfoSync(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetApplicationInfoSync(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetBundleInfoSync(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetBundleInfoSync(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGI("OnGetApplicationInfoSync call");
+    std::string bundleName;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], bundleName);
+        } else if ((i == ARGS_SIZE_ONE) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
+            ConvertFromJsValue(engine, info.argv[i], flags);
+        } else if ((i == ARGS_SIZE_TWO) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
+            ConvertFromJsValue(engine, info.argv[i], userId);
+        } else {
+            APP_LOGE("parameter is invalid");
+            return engine.CreateUndefined();
+        }
+    }
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+    NativeValue* applicationInfo = nullptr;
+    auto item = jsCache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
+    if (item != jsCache.end()) {
+        APP_LOGI("getApplicationInfo param from cache");
+        applicationInfo = item->second->Get();
+        return applicationInfo;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return engine.CreateUndefined();
+    }
+    AppExecFwk::ApplicationInfo appInfo;
+    auto ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
+    if (!ret) {
+        APP_LOGE("GetApplicationInfo failed");
+        return engine.CreateUndefined();
+    }
+    applicationInfo = CreateAppInfo(engine, appInfo);
+    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
+    CheckToCache(engine, appInfo.uid, IPCSkeleton::GetCallingUid(), query, applicationInfo);
+    return applicationInfo;
+}
+
+NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("OnGetBundleInfoSync call");
+    std::string bundleName;
+    int32_t flags = 0;
+    BundleOptions bundleOptions;
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], bundleName);
+        } else if ((i == ARGS_SIZE_ONE) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
+            ConvertFromJsValue(engine, info.argv[i], flags);
+        } else if ((i == ARGS_SIZE_TWO) && (info.argv[i]->TypeOf() == NATIVE_OBJECT)) {
+            bool ret = ConvertBundleOptions(engine, bundleOptions, info.argv[i]);
+            if (!ret) {
+                APP_LOGE("ConvertBundleOptions failed");
+                return engine.CreateUndefined();
+            }
+        } else {
+            APP_LOGE("parameter is invalid");
+            return engine.CreateUndefined();
+        }
+    }
+    if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
+        bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+    NativeValue* nBundleInfo = nullptr;
+    auto item = jsCache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
+    if (item != jsCache.end()) {
+        APP_LOGD("GetBundleInfoSync param from cache");
+        nBundleInfo = item->second->Get();
+        return nBundleInfo;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return engine.CreateUndefined();
+    }
+    BundleInfo bundleInfo;
+    auto ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
+    if (!ret) {
+        APP_LOGE("GetBundleInfo failed");
+        return engine.CreateUndefined();
+    }
+    nBundleInfo = CreateBundleInfo(engine, bundleInfo);
+    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
+    CheckToCache(engine, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
+    return nBundleInfo;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
