@@ -7532,6 +7532,111 @@ NativeValue* JsBundleMgr::GetBundleInfoSync(NativeEngine *engine, NativeCallback
     return (me != nullptr) ? me->OnGetBundleInfoSync(*engine, *info) : nullptr;
 }
 
+NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationInfo &appInfo)
+{
+    APP_LOGI("CreateAppInfo is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, appInfo.name));
+    object->SetProperty("codePath", CreateJsValue(engine, appInfo.codePath));
+    object->SetProperty("accessTokenId", CreateJsValue(engine, appInfo.accessTokenId));
+    object->SetProperty("description", CreateJsValue(engine, appInfo.description));
+    object->SetProperty("descriptionId", CreateJsValue(engine, appInfo.descriptionId));
+    object->SetProperty("icon", CreateJsValue(engine, appInfo.iconPath));
+    object->SetProperty("iconId", CreateJsValue(engine, appInfo.iconId));
+    object->SetProperty("label", CreateJsValue(engine, appInfo.label));
+    object->SetProperty("labelId", CreateJsValue(engine, appInfo.labelId));
+    object->SetProperty("systemApp", CreateJsValue(engine, appInfo.isSystemApp));
+    object->SetProperty("supportedModes", CreateJsValue(engine, appInfo.supportedModes));
+    object->SetProperty("process", CreateJsValue(engine, appInfo.process));
+    object->SetProperty("iconIndex", CreateJsValue(engine, appInfo.iconId));
+    object->SetProperty("labelIndex", CreateJsValue(engine, appInfo.labelId));
+    object->SetProperty("entryDir", CreateJsValue(engine, appInfo.entryDir));
+    object->SetProperty("permissions", CreateNativeArray(engine, appInfo.permissions));
+    object->SetProperty("moduleSourceDirs", CreateNativeArray(engine, appInfo.moduleSourceDirs));
+    object->SetProperty("moduleInfos", CreateModuleInfos(engine, appInfo.moduleInfos));
+    object->SetProperty("metaData", CreateCustomizeMetaDatas(engine, appInfo.metaData));
+    object->SetProperty("metadata", CreateInnerMetaDatas(engine, appInfo.metadata));
+    object->SetProperty("enabled", CreateJsValue(engine, appInfo.enabled));
+    object->SetProperty("uid", CreateJsValue(engine, appInfo.uid));
+    object->SetProperty("entityType", CreateJsValue(engine, appInfo.entityType));
+    object->SetProperty("removable", CreateJsValue(engine, appInfo.removable));
+    object->SetProperty("fingerprint", CreateJsValue(engine, appInfo.fingerprint));
+    object->SetProperty("iconResource", CreateResource(engine, appInfo.iconResource));
+    object->SetProperty("labelResource", CreateResource(engine, appInfo.labelResource));
+    object->SetProperty("descriptionResource", CreateResource(engine, appInfo.descriptionResource));
+    object->SetProperty("appDistributionType", CreateJsValue(engine, appInfo.appDistributionType));
+    object->SetProperty("appProvisionType", CreateJsValue(engine, appInfo.appProvisionType));
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo)
+{
+    APP_LOGI("called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, bundleInfo.name));
+    object->SetProperty("vendor", CreateJsValue(engine, bundleInfo.vendor));
+    object->SetProperty("versionCode", CreateJsValue(engine, bundleInfo.versionCode));
+    object->SetProperty("versionName", CreateJsValue(engine, bundleInfo.versionName));
+    object->SetProperty("cpuAbi", CreateJsValue(engine, bundleInfo.cpuAbi));
+    object->SetProperty("appId", CreateJsValue(engine, bundleInfo.appId));
+    object->SetProperty("entryModuleName", CreateJsValue(engine, bundleInfo.entryModuleName));
+    object->SetProperty("compatibleVersion", CreateJsValue(engine, bundleInfo.compatibleVersion));
+    object->SetProperty("targetVersion", CreateJsValue(engine, bundleInfo.targetVersion));
+    object->SetProperty("uid", CreateJsValue(engine, bundleInfo.uid));
+    object->SetProperty("installTime", CreateJsValue(engine, bundleInfo.installTime));
+    object->SetProperty("updateTime", CreateJsValue(engine, bundleInfo.updateTime));
+    object->SetProperty("appInfo", CreateAppInfo(engine, bundleInfo.applicationInfo));
+    object->SetProperty("abilityInfos", CreateAbilityInfos(engine, bundleInfo.abilityInfos));
+    object->SetProperty("hapModuleInfos", CreateHapModuleInfos(engine, bundleInfo.hapModuleInfos));
+    object->SetProperty("reqPermissions", CreateNativeArray(engine, bundleInfo.reqPermissions));
+    object->SetProperty("reqPermissionStates", CreateNativeArray(engine, bundleInfo.reqPermissionStates));
+    object->SetProperty("isCompressNativeLibs", CreateJsValue(engine, true));
+    object->SetProperty("isSilentInstallation", CreateJsValue(engine, std::string("")));
+    auto typeValue = CreateJsValue(engine, "");
+    if (typeValue->TypeOf() == NativeValueType::NATIVE_UNDEFINED) {
+        APP_LOGE("ConvertNativeValueTo typeValue->TypeOf is UNDEFINE");
+        auto typeValue =  CreateJsValue(engine, std::string(""));
+        if (typeValue->TypeOf() == NativeValueType::NATIVE_UNDEFINED) {
+            APP_LOGE("ConvertNativeValueTo typeValueStr->TypeOf is UNDEFINE");
+        }
+    }
+    object->SetProperty("type", CreateJsValue(engine, std::string("")));
+    object->SetProperty("reqPermissionDetails", CreateRequestPermissions(engine, bundleInfo.reqPermissionDetails));
+    object->SetProperty("minCompatibleVersionCode", CreateJsValue(engine, bundleInfo.minCompatibleVersionCode));
+    object->SetProperty("entryInstallationFree", CreateJsValue(engine, bundleInfo.entryInstallationFree));
+    object->SetProperty("extensionAbilityInfo", CreateExtensionInfo(engine, bundleInfo.extensionInfos));
+
+    return objContext;
+}
+
+void JsBundleMgr::Finalizer(NativeEngine *engine, void *data, void *hint)
+{
+    APP_LOGI("JsBundleMgr::Finalizer is called");
+    std::unique_ptr<JsBundleMgr>(static_cast<JsBundleMgr*>(data));
+}
+
 static void CheckToCache
     (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
 {
