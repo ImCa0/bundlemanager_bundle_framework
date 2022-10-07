@@ -33,13 +33,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace LIBZIP {
 namespace {
-constexpr size_t ARGS_SIZE_ONE = 1;
-constexpr size_t ARGS_SIZE_TWO = 2;
-constexpr size_t ARGS_SIZE_THREE = 3;
 constexpr size_t ARGS_MAX_COUNT = 10;
-constexpr int32_t PARAM0 = 0;
-constexpr int32_t PARAM1 = 1;
-constexpr int32_t PARAM2 = 2;
 constexpr int32_t PARAM3 = 3;
 }
 
@@ -235,6 +229,28 @@ napi_value ErrorCodeInit(napi_env env, napi_value exports)
     napi_property_descriptor properties[] = {
         DECLARE_NAPI_PROPERTY("ErrorCode", errorCode),
     };
+    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
+
+    return exports;
+}
+
+/**
+ * @brief FeatureAbility NAPI module registration.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value ZlibInit(napi_env env, napi_value exports)
+{
+    APP_LOGD("%{public}s,called", __func__);
+
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_FUNCTION("zipFile", NAPI_ZipFile),
+        DECLARE_NAPI_FUNCTION("unzipFile", NAPI_UnzipFile),
+    };
+
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
 
     return exports;
@@ -599,160 +615,6 @@ void UnzipFileExecute(napi_env env, void *data)
         asyncCallbackInfo->zlibCallbackInfo);
     APP_LOGD("NAPI_UnzipFile_Promise_Execute, worker pool thread execute end.");
 }
-
-void JsZlib::Finalizer(NativeEngine *engine, void *data, void *hint)
-{
-    APP_LOGE("JsZlib::Finalizer is called");
-    std::unique_ptr<JsZlib>(static_cast<JsZlib*>(data));
-}
-
-NativeValue* JsZlib::ZipFile(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsZlib* me = OHOS::AbilityRuntime::CheckParamsAndGetThis<JsZlib>(engine, info);
-    return (me != nullptr) ? me->OnZipFile(*engine, *info) : nullptr;
-}
-
-NativeValue* JsZlib::UnzipFile(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsZlib* me = OHOS::AbilityRuntime::CheckParamsAndGetThis<JsZlib>(engine, info);
-    return (me != nullptr) ? me->OnUnzipFile(*engine, *info) : nullptr;
-}
-
-NativeValue* JsZlib::JsUnwrapZipParam
-    (NativeEngine &engine, NativeCallbackInfo &info, CallZipUnzipParam &param, size_t argc)
-{
-    APP_LOGD("%{public}s,called", __func__);
-    size_t argcPromise = 3;
-    if (argc < argcPromise) {
-        APP_LOGI("%{public}s called, param count is wrong", __func__);
-        return nullptr;
-    }
-
-    // unwrap the param[0]
-    if (!AbilityRuntime::ConvertFromJsValue(engine, info.argv[PARAM0], param.src)) {
-        APP_LOGI("conversion failed!");
-        return engine.CreateUndefined();
-    }
-    
-    // unwrap the param[1]
-    if (!AbilityRuntime::ConvertFromJsValue(engine, info.argv[PARAM1], param.dest)) {
-        APP_LOGI("conversion failed!");
-        return engine.CreateUndefined();
-    }
-
-    // unwrap the param[2]
-    if (!UnwrapOptionsParams(param.options, reinterpret_cast<napi_env>(&engine),
-        reinterpret_cast<napi_value>(info.argv[PARAM2]))) {
-        APP_LOGI("called, args[2] error");
-        return nullptr;
-    }
-    return nullptr;
-}
-
-NativeValue* JsZlib::JsUnwrapUnzipParam
-    (NativeEngine &engine, NativeCallbackInfo &info, CallZipUnzipParam &param, size_t argc)
-{
-    APP_LOGD("%{public}s,called", __func__);
-    size_t argcPromise = 3;
-    if (argc < argcPromise) {
-        APP_LOGI("%{public}s called, param count is wrong", __func__);
-        return nullptr;
-    }
-
-    // unwrap the param[0]
-    if (!AbilityRuntime::ConvertFromJsValue(engine, info.argv[PARAM0], param.src)) {
-        APP_LOGI("conversion failed!");
-        return engine.CreateUndefined();
-    }
-    
-    // unwrap the param[1]
-    if (!AbilityRuntime::ConvertFromJsValue(engine, info.argv[PARAM1], param.dest)) {
-        APP_LOGI("conversion failed!");
-        return engine.CreateUndefined();
-    }
-    return nullptr;
-}
-
-NativeValue* JsZlib::OnZipFile(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGI("%{public}s called.", __func__);
-    int32_t errCode = 0;
-    size_t argcAsync = 4;
-
-    if (info.argc == 0 || info.argc > ARGS_SIZE_THREE) {
-        APP_LOGI("wrong number of arguments!");
-        return engine.CreateUndefined();
-    }
-
-    CallZipUnzipParam param;
-    if (!JsUnwrapZipParam(engine, info, param, argcAsync)) {
-        APP_LOGE("call unwrapWant failed.");
-        return engine.CreateUndefined();
-    }
-
-    auto complete = [errCode, param] (NativeEngine &engine, AbilityRuntime::AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            task.Reject(engine, AbilityRuntime::CreateJsError(engine, errCode, "ZipFile Error"));
-            return;
-        }
-
-        std::shared_ptr<ZlibCallbackInfo> zlibCallbackInfo;
-        CALLBACK zipCallBack;
-        auto ret = Zip(param.src, param.dest, zipCallBack, false, zlibCallbackInfo);
-        if (ret != ERR_OK) {
-            task.Reject(engine, AbilityRuntime::CreateJsError(engine, ret, "ZipFile failed!"));
-            return;
-        }
-        task.Resolve(engine, AbilityRuntime::CreateJsValue(engine, ret));
-    };
-
-    NativeValue *result = nullptr;
-    NativeValue *lastParam = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[ARGS_SIZE_ONE];
-    AbilityRuntime::AsyncTask::Schedule("JsZlib::OnZipFile",
-        engine, AbilityRuntime::CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
-}
-
-NativeValue* JsZlib::OnUnzipFile(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGI("%{public}s called.", __func__);
-    int32_t errCode = 0;
-    size_t argcAsync = 4;
-
-    if (info.argc == 0 || info.argc > ARGS_SIZE_THREE) {
-        APP_LOGI("wrong number of arguments!");
-        return engine.CreateUndefined();
-    }
-
-    CallZipUnzipParam param;
-    if (!JsUnwrapUnzipParam(engine, info, param, argcAsync)) {
-        APP_LOGE("call unwrapWant failed.");
-        return engine.CreateUndefined();
-    }
-
-    auto complete = [errCode, param] (NativeEngine &engine, AbilityRuntime::AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            task.Reject(engine, AbilityRuntime::CreateJsError(engine, errCode, "ZipFile Error"));
-            return;
-        }
-
-        std::shared_ptr<ZlibCallbackInfo> zlibCallbackInfo;
-        CALLBACK zipCallBack;
-        auto ret = Unzip(param.src, param.dest, param.options, zipCallBack, zlibCallbackInfo);
-        if (ret != ERR_OK) {
-            task.Reject(engine, AbilityRuntime::CreateJsError(engine, ret, "ZipFile failed!"));
-            return;
-        }
-        task.Resolve(engine, AbilityRuntime::CreateJsValue(engine, ret));
-    };
-
-    NativeValue *result = nullptr;
-    NativeValue *lastParam = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[ARGS_SIZE_ONE];
-    AbilityRuntime::AsyncTask::Schedule("JsZlib::OnZipFile",
-        engine, AbilityRuntime::CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
-}
-
 }  // namespace LIBZIP
 }  // namespace AppExecFwk
 }  // namespace OHOS

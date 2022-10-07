@@ -17,13 +17,7 @@
 #include <string>
 
 #include "napi/native_api.h"
-#include "napi/native_api.h"
-#include "napi/native_common.h"
-#include "napi/native_node_api.h"
-#include "napi/native_node_api.h"
 #include "napi_zlib_common.h"
-#include "js_runtime_utils.h"
-#include "runtime.h"
 #include "zip_utils.h"
 
 namespace OHOS {
@@ -78,6 +72,15 @@ napi_value MemLevelInit(napi_env env, napi_value exports);
  * @return The return value from Init is treated as the exports object for the module.
  */
 napi_value ErrorCodeInit(napi_env env, napi_value exports);
+/**
+ * @brief zlib NAPI module registration.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value ZlibInit(napi_env env, napi_value exports);
 
 /**
  * @brief Zlib NAPI method : zipFile.
@@ -151,22 +154,6 @@ napi_value NAPI_ZipFile(napi_env env, napi_callback_info info);
  *       };
  */
 napi_value NAPI_UnzipFile(napi_env env, napi_callback_info info);
-class JsZlib {
-public:
-    JsZlib() = default;
-    ~JsZlib() = default;
-
-    static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* ZipFile(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* UnzipFile(NativeEngine *engine, NativeCallbackInfo *info);
-private:
-    NativeValue* OnZipFile(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnUnzipFile(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* JsUnwrapZipParam(NativeEngine &engine, NativeCallbackInfo &info, CallZipUnzipParam &param,
-        size_t argc);
-    NativeValue* JsUnwrapUnzipParam(NativeEngine &engine, NativeCallbackInfo &info, CallZipUnzipParam &param,
-        size_t argc);
-};
 
 }  // namespace LIBZIP
 }  // namespace AppExecFwk
