@@ -30,3 +30,8 @@ group("dbms_target") {
     "services/dbms/sa_profile:distributedbms",
   ]
 }
+
+group("test_target") {
+  testonly = true
+  deps = [ "services/dbms/test:unittest" ]
+}
