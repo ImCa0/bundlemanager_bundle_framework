@@ -127,14 +127,12 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null.");
-        BusinessError::ThrowError(env, ERROR_OUT_OF_MEMORY_ERROR);
-        return nullptr;
+        napi_throw(env, BusinessError::CreateError(env, ERROR_OUT_OF_MEMORY_ERROR));
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
         APP_LOGE("Napi func init failed");
-        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR);
-        return nullptr;
+        napi_throw(env, BusinessError::CreateError(env, ERROR_PARAM_CHECK_ERROR, ARGS_SIZE_TWO, args.GetArgc()));
     }
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
         napi_valuetype valueType = napi_undefined;
@@ -142,13 +140,12 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
         if ((i == ARGS_POS_ZERO) && (valueType == napi_string)) {
             if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->appId)) {
                 APP_LOGE("appId %{public}s invalid!", asyncCallbackInfo->appId.c_str());
-                BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR);
-                return nullptr;
+                napi_throw(env, BusinessError::CreateError(env, ERROR_PARAM_CHECK_ERROR, "appId", TYPE_STRING));
             }
         } else if ((i == ARGS_POS_ONE) && (valueType == napi_object)) {
             if (!CommonFunc::ParseElementName(env, args[i], asyncCallbackInfo->want)) {
                 APP_LOGE("disposed want invalid!");
-                BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR);
+                napi_throw(env, BusinessError::CreateError(env, ERROR_PARAM_CHECK_ERROR, "disposedWant", TYPE_OBJECT));
                 return nullptr;
             }
         } else if (i == ARGS_POS_TWO) {
