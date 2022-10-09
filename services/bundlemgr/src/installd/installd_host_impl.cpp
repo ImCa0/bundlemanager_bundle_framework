@@ -399,6 +399,7 @@ ErrCode InstalldHostImpl::ScanDir(
 
 ErrCode InstalldHostImpl::MoveFile(const std::string &oldPath, const std::string &newPath)
 {
+    APP_LOGE("extreme InstalldHostImpl MoveFile");
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
@@ -418,6 +419,7 @@ ErrCode InstalldHostImpl::MoveFile(const std::string &oldPath, const std::string
 
 ErrCode InstalldHostImpl::CopyFile(const std::string &oldPath, const std::string &newPath)
 {
+    APP_LOGE("extreme InstalldHostImpl CopyFile");
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
