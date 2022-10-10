@@ -8098,6 +8098,7 @@ NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeC
     std::string bundleName;
     int32_t flags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
+    auto env = reinterpret_cast<napi_env>(&engine);
     for (size_t i = 0; i < info.argc; ++i) {
         if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
             ConvertFromJsValue(engine, info.argv[i], bundleName);
@@ -8114,7 +8115,7 @@ NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeC
         userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     }
     NativeValue* applicationInfo = nullptr;
-    auto item = jsCache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
+    auto item = jsCache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId, env));
     if (item != jsCache.end()) {
         APP_LOGI("getApplicationInfo param from cache");
         applicationInfo = item->second->Get();
@@ -8132,7 +8133,7 @@ NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeC
         return engine.CreateUndefined();
     }
     applicationInfo = CreateAppInfo(engine, appInfo);
-    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
+    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId, env);
     CheckToCache(engine, appInfo.uid, IPCSkeleton::GetCallingUid(), query, applicationInfo);
     return applicationInfo;
 }
@@ -8163,7 +8164,7 @@ NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallba
         bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     }
     NativeValue* nBundleInfo = nullptr;
-    auto item = jsCache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
+    auto item = jsCache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId, env));
     if (item != jsCache.end()) {
         APP_LOGD("GetBundleInfoSync param from cache");
         nBundleInfo = item->second->Get();
@@ -8181,7 +8182,7 @@ NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallba
         return engine.CreateUndefined();
     }
     nBundleInfo = CreateBundleInfo(engine, bundleInfo);
-    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
+    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId, env);
     CheckToCache(engine, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
     return nBundleInfo;
 }
