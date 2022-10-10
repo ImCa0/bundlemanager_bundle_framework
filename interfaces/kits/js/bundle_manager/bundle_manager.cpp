@@ -40,6 +40,7 @@ const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string QUERY_ABILITY_INFOS = "QueryAbilityInfos";
 const std::string QUERY_EXTENSION_INFOS = "QueryExtensionInfos";
+const std::string BUNDLE_PERMISSIONS = "ohos.permission.GET_BUNDLE_INFO || ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
 const std::string PARAM_TYPE_CHECK_ERROR = "param type check error";
 }
 
@@ -221,8 +222,8 @@ void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env,
             napi_create_string_utf8(env, asyncCallbackInfo->bundleName.c_str(), NAPI_AUTO_LENGTH, &result[1]));
     } else {
-        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, GET_BUNDLE_NAME_BY_UID,
-            Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED + " || " + Constants::PERMISSION_GET_BUNDLE_INFO);
+        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            GET_BUNDLE_NAME_BY_UID, BUNDLE_PERMISSIONS);
     }
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == NO_ERROR) {
@@ -639,8 +640,8 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
         CommonFunc::ConvertAbilityInfos(env, asyncCallbackInfo->abilityInfos, result[1]);
     } else {
-        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, QUERY_ABILITY_INFOS,
-            Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED + " || " + Constants::PERMISSION_GET_BUNDLE_INFO);
+        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            QUERY_ABILITY_INFOS, BUNDLE_PERMISSIONS);
     }
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == NO_ERROR) {
@@ -762,8 +763,8 @@ void QueryExtensionInfosComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
         CommonFunc::ConvertExtensionInfos(env, asyncCallbackInfo->extensionInfos, result[1]);
     } else {
-        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, QUERY_EXTENSION_INFOS,
-            Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED + " || " + Constants::PERMISSION_GET_BUNDLE_INFO);
+        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            QUERY_EXTENSION_INFOS, BUNDLE_PERMISSIONS);
     }
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == NO_ERROR) {
