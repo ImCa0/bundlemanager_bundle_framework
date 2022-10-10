@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <errno.h>
 #include <dirent.h>
 #include <dlfcn.h>
 #include <fstream>
@@ -341,6 +342,8 @@ bool InstalldOperator::RenameFile(const std::string &oldPath, const std::string 
     APP_LOGE("extreme begin to rename");
     int32_t re = rename(oldPath.c_str(), newPath.c_str());
     APP_LOGE("extreme rename result %{public}d", re);
+    APP_LOGE("extreme rename error code %{public}d", errno);
+    APP_LOGE("extreme rename error msg %{public}s", strerror(errno));
     return re == 0;
 }
 
