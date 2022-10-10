@@ -2304,6 +2304,7 @@ void BaseBundleInstaller::SaveHapToInstallPath(bool moveFileMode)
         APP_LOGD("Save from(%{public}s) to(%{public}s)",
             hapPathRecord.first.c_str(), hapPathRecord.second.c_str());
         if (moveFileMode) {
+            APP_LOGE("extreme MoveFile");
             if (InstalldClient::GetInstance()->MoveFile(
                 hapPathRecord.first, hapPathRecord.second) != ERR_OK) {
                 APP_LOGE("Move hap to install path failed");
@@ -2312,7 +2313,7 @@ void BaseBundleInstaller::SaveHapToInstallPath(bool moveFileMode)
 
             continue;
         }
-
+        APP_LOGE("extreme CopyFile");
         if (InstalldClient::GetInstance()->CopyFile(
             hapPathRecord.first, hapPathRecord.second) != ERR_OK) {
             APP_LOGE("Copy hap to install path failed");

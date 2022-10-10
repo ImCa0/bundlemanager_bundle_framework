@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <errno.h>
 #include <dirent.h>
 #include <dlfcn.h>
 #include <fstream>
@@ -95,12 +96,17 @@ bool InstalldOperator::MkRecursiveDir(const std::string &path, bool isReadByOthe
 
 bool InstalldOperator::DeleteDir(const std::string &path)
 {
+    APP_LOGE("extreme DeleteDir 1");
     if (IsExistFile(path)) {
+        APP_LOGE("extreme IsExistFile");
         return OHOS::RemoveFile(path);
     }
+    APP_LOGE("extreme DeleteDir 2");
     if (IsExistDir(path)) {
+        APP_LOGE("extreme IsExistDir");
         return OHOS::ForceRemoveDirectory(path);
     }
+    APP_LOGE("extreme DeleteDir 3");
     return true;
 }
 
@@ -324,13 +330,21 @@ bool InstalldOperator::ChangeFileAttr(const std::string &filePath, const int uid
 
 bool InstalldOperator::RenameFile(const std::string &oldPath, const std::string &newPath)
 {
+    APP_LOGE("extreme oldPath is %{public}s, newPath is %{public}s", oldPath.c_str(), newPath.c_str());
     if (oldPath.empty() || newPath.empty()) {
+        APP_LOGE("extreme path empty");
         return false;
     }
     if (!DeleteDir(newPath)) {
+        APP_LOGE("extreme DeleteDir failed");
         return false;
     }
-    return rename(oldPath.c_str(), newPath.c_str()) == 0;
+    APP_LOGE("extreme begin to rename");
+    int32_t re = rename(oldPath.c_str(), newPath.c_str());
+    APP_LOGE("extreme rename result %{public}d", re);
+    APP_LOGE("extreme rename error code %{public}d", errno);
+    APP_LOGE("extreme rename error msg %{public}s", strerror(errno));
+    return re == 0;
 }
 
 bool InstalldOperator::IsValidPath(const std::string &rootDir, const std::string &path)
