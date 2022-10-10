@@ -477,6 +477,14 @@ ErrCode CommonFunc::ConvertErrCode(ErrCode nativeErrCode)
             return ERR_ZLIB_SRC_FILE_INVALID;
         case ERR_ZLIB_DEST_FILE_DISABLED:
             return ERR_ZLIB_DEST_FILE_INVALID;
+        case ERROR_INVALID_UID:
+            return ERR_BUNDLE_MANAGER_INVALID_UID;
+        case ERROR_INVALID_HAP_PATH:
+            return ERR_BUNDLE_MANAGER_INVALID_HAP_PATH;
+        case ERROR_DEFAULT_APP_NOT_EXIST:
+            return ERR_BUNDLE_MANAGER_DEFAULT_APP_NOT_EXIST;
+        case ERROR_INVALID_TYPE:
+            return ERR_BUNDLE_MANAGER_INVALID_TYPE;
         default:
             return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }

@@ -51,6 +51,10 @@ constexpr const char* ERR_MSG_INSTALL_NO_DISK_SPACE_LEFT =
 constexpr const char* ERR_MSG_INSTALL_VERSION_DOWNGRADE =
     "Failed to install the hap since the version of the newly installed hap was too early.";
 constexpr const char* ERR_MSG_UNINSTALL_PREINSTALL_APP_FAILED = "The preinstalled app cannot be uninstalled.";
+constexpr const char* ERROR_INVALID_UID_MSG = "The uid is invalid.";
+constexpr const char* ERROR_INVALID_HAP_PATH_MSG = "The hapPath is invalid.";
+constexpr const char* ERROR_DEFAULT_APP_NOT_EXIST_MSG = "The default app does not exist.";
+constexpr const char* ERROR_INVALID_TYPE_MSG = "The type is invalid.";
 constexpr const char* ERR_MSG_PARAM_NUMBER_ERROR = "Parameter error. Too few parameters.";
 constexpr const char* ERR_ZLIB_SRC_FILE_INVALID_MSG = "Parameter error.Input source file is disabled.";
 constexpr const char* ERR_ZLIB_DEST_FILE_INVALID_MSG = "Parameter error.Input destination file is disabled.";
@@ -75,6 +79,10 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_INSTALL_NO_DISK_SPACE_LEFT, ERR_MSG_INSTALL_NO_DISK_SPACE_LEFT },
     { ERROR_INSTALL_VERSION_DOWNGRADE, ERR_MSG_INSTALL_VERSION_DOWNGRADE },
     { ERROR_UNINSTALL_PREINSTALL_APP_FAILED, ERR_MSG_UNINSTALL_PREINSTALL_APP_FAILED },
+    { ERROR_INVALID_UID, ERROR_INVALID_UID_MSG },
+    { ERROR_INVALID_HAP_PATH, ERROR_INVALID_HAP_PATH_MSG },
+    { ERROR_DEFAULT_APP_NOT_EXIST, ERROR_DEFAULT_APP_NOT_EXIST_MSG },
+    { ERROR_INVALID_TYPE, ERROR_INVALID_TYPE_MSG },
     { ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION },
     { ERR_ZLIB_SRC_FILE_INVALID, ERR_ZLIB_SRC_FILE_INVALID_MSG },
     { ERR_ZLIB_DEST_FILE_INVALID, ERR_ZLIB_DEST_FILE_INVALID_MSG }
