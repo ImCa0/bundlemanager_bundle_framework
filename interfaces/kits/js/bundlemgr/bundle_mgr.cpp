@@ -8144,6 +8144,7 @@ NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallba
     std::string bundleName;
     int32_t flags = 0;
     BundleOptions bundleOptions;
+    auto env = reinterpret_cast<napi_env>(&engine);
     for (size_t i = 0; i < info.argc; ++i) {
         if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
             ConvertFromJsValue(engine, info.argv[i], bundleName);
