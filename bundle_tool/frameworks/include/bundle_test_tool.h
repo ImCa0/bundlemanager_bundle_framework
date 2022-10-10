@@ -46,6 +46,10 @@ private:
     ErrCode RunAsDumpSandboxCommand();
     ErrCode RunAsGetStringCommand();
     ErrCode RunAsGetIconCommand();
+    ErrCode RunAsAddRuleCommand();
+    ErrCode RunAsGetRuleCommand();
+    ErrCode RunAsDeleteRuleCommand();
+    ErrCode RunAsCleanRuleCommand();
     ErrCode RunAsDeployQuickFix();
     ErrCode RunAsSwitchQuickFix();
     ErrCode RunAsDeleteQuickFix();
@@ -66,6 +70,13 @@ private:
     bool CheckSandboxErrorOption(int option, int counter, const std::string &commandName);
     bool CheckGetStringCorrectOption(int option, const std::string &commandName, int &temp, std::string &name);
     bool CheckGetIconCorrectOption(int option, const std::string &commandName, int &temp, std::string &name);
+    bool CheckAddRuleCorrectOption(int option, const std::string &commandName,
+        std::vector<std::string> &appId, int &controlRuleType, int &userId);
+    bool CheckGetRuleCorrectOption(int option, const std::string &commandName, int &controlRuleType, int &userId,
+        std::vector<std::string> &appId);
+    bool CheckDeleteRuleCorrectOption(int option, const std::string &commandName,
+        std::vector<std::string> &appId, int &userId);
+    bool CheckCleanRuleCorrectOption(int option, const std::string &commandName, int &controlRuleType, int &userId);
     bool CheckSandboxCorrectOption(int option, const std::string &commandName, int &data, std::string &bundleName);
     ErrCode InstallSandboxOperation(
         const std::string &bundleName, const int32_t userId, const int32_t dlpType, int32_t &appIndex) const;

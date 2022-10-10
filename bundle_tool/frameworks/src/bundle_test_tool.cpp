@@ -36,6 +36,7 @@
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
 #include "quick_fix_status_callback_host_impl.h"
 #endif
+#include <sstream>
 #include "status_receiver_impl.h"
 #include "string_ex.h"
 #include "json_util.h"
@@ -121,6 +122,14 @@ static const std::string HELP_MSG = "usage: bundle_test_tool <command> <options>
                              "  getStr      obtain the value of label by given bundle name, module name and label id\n"
                              "  getIcon     obtain the value of icon by given bundle name, module name,\n"
                              "              density and icon id\n"
+                             "  addAppInstallRule     obtain the value of controlRule by given app id\n"
+                             "                        control rule type and user id\n"
+                             "  getAppInstallRule     obtain the value of controlRule by given control rule type\n"
+                             "                        and user id\n"
+                             "  deleteAppInstallRule  obtain the value of controlRule by given app id\n"
+                             "                        and user id\n"
+                             "  cleanAppInstallRule   obtain the value of controlRule by given control rule type\n"
+                             "                        and user id\n"
                              "  deployQuickFix      deploy a quick fix patch of an already installed bundle\n"
                              "  switchQuickFix      switch a quick fix patch of an already installed bundle\n"
                              "  deleteQuickFix      delete a quick fix patch of an already installed bundle\n"
@@ -205,6 +214,56 @@ const std::string HELP_MSG_NO_GETICON_OPTION =
     "and a density with '-d' or '--density' \n"
     "and a iconid with '-i' or '--id' \n";
 
+const std::string HELP_MSG_ADD_RULE =
+    "usage: bundle_test_tool <options>\n"
+    "eg:bundle_test_tool addAppInstallRule -s <app-id> -t <control-type> -u <user-id> \n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -s, --app-id <app-id>                  specify app id of the application\n"
+    "  -t, --control-type <control-type>      specify control type of the application\n"
+    "  -u, --user-id <user-id>                specify a user id\n";
+
+const std::string HELP_MSG_GET_RULE =
+    "usage: bundle_test_tool <options>\n"
+    "eg:bundle_test_tool getAppInstallRule -t <control-type> -u <user-id> \n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -t, --control-type <control-type>      specify control type of the application\n"
+    "  -u, --user-id <user-id>                specify a user id\n";
+
+const std::string HELP_MSG_DELETE_RULE =
+    "usage: bundle_test_tool <options>\n"
+    "eg:bundle_test_tool deleteAppInstallRule -s <app-id> -u <user-id> \n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -s, --app-id <app-id>                  specify app id of the application\n"
+    "  -u, --user-id <user-id>                specify a user id\n";
+
+const std::string HELP_MSG_CLEAN_RULE =
+    "usage: bundle_test_tool <options>\n"
+    "eg:bundle_test_tool cleanAppInstallRule -t <control-type> -u <user-id> \n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -t, --control-type <control-type>      specify control type of the application\n"
+    "  -u, --user-id <user-id>                specify a user id\n";
+
+const std::string HELP_MSG_NO_ADD_RULE_OPTION =
+    "error: you must specify a app id with '-s' or '--app-id' \n"
+    "and a control type with '-t' or '--control-type' \n"
+    "and a userid with '-u' or '--user-id' \n";
+
+const std::string HELP_MSG_NO_GET_RULE_OPTION =
+    "error: you must specify a control type with '-t' or '--control-type' \n"
+    "and a userid with '-u' or '--user-id' \n";
+
+const std::string HELP_MSG_NO_DELETE_RULE_OPTION =
+    "error: you must specify a control type with '-s' or '--app-id' \n"
+    "and a userid with '-u' or '--user-id' \n";
+
+const std::string HELP_MSG_NO_CLEAN_RULE_OPTION =
+    "error: you must specify a control type with '-t' or '--control-type' \n"
+    "and a userid with '-u' or '--user-id' \n";
+
 const std::string HELP_MSG_DEPLOY_QUICK_FIX =
     "usage: bundle_test_tool deploy quick fix <options>\n"
     "eg:bundle_test_tool deployQuickFix -p <quickFixPath> \n"
@@ -259,6 +318,10 @@ const std::string STRING_GET_STRING_NG = "error: failed to get label \n";
 
 const std::string STRING_GET_ICON_NG = "error: failed to get icon \n";
 
+const std::string STRING_ADD_RULE_NG = "error: failed to add rule \n";
+const std::string STRING_GET_RULE_NG = "error: failed to get rule \n";
+const std::string STRING_DEL_RULE_NG = "error: failed to del rule \n";
+
 const std::string STRING_DEPLOY_QUICK_FIX_OK = "deploy quick fix successfully\n";
 const std::string STRING_DEPLOY_QUICK_FIX_NG = "deploy quick fix failed\n";
 const std::string HELP_MSG_NO_QUICK_FIX_PATH_OPTION = "need a quick fix patch path\n";
@@ -309,6 +372,15 @@ const struct option LONG_OPTIONS_GET[] = {
     {nullptr, 0, nullptr, 0},
 };
 
+const std::string SHORT_OPTIONS_RULE = "hs:t:u:";
+const struct option LONG_OPTIONS_RULE[] = {
+    {"help", no_argument, nullptr, 'h'},
+    {"app-id", required_argument, nullptr, 's'},
+    {"control-type", required_argument, nullptr, 't'},
+    {"user-id", required_argument, nullptr, 'u'},
+    {nullptr, 0, nullptr, 0},
+};
+
 const std::string SHORT_OPTIONS_QUICK_FIX = "hp:n:e:";
 const struct option LONG_OPTIONS_QUICK_FIX[] = {
     {"help", no_argument, nullptr, 'h'},
@@ -344,6 +416,10 @@ ErrCode BundleTestTool::CreateCommandMap()
         {"dumpSandbox", std::bind(&BundleTestTool::RunAsDumpSandboxCommand, this)},
         {"getStr", std::bind(&BundleTestTool::RunAsGetStringCommand, this)},
         {"getIcon", std::bind(&BundleTestTool::RunAsGetIconCommand, this)},
+        {"addAppInstallRule", std::bind(&BundleTestTool::RunAsAddRuleCommand, this)},
+        {"getAppInstallRule", std::bind(&BundleTestTool::RunAsGetRuleCommand, this)},
+        {"deleteAppInstallRule", std::bind(&BundleTestTool::RunAsDeleteRuleCommand, this)},
+        {"cleanAppInstallRule", std::bind(&BundleTestTool::RunAsCleanRuleCommand, this)},
         {"deployQuickFix", std::bind(&BundleTestTool::RunAsDeployQuickFix, this)},
         {"switchQuickFix", std::bind(&BundleTestTool::RunAsSwitchQuickFix, this)},
         {"deleteQuickFix", std::bind(&BundleTestTool::RunAsDeleteQuickFix, this)},
@@ -1221,6 +1297,357 @@ ErrCode BundleTestTool::RunAsGetIconCommand()
         results = bundleMgrProxy_->GetIconById(bundleName, moduleName, iconId, density, userId);
         if (results.empty()) {
             resultReceiver_.append(STRING_GET_ICON_NG);
+            return result;
+        }
+        resultReceiver_.append(results);
+    }
+    return result;
+}
+
+bool BundleTestTool::CheckAddRuleCorrectOption(
+    int option, const std::string &commandName, std::vector<std::string> &appId, int &controlRuleType, int &userId)
+{
+    bool ret = true;
+    switch (option) {
+        case 'h': {
+            APP_LOGD("bundle_test_tool %{public}s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            ret = false;
+            break;
+        }
+        case 's': {
+            std::string arrayAppId = optarg;
+            std::istringstream array(arrayAppId);
+            std::string object;
+            while (array >> object) {
+                appId.emplace_back(object);
+            }
+            APP_LOGD("bundle_test_tool %{public}s -s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            break;
+        }
+        case 't': {
+            StringToInt(optarg, commandName, controlRuleType, ret);
+            break;
+        }
+        case 'u': {
+            StringToInt(optarg, commandName, userId, ret);
+            break;
+        }
+        default: {
+            std::string unknownOption = "";
+            std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+            APP_LOGD("bundle_test_tool %{public}s with an unknown option.", commandName.c_str());
+            resultReceiver_.append(unknownOptionMsg);
+            ret = false;
+            break;
+        }
+    }
+    return ret;
+}
+
+ErrCode BundleTestTool::RunAsAddRuleCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::string commandName = "addAppInstallRule";
+    std::vector<std::string> appId;
+    int userId = 100;
+    int ruleType = 0;
+    APP_LOGD("RunAsAddRuleCommand is start");
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_RULE.c_str(), LONG_OPTIONS_RULE, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if ((counter == 1) && (strcmp(argv_[optind], cmd_.c_str()) == 0)) {
+                APP_LOGD("bundle_test_tool getStr with no option.");
+                resultReceiver_.append(HELP_MSG_NO_ADD_RULE_OPTION);
+                return OHOS::ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        int rule = 0;
+        int temp = 0;
+        result = !CheckAddRuleCorrectOption(option, commandName, appId, rule, temp)
+            ? OHOS::ERR_INVALID_VALUE : result;
+        ruleType = option == 't' ? rule : ruleType;
+        userId = option == 'u' ? temp : userId;
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_ADD_RULE);
+    } else {
+        int euid = 537;
+        seteuid(euid);
+        auto rule_ = static_cast<AppInstallControlRuleType>(ruleType);
+        auto appControlProxy = bundleMgrProxy_->GetAppControlProxy();
+        int res = appControlProxy->AddAppInstallControlRule(appId, rule_, userId);
+        if (res) {
+            resultReceiver_.append(STRING_ADD_RULE_NG);
+            return result;
+        }
+        for (auto &Id : appId) {
+            Id = Id + "\n";
+            resultReceiver_.append(Id);
+        }
+    }
+    return result;
+}
+
+bool BundleTestTool::CheckGetRuleCorrectOption(
+    int option, const std::string &commandName, int &controlRuleType, int &userId, std::vector<std::string> &appId)
+{
+    bool ret = true;
+    switch (option) {
+        case 'h': {
+            APP_LOGD("bundle_test_tool %{public}s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            ret = false;
+            break;
+        }
+        case 's': {
+            std::string arrayAppId = optarg;
+            std::istringstream array(arrayAppId);
+            std::string object;
+            while (array >> object) {
+                appId.emplace_back(object);
+            }
+            APP_LOGD("bundle_test_tool %{public}s -s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            break;
+        }
+        case 't': {
+            StringToInt(optarg, commandName, controlRuleType, ret);
+            break;
+        }
+        case 'u': {
+            StringToInt(optarg, commandName, userId, ret);
+            break;
+        }
+        default: {
+            std::string unknownOption = "";
+            std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+            APP_LOGD("bundle_test_tool %{public}s with an unknown option.", commandName.c_str());
+            resultReceiver_.append(unknownOptionMsg);
+            ret = false;
+            break;
+        }
+    }
+    return ret;
+}
+
+ErrCode BundleTestTool::RunAsGetRuleCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::vector<std::string> appId;
+    std::string commandName = "getAppInstallRule";
+    int userId = 100;
+    int ruleType = 0;
+    APP_LOGD("RunAsGetRuleCommand is start");
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_RULE.c_str(), LONG_OPTIONS_RULE, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if ((counter == 1) && (strcmp(argv_[optind], cmd_.c_str()) == 0)) {
+                APP_LOGD("bundle_test_tool getRule with no option.");
+                resultReceiver_.append(HELP_MSG_NO_GET_RULE_OPTION);
+                return OHOS::ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        int rule = 0;
+        int temp = 0;
+        result = !CheckGetRuleCorrectOption(option, commandName, rule, temp, appId)
+            ? OHOS::ERR_INVALID_VALUE : result;
+        ruleType = option == 't' ? rule : ruleType;
+        userId = option == 'u' ? temp : userId;
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_GET_RULE);
+    } else {
+        int euid = 537;
+        seteuid(euid);
+        auto appControlProxy = bundleMgrProxy_->GetAppControlProxy();
+        auto rule_ = static_cast<AppInstallControlRuleType>(ruleType);
+        int res = appControlProxy->GetAppInstallControlRule(rule_, userId, appId);
+        if (res) {
+            resultReceiver_.append(STRING_GET_RULE_NG);
+            return result;
+        }
+        for (auto &Id : appId) {
+            Id = Id + "\n";
+            resultReceiver_.append(Id);
+        }
+    }
+    return result;
+}
+
+bool BundleTestTool::CheckDeleteRuleCorrectOption(
+    int option, const std::string &commandName, std::vector<std::string> &appId, int &userId)
+{
+    bool ret = true;
+    switch (option) {
+        case 'h': {
+            APP_LOGD("bundle_test_tool %{public}s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            ret = false;
+            break;
+        }
+        case 's': {
+            std::string arrayAppId = optarg;
+            std::istringstream array(arrayAppId);
+            std::string object;
+            while (array >> object) {
+                appId.emplace_back(object);
+            }
+            APP_LOGD("bundle_test_tool %{public}s -s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            break;
+        }
+        case 'u': {
+            StringToInt(optarg, commandName, userId, ret);
+            break;
+        }
+        default: {
+            std::string unknownOption = "";
+            std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+            APP_LOGD("bundle_test_tool %{public}s with an unknown option.", commandName.c_str());
+            resultReceiver_.append(unknownOptionMsg);
+            ret = false;
+            break;
+        }
+    }
+    return ret;
+}
+
+ErrCode BundleTestTool::RunAsDeleteRuleCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::string commandName = "deleteAppInstallRule";
+    std::vector<std::string> appId;
+    int userId = 100;
+    APP_LOGD("RunAsDeleteRuleCommand is start");
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_RULE.c_str(), LONG_OPTIONS_RULE, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if ((counter == 1) && (strcmp(argv_[optind], cmd_.c_str()) == 0)) {
+                APP_LOGD("bundle_test_tool getRule with no option.");
+                resultReceiver_.append(HELP_MSG_NO_DELETE_RULE_OPTION);
+                return OHOS::ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        int temp = 0;
+        result = !CheckDeleteRuleCorrectOption(option, commandName, appId, temp)
+            ? OHOS::ERR_INVALID_VALUE : result;
+        userId = option == 'u' ? temp : userId;
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_DELETE_RULE);
+    } else {
+        int euid = 537;
+        seteuid(euid);
+        auto appControlProxy = bundleMgrProxy_->GetAppControlProxy();
+        int res = appControlProxy->DeleteAppInstallControlRule(appId, userId);
+        if (res) {
+            resultReceiver_.append(STRING_DEL_RULE_NG);
+            return result;
+        }
+        for (auto &Id : appId) {
+            Id = Id + "\n";
+            resultReceiver_.append(Id);
+        }
+    }
+    return result;
+}
+
+bool BundleTestTool::CheckCleanRuleCorrectOption(
+    int option, const std::string &commandName, int &controlRuleType, int &userId)
+{
+    bool ret = true;
+    switch (option) {
+        case 'h': {
+            APP_LOGD("bundle_test_tool %{public}s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            ret = false;
+            break;
+        }
+        case 't': {
+            StringToInt(optarg, commandName, controlRuleType, ret);
+            break;
+        }
+        case 'u': {
+            StringToInt(optarg, commandName, userId, ret);
+            break;
+        }
+        default: {
+            std::string unknownOption = "";
+            std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+            APP_LOGD("bundle_test_tool %{public}s with an unknown option.", commandName.c_str());
+            resultReceiver_.append(unknownOptionMsg);
+            ret = false;
+            break;
+        }
+    }
+    return ret;
+}
+
+ErrCode BundleTestTool::RunAsCleanRuleCommand()
+{
+    int result = OHOS::ERR_OK;
+    int option = -1;
+    int counter = 0;
+    std::string commandName = "cleanAppInstallRule";
+    int userId = 100;
+    int ruleType = 0;
+    APP_LOGD("RunAsCleanRuleCommand is start");
+    while (true) {
+        counter++;
+        option = getopt_long(argc_, argv_, SHORT_OPTIONS_RULE.c_str(), LONG_OPTIONS_RULE, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            if ((counter == 1) && (strcmp(argv_[optind], cmd_.c_str()) == 0)) {
+                APP_LOGD("bundle_test_tool getRule with no option.");
+                resultReceiver_.append(HELP_MSG_NO_CLEAN_RULE_OPTION);
+                return OHOS::ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        int rule = 0;
+        int temp = 0;
+        result = !CheckCleanRuleCorrectOption(option, commandName, rule, temp)
+            ? OHOS::ERR_INVALID_VALUE : result;
+        ruleType = option == 't' ? rule : ruleType;
+        userId = option == 'u' ? temp : userId;
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_CLEAN_RULE);
+    } else {
+        std::string results = "RunAsCleanRuleCommand Success \n";
+        int euid = 537;
+        seteuid(euid);
+        auto rule_ = static_cast<AppInstallControlRuleType>(ruleType);
+        auto appControlProxy = bundleMgrProxy_->GetAppControlProxy();
+        int res = appControlProxy->DeleteAppInstallControlRule(rule_, userId);
+        if (res) {
+            resultReceiver_.append(STRING_DEL_RULE_NG);
             return result;
         }
         resultReceiver_.append(results);
