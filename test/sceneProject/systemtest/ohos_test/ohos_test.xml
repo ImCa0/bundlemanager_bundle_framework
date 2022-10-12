@@ -119,4 +119,9 @@
     <option name="push" value="BundleClient/bundleClient1.hap -> /data/test/bms_bundle/" src="res" />
     </preparer>
   </target>
+  <target name="BundleMgrAppControlTest">
+    <preparer>
+    <option name="push" value="BundleClient/bundleClient1.hap -> /data/test/bms_bundle/" src="res" />
+    </preparer>
+  </target>
 </configuration>
