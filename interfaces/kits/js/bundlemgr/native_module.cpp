@@ -31,11 +31,7 @@ EXTERN_C_START
  */
 static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
 {
-<<<<<<< HEAD
-    APP_LOGI("JsBundleMgrInit is called");
-=======
     APP_LOGD("JsBundleMgrInit is called");
->>>>>>> 666682e8f1c61732d67d8d3f2fc7be1304eea381
     if (engine == nullptr || exports == nullptr) {
         APP_LOGE("Invalid input parameters");
         return nullptr;
@@ -137,11 +133,8 @@ static napi_value Init(napi_env env, napi_value exports)
      */
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("getApplicationInfos", GetApplicationInfos),
-<<<<<<< HEAD
         DECLARE_NAPI_FUNCTION("getApplicationInfo", GetApplicationInfo),
-=======
         DECLARE_NAPI_FUNCTION("getApplicationInfoSync", GetApplicationInfoSync),
->>>>>>> 666682e8f1c61732d67d8d3f2fc7be1304eea381
         DECLARE_NAPI_FUNCTION("getAllBundleInfo", GetBundleInfos),
         DECLARE_NAPI_FUNCTION("getBundleInfos", GetBundleInfos),
         DECLARE_NAPI_FUNCTION("getBundleInfo", GetBundleInfo),
@@ -200,11 +193,7 @@ static napi_value Init(napi_env env, napi_value exports)
             properties,
             &m_classBundleInstaller));
     napi_create_reference(env, m_classBundleInstaller, 1, &g_classBundleInstaller);
-<<<<<<< HEAD
-    APP_LOGI("-----Init end------");
-=======
     APP_LOGI("Init end");
->>>>>>> 666682e8f1c61732d67d8d3f2fc7be1304eea381
     return reinterpret_cast<napi_value>(JsBundleMgrInit(reinterpret_cast<NativeEngine*>(env),
         reinterpret_cast<NativeValue*>(exports)));
 }
