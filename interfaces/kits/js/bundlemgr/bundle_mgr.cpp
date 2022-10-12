@@ -7584,6 +7584,7 @@ static bool InnerGetArchiveInfo(const std::string &hapFilePath, const int32_t fl
     if (!ret) {
         APP_LOGE("ArchiveInfo not found");
     }
+    return ret;
 }
 
 NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos)
