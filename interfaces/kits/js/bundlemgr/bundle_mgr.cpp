@@ -8186,7 +8186,6 @@ NativeValue* JsBundleMgr::GetApplicationInfo(NativeEngine *engine, NativeCallbac
     return (me != nullptr) ? me->OnGetApplicationInfo(*engine, *info) : nullptr;
 }
 
-
 NativeValue* JsBundleMgr::GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info)
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
@@ -8209,6 +8208,17 @@ NativeValue* JsBundleMgr::IsApplicationEnabled(NativeEngine *engine, NativeCallb
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
     return (me != nullptr) ? me->OnIsApplicationEnabled(*engine, *info) : nullptr;
+}
+
+static void CheckToCache
+    (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
+{
+    if (uid != callingUid) {
+        return;
+    }
+    APP_LOGD("put applicationInfo to cache");
+    auto cacheApplicationInfo = engine.CreateReference(jsObject, 1);
+    jsCache[query] = cacheApplicationInfo;
 }
 
 NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)
