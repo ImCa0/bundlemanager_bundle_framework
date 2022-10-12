@@ -518,7 +518,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest005, TestSize.Level
  * @tc.number: UninstallSandboxAppTest001
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of UninstallSandboxApp
- *           1. Install application 
+ *           1. Install application
  * @tc.require: AR000GNT9D
  */
 HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest001, TestSize.Level1)
@@ -553,7 +553,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest001, TestSize.Lev
  * @tc.number: UninstallSandboxAppTest002
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of UninstallSandboxApp
- *           1. Install application 
+ *           1. Install application
  * @tc.require: AR000GNT9D
  */
 HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest002, TestSize.Level1)
@@ -596,7 +596,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest002, TestSize.Lev
  * @tc.number: UninstallSandboxAppTest003
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of UninstallSandboxApp
- *           1. Install application 
+ *           1. Install application
  * @tc.require: AR000GNT9D
  */
 HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest003, TestSize.Level1)
@@ -639,7 +639,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest003, TestSize.Lev
  * @tc.number: UninstallSandboxAppTest004
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of UninstallSandboxApp
- *           1. Install application 
+ *           1. Install application
  * @tc.require: AR000GNT9D
  */
 HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest004, TestSize.Level1)
@@ -683,7 +683,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest004, TestSize.Lev
  * @tc.number: GetSandboxBundleInfoTest001
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of UninstallSandboxApp
- *           1. Install application 
+ *           1. Install application
  * @tc.require: AR000GNT9D
  */
 HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest001, TestSize.Level1)
