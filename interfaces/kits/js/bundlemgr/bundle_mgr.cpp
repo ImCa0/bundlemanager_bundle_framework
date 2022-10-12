@@ -44,10 +44,6 @@ using namespace OHOS;
 using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
 using namespace OHOS::AbilityRuntime;
-<<<<<<< HEAD
-=======
-
->>>>>>> 666682e8f1c61732d67d8d3f2fc7be1304eea381
 namespace {
 constexpr size_t NAPI_ERR_NO_ERROR = 0;
 constexpr size_t ARGS_ASYNC_COUNT = 1;
