@@ -7482,30 +7482,6 @@ napi_value GetProfileByExAbility(napi_env env, napi_callback_info info)
     return GetProfile(env, info, ProfileType::EXTENSION_PROFILE);
 }
 
-static bool ConvertBundleOptions
-    (NativeEngine &engine, BundleOptions &bundleOptions, NativeValue* jsValue)
-{
-    APP_LOGD("begin to convert bundleOptions.");
-    if (jsValue->TypeOf() != NATIVE_OBJECT) {
-        APP_LOGI("jsValue not object type.");
-        return false;
-    }
-    auto obj = ConvertNativeValueTo<NativeObject>(jsValue);
-    if (obj == nullptr) {
-        APP_LOGI("ConvertNativeValueTo failed.");
-        return false;
-    }
-
-    auto jsUserId = obj->GetProperty("userId");
-    if (jsUserId->TypeOf() == NATIVE_NUMBER) {
-        if (!ConvertFromJsValue(engine, jsUserId, bundleOptions.userId)) {
-            APP_LOGE("ConvertFromJsValue failed.");
-            return false;
-        }
-    }
-    return true;
-}
-
 void CreateSupportWindowModesObject(napi_env env, napi_value value)
 {
     napi_value nFullscreen;
