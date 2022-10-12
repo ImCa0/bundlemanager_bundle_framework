@@ -18,7 +18,10 @@ group("inner_api_target") {
 }
 
 group("jsapi_target") {
-  deps = [ "interfaces/kits/js/distributebundlemgr:jsapi_target" ]
+  deps = [
+    "interfaces/kits/js/distributebundlemgr:jsapi_target",
+    "interfaces/kits/js/distributedBundle:jsapi_target_v9",
+  ]
 }
 
 group("dbms_target") {
@@ -26,4 +29,9 @@ group("dbms_target") {
     "services/dbms:dbms_target",
     "services/dbms/sa_profile:distributedbms",
   ]
+}
+
+group("test_target") {
+  testonly = true
+  deps = [ "services/dbms/test:unittest" ]
 }

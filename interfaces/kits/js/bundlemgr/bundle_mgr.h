@@ -322,13 +322,14 @@ struct Query {
     std::string interfaceType_;
     int32_t flags_ = 0;
     int32_t userId_ = Constants::UNSPECIFIED_USERID;
-    Query(const std::string &bundleName, const std::string &interfaceType, int32_t flags, int32_t userId)
-        : bundleName_(bundleName), interfaceType_(interfaceType), flags_(flags), userId_(userId) {}
+    napi_env env_;
+    Query(const std::string &bundleName, const std::string &interfaceType, int32_t flags, int32_t userId, napi_env env)
+        : bundleName_(bundleName), interfaceType_(interfaceType), flags_(flags), userId_(userId), env_(env) {}
 
     bool operator==(const Query &query) const
     {
         return bundleName_ == query.bundleName_ && interfaceType_ == query.interfaceType_ &&
-            flags_ == query.flags_ && userId_ == query.userId_;
+            flags_ == query.flags_ && userId_ == query.userId_ && env_ == query.env_;
     }
 };
 
@@ -430,7 +431,7 @@ public:
         std::string moduleName = "";
         bool hasModuleName = false;
         OHOS::AppExecFwk::AbilityInfo abilityInfo;
-        bool ret= false;
+        bool ret = false;
     };
 
     struct JsNameForUid {
@@ -454,18 +455,31 @@ public:
         bool hasModuleName = false;
     };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
+    static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetBundleInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
+    NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
+
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> metaData);
         
     NativeValue* CreateInnerMetaDatas(
-        NativeEngine &engine, const std::map<std::string, std::vector<Metadata>>  metaData);
+        NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> metaData);
     NativeValue* CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> metaData);
     NativeValue* CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData);
     NativeValue* CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata);
@@ -478,7 +492,7 @@ private:
     NativeValue* CreateExtensionInfo(
         NativeEngine &engine, const std::vector<OHOS::AppExecFwk::ExtensionAbilityInfo> &extensionInfo);
     NativeValue* CreateExtensionInfo(NativeEngine &engine, const ExtensionAbilityInfo &extensionInfo);
-    int32_t InitGetAbilityInfo (NativeEngine &engine, NativeCallbackInfo &info,
+    int32_t InitGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info,
         NativeValue *&lastParam, std::string &errMessage, std::shared_ptr<JsAbilityInfo> abilityInfo);
     NativeValue* CreateAbilityInfo(NativeEngine &engine,  const AbilityInfo &abilityInfo);
     NativeValue* CreateMetaData(NativeEngine &engine, const MetaData &metaData);
@@ -487,10 +501,11 @@ private:
     NativeValue* CreateAppInfos(NativeEngine &engine, const std::vector<ApplicationInfo> &appInfos);
     NativeValue* CreateBundleInfos(NativeEngine &engine, const std::vector<BundleInfo> &bundleInfos);
     NativeValue* CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo);
-    NativeValue* CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos);
+    NativeValue* CreateAbilityInfos(NativeEngine &engine, const std::vector<AbilityInfo> &abilityInfos);
     NativeValue* CreateHapModuleInfos(NativeEngine &engine, const std::vector<HapModuleInfo> &hapModuleInfos);
     NativeValue* CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo);
-    NativeValue* CreateRequestPermissions(NativeEngine &engine, const std::vector<RequestPermission> &requestPermissions);
+    NativeValue* CreateRequestPermissions(NativeEngine &engine,
+        const std::vector<RequestPermission> &requestPermissions);
     NativeValue* CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission);
     NativeValue* CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want);
     NativeValue* CreateProfiles(NativeEngine &engine, const std::vector<std::string> &profileInfos);

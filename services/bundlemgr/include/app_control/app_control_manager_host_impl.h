@@ -18,7 +18,6 @@
 
 #include "app_control_host.h"
 #include "app_control_manager.h"
-#include "app_running_control_rule_param.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -30,7 +29,8 @@ public:
     virtual ErrCode AddAppInstallControlRule(const std::vector<std::string> &appIds,
         const AppInstallControlRuleType controlRuleType, int32_t userId) override;
 
-    virtual ErrCode DeleteAppInstallControlRule(const std::vector<std::string> &appIds, int32_t userId) override;
+    virtual ErrCode DeleteAppInstallControlRule(const AppInstallControlRuleType controlRuleType,
+        const std::vector<std::string> &appIds, int32_t userId) override;
 
     virtual ErrCode DeleteAppInstallControlRule(
         const AppInstallControlRuleType controlRuleType, int32_t userId) override;
@@ -54,6 +54,7 @@ public:
 
     virtual ErrCode GetDisposedStatus(const std::string &appId, Want &want) override;
 private:
+    int32_t GetCallingUserId();
     std::string GetCallingName();
     std::string GetControlRuleType(const AppInstallControlRuleType controlRuleType);
     std::unordered_map<int32_t, std::string> callingNameMap_;

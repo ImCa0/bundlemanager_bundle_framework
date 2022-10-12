@@ -44,6 +44,10 @@ using namespace OHOS;
 using namespace OHOS::AAFwk;
 using namespace OHOS::AppExecFwk;
 using namespace OHOS::AbilityRuntime;
+<<<<<<< HEAD
+=======
+
+>>>>>>> 666682e8f1c61732d67d8d3f2fc7be1304eea381
 namespace {
 constexpr size_t NAPI_ERR_NO_ERROR = 0;
 constexpr size_t ARGS_ASYNC_COUNT = 1;
@@ -1713,7 +1717,7 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
                 {
                     std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
                     auto item = abilityInfoCache.find(Query(asyncCallbackInfo->want.ToString(),
-                        QUERY_ABILITY_BY_WANT, asyncCallbackInfo->flags, asyncCallbackInfo->userId));
+                        QUERY_ABILITY_BY_WANT, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
                     if (item != abilityInfoCache.end()) {
                         APP_LOGD("has cache,no need to query from host");
                         asyncCallbackInfo->ret = true;
@@ -1741,7 +1745,7 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
                     // get from cache first
                     std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
                     Query query(asyncCallbackInfo->want.ToString(), QUERY_ABILITY_BY_WANT,
-                        asyncCallbackInfo->flags, asyncCallbackInfo->userId);
+                        asyncCallbackInfo->flags, asyncCallbackInfo->userId, env);
                     auto item = abilityInfoCache.find(query);
                     if (item != abilityInfoCache.end()) {
                         APP_LOGD("get abilityInfo from cache");
@@ -1972,7 +1976,7 @@ napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
         userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     }
     napi_value nApplicationInfo = nullptr;
-    auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId));
+    auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId, env));
     if (item != cache.end()) {
         APP_LOGD("getApplicationInfo param from cache");
         NAPI_CALL(env,
@@ -1992,7 +1996,7 @@ napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
     }
     NAPI_CALL(env, napi_create_object(env, &nApplicationInfo));
     ConvertApplicationInfo(env, nApplicationInfo, appInfo);
-    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId);
+    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId, env);
     CheckToCache(env, appInfo.uid, IPCSkeleton::GetCallingUid(), query, nApplicationInfo);
     return nApplicationInfo;
 }
@@ -2669,7 +2673,7 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
         bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     }
     napi_value nBundleInfo = nullptr;
-    auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId));
+    auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId, env));
     if (item != cache.end()) {
         APP_LOGD("GetBundleInfo param from cache");
         NAPI_CALL(env,
@@ -2688,7 +2692,7 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
     }
     NAPI_CALL(env, napi_create_object(env,  &nBundleInfo));
     ConvertBundleInfo(env, nBundleInfo, bundleInfo);
-    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId);
+    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId, env);
     CheckToCache(env, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
     return nBundleInfo;
 }
@@ -3488,6 +3492,7 @@ static void ConvertInstallResult(InstallResult &installResult)
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_HOST_INSTALLER_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DISALLOWED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE";
             break;
@@ -3606,6 +3611,7 @@ static void ConvertInstallResult(InstallResult &installResult)
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_MISSING_INSTALLED_BUNDLE):
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_MISSING_INSTALLED_MODULE):
         case static_cast<int32_t>(IStatusReceiver::ERR_USER_NOT_INSTALL_HAP):
+        case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_DISALLOWED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE);
             installResult.resultMsg = "STATUS_UNINSTALL_FAILURE";
             break;
@@ -7532,9 +7538,61 @@ NativeValue* JsBundleMgr::GetBundleInfoSync(NativeEngine *engine, NativeCallback
     return (me != nullptr) ? me->OnGetBundleInfoSync(*engine, *info) : nullptr;
 }
 
+static bool InnerGetApplicationInfo(
+    const std::string &bundleName, int32_t flags, const int userId, ApplicationInfo &appInfo)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    return iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
+}
+
+static bool InnerGetApplicationInfos(
+    int32_t flags, const int userId, std::vector<OHOS::AppExecFwk::ApplicationInfo> &appInfos)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    return iBundleMgr->GetApplicationInfos(flags, userId, appInfos);
+}
+
+static bool InnerGetLaunchWantForBundle(const std::string &bundleName, Want &want)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+
+    ErrCode ret = iBundleMgr->GetLaunchWantForBundle(bundleName, want);
+    if (ret != ERR_OK) {
+        APP_LOGE("launchWantForBundle is not find");
+        return false;
+    }
+
+    return true;
+}
+
+static bool InnerGetArchiveInfo(const std::string &hapFilePath, const int32_t flags, BundleInfo &bundleInfo)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    };
+    bool ret = iBundleMgr->GetBundleArchiveInfo(hapFilePath, flags, bundleInfo);
+    if (!ret) {
+        APP_LOGE("ArchiveInfo not found");
+    }
+}
+
 NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos)
 {
-    APP_LOGI("CreateModuleInfos is called.");
+    APP_LOGD("CreateModuleInfos is called.");
     NativeValue *arrayValue = engine.CreateArray(moduleInfos.size());
     NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
     for (uint32_t i = 0; i < moduleInfos.size(); i++) {
@@ -7546,7 +7604,7 @@ NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vec
 NativeValue* JsBundleMgr::CreateCustomizeMetaDatas(
     NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> metaData)
 {
-    APP_LOGI("CreateCustomizeMetaDatas is called.");
+    APP_LOGD("CreateCustomizeMetaDatas is called.");
     NativeValue *objValue = engine.CreateObject();
     NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
     for (const auto &item : metaData) {
@@ -7563,7 +7621,7 @@ NativeValue* JsBundleMgr::CreateCustomizeMetaDatas(
 NativeValue* JsBundleMgr::CreateInnerMetaDatas(
     NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> metaData)
 {
-    APP_LOGI("CreateInnerMetaDatas is called.");
+    APP_LOGD("CreateInnerMetaDatas is called.");
     NativeValue *objValue = engine.CreateObject();
     NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
     for (const auto &item : metaData) {
@@ -7579,7 +7637,7 @@ NativeValue* JsBundleMgr::CreateInnerMetaDatas(
 
 NativeValue* JsBundleMgr::CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> metaData)
 {
-    APP_LOGI("CreateInnerMetaDatas is called.");
+    APP_LOGD("CreateInnerMetaDatas is called.");
     NativeValue *arrayValue = engine.CreateArray(metaData.size());
     NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
     for (size_t i = 0; i < metaData.size(); i++) {
@@ -7590,7 +7648,7 @@ NativeValue* JsBundleMgr::CreateInnerMetaDatas(NativeEngine &engine, const std::
 
 NativeValue* JsBundleMgr::CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData)
 {
-    APP_LOGI("CreateCustomizeMetaData is called.");
+    APP_LOGD("CreateCustomizeMetaData is called.");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7611,7 +7669,7 @@ NativeValue* JsBundleMgr::CreateCustomizeMetaData(NativeEngine &engine, const Cu
 
 NativeValue* JsBundleMgr::CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata)
 {
-    APP_LOGI("CreateInnerMetaData is called.");
+    APP_LOGD("CreateInnerMetaData is called.");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7630,10 +7688,9 @@ NativeValue* JsBundleMgr::CreateInnerMetaData(NativeEngine &engine, const Metada
     return objContext;
 }
 
-
 NativeValue* JsBundleMgr::CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo)
 {
-    APP_LOGI("CreateModuleInfo is called.");
+    APP_LOGD("CreateModuleInfo is called.");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7654,7 +7711,7 @@ NativeValue* JsBundleMgr::CreateModuleInfo(NativeEngine &engine, const ModuleInf
 
 NativeValue* JsBundleMgr::CreateResource(NativeEngine &engine, const Resource &resource)
 {
-    APP_LOGI("CreateResource is called.");
+    APP_LOGD("CreateResource is called.");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7675,7 +7732,7 @@ NativeValue* JsBundleMgr::CreateResource(NativeEngine &engine, const Resource &r
 
 NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationInfo &appInfo)
 {
-    APP_LOGI("CreateAppInfo is called.");
+    APP_LOGD("CreateAppInfo is called.");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7721,9 +7778,205 @@ NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationI
     return objContext;
 }
 
+NativeValue* JsBundleMgr::CreateExtensionInfo(
+    NativeEngine &engine, const std::vector<OHOS::AppExecFwk::ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGD("CreateExtensionInfo is called.");
+    NativeValue *arrayValue = engine.CreateArray(extensionInfos.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < extensionInfos.size(); i++) {
+        array->SetElement(i, CreateExtensionInfo(engine, extensionInfos.at(i)));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateExtensionInfo(NativeEngine &engine, const ExtensionAbilityInfo &extensionInfos)
+{
+    APP_LOGD("CreateExtensionInfo is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("bundleName", CreateJsValue(engine, extensionInfos.bundleName));
+    object->SetProperty("moduleName", CreateJsValue(engine, extensionInfos.moduleName));
+    object->SetProperty("name", CreateJsValue(engine, extensionInfos.name));
+    object->SetProperty("labelId", CreateJsValue(engine, extensionInfos.labelId));
+    object->SetProperty("descriptionId", CreateJsValue(engine, extensionInfos.descriptionId));
+    object->SetProperty("iconId", CreateJsValue(engine, extensionInfos.iconId));
+    object->SetProperty("isVisible", CreateJsValue(engine, extensionInfos.visible));
+    object->SetProperty("extensionAbilityType",
+        CreateJsValue(engine, static_cast<int32_t>(extensionInfos.type)));
+    object->SetProperty("permissions", CreateNativeArray(engine, extensionInfos.permissions));
+    object->SetProperty("applicationInfo", CreateAppInfo(engine, extensionInfos.applicationInfo));
+    object->SetProperty("metaData", CreateInnerMetaDatas(engine, extensionInfos.metadata));
+    object->SetProperty("enabled", CreateJsValue(engine, extensionInfos.enabled));
+    object->SetProperty("readPermission", CreateJsValue(engine, extensionInfos.readPermission));
+    object->SetProperty("writePermission", CreateJsValue(engine, extensionInfos.writePermission));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityInfo &abilityInfo)
+{
+    APP_LOGD("CreateAbilityInfo is called.");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, abilityInfo.name));
+    object->SetProperty("label", CreateJsValue(engine, abilityInfo.label));
+    object->SetProperty("description", CreateJsValue(engine, abilityInfo.description));
+    object->SetProperty("icon", CreateJsValue(engine, abilityInfo.iconPath));
+    object->SetProperty("isVisible", CreateJsValue(engine, abilityInfo.visible));
+    object->SetProperty("permissions", CreateNativeArray(engine, abilityInfo.permissions));
+    object->SetProperty("deviceCapabilities", CreateNativeArray(engine, abilityInfo.deviceCapabilities));
+    object->SetProperty("deviceTypes", CreateNativeArray(engine, abilityInfo.deviceTypes));
+    object->SetProperty("process", CreateJsValue(engine, abilityInfo.process));
+    object->SetProperty("uri", CreateJsValue(engine, abilityInfo.uri));
+    object->SetProperty("bundleName", CreateJsValue(engine, abilityInfo.bundleName));
+    object->SetProperty("moduleName", CreateJsValue(engine, abilityInfo.moduleName));
+    object->SetProperty("applicationInfo", CreateAppInfo(engine, abilityInfo.applicationInfo));
+    object->SetProperty("type", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.type)));
+    object->SetProperty("orientation", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.orientation)));
+    object->SetProperty("launchMode", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.launchMode)));
+
+    if (!abilityInfo.isModuleJson) {
+        object->SetProperty("backgroundModes", CreateJsValue(engine, abilityInfo.backgroundModes));
+    } else {
+        object->SetProperty("backgroundModes", CreateJsValue(engine, 0));
+    }
+
+    object->SetProperty("descriptionId", CreateJsValue(engine, abilityInfo.descriptionId));
+    object->SetProperty("formEnabled", CreateJsValue(engine, abilityInfo.formEnabled));
+    object->SetProperty("iconId", CreateJsValue(engine, abilityInfo.iconId));
+    object->SetProperty("labelId", CreateJsValue(engine, abilityInfo.labelId));
+    object->SetProperty("subType", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.subType)));
+    object->SetProperty("readPermission", CreateJsValue(engine, abilityInfo.readPermission));
+    object->SetProperty("writePermission", CreateJsValue(engine, abilityInfo.writePermission));
+    object->SetProperty("targetAbility", CreateJsValue(engine, abilityInfo.targetAbility));
+    object->SetProperty("metaData", CreateMetaData(engine, abilityInfo.metaData));
+    object->SetProperty("metadata", CreateInnerMetaDatas(engine, abilityInfo.metadata));
+    object->SetProperty("enabled", CreateJsValue(engine, abilityInfo.enabled));
+    object->SetProperty("supportWindowMode", CreateSupportWindowMode(engine, abilityInfo.windowModes));
+    object->SetProperty("maxWindowRatio", CreateJsValue(engine, abilityInfo.maxWindowRatio));
+    object->SetProperty("minWindowRatio", CreateJsValue(engine, abilityInfo.minWindowRatio));
+    object->SetProperty("maxWindowWidth", CreateJsValue(engine, abilityInfo.maxWindowWidth));
+    object->SetProperty("minWindowWidth", CreateJsValue(engine, abilityInfo.minWindowWidth));
+    object->SetProperty("maxWindowHeight", CreateJsValue(engine, abilityInfo.maxWindowHeight));
+    object->SetProperty("minWindowHeight", CreateJsValue(engine, abilityInfo.minWindowHeight));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateMetaData(NativeEngine &engine, const MetaData &metaData)
+{
+    APP_LOGD("CreateMetaData is called.");
+    NativeValue *arrayValue = engine.CreateArray(metaData.customizeData.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < metaData.customizeData.size(); i++) {
+        array->SetElement(i, CreateCustomizeMetaData(engine, metaData.customizeData[i]));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateSupportWindowMode(
+    NativeEngine &engine, const std::vector<SupportWindowMode> &windowModes)
+{
+    APP_LOGD("CreateSupportWindowMode is called.");
+    NativeValue *arrayValue = engine.CreateArray(windowModes.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (size_t i = 0; i < windowModes.size(); i++) {
+        array->SetElement(i, CreateJsValue(engine, windowModes[i]));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos)
+{
+    NativeValue* arrayValue = engine.CreateArray(abilityInfos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &abilityInfo : abilityInfos) {
+        array->SetElement(index++, CreateAbilityInfo(engine, abilityInfo));
+    }
+    return arrayValue;
+}
+
+NativeValue *JsBundleMgr::CreateRequestPermissions(
+    NativeEngine &engine, const std::vector<RequestPermission> &requestPermissions)
+{
+    NativeValue* arrayValue = engine.CreateArray(requestPermissions.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &requestPermission : requestPermissions) {
+        array->SetElement(index++, CreateRequestPermission(engine, requestPermission));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsBundleMgr::CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission)
+{
+    APP_LOGD("CreateRequestPermission is called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("name", CreateJsValue(engine, requestPermission.name));
+    object->SetProperty("reason", CreateJsValue(engine, requestPermission.reason));
+    object->SetProperty("reasonId", CreateJsValue(engine, requestPermission.reasonId));
+    object->SetProperty("usedScene", CreateUsedScene(engine, requestPermission.usedScene));
+
+    return objContext;
+}
+
+NativeValue* JsBundleMgr::CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene)
+{
+    APP_LOGD("CreateUsedScene is called");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("abilities", CreateNativeArray(engine, usedScene.abilities));
+    object->SetProperty("when", CreateJsValue(engine, usedScene.when));
+
+    return objContext;
+}
+
 NativeValue* JsBundleMgr::CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo)
 {
-    APP_LOGI("called");
+    APP_LOGD("called");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7785,7 +8038,7 @@ NativeValue* JsBundleMgr::CreateHapModuleInfos(NativeEngine &engine, const std::
 
 NativeValue* JsBundleMgr::CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo)
 {
-    APP_LOGI("called");
+    APP_LOGD("CreateHapModuleInfo is called");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7833,7 +8086,7 @@ NativeValue* JsBundleMgr::CreateProfiles(NativeEngine &engine, const std::vector
 
 NativeValue* JsBundleMgr::CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want)
 {
-    APP_LOGI("called");
+    APP_LOGD("CreateWant is called");
     auto objContext = engine.CreateObject();
     if (objContext == nullptr) {
         APP_LOGE("CreateObject failed");
@@ -7878,314 +8131,357 @@ NativeValue* JsBundleMgr::CreateBundleInfos(NativeEngine &engine, const std::vec
     return arrayValue;
 }
 
-NativeValue* JsBundleMgr::CreateExtensionInfo(
-    NativeEngine &engine, const std::vector<OHOS::AppExecFwk::ExtensionAbilityInfo> &extensionInfos)
+bool JsBundleMgr::UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
 {
-    APP_LOGI("CreateExtensionInfo is called.");
-    NativeValue *arrayValue = engine.CreateArray(extensionInfos.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    for (size_t i = 0; i < extensionInfos.size(); i++) {
-        array->SetElement(i, CreateExtensionInfo(engine, extensionInfos.at(i)));
+    bool flagCall = true;
+    if (info.argc == ARGS_SIZE_ONE) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_TWO && info.argv[PARAM1]->TypeOf() == NATIVE_NUMBER) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM1], userId)) {
+            APP_LOGE("input params string error");
+        }
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_TWO && info.argv[PARAM1]->TypeOf() == NATIVE_FUNCTION) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    } else if (info.argc == ARGS_SIZE_THREE) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM1], userId)) {
+            APP_LOGE("input params string error");
+        }
     }
-    return arrayValue;
+
+    return flagCall;
 }
 
-NativeValue* JsBundleMgr::CreateExtensionInfo(NativeEngine &engine,
-    const ExtensionAbilityInfo &extensionInfos)
+bool JsBundleMgr::UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
 {
-    APP_LOGI("CreateExtensionInfo is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
+    bool flagCall = true;
+    if (info.argc == ARGS_SIZE_TWO) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_THREE && info.argv[PARAM2]->TypeOf() == NATIVE_NUMBER) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM2], userId)) {
+            APP_LOGE("input params string error");
+        }
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_THREE && info.argv[PARAM2]->TypeOf() == NATIVE_FUNCTION) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    } else if (info.argc == ARGS_SIZE_FOUR) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM2], userId)) {
+            APP_LOGE("input params string error");
+        }
     }
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("bundleName", CreateJsValue(engine, extensionInfos.bundleName));
-    object->SetProperty("moduleName", CreateJsValue(engine, extensionInfos.moduleName));
-    object->SetProperty("name", CreateJsValue(engine, extensionInfos.name));
-    object->SetProperty("labelId", CreateJsValue(engine, extensionInfos.labelId));
-    object->SetProperty("descriptionId", CreateJsValue(engine, extensionInfos.descriptionId));
-    object->SetProperty("iconId", CreateJsValue(engine, extensionInfos.iconId));
-    object->SetProperty("isVisible", CreateJsValue(engine, extensionInfos.visible));
-    object->SetProperty("extensionAbilityType",
-        CreateJsValue(engine, static_cast<int32_t>(extensionInfos.type)));
-    object->SetProperty("permissions", CreateNativeArray(engine, extensionInfos.permissions));
-    object->SetProperty("applicationInfo", CreateAppInfo(engine, extensionInfos.applicationInfo));
-    object->SetProperty("metaData", CreateInnerMetaDatas(engine, extensionInfos.metadata));
-    object->SetProperty("enabled", CreateJsValue(engine, extensionInfos.enabled));
-    object->SetProperty("readPermission", CreateJsValue(engine, extensionInfos.readPermission));
-    object->SetProperty("writePermission", CreateJsValue(engine, extensionInfos.writePermission));
-
-    return objContext;
+    return flagCall;
 }
 
-NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityInfo &abilityInfo)
+
+bool JsBundleMgr::UnwarpBundleOptionsParams(
+    NativeEngine &engine, NativeCallbackInfo &info, BundleOptions &options, bool &result)
 {
-    APP_LOGI("CreateAbilityInfo is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
+    bool flagCall = true;
+    auto env = reinterpret_cast<napi_env>(&engine);
+    if (info.argc == ARGS_SIZE_TWO) {
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_THREE && info.argv[PARAM2]->TypeOf() == NATIVE_OBJECT) {
+        auto arg3 = reinterpret_cast<napi_value>(info.argv[PARAM2]);
+        result = ParseBundleOptions(env, options, arg3);
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_FOUR) {
+        auto arg3 = reinterpret_cast<napi_value>(info.argv[PARAM2]);
+        result = ParseBundleOptions(env, options, arg3);
     }
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("name", CreateJsValue(engine, abilityInfo.name));
-    object->SetProperty("label", CreateJsValue(engine, abilityInfo.label));
-    object->SetProperty("description", CreateJsValue(engine, abilityInfo.description));
-    object->SetProperty("icon", CreateJsValue(engine, abilityInfo.iconPath));
-    object->SetProperty("isVisible", CreateJsValue(engine, abilityInfo.visible));
-    object->SetProperty("permissions", CreateNativeArray(engine, abilityInfo.permissions));
-    object->SetProperty("deviceCapabilities", CreateNativeArray(engine, abilityInfo.deviceCapabilities));
-    object->SetProperty("deviceTypes", CreateNativeArray(engine, abilityInfo.deviceTypes));
-    object->SetProperty("process", CreateJsValue(engine, abilityInfo.process));
-    object->SetProperty("uri", CreateJsValue(engine, abilityInfo.uri));
-    object->SetProperty("bundleName", CreateJsValue(engine, abilityInfo.bundleName));
-    object->SetProperty("moduleName", CreateJsValue(engine, abilityInfo.moduleName));
-    object->SetProperty("applicationInfo", CreateAppInfo(engine, abilityInfo.applicationInfo));
-    object->SetProperty("type", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.type)));
-    object->SetProperty("orientation", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.orientation)));
-    object->SetProperty("launchMode", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.launchMode)));
-
-    if (!abilityInfo.isModuleJson) {
-        object->SetProperty("backgroundModes",CreateJsValue(engine, abilityInfo.backgroundModes));
-    } else {
-        object->SetProperty("backgroundModes", CreateJsValue(engine, 0));
-    }
-
-    object->SetProperty("descriptionId", CreateJsValue(engine, abilityInfo.descriptionId));
-    object->SetProperty("formEnabled", CreateJsValue(engine, abilityInfo.formEnabled));
-    object->SetProperty("iconId", CreateJsValue(engine, abilityInfo.iconId));
-    object->SetProperty("labelId", CreateJsValue(engine, abilityInfo.labelId));
-    object->SetProperty("subType", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.subType)));
-    object->SetProperty("readPermission", CreateJsValue(engine, abilityInfo.readPermission));
-    object->SetProperty("writePermission", CreateJsValue(engine, abilityInfo.writePermission));
-    object->SetProperty("targetAbility", CreateJsValue(engine, abilityInfo.targetAbility));
-    object->SetProperty("metaData", CreateMetaData(engine, abilityInfo.metaData));
-    object->SetProperty("metadata", CreateInnerMetaDatas(engine, abilityInfo.metadata));
-    object->SetProperty("enabled", CreateJsValue(engine, abilityInfo.enabled));
-    object->SetProperty("supportWindowMode", CreateSupportWindowMode(engine, abilityInfo.windowModes));
-    object->SetProperty("maxWindowRatio", CreateJsValue(engine, abilityInfo.maxWindowRatio));
-    object->SetProperty("minWindowRatio", CreateJsValue(engine, abilityInfo.minWindowRatio));
-    object->SetProperty("maxWindowWidth", CreateJsValue(engine, abilityInfo.maxWindowWidth));
-    object->SetProperty("minWindowWidth", CreateJsValue(engine, abilityInfo.minWindowWidth));
-    object->SetProperty("maxWindowHeight", CreateJsValue(engine, abilityInfo.maxWindowHeight));
-    object->SetProperty("minWindowHeight", CreateJsValue(engine, abilityInfo.minWindowHeight));
-
-    return objContext;
-}
-
-NativeValue* JsBundleMgr::CreateMetaData(NativeEngine &engine, const MetaData &metaData)
-{
-    APP_LOGI("CreateMetaData is called.");
-    NativeValue *arrayValue = engine.CreateArray(metaData.customizeData.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    for (size_t i = 0; i < metaData.customizeData.size(); i++) {
-        array->SetElement(i, CreateCustomizeMetaData(engine, metaData.customizeData[i]));
-    }
-    return arrayValue;
-}
-
-NativeValue* JsBundleMgr::CreateSupportWindowMode(
-    NativeEngine &engine, const std::vector<SupportWindowMode> &windowModes)
-{
-    APP_LOGI("CreateSupportWindowMode is called.");
-    NativeValue *arrayValue = engine.CreateArray(windowModes.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    for (size_t i = 0; i < windowModes.size(); i++) {
-        array->SetElement(i, CreateJsValue(engine, windowModes[i]));
-    }
-    return arrayValue;
-}
-
-NativeValue* JsBundleMgr::CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos)
-{
-    NativeValue* arrayValue = engine.CreateArray(abilityInfos.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &abilityInfo : abilityInfos) {
-        array->SetElement(index++, CreateAbilityInfo(engine, abilityInfo));
-    }
-    return arrayValue;
-}
-
-NativeValue *JsBundleMgr::CreateRequestPermissions(
-    NativeEngine &engine, const std::vector<RequestPermission> &requestPermissions)
-{
-    NativeValue* arrayValue = engine.CreateArray(requestPermissions.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &requestPermission : requestPermissions) {
-        array->SetElement(index++, CreateRequestPermission(engine, requestPermission));
-    }
-    return arrayValue;
-}
-
-NativeValue* JsBundleMgr::CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission)
-{
-    APP_LOGI("called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
-
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("name", CreateJsValue(engine, requestPermission.name));
-    object->SetProperty("reason", CreateJsValue(engine, requestPermission.reason));
-    object->SetProperty("reasonId", CreateJsValue(engine, requestPermission.reasonId));
-    object->SetProperty("usedScene", CreateUsedScene(engine, requestPermission.usedScene));
-
-    return objContext;
-}
-
-NativeValue* JsBundleMgr::CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene)
-{
-    APP_LOGI("called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
-
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("abilities", CreateNativeArray(engine, usedScene.abilities));
-    object->SetProperty("when", CreateJsValue(engine, usedScene.when));
-
-    return objContext;
+    return flagCall;
 }
 
 void JsBundleMgr::Finalizer(NativeEngine *engine, void *data, void *hint)
 {
-    APP_LOGI("JsBundleMgr::Finalizer is called");
+    APP_LOGD("JsBundleMgr::Finalizer is called");
     std::unique_ptr<JsBundleMgr>(static_cast<JsBundleMgr*>(data));
 }
 
-static void CheckToCache
-    (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
+NativeValue* JsBundleMgr::GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info)
 {
-    if (uid != callingUid) {
-        return;
-    }
-    APP_LOGD("put applicationInfo to cache");
-    auto cacheApplicationInfo = engine.CreateReference(jsObject, 1);
-    jsCache[query] = cacheApplicationInfo;
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetAllApplicationInfo(*engine, *info) : nullptr;
 }
 
-NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
+NativeValue* JsBundleMgr::GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info)
 {
-    APP_LOGI("OnGetApplicationInfoSync call");
-    std::string bundleName;
-    int32_t flags = 0;
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetApplicationInfo(*engine, *info) : nullptr;
+}
+
+
+NativeValue* JsBundleMgr::GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetBundleArchiveInfo(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetLaunchWantForBundle(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnIsAbilityEnabled(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnIsApplicationEnabled(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    int32_t bundleFlags = 0;
+    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleFlags)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
     int32_t userId = Constants::UNSPECIFIED_USERID;
-    auto env = reinterpret_cast<napi_env>(&engine);
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
-            ConvertFromJsValue(engine, info.argv[i], bundleName);
-        } else if ((i == ARGS_SIZE_ONE) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
-            ConvertFromJsValue(engine, info.argv[i], flags);
-        } else if ((i == ARGS_SIZE_TWO) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
-            ConvertFromJsValue(engine, info.argv[i], userId);
-        } else {
-            APP_LOGE("parameter is invalid");
-            return engine.CreateUndefined();
+    bool flagCall = UnwarpUserIdThreeParams(engine, info, userId);
+    auto complete = [obj = this, bundleFlags, userId, errCode](NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != ERR_OK) {
+            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+            return;
         }
-    }
-    if (userId == Constants::UNSPECIFIED_USERID) {
-        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    }
-    NativeValue* applicationInfo = nullptr;
-    auto item = jsCache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId, env));
-    if (item != jsCache.end()) {
-        APP_LOGI("getApplicationInfo param from cache");
-        applicationInfo = item->second->Get();
-        return applicationInfo;
-    }
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        APP_LOGE("can not get iBundleMgr");
-        return engine.CreateUndefined();
-    }
-    AppExecFwk::ApplicationInfo appInfo;
-    auto ret = iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
-    if (!ret) {
-        APP_LOGE("GetApplicationInfo failed");
-        return engine.CreateUndefined();
-    }
-    applicationInfo = CreateAppInfo(engine, appInfo);
-    Query query = Query(bundleName, GET_APPLICATION_INFO, flags, userId, env);
-    CheckToCache(engine, appInfo.uid, IPCSkeleton::GetCallingUid(), query, applicationInfo);
-    return applicationInfo;
+        std::vector<ApplicationInfo> appInfos;
+        auto ret = InnerGetApplicationInfos(bundleFlags, userId, appInfos);
+        if (!ret) {
+            task.Reject(engine, CreateJsError(engine, 1, "GetAllApplicationInfo falied"));
+            return;
+        }
+        task.Resolve(engine, obj->CreateAppInfos(engine, appInfos));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = flagCall ? ((info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : info.argv[PARAM2]) : nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetAllApplicationInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
+    return result;
 }
 
-NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
+NativeValue* JsBundleMgr::OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)
 {
-    APP_LOGD("OnGetBundleInfoSync call");
-    std::string bundleName;
-    int32_t flags = 0;
-    BundleOptions bundleOptions;
-    auto env = reinterpret_cast<napi_env>(&engine);
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
-            ConvertFromJsValue(engine, info.argv[i], bundleName);
-        } else if ((i == ARGS_SIZE_ONE) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
-            ConvertFromJsValue(engine, info.argv[i], flags);
-        } else if ((i == ARGS_SIZE_TWO) && (info.argv[i]->TypeOf() == NATIVE_OBJECT)) {
-            bool ret = ConvertBundleOptions(engine, bundleOptions, info.argv[i]);
-            if (!ret) {
-                APP_LOGE("ConvertBundleOptions failed");
-                return engine.CreateUndefined();
-            }
-        } else {
-            APP_LOGE("parameter is invalid");
-            return engine.CreateUndefined();
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    if (info.argc > ARGS_SIZE_FOUR || info.argc < ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
+        APP_LOGE("input params is not string!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+    std::string bundleName("");
+    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    if (info.argv[PARAM1]->TypeOf() != NATIVE_NUMBER) {
+        APP_LOGE("input params is not number!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+    int32_t bundleFlags = 0;
+    if (!ConvertFromJsValue(engine, info.argv[PARAM1], bundleFlags)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    bool flagCall = UnwarpUserIdFourParams(engine, info, userId);
+    auto complete = [obj = this, bundleName, bundleFlags, userId, errCode](
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != ERR_OK) {
+            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+            return;
         }
+        ApplicationInfo appInfo;
+        std::string name(bundleName);
+        auto ret = InnerGetApplicationInfo(name, bundleFlags, userId, appInfo);
+        if (!ret) {
+            task.Reject(engine, CreateJsError(engine, 1, "GetApplicationInfo falied"));
+            return;
+        }
+        task.Resolve(engine, obj->CreateAppInfo(engine, appInfo));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = flagCall ? ((info.argc == ARGS_SIZE_THREE) ? info.argv[PARAM2] : info.argv[PARAM3]) : nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetApplicationInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = PARAM_TYPE_ERROR;
     }
-    if (bundleOptions.userId == Constants::UNSPECIFIED_USERID) {
-        bundleOptions.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+
+    std::string hapFilePath("");
+    if (!ConvertFromJsValue(engine, info.argv[PARAM0], hapFilePath)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
     }
-    NativeValue* nBundleInfo = nullptr;
-    auto item = jsCache.find(Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId, env));
-    if (item != jsCache.end()) {
-        APP_LOGD("GetBundleInfoSync param from cache");
-        nBundleInfo = item->second->Get();
-        return nBundleInfo;
+
+    int32_t bundlePackFlag = 0;
+    if (!ConvertFromJsValue(engine, info.argv[PARAM1], bundlePackFlag)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
     }
-    auto iBundleMgr = GetBundleMgr();
-    if (!iBundleMgr) {
-        APP_LOGE("can not get iBundleMgr");
-        return engine.CreateUndefined();
+
+    auto complete = [obj = this, hapFilePath, bundlePackFlag, errCode](
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != ERR_OK) {
+            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+            return;
+        }
+        BundleInfo bundleInfo;
+        std::string path(hapFilePath);
+        auto ret = InnerGetArchiveInfo(path, bundlePackFlag, bundleInfo);
+        if (!ret) {
+            task.Reject(engine, CreateJsError(engine, 1, "GetBundleArchiveInfo falied"));
+            return;
+        }
+        task.Resolve(engine, obj->CreateBundleInfo(engine, bundleInfo));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[PARAM2];
+    AsyncTask::Schedule("JsBundleMgr::OnGetBundleArchiveInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    if (info.argc > ARGS_SIZE_TWO || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = PARAM_TYPE_ERROR;
     }
-    BundleInfo bundleInfo;
-    auto ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
-    if (!ret) {
-        APP_LOGE("GetBundleInfo failed");
-        return engine.CreateUndefined();
+
+    std::string bundleName("");
+    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
     }
-    nBundleInfo = CreateBundleInfo(engine, bundleInfo);
-    Query query = Query(bundleName, GET_BUNDLE_INFO, flags, bundleOptions.userId, env);
-    CheckToCache(engine, bundleInfo.applicationInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
-    return nBundleInfo;
+
+    auto complete = [obj = this, bundleName, errCode](
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != ERR_OK) {
+            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+            return;
+        }
+        Want want;
+        std::string name(bundleName);
+        auto ret = InnerGetLaunchWantForBundle(name, want);
+        if (!ret) {
+            task.Reject(engine, CreateJsError(engine, 1, "getLaunchWantForBundle failed"));
+            return;
+        }
+        task.Resolve(engine, obj->CreateWant(engine, want));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[PARAM1];
+    AsyncTask::Schedule("JsBundleMgr::OnGetLaunchWantForBundle",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    auto env = reinterpret_cast<napi_env>(&engine);
+    auto inputAbilityInfo = reinterpret_cast<napi_value>(info.argv[PARAM0]);
+    OHOS::AppExecFwk::AbilityInfo abilityInfo;
+    if (info.argc > ARGS_SIZE_TWO || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = INVALID_PARAM;
+    }
+    if (info.argv[PARAM0]->TypeOf() != NATIVE_OBJECT) {
+        APP_LOGE("input params is not object!");
+        errCode = INVALID_PARAM;
+    }
+    if (!UnwrapAbilityInfo(env, inputAbilityInfo, abilityInfo)) {
+        APP_LOGE("conversion failed!");
+        errCode = INVALID_PARAM;
+    }
+
+    AsyncTask::CompleteCallback complete = [obj = this, abilityInfo, errCode, info]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+            if (errCode != ERR_OK) {
+                task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+                return;
+            }
+            bool isEnable = false;
+            auto iBundleMgr = GetBundleMgr();
+            iBundleMgr->IsAbilityEnabled(abilityInfo, isEnable);
+            task.Resolve(engine, CreateJsValue(engine, isEnable));
+    };
+    NativeValue* lastParam = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[PARAM1];
+    NativeValue* result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnIsAbilityEnabled",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    std::string bundleName;
+    if (info.argc > ARGS_SIZE_TWO || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = INVALID_PARAM;
+    }
+    if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
+        APP_LOGE("input params is not string!");
+        errCode = INVALID_PARAM;
+    } else if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
+        APP_LOGE("conversion failed!");
+        errCode = INVALID_PARAM;
+    }
+    AsyncTask::CompleteCallback complete = [bundleName, errCode, info]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+            if (errCode != ERR_OK) {
+                task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+                return;
+            }
+            bool isEnable = false;
+            auto iBundleMgr = GetBundleMgr();
+            iBundleMgr->IsApplicationEnabled(bundleName, isEnable);
+            task.Resolve(engine, CreateJsValue(engine, isEnable));
+    };
+    NativeValue* lastParam = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[PARAM1];
+    NativeValue* result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnIsApplicationEnabled",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
