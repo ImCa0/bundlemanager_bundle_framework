@@ -8513,6 +8513,30 @@ NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeC
     return applicationInfo;
 }
 
+static bool ConvertBundleOptions
+    (NativeEngine &engine, BundleOptions &bundleOptions, NativeValue* jsValue)
+{
+    APP_LOGD("begin to convert bundleOptions.");
+    if (jsValue->TypeOf() != NATIVE_OBJECT) {
+        APP_LOGI("jsValue not object type.");
+        return false;
+    }
+    auto obj = ConvertNativeValueTo<NativeObject>(jsValue);
+    if (obj == nullptr) {
+        APP_LOGI("ConvertNativeValueTo failed.");
+        return false;
+    }
+
+    auto jsUserId = obj->GetProperty("userId");
+    if (jsUserId->TypeOf() == NATIVE_NUMBER) {
+        if (!ConvertFromJsValue(engine, jsUserId, bundleOptions.userId)) {
+            APP_LOGE("ConvertFromJsValue failed.");
+            return false;
+        }
+    }
+    return true;
+}
+
 NativeValue* JsBundleMgr::OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info)
 {
     APP_LOGD("OnGetBundleInfoSync call");
