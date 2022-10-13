@@ -80,5 +80,6 @@ group("systemtest_bms") {
     "bms_sandbox_app_system_test:systemtest",
     "bms_search_system_test:systemtest",
     "bms_uninstall_system_test:systemtest",
+    "bms_app_control_test:systemtest",
   ]
 }
