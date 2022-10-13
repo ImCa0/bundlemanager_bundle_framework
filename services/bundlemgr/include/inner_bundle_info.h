@@ -1651,6 +1651,7 @@ public:
         const std::string &requestPackage, std::string &cpuAbi, std::string &nativeLibraryPath) const;
     void UpdateNativeLibAttrs(const ApplicationInfo &applicationInfo);
     bool IsLibIsolated(const std::string &moduleName) const;
+    std::vector<std::string> GetDeviceType(const std::string &packageName) const;
 
 private:
     void GetBundleWithAbilities(
