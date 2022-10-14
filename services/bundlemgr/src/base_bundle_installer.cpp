@@ -31,6 +31,7 @@
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "nlohmann/json.hpp"
+#include "parameter.h"
 #include "perf_profile.h"
 #include "string_ex.h"
 #include "system_ability_definition.h"
@@ -1560,6 +1561,10 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
         if (appType != info.second.GetAppType()) {
             return ERR_APPEXECFWK_INSTALL_APPTYPE_NOT_SAME;
         }
+    }
+    // check api sdk version
+    if ((infos.begin()->second).GetCompatibleVersion() > static_cast<uint32_t>(GetSdkApiVersion())) {
+        return ERR_APPEXECFWK_INSTALL_SDK_INCOMPATIBLE;
     }
     APP_LOGD("finish check APP label");
     return ret;
