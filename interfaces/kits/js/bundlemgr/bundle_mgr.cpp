@@ -8210,8 +8210,8 @@ NativeValue* JsBundleMgr::IsApplicationEnabled(NativeEngine *engine, NativeCallb
     return (me != nullptr) ? me->OnIsApplicationEnabled(*engine, *info) : nullptr;
 }
 
-static void CheckToCache
-    (NativeEngine &engine, int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
+static void CheckToCache(NativeEngine &engine,
+    int32_t uid, int32_t callingUid, const Query &query, NativeValue* jsObject)
 {
     if (uid != callingUid) {
         return;
@@ -8513,8 +8513,7 @@ NativeValue* JsBundleMgr::OnGetApplicationInfoSync(NativeEngine &engine, NativeC
     return applicationInfo;
 }
 
-static bool ConvertBundleOptions
-    (NativeEngine &engine, BundleOptions &bundleOptions, NativeValue* jsValue)
+static bool ConvertBundleOptions(NativeEngine &engine, BundleOptions &bundleOptions, NativeValue* jsValue)
 {
     APP_LOGD("begin to convert bundleOptions.");
     if (jsValue->TypeOf() != NATIVE_OBJECT) {
