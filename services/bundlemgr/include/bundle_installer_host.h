@@ -182,10 +182,13 @@ private:
 
 private:
     InstallParam CheckInstallParam(const InstallParam &installParam);
+    void ParseDeviceType();
+
     std::shared_ptr<BundleInstallerManager> manager_;
     std::vector<sptr<IBundleStreamInstaller>> streamInstallers_;
     std::atomic<uint32_t> streamInstallerIds_ = 0;
     std::mutex streamInstallMutex_;
+    std::string deviceType_;
 
     DISALLOW_COPY_AND_MOVE(BundleInstallerHost);
 };

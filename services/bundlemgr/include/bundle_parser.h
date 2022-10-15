@@ -82,6 +82,8 @@ public:
      */
     ErrCode ParseDefaultPermission(
         const std::string &permissionFile, std::set<DefaultPermission> &defaultPermissions) const;
+
+    ErrCode ParseDeviceTypeCfg(const std::string &deviceTypeCfg, std::string &deviceType) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

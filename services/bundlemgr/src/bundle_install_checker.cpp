@@ -741,5 +741,41 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
     }
     return ERR_OK;
 }
+
+ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, InnerBundleInfo> &infos,
+    const std::string &deviceType) const
+{
+    if (deviceType.empty()) {
+        return ERR_OK;
+    }
+
+    std::string innerDeviceType = GetDeviceType();
+    APP_LOGD("innerDeviceType is %{public}s", innerDeviceType.c_str());
+
+    for (const auto &info : infos) {
+        std::vector<std::string> devVec = info.second.GetDeviceType(info.second.GetCurrentModulePackage());
+        if (devVec.empty()) {
+            APP_LOGW("deviceTypes is empty");
+            continue;
+        }
+
+        // if ((innerDeviceType == Constants::DEVICE_TYPE_OF_DEFAULT) &&
+        //     (find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_PHONE) != devVec.end())) {
+        //     APP_LOGW("current innerDeviceType is phone");
+        //     continue;
+        // }
+        auto defaultDeviceTypeIt = find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_DEFAULT);
+        if (defaultDeviceTypeIt != devVec.end()) {
+            devVec.erase(defaultDeviceTypeIt);
+            devVec.emplace_back(deviceType);
+        }
+
+        if (find(devVec.begin(), devVec.end(), innerDeviceType) == devVec.end()) {
+            APP_LOGE("%{public}s is not supported", innerDeviceType.c_str());
+            return ERR_APPEXECFWK_INSTALL_DEVICE_TYPE_NOT_SUPPORTED;
+        }
+    }
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
