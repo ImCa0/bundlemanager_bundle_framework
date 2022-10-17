@@ -87,6 +87,10 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     want.SetParam(Constants::ABILITY_NAME, installResult.abilityName);
     want.SetParam(Constants::ACCESS_TOKEN_ID, static_cast<int32_t>(installResult.accessTokenId));
     EventFwk::CommonEventData commonData { want };
+    // trigger BundleEventCallback first
+    if (dataMgr != nullptr) {
+        dataMgr->NotifyBundleEventCallback(commonData);
+    }
     EventFwk::CommonEventManager::PublishCommonEvent(commonData);
 }
 
