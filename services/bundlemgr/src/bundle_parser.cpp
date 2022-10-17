@@ -291,6 +291,7 @@ ErrCode BundleParser::ParseDeviceTypeCfg(const std::string &deviceTypeCfg, std::
     }
 
     deviceType = jsonBuf.at(Constants::DEFAULT_DEVICE_TYPE).get<std::string>();
+    APP_LOGD("Default device type is %{public}s", deviceType.c_str());
     return ERR_OK;
 }
 }  // namespace AppExecFwk

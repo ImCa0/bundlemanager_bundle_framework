@@ -745,10 +745,6 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
 ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, InnerBundleInfo> &infos,
     const std::string &deviceType) const
 {
-    if (deviceType.empty()) {
-        return ERR_OK;
-    }
-
     std::string innerDeviceType = GetDeviceType();
     APP_LOGD("innerDeviceType is %{public}s", innerDeviceType.c_str());
 
@@ -758,16 +754,13 @@ ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, In
             APP_LOGW("deviceTypes is empty");
             continue;
         }
-
-        // if ((innerDeviceType == Constants::DEVICE_TYPE_OF_DEFAULT) &&
-        //     (find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_PHONE) != devVec.end())) {
-        //     APP_LOGW("current innerDeviceType is phone");
-        //     continue;
-        // }
-        auto defaultDeviceTypeIt = find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_DEFAULT);
-        if (defaultDeviceTypeIt != devVec.end()) {
-            devVec.erase(defaultDeviceTypeIt);
-            devVec.emplace_back(deviceType);
+        if (!deviceType.empty()) {
+            APP_LOGD("default device type represents : %{public}s", deviceType.c_str());
+            auto defaultDeviceTypeIt = find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_DEFAULT);
+            if (defaultDeviceTypeIt != devVec.end()) {
+                devVec.erase(defaultDeviceTypeIt);
+                devVec.emplace_back(deviceType);
+            }
         }
 
         if (find(devVec.begin(), devVec.end(), innerDeviceType) == devVec.end()) {

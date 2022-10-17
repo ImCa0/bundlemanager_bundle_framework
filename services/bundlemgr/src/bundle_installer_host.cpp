@@ -67,6 +67,7 @@ bool BundleInstallerHost::Init()
 
 void BundleInstallerHost::ParseDeviceType()
 {
+    std::vector<std::string> deviceTypeFileList;
 #ifdef USE_PRE_BUNDLE_PROFILE
     std::vector<std::string> rootDirList;
     BMSEventHandler::GetPreInstallRootDirList(rootDirList);
@@ -74,7 +75,6 @@ void BundleInstallerHost::ParseDeviceType()
         APP_LOGE("rootDirList is empty");
         return;
     }
-    std::vector<std::string> deviceTypeFileList;
     std::transform(rootDirList.begin(),
         rootDirList.end(),
         std::back_inserter(deviceTypeFileList),
