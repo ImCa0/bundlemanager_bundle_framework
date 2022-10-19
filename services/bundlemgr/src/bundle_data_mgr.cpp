@@ -2333,7 +2333,7 @@ bool BundleDataMgr::RegisterBundleEventCallback(const sptr<IBundleEventCallback>
 bool BundleDataMgr::UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback)
 {
     APP_LOGD("begin to UnregisterBundleEventCallback");
-   if (bundleEventCallback == nullptr) {
+    if (bundleEventCallback == nullptr) {
         APP_LOGE("bundleEventCallback is null");
         return false;
     }
