@@ -270,5 +270,29 @@ ErrCode BundleParser::ParseDefaultPermission(
     DefaultPermissionProfile profile;
     return profile.TransformTo(jsonBuf, defaultPermissions);
 }
+
+ErrCode BundleParser::ParseDeviceTypeCfg(const std::string &deviceTypeCfg, std::string &deviceType) const
+{
+    APP_LOGD("Parse device type configuration from %{private}s", deviceTypeCfg.c_str());
+    nlohmann::json jsonBuf;
+    if (!ReadFileIntoJson(deviceTypeCfg, jsonBuf)) {
+        APP_LOGE("Parse device type configuration failed");
+        return ERR_APPEXECFWK_PARSE_FILE_FAILED;
+    }
+    bool isExisted = jsonBuf.contains(Constants::DEFAULT_DEVICE_TYPE);
+    if (!isExisted) {
+        APP_LOGE("Device type configuration file has been broken");
+        return ERR_APPEXECFWK_PARSE_FILE_FAILED;
+    }
+
+    if (!jsonBuf.at(Constants::DEFAULT_DEVICE_TYPE).is_string()) {
+        APP_LOGE("Device type configuration file has been broken");
+        return ERR_APPEXECFWK_PARSE_FILE_FAILED;
+    }
+
+    deviceType = jsonBuf.at(Constants::DEFAULT_DEVICE_TYPE).get<std::string>();
+    APP_LOGD("Default device type is %{public}s", deviceType.c_str());
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

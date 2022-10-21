@@ -152,6 +152,7 @@ ohos_source_set("bundle_parser") {
 
 group("bms_target") {
   deps = [
+    ":device_type_configuration",
     ":installs",
     ":installs.cfg",
     ":libbms",
@@ -384,6 +385,13 @@ ohos_executable("installs") {
 ohos_prebuilt_etc("installs.cfg") {
   source = "installs.cfg"
   relative_install_dir = "init"
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
+
+ohos_prebuilt_etc("device_type_configuration") {
+  source = "device_type.json"
+  relative_install_dir = "app"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }

@@ -67,6 +67,8 @@ constexpr const char* SANDBOX_DATA_PATH = "/data/storage/el2/base";
 constexpr const char* REAL_DATA_PATH = "/data/app/el2";
 constexpr const char* STREAM_INSTALL_PATH = "stream_install";
 constexpr const char* QUICK_FIX_PATH = "quick_fix";
+constexpr const char* DEVICE_TYPE_OF_DEFAULT = "default";
+constexpr const char* DEVICE_TYPE_OF_PHONE = "phone";
 const std::vector<std::string> BUNDLE_EL = {"el1", "el2"};
 const std::vector<std::string> BUNDLE_DATA_DIR = {
     "/cache",
@@ -255,6 +257,7 @@ constexpr const char* DEFAULT_PRE_BUNDLE_ROOT_DIR = "/system";
 constexpr const char* PRODUCT_SUFFIX = "/etc/app";
 constexpr const char* INSTALL_LIST_CONFIG = "/install_list.json";
 constexpr const char* UNINSTALL_LIST_CONFIG = "/uninstall_list.json";
+constexpr const char* DEVICE_TYPE_CONFIG = "/device_type.json";
 constexpr const char* INSTALL_LIST_CAPABILITY_CONFIG = "/install_list_capability.json";
 constexpr const char* INSTALL_LIST_PERMISSIONS_CONFIG = "/install_list_permissions.json";
 
@@ -287,6 +290,10 @@ constexpr const char* CHARACTER_PRIVATE_SYSCAP = "privatesyscap";
 
 // thread pool
 constexpr int32_t MAX_TASK_NUMBER = 10;
+
+// default device type
+constexpr const char* DEFAULT_DEVICE_TYPE = "default";
+constexpr const char* DEFAULT_DEVICE_TYPE_FILE_PATH = "/system/etc/app/device_type.json";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -54,6 +54,7 @@ struct InstallParam : public Parcelable {
     bool needSendEvent = true;
     bool streamInstallMode = false;
     std::map<std::string, std::string> hashParams;
+    std::string deviceType;
 
     // the parcel object function is not const.
     bool ReadFromParcel(Parcel &parcel);

@@ -22,6 +22,8 @@
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
+#include "bundle_mgr_service_event_handler.h"
+#include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_util.h"
@@ -56,7 +58,43 @@ bool BundleInstallerHost::Init()
     }
     manager_ = std::make_shared<BundleInstallerManager>(installRunner);
     APP_LOGD("init successfully");
+
+    // to parse device type from configuration file
+    ParseDeviceType();
+
     return true;
+}
+
+void BundleInstallerHost::ParseDeviceType()
+{
+    std::vector<std::string> deviceTypeFileList;
+#ifdef USE_PRE_BUNDLE_PROFILE
+    std::vector<std::string> rootDirList;
+    BMSEventHandler::GetPreInstallRootDirList(rootDirList);
+    if (rootDirList.empty()) {
+        APP_LOGE("rootDirList is empty");
+        return;
+    }
+    std::transform(rootDirList.begin(),
+        rootDirList.end(),
+        std::back_inserter(deviceTypeFileList),
+        [](const auto &rootDir) {
+            return rootDir + Constants::PRODUCT_SUFFIX + Constants::DEVICE_TYPE_CONFIG;
+        });
+#else
+    deviceTypeFileList.emplace_back(Constants::DEFAULT_DEVICE_TYPE_FILE_PATH);
+#endif
+
+    BundleParser parser;
+    for (const auto &str : deviceTypeFileList) {
+        if (parser.ParseDeviceTypeCfg(str, deviceType_) != ERR_OK) {
+            APP_LOGW("device type configuration file parsed failed");
+            continue;
+        }
+        if (!deviceType_.empty()) {
+            break;
+        }
+    }
 }
 
 int BundleInstallerHost::OnRemoteRequest(
@@ -120,6 +158,7 @@ void BundleInstallerHost::HandleInstallMessage(Parcel &data)
     }
     sptr<IStatusReceiver> statusReceiver = iface_cast<IStatusReceiver>(object);
 
+    installParam->deviceType = deviceType_;
     Install(bundlePath, *installParam, statusReceiver);
     APP_LOGD("handle install message finished");
 }
@@ -168,6 +207,7 @@ void BundleInstallerHost::HandleInstallMultipleHapsMessage(Parcel &data)
     }
     sptr<IStatusReceiver> statusReceiver = iface_cast<IStatusReceiver>(object);
 
+    installParam->deviceType = deviceType_;
     Install(pathVec, *installParam, statusReceiver);
     APP_LOGD("handle install multiple haps finished");
 }
