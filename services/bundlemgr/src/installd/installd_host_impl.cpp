@@ -231,6 +231,20 @@ ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, con
             return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
         }
     }
+    if (system::GetBoolParameter(Constants::DISTRIBUTED_FILE_PROPERTY, false)) {
+        std::string distributedFileDir = Constants::DISTRIBUTED_FILE + bundleName;
+        distributedFileDir = distributedFileDir.replace(distributedFileDir.find("%"), 1, std::to_string(userid));
+        if (!InstalldOperator::DeleteDir(distributedFileDir)) {
+            APP_LOGE("remove dir %{public}s failed", distributedFileDir.c_str());
+            return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+        }
+        distributedFileDir = Constants::DISTRIBUTED_FILE_NON_ACCOUNT + bundleName;
+        distributedFileDir = distributedFileDir.replace(distributedFileDir.find("%"), 1, std::to_string(userid));
+        if (!InstalldOperator::DeleteDir(distributedFileDir)) {
+            APP_LOGE("remove dir %{public}s failed", distributedFileDir.c_str());
+            return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+        }
+    }
     return ERR_OK;
 }
 
