@@ -492,6 +492,48 @@ HWTEST_F(BmsBundleAppControlTest, AppRunningControlRule_0500, Function | SmallTe
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 
+// /**
+//  * @tc.number: DisposedStatus_0100
+//  * @tc.name: test setting disposed status
+//  * @tc.require: issueI5MZ8C
+//  * @tc.desc: 1.SetDisposedStatus test
+//  */
+// HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0100, Function | SmallTest | Level1)
+// {
+//     Want want;
+//     want.SetAction("action.system.home");
+//     auto res = appControlManagerDb_->SetDisposedStatus(CALLING_NAME, APPID, want, 100);
+//     EXPECT_EQ(res, ERR_OK);
+// }
+
+// /**
+//  * @tc.number: DisposedStatus_0200
+//  * @tc.name: test deleting disposed status
+//  * @tc.require: issueI5MZ8C
+//  * @tc.desc: 1.DeleteDisposedStatus test
+//  */
+// HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0200, Function | SmallTest | Level1)
+// {
+//     auto res = appControlManagerDb_->DeleteDisposedStatus(CALLING_NAME, APPID, 100);
+//     EXPECT_EQ(res, ERR_OK);
+// }
+
+// /**
+//  * @tc.number: DisposedStatus_0300
+//  * @tc.name: test getting disposed status
+//  * @tc.require: issueI5MZ8C
+//  * @tc.desc: 1.GetDisposedStatus test
+//  */
+// HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0300, Function | SmallTest | Level1)
+// {
+//     Want want;
+//     want.SetAction("action.system.home");
+//     auto res = appControlManagerDb_->SetDisposedStatus(CALLING_NAME, APPID, want, 100);
+//     EXPECT_EQ(res, ERR_OK);
+//     res = appControlManagerDb_->GetDisposedStatus(CALLING_NAME, APPID, want, 100);
+//     EXPECT_EQ(res, ERR_OK);
+//     EXPECT_EQ(want.GetAction(), "action.system.home");
+// }
 /**
  * @tc.number: AppRunningControlRule_0600
  * @tc.name: test running control rule
@@ -526,9 +568,15 @@ HWTEST_F(BmsBundleAppControlTest, AppRunningControlRule_0600, Function | SmallTe
  */
 HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0100, Function | SmallTest | Level1)
 {
+    APP_LOGE("disposedstatus 1");
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    APP_LOGE("disposedstatus 2");
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
     Want want;
+    APP_LOGE("disposedstatus 3");
     want.SetAction("action.system.home");
-    auto res = appControlManagerDb_->SetDisposedStatus(CALLING_NAME, APPID, want, 100);
+    APP_LOGE("disposedstatus 4");
+    auto res = appControlProxy->SetDisposedStatus(APPID, want);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -540,7 +588,9 @@ HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0100, Function | SmallTest | Le
  */
 HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0200, Function | SmallTest | Level1)
 {
-    auto res = appControlManagerDb_->DeleteDisposedStatus(CALLING_NAME, APPID, 100);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+    auto res = appControlProxy->DeleteDisposedStatus(APPID);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -552,11 +602,13 @@ HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0200, Function | SmallTest | Le
  */
 HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0300, Function | SmallTest | Level1)
 {
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
     Want want;
     want.SetAction("action.system.home");
-    auto res = appControlManagerDb_->SetDisposedStatus(CALLING_NAME, APPID, want, 100);
+    auto res = appControlProxy->SetDisposedStatus(APPID, want);
     EXPECT_EQ(res, ERR_OK);
-    res = appControlManagerDb_->GetDisposedStatus(CALLING_NAME, APPID, want, 100);
+    res = appControlProxy->GetDisposedStatus(APPID, want);
     EXPECT_EQ(res, ERR_OK);
     EXPECT_EQ(want.GetAction(), "action.system.home");
 }

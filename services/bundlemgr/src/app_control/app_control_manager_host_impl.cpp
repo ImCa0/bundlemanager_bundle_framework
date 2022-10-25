@@ -17,6 +17,7 @@
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
+#include "app_control_permission_mgr.h"
 #include "app_control_constants.h"
 #include "bundle_permission_mgr.h"
 #include "ipc_skeleton.h"
@@ -192,8 +193,8 @@ int32_t AppControlManagerHostImpl::GetCallingUserId()
 ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, const Want &want)
 {
     APP_LOGD("host begin to SetDisposedStatus");
-    if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
-        APP_LOGW("verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+    if (!AppControlPermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
+        APP_LOGW("verify permission ohos.permission.MANAGE_DISPOSED_APP_STATUS failed");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     ErrCode ret = appControlManager_->SetDisposedStatus(appId, want, GetCallingUserId());
@@ -206,8 +207,8 @@ ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, c
 ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId)
 {
     APP_LOGD("host begin to DeleteDisposedStatus");
-    if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
-        APP_LOGW("verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+    if (!AppControlPermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
+        APP_LOGW("verify permission ohos.permission.MANAGE_DISPOSED_APP_STATUS failed");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     ErrCode ret = appControlManager_->DeleteDisposedStatus(appId, GetCallingUserId());
@@ -220,8 +221,8 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId
 ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, Want &want)
 {
     APP_LOGE("host begin to GetDisposedStatus");
-    if (!BundlePermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
-        APP_LOGW("verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+    if (!AppControlPermissionMgr::VerifyCallingPermission(PERMISSION_DISPOSED_STATUS)) {
+        APP_LOGW("verify permission ohos.permission.MANAGE_DISPOSED_APP_STATUS failed");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     ErrCode ret = appControlManager_->GetDisposedStatus(appId, want, GetCallingUserId());
