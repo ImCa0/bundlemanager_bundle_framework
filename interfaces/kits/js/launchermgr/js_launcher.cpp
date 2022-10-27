@@ -21,14 +21,19 @@
 #include "app_log_wrapper.h"
 #include "bundle_status_callback.h"
 #include "js_launcher_mgr.h"
+#include "js_runtime_utils.h"
 #include "launcher_service.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 
+using namespace OHOS;
 using namespace OHOS::AppExecFwk;
+using namespace OHOS::AbilityRuntime;
 namespace {
 const std::string REGISTERCALLBACK = "BundleStatusChange";
 const std::string UNREGISTERCALLBACK = "BundleStatusChange";
+constexpr size_t ARGS_SIZE_ONE = 1;
+constexpr size_t ARGS_SIZE_THREE = 3;
 constexpr int32_t NAPI_RETURN_ZERO = 0;
 constexpr int32_t OPERATION_SUCESS = 0;
 constexpr int32_t OPERATION_FAILED = 1;
@@ -54,6 +59,235 @@ struct AsyncHandleBundleContext {
     uint32_t err = 0;
     std::string message;
 };
+
+class JsLauncher {
+public:
+    JsLauncher() = default;
+    ~JsLauncher() = default;
+
+    static void Finalizer(NativeEngine *engine, void *data, void *hint);
+
+    static NativeValue* CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo);
+    static NativeValue* CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos);
+    static NativeValue* CreateApplicationInfo(NativeEngine &engine, const ApplicationInfo &appInfo);
+    static NativeValue* CreateElementName(NativeEngine &engine, const ElementName &elementName);
+    static NativeValue* CreateLauncherAbilityInfo(NativeEngine &engine, const LauncherAbilityInfo &info);
+    static NativeValue* CreateLauncherAbilityInfos(NativeEngine &engine,
+        const std::vector<LauncherAbilityInfo> &infos);
+    static NativeValue* CreateShortcutIntent(NativeEngine &engine, const ShortcutIntent &intent);
+    static NativeValue* CreateShortcutIntentArray(NativeEngine &engine,
+        const std::vector<ShortcutIntent> &intents);
+    static NativeValue* CreateShortcutInfo(NativeEngine &engine, const ShortcutInfo &info);
+    static NativeValue* CreateShortcutInfoArray(NativeEngine &engine,
+        const std::vector<ShortcutInfo> &infos);
+    static NativeValue* JSGetShortcutInfos(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetAllLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
+
+private:
+    NativeValue* OnJSGetShortcutInfos(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetAllLauncherAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info);
+};
+
+void JsLauncher::Finalizer(NativeEngine *engine, void *data, void *hint)
+{
+    APP_LOGI("JsLauncher::Finalizer is called");
+    std::unique_ptr<JsLauncher>(static_cast<JsLauncher*>(data));
+}
+
+NativeValue* JsLauncher::CreateShortcutIntent(NativeEngine &engine, const ShortcutIntent &intent)
+{
+    APP_LOGD("called CreateShortcutIntent");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("targetBundle", CreateJsValue(engine, intent.targetBundle));
+    object->SetProperty("targetModule", CreateJsValue(engine, intent.targetModule));
+    object->SetProperty("targetClass", CreateJsValue(engine, intent.targetClass));
+
+    return objContext;
+}
+
+NativeValue* JsLauncher::CreateShortcutIntentArray(NativeEngine &engine,
+    const std::vector<ShortcutIntent> &intents)
+{
+    APP_LOGE("call CreateShortcutIntentArray");
+    NativeValue* arrayValue = engine.CreateArray(intents.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &intent : intents) {
+        array->SetElement(index++, CreateShortcutIntent(engine, intent));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsLauncher::CreateShortcutInfo(NativeEngine &engine, const ShortcutInfo &info)
+{
+    APP_LOGD("called CreateShorcutInfo");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("id", CreateJsValue(engine, info.id));
+    object->SetProperty("bundleName", CreateJsValue(engine, info.bundleName));
+    object->SetProperty("moduleName", CreateJsValue(engine, info.moduleName));
+    object->SetProperty("hostAbility", CreateJsValue(engine, info.hostAbility));
+    object->SetProperty("icon", CreateJsValue(engine, info.icon));
+    object->SetProperty("label", CreateJsValue(engine, info.label));
+    object->SetProperty("labelId", CreateJsValue(engine, info.labelId));
+    object->SetProperty("disableMessage", CreateJsValue(engine, info.disableMessage));
+    object->SetProperty("wants", CreateShortcutIntentArray(engine, info.intents));
+    object->SetProperty("isStatic", CreateJsValue(engine, info.isStatic));
+    object->SetProperty("isHomeShortcut", CreateJsValue(engine, info.isHomeShortcut));
+    object->SetProperty("isEnables", CreateJsValue(engine, info.isEnables));
+
+    return objContext;
+}
+
+NativeValue* JsLauncher::CreateShortcutInfoArray(NativeEngine &engine,
+    const std::vector<ShortcutInfo> &infos)
+{
+    APP_LOGD("call CreateShortcutInfoArray");
+    NativeValue* arrayValue = engine.CreateArray(infos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &info : infos) {
+        array->SetElement(index++, CreateShortcutInfo(engine, info));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsLauncher::CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo)
+{
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+    object->SetProperty("moduleName", CreateJsValue(engine, modInfo.moduleName));
+    object->SetProperty("moduleSourceDir", CreateJsValue(engine, modInfo.moduleSourceDir));
+    return objContext;
+}
+
+NativeValue* JsLauncher::CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos)
+{
+    NativeValue *arrayValue = engine.CreateArray(moduleInfos.size());
+    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    for (uint32_t i = 0; i < moduleInfos.size(); i++) {
+        array->SetElement(i, CreateModuleInfo(engine, moduleInfos.at(i)));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsLauncher::CreateApplicationInfo(NativeEngine &engine, const ApplicationInfo &appInfo)
+{
+    APP_LOGD("called CreateApplicationInfo");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+    object->SetProperty("name", CreateJsValue(engine, appInfo.name));
+    object->SetProperty("description", CreateJsValue(engine, appInfo.description));
+    object->SetProperty("descriptionId", CreateJsValue(engine, appInfo.descriptionId));
+    object->SetProperty("systemApp", CreateJsValue(engine, appInfo.isSystemApp));
+    object->SetProperty("enabled", CreateJsValue(engine, appInfo.enabled));
+    object->SetProperty("removable", CreateJsValue(engine, appInfo.removable));
+    object->SetProperty("label", CreateJsValue(engine, appInfo.label));
+    object->SetProperty("labelId", CreateJsValue(engine, appInfo.labelId));
+    object->SetProperty("icon", CreateJsValue(engine, appInfo.iconPath));
+    object->SetProperty("iconId", CreateJsValue(engine, appInfo.iconId));
+    object->SetProperty("supportedModes", CreateJsValue(engine, appInfo.supportedModes));
+    object->SetProperty("process", CreateJsValue(engine, appInfo.process));
+    object->SetProperty("icon", CreateJsValue(engine, appInfo.iconPath));
+    object->SetProperty("moduleSourceDirs", CreateNativeArray(engine, appInfo.moduleSourceDirs));
+    object->SetProperty("permissions", CreateNativeArray(engine, appInfo.permissions));
+    object->SetProperty("moduleInfos", CreateModuleInfos(engine, appInfo.moduleInfos));
+    object->SetProperty("entryDir", CreateJsValue(engine, appInfo.entryDir));
+    object->SetProperty("flags", CreateJsValue(engine, appInfo.flags));
+    return objContext;
+}
+
+NativeValue* JsLauncher::CreateElementName(NativeEngine &engine,
+    const ElementName &elementName)
+{
+    APP_LOGD("called CreateElementName");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+    object->SetProperty("deviceId", CreateJsValue(engine, elementName.GetDeviceID()));
+    object->SetProperty("bundleName", CreateJsValue(engine, elementName.GetBundleName()));
+    object->SetProperty("moduleName", CreateJsValue(engine, elementName.GetModuleName()));
+    object->SetProperty("abilityName", CreateJsValue(engine, elementName.GetAbilityName()));
+    return objContext;
+}
+
+NativeValue* JsLauncher::CreateLauncherAbilityInfo(NativeEngine &engine, const LauncherAbilityInfo &info)
+{
+    APP_LOGD("called CreateLauncherAbilityInfo");
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+    auto object = ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+    object->SetProperty("labelId", CreateJsValue(engine, info.labelId));
+    object->SetProperty("iconId", CreateJsValue(engine, info.iconId));
+    object->SetProperty("userId", CreateJsValue(engine, info.userId));
+    object->SetProperty("installTime", CreateJsValue(engine, info.installTime));
+    object->SetProperty("elementName", CreateElementName(engine, info.elementName));
+    object->SetProperty("applicationInfo", CreateApplicationInfo(engine, info.applicationInfo));
+    return objContext;
+}
+
+NativeValue* JsLauncher::CreateLauncherAbilityInfos(NativeEngine &engine,
+    const std::vector<LauncherAbilityInfo> &infos)
+{
+    APP_LOGE("call CreateLauncherAbilityInfos");
+    NativeValue* arrayValue = engine.CreateArray(infos.size());
+    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    uint32_t index = 0;
+    for (const auto &info : infos) {
+        array->SetElement(index++, CreateLauncherAbilityInfo(engine, info));
+    }
+    return arrayValue;
+}
+
 
 static OHOS::sptr<OHOS::AppExecFwk::LauncherService> GetLauncherService()
 {
@@ -320,125 +554,6 @@ static bool ParseLauncherAbilityInfo(
     return true;
 }
 
-static void ConvertShortcutIntent(napi_env env, napi_value objShortcutInfo,
-                                  const OHOS::AppExecFwk::ShortcutIntent &shortcutIntent)
-{
-    napi_value nTargetBundle;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutIntent.targetBundle.c_str(), NAPI_AUTO_LENGTH, &nTargetBundle));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "targetBundle", nTargetBundle));
-
-    napi_value nTargetModule;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutIntent.targetModule.c_str(), NAPI_AUTO_LENGTH, &nTargetModule));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "targetModule", nTargetModule));
-
-    napi_value nTargetClass;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutIntent.targetClass.c_str(), NAPI_AUTO_LENGTH, &nTargetClass));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "targetClass", nTargetClass));
-}
-
-static void ConvertShortcutInfo(
-    napi_env env, napi_value objShortcutInfo,
-    const OHOS::AppExecFwk::ShortcutInfo &shortcutInfo)
-{
-    // wrap id
-    napi_value shortId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env,
-                                                       shortcutInfo.id.c_str(), NAPI_AUTO_LENGTH, &shortId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "id", shortId));
-
-    // wrap bundleName
-    napi_value bundleName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutInfo.bundleName.c_str(), NAPI_AUTO_LENGTH, &bundleName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "bundleName", bundleName));
-
-    // wrap moduleName
-    napi_value moduleName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &moduleName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "moduleName", moduleName));
-
-    // wrap hostAbility
-    napi_value hostAbility;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutInfo.hostAbility.c_str(), NAPI_AUTO_LENGTH, &hostAbility));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "hostAbility", hostAbility));
-
-    // wrap icon
-    napi_value icon;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, shortcutInfo.icon.c_str(), NAPI_AUTO_LENGTH, &icon));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "icon", icon));
-
-    // wrap iconId
-    napi_value iconId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, shortcutInfo.iconId, &iconId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "iconId", iconId));
-
-    // wrap label
-    napi_value label;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, shortcutInfo.label.c_str(), NAPI_AUTO_LENGTH, &label));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "label", label));
-
-    // wrap labelId
-    napi_value labelId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, shortcutInfo.labelId, &labelId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "labelId", labelId));
-
-    // wrap disableMessage
-    napi_value disableMessage;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, shortcutInfo.disableMessage.c_str(), NAPI_AUTO_LENGTH, &disableMessage));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "disableMessage", disableMessage));
-
-    // wrap wants
-    napi_value intents;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &intents));
-    for (size_t index = 0; index < shortcutInfo.intents.size(); ++index) {
-        napi_value intent;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &intent));
-        ConvertShortcutIntent(env, intent, shortcutInfo.intents[index]);
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, intents, index, intent));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "wants", intents));
-
-    // wrap isStatic
-    napi_value isStatic;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, shortcutInfo.isStatic, &isStatic));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "isStatic", isStatic));
-
-    // wrap isHomeShortcut
-    napi_value isHomeShortcut;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, shortcutInfo.isHomeShortcut, &isHomeShortcut));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "isHomeShortcut", isHomeShortcut));
-
-    // wrap isEnabled
-    napi_value isEnabled;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, shortcutInfo.isEnables, &isEnabled));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "isEnabled", isEnabled));
-}
-
-static void ParseShortcutInfo(napi_env env, napi_value result,
-                              const std::vector<OHOS::AppExecFwk::ShortcutInfo> &shortcutInfos)
-{
-    if (shortcutInfos.empty()) {
-        APP_LOGE("launcher shortcut info is empty");
-        return;
-    }
-    size_t index = 0;
-    for (const auto& item : shortcutInfos) {
-        napi_value objShortcutInfo;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objShortcutInfo));
-        ConvertShortcutInfo(env, objShortcutInfo, item);
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, objShortcutInfo));
-        index++;
-    }
-    return;
-}
-
-
 static bool InnerJSLauncherServiceOn(napi_env env, OHOS::sptr<BundleStatusCallback> callbackRef)
 {
     if (callbackRef == nullptr) {
@@ -656,7 +771,7 @@ static napi_value JSLauncherServiceOff(napi_env env, napi_callback_info info)
     return promise;
 }
 
-static bool InnerJSGetAllLauncherAbilityInfos(napi_env env, uint32_t userId,
+static bool InnerJSGetAllLauncherAbilityInfos(uint32_t userId,
     std::vector<OHOS::AppExecFwk::LauncherAbilityInfo> &launcherAbilityInfos)
 {
     auto launcher = GetLauncherService();
@@ -671,92 +786,6 @@ static bool InnerJSGetAllLauncherAbilityInfos(napi_env env, uint32_t userId,
         return false;
     }
     return true;
-}
-
-static napi_value JSGetAllLauncherAbilityInfos(napi_env env, napi_callback_info info)
-{
-    size_t argc = INDEX_TWO;
-    napi_value argv[INDEX_TWO] = { 0 };
-    size_t requireArgc = INDEX_ONE;
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
-    AsyncHandleBundleContext *asyncCallbackInfo = new AsyncHandleBundleContext();
-    asyncCallbackInfo->env = env;
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[i], &valueType);
-        if ((i == 0) && (valueType == napi_number)) {
-            napi_get_value_int32(env, argv[i], &asyncCallbackInfo->userId);
-        } else if ((i == INDEX_ONE) && (valueType == napi_function))  {
-            napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
-            break;
-        } else {
-            asyncCallbackInfo->err = OPERATION_TYPE_MIAMATCH;
-            asyncCallbackInfo->message = "type mismatch";
-        }
-    }
-    napi_value promise = nullptr;
-    if (asyncCallbackInfo->callbackRef == nullptr) {
-        napi_create_promise(env, &asyncCallbackInfo->deferred, &promise);
-    } else {
-        napi_get_undefined(env,  &promise);
-    }
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "JSGetAllLauncherAbilityInfos", NAPI_AUTO_LENGTH, &resource);
-
-    napi_create_async_work(
-        env, nullptr, resource,
-        [](napi_env env, void* data) {
-            AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext*>(data);
-            if (!asyncCallbackInfo->err) {
-                asyncCallbackInfo->ret = InnerJSGetAllLauncherAbilityInfos(asyncCallbackInfo->env,
-                                                                           asyncCallbackInfo->userId,
-                                                                           asyncCallbackInfo->launcherAbilityInfos);
-            }
-        },
-        [](napi_env env, napi_status status, void* data) {
-          AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext*>(data);
-          napi_value result[INDEX_TWO] = { 0 };
-          // wrap result
-          if (asyncCallbackInfo->err) {
-              napi_create_int32(env, asyncCallbackInfo->err, &result[0]);
-              napi_get_undefined(env, &result[INDEX_ONE]);
-          } else {
-              if (asyncCallbackInfo->ret) {
-                  napi_create_int32(env, OPERATION_SUCESS, &result[0]);
-                  napi_create_array(env, &result[INDEX_ONE]);
-                  ParseLauncherAbilityInfo(env, result[INDEX_ONE], asyncCallbackInfo->launcherAbilityInfos);
-              } else {
-                  napi_create_int32(env, OPERATION_FAILED, &result[0]);
-                  napi_get_undefined(env, &result[INDEX_ONE]);
-              }
-          }
-          // return callback or promise
-          if (asyncCallbackInfo->deferred) {
-              if (asyncCallbackInfo->ret) {
-                  napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[INDEX_ONE]);
-              } else {
-                  napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]);
-              }
-          } else {
-              napi_value callback = nullptr;
-              napi_value callResult = 0;
-              napi_value undefined = 0;
-              napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
-              napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[0]), result, &callResult);
-              napi_delete_reference(env, asyncCallbackInfo->callbackRef);
-          }
-          napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
-          delete asyncCallbackInfo;
-          asyncCallbackInfo = nullptr;
-        },
-        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
-    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
-    return promise;
 }
 
 static bool InnerJSGetLauncherAbilityInfos(napi_env env, std::string& bundleName,
@@ -868,7 +897,7 @@ static napi_value JSGetLauncherAbilityInfos(napi_env env, napi_callback_info inf
     return promise;
 }
 
-static bool InnerJSGetShortcutInfos(napi_env env, const std::string& bundleName,
+static bool InnerJSGetShortcutInfos(const std::string& bundleName,
     std::vector<OHOS::AppExecFwk::ShortcutInfo>& shortcutInfos)
 {
     auto launcher = GetLauncherService();
@@ -884,91 +913,125 @@ static bool InnerJSGetShortcutInfos(napi_env env, const std::string& bundleName,
     return true;
 }
 
-static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
+NativeValue* JsLauncher::GetAllLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
 {
-    size_t argc = INDEX_TWO;
-    napi_value argv[INDEX_TWO] = { 0 };
-    size_t requireArgc = INDEX_ONE;
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
+    APP_LOGD("%{public}s called.", __FUNCTION__);
+    JsLauncher* me = CheckParamsAndGetThis<JsLauncher>(engine, info);
+    return (me != nullptr) ? me->OnGetAllLauncherAbilityInfos(*engine, *info) : nullptr;
+}
 
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
-    AsyncHandleBundleContext *asyncCallbackInfo = new AsyncHandleBundleContext();
-    asyncCallbackInfo->env = env;
+NativeValue* JsLauncher::JSGetShortcutInfos(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsLauncher *me = CheckParamsAndGetThis<JsLauncher>(engine, info);
+    return (me != nullptr) ? me->OnJSGetShortcutInfos(*engine, *info) : nullptr;
+}
 
-    for (size_t i = 0; i < argc; ++i) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[i], &valueType);
-        if ((i == 0) && (valueType == napi_string)) {
-            ParseString(env, argv[i], asyncCallbackInfo->bundleName);
-        } else if ((i == INDEX_ONE) && (valueType == napi_function)) {
-            napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
+NativeValue* JsLauncher::OnJSGetShortcutInfos(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+
+    int32_t errCode;
+    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        return engine.CreateUndefined();
+    }
+    std::string bundleName;
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], bundleName);
+        } else if ((i == 1) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
             break;
         } else {
-            asyncCallbackInfo->err = OPERATION_TYPE_MIAMATCH;
-            asyncCallbackInfo->message = "type mismatch";
+            errCode = OPERATION_TYPE_MIAMATCH;
+            APP_LOGE("type mismatch");
         }
     }
-    napi_value promise = nullptr;
-    if (asyncCallbackInfo->callbackRef == nullptr) {
-        napi_create_promise(env, &asyncCallbackInfo->deferred, &promise);
-    } else {
-        napi_get_undefined(env,  &promise);
+
+    AsyncTask::CompleteCallback complete = [errCode, bundleName](NativeEngine &engine,
+        AsyncTask &task, int32_t status) {
+        if (errCode != 0) {
+            task.Reject(engine, CreateJsValue(engine, errCode));
+            return;
+        }
+        std::vector<ShortcutInfo> infos;
+        bool ret = InnerJSGetShortcutInfos(bundleName, infos);
+        if (!ret) {
+            task.Reject(engine, CreateJsValue(engine, 1));
+            return;
+        }
+        task.Resolve(engine, CreateShortcutInfoArray(engine, infos));
+    };
+
+    NativeValue *result = nullptr;
+    NativeValue *lastParam = (info.argc == 1) ? nullptr : info.argv[1];
+    AsyncTask::Schedule("JsLauncher::OnJSGetShortcutInfos", engine,
+        CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsLauncher::OnGetAllLauncherAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s called.", __FUNCTION__);
+    int32_t errCode;
+    if (info.argc < INDEX_ONE || info.argc > INDEX_TWO) {
+        APP_LOGE("Input params count error.");
+        engine.CreateUndefined();
     }
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "JSGetShortcutInfos", NAPI_AUTO_LENGTH, &resource);
+    int32_t userId;
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
+            ConvertFromJsValue(engine, info.argv[i], userId);
+        } else if ((i == INDEX_ONE) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
+            break;
+        } else {
+            errCode = OPERATION_TYPE_MIAMATCH;
+            APP_LOGE("type mismatch");
+        }
+    }
+    AsyncTask::CompleteCallback complete = [errCode, userId] (NativeEngine &engine,
+        AsyncTask &task, int32_t status) {
+        if (errCode != 0) {
+            task.Reject(engine, CreateJsValue(engine, errCode));
+            return;
+        }
+        std::vector<LauncherAbilityInfo> infos;
+        bool ret = InnerJSGetAllLauncherAbilityInfos(userId, infos);
+        if (!ret) {
+            task.Reject(engine, CreateJsValue(engine, 1));
+            return;
+        }
+        task.Resolve(engine, CreateLauncherAbilityInfos(engine, infos));
+    };
+    NativeValue *lastParam = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[INDEX_ONE];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsLauncher::OnGetAllLauncherAbilityInfos",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
 
-    napi_create_async_work(
-        env, nullptr, resource,
-        [](napi_env env, void* data) {
-            AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext*>(data);
-            if (!asyncCallbackInfo->err) {
-                asyncCallbackInfo->ret = InnerJSGetShortcutInfos(asyncCallbackInfo->env,
-                                                                 asyncCallbackInfo->bundleName,
-                                                                 asyncCallbackInfo->shortcutInfos);
-            }
-        },
-        [](napi_env env, napi_status status, void* data) {
-            AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext*>(data);
-            napi_value result[INDEX_TWO] = { 0 };
-            // wrap result
-            if (asyncCallbackInfo->err) {
-                napi_create_int32(env, asyncCallbackInfo->err, &result[0]);
-                napi_get_undefined(env, &result[INDEX_ONE]);
-            } else {
-                if (asyncCallbackInfo->ret) {
-                    napi_create_uint32(env, OPERATION_SUCESS, &result[0]);
-                    napi_create_array(env, &result[INDEX_ONE]);
-                    ParseShortcutInfo(env, result[INDEX_ONE], asyncCallbackInfo->shortcutInfos);
-                } else {
-                    napi_create_uint32(env, OPERATION_FAILED, &result[0]);
-                    napi_get_undefined(env, &result[INDEX_ONE]);
-                }
-            }
-            // return callback or promise
-            if (asyncCallbackInfo->deferred) {
-                if (asyncCallbackInfo->ret) {
-                    napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]);
-                } else {
-                    napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]);
-                }
-            } else {
-                napi_value callback = nullptr;
-                napi_value callResult = 0;
-                napi_value undefined = 0;
-                napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
-                napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[0]), result, &callResult);
-                napi_delete_reference(env, asyncCallbackInfo->callbackRef);
-            }
-            napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
-            delete asyncCallbackInfo;
-            asyncCallbackInfo = nullptr;
-        },
-        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
-    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
+NativeValue* JsLauncherInit(NativeEngine *engine, NativeValue *exports)
+{
+    APP_LOGE("JsLauncherInit is called");
+    if (engine == nullptr || exports == nullptr) {
+        APP_LOGE("Invalid input parameters");
+        return nullptr;
+    }
 
-    return promise;
+    NativeObject *object = ConvertNativeValueTo<NativeObject>(exports);
+    if (object == nullptr) {
+        APP_LOGE("object is nullptr");
+        return nullptr;
+    }
+
+    std::unique_ptr<JsLauncher> jsLauncher = std::make_unique<JsLauncher>();
+    object->SetNativePointer(jsLauncher.release(), JsLauncher::Finalizer, nullptr);
+
+    const char *moduleName = "JsLauncher";
+    BindNativeFunction(*engine, *object, "getAllLauncherAbilityInfos", moduleName,
+        JsLauncher::GetAllLauncherAbilityInfos);
+    BindNativeFunction(*engine, *object, "getShortcutInfos", moduleName, JsLauncher::JSGetShortcutInfos);
+
+    return exports;
 }
 
 static napi_value LauncherServiceExport(napi_env env, napi_value exports)
@@ -976,13 +1039,12 @@ static napi_value LauncherServiceExport(napi_env env, napi_value exports)
     static napi_property_descriptor launcherDesc[] = {
         DECLARE_NAPI_FUNCTION("on", JSLauncherServiceOn),
         DECLARE_NAPI_FUNCTION("off", JSLauncherServiceOff),
-        DECLARE_NAPI_FUNCTION("getAllLauncherAbilityInfos", JSGetAllLauncherAbilityInfos),
         DECLARE_NAPI_FUNCTION("getLauncherAbilityInfos", JSGetLauncherAbilityInfos),
-        DECLARE_NAPI_FUNCTION("getShortcutInfos", JSGetShortcutInfos),
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(launcherDesc) / sizeof(launcherDesc[0]), launcherDesc));
-    return exports;
+    return reinterpret_cast<napi_value>(JsLauncherInit(reinterpret_cast<NativeEngine*>(env),
+        reinterpret_cast<NativeValue*>(exports)));;
 }
 
 static napi_module launcherServiceModule = {
