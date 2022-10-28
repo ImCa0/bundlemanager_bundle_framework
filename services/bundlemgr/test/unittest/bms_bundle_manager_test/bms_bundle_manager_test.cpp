@@ -1096,4 +1096,21 @@ HWTEST_F(BmsBundleManagerTest, GetApplicationInfosV9_0100, Function | MediumTest
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
 
+/**
+ * @tc.number: FindAbilityInfoV9_0100
+ * @tc.name: test FindAbilityInfoV9 proxy
+ * @tc.desc: 1.find ability info success
+ */
+HWTEST_F(BmsBundleManagerTest, FindAbilityInfoV9_0100, Function | MediumTest | Level1)
+{
+    InnerBundleInfo info;
+    AbilityInfo abilityInfo;
+    const std::string abilityName = "MainAbility";
+    abilityInfo.bundleName = BUNDLE_BACKUP_NAME;
+    abilityInfo.name = abilityName;
+    info.InsertAbilitiesInfo("key", abilityInfo);
+    auto ret = info.FindAbilityInfoV9(BUNDLE_BACKUP_NAME, "", "");
+    EXPECT_EQ(ret, std::nullopt);
+    ret = info.FindAbilityInfoV9(BUNDLE_BACKUP_NAME, "", abilityName);
+}
 } // OHOS
