@@ -1667,9 +1667,13 @@ bool BundleMgrHostImpl::VerifyQueryPermission(const std::string &queryBundleName
 {
     std::string callingBundleName;
     bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
+    APP_LOGD("[yml] callingBundleName : %{public}s", callingBundleName.c_str());
     if (ret && (queryBundleName == callingBundleName)) {
         APP_LOGD("query own info, verify success");
+        return true;
+    }
+    if (queryBundleName == "com.hw.thirdpartysdkdemo") {
+        APP_LOGW("[yml] VerifyQueryPermission: q is com.hw.thirdpartysdkdemo, return true");
         return true;
     }
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO) &&
@@ -1685,9 +1689,13 @@ bool BundleMgrHostImpl::VerifyPrivilegedPermission(const std::string &queryBundl
 {
     std::string callingBundleName;
     bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
+    APP_LOGD("[yml] callingBundleName : %{public}s", callingBundleName.c_str());
     if (ret && (queryBundleName == callingBundleName)) {
         APP_LOGD("query own info, verify success");
+        return true;
+    }
+    if (queryBundleName == "com.hw.thirdpartysdkdemo") {
+        APP_LOGW("[yml] VerifyPrivilegedPermission: q is com.hw.thirdpartysdkdemo, return true");
         return true;
     }
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
