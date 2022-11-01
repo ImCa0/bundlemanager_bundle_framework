@@ -23,6 +23,8 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string BUNDLE_INFO_NAME = "name";
+const std::string BUNDLE_INFO_APP_CATEGORY = "appCategory";
+const std::string BUNDLE_INFO_COMPATIBLE_POLICY = "compatiblePolicy";
 const std::string BUNDLE_INFO_LABEL = "label";
 const std::string BUNDLE_INFO_DESCRIPTION = "description";
 const std::string BUNDLE_INFO_VENDOR = "vendor";
@@ -233,6 +235,8 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     entryInstallationFree = parcel.ReadBool();
 
     appId = Str16ToStr8(parcel.ReadString16());
+    appCategory = Str16ToStr8(parcel.ReadString16());
+    compatiblePolicy = Str16ToStr8(parcel.ReadString16());
     uid = parcel.ReadInt32();
     gid = parcel.ReadInt32();
     installTime = parcel.ReadInt64();
@@ -365,6 +369,8 @@ bool BundleInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, entryInstallationFree);
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(appId));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(appCategory));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(compatiblePolicy));
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gid);
@@ -590,6 +596,8 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
         {BUNDLE_INFO_MAIN_ENTRY, bundleInfo.mainEntry},
         {BUNDLE_INFO_CPU_ABI, bundleInfo.cpuAbi},
         {BUNDLE_INFO_APPID, bundleInfo.appId},
+        {BUNDLE_INFO_APP_CATEGORY, bundleInfo.appCategory},
+        {BUNDLE_INFO_COMPATIBLE_POLICY, bundleInfo.appCategory},
         {BUNDLE_INFO_COMPATIBLE_VERSION, bundleInfo.compatibleVersion},
         {BUNDLE_INFO_TARGET_VERSION, bundleInfo.targetVersion},
         {BUNDLE_INFO_RELEASE_TYPE, bundleInfo.releaseType},
@@ -775,6 +783,22 @@ void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
         jsonObjectEnd,
         BUNDLE_INFO_APPID,
         bundleInfo.appId,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_INFO_APP_CATEGORY,
+        bundleInfo.appCategory,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_INFO_COMPATIBLE_POLICY,
+        bundleInfo.compatiblePolicy,
         JsonType::STRING,
         false,
         parseResult,

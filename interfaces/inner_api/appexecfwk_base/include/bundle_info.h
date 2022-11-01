@@ -54,6 +54,16 @@ enum class GetBundleInfoFlag {
     GET_BUNDLE_INFO_WITH_SIGNATURE_INFO = 0x00000080,
 };
 
+namespace AppCategory {
+    const std::string NORMAL = "normal";
+    const std::string SHARED = "shared";
+};
+
+namespace CompatiblePolicy {
+    const std::string BACK_COMPATIBLE = "backCompatible";
+    const std::string PRECISE_MATCH = "preciseMatch";
+};
+
 struct RequestPermissionUsedScene : public Parcelable {
     std::vector<std::string> abilities;
     std::string when;
@@ -106,6 +116,9 @@ struct BundleInfo : public Parcelable {
     bool entryInstallationFree = false; // application : false; atomic service : true
 
     std::string appId;
+
+    std::string appCategory;
+    std::string compatiblePolicy;
 
     // user related fields, assign when calling the get interface
     int uid = -1;
