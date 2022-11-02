@@ -320,8 +320,9 @@ ErrCode AppControlManagerRdb::GetAppRunningControlRule(const std::string &appId,
     }
     std::string wantString;
     if (absSharedResultSet->GetString(DISPOSED_STATUS_INDEX, wantString) != NativeRdb::E_OK) {
-        APP_LOGW("GetString controlWant failed, ret: %{public}d", ret);
-    } else {
+        APP_LOGE("GetString controlWant failed, ret: %{public}d", ret);
+    }
+    if (!wantString.empty()) {
         controlRuleResult.controlWant = std::make_shared<Want>(*Want::FromString(wantString));
     }
     return ERR_OK;
