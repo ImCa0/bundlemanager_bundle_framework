@@ -8413,8 +8413,9 @@ NativeValue* JsBundleMgr::OnGetPermissionDef(NativeEngine &engine, NativeCallbac
         (NativeEngine &engine, AsyncTask &task, int32_t status) {
             OHOS::AppExecFwk::PermissionDef permissionDef;
             if (errCode != ERR_OK) {
+                std::string errMessage = "type mismatch";
                 task.RejectWithMessage(
-                    engine, CreateJsValue(engine, errCode), CreateJsValue(engine, "type mismatch"));
+                    engine, CreateJsValue(engine, errCode), CreateJsValue(engine, errMessage));
                 return;
             }
             auto ret = InnerGetPermissionDef(permissionName, permissionDef);
@@ -8422,7 +8423,7 @@ NativeValue* JsBundleMgr::OnGetPermissionDef(NativeEngine &engine, NativeCallbac
                 task.Reject(engine, CreateJsValue(engine, OPERATION_FAILED));
                 return;
             }
-            task.Resolve(engine, obj->CreatePermissionDef(engine, permissionDef));
+            task.ResolveWithNoError(engine, obj->CreatePermissionDef(engine, permissionDef));
     };
     NativeValue *lastParam = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[PARAM1];
     NativeValue *result = nullptr;
