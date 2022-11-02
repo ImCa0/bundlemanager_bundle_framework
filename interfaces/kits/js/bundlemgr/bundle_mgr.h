@@ -461,6 +461,8 @@ public:
     static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetApplicationInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetBundleInfoSync(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
@@ -470,6 +472,9 @@ private:
     NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetApplicationInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetBundleInfoSync(NativeEngine &engine, NativeCallbackInfo &info);
+
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
 
