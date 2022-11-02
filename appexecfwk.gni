@@ -30,7 +30,7 @@ declare_args() {
   bundle_framework_sandbox_app = true
   bundle_framework_quick_fix = true
   bundle_framework_app_control = false
-  distributed_bundle_framework = fasle
+  distributed_bundle_framework = false
 
   ability_runtime_enable = true
   account_enable = true
