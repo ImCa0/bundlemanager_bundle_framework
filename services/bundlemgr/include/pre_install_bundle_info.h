@@ -144,6 +144,18 @@ public:
         removable_ = removable;
     }
     /**
+     * @brief Calculate Hap Total Size.
+     */
+    void CalculateHapTotalSize();
+    /**
+     * @brief Get HapTotalSize.
+     * @return Returns the HapTotalSize.
+     */
+    int64_t GetHapTotalSize() const
+    {
+        return hapTotalSize_;
+    }
+    /**
      * @brief operator.
      * @param PreInstallBundleInfo Indicates the PreInstallBundleInfo.
      */
@@ -151,12 +163,22 @@ public:
     {
         return bundleName_ == info.GetBundleName();
     }
+
+    bool operator < (const PreInstallBundleInfo &preInstallBundleInfo) const
+    {
+        if (bundlePaths_.size() == preInstallBundleInfo.GetBundlePaths().size()) {
+            return hapTotalSize_ >= preInstallBundleInfo.GetHapTotalSize();
+        }
+
+        return bundlePaths_.size() > preInstallBundleInfo.GetBundlePaths().size();
+    }
 private:
     std::string bundleName_;
     uint32_t versionCode_;
     std::vector<std::string> bundlePaths_;
     bool removable_ = true;
     Constants::AppType appType_ = Constants::AppType::SYSTEM_APP;
+    int64_t hapTotalSize_ = 0;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

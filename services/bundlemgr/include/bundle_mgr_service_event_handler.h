@@ -79,6 +79,17 @@ public:
      * @return Returns result.
      */
     static bool HasPreInstallProfile();
+    /**
+     * @brief Install bundles by preScanInfo.
+     * @param preScanInfo Indicates the preScanInfo.
+     * @param appType Indicates the bundle type.
+     * @param userId Indicates userId.
+     * @return
+     */
+    static void ProcessSystemBundleInstall(
+        const PreScanInfo &preScanInfo,
+        Constants::AppType appType,
+        int32_t userId = Constants::UNSPECIFIED_USERID);
 
     enum {
         BMS_START = 0,
@@ -268,17 +279,6 @@ private:
         Constants::AppType appType,
         int32_t userId = Constants::UNSPECIFIED_USERID);
     /**
-     * @brief Install bundles by preScanInfo.
-     * @param preScanInfo Indicates the preScanInfo.
-     * @param appType Indicates the bundle type.
-     * @param userId Indicates userId.
-     * @return
-     */
-    void ProcessSystemBundleInstall(
-        const PreScanInfo &preScanInfo,
-        Constants::AppType appType,
-        int32_t userId = Constants::UNSPECIFIED_USERID);
-    /**
      * @brief start reboot scan.
      * @return
      */
@@ -418,6 +418,10 @@ private:
     void UpdateTrustedPrivilegeCapability(const PreBundleConfigInfo &preBundleConfigInfo);
     bool FetchInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
 #endif
+    void AddTasks(
+        const std::map<int32_t, std::vector<PreScanInfo>, std::greater<int32_t>> &taskMap, int32_t userId);
+    void AddTaskParallel(
+        int32_t taskPriority, const std::vector<PreScanInfo> &tasks, int32_t userId);
 
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;

@@ -389,12 +389,6 @@ bool BundleInstallerHost::InstallByBundleName(const std::string &bundleName,
         return false;
     }
 
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
-        APP_LOGE("install permission denied");
-        statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
-        return false;
-    }
-
     manager_->CreateInstallByBundleNameTask(bundleName, CheckInstallParam(installParam), statusReceiver);
     return true;
 }

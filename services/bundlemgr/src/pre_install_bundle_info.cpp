@@ -15,6 +15,7 @@
 
 #include "pre_install_bundle_info.h"
 
+#include "bundle_util.h"
 #include "common_profile.h"
 
 namespace OHOS {
@@ -94,6 +95,14 @@ std::string PreInstallBundleInfo::ToString() const
     j[APP_TYPE] = appType_;
     j[REMOVABLE] = removable_;
     return j.dump();
+}
+
+void PreInstallBundleInfo::CalculateHapTotalSize()
+{
+    hapTotalSize_ = 0;
+    for (const auto &bundlePath : bundlePaths_) {
+        hapTotalSize_ += BundleUtil::CalculateFileSize(bundlePath);
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
