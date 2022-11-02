@@ -117,9 +117,6 @@
                     },
                     "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_core:appexecfwk_core"
                   }
-            ],
-            "test": [
-                "//foundation/bundlemanager/bundle_framework:test_target"
             ]
         }
     }
