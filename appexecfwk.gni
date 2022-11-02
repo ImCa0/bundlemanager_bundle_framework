@@ -36,7 +36,7 @@ declare_args() {
   account_enable = true
   configpolicy_enable = true
   device_manager_enable = true
-  global_resmgr_enable = true
+  global_resmgr_enable = false
   global_i18n_enable = true
   hicollie_enable = true
   hisysevent_enable = true
