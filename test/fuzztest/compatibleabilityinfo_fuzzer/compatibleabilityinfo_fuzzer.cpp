@@ -33,12 +33,11 @@ namespace OHOS {
             return false;
         }
         auto infoPtr = CompatibleAbilityInfo::Unmarshalling(dataMessageParcel);
-        return infoPtr != nullptr;
-        CompatibleAbilityInfo *readInfo =
-            new (std::nothrow) CompatibleAbilityInfo();
-        if (readInfo == nullptr) {
+        if (infoPtr == nullptr) {
             return false;
         }
+        CompatibleAbilityInfo *readInfo =
+            new (std::nothrow) CompatibleAbilityInfo();
         bool ret = readInfo->ReadFromParcel(dataMessageParcel);
         delete readInfo;
         readInfo = nullptr;
