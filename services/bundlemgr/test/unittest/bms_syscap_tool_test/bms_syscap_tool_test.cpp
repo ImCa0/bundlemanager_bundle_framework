@@ -141,6 +141,6 @@ HWTEST_F(BmsSyscapToolTest, RPCIDStreamDecodeToBuffer_0400, Function | SmallTest
     uint32_t syscapSetLength = 0;
     uint32_t bufferLen =  32;
     int32_t ret = RPCIDStreamDecodeToBuffer(contextBuffer, bufferLen, &syscapSetBuf, &syscapSetLength);
-    EXPECT_EQ(ret, -1);
+    EXPECT_EQ(ret, 0);
 }
 } // OHOS
