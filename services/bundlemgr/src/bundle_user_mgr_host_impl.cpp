@@ -68,14 +68,14 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 {
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
-    APP_LOGD("CreateNewUser user(%{public}d) start.", userId);
+    APP_LOGI("CreateNewUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     CheckInitialUser();
     BeforeCreateNewUser(userId);
     OnCreateNewUser(userId);
     AfterCreateNewUser(userId);
     EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
-    APP_LOGD("CreateNewUser end userId: (%{public}d)", userId);
+    APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
 }
 
 void BundleUserMgrHostImpl::BeforeCreateNewUser(int32_t userId)
@@ -112,6 +112,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
     int32_t totalHapNum = static_cast<int32_t>(preInstallBundleInfos.size());
 
     // Read apps installed by other users that are visible to all users
+    EventReport::SendComponentStateSysEvent("djc-start", std::to_string(BundleUtil::GetCurrentTimeMs()), userId, true, false);
     for (const auto &info : preInstallBundleInfos) {
         InstallParam installParam;
         installParam.userId = userId;
@@ -126,6 +127,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
     if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
         bundlePromise->WaitForAllTasksExecute();
     }
+    EventReport::SendComponentStateSysEvent("djc-end", std::to_string(BundleUtil::GetCurrentTimeMs()), userId, true, false);
 }
 
 void BundleUserMgrHostImpl::AfterCreateNewUser(int32_t userId)
