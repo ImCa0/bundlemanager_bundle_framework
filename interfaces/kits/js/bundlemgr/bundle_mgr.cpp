@@ -8489,14 +8489,14 @@ NativeValue* JsBundleMgr::OnGetPermissionDef(NativeEngine &engine, NativeCallbac
 {
     APP_LOGD("%{public}s is called", __FUNCTION__);
     int32_t errCode = ERR_OK;
-     std::string permissionName;
+    auto jsInfo = std::make_shared<JsGetPermissionDef>();
     if (info.argc > ARGS_SIZE_TWO || info.argc < ARGS_SIZE_ONE) {
         APP_LOGE("wrong number of arguments!");
         errCode = PARAM_TYPE_ERROR;
     }
 
     if (info.argv[PARAM0]->TypeOf() == NATIVE_STRING) {
-        if (!ConvertFromJsValue(engine, info.argv[PARAM0], permissionName)) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM0], jsInfo->permissionName)) {
             APP_LOGE("conversion failed!");
             errCode= PARAM_TYPE_ERROR;
         }
@@ -8504,26 +8504,38 @@ NativeValue* JsBundleMgr::OnGetPermissionDef(NativeEngine &engine, NativeCallbac
         APP_LOGE("input params is not string!");
         errCode = PARAM_TYPE_ERROR;
     }
-    AsyncTask::CompleteCallback complete = [obj = this, permissionName, errCode]
+    auto execute = [info = jsInfo, errCode] () {
+        if (errCode == ERR_OK) {
+            info->ret = InnerGetPermissionDef(info->permissionName, info->permissionDef);
+            return;
+        }
+    };
+    auto complete = [obj = this, info = jsInfo, errCode]
         (NativeEngine &engine, AsyncTask &task, int32_t status) {
             OHOS::AppExecFwk::PermissionDef permissionDef;
             if (errCode != ERR_OK) {
                 std::string errMessage = "type mismatch";
-                task.RejectWithMessage(
+                task.RejectWithCustomize(
                     engine, CreateJsValue(engine, errCode), CreateJsValue(engine, errMessage));
                 return;
             }
-            auto ret = InnerGetPermissionDef(permissionName, permissionDef);
-            if (!ret) {
+            if (info == nullptr) {
+                std::string errMessage = "Parameter is empty.";
+                task.RejectWithCustomize(
+                    engine, CreateJsValue(engine, INVALID_PARAM), CreateJsValue(engine, errMessage));
+                return;
+            }
+            if (!info->ret) {
                 task.Reject(engine, CreateJsValue(engine, OPERATION_FAILED));
                 return;
             }
-            task.ResolveWithNoError(engine, obj->CreatePermissionDef(engine, permissionDef));
+            task.ResolveWithCustomize(
+                engine, CreateJsValue(engine, CODE_SUCCESS), obj->CreatePermissionDef(engine, info->permissionDef));
     };
     NativeValue *lastParam = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[PARAM1];
     NativeValue *result = nullptr;
     AsyncTask::Schedule("JsBundleMgr::OnGetPermissionDef",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
     return result;
 }
 

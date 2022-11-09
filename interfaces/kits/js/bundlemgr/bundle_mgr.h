@@ -454,6 +454,11 @@ public:
         std::string moduleName = "";
         bool hasModuleName = false;
     };
+    struct JsGetPermissionDef {
+        std::string permissionName;
+        OHOS::AppExecFwk::PermissionDef permissionDef;
+        bool ret = false;
+    };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
