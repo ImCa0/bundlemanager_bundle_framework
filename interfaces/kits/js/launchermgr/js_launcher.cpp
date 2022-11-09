@@ -770,7 +770,7 @@ static napi_value JSLauncherServiceOff(napi_env env, napi_callback_info info)
     return promise;
 }
 
-static bool InnerJSGetAllLauncherAbilityInfos(uint32_t userId,
+static bool InnerGetAllLauncherAbilityInfos(uint32_t userId,
     std::vector<OHOS::AppExecFwk::LauncherAbilityInfo> &launcherAbilityInfos)
 {
     auto launcher = GetLauncherService();
