@@ -2363,6 +2363,23 @@ HWTEST_F(BmsBundleKitServiceTest, CheckIsSystemAppByUid_0200, Function | SmallTe
 }
 
 /**
+ * @tc.number: CheckIsSystemAppByUid_0300
+ * @tc.name: test GetBundleGids interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is an app
+ *           2.install the app
+ *           3.call GetBundleGids
+ */
+HWTEST_F(BmsBundleKitServiceTest, CheckIsSystemAppByUid_0300, Function | MediumTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<int> gids;
+    auto ret = hostImpl->CheckIsSystemAppByUid(TEST_UID);
+    EXPECT_EQ(ret, false);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
  * @tc.number: DUMP_0100
  * @tc.name: Dump bundlelist, bundle info for bundleName
  * @tc.desc: 1.system run normally
@@ -3008,6 +3025,23 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfosByMetaData_0300, Function | Smal
 }
 
 /**
+ * @tc.number: GetBundleInfosByMetaData_0400
+ * @tc.name: test GetBundleGids interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is an app
+ *           2.install the app
+ *           3.call GetBundleGids
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleInfosByMetaData_0400, Function | MediumTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<BundleInfo> bundleInfos;
+    auto ret = hostImpl->GetBundleInfosByMetaData(META_DATA, bundleInfos);
+    EXPECT_EQ(ret, true);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
  * @tc.number: CleanBundleDataFiles_0100
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
@@ -3627,6 +3661,23 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundlesForUid_0400, Function | SmallTest | 
 }
 
 /**
+ * @tc.number: GetBundlesForUid_0500
+ * @tc.name: test can not get not installed bundle names
+ * @tc.desc: 1.system run normally
+ *           2.get installed bundle names by uid failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundlesForUid_0500, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    std::vector<std::string> testResult;
+    testResult.emplace_back(BUNDLE_NAME_DEMO);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    bool testRet = hostImpl->GetBundlesForUid(TEST_UID, testResult);
+    EXPECT_TRUE(testRet);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
  * @tc.number: GetNameForUid_0100
  * @tc.name: test can get the uid name with bundle installed
  * @tc.desc: 1.system run normally
@@ -3695,6 +3746,25 @@ HWTEST_F(BmsBundleKitServiceTest, GetNameForUid_0400, Function | SmallTest | Lev
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
     MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetNameForUid_0500
+ * @tc.name: test can not get installed uid name by invalid uid
+ * @tc.desc: 1.system run normally
+ *           2.get installed uid name by uid failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetNameForUid_0500, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    std::string testResult;
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    ErrCode testRet = hostImpl->GetNameForUid(TEST_UID, testResult);
+    EXPECT_EQ(testRet, ERR_OK);
+    EXPECT_EQ(BUNDLE_NAME_TEST, testResult);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
 /**
@@ -6478,6 +6548,131 @@ HWTEST_F(BmsBundleKitServiceTest, CreateNewUser_0100, Function | SmallTest | Lev
     CheckShortcutInfoTest(shortcutInfos);
     bundleUserMgrHostImpl_->RemoveUser(userId);
 
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetApplicationInfoV9_0100
+ * @tc.name: test can not get the appName's application info which not exist in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfoV9_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    ApplicationInfo result;
+    auto flag = ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION;
+    ErrCode ret = hostImpl->GetApplicationInfoV9(
+        BUNDLE_NAME_DEMO, flag, DEFAULT_USER_ID_TEST, result);
+    EXPECT_EQ(ret, ERR_OK);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetApplicationInfosV9_0100
+ * @tc.name: test can not get the appName's application info which not exist in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfosV9_0100, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<ApplicationInfo> appInfos;
+    auto flag = ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION;
+    ErrCode ret = hostImpl->GetApplicationInfosV9(flag, DEFAULT_USER_ID_TEST, appInfos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: GetBundleInfoV9_0100
+ * @tc.name: test can not get the appName's application info which not exist in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleInfoV9_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    BundleInfo result;
+    ErrCode ret = hostImpl->GetBundleInfoV9(BUNDLE_NAME_DEMO, GET_BUNDLE_WITH_ABILITIES |
+        GET_BUNDLE_WITH_REQUESTED_PERMISSION, result, DEFAULT_USERID);
+
+    EXPECT_EQ(ret, ERR_OK);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetBundlePackInfo_0100
+ * @tc.name: test can not get the appName's application info which not exist in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundlePackInfo_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    BundlePackInfo bundlePackInfo;
+    auto ret = hostImpl->GetBundlePackInfo(
+        BUNDLE_NAME_DEMO, GET_PACK_INFO_ALL, bundlePackInfo, DEFAULT_USERID);
+    EXPECT_EQ(ret, ERR_OK);
+
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetBundleUserInfo_0100
+ * @tc.name: test can not get the appName's application info which not exist in system
+ * @tc.desc: 1.system run normally
+ *           2.get application info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleUserInfo_0100, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    InnerBundleUserInfo innerBundleUserInfo;
+    auto ret = hostImpl->GetBundleUserInfo(
+        BUNDLE_NAME_DEMO, DEFAULT_USERID, innerBundleUserInfo);
+    EXPECT_EQ(ret, true);
+
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    ret = hostImpl->GetBundleUserInfos(
+        BUNDLE_NAME_DEMO, innerBundleUserInfos);
+    EXPECT_EQ(ret, true);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetBundleGids_0100
+ * @tc.name: test GetBundleGids interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is an app
+ *           2.install the app
+ *           3.call GetBundleGids
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleGids_0100, Function | MediumTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<int> gids;
+    auto ret = hostImpl->GetBundleGids(BUNDLE_NAME_DEMO, gids);
+    EXPECT_EQ(ret, true);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetBundleGidsByUid_0100
+ * @tc.name: test GetBundleGids interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is an app
+ *           2.install the app
+ *           3.call GetBundleGids
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleGidsByUid_0100, Function | MediumTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<int> gids;
+    auto ret = hostImpl->GetBundleGidsByUid(BUNDLE_NAME_TEST, TEST_UID, gids);
+    EXPECT_EQ(ret, true);
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 }
