@@ -21,9 +21,11 @@
 #include <gtest/gtest.h>
 
 #include "ability_manager_client.h"
+#include "ability_manager_helper.h"
 #include "ability_info.h"
 #include "bundle_data_mgr.h"
 #include "bundle_info.h"
+#include "bundle_installer_host.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_mgr_service.h"
 #include "bundle_mgr_host.h"
@@ -31,6 +33,7 @@
 #include "bundle_status_callback_proxy.h"
 #include "clean_cache_callback_proxy.h"
 #include "directory_ex.h"
+#include "hidump_helper.h"
 #include "install_param.h"
 #include "extension_ability_info.h"
 #include "installd/installd_service.h"
@@ -6532,5 +6535,238 @@ HWTEST_F(BmsBundleKitServiceTest, AginTest_0004, Function | SmallTest | Level0)
     bundleAgingMgr.InitAgingRunner();
     EXPECT_EQ(bundleAgingMgr.agingTimerInterval,
         AgingConstants::DEFAULT_AGING_TIMER_INTERVAL);
+}
+
+/**
+ * @tc.number: BundleStreamInstallerHostImplInit_0100
+ * @tc.name: test Init
+ * @tc.desc: Init is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, BundleStreamInstallerHostImplInit_0100, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 1;
+    int32_t installedUid = 100;
+    BundleStreamInstallerHostImpl impl(installerId, installedUid);
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver;
+    bool res = impl.Init(installParam, statusReceiver);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: CreateStream_0100
+ * @tc.name: test CreateStream
+ * @tc.desc: CreateStream is success
+ */
+HWTEST_F(BmsBundleKitServiceTest, CreateStream_0100, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 1;
+    int32_t installedUid = 0;
+    BundleStreamInstallerHostImpl impl(installerId, installedUid);
+    std::string hapName = "test.hap";
+    long offset = 100;
+    auto res = impl.CreateStream(hapName, offset);
+    EXPECT_GE(res, 0);
+}
+
+/**
+ * @tc.number: CreateStream_0200
+ * @tc.name: test CreateStream
+ * @tc.desc: CreateStream is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, CreateStream_0200, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 1;
+    int32_t installedUid = 0;
+    BundleStreamInstallerHostImpl impl(installerId, installedUid);
+    std::string hapName = "123";
+    long offset = 100;
+    auto res = impl.CreateStream(hapName, offset);
+    EXPECT_EQ(res, -1);
+}
+
+/**
+ * @tc.number: CreateStream_0300
+ * @tc.name: test CreateStream
+ * @tc.desc: CreateStream is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, CreateStream_0300, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 1;
+    int32_t installedUid = 100;
+    BundleStreamInstallerHostImpl impl(installerId, installedUid);
+    std::string hapName = "test.hap";
+    long offset = 100;
+    auto res = impl.CreateStream(hapName, offset);
+    EXPECT_EQ(res, -1);
+}
+
+/**
+ * @tc.number: Install_0100
+ * @tc.name: test Install
+ * @tc.desc: Install is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, Install_0100, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 1;
+    int32_t installedUid = 100;
+    BundleStreamInstallerHostImpl impl(installerId, installedUid);
+    bool res = impl.Install();
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: GetAllDeviceList_0100
+ * @tc.name: test GetAllDeviceList
+ * @tc.desc: GetAllDeviceList is success
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetAllDeviceList_0100, Function | SmallTest | Level0)
+{
+    BmsDeviceManager deviceManager;
+    std::string deviceId = "100";
+    std::vector<std::string> deviceIds;
+    deviceIds.push_back(deviceId);
+    bool res = deviceManager.GetAllDeviceList(deviceIds);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: GetUdidByNetworkId_0100
+ * @tc.name: test GetUdidByNetworkId
+ * @tc.desc: GetUdidByNetworkId is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetUdidByNetworkId_0100, Function | SmallTest | Level0)
+{
+    BmsDeviceManager deviceManager;
+    std::string netWorkId = "100";
+    std::string uid = "100";
+    bool res = deviceManager.GetUdidByNetworkId(netWorkId, uid);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: IsRunning_0001
+ * @tc.name: test IsRunning
+ * @tc.desc: IsRunning is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, IsRunning_0001, Function | SmallTest | Level0)
+{
+    AbilityManagerHelper managerHelper;
+    std::string bundleName = BUNDLE_NAME_TEST;
+    int bundleUid = 100;
+    auto res = managerHelper.IsRunning(bundleName, bundleUid);
+    EXPECT_EQ(res, -1);
+}
+
+/**
+ * @tc.number: ProcessDump_0001
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0001, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_ABILITY;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessDump_0002
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0002, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_ABILITY_LIST;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessDump_0003
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0003, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_ABILITY_BY_NAME;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessDump_0004
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0004, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_BUNDLE;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessDump_0005
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0005, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_BUNDLE_LIST;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessDump_0006
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0006, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_BUNDLE_BY_NAME;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessDump_0007
+ * @tc.name: test ProcessDump
+ * @tc.desc: ProcessDump is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessDump_0007, Function | SmallTest | Level0)
+{
+    std::weak_ptr<BundleDataMgr> dataMgr;
+    HidumpHelper dumpHelper(dataMgr);
+    HidumpParam hidumpParam;
+    hidumpParam.hidumpFlag = HidumpFlag::GET_DEVICEID;
+    std::string result = "";
+    auto res = dumpHelper.ProcessDump(hidumpParam, result);
+    EXPECT_EQ(res, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
 }
 }
