@@ -68,10 +68,16 @@ public:
     void TearDown();
 
     ErrCode InstallSandboxApp(const std::string &bundleName, int32_t dplType, int32_t userId, int32_t &appIndex) const;
+    ErrCode BundleSandboxInstaller(const std::string &bundleName, int32_t dplType, int32_t userId, int32_t &appIndex) const;
     ErrCode UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId) const;
+    ErrCode BundleUninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId) const;
     ErrCode GetSandboxAppBundleInfo(const std::string &bundleName, const int32_t &appIndex, const int32_t &userId,
         BundleInfo &info);
+    ErrCode GetSandboxAppBundleInfoHelper(const std::string &bundleName, const int32_t &appIndex, const int32_t &userId,
+        BundleInfo &info);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+        HapModuleInfo &hapModuleInfo);
+    ErrCode GetSandboxHapModuleInfoHelper(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
     ErrCode GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo);
     ErrCode InstallBundles(const std::vector<std::string> &filePaths, bool &&flag) const;
@@ -83,6 +89,7 @@ public:
     void DeleteSandboxAppInfo(const std::string &bundleName, const int32_t &appIndex);
     void CheckPathAreExisted(const std::string &bundleName, int32_t appIndex);
     void CheckPathAreNonExisted(const std::string &bundleName, int32_t appIndex);
+    bool DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex);
 
 private:
     bool GetDataMgr();
@@ -92,6 +99,7 @@ private:
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     std::shared_ptr<BundleSandboxDataMgr> sandboxDataMgr_ = nullptr;
+    std::shared_ptr<BundleSandboxInstaller> bundleSandboxInstaller_ = nullptr;
     std::shared_ptr<BundleSandboxAppHelper> bundleSandboxAppHelper_ =
         DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
 };
@@ -137,6 +145,12 @@ ErrCode BmsSandboxAppTest::InstallSandboxApp(const std::string &bundleName, int3
     return installer->InstallSandboxApp(bundleName, dplType, userId, appIndex);
 }
 
+ErrCode BmsSandboxAppTest::BundleSandboxInstaller(const std::string &bundleName, int32_t dplType, int32_t userId,
+    int32_t &appIndex) const
+{
+    return bundleSandboxInstaller_->InstallSandboxApp(bundleName, dplType, userId, appIndex);
+}
+
 ErrCode BmsSandboxAppTest::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId) const
 {
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
@@ -146,6 +160,11 @@ ErrCode BmsSandboxAppTest::UninstallSandboxApp(const std::string &bundleName, in
     }
 
     return installer->UninstallSandboxApp(bundleName, appIndex, userId);
+}
+
+ErrCode BmsSandboxAppTest::BundleUninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId) const
+{
+    return bundleSandboxInstaller_->BundleUninstallSandboxApp(bundleName, appIndex, userId);
 }
 
 ErrCode BmsSandboxAppTest::GetSandboxAppBundleInfo(const std::string &bundleName, const int32_t &appIndex,
@@ -166,6 +185,15 @@ ErrCode BmsSandboxAppTest::GetSandboxHapModuleInfo(const AbilityInfo &abilityInf
     return sandboxDataMgr_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
 }
 
+ErrCode BmsSandboxAppTest::GetSandboxHapModuleInfoHelper(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+    HapModuleInfo &hapModuleInfo)
+{
+    bool ret = GetSandboxDataMgr();
+    EXPECT_TRUE(ret);
+
+    return bundleSandboxAppHelper_->GetSandboxHapModuleInfoHelper(abilityInfo, appIndex, userId, hapModuleInfo);
+}
+
 ErrCode BmsSandboxAppTest::GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo)
 {
     bool ret = GetSandboxDataMgr();
@@ -178,6 +206,12 @@ ErrCode BmsSandboxAppTest::GetSandboxAppInfo(
     const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info)
 {
     return bundleSandboxAppHelper_->GetSandboxAppInfo(bundleName, appIndex, userId, info);
+}
+
+ErrCode BmsSandboxAppTest::GetSandboxAppBundleInfoHelper(
+    const std::string &bundleName, const int32_t &appIndex, const int32_t &userId, BundleInfo &info)
+{
+    return bundleSandboxAppHelper_->GetSandboxAppBundleInfo(bundleName, appIndex, userId, info);
 }
 
 bool BmsSandboxAppTest::GetSandboxDataMgr()
@@ -207,6 +241,11 @@ bool BmsSandboxAppTest::GetDataMgr()
         }
     }
     return true;
+}
+
+bool BmsSandboxAppTest::DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex)
+{
+    return bundleSandboxAppHelper_->DeleteSandboxAppIndex(bundleName, appIndex);
 }
 
 ErrCode BmsSandboxAppTest::InstallBundles(const std::vector<std::string> &filePaths,
@@ -355,6 +394,8 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0100, Function | SmallTest 
 {
     int32_t appIndex = 0;
     auto ret = InstallSandboxApp("", DLP_TYPE_1, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+    ret = BundleSandboxInstaller("", DLP_TYPE_1, USERID, appIndex);
     EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
 }
 
@@ -880,6 +921,8 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_2100, Function | SmallTest 
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0100, Function | SmallTest | Level0)
 {
     auto ret = UninstallSandboxApp("", APP_INDEX_1, USERID);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+    ret = UninstallSandboxApp("wrong", APP_INDEX_1, Constants::DEFAULT_USERID - 1);
     EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
 }
 
@@ -1530,6 +1573,64 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1000, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.number: BmsGETSandboxAppMSG_1100
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. install a hap successfully
+ *           2. the sandbox app install successfully
+ *           3. get sandbox app bundleInfo information successfully
+ * @tc.require: AR000H02C4
+ */
+HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    int32_t appIndex = 0;
+    auto ret = InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_1, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(appIndex, APP_INDEX_1);
+    CheckPathAreExisted(BUNDLE_NAME, APP_INDEX_1);
+
+    BundleInfo info;
+    auto testRet = GetSandboxAppBundleInfoHelper(BUNDLE_NAME, APP_INDEX_1, USERID, info);
+    EXPECT_EQ(testRet, ERR_OK);
+
+    UninstallBundle(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: DeleteSandboxAppIndex_1100
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. install a hap successfully
+ *           2. the sandbox app install successfully
+ *           3. get sandbox app bundleInfo information successfully
+ * @tc.require: AR000H02C4
+ */
+HWTEST_F(BmsSandboxAppTest, DeleteSandboxAppIndex_1100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    int32_t appIndex = 0;
+    auto ret = InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_1, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(appIndex, APP_INDEX_1);
+    CheckPathAreExisted(BUNDLE_NAME, APP_INDEX_1);
+
+    BundleInfo info;
+    auto testRet = DeleteSandboxAppIndex(BUNDLE_NAME, APP_INDEX_1);
+    EXPECT_EQ(testRet, ERR_OK);
+
+    UninstallBundle(BUNDLE_NAME);
+}
+
+/**
  * @tc.number: GetSandboxHapModuleInfo_0100
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. install a hap successfully
@@ -1594,6 +1695,37 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0300, Function | SmallTest |
 
     ErrCode testRet = GetSandboxHapModuleInfo(abilityInfo, appIndex, -1, info);
     EXPECT_NE(testRet, ERR_OK);
+}
+
+/**
+ * @tc.number: GetSandboxHapModuleInfo_0100
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. install a hap successfully
+ *           2. the sandbox app install successfully
+ *           3. get sandbox app bundleInfo information failed by empty bundlename
+ * @tc.require: AR000H02C4
+ */
+HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0400, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    int32_t appIndex = 0;
+    auto ret = InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_1, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(appIndex, APP_INDEX_1);
+    CheckPathAreExisted(BUNDLE_NAME, APP_INDEX_1);
+
+    AbilityInfo abilityInfo;
+    HapModuleInfo info;
+
+    ErrCode testRet = GetSandboxHapModuleInfoHelper(abilityInfo, appIndex, USERID, info);
+    EXPECT_NE(testRet, ERR_OK);
+
+    UninstallBundle(BUNDLE_NAME);
 }
 
 /**
@@ -1725,6 +1857,42 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0100, Function | SmallTest | Level
     EXPECT_EQ(ret1, ERR_OK);
 
     DeleteSandboxAppInfo(BUNDLE_NAME, 0);
+    UninstallBundle(BUNDLE_NAME);
+    CheckPathAreNonExisted(BUNDLE_NAME, APP_INDEX_1);
+}
+
+/**
+ * @tc.number: RemoveSandboxApp_0100
+ * @tc.name: test original bundle has been installed at other userId
+ * @tc.desc: 1. the original bundle has been installed at current userId
+ *           2.the sandbox app install successfully
+ * @tc.require: AR000H02C4
+ */
+HWTEST_F(BmsSandboxAppTest, RemoveSandboxApp_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    int32_t appIndex = 0;
+    auto ret = InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_2, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+
+    BundleSandboxExceptionHandler bundleSandboxExceptionHandler;
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+    bundleSandboxExceptionHandler.RemoveSandboxApp(info);
+
     UninstallBundle(BUNDLE_NAME);
     CheckPathAreNonExisted(BUNDLE_NAME, APP_INDEX_1);
 }
