@@ -1689,7 +1689,7 @@ HWTEST_F(BmsSandboxAppTest, GenerateSandboxAppIndex_0100, Function | SmallTest |
     int32_t appIndex = 0;
     auto ret = InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_2, USERID, appIndex);
     EXPECT_EQ(ret, ERR_OK);
-
+    
     int32_t ret1 = GenerateSandboxAppIndex(BUNDLE_NAME);
     EXPECT_NE(ret1, Constants::INITIAL_APP_INDEX);
 
