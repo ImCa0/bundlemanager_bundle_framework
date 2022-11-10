@@ -468,9 +468,13 @@ public:
     static NativeValue* GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* SetDisposedStatus(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetDisposedStatus(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
+    NativeValue* OnSetDisposedStatus(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnGetDisposedStatus(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
