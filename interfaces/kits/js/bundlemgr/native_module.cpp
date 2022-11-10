@@ -65,6 +65,7 @@ static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
     BindNativeFunction(*engine, *object, "getDispatcherVersion", moduleName, JsBundleMgr::GetDispatcherVersion);
     BindNativeFunction(*engine, *object, "cleanBundleCacheFiles", moduleName, JsBundleMgr::ClearBundleCache);
     BindNativeFunction(*engine, *object, "isModuleRemovable", moduleName, JsBundleMgr::IsModuleRemovable);
+    BindNativeFunction(*engine, *object, "setModuleUpgradeFlag", moduleName, JsBundleMgr::SetModuleUpgradeFlag);
     return exports;
 }
 
@@ -151,7 +152,6 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getBundleInstaller", GetBundleInstaller),
         DECLARE_NAPI_FUNCTION("setApplicationEnabled", SetApplicationEnabled),
         DECLARE_NAPI_FUNCTION("setAbilityEnabled", SetAbilityEnabled),
-        DECLARE_NAPI_FUNCTION("setModuleUpgradeFlag", SetModuleUpgradeFlag),
         DECLARE_NAPI_FUNCTION("queryExtensionAbilityInfos", QueryExtensionInfoByWant),
         DECLARE_NAPI_FUNCTION("setDisposedStatus", SetDisposedStatus),
         DECLARE_NAPI_FUNCTION("getDisposedStatus", GetDisposedStatus),

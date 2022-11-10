@@ -5503,263 +5503,6 @@ static bool InnerIsModuleRemovableExecute(const std::string &bundleName, const s
     return isRemovable;
 }
 
-
-AsyncModuleRemovableCallbackInfo *CreateModuleRemovableCallbackInfo(napi_env env)
-{
-    APP_LOGI("%{public}s called.", __func__);
-    AsyncModuleRemovableCallbackInfo *asyncCallbackInfo = new AsyncModuleRemovableCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-    };
-
-    if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("%{public}s, asyncCallbackInfo is nullptr.", __func__);
-        return nullptr;
-    }
-
-    APP_LOGI("%{public}s end.", __func__);
-    return asyncCallbackInfo;
-}
-
-napi_value IsModuleRemovable(napi_env env, napi_callback_info info)
-{
-    APP_LOGI("NAPI_IsModuleRemovable start");
-    AsyncModuleRemovableCallbackInfo *asyncCallbackInfo = CreateModuleRemovableCallbackInfo(env);
-    if (asyncCallbackInfo == nullptr) {
-        return WrapVoidToJS(env);
-    }
-
-    napi_value ret = GetModuleRemovableWrap(env, info, asyncCallbackInfo);
-
-    if (ret == nullptr) {
-        APP_LOGE("%{public}s ret is nullptr", __func__);
-        delete asyncCallbackInfo;
-        asyncCallbackInfo = nullptr;
-        ret = WrapVoidToJS(env);
-    }
-    APP_LOGI("%{public}s end.", __func__);
-    return ret;
-}
-
-static bool InnerSetModuleUpgradeFlagExecute(napi_env env,
-    const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    }
-    auto result = iBundleMgr->SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
-    if (result != ERR_OK) {
-        APP_LOGE("InnerSetModuleUpgradeFlagExecute::SetModuleUpgradeFlag failed");
-        return false;
-    }
-    return true;
-}
-
-void SetModuleUpgradeFlagExecute(napi_env env, void *data)
-{
-    APP_LOGI("NAPI_SetModuleUpgradeFlag, worker pool thread execute.");
-    AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo = static_cast<AsyncModuleUpgradeFlagCallbackInfo *>(data);
-    if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("NAPI_SetModuleUpgradeFlag, asyncCallbackInfo == nullptr");
-        return;
-    }
-    asyncCallbackInfo->result = InnerSetModuleUpgradeFlagExecute(env, asyncCallbackInfo->bundleName,
-        asyncCallbackInfo->moduleName, asyncCallbackInfo->upgradeFlag);
-}
-
-void SetModuleUpgradeFlagAsyncComplete(napi_env env, napi_status status, void *data)
-{
-    APP_LOGI("NAPI_SetModuleUpgradeFlag, main event thread complete.");
-    AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo = static_cast<AsyncModuleUpgradeFlagCallbackInfo *>(data);
-    napi_value callback = nullptr;
-    napi_value undefined = nullptr;
-    napi_value result[ARGS_SIZE_THREE] = {nullptr};
-    napi_value callResult = nullptr;
-    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
-    if (asyncCallbackInfo->err) {
-        napi_create_int32(env, asyncCallbackInfo->err, &result[PARAM0]);
-    }
-
-    if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result[PARAM1]));
-    } else {
-        result[PARAM1] = WrapUndefinedToJS(env);
-    }
-
-    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-    NAPI_CALL_RETURN_VOID(env,
-        napi_call_function(env, undefined, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
-
-    if (asyncCallbackInfo->callback != nullptr) {
-        NAPI_CALL_RETURN_VOID(env, napi_delete_reference(env, asyncCallbackInfo->callback));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_delete_async_work(env, asyncCallbackInfo->asyncWork));
-    delete asyncCallbackInfo;
-    asyncCallbackInfo = nullptr;
-    APP_LOGI("NAPI_ModuleUpgradeFlag, main event thread complete end.");
-}
-
-void SetModuleUpgradeFlagPromiseComplete(napi_env env, napi_status status, void *data)
-{
-    APP_LOGI("NAPI_SetModuleUpgradeFlag, main event thread complete.");
-    AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo = static_cast<AsyncModuleUpgradeFlagCallbackInfo *>(data);
-    napi_value result = nullptr;
-    if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
-        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->result, &result));
-        napi_resolve_deferred(env, asyncCallbackInfo->deferred, result);
-    } else {
-        napi_create_int32(env, asyncCallbackInfo->err, &result);
-        napi_reject_deferred(env, asyncCallbackInfo->deferred, result);
-    }
-
-    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
-    delete asyncCallbackInfo;
-    asyncCallbackInfo = nullptr;
-    APP_LOGI("NAPI_SetModuleUpgradeFlag, main event thread complete end.");
-}
-
-napi_value SetModuleUpgradeFlagAsync(
-    napi_env env, napi_value *args, const size_t argCallback, AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo)
-{
-    APP_LOGI("%{public}s, asyncCallback.", __func__);
-    if (args == nullptr || asyncCallbackInfo == nullptr) {
-        APP_LOGE("%{public}s, param is nullptr.", __func__);
-        return nullptr;
-    }
-
-    napi_value resourceName = nullptr;
-    napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName);
-
-    napi_valuetype valuetype = napi_undefined;
-    NAPI_CALL(env, napi_typeof(env, args[argCallback], &valuetype));
-    if (valuetype == napi_function) {
-        NAPI_CALL(env, napi_create_reference(env, args[argCallback], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
-    } else {
-        return nullptr;
-    }
-
-    NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, SetModuleUpgradeFlagExecute,
-        SetModuleUpgradeFlagAsyncComplete, reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
-    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-    napi_value result = nullptr;
-    NAPI_CALL(env, napi_get_null(env, &result));
-    APP_LOGI("%{public}s, asyncCallback end.", __func__);
-    return result;
-}
-
-napi_value SetModuleUpgradeFlagPromise(napi_env env, AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo)
-{
-    APP_LOGI("%{public}s, promise.", __func__);
-    if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("%{public}s, param is nullptr.", __func__);
-        return nullptr;
-    }
-    napi_value resourceName = nullptr;
-    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
-    napi_deferred deferred;
-    napi_value promise = nullptr;
-    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
-    asyncCallbackInfo->deferred = deferred;
-
-    NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, SetModuleUpgradeFlagExecute,
-                                          SetModuleUpgradeFlagPromiseComplete,
-                                          reinterpret_cast<void*>(asyncCallbackInfo),
-                                          &asyncCallbackInfo->asyncWork));
-    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
-    APP_LOGI("%{public}s, promise end.", __func__);
-    return promise;
-}
-
-napi_value SetModuleUpgradeFlagWrap(
-    napi_env env, napi_callback_info info, AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo)
-{
-    if (asyncCallbackInfo == nullptr) {
-        return nullptr;
-    }
-    size_t argcAsync = ARGS_SIZE_FOUR;
-    const size_t argcPromise = ARGS_SIZE_THREE;
-    const size_t argCountWithAsync = argcPromise + ARGS_ASYNC_COUNT;
-    napi_value args[ARGS_MAX_COUNT] = {nullptr};
-    NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
-    if (argcAsync > argCountWithAsync) {
-        return nullptr;
-    }
-    napi_valuetype valueType = napi_undefined;
-    napi_typeof(env, args[PARAM0], &valueType);
-    if (valueType == napi_string) {
-        ParseString(env, asyncCallbackInfo->bundleName, args[PARAM0]);
-    } else {
-        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-        asyncCallbackInfo->errMssage = "type misMatch";
-    }
-    napi_valuetype secondValueType = napi_undefined;
-    napi_typeof(env, args[PARAM1], &secondValueType);
-    if (secondValueType == napi_string) {
-        ParseString(env, asyncCallbackInfo->moduleName, args[PARAM1]);
-    } else {
-        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-        asyncCallbackInfo->errMssage = "type misMatch";
-    }
-    napi_valuetype thirdValueType = napi_undefined;
-    napi_typeof(env, args[PARAM2], &thirdValueType);
-    if (thirdValueType == napi_number) {
-        ParseInt(env, asyncCallbackInfo->upgradeFlag,  args[PARAM2]);
-    } else {
-        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
-        asyncCallbackInfo->errMssage = "type misMatch";
-    }
-    if (asyncCallbackInfo->bundleName.empty() || asyncCallbackInfo->moduleName.empty()) {
-        asyncCallbackInfo->err = INVALID_PARAM;
-        asyncCallbackInfo->errMssage = "invalid param";
-    }
-    if (argcAsync > argcPromise) {
-        return SetModuleUpgradeFlagAsync(env, args, argcAsync - 1, asyncCallbackInfo);
-    } else {
-        return SetModuleUpgradeFlagPromise(env, asyncCallbackInfo);
-    }
-}
-
-AsyncModuleUpgradeFlagCallbackInfo *CreateModuleUpgradeFlagCallbackInfo(napi_env env)
-{
-    APP_LOGI("%{public}s called.", __func__);
-    AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo = new AsyncModuleUpgradeFlagCallbackInfo {
-        .env = env,
-        .asyncWork = nullptr,
-        .deferred = nullptr,
-    };
-
-    if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("%{public}s, asyncCallbackInfo is nullptr.", __func__);
-        return nullptr;
-    }
-
-    APP_LOGI("%{public}s end.", __func__);
-    return asyncCallbackInfo;
-}
-
-napi_value SetModuleUpgradeFlag(napi_env env, napi_callback_info info)
-{
-    APP_LOGI("NAPI_SetModuleUpgradeFlag start");
-    AsyncModuleUpgradeFlagCallbackInfo *asyncCallbackInfo = CreateModuleUpgradeFlagCallbackInfo(env);
-    if (asyncCallbackInfo == nullptr) {
-        return WrapVoidToJS(env);
-    }
-
-    napi_value ret = SetModuleUpgradeFlagWrap(env, info, asyncCallbackInfo);
-
-    if (ret == nullptr) {
-        APP_LOGE("%{public}s ret is nullptr", __func__);
-        delete asyncCallbackInfo;
-        asyncCallbackInfo = nullptr;
-        ret = WrapVoidToJS(env);
-    }
-    APP_LOGI("%{public}s end.", __func__);
-    return ret;
-}
-
 AsyncAbilityLabelCallbackInfo *CreateAbilityLabelCallbackInfo(napi_env env)
 {
     APP_LOGI("%{public}s called.", __func__);
@@ -8372,6 +8115,12 @@ NativeValue* JsBundleMgr::GetAbilityLabel(NativeEngine *engine, NativeCallbackIn
     return (me != nullptr) ? me->OnGetAbilityLabel(*engine, *info) : nullptr;
 }
 
+NativeValue* JsBundleMgr::SetModuleUpgradeFlag(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnSetModuleUpgradeFlag(*engine, *info) : nullptr;
+}
+
 NativeValue* JsBundleMgr::GetBundlePackInfo(NativeEngine *engine, NativeCallbackInfo *info)
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
@@ -8394,6 +8143,83 @@ NativeValue* JsBundleMgr::IsModuleRemovable(NativeEngine *engine, NativeCallback
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
     return (me != nullptr) ? me->OnIsModuleRemovable(*engine, *info) : nullptr;
+}
+
+static bool InnerSetModuleUpgradeFlagExecute(const std::string &bundleName,
+    const std::string &moduleName, int32_t upgradeFlag)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    auto result = iBundleMgr->SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
+    if (result != ERR_OK) {
+        APP_LOGE("InnerSetModuleUpgradeFlagExecute::SetModuleUpgradeFlag failed");
+        return false;
+    }
+    return true;
+}
+
+NativeValue* JsBundleMgr::OnSetModuleUpgradeFlag(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("OnSetModuleUpgradeFlag is called");
+
+    if (info.argc < ARGS_SIZE_THREE || info.argc > ARGS_SIZE_FOUR) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+
+    int32_t errCode = 0;
+    std::string bundleName = "";
+    std::string moduleName = "";
+    int32_t upgradeFlag;
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == 0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], bundleName);
+        } else if ((i == 1) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], moduleName);
+        } else if ((i == PARAM2) && (info.argv[i]->TypeOf() == NATIVE_NUMBER)) {
+            ConvertFromJsValue(engine, info.argv[i], upgradeFlag);
+        } else if ((i == PARAM3) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
+            break;
+        } else {
+            errCode = INVALID_PARAM;
+            APP_LOGE("type mismatch");
+            break;
+        }
+    }
+
+    struct OnSetModuleUpgradeFlagData {
+        bool result = false;
+    };
+    std::shared_ptr<OnSetModuleUpgradeFlagData> onSetModuleUpgradeFlagData
+        = std::make_shared<OnSetModuleUpgradeFlagData>();
+    if (onSetModuleUpgradeFlagData == nullptr) {
+        return engine.CreateUndefined();
+    }
+
+    auto execute = [errCode, bundleName, moduleName, upgradeFlag, data = onSetModuleUpgradeFlagData] () {
+        if (errCode != ERR_OK) {
+            return;
+        }
+        data->result = InnerSetModuleUpgradeFlagExecute(bundleName, moduleName, upgradeFlag);
+    };
+
+    auto complete = [errCode, data = onSetModuleUpgradeFlagData]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != 0) {
+            task.RejectWithCustomize(engine, CreateJsValue(engine, errCode), engine.CreateUndefined());
+            return;
+        }
+        task.ResolveWithCustomize(engine, engine.CreateUndefined(), CreateJsValue(engine, data->result));
+    };
+
+    auto lastParam = (info.argc == ARGS_SIZE_THREE) ? nullptr : info.argv[PARAM3];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnSetModuleUpgradeFlag",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
+    return result;
 }
 
 NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)

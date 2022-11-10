@@ -454,6 +454,23 @@ public:
         std::string moduleName = "";
         bool hasModuleName = false;
     };
+
+    struct JsGetBundlePackInfo {
+        std::string bundleName = "";
+        int32_t bundlePackFlag = 0;
+        BundlePackInfo bundlePackInfo;
+        bool ret = false;
+    };
+    struct JsGetPermissionDef {
+        std::string permissionName;
+        OHOS::AppExecFwk::PermissionDef permissionDef;
+        bool ret = false;
+    };
+    struct JsClearBundleCache {
+        std::string bundleName;
+        OHOS::sptr<CleanCacheCallback> cleanCacheCallback;
+        bool ret = false;
+    };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
@@ -468,6 +485,7 @@ public:
     static NativeValue* GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* SetModuleUpgradeFlag(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetBundlePackInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetDispatcherVersion(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* ClearBundleCache(NativeEngine *engine, NativeCallbackInfo *info);
@@ -475,6 +493,7 @@ public:
     std::string errMessage_;
 
 private:
+    NativeValue* OnSetModuleUpgradeFlag(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
