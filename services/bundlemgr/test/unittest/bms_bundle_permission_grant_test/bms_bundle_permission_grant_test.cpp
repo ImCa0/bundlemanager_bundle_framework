@@ -155,7 +155,7 @@ const std::shared_ptr<BundleDataMgr> BmsBundlePermissionGrantTest::GetBundleData
  * @tc.require: SR000GP3LF
  * @tc.desc: 1. system running normally
  *           2. install a hap with normal permission and normal apl
- *           3. install successed
+ *           3. install succeed
  */
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0100, Function | SmallTest | Level0)
 {
@@ -168,11 +168,11 @@ HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0100, Functi
 /**
  * @tc.number: BmsBundleAccessTokenIdTest
  * Function: Install
- * @tc.name: test install a hap with system_bacic/system_core permission and normal apl
+ * @tc.name: test install a hap with system_basic/system_core permission and normal apl
  * @tc.require: AR000GP3NU
  * @tc.desc: 1. system running normally
  *           2. install a hap, the request permission exists in acls
- *           3. install successed
+ *           3. install succeed
  */
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0300, Function | SmallTest | Level0)
 {
@@ -185,11 +185,11 @@ HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0300, Functi
 /**
  * @tc.number: BmsBundleAccessTokenIdTest
  * Function: Install
- * @tc.name: test install a hap with system_bacic/normal permission and system_basic apl
+ * @tc.name: test install a hap with system_basic/normal permission and system_basic apl
  * @tc.require: AR000GP3NU
  * @tc.desc: 1. system running normally
  *           2. install a hap
- *           3. install successed
+ *           3. install succeed
  */
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0400, Function | SmallTest | Level0)
 {
@@ -206,7 +206,7 @@ HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0400, Functi
  * @tc.require: AR000GP3NU
  * @tc.desc: 1. system running normally
  *           2. install a hap, the request permission exists in acls
- *           3. install successed
+ *           3. install succeed
  */
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0600, Function | SmallTest | Level0)
 {
@@ -223,7 +223,7 @@ HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0600, Functi
  * @tc.require: AR000GP3NU
  * @tc.desc: 1. system running normally
  *           2. install a hap
- *           3. install successed
+ *           3. install succeed
  */
 HWTEST_F(BmsBundlePermissionGrantTest, BmsBundlePermissionGrantTest_0700, Function | SmallTest | Level0)
 {
