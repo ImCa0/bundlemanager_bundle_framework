@@ -44,6 +44,7 @@ namespace OHOS {
 namespace AppExecFwk {
 bool BundleFileUtil::CheckFilePath(const std::string &bundlePath, std::string &realPath)
 {
+    APP_LOGI("CheckFilePath in");
     if (!CheckFileName(bundlePath)) {
         APP_LOGE("bundle file path invalid");
         return false;
@@ -51,7 +52,7 @@ bool BundleFileUtil::CheckFilePath(const std::string &bundlePath, std::string &r
     if (!CheckFileType(bundlePath, INSTALL_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, INSTALL_SHARED_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, QUICK_FIX_FILE_SUFFIX)) {
-        APP_LOGE("file is not hap or hqf");
+        APP_LOGE("file is not hap、hsl or hqf");
         return false;
     }
     if (!PathToRealPath(bundlePath, realPath)) {
