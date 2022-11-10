@@ -61,6 +61,22 @@ struct AsyncHandleBundleContext {
     std::string message;
 };
 
+static void ParseString(napi_env env, napi_value value, std::string& result)
+{
+    size_t size = 0;
+
+    if (napi_get_value_string_utf8(env, value, nullptr, NAPI_RETURN_ZERO, &size) != napi_ok) {
+        APP_LOGE("can not get string size");
+        return;
+    }
+
+    result.reserve(size + NAPI_RETURN_ONE);
+    result.resize(size);
+    if (napi_get_value_string_utf8(env, value, result.data(), (size + NAPI_RETURN_ONE), &size) != napi_ok) {
+        APP_LOGE("can not get string value");
+        return;
+    }
+}
 class JsLauncher {
 public:
     JsLauncher() = default;
@@ -627,6 +643,23 @@ static bool InnerGetAllLauncherAbilityInfos(uint32_t userId,
     return true;
 }
 
+static bool InnerJSGetAllLauncherAbilityInfos(napi_env env, uint32_t userId,
+    std::vector<OHOS::AppExecFwk::LauncherAbilityInfo> &launcherAbilityInfos)
+{
+    auto launcher = GetLauncherService();
+    if (launcher == nullptr) {
+        APP_LOGE("can not get launcher");
+        return false;
+    }
+
+    auto result = launcher->GetAllLauncherAbilityInfos(userId, launcherAbilityInfos);
+    if (!result) {
+        APP_LOGE("GetAllLauncherAbilityInfos call error");
+        return false;
+    }
+    return true;
+}
+
 static napi_value JSGetAllLauncherAbilityInfos(napi_env env, napi_callback_info info)
 {
     size_t argc = INDEX_TWO;
@@ -921,6 +954,7 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
         },
         reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
     napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
+}
 
 NativeValue* JsLauncher::GetAllLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
 {
