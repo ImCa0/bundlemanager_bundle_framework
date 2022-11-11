@@ -40,9 +40,9 @@ ohos_shared_library("innerbundlemanager") {
     defines += [ "BUNDLE_FRAMEWORK_LAUNCHER" ]
     sources += [
       "bundle_status_callback.cpp",
+      "js_bundle_status_callback.cpp",
       "js_launcher.cpp",
       "js_launcher_mgr.cpp",
-      "js_bundle_status_callback.cpp",
     ]
     external_deps += [
       "ability_base:want",
