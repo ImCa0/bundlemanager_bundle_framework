@@ -623,23 +623,6 @@ static bool InnerJSLauncherServiceOff()
     return true;
 }
 
-static bool InnerGetAllLauncherAbilityInfos(uint32_t userId,
-    std::vector<OHOS::AppExecFwk::LauncherAbilityInfo> &launcherAbilityInfos)
-{
-    auto launcher = GetLauncherService();
-    if (launcher == nullptr) {
-        APP_LOGE("can not get launcher");
-        return false;
-    }
-
-    auto result = launcher->GetAllLauncherAbilityInfos(userId, launcherAbilityInfos);
-    if (!result) {
-        APP_LOGE("GetAllLauncherAbilityInfos call error");
-        return false;
-    }
-    return true;
-}
-
 static bool InnerJSGetAllLauncherAbilityInfos(napi_env env, uint32_t userId,
     std::vector<OHOS::AppExecFwk::LauncherAbilityInfo> &launcherAbilityInfos)
 {
@@ -741,24 +724,6 @@ static napi_value JSGetAllLauncherAbilityInfos(napi_env env, napi_callback_info 
     napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
 
     return promise;
-}
-
-static bool InnerJSGetLauncherAbilityInfos(napi_env env, std::string& bundleName,
-    uint32_t userId, std::vector<OHOS::AppExecFwk::LauncherAbilityInfo>& launcherAbilityInfos)
-{
-    auto launcher = GetLauncherService();
-    if (launcher == nullptr) {
-        APP_LOGE("can not get launcher");
-        return false;
-    }
-
-    auto result = launcher->GetAbilityList(bundleName, userId, launcherAbilityInfos);
-    if (!result) {
-        APP_LOGE("GetAbilityList call error, bundlename is %{public}s, userId is %{public}d",
-            bundleName.c_str(), userId);
-        return false;
-    }
-    return true;
 }
 
 static bool InnerGetLauncherAbilityInfos(const std::string& bundleName,
