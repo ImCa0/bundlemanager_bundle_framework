@@ -113,7 +113,7 @@ private:
 
 void JsLauncher::Finalizer(NativeEngine *engine, void *data, void *hint)
 {
-    APP_LOGI("JsLauncher::Finalizer is called");
+    APP_LOGD("JsLauncher::Finalizer is called");
     std::unique_ptr<JsLauncher>(static_cast<JsLauncher*>(data));
 }
 
@@ -465,7 +465,6 @@ static void ParseShortcutInfo(napi_env env, napi_value result,
     return;
 }
 
-
 NativeValue* JsLauncher::CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo)
 {
     auto objContext = engine.CreateObject();
@@ -527,8 +526,7 @@ NativeValue* JsLauncher::CreateApplicationInfo(NativeEngine &engine, const Appli
     return objContext;
 }
 
-NativeValue* JsLauncher::CreateElementName(NativeEngine &engine,
-    const ElementName &elementName)
+NativeValue* JsLauncher::CreateElementName(NativeEngine &engine, const ElementName &elementName)
 {
     APP_LOGD("called CreateElementName");
     auto objContext = engine.CreateObject();
@@ -573,7 +571,7 @@ NativeValue* JsLauncher::CreateLauncherAbilityInfo(NativeEngine &engine, const L
 NativeValue* JsLauncher::CreateLauncherAbilityInfos(NativeEngine &engine,
     const std::vector<LauncherAbilityInfo> &infos)
 {
-    APP_LOGE("call CreateLauncherAbilityInfos");
+    APP_LOGD("call CreateLauncherAbilityInfos");
     NativeValue* arrayValue = engine.CreateArray(infos.size());
     NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
     uint32_t index = 0;

@@ -59,13 +59,13 @@ private:
 
 void JsLauncherUnsupported::Finalizer(NativeEngine *engine, void *data, void *hint)
 {
-    APP_LOGI("JsLauncherUnsupported::Finalizer is called");
+    APP_LOGD("JsLauncherUnsupported::Finalizer is called");
     std::unique_ptr<JsLauncherUnsupported>(static_cast<JsLauncherUnsupported*>(data));
 }
 
 NativeValue* JsLauncherUnsupportedInit(NativeEngine *engine, NativeValue *exports)
 {
-    APP_LOGE("JsLauncherUnsupportedInit is called");
+    APP_LOGD("JsLauncherUnsupportedInit is called");
     if (engine == nullptr || exports == nullptr) {
         APP_LOGE("Invalid input parameters");
         return nullptr;
