@@ -878,6 +878,10 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
         },
         reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
     napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
+    delete asyncCallbackInfo;
+    asyncCallbackInfo = nullptr;
+
+    return promise;
 }
 
 NativeValue* JsLauncher::GetLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
