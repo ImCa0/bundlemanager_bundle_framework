@@ -203,6 +203,8 @@ constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_VALUE = "value";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_FORM_CONFIG_ABILITY = "formConfigAbility";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_SRC = "src";
+constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_PREVIEWIMAGE = "previewImage";
+constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_CONTINUABLETYPE = "continuableType";
 // sub BUNDLE_MODULE_PROFILE_KEY_JS
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_PAGES = "pages";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_WINDOW = "window";

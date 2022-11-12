@@ -52,6 +52,8 @@ struct FormInfo : public Parcelable {
     std::vector<std::string> landscapeLayouts;
     std::vector<std::string> portraitLayouts;
     std::vector<FormCustomizeData> customizeDatas;
+    std::string previewImage;
+    FormContinuableType continuableType = FormContinuableType::UNDEFINED;
 
     FormInfo() = default;
     explicit FormInfo(const ExtensionAbilityInfo &abilityInfo, const ExtensionFormInfo &formInfo);

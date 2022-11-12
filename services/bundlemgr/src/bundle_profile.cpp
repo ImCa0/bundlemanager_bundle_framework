@@ -88,6 +88,11 @@ std::map<std::string, uint32_t> backgroundModeMap = {
     {KEY_SCREEN_FETCH, VALUE_SCREEN_FETCH}
 };
 
+const std::map<std::string, FormContinuableType> formContinuableTypeMap = {
+    {"shared", FormContinuableType::SHARED},
+    {"coordinated", FormContinuableType::COORDINATED}
+};
+
 struct Version {
     int32_t code = 0;
     std::string name;
@@ -211,6 +216,8 @@ struct Forms {
     bool formVisibleNotify = false;
     std::string jsComponentName;
     FormsMetaData metaData;
+    std::string previewImage;
+    std::string continuableType;
 };
 
 struct CustomizeData {
@@ -1081,6 +1088,22 @@ void from_json(const nlohmann::json &jsonObject, Forms &forms)
         BUNDLE_MODULE_PROFILE_KEY_META_DATA,
         forms.metaData,
         JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_FORMS_PREVIEWIMAGE,
+        forms.previewImage,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_FORMS_CONTINUABLETYPE,
+        forms.continuableType,
+        JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1960,6 +1983,16 @@ bool ConvertFormInfo(FormInfo &formInfo, const ProfileReader::Forms &form)
     formInfo.src = form.src;
     formInfo.window.autoDesignWidth = form.window.autoDesignWidth;
     formInfo.window.designWidth = form.window.designWidth;
+
+    if (formInfo.defaultFlag) {
+        formInfo.previewImage = form.previewImage;
+    }
+    auto continuableType = std::find_if(std::begin(ProfileReader::formContinuableTypeMap),
+        std::end(ProfileReader::formContinuableTypeMap),
+        [&form](const auto &item) { return item.first == form.continuableType; });
+    if (continuableType != ProfileReader::formContinuableTypeMap.end()) {
+        formInfo.continuableType = continuableType->second;
+    }
     return true;
 }
 
