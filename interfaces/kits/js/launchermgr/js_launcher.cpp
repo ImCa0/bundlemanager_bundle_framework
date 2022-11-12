@@ -776,7 +776,6 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, argv[i], &valueType);
         if ((i == 0) && (valueType == napi_string)) {
-            APP_LOGD("get bundleName string.");
             ParseString(env, argv[i], asyncCallbackInfo->bundleName);
         } else if ((i == INDEX_ONE) && (valueType == napi_function)) {
             napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callbackRef);
@@ -795,13 +794,11 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
     napi_value resource = nullptr;
     napi_create_string_utf8(env, "JSGetShortcutInfos", NAPI_AUTO_LENGTH, &resource);
 
-    APP_LOGD("1 bundleName is : %{public}s.", asyncCallbackInfo->bundleName.c_str());
     napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
             AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext*>(data);
             if (!asyncCallbackInfo->err) {
-                APP_LOGD("2 bundleName is : %{public}s.", asyncCallbackInfo->bundleName.c_str());
                 asyncCallbackInfo->ret = InnerJSGetShortcutInfos(asyncCallbackInfo->env,
                                                                  asyncCallbackInfo->bundleName,
                                                                  asyncCallbackInfo->shortcutInfos);
@@ -845,8 +842,6 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
         },
         reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
     napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-    delete asyncCallbackInfo;
-    asyncCallbackInfo = nullptr;
 
     return promise;
 }
