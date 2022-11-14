@@ -455,6 +455,12 @@ public:
         bool hasModuleName = false;
     };
 
+    struct JsGetBundlePackInfo {
+        std::string bundleName = "";
+        int32_t bundlePackFlag = 0;
+        BundlePackInfo bundlePackInfo;
+        bool ret = false;
+    };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
@@ -471,13 +477,10 @@ public:
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* QueryExtensionAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* SetDisposedStatus(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetDisposedStatus(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetBundlePackInfo(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
-    NativeValue* OnSetDisposedStatus(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnGetDisposedStatus(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
@@ -496,6 +499,7 @@ private:
         std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel);
     NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnQueryExtensionAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetBundlePackInfo(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
@@ -535,6 +539,22 @@ private:
     bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId);
     bool UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
         BundleOptions &options, bool unwarpBundleOptionsParamsResult);
+    NativeValue* CreateBundlePackInfo(NativeEngine &engine, const int32_t &flags, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreatePackages(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummary(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummaryApp(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummaryModules(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummaryModule(NativeEngine &engine, const PackageModule &moduleInfo);
+    NativeValue* CreateSummaryAppVersion(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateModulesApiVersion(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateDistro(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateAbility(NativeEngine &engine, const ModuleAbilityInfo &ability);
+    NativeValue* CreateFormsInfos(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms);
+    NativeValue* CreateFormsInfo(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms);
+    NativeValue* CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo form);
+    NativeValue* CreateExtensionAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateExtensionAbility(NativeEngine &engine, const ExtensionAbilities &extensionAbilitiy);
 };
 
 }  // namespace AppExecFwk

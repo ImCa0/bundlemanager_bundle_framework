@@ -78,11 +78,10 @@ static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
     BindNativeFunction(*engine, *object, "getNameForUid", moduleName, JsBundleMgr::GetNameForUid);
     BindNativeFunction(*engine, *object, "getAbilityInfo", moduleName, JsBundleMgr::GetAbilityInfo);
     BindNativeFunction(*engine, *object, "getAbilityLabel", moduleName, JsBundleMgr::GetAbilityLabel);
-    BindNativeFunction(*engine, *object, "setDisposedStatus", moduleName, JsBundleMgr::SetDisposedStatus);
-    BindNativeFunction(*engine, *object, "getDisposedStatus", moduleName, JsBundleMgr::GetDisposedStatus);
     BindNativeFunction(*engine, *object, "getAllBundleInfo", moduleName, JsBundleMgr::GetAllBundleInfo);
     BindNativeFunction(*engine, *object, "queryExtensionAbilityInfos", moduleName,
         JsBundleMgr::QueryExtensionAbilityInfos);
+    BindNativeFunction(*engine, *object, "getBundlePackInfo", moduleName, JsBundleMgr::GetBundlePackInfo);
     return exports;
 }
 
@@ -93,7 +92,6 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getApplicationInfoSync", GetApplicationInfoSync),
         DECLARE_NAPI_FUNCTION("getBundleInfos", GetBundleInfos),
         DECLARE_NAPI_FUNCTION("getBundleInfoSync", GetBundleInfoSync),
-        DECLARE_NAPI_FUNCTION("getBundlePackInfo", GetBundlePackInfo),
         DECLARE_NAPI_FUNCTION("getPermissionDef", GetPermissionDef),
         DECLARE_NAPI_FUNCTION("getDispatcherVersion", GetDispatcherVersion),
         DECLARE_NAPI_FUNCTION("queryAbilityByWant", QueryAbilityInfos),
@@ -103,6 +101,8 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("setAbilityEnabled", SetAbilityEnabled),
         DECLARE_NAPI_FUNCTION("isModuleRemovable", IsModuleRemovable),
         DECLARE_NAPI_FUNCTION("setModuleUpgradeFlag", SetModuleUpgradeFlag),
+        DECLARE_NAPI_FUNCTION("setDisposedStatus", SetDisposedStatus),
+        DECLARE_NAPI_FUNCTION("getDisposedStatus", GetDisposedStatus),
     };
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
 
