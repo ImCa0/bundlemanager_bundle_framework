@@ -490,6 +490,18 @@ void CommonFunc::ConvertElementName(napi_env env, napi_value elementInfo,
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &abilityName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, elementInfo, "abilityName", abilityName));
+
+    // wrap uri
+    napi_value uri;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetURI().c_str(), NAPI_AUTO_LENGTH, &uri));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, elementInfo, "uri", uri));
+
+    // wrap shortName
+    napi_value shortName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, "", NAPI_AUTO_LENGTH, &shortName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, elementInfo, "shortName", shortName));
 }
 
 ErrCode CommonFunc::ConvertErrCode(ErrCode nativeErrCode)
@@ -1385,7 +1397,7 @@ void CommonFunc::ConvertShortcutIntent(napi_env env,
     napi_value nTargetClass;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, shortcutIntent.targetClass.c_str(), NAPI_AUTO_LENGTH, &nTargetClass));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "targetClass", nTargetClass));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "targetAbility", nTargetClass));
 }
 
 void CommonFunc::ConvertShortCutInfo(napi_env env, const ShortcutInfo &shortcutInfo, napi_value value)
