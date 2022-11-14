@@ -3814,6 +3814,32 @@ const std::vector<PreInstallBundleInfo>& BundleDataMgr::GetAllPreInstallBundleIn
     return preInstallBundleInfos_;
 }
 
+bool BundleDataMgr::GetPreInstallBundleInfosOrderly(
+    std::set<PreInstallBundleInfo> &preInstallBundleInfos, bool containSingletonApp)
+{
+    std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
+    for (auto &preInfo : preInstallBundleInfos_) {
+        if (!containSingletonApp && CheckInstalledInDefaultUser(preInfo.GetBundleName())) {
+            continue;
+        }
+
+        preInfo.CalculateHapTotalSize();
+        preInstallBundleInfos.insert(preInfo);
+    }
+
+    return !preInstallBundleInfos.empty();
+}
+
+bool BundleDataMgr::CheckInstalledInDefaultUser(const std::string &bundleName)
+{
+    InnerBundleInfo innerBundleInfo;
+    if (!FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
+        return false;
+    }
+
+    return innerBundleInfo.HasInnerBundleUserInfo(Constants::DEFAULT_USERID);
+}
+
 bool BundleDataMgr::ImplicitQueryInfoByPriority(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo)
 {

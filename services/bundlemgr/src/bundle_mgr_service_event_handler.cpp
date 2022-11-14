@@ -794,6 +794,8 @@ void BMSEventHandler::ProcessScanDir(const std::string &dir, std::list<std::stri
 
 void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
 {
+    // Sort in descending order of install priority
+    std::map<int32_t, std::vector<PreScanInfo>, std::greater<int32_t>> taskMap;
     for (const auto &installInfo : installList_) {
         APP_LOGD("Inner process boot preBundle proFile install %{public}s", installInfo.ToString().c_str());
         if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
@@ -801,8 +803,67 @@ void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
             continue;
         }
 
-        ProcessSystemBundleInstall(
-            installInfo, Constants::AppType::SYSTEM_APP, userId);
+        taskMap[installInfo.priority].emplace_back(installInfo);
+    }
+
+    if (taskMap.size() <= 0) {
+        APP_LOGE("taskMap is empty.");
+        return;
+    }
+
+    AddTasks(taskMap, userId);
+}
+
+void BMSEventHandler::AddTasks(
+    const std::map<int32_t, std::vector<PreScanInfo>, std::greater<int32_t>> &taskMap, int32_t userId)
+{
+    for (const auto &tasks : taskMap) {
+        AddTaskParallel(tasks.first, tasks.second, userId);
+    }
+}
+
+void BMSEventHandler::AddTaskParallel(
+    int32_t taskPriority, const std::vector<PreScanInfo> &tasks, int32_t userId)
+{
+    int32_t taskTotalNum = static_cast<int32_t>(tasks.size());
+    if (taskTotalNum <= 0) {
+        APP_LOGE("The number of tasks is empty.");
+        return;
+    }
+
+    auto bundleMgrService = DelayedSingleton<BundleMgrService>::GetInstance();
+    if (bundleMgrService == nullptr) {
+        APP_LOGE("bundleMgrService is nullptr");
+        return;
+    }
+
+    ThreadPool &installersPool = bundleMgrService->GetThreadPool();
+    size_t threadsNum = installersPool.GetThreadsNum();
+    std::atomic_uint taskEndNum = 0;
+    std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
+    for (const auto &installInfo : tasks) {
+        if (installersPool.GetCurTaskNum() >= threadsNum) {
+            BMSEventHandler::ProcessSystemBundleInstall(installInfo, Constants::AppType::SYSTEM_APP, userId);
+            taskEndNum++;
+            continue;
+        }
+
+        auto task = [installInfo, userId, taskTotalNum, &taskEndNum, &bundlePromise]() {
+            BMSEventHandler::ProcessSystemBundleInstall(installInfo, Constants::AppType::SYSTEM_APP, userId);
+            taskEndNum++;
+            if (bundlePromise && static_cast<int32_t>(taskEndNum) >= taskTotalNum) {
+                bundlePromise->NotifyAllTasksExecuteFinished();
+                APP_LOGI("All tasks has executed and notify promise in priority(%{public}d).",
+                    installInfo.priority);
+            }
+        };
+
+        installersPool.AddTask(task);
+    }
+
+    if (static_cast<int32_t>(taskEndNum) < taskTotalNum) {
+        bundlePromise->WaitForAllTasksExecute();
+        APP_LOGI("Wait for all tasks execute in priority(%{public}d).", taskPriority);
     }
 }
 

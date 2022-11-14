@@ -68,14 +68,21 @@ void BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
 {
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
-    APP_LOGD("CreateNewUser user(%{public}d) start.", userId);
+    APP_LOGI("CreateNewUser user(%{public}d) start.", userId);
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+        APP_LOGE("install permission denied");
+        return;
+    }
+
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     CheckInitialUser();
     BeforeCreateNewUser(userId);
     OnCreateNewUser(userId);
-    AfterCreateNewUser(userId);
+    std::async(std::launch::async, [this, userId] {
+        AfterCreateNewUser(userId);
+    });
     EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
-    APP_LOGD("CreateNewUser end userId: (%{public}d)", userId);
+    APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
 }
 
 void BundleUserMgrHostImpl::BeforeCreateNewUser(int32_t userId)
@@ -106,13 +113,21 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
 
     dataMgr->AddUserId(userId);
     // Scan preset applications and parse package information.
-    std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
+    EventReport::SendComponentStateSysEvent("djc-start 0", std::to_string(BundleUtil::GetCurrentTimeMs()), userId, true, false);
+    std::set<PreInstallBundleInfo> preInstallBundleInfos;
+    if (!dataMgr->GetPreInstallBundleInfosOrderly(preInstallBundleInfos, false)) {
+        APP_LOGE("Get preInstallBundleInfos orderly failed when create user %{public}d.", userId);
+        return;
+    }
+
     g_installedHapNum = 0;
     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
     int32_t totalHapNum = static_cast<int32_t>(preInstallBundleInfos.size());
 
     // Read apps installed by other users that are visible to all users
+    EventReport::SendComponentStateSysEvent("djc-start 1", std::to_string(BundleUtil::GetCurrentTimeMs()), userId, true, false);
     for (const auto &info : preInstallBundleInfos) {
+        APP_LOGI("----------------bundle %{public}s.", info.GetBundleName().c_str());
         InstallParam installParam;
         installParam.userId = userId;
         installParam.isPreInstallApp = true;
@@ -126,6 +141,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
     if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
         bundlePromise->WaitForAllTasksExecute();
     }
+    EventReport::SendComponentStateSysEvent("djc-end", std::to_string(BundleUtil::GetCurrentTimeMs()), userId, true, false);
 }
 
 void BundleUserMgrHostImpl::AfterCreateNewUser(int32_t userId)

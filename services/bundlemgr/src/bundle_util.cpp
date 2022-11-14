@@ -558,5 +558,16 @@ bool BundleUtil::EndWith(const std::string &source, const std::string &suffix)
     std::string suffixStr = source.substr(position);
     return suffixStr == suffix;
 }
+
+int64_t BundleUtil::CalculateFileSize(const std::string &bundlePath)
+{
+    struct stat fileInfo = { 0 };
+    if (stat(bundlePath.c_str(), &fileInfo) != 0) {
+        APP_LOGE("call stat error");
+        return 0;
+    }
+
+    return static_cast<int64_t>(fileInfo.st_size);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -789,6 +789,12 @@ public:
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
     void NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const;
+
+    // Only allowed to take effect after create default user.
+    bool GetPreInstallBundleInfosOrderly(
+        std::set<PreInstallBundleInfo> &preInstallBundleInfos, bool containSingletonApp);
+    bool CheckInstalledInDefaultUser(const std::string &bundleName);
+
 private:
     /**
      * @brief Init transferStates.

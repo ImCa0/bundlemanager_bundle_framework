@@ -88,6 +88,7 @@ struct PreScanInfo {
     std::string bundleDir;
     bool removable = true;
     int32_t priority = 0;
+    int64_t totalSize = 0;
 
     bool operator < (const PreScanInfo &preScanInfo) const
     {
@@ -95,7 +96,11 @@ struct PreScanInfo {
             return false;
         }
 
-        return priority >= preScanInfo.priority;
+        if (priority != preScanInfo.priority) {
+            return priority > preScanInfo.priority;
+        }
+
+        return totalSize >= preScanInfo.totalSize;
     }
 
     friend bool operator == (const PreScanInfo& oldPreScanInfo, const PreScanInfo& newPreScanInfo)
@@ -108,6 +113,7 @@ struct PreScanInfo {
         bundleDir.clear();
         removable = true;
         priority = 0;
+        totalSize = 0;
     }
 
     std::string ToString() const

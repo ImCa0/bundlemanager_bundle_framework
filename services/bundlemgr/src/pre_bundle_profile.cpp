@@ -15,7 +15,11 @@
 
 #include "pre_bundle_profile.h"
 
+#include <sys/stat.h>
+#include <sys/statfs.h>
+
 #include "app_log_wrapper.h"
+#include "bundle_util.h"
 #include "string_ex.h"
 
 namespace OHOS {
@@ -46,6 +50,36 @@ const std::string ALLOW_ABILITY_PRIORITY_QUERIED = "allowAbilityPriorityQueried"
 const std::string ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "allowAbilityExcludeFromMissions";
 const std::string ALLOW_APP_USE_PRIVILEGE_EXTENSION = "allowAppUsePrivilegeExtension";
 const std::string ALLOW_FORM_VISIBLE_NOTIFY = "allowFormVisibleNotify";
+
+namespace {
+int64_t CalculateBundleDirChildrenSize(const std::string &bundleDir)
+{
+    int64_t totalSize = 0;
+    struct stat s = { 0 };
+    int ret = stat(bundleDir.c_str(), &s);
+    if (ret != 0) {
+        APP_LOGW("stat file(%{public}s) failed with ret = %{public}d", bundleDir.c_str(), ret);
+        return totalSize;
+    }
+
+    std::vector<std::string> realPaths;
+    if (s.st_mode & S_IFREG) {
+        // It is a file
+        realPaths.emplace_back(bundleDir);
+    } else if (s.st_mode & S_IFDIR) {
+        // it is a direction
+        if (!BundleUtil::GetHapFilesFromBundlePath(bundleDir, realPaths)) {
+            return totalSize;
+        }
+    }
+
+    for (const auto &hapPath : realPaths) {
+        totalSize += BundleUtil::CalculateFileSize(hapPath);
+    }
+
+    return totalSize;
+}
+}
 }
 
 ErrCode PreBundleProfile::TransformTo(
@@ -115,6 +149,11 @@ ErrCode PreBundleProfile::TransformTo(
             scanInfos.erase(iter);
         }
 
+        preScanInfo.totalSize = CalculateBundleDirChildrenSize(preScanInfo.bundleDir);
+        if (preScanInfo.totalSize <= 0) {
+            APP_LOGW("BundleDir(%{public}s) is empty", preScanInfo.bundleDir.c_str());
+            continue;
+        }
         scanInfos.insert(preScanInfo);
     }
 
