@@ -38,8 +38,9 @@ ErrCode DefaultAppHostImpl::IsDefaultApplication(const std::string& type, bool& 
     }
     if (!extractor.ExtractFileMmap("resources/base/profile/hello.txt", "/data/world.txt")) {
         APP_LOGE("extreme ExtractFileMmap failed");
+    } else {
+        APP_LOGE("extreme ExtractFileMmap success");
     }
-    APP_LOGE("extreme ExtractFileMmap success");
     return ERR_OK;
 }
 

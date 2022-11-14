@@ -486,7 +486,7 @@ bool ZipFile::UnzipWithStoreMmap(const ZipEntry &zipEntry, const uint16_t extraS
         APP_LOGE("extreme mmap error msg %{public}s", strerror(errno));
         return false;
     }
-    dest.write(reinterpret_cast<char *>(reinterpret_cast<uint8_t *>(ptr) + adjOffset), zipEntry.compressedSize);
+    dest.write(reinterpret_cast<char *>(reinterpret_cast<uint8_t *>(ptr) + adjust), zipEntry.compressedSize);
     int32_t re = munmap(ptr, len);
     if (re != 0) {
         APP_LOGE("extreme munmap failed");
