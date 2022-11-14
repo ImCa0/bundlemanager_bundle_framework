@@ -1385,7 +1385,7 @@ void CommonFunc::ConvertShortcutIntent(napi_env env,
     napi_value nTargetClass;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, shortcutIntent.targetClass.c_str(), NAPI_AUTO_LENGTH, &nTargetClass));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "targetClass", nTargetClass));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "targetAbility", nTargetClass));
 }
 
 void CommonFunc::ConvertShortCutInfo(napi_env env, const ShortcutInfo &shortcutInfo, napi_value value)
