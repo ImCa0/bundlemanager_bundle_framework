@@ -38,6 +38,7 @@ public:
      * @return Returns true if the file extracted successfully; returns false otherwise.
      */
     bool ExtractByName(const std::string &fileName, std::ostream &dest) const;
+    bool ExtractByNameMmap(const std::string &fileName, std::ostream &dest) const;
     /**
      * @brief Extract to dest path on filesystem.
      * @param fileName Indicates the file name.
@@ -45,6 +46,8 @@ public:
      * @return Returns true if the file extracted to filesystem successfully; returns false otherwise.
      */
     bool ExtractFile(const std::string &fileName, const std::string &targetPath) const;
+
+    bool ExtractFileMmap(const std::string &fileName, const std::string &targetPath) const;
     /**
      * @brief Get all file names in a hap file.
      * @param fileName Indicates the obtained file names in hap.
