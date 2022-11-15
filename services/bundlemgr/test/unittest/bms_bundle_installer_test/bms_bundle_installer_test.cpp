@@ -77,6 +77,7 @@ public:
     void SetUp();
     void TearDown();
     bool InstallSystemBundle(const std::string &filePath) const;
+    bool OTAInstallSystemBundle(const std::string &filePath) const;
     ErrCode InstallThirdPartyBundle(const std::string &filePath) const;
     ErrCode UpdateThirdPartyBundle(const std::string &filePath) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
@@ -112,6 +113,21 @@ bool BmsBundleInstallerTest::InstallSystemBundle(const std::string &filePath) co
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
     return installer->InstallSystemBundle(filePath, installParam, Constants::AppType::SYSTEM_APP);
+}
+
+bool BmsBundleInstallerTest::OTAInstallSystemBundle(const std::string &filePath) const
+{
+    auto installer = std::make_unique<SystemBundleInstaller>();
+    std::vector<std::string> filePaths;
+    filePaths.push_back(filePath);
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.isPreInstallApp = true;
+    installParam.noSkipsKill = false;
+    installParam.needSendEvent = false;
+    installParam.needSavePreInstallInfo = true;
+    installParam.copyHapToInstallPath = false;
+    return installer->OTAInstallSystemBundle(filePaths, installParam, Constants::AppType::SYSTEM_APP);
 }
 
 ErrCode BmsBundleInstallerTest::InstallThirdPartyBundle(const std::string &filePath) const
