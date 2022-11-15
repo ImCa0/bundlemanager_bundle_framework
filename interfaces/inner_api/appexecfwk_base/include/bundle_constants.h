@@ -67,6 +67,8 @@ constexpr const char* SANDBOX_DATA_PATH = "/data/storage/el2/base";
 constexpr const char* REAL_DATA_PATH = "/data/app/el2";
 constexpr const char* STREAM_INSTALL_PATH = "stream_install";
 constexpr const char* QUICK_FIX_PATH = "quick_fix";
+constexpr const char* DEVICE_TYPE_OF_DEFAULT = "default";
+constexpr const char* DEVICE_TYPE_OF_PHONE = "phone";
 const std::vector<std::string> BUNDLE_EL = {"el1", "el2"};
 const std::vector<std::string> BUNDLE_DATA_DIR = {
     "/cache",
@@ -288,6 +290,7 @@ constexpr const char* CHARACTER_PRIVATE_SYSCAP = "privatesyscap";
 
 // thread pool
 constexpr int32_t MAX_TASK_NUMBER = 10;
+constexpr const char* RELATIVE_PATH = "../";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

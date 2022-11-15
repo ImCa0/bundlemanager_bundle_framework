@@ -1543,18 +1543,22 @@ std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfoV9(
 ErrCode InnerBundleInfo::FindAbilityInfo(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, AbilityInfo &info) const
 {
+    bool isModuleFind = false;
     for (const auto &ability : baseAbilityInfos_) {
         auto abilityInfo = ability.second;
         if ((abilityInfo.bundleName == bundleName) && (abilityInfo.moduleName == moduleName)) {
+            isModuleFind = true;
             if (abilityInfo.name == abilityName) {
                 info = abilityInfo;
                 return ERR_OK;
-            } else {
-                return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
             }
         }
     }
-    return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
+    if (isModuleFind) {
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    } else {
+        return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
+    }
 }
 
 std::optional<std::vector<AbilityInfo>> InnerBundleInfo::FindAbilityInfos(
@@ -3035,6 +3039,17 @@ bool InnerBundleInfo::IsLibIsolated(const std::string &moduleName) const
     }
 
     return moduleInfo->isLibIsolated;
+}
+
+std::vector<std::string> InnerBundleInfo::GetDeviceType(const std::string &packageName) const
+{
+    std::vector<std::string> moduleVec;
+    auto it = innerModuleInfos_.find(packageName);
+    if (it == innerModuleInfos_.end()) {
+        APP_LOGW("%{public}s is not existed", packageName.c_str());
+        return moduleVec;
+    }
+    return innerModuleInfos_.at(packageName).deviceTypes;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

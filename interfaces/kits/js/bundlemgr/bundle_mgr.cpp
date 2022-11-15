@@ -59,6 +59,7 @@ constexpr int32_t PARAM0 = 0;
 constexpr int32_t PARAM1 = 1;
 constexpr int32_t PARAM2 = 2;
 constexpr int32_t PARAM3 = 3;
+constexpr int32_t PARAM4 = 4;
 constexpr int32_t NAPI_RETURN_FAILED = -1;
 constexpr int32_t NAPI_RETURN_ZERO = 0;
 constexpr int32_t NAPI_RETURN_ONE = 1;
@@ -3148,6 +3149,10 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
         APP_LOGE("install invalid path");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID;
         installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
+    } else if (res == ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT) {
+        APP_LOGE("install invalid path");
+        installResult.resultCode = IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT;
+        installResult.resultMsg = "STATUS_FAILED_NO_SPACE_LEFT";
     } else {
         installResult.resultCode = callback->GetResultCode();
         APP_LOGD("InnerInstall resultCode %{public}d", installResult.resultCode);
@@ -3383,10 +3388,6 @@ static bool ParseUserId(napi_env env, napi_value args, int32_t &userId)
 
         userId = Constants::UNSPECIFIED_USERID;
         NAPI_CALL_BASE(env, napi_get_value_int32(env, property, &userId), false);
-        if (userId < Constants::DEFAULT_USERID) {
-            APP_LOGE("param userId(%{public}d) is invalid.", userId);
-            return false;
-        }
     }
     return true;
 }
@@ -3538,6 +3539,7 @@ static void ConvertInstallResult(InstallResult &installResult)
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_DOWNGRADE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_INCONSISTENT_SIGNATURE):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DEVICE_TYPE_NOT_SUPPORTED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE_INCOMPATIBLE";
             break;
@@ -7784,7 +7786,7 @@ NativeValue* JsBundleMgr::CreateExtensionInfo(NativeEngine &engine, const Extens
         CreateJsValue(engine, static_cast<int32_t>(extensionInfo.type)));
     object->SetProperty("permissions", CreateNativeArray(engine, extensionInfo.permissions));
     object->SetProperty("applicationInfo", CreateAppInfo(engine, extensionInfo.applicationInfo));
-    object->SetProperty("metaData", CreateInnerMetaDatas(engine, extensionInfo.metadata));
+    object->SetProperty("metadata", CreateInnerMetaDatas(engine, extensionInfo.metadata));
     object->SetProperty("enabled", CreateJsValue(engine, extensionInfo.enabled));
     object->SetProperty("readPermission", CreateJsValue(engine, extensionInfo.readPermission));
     object->SetProperty("writePermission", CreateJsValue(engine, extensionInfo.writePermission));
@@ -8143,9 +8145,8 @@ bool JsBundleMgr::UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInf
     return flagCall;
 }
 
-
-bool JsBundleMgr::UnwarpBundleOptionsParams(
-    NativeEngine &engine, NativeCallbackInfo &info, BundleOptions &options, bool &result)
+bool JsBundleMgr::UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
+    BundleOptions &options, bool result)
 {
     bool flagCall = true;
     auto env = reinterpret_cast<napi_env>(&engine);
@@ -8161,6 +8162,87 @@ bool JsBundleMgr::UnwarpBundleOptionsParams(
     }
 
     return flagCall;
+}
+
+bool JsBundleMgr::UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
+{
+    bool flagCall = true;
+    if (info.argc == ARGS_SIZE_THREE && info.argv[PARAM2]->TypeOf() == NATIVE_NUMBER) {
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_FOUR && info.argv[PARAM3]->TypeOf() == NATIVE_NUMBER) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM3], userId)) {
+            APP_LOGE("input params string error");
+        }
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_FIVE) {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM3], userId)) {
+            APP_LOGE("input params string error");
+        }
+    }
+
+    return flagCall;
+}
+
+static bool InnerGetBundleInfo(
+    const std::string &bundleName, int32_t flags, BundleOptions bundleOptions, BundleInfo &bundleInfo)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
+    if (!ret) {
+        APP_LOGE("bundleInfo is not find");
+    }
+    return ret;
+}
+
+NativeValue* JsBundleMgr::UnwarpQueryAbilityInfolastParams(NativeCallbackInfo &info)
+{
+    if (info.argc == ARGS_SIZE_THREE) {
+        if (info.argv[PARAM2]->TypeOf() == NATIVE_FUNCTION) {
+            return info.argv[PARAM2];
+        } else {
+            return nullptr;
+        }
+    }
+    if (info.argc == ARGS_SIZE_FOUR) {
+        return info.argv[PARAM3];
+    }
+    return nullptr;
+}
+
+static bool InnerGetBundleInfos(int32_t flags, int32_t userId, std::vector<OHOS::AppExecFwk::BundleInfo> &bundleInfos)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    return iBundleMgr->GetBundleInfos(flags, bundleInfos, userId);
+}
+
+static bool InnerQueryExtensionInfo(const OHOS::AppExecFwk::Want want, const int32_t extensionType,
+    const int32_t flags, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+    APP_LOGD("action:%{public}s, uri:%{private}s, type:%{public}s, flags:%{public}d",
+        want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str(), flags);
+
+    if (extensionType == static_cast<int32_t>(ExtensionAbilityType::UNSPECIFIED)) {
+        APP_LOGD("query extensionAbilityInfo without type");
+        return iBundleMgr->QueryExtensionAbilityInfos(want, flags, userId, extensionInfos);
+    } else {
+        auto type = static_cast<ExtensionAbilityType>(extensionType);
+        APP_LOGD("query extensionAbilityInfo with type");
+        return iBundleMgr->QueryExtensionAbilityInfos(want, type, flags, userId, extensionInfos);
+    }
 }
 
 void JsBundleMgr::Finalizer(NativeEngine *engine, void *data, void *hint)
@@ -8204,6 +8286,60 @@ NativeValue* JsBundleMgr::IsApplicationEnabled(NativeEngine *engine, NativeCallb
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
     return (me != nullptr) ? me->OnIsApplicationEnabled(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetBundleInfo(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetBundleInfo(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetAbilityIcon(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetAbilityIcon(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetProfileByAbility(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetProfile(*engine, *info, ProfileType::ABILITY_PROFILE) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetProfileByExtensionAbility(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetProfile(*engine, *info, ProfileType::EXTENSION_PROFILE) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetNameForUid(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetAbilityInfo(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetAbilityLabel(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::QueryExtensionAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnQueryExtensionAbilityInfos(*engine, *info) : nullptr;
+}
+
+NativeValue* JsBundleMgr::GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetAllBundleInfo(*engine, *info) : nullptr;
 }
 
 NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)
@@ -8449,6 +8585,599 @@ NativeValue* JsBundleMgr::OnIsApplicationEnabled(NativeEngine &engine, NativeCal
     NativeValue* result = nullptr;
     AsyncTask::Schedule("JsBundleMgr::OnIsApplicationEnabled",
         engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnGetBundleInfo(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    if (info.argc > ARGS_SIZE_FOUR || info.argc < ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
+        APP_LOGE("input params is not string!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+    std::string bundleName("");
+    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    if (info.argv[PARAM1]->TypeOf() != NATIVE_NUMBER) {
+        APP_LOGE("input params is not number!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+    int32_t bundleFlags = 0;
+    if (!ConvertFromJsValue(engine, info.argv[PARAM1], bundleFlags)) {
+        APP_LOGE("conversion failed!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+
+    BundleOptions options;
+    bool unwarpBundleOptionsParamsResult = true; 
+    bool flagCall = UnwarpBundleOptionsParams(engine, info, options, unwarpBundleOptionsParamsResult);
+    if (!unwarpBundleOptionsParamsResult) {
+        APP_LOGE("UnwarpBundleOptionsParams failed!");
+        errCode = PARAM_TYPE_ERROR;
+    }
+    auto complete = [obj = this, bundleName, bundleFlags, options, errCode](
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        std::string getBundleInfoErrData;
+        if (errCode != ERR_OK) {
+            getBundleInfoErrData = "type mismatch";
+            task.RejectWithMessage(engine, CreateJsValue(engine, errCode),
+                CreateJsValue(engine, getBundleInfoErrData));
+            return;
+        }
+        BundleInfo bundleInfo;
+        std::string name(bundleName);
+        auto ret = InnerGetBundleInfo(name, bundleFlags, options, bundleInfo);
+        if (!ret) {
+            task.RejectWithMessage(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
+            return;
+        }
+        task.ResolveWithErr(engine, obj->CreateBundleInfo(engine, bundleInfo));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = flagCall ? ((info.argc == ARGS_SIZE_THREE) ? info.argv[PARAM2] : info.argv[PARAM3]) : nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetBundleInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
+    return result;
+}
+
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+int32_t JsBundleMgr::InitGetAbilityIcon (NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+    std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon)
+{
+    int32_t errorCode = NAPI_ERR_NO_ERROR;
+    if (abilityIcon == nullptr) {
+        errMessage = "Get an empty pointer.";
+        return INVALID_PARAM;
+    }
+    abilityIcon->hasModuleName = false;
+    if (info.argv[info.argc-1]->TypeOf() == NATIVE_FUNCTION) {
+        abilityIcon->hasModuleName = (info.argc == ARGS_SIZE_FOUR) ? true : false;
+    } else {
+        abilityIcon->hasModuleName = (info.argc == ARGS_SIZE_THREE) ? true : false;
+    }
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == PARAM0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], abilityIcon->bundleName);
+        } else if ((i == PARAM1) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            if (abilityIcon->hasModuleName) {
+                ConvertFromJsValue(engine, info.argv[i], abilityIcon->moduleName);
+            } else {
+                ConvertFromJsValue(engine, info.argv[i], abilityIcon->abilityName);
+            }
+        } else if ((i == PARAM2) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], abilityIcon->abilityName);
+        } else if (((i == PARAM2) || (i == PARAM3)) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
+            lastParam = info.argv[i];
+        } else {
+            errMessage = "type misMatch";
+            errorCode = INVALID_PARAM;
+        }
+    }
+    return errorCode;
+}
+
+static std::shared_ptr<Media::PixelMap> ExecuteGetAbilityIcon(NativeEngine &engine, const std::string &bundleName,
+    const std::string &moduleName, const std::string &abilityName, bool hasModuleName)
+{
+    if (bundleName.empty() || abilityName.empty()) {
+        APP_LOGE("bundleName or abilityName is invalid param");
+        return nullptr;
+    }
+    BundleGraphicsClient client;
+    if (hasModuleName && moduleName.empty()) {
+        APP_LOGE("moduleName is invalid param");
+        return nullptr;
+    }
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    ErrCode ret = client.GetAbilityPixelMapIcon(bundleName, moduleName, abilityName, pixelMap);
+    if (ret != ERR_OK) {
+        return nullptr;
+    }
+    return pixelMap;
+}
+
+NativeValue* JsBundleMgr::OnGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    auto errorVal = std::make_shared<int32_t>(NAPI_ERR_NO_ERROR);
+    std::shared_ptr<JsAbilityIcon> abilityIcon = std::make_shared<JsAbilityIcon>();
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FOUR) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    NativeValue *lastParam = nullptr;
+    *errorVal = InitGetAbilityIcon(engine, info, lastParam, errMessage_, abilityIcon);
+    auto complete = [obj = this, value = errorVal, info = abilityIcon]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
+            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
+            *value = (info == nullptr) ? INVALID_PARAM : *value;
+            task.RejectWithMessage(engine, CreateJsValue(engine, *value), CreateJsValue(engine, obj->errMessage_));
+            return;
+        }
+        std::shared_ptr<Media::PixelMap> pixelMap;
+        pixelMap = ExecuteGetAbilityIcon(engine, info->bundleName,
+            info->moduleName, info->abilityName, info->hasModuleName);
+        if (!pixelMap) {
+            obj->errMessage_ = "get pixelMap failed.";
+            task.RejectWithMessage(engine, CreateJsValue(engine, OPERATION_FAILED),
+                CreateJsValue(engine, obj->errMessage_));
+            return;
+        }
+        napi_value exports = nullptr;
+        auto env = reinterpret_cast<napi_env>(&engine);
+        Media::PixelMapNapi::Init(env, exports);
+        NativeValue *ret = reinterpret_cast<NativeValue*>(
+            Media::PixelMapNapi::CreatePixelMap(env, pixelMap));
+        task.ResolveWithErr(engine, ret);
+    };
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetAbilityIcon",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+#else
+NativeValue* JsBundleMgr::OnGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    auto errorVal = std::make_shared<int32_t>(NAPI_ERR_NO_ERROR);
+    NativeValue *lastParam = nullptr;
+    if (info.argc >PARAM0) {
+        if (info.argv[info.argc - PARAM1]->TypeOf() == NATIVE_FUNCTION) {
+            lastParam = info.argv[info.argc - PARAM1];
+        }
+    }
+    auto complete = []
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+            task.RejectWithMessage(engine, CreateJsError(engine, CreateJsValue(engine, UNSUPPORTED_FEATURE_ERRCODE),
+                CreateJsValue(engine, UNSUPPORTED_FEATURE_MESSAGE.c_str())));
+        };
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetAbilityIcon",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+#endif
+
+NativeValue* JsBundleMgr::OnGetProfile(
+    NativeEngine &engine, NativeCallbackInfo &info, const ProfileType &profileType)
+{
+    APP_LOGD("%{public}s called.", __FUNCTION__);
+    auto env = reinterpret_cast<napi_env>(&engine);
+    std::shared_ptr<AsyncGetProfileInfo> callbackPtr = std::make_shared<AsyncGetProfileInfo>(env);
+    if (callbackPtr == nullptr) {
+        APP_LOGE("GetProfile failed due to null callbackPtr.");
+        return engine.CreateUndefined();
+    }
+    callbackPtr->type = profileType;
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FOUR) {
+        APP_LOGE("Input params count error.");
+        callbackPtr->errCode = PARAM_TYPE_ERROR;
+    }
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == PARAM0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            if (!ConvertFromJsValue(engine, info.argv[i], callbackPtr->moduleName)) {
+                APP_LOGE("ConvertFromJsValue failed.");
+            }
+        } else if ((i == PARAM1) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            if (!ConvertFromJsValue(engine, info.argv[i], callbackPtr->abilityName)) {
+                APP_LOGE("ConvertFromJsValue failed.");
+            }
+        } else if ((i == PARAM2) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            if (!ConvertFromJsValue(engine, info.argv[i], callbackPtr->metadataName)) {
+                APP_LOGE("ConvertFromJsValue failed.");
+            }
+        } else if ((i == PARAM3) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
+            APP_LOGD("Last param is function.");
+        } else {
+            APP_LOGE("Convert param is error.");
+            callbackPtr->errCode = PARAM_TYPE_ERROR;
+        }
+    }
+
+    APP_LOGD("GetProfile finish to parse arguments with errCode %{public}d", callbackPtr->errCode);
+    auto complete = [obj = this, asyncInfo = callbackPtr] (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        auto errCode = asyncInfo->errCode;
+        std::string getProfileErrData;
+        if (errCode != 0) {
+            getProfileErrData = "type mismatch";
+            task.RejectWithMessage(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, getProfileErrData));
+            return;
+        }
+        napi_env env = nullptr;
+        auto ret = InnerGetProfile(env, *asyncInfo);
+        if (!ret) {
+            getProfileErrData = "GetProfile failed";
+            task.RejectWithMessage(engine, CreateJsValue(engine, 1), CreateJsValue(engine, getProfileErrData));
+            return;
+        }
+        task.ResolveWithErr(engine, obj->CreateProfiles(engine, asyncInfo->profileVec));
+    };
+    NativeValue* callback = nullptr;
+    if (info.argc > 0) {
+        if (info.argv[info.argc - 1]->TypeOf() == NATIVE_FUNCTION) {
+            callback = info.argv[info.argc - 1];
+        }
+    }
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetProfile",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnGetNameForUid(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    if (info.argc < ARGS_SIZE_ONE || info.argc > ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+
+    if (info.argv[PARAM0]->TypeOf() != NATIVE_NUMBER) {
+        errCode = INVALID_PARAM;
+    }
+
+    int32_t uid = 0;
+    ConvertFromJsValue(engine, info.argv[PARAM0], uid);
+
+    auto complete = [obj = this, uid, errCode](NativeEngine &engine, AsyncTask &task, int32_t status) {
+        std::string errMessage;
+        if (errCode != ERR_OK) {
+            errMessage = "type mismatch";
+            task.RejectWithMessage(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, errMessage));
+            return;
+        }
+        std::string bundleName("");
+        auto ret = InnerGetNameForUid(uid, bundleName);
+        if (!ret) {
+            task.RejectWithMessage(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
+            return;
+        }
+        task.ResolveWithErr(engine, CreateJsValue(engine, bundleName));
+    };
+    auto lastParam = (info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : nullptr;
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetNameForUid",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+int32_t JsBundleMgr::InitGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+    std::string &errMessage, std::shared_ptr<JsAbilityInfo> abilityInfo)
+{
+    int32_t errorCode = NAPI_ERR_NO_ERROR;
+    if (abilityInfo == nullptr) {
+        errMessage = "Get an empty pointer.";
+        return INVALID_PARAM;
+    }
+    abilityInfo->hasModuleName = false;
+    if (info.argv[info.argc-1]->TypeOf() == NATIVE_FUNCTION) {
+        abilityInfo->hasModuleName = (info.argc == ARGS_SIZE_FOUR) ? true : false;
+    } else {
+        abilityInfo->hasModuleName = (info.argc == ARGS_SIZE_THREE) ? true : false;
+    }
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == PARAM0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], abilityInfo->bundleName);
+        } else if ((i == PARAM1) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            if (abilityInfo->hasModuleName) {
+                ConvertFromJsValue(engine, info.argv[i], abilityInfo->moduleName);
+            } else {
+                ConvertFromJsValue(engine, info.argv[i], abilityInfo->abilityName);
+            }
+        } else if ((i == PARAM2) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], abilityInfo->abilityName);
+        } else if (((i == PARAM2) || (i == PARAM3)) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
+            lastParam = info.argv[i];
+        } else {
+            errMessage = "type misMatch";
+            errorCode = INVALID_PARAM;
+        }
+    }
+    return errorCode;
+}
+
+NativeValue* JsBundleMgr::OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    auto errorVal = std::make_shared<int32_t>(NAPI_ERR_NO_ERROR);
+    std::shared_ptr<JsAbilityInfo> abilityInfo = std::make_shared<JsAbilityInfo>();
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FOUR) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    NativeValue *lastParam = nullptr;
+    *errorVal = InitGetAbilityInfo(engine, info, lastParam, errMessage_, abilityInfo);
+    auto execute = [obj = this, info = abilityInfo, value = errorVal] () {
+        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
+            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
+            *value = (info == nullptr) ? INVALID_PARAM : *value;
+            return;
+        }
+        auto iBundleMgr = GetBundleMgr();
+        if (iBundleMgr == nullptr) {
+            APP_LOGE("can not get iBundleMgr");
+            info->ret = false;
+            return;
+        }
+        if (info->hasModuleName) {
+            info->ret = iBundleMgr->GetAbilityInfo(
+                info->bundleName, info->moduleName, info->abilityName, info->abilityInfo);
+            return;
+        }
+        info->ret = iBundleMgr->GetAbilityInfo(info->bundleName, info->abilityName, info->abilityInfo);
+    };
+    auto complete = [obj = this, value = errorVal, info = abilityInfo]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
+            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
+            *value = (info == nullptr) ? INVALID_PARAM : *value;
+            task.RejectWithMessage(engine, CreateJsValue(engine, *value), CreateJsValue(engine, obj->errMessage_));
+            return;
+        }
+        if (!info->ret) {
+            task.RejectWithMessage(engine, CreateJsValue(engine, OPERATION_FAILED),
+                CreateJsValue(engine, engine.CreateUndefined()));
+            return;
+        }
+        task.ResolveWithErr(engine, obj->CreateAbilityInfo(engine, info->abilityInfo));
+    };
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetAbilityInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+int32_t JsBundleMgr::InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+    std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel)
+{
+    int32_t errorCode = NAPI_ERR_NO_ERROR;
+    if (abilityLabel == nullptr) {
+        errMessage = "Get an empty pointer.";
+        return INVALID_PARAM;
+    }
+    abilityLabel->hasModuleName = false;
+    if (info.argc > 0) {
+        if (info.argv[info.argc - 1]->TypeOf() == NATIVE_FUNCTION) {
+            abilityLabel->hasModuleName = (info.argc == ARGS_SIZE_FOUR) ? true : false;
+        } else {
+            abilityLabel->hasModuleName = (info.argc == ARGS_SIZE_THREE) ? true : false;
+        }
+    }
+    for (size_t i = 0; i < info.argc; ++i) {
+        if ((i == PARAM0) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], abilityLabel->bundleName);
+        } else if ((i == PARAM1) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            if (abilityLabel->hasModuleName) {
+                ConvertFromJsValue(engine, info.argv[i], abilityLabel->moduleName);
+            } else {
+                ConvertFromJsValue(engine, info.argv[i], abilityLabel->className);
+            }
+        } else if ((i == PARAM2) && (info.argv[i]->TypeOf() == NATIVE_STRING)) {
+            ConvertFromJsValue(engine, info.argv[i], abilityLabel->className);
+        } else if (((i == PARAM2) || (i == PARAM3)) && (info.argv[i]->TypeOf() == NATIVE_FUNCTION)) {
+            lastParam = info.argv[i];
+        } else {
+            errMessage = "type misMatch";
+            errorCode = INVALID_PARAM;
+        }
+    }
+    return errorCode;
+}
+
+NativeValue* JsBundleMgr::OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    auto errorVal = std::make_shared<int32_t>(NAPI_ERR_NO_ERROR);
+    std::shared_ptr<JsAbilityLabel> abilityLabel = std::make_shared<JsAbilityLabel>();
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FOUR) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    NativeValue *lastParam = nullptr;
+    *errorVal = InitGetAbilityLabel(engine, info, lastParam, errMessage_, abilityLabel);
+    auto execute = [obj = this, info = abilityLabel, value = errorVal] () {
+        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
+            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
+            *value = (info == nullptr) ? INVALID_PARAM : *value;
+            return;
+        }
+        auto iBundleMgr = GetBundleMgr();
+        if (iBundleMgr == nullptr) {
+            APP_LOGE("can not get iBundleMgr");
+            info->abilityLabel = Constants::EMPTY_STRING;
+            return;
+        }
+        std::string label;
+        if (!info->hasModuleName) {
+            info->abilityLabel = iBundleMgr->GetAbilityLabel(info->bundleName, info->className);
+            return;
+        }
+        ErrCode ret = iBundleMgr->GetAbilityLabel(
+            info->bundleName, info->moduleName, info->className, label);
+        if (ret != ERR_OK) {
+            info->abilityLabel = Constants::EMPTY_STRING;
+            return;
+        }
+        info->abilityLabel = label;
+    };
+    auto complete = [obj = this, value = errorVal, info = abilityLabel]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
+            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
+            *value = (info == nullptr) ? INVALID_PARAM : *value;
+            task.RejectWithMessage(engine, CreateJsValue(engine, *value),
+                CreateJsValue(engine, engine.CreateUndefined()));
+            return;
+        }
+        if (info->abilityLabel == "") {
+            task.RejectWithMessage(engine, CreateJsValue(engine, OPERATION_FAILED),
+                CreateJsValue(engine, engine.CreateUndefined()));
+            return;
+        }
+        task.ResolveWithNoError(engine, CreateJsValue(engine, info->abilityLabel));
+    };
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsBundleMgr::OnGetAbilityLabel",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsBundleMgr::OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    int32_t bundleFlags = 0;
+    std::shared_ptr<std::vector<BundleInfo>> bundleInfos = std::make_shared<std::vector<BundleInfo>>();
+    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        errCode = PARAM_TYPE_ERROR;
+    } else {
+        if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleFlags)) {
+            APP_LOGE("conversion failed!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+    }
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    bool flagCall = UnwarpUserIdThreeParams(engine, info, userId);
+    auto apiResult = std::make_shared<bool>();
+    auto execute = [obj = this, bundleFlags, userId, infos = bundleInfos, ret = apiResult] () {
+        *ret = InnerGetBundleInfos(bundleFlags, userId, *infos);
+    };
+    auto complete = [obj = this, errCode, ret = apiResult, infos = bundleInfos]
+        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        std::string getAllBundleInfoErrData;
+        if (errCode != ERR_OK) {
+            getAllBundleInfoErrData = "type mismatch";
+            task.RejectWithMessage(engine, CreateJsValue(engine, errCode),
+                CreateJsValue(engine, getAllBundleInfoErrData));
+            return;
+        }
+        if (!*ret) {
+            task.RejectWithMessage(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
+            return;
+        }
+        task.ResolveWithErr(engine, obj->CreateBundleInfos(engine, *infos));
+    };
+
+    NativeValue *result = nullptr;
+    NativeValue *callback = nullptr;
+    if (flagCall) {
+        if (info.argc == ARGS_SIZE_TWO || info.argc == ARGS_SIZE_THREE) {
+            callback = (info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : info.argv[PARAM2];
+        }
+    }
+
+    AsyncTask::Schedule("JsBundleMgr::OnGetAllBundleInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+
+NativeValue* JsBundleMgr::OnQueryExtensionAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = ERR_OK;
+    Want want;
+    int32_t extensionType = static_cast<int32_t>(ExtensionAbilityType::UNSPECIFIED);
+    int32_t extensionFlags = 0;
+    std::shared_ptr<std::vector<ExtensionAbilityInfo>> extensionAbilityInfos =
+        std::make_shared<std::vector<ExtensionAbilityInfo>>();
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FIVE) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    } else {
+        if (info.argv[PARAM0]->TypeOf() != NATIVE_OBJECT) {
+            APP_LOGE("input params is error!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+        auto argv1 = reinterpret_cast<napi_value>(info.argv[PARAM0]);
+        auto env = reinterpret_cast<napi_env>(&engine);
+        if (!ParseWant(env, want, argv1)) {
+            APP_LOGE("conversion failed!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+        if (info.argv[PARAM1]->TypeOf() != NATIVE_NUMBER) {
+            APP_LOGE("input params is error!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+        if (!ConvertFromJsValue(engine, info.argv[PARAM1], extensionType)) {
+            APP_LOGE("conversion failed!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+        if (info.argv[PARAM2]->TypeOf() != NATIVE_NUMBER) {
+            APP_LOGE("input params is error!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+        if (!ConvertFromJsValue(engine, info.argv[PARAM2], extensionFlags)) {
+            APP_LOGE("conversion failed!");
+            errCode = PARAM_TYPE_ERROR;
+        }
+    }
+
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    bool flagCall = UnwarpUserIdFiveParams(engine, info, userId);
+    auto apiResult = std::make_shared<bool>();
+    auto execute = [want, extensionType, extensionFlags, userId, infos = extensionAbilityInfos, ret = apiResult] () {
+        *ret = InnerQueryExtensionInfo(want, extensionType, extensionFlags, userId, *infos);
+    };
+
+    auto complete = [obj = this, errCode, infos = extensionAbilityInfos, ret = apiResult](
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        std::string errMessage;
+        if (errCode != ERR_OK) {
+            errMessage = "type mismatch";
+            task.RejectWithMessage(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, errMessage));
+            return;
+        }
+        if (!*ret) {
+            errMessage = "QueryExtensionInfoByWant failed";
+            task.RejectWithMessage(engine, CreateJsValue(engine, 1), CreateJsValue(engine, errMessage));
+            return;
+        }
+        task.ResolveWithErr(engine, obj->CreateExtensionInfo(engine, *infos));
+    };
+
+    NativeValue *result = nullptr;
+    NativeValue *callback = nullptr;
+    if (flagCall) {
+        if (info.argc == ARGS_SIZE_FOUR || info.argc == ARGS_SIZE_FIVE) {
+            callback = (info.argc == ARGS_SIZE_FIVE) ? info.argv[PARAM4] : info.argv[PARAM3];
+        }
+    }
+    AsyncTask::Schedule("JsBundleMgr::OnQueryExtensionAbilityInfos",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, std::move(execute), std::move(complete), &result));
     return result;
 }
 }  // namespace AppExecFwk

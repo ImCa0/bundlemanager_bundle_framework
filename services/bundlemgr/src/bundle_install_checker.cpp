@@ -208,7 +208,8 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         newInfo.SetAppType(checkParam.appType);
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
-            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP);
+            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) ||
+            (bundlePaths[i].find(Constants::SYSTEM_APP_SCAN_PATH) == 0);
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
         }
@@ -680,7 +681,7 @@ void BundleInstallChecker::FetchPrivilegeCapabilityFromPreConfig(
     PreBundleConfigInfo configInfo;
     configInfo.bundleName = bundleName;
     if (!BMSEventHandler::GetPreInstallCapability(configInfo)) {
-        APP_LOGW("bundleName: %{public}s is not exist in pre install capability list", bundleName.c_str());
+        APP_LOGD("bundleName: %{public}s is not exist in pre install capability list", bundleName.c_str());
         return;
     }
     if (!MatchSignature(configInfo.appSignature, appSignature)) {
@@ -782,6 +783,31 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
     for (auto iter = innerModuleInfos.begin(); iter != innerModuleInfos.end(); ++iter) {
         if (iter->second.isModuleJson && (!appPrivilegeCapability.allowMultiProcess || iter->second.process.empty())) {
             iter->second.process = applicationInfo.bundleName;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, InnerBundleInfo> &infos) const
+{
+    std::string deviceType = GetDeviceType();
+    APP_LOGD("deviceType is %{public}s", deviceType.c_str());
+    for (const auto &info : infos) {
+        std::vector<std::string> devVec = info.second.GetDeviceType(info.second.GetCurrentModulePackage());
+        if (devVec.empty()) {
+            APP_LOGW("deviceTypes is empty");
+            continue;
+        }
+
+        if ((deviceType == Constants::DEVICE_TYPE_OF_PHONE) &&
+            (find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_DEFAULT) != devVec.end())) {
+            APP_LOGW("current deviceType is phone");
+            continue;
+        }
+
+        if (find(devVec.begin(), devVec.end(), deviceType) == devVec.end()) {
+            APP_LOGE("%{public}s is not supported", deviceType.c_str());
+            return ERR_APPEXECFWK_INSTALL_DEVICE_TYPE_NOT_SUPPORTED;
         }
     }
     return ERR_OK;
