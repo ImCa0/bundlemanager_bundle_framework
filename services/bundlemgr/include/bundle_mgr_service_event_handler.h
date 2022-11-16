@@ -16,6 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_MGR_SERVICE_EVENT_HANDLER_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_MGR_SERVICE_EVENT_HANDLER_H
 
+#include <map>
+
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
 #include "event_handler.h"
@@ -407,6 +409,26 @@ private:
      * @return Returns true if the preInstall is removable; returns false otherwise.
      */
     bool IsPreInstallRemovable(const std::string &path);
+    /**
+     * @brief Ota upgrade scenario, uninstall the hap application updated by the app hot patch and retain the data.
+     * @param bundleName Indicates the bundleName.
+     * @return Returns true if this function called successfully; returns false otherwise.
+     */
+    bool HotPatchAppProcessing(const std::string &bundleName);
+    /**
+     * @brief Save the current system version number to the bms database.
+     */
+    void SaveSystemVersion();
+    /**
+     * @brief Judge whether it is OTA upgradde.
+     * @return Returns true if this function called successfully; returns false otherwise.
+     */
+    bool IsSystemUpgrade();
+    /**
+     * @brief Judge whether load bms param form db.
+     * @return Returns true if this function called successfully; returns false otherwise. 
+     */
+    bool LoadBmsParamFromDb();
 
     void GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs);
     void GetPreInstallDirFromScan(std::vector<std::string> &bundleDirs);
@@ -429,6 +451,8 @@ private:
     bool needNotifyBundleScanStatus_ = false;
 
     bool hasLoadAllPreInstallBundleInfosFromDb_ = false;
+
+    std::map<std::string, std::string> bmsParamInfos_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
