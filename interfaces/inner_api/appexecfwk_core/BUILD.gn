@@ -32,6 +32,7 @@ config("appexecfwk_core_config") {
 }
 
 ohos_shared_library("appexecfwk_core") {
+  all_dependent_configs = [ ":bundlemgr_sdk_config" ]
   sources = [
     "src/bundlemgr/bundle_event_callback_host.cpp",
     "src/bundlemgr/bundle_event_callback_proxy.cpp",

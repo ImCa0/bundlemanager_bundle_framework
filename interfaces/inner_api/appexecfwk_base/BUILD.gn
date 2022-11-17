@@ -32,6 +32,7 @@ config("bundle_all_dependent_config") {
 }
 
 ohos_shared_library("appexecfwk_base") {
+  all_dependent_configs = [ ":appexecfwk_base_sdk_config" ]
   sources = [
     "src/ability_info.cpp",
     "src/app_running_control_rule.cpp",
