@@ -146,13 +146,14 @@ NativeValue* JsLauncher::CreateShortcutInfo(NativeEngine &engine, const Shortcut
     object->SetProperty("moduleName", CreateJsValue(engine, info.moduleName));
     object->SetProperty("hostAbility", CreateJsValue(engine, info.hostAbility));
     object->SetProperty("icon", CreateJsValue(engine, info.icon));
+    object->SetProperty("iconId", CreateJsValue(engine, info.iconId));
     object->SetProperty("label", CreateJsValue(engine, info.label));
     object->SetProperty("labelId", CreateJsValue(engine, info.labelId));
     object->SetProperty("disableMessage", CreateJsValue(engine, info.disableMessage));
     object->SetProperty("wants", CreateShortcutIntentArray(engine, info.intents));
     object->SetProperty("isStatic", CreateJsValue(engine, info.isStatic));
     object->SetProperty("isHomeShortcut", CreateJsValue(engine, info.isHomeShortcut));
-    object->SetProperty("isEnables", CreateJsValue(engine, info.isEnables));
+    object->SetProperty("isEnabled", CreateJsValue(engine, info.isEnables));
 
     return objContext;
 }
