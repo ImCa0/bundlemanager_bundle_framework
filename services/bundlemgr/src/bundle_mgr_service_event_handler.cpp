@@ -33,6 +33,7 @@
 #endif
 #include "event_report.h"
 #include "installd_client.h"
+#include "parameter.h"
 #include "perf_profile.h"
 #include "status_receiver_host.h"
 #include "system_bundle_installer.h"
@@ -46,6 +47,13 @@ namespace {
 const std::string APP_SUFFIX = "/app";
 const std::string TEMP_PREFIX = "temp_";
 const std::string MODULE_PREFIX = "module_";
+// system version && hotpatch information
+const std::string BASE_VERSION_PARAM_NAME = "const.comp.hl.product_base_version.real";
+const std::string BASE_VERSION_PARAM_RO_NAME = "ro.comp.hl.product_base_version.real";
+const std::string UNKNOWN = "UNKNOWN";
+// this metadata used to indicate those system application update by hotpatch upgrade.
+const std::string HOTPATCHMETADATA = "ohos.app.quickfix";
+const int32_t VERSION_LEN = 64;
 
 std::set<PreScanInfo> installList_;
 std::set<std::string> uninstallList_;
@@ -148,7 +156,7 @@ void BMSEventHandler::BeforeBmsStart()
 void BMSEventHandler::OnBmsStarting()
 {
     // Judge whether there is install info in the persistent Db
-    if (LoadInstallInfosFromDb()) {
+    if (LoadInstallInfosFromDb() && LoadBmsParamFromDb()) {
         APP_LOGD("Load install info from db success");
         BundleRebootStartEvent();
         return;
@@ -198,6 +206,7 @@ void BMSEventHandler::OnBmsStarting()
             APP_LOGE("System internal error, install informations missing.");
             break;
     }
+    SaveSystemVersion();
 }
 
 void BMSEventHandler::AfterBmsStart()
@@ -248,8 +257,10 @@ void BMSEventHandler::BundleRebootStartEvent()
         UpdateAllPrivilegeCapability();
     }
 #endif
-
-    OnBundleRebootStart();
+    if (IsSystemUpgrade()) {
+        OnBundleRebootStart();
+        SaveSystemVersion();
+    }
     needNotifyBundleScanStatus_ = true;
 }
 
@@ -970,6 +981,17 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             continue;
         }
 
+        if (HotPatchAppProcessing(bundleName)) {
+            APP_LOGD("OTA Install prefab bundle(%{public}s) by path(%{private}s) for hotPath upgrade.",
+                bundleName.c_str(), scanPathIter.c_str());
+            std::vector<std::string> filePaths { scanPathIter };
+            if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
+                APP_LOGE("OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
+            }
+
+            continue;
+        }
+
         std::vector<std::string> filePaths;
         for (auto item : infos) {
             auto parserModuleNames = item.second.GetModuleNameVec();
@@ -1025,6 +1047,71 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
 #endif
         }
     }
+}
+
+bool BMSEventHandler::LoadBmsParamFromDb()
+{
+    auto bmsPara = DelayedSingleton::GetInstance()->GetBmsParam();
+    if (bmsPara == nullptr) {
+        APP_LOGE("bmsPara is nullptr");
+        return false;
+    }
+    return bmsPara->LoadAllBmsParam(bmsParamInfos_);
+}
+
+void BMSEventHandler::SaveSystemVersion()
+{
+    char firmware[VERSION_LEN] = {0};
+    int32_t ret = GetParameter(BASE_VERSION_PARAM_NAME.c_str(), UNKNOWN.c_str(), firmware, VERSION_LEN);
+    if (ret <= 0) {
+        APP_LOGD("GetParameter failed");
+        return;
+    }
+    std::string curSystemVersion = firmware;
+    auto bmsPara = DelayedSingleton::GetInstance()->GetBmsParam();
+    if (bmsPara == nullptr) {
+        APP_LOGE("bmsPara is nullptr");
+        return;
+    }
+
+    if (curSystemVersion.empty()) {
+        APP_LOGW("curSystemVersion:%{public}s empty", curSystemVersion.c_str());
+        return;
+    }
+
+    if (!bmsPara->SaveBmsParam(Constants::FINGERPRINT, curSystemVersion)) {
+        APP_LOGE("save system version to bms db fail!");
+        return;
+    }
+    bmsParamInfos_.emplace(Constants::FINGERPRINT, curSystemVersion);
+}
+
+bool BMSEventHandler::IsSystemUpgrade()
+{
+    char firmware[VERSION_LEN] = {0};
+    int32_t ret = GetParameter(BASE_VERSION_PARAM_NAME.c_str(), UNKNOWN.c_str(), firmware, VERSION_LEN);
+    if (ret <= 0) {
+        APP_LOGD("GetParameter failed");
+        return false;
+    }
+    std::string curSystemVersion = firmware;
+
+    if (curSystemVersion.empty()) {
+        APP_LOGW("curSystemVersion:%{public}s empty", curSystemVersion.c_str());
+        return false;
+    }
+
+    auto fingerprintIter = bmsParamInfos_.find(Constants::FINGERPRINT);
+    if (fingerprintIter == bmsParamInfos_.end()) {
+        APP_LOGE("fingerprint not find in db!");
+        return false;
+    }
+
+    if (strcmp(curSystemVersion.c_str(), fingerprintIter->second.c_str()) != 0) {
+        APP_LOGI("upgrading from %{public}s to %{public}s", fingerprintIter->second.c_str(), curSystemVersion.c_str());
+        return true;
+    }
+    return false;
 }
 
 void BMSEventHandler::AddParseInfosToMap(
