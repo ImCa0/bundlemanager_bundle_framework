@@ -64,6 +64,11 @@ static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
     BindNativeFunction(*engine, *object, "getAllBundleInfo", moduleName, JsBundleMgr::GetAllBundleInfo);
     BindNativeFunction(*engine, *object, "queryExtensionAbilityInfos", moduleName,
         JsBundleMgr::QueryExtensionAbilityInfos);
+    BindNativeFunction(*engine, *object, "getBundlePackInfo", moduleName, JsBundleMgr::GetBundlePackInfo);
+    BindNativeFunction(*engine, *object, "getDispatcherVersion", moduleName, JsBundleMgr::GetDispatcherVersion);
+    BindNativeFunction(*engine, *object, "cleanBundleCacheFiles", moduleName, JsBundleMgr::ClearBundleCache);
+    BindNativeFunction(*engine, *object, "isModuleRemovable", moduleName, JsBundleMgr::IsModuleRemovable);
+    BindNativeFunction(*engine, *object, "setModuleUpgradeFlag", moduleName, JsBundleMgr::SetModuleUpgradeFlag);
     return exports;
 }
 
@@ -144,16 +149,11 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getApplicationInfoSync", GetApplicationInfoSync),
         DECLARE_NAPI_FUNCTION("getBundleInfos", GetBundleInfos),
         DECLARE_NAPI_FUNCTION("getBundleInfoSync", GetBundleInfoSync),
-        DECLARE_NAPI_FUNCTION("getBundlePackInfo", GetBundlePackInfo),
         DECLARE_NAPI_FUNCTION("getPermissionDef", GetPermissionDef),
-        DECLARE_NAPI_FUNCTION("getDispatcherVersion", GetDispatcherVersion),
         DECLARE_NAPI_FUNCTION("queryAbilityByWant", QueryAbilityInfos),
         DECLARE_NAPI_FUNCTION("getBundleInstaller", GetBundleInstaller),
-        DECLARE_NAPI_FUNCTION("cleanBundleCacheFiles", ClearBundleCache),
         DECLARE_NAPI_FUNCTION("setApplicationEnabled", SetApplicationEnabled),
         DECLARE_NAPI_FUNCTION("setAbilityEnabled", SetAbilityEnabled),
-        DECLARE_NAPI_FUNCTION("isModuleRemovable", IsModuleRemovable),
-        DECLARE_NAPI_FUNCTION("setModuleUpgradeFlag", SetModuleUpgradeFlag),
         DECLARE_NAPI_FUNCTION("setDisposedStatus", SetDisposedStatus),
         DECLARE_NAPI_FUNCTION("getDisposedStatus", GetDisposedStatus),
         DECLARE_NAPI_PROPERTY("AbilityType", nAbilityType),

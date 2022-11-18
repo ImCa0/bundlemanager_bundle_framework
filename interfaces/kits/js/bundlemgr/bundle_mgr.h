@@ -455,6 +455,24 @@ public:
         bool hasModuleName = false;
     };
 
+    struct JsGetBundlePackInfo {
+        std::string bundleName = "";
+        int32_t bundlePackFlag = 0;
+        BundlePackInfo bundlePackInfo;
+        bool ret = false;
+    };
+
+    struct JsGetPermissionDef {
+        std::string permissionName;
+        OHOS::AppExecFwk::PermissionDef permissionDef;
+        bool ret = false;
+    };
+
+    struct JsClearBundleCache {
+        std::string bundleName;
+        OHOS::sptr<CleanCacheCallback> cleanCacheCallback;
+        bool ret = false;
+    };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
@@ -471,9 +489,15 @@ public:
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* QueryExtensionAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* SetModuleUpgradeFlag(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetBundlePackInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetDispatcherVersion(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* ClearBundleCache(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* IsModuleRemovable(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
+    NativeValue* OnSetModuleUpgradeFlag(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
@@ -486,6 +510,10 @@ private:
     NativeValue* OnGetNameForUid(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetBundlePackInfo(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnGetDispatcherVersion(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnClearBundleCache(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnIsModuleRemovable(NativeEngine &engine, const NativeCallbackInfo &info);
     int32_t InitGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon);
     int32_t InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
@@ -531,8 +559,26 @@ private:
     bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
     bool UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
         BundleOptions &options, bool unwarpBundleOptionsParamsResult);
+    NativeValue* CreateBundlePackInfo(NativeEngine &engine, const int32_t &flags, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreatePackages(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummary(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummaryApp(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummaryModules(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateSummaryModule(NativeEngine &engine, const PackageModule &moduleInfo);
+    NativeValue* CreateSummaryAppVersion(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
+    NativeValue* CreateModulesApiVersion(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateDistro(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateAbility(NativeEngine &engine, const ModuleAbilityInfo &ability);
+    NativeValue* CreateFormsInfos(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms);
+    NativeValue* CreateFormsInfo(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms);
+    NativeValue* CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo form);
+    NativeValue* CreateExtensionAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
+    NativeValue* CreateExtensionAbility(NativeEngine &engine, const ExtensionAbilities &extensionAbilitiy);
+    NativeValue* CreatePermissionDef(NativeEngine &engine, const PermissionDef &permissionDef);
+    NativeValue* CreateDispatcherVersion(
+        NativeEngine &engine, const std::string &version, const std::string &dispatchAPI);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* BUNDLE_MGR_H */
