@@ -3040,5 +3040,15 @@ bool InnerBundleInfo::IsLibIsolated(const std::string &moduleName) const
 
     return moduleInfo->isLibIsolated;
 }
+
+std::vector<std::string> InnerBundleInfo::GetDeviceType(const std::string &packageName) const
+{
+    auto it = innerModuleInfos_.find(packageName);
+    if (it == innerModuleInfos_.end()) {
+        APP_LOGW("%{public}s is not existed", packageName.c_str());
+        return std::vector<std::string>();
+    }
+    return innerModuleInfos_.at(packageName).deviceTypes;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

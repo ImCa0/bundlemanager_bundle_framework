@@ -534,11 +534,11 @@ private:
     NativeValue* CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want);
     NativeValue* CreateProfiles(NativeEngine &engine, const std::vector<std::string> &profileInfos);
     NativeValue* UnwarpQueryAbilityInfolastParams(NativeCallbackInfo &info);
-    bool UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId);
-    bool UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId);
-    bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId);
+    bool UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
+    bool UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
+    bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
     bool UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
-        BundleOptions &options, bool unwarpBundleOptionsParamsResult);
+        BundleOptions &options, bool &unwarpBundleOptionsParamsResult);
     NativeValue* CreateBundlePackInfo(NativeEngine &engine, const int32_t &flags, const BundlePackInfo &bundlePackInfo);
     NativeValue* CreatePackages(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
     NativeValue* CreateSummary(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
@@ -550,13 +550,11 @@ private:
     NativeValue* CreateDistro(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
     NativeValue* CreateAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
     NativeValue* CreateAbility(NativeEngine &engine, const ModuleAbilityInfo &ability);
-    NativeValue* CreateFormsInfos(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms);
-    NativeValue* CreateFormsInfo(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms);
-    NativeValue* CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo form);
+    NativeValue* CreateFormsInfos(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> &forms);
+    NativeValue* CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo &form);
     NativeValue* CreateExtensionAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
     NativeValue* CreateExtensionAbility(NativeEngine &engine, const ExtensionAbilities &extensionAbilitiy);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* BUNDLE_MGR_H */

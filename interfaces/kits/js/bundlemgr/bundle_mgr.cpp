@@ -3021,10 +3021,6 @@ static bool ParseUserId(napi_env env, napi_value args, int32_t &userId)
 
         userId = Constants::UNSPECIFIED_USERID;
         NAPI_CALL_BASE(env, napi_get_value_int32(env, property, &userId), false);
-        if (userId < Constants::DEFAULT_USERID) {
-            APP_LOGE("param userId(%{public}d) is invalid.", userId);
-            return false;
-        }
     }
     return true;
 }
@@ -3176,6 +3172,7 @@ static void ConvertInstallResult(InstallResult &installResult)
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_DOWNGRADE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_INCONSISTENT_SIGNATURE):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DEVICE_TYPE_NOT_SUPPORTED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE_INCOMPATIBLE";
             break;
@@ -7718,7 +7715,7 @@ NativeValue* JsBundleMgr::CreateBundleInfos(NativeEngine &engine, const std::vec
     return arrayValue;
 }
 
-bool JsBundleMgr::UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId)
+bool JsBundleMgr::UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
 {
     bool flagCall = true;
     if (info.argc == ARGS_SIZE_ONE) {
@@ -7740,7 +7737,7 @@ bool JsBundleMgr::UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackIn
     return flagCall;
 }
 
-bool JsBundleMgr::UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId)
+bool JsBundleMgr::UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
 {
     bool flagCall = true;
     if (info.argc == ARGS_SIZE_TWO) {
@@ -7763,25 +7760,26 @@ bool JsBundleMgr::UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInf
 }
 
 bool JsBundleMgr::UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
-    BundleOptions &options, bool result)
+    BundleOptions &options, bool &unwarpBundleOptionsParamsResult)
 {
     bool flagCall = true;
     auto env = reinterpret_cast<napi_env>(&engine);
     if (info.argc == ARGS_SIZE_TWO) {
+        unwarpBundleOptionsParamsResult = true;
         flagCall = false;
     } else if (info.argc == ARGS_SIZE_THREE && info.argv[PARAM2]->TypeOf() == NATIVE_OBJECT) {
         auto arg3 = reinterpret_cast<napi_value>(info.argv[PARAM2]);
-        result = ParseBundleOptions(env, options, arg3);
+        unwarpBundleOptionsParamsResult = ParseBundleOptions(env, options, arg3);
         flagCall = false;
     } else if (info.argc == ARGS_SIZE_FOUR) {
         auto arg3 = reinterpret_cast<napi_value>(info.argv[PARAM2]);
-        result = ParseBundleOptions(env, options, arg3);
+        unwarpBundleOptionsParamsResult = ParseBundleOptions(env, options, arg3);
     }
 
     return flagCall;
 }
 
-bool JsBundleMgr::UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t userId)
+bool JsBundleMgr::UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
 {
     bool flagCall = true;
     if (info.argc == ARGS_SIZE_THREE && info.argv[PARAM2]->TypeOf() == NATIVE_NUMBER) {
@@ -8072,6 +8070,7 @@ NativeValue* JsBundleMgr::CreateDistro(NativeEngine &engine, const OHOS::AppExec
 
     return objContext;
 }
+
 NativeValue* JsBundleMgr::CreateAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module)
 {
     APP_LOGD("called");
@@ -8107,7 +8106,7 @@ NativeValue* JsBundleMgr::CreateAbility(NativeEngine &engine, const ModuleAbilit
 }
 
 NativeValue* JsBundleMgr::CreateFormsInfos(
-    NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> forms)
+    NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> &forms)
 {
     APP_LOGD("called");
     auto *arrayValue = engine.CreateArray(forms.size());
@@ -8119,7 +8118,7 @@ NativeValue* JsBundleMgr::CreateFormsInfos(
 
 }
 
-NativeValue* JsBundleMgr::CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo form)
+NativeValue* JsBundleMgr::CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo &form)
 {
     APP_LOGD("called");
     auto objContext = engine.CreateObject();
@@ -8156,8 +8155,7 @@ NativeValue* JsBundleMgr::CreateExtensionAbilities(NativeEngine &engine, const O
     return arrayValue;
 }
 
-NativeValue* JsBundleMgr::CreateExtensionAbility(
-    NativeEngine &engine, const ExtensionAbilities &extensionAbility)
+NativeValue* JsBundleMgr::CreateExtensionAbility(NativeEngine &engine, const ExtensionAbilities &extensionAbility)
 {
     APP_LOGD("called");
     auto objContext = engine.CreateObject();
@@ -8565,9 +8563,8 @@ NativeValue* JsBundleMgr::OnGetBundleInfo(NativeEngine &engine, NativeCallbackIn
     }
     auto complete = [obj = this, bundleName, bundleFlags, options, errCode](
                         NativeEngine &engine, AsyncTask &task, int32_t status) {
-        std::string getBundleInfoErrData;
         if (errCode != ERR_OK) {
-            getBundleInfoErrData = "type mismatch";
+            std::string getBundleInfoErrData = "type mismatch";
             task.RejectWithMessage(engine, CreateJsValue(engine, errCode),
                 CreateJsValue(engine, getBundleInfoErrData));
             return;
@@ -8590,7 +8587,7 @@ NativeValue* JsBundleMgr::OnGetBundleInfo(NativeEngine &engine, NativeCallbackIn
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-int32_t JsBundleMgr::InitGetAbilityIcon (NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+int32_t JsBundleMgr::InitGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
     std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon)
 {
     int32_t errorCode = NAPI_ERR_NO_ERROR;
@@ -9016,9 +9013,8 @@ NativeValue* JsBundleMgr::OnGetAllBundleInfo(NativeEngine &engine, NativeCallbac
     };
     auto complete = [obj = this, errCode, ret = apiResult, infos = bundleInfos]
         (NativeEngine &engine, AsyncTask &task, int32_t status) {
-        std::string getAllBundleInfoErrData;
         if (errCode != ERR_OK) {
-            getAllBundleInfoErrData = "type mismatch";
+            std::string getAllBundleInfoErrData = "type mismatch";
             task.RejectWithMessage(engine, CreateJsValue(engine, errCode),
                 CreateJsValue(engine, getAllBundleInfoErrData));
             return;
@@ -9042,7 +9038,6 @@ NativeValue* JsBundleMgr::OnGetAllBundleInfo(NativeEngine &engine, NativeCallbac
         engine, CreateAsyncTaskWithLastParam(engine, callback, std::move(execute), std::move(complete), &result));
     return result;
 }
-
 
 NativeValue* JsBundleMgr::OnQueryExtensionAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info)
 {
@@ -9187,6 +9182,5 @@ NativeValue* JsBundleMgr::OnGetBundlePackInfo(NativeEngine &engine, const Native
         engine, CreateAsyncTaskWithLastParam(engine, callback, std::move(execute), std::move(complete), &result));
     return result;
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -15,8 +15,10 @@
 
 #include "base_bundle_installer.h"
 
+#include <sys/stat.h>
 #include "nlohmann/json.hpp"
 
+#include "account_helper.h"
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "aging/bundle_aging_mgr.h"
 #endif
@@ -51,6 +53,7 @@ namespace AppExecFwk {
 using namespace OHOS::Security;
 namespace {
 const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
+const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
@@ -544,18 +547,12 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 
     userId_ = GetUserId(installParam.userId);
-    if (userId_ == Constants::INVALID_USERID) {
-        return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
-    }
-
-    if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when install.", userId_);
-        return ERR_APPEXECFWK_USER_NOT_EXIST;
-    }
+    ErrCode result = CheckUserId(userId_);
+    CHECK_RESULT(result, "userId check failed %{public}d");
 
     std::vector<std::string> bundlePaths;
     // check hap paths
-    ErrCode result = BundleUtil::CheckFilePath(inBundlePaths, bundlePaths);
+    result = BundleUtil::CheckFilePath(inBundlePaths, bundlePaths);
     CHECK_RESULT(result, "hap file check failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_BUNDLE_CHECKED);                  // ---- 5%
 
@@ -577,6 +574,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT(result, "parse haps file failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
+    userId_ = GetConfirmUserId(userId_, newInfos);
     // check hap is allow install by app control
     std::vector<std::string> installAppIds;
     for (const auto &info : newInfos) {
@@ -863,6 +861,12 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return result;
     }
 
+    result = DeleteArkProfile(bundleName, userId_);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to removeArkProfile, error is %{public}d", result);
+        return result;
+    }
+
     enableGuard.Dismiss();
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     std::shared_ptr<QuickFixDataMgr> quickFixDataMgr = DelayedSingleton<QuickFixDataMgr>::GetInstance();
@@ -974,6 +978,12 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
             result = DeleteOldArkNativeFile(oldInfo);
             if (result != ERR_OK) {
                 APP_LOGE("delete old arkNativeFile failed");
+                return result;
+            }
+
+            result = DeleteArkProfile(bundleName, userId_);
+            if (result != ERR_OK) {
+                APP_LOGE("fail to removeArkProfile, error is %{public}d", result);
                 return result;
             }
 
@@ -1394,6 +1404,12 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         return result;
     }
 
+    result = CreateArkProfile(bundleName_, userId_, newInfo.GetUid(userId_), newInfo.GetUid(userId_));
+    if (result != ERR_OK) {
+        APP_LOGE("fail to create ark profile, error is %{public}d", result);
+        return result;
+    }
+
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_SUCCESS)) {
         APP_LOGE("old module update state failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -1734,11 +1750,43 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         return result;
     }
 
+    result = CreateArkProfile(
+        info.GetBundleName(), userId_, newInnerBundleUserInfo.uid, newInnerBundleUserInfo.uid);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to create ark profile, error is %{public}d", result);
+        return result;
+    }
+
     std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
         Constants::DATABASE + info.GetBundleName();
     info.SetAppDataBaseDir(dataBaseDir);
     info.AddInnerBundleUserInfo(newInnerBundleUserInfo);
     return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CreateArkProfile(
+    const std::string &bundleName, int32_t userId, int32_t uid, int32_t gid) const
+{
+    ErrCode result = DeleteArkProfile(bundleName, userId);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to removeArkProfile, error is %{public}d", result);
+        return result;
+    }
+
+    std::string arkProfilePath;
+    arkProfilePath.append(ARK_PROFILE_PATH).append(std::to_string(userId))
+                  .append(Constants::PATH_SEPARATOR).append(bundleName);
+    APP_LOGI("CreateArkProfile %{public}s", arkProfilePath.c_str());
+    return InstalldClient::GetInstance()->Mkdir(arkProfilePath, S_IRWXU, uid, gid);
+}
+
+ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int32_t userId) const
+{
+    std::string arkProfilePath;
+    arkProfilePath.append(ARK_PROFILE_PATH).append(std::to_string(userId))
+                  .append(Constants::PATH_SEPARATOR).append(bundleName);
+    APP_LOGI("DeleteArkProfile %{public}s", arkProfilePath.c_str());
+    return InstalldClient::GetInstance()->RemoveDir(arkProfilePath);
 }
 
 ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::string &modulePath)
@@ -2011,7 +2059,15 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     checkParam.removable = installParam.removable;
     ErrCode ret = bundleInstallChecker_->ParseHapFiles(
         bundlePaths, checkParam, hapVerifyRes, infos);
+    if (ret != ERR_OK) {
+        APP_LOGE("parse hap file failed due to errorCode : %{public}d", ret);
+        return ret;
+    }
     isContainEntry_ = bundleInstallChecker_->IsContainEntry();
+    ret = bundleInstallChecker_->CheckDeviceType(infos);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckDeviceType failed due to errorCode : %{public}d", ret);
+    }
     return ret;
 }
 
@@ -2156,8 +2212,39 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     return ERR_OK;
 }
 
+int32_t BaseBundleInstaller::GetConfirmUserId(
+    const int32_t &userId, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+{
+    if (userId != Constants::UNSPECIFIED_USERID || newInfos.size() <= 0) {
+        return userId;
+    }
+
+    bool isSingleton = newInfos.begin()->second.IsSingleton();
+    APP_LOGI("The userId is Unspecified and app is singleton(%{public}d) when install.",
+        static_cast<int32_t>(isSingleton));
+    return isSingleton ? Constants::DEFAULT_USERID : AccountHelper::GetCurrentActiveUserId();
+}
+
+ErrCode BaseBundleInstaller::CheckUserId(const int32_t &userId) const
+{
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        return ERR_OK;
+    }
+
+    if (!dataMgr_->HasUserId(userId)) {
+        APP_LOGE("The user %{public}d does not exist when install.", userId);
+        return ERR_APPEXECFWK_USER_NOT_EXIST;
+    }
+
+    return ERR_OK;
+}
+
 int32_t BaseBundleInstaller::GetUserId(const int32_t &userId) const
 {
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        return userId;
+    }
+
     if (userId < Constants::DEFAULT_USERID) {
         APP_LOGE("userId(%{public}d) is invalid.", userId);
         return Constants::INVALID_USERID;
@@ -2365,12 +2452,19 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
+    ErrCode result = ERR_OK;
     if (!needRemoveData) {
-        ErrCode result = RemoveBundleDataDir(innerBundleInfo);
+        result = RemoveBundleDataDir(innerBundleInfo);
         if (result != ERR_OK) {
             APP_LOGE("remove user data directory failed.");
             return result;
         }
+    }
+
+    result = DeleteArkProfile(bundleName, userId_);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to removeArkProfile, error is %{public}d", result);
+        return result;
     }
 
     // delete accessTokenId
