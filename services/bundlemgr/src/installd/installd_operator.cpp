@@ -684,6 +684,17 @@ bool InstalldOperator::ExtractDiffFiles(const std::string &filePath, const std::
     return true;
 }
 
+bool InstalldOperator::CheckBundleNameIsValid(const std::string &bundleName)
+{
+    if ((bundleName.size() < Constants::MIN_BUNDLE_NAME) ||
+        (bundleName.size() > Constants::MAX_BUNDLE_NAME) ||
+        (bundleName.find(Constants::RELATIVE_PATH) != std::string::npos)) {
+        APP_LOGE("InstalldOperator::CheckBundleNameIsValid bundleName: %{public}s is invalid.", bundleName.c_str());
+        return false;
+    }
+    return true;
+}
+
 bool InstalldOperator::OpenHandle(void **handle)
 {
     APP_LOGI("InstalldOperator::OpenHandle start");
