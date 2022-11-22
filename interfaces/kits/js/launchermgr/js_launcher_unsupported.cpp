@@ -207,28 +207,16 @@ NativeValue* JsLauncherUnsupported::OnJSGetAllLauncherAbilityInfos(NativeEngine 
     return result;
 }
 
-static napi_value LauncherServiceExport(napi_env env, napi_value exports)
+extern "C" __attribute__((constructor))
+void NAPI_bundlemanager_LauncherUnsupported_AutoRegister()
 {
-    static napi_property_descriptor launcherDesc[] = {};
+    NativeModule newModuleInfo = {
+        .name = "bundle.innerBundleManager",
+        .registerCallback = OHOS::AppExecFwk::JsLauncherUnsupportedInit,
+    };
 
-    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(launcherDesc) / sizeof(launcherDesc[0]), launcherDesc));
-    return reinterpret_cast<napi_value>(JsLauncherUnsupportedInit(reinterpret_cast<NativeEngine*>(env),
-        reinterpret_cast<NativeValue*>(exports)));
-}
-
-static napi_module launcherServiceModule = {
-    .nm_version = 1,
-    .nm_flags = 0,
-    .nm_filename = nullptr,
-    .nm_register_func = LauncherServiceExport,
-    .nm_modname = "bundle.innerBundleManager",
-    .nm_priv = ((void*)0),
-    .reserved = { 0 },
-};
-
-extern "C" __attribute__((constructor)) void LauncherServiceRegister()
-{
-    napi_module_register(&launcherServiceModule);
+    auto moduleManager = NativeModuleManager::GetInstance();
+    moduleManager->Register(&newModuleInfo);
 }
 } // AppExecFwk
 } // OHOS
