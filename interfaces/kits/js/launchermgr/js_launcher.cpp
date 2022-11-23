@@ -928,7 +928,7 @@ NativeValue* JsLauncher::OnLauncherServiceOn(NativeEngine &engine, const NativeC
             return;
         }
         std::string successMsg = "register success";
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), CreateJsValue(engine, successMsg));
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, OPERATION_SUCESS), CreateJsValue(engine, successMsg));
     };
 
     auto lastParam = (info.argc == INDEX_TWO) ? nullptr : info.argv[INDEX_TWO];
@@ -984,17 +984,17 @@ NativeValue* JsLauncher::OnLauncherServiceOff(NativeEngine &engine, const Native
     auto complete = [errCode, message, data = onLauncherServiceOffData]
         (NativeEngine &engine, AsyncTask &task, int32_t status) {
         if (errCode != 0) {
-            task.ResolveWithCustomize(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, message));
+            task.RejectWithCustomize(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, message));
             return;
         }
         if (!data->result) {
             std::string failedMsg = "unregister failed";
-            task.ResolveWithCustomize(engine, CreateJsValue(engine, OPERATION_FAILED),
+            task.RejectWithCustomize(engine, CreateJsValue(engine, OPERATION_FAILED),
                 CreateJsValue(engine, failedMsg));
             return;
         }
         std::string successMsg = "unregister success";
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), CreateJsValue(engine, successMsg));
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, OPERATION_SUCESS), CreateJsValue(engine, successMsg));
     };
 
     NativeValue* lastParam = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[INDEX_ONE];
@@ -1048,16 +1048,16 @@ NativeValue* JsLauncher::OnGetLauncherAbilityInfos(NativeEngine &engine, const N
 
     auto complete = [errCode, data = onGetLauncherAbilityInfosData]
         (NativeEngine &engine, AbilityRuntime::AsyncTask &task, int32_t status) {
-            if (errCode != 0) {
-                task.RejectWithCustomize(engine, CreateJsValue(engine, errCode), engine.CreateUndefined());
-                return;
-            }
-            if (!data->result) {
-                task.RejectWithCustomize(engine, CreateJsValue(engine, OPERATION_FAILED), engine.CreateUndefined());
-                return;
-            }
-            task.ResolveWithCustomize(engine, CreateJsValue(engine, OPERATION_SUCESS),
-                CreateLauncherAbilityInfos(engine, data->LauncherAbilityInfos));
+        if (errCode != 0) {
+            task.RejectWithCustomize(engine, CreateJsValue(engine, errCode), engine.CreateUndefined());
+            return;
+        }
+        if (!data->result) {
+            task.RejectWithCustomize(engine, CreateJsValue(engine, OPERATION_FAILED), engine.CreateUndefined());
+            return;
+        }
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, OPERATION_SUCESS),
+            CreateLauncherAbilityInfos(engine, data->LauncherAbilityInfos));
     };
 
     NativeValue *result = nullptr;
