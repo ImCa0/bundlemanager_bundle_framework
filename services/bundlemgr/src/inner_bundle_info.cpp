@@ -1474,6 +1474,8 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         hapInfo.moduleType = ModuleType::FEATURE;
     } else if (moduleType == Profile::MODULE_TYPE_HAR) {
         hapInfo.moduleType = ModuleType::HAR;
+    } else if (moduleType == Profile::MODULE_TYPE_SHARED_LIBRARY) {
+        hapInfo.moduleType = ModuleType::SHARED_LIBRARY;
     } else {
         hapInfo.moduleType = ModuleType::UNKNOWN;
     }
