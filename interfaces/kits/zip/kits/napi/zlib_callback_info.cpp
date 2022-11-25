@@ -80,11 +80,11 @@ int32_t ZlibCallbackInfo::ExcuteWork(uv_loop_s* loop, uv_work_t* work)
                         asyncCallbackInfo->deferred, result[0]));
                 }
             }
+            napi_close_handle_scope(asyncCallbackInfo->env, scope);
             if (work != nullptr) {
                 delete work;
                 work = nullptr;
             }
-            napi_close_handle_scope(asyncCallbackInfo->env, scope);
         });
     return ret;
 }
