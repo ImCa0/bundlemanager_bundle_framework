@@ -538,9 +538,8 @@ private:
     static bool UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
     static bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
     static bool UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
-        BundleOptions &options, bool &unwarpBundleOptionsParamsResult);
+        BundleOptions &options, bool &&unwarpBundleOptionsParamsResult);
 };
-
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* BUNDLE_MGR_H */

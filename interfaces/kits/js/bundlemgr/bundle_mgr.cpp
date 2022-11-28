@@ -8670,7 +8670,7 @@ NativeValue* JsBundleMgr::OnGetBundleInfo(NativeEngine &engine, NativeCallbackIn
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-int32_t JsBundleMgr::InitGetAbilityIcon (NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+int32_t JsBundleMgr::InitGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
     std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon)
 {
     int32_t errorCode = NAPI_ERR_NO_ERROR;
