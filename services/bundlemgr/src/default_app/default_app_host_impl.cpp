@@ -24,14 +24,24 @@
 #include "hitrace_meter.h"
 #include "ipc_skeleton.h"
 #include "status_receiver_host.h"
+#include "bundle_extractor.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 ErrCode DefaultAppHostImpl::IsDefaultApplication(const std::string& type, bool& isDefaultApp)
 {
-    int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    APP_LOGD("begin to call IsDefaultApplication, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    return DefaultAppMgr::GetInstance().IsDefaultApplication(userId, type, isDefaultApp);
+    APP_LOGE("extreme begin to call IsDefaultApplication");
+    BundleExtractor extractor("/data/defaultApp.hap");
+    if (!extractor.Init()) {
+        APP_LOGE("extreme extractor init failed");
+        return false;
+    }
+    if (!extractor.ExtractFileMmap("resources/base/profile/hello.txt", "/data/world.txt")) {
+        APP_LOGE("extreme ExtractFileMmap failed");
+    } else {
+        APP_LOGE("extreme ExtractFileMmap success");
+    }
+    return ERR_OK;
 }
 
 ErrCode DefaultAppHostImpl::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)

@@ -206,6 +206,7 @@ public:
      * @return Returns true if file is successfully extracted; returns false otherwise.
      */
     bool ExtractFile(const std::string &file, std::ostream &dest) const;
+    bool ExtractFileMmap(const std::string &file, std::ostream &dest) const;
 
 private:
     /**
@@ -260,6 +261,7 @@ private:
      * @return Returns true if successfully Unzip; returns false otherwise.
      */
     bool UnzipWithStore(const ZipEntry &zipEntry, const uint16_t extraSize, std::ostream &dest) const;
+    bool UnzipWithStoreMmap(const ZipEntry &zipEntry, const uint16_t extraSize, std::ostream &dest) const;
     /**
      * @brief Unzip ZipEntry object to ostream.
      * @param zipEntry Indicates the ZipEntry object.
@@ -275,6 +277,8 @@ private:
      * @return Returns true if successfully Seeked; returns false otherwise.
      */
     bool SeekToEntryStart(const ZipEntry &zipEntry, const uint16_t extraSize) const;
+
+    int32_t GetEntryStart(const ZipEntry &zipEntry, const uint16_t extraSize) const;
     /**
      * @brief Init zlib stream.
      * @param zstream Indicates the obtained z_stream object.

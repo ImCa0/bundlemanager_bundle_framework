@@ -19,6 +19,10 @@
 #include <cstring>
 #include <ostream>
 
+#include <sys/mman.h>
+#include <stdio.h> 
+#include <errno.h>
+
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "securec.h"
@@ -416,6 +420,24 @@ bool ZipFile::SeekToEntryStart(const ZipEntry &zipEntry, const uint16_t extraSiz
     return true;
 }
 
+int32_t ZipFile::GetEntryStart(const ZipEntry &zipEntry, const uint16_t extraSize) const
+{
+    ZipPos startOffset = zipEntry.localHeaderOffset;
+    // get data offset, add signature+localheader+namesize+extrasize
+    startOffset += GetLocalHeaderSize(zipEntry.fileName.length(), extraSize);
+    if (startOffset + zipEntry.compressedSize > fileLength_) {
+        APP_LOGE("startOffset(%{public}lld)+entryCompressedSize(%{public}ud) > fileLength(%{public}llu)",
+            startOffset,
+            zipEntry.compressedSize,
+            fileLength_);
+        return false;
+    }
+    startOffset += fileStartPos_;  // add file start relative to file stream
+
+    APP_LOGD("seek to entry start 0x%{public}08llx", startOffset);
+    return startOffset;
+}
+
 bool ZipFile::UnzipWithStore(const ZipEntry &zipEntry, const uint16_t extraSize, std::ostream &dest) const
 {
     APP_LOGD("unzip with store");
@@ -441,6 +463,35 @@ bool ZipFile::UnzipWithStore(const ZipEntry &zipEntry, const uint16_t extraSize,
         dest.write(&(readBuffer[0]), readBytes);
     }
 
+    return true;
+}
+
+bool ZipFile::UnzipWithStoreMmap(const ZipEntry &zipEntry, const uint16_t extraSize, std::ostream &dest) const
+{
+    APP_LOGE("extreme unzip with store mmap");
+    int32_t pageSize = 4096;
+
+    int32_t offset = GetEntryStart(zipEntry, extraSize);
+    int32_t adjust = offset % pageSize;
+    int32_t adjOffset = offset - adjust;
+
+    int32_t len = zipEntry.compressedSize + adjust;
+    int32_t fd = fileno(file_);
+    int32_t flags = MAP_PRIVATE;
+    int32_t prot = PROT_READ;
+
+    void* ptr = mmap(nullptr, len, prot, flags, fd, adjOffset);
+    if (ptr == MAP_FAILED) {
+        APP_LOGE("extreme mmap error code %{public}d", errno);
+        APP_LOGE("extreme mmap error msg %{public}s", strerror(errno));
+        return false;
+    }
+    dest.write(reinterpret_cast<char *>(reinterpret_cast<uint8_t *>(ptr) + adjust), zipEntry.compressedSize);
+    int32_t re = munmap(ptr, len);
+    if (re != 0) {
+        APP_LOGE("extreme munmap failed");
+        return false;
+    }
     return true;
 }
 
@@ -603,6 +654,34 @@ bool ZipFile::ExtractFile(const std::string &file, std::ostream &dest) const
         ret = UnzipWithStore(zipEntry, extraSize, dest);
     } else {
         ret = UnzipWithInflated(zipEntry, extraSize, dest);
+    }
+
+    return ret;
+}
+
+bool ZipFile::ExtractFileMmap(const std::string &file, std::ostream &dest) const
+{
+    APP_LOGD("extreme extract file %{private}s", file.c_str());
+
+    ZipEntry zipEntry;
+    if (!GetEntry(file, zipEntry)) {
+        APP_LOGE("extract file: not find file");
+        return false;
+    }
+
+    uint16_t extraSize = 0;
+    if (!CheckCoherencyLocalHeader(zipEntry, extraSize)) {
+        APP_LOGE("check coherency local header failed");
+        return false;
+    }
+
+    bool ret = true;
+    if (zipEntry.compressionMethod == 0) {
+        APP_LOGE("begin to parse store");
+        ret = UnzipWithStoreMmap(zipEntry, extraSize, dest);
+    } else {
+        APP_LOGE("begin to parse deflated");
+        return false;
     }
 
     return ret;

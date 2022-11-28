@@ -83,6 +83,19 @@ bool BaseExtractor::ExtractByName(const std::string &fileName, std::ostream &des
     return true;
 }
 
+bool BaseExtractor::ExtractByNameMmap(const std::string &fileName, std::ostream &dest) const
+{
+    if (!initial_) {
+        APP_LOGE("extractor is not initial");
+        return false;
+    }
+    if (!zipFile_.ExtractFileMmap(fileName, dest)) {
+        APP_LOGE("extractor is not ExtractFile");
+        return false;
+    }
+    return true;
+}
+
 bool BaseExtractor::ExtractFile(const std::string &fileName, const std::string &targetPath) const
 {
     APP_LOGD("begin to extract %{public}s file into %{private}s targetPath", fileName.c_str(), targetPath.c_str());
@@ -93,6 +106,29 @@ bool BaseExtractor::ExtractFile(const std::string &fileName, const std::string &
         return false;
     }
     if ((!ExtractByName(fileName, fileStream)) || (!fileStream.good())) {
+        APP_LOGE("fail to extract %{public}s zip file into stream", fileName.c_str());
+        fileStream.clear();
+        fileStream.close();
+        if (remove(targetPath.c_str()) != 0) {
+            APP_LOGE("fail to remove %{private}s file which writes stream error", targetPath.c_str());
+        }
+        return false;
+    }
+    fileStream.clear();
+    fileStream.close();
+    return true;
+}
+
+bool BaseExtractor::ExtractFileMmap(const std::string &fileName, const std::string &targetPath) const
+{
+    APP_LOGE("extreme ExtractFileMmap ,begin to extract %{public}s file into %{private}s targetPath", fileName.c_str(), targetPath.c_str());
+    std::ofstream fileStream;
+    fileStream.open(targetPath, std::ios_base::out | std::ios_base::binary);
+    if (!fileStream.is_open()) {
+        APP_LOGE("fail to open %{private}s file to write", targetPath.c_str());
+        return false;
+    }
+    if ((!ExtractByNameMmap(fileName, fileStream)) || (!fileStream.good())) {
         APP_LOGE("fail to extract %{public}s zip file into stream", fileName.c_str());
         fileStream.clear();
         fileStream.close();
