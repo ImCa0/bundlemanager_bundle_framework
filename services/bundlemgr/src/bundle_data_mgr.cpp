@@ -1479,6 +1479,33 @@ bool BundleDataMgr::GetBundleList(
     return find;
 }
 
+bool BundleDataMgr::GetPreInstallInfo(std::string& preInstallInfos) const
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ data is empty");
+        return false;
+    }
+
+    bool find = false;
+    for (const auto &infoItem : bundleInfos_) {
+        const InnerBundleInfo &innerBundleInfo = infoItem.second;
+
+        std::string bundleName = innerBundleInfo.GetBaseBundleInfo().name;
+        auto appPrivilegeCapability = innerBundleInfo.GetAppPrivilegeCapability();
+
+        preInstallInfos.append(bundleName);
+        preInstallInfos.append(": ");
+        preInstallInfos.append(appPrivilegeCapability.ToString());
+        preInstallInfos.append("\n");
+
+        find = true;
+    }
+    APP_LOGD("get preInstall bundles list result(%{public}d)", find);
+    return find;
+}
+
+
 bool BundleDataMgr::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {

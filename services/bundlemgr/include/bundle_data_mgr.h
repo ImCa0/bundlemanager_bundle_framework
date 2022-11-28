@@ -789,6 +789,8 @@ public:
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
     void NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const;
+
+    bool GetPreInstallInfo(std::string& preInstallInfos) const;
 private:
     /**
      * @brief Init transferStates.
