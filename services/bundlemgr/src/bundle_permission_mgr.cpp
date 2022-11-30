@@ -679,6 +679,8 @@ bool BundlePermissionMgr::VerifySystemApp()
 {
     if (isSystemApi()) {
 
+    } else {
+        return true;
     }
 }  // namespace AppExecFwk
 }  // namespace OHOS
