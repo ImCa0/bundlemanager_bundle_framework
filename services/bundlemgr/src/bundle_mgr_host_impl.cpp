@@ -1039,6 +1039,10 @@ bool BundleMgrHostImpl::DumpInfos(
             ret = DumpShortcutInfo(bundleName, userId, result);
             break;
         }
+        case DumpFlag::DUMP_PRE_INSTALL_PRIVILEGE: {
+            ret = DumpPreInstallInfos(result);
+            break;
+        }
         default:
             APP_LOGE("dump flag error");
             return false;
@@ -1158,6 +1162,24 @@ bool BundleMgrHostImpl::DumpShortcutInfo(
         result.append("\n");
     }
     APP_LOGD("DumpShortcutInfo success with bundleName %{public}s", bundleName.c_str());
+    return true;
+}
+
+bool BundleMgrHostImpl::DumpPreInstallInfos(std::string &result)
+{
+    APP_LOGD("DumpAllPreInstallInfos begin");
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    if (!dataMgr->GetPreInstallInfo(result)) {
+        APP_LOGE("Get preInstall privilege from BundleDataMgr failed.");
+        return false;
+    }
+
+    APP_LOGD("DumpAllPreInstallInfos success");
     return true;
 }
 
