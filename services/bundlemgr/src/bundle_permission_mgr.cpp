@@ -598,6 +598,10 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
         APP_LOGD("caller tokenType is native, verify success");
         return true;
     }
+    if (!VerifySystemApp()) {
+        APP_LOGE("non-system APP calling system API, permission denied");
+        return false;
+    }
     int32_t ret = AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
     if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
         APP_LOGE("permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
@@ -670,5 +674,11 @@ bool BundlePermissionMgr::MatchSignature(
     return std::find(permission.appSignature.begin(),
         permission.appSignature.end(), signature) != permission.appSignature.end();
 }
+
+bool BundlePermissionMgr::VerifySystemApp()
+{
+    if (isSystemApi()) {
+
+    }
 }  // namespace AppExecFwk
 }  // namespace OHOS
