@@ -406,6 +406,14 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
     };
 }
 
+void to_json(nlohmann::json &jsonObject, const Dependency &dependency)
+{
+    jsonObject = nlohmann::json {
+        {Profile::DEPENDENCIES_MODULE_NAME, dependency.moduleName},
+        {Profile::DEPENDENCIES_BUNDLE_NAME, dependency.bundleName}
+    };
+}
+
 void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
 {
     jsonObject = nlohmann::json {
@@ -851,14 +859,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+    GetValueIfFindKey<std::vector<Dependency>>(jsonObject,
         jsonObjectEnd,
         MODULE_DEPENDENCIES,
         info.dependencies,
         JsonType::ARRAY,
         false,
         ProfileReader::parseResult,
-        ArrayType::STRING);
+        ArrayType::OBJECT);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MODULE_COMPILE_MODE,
@@ -1172,6 +1180,27 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
     if (parseResult != ERR_OK) {
         APP_LOGE("read DefinePermission from database error, error code : %{public}d", parseResult);
     }
+}
+
+void from_json(const nlohmann::json &jsonObject, Dependency &dependency)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEPENDENCIES_MODULE_NAME,
+        dependency.moduleName,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEPENDENCIES_BUNDLE_NAME,
+        dependency.bundleName,
+        JsonType::STRING,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
@@ -1498,7 +1527,9 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
                 abilityInfo.applicationInfo);
         }
     }
-    hapInfo.dependencies = it->second.dependencies;
+    for (const auto &dependency : it->second.dependencies) {
+        hapInfo.dependencies.emplace_back(dependency.moduleName);
+    }
     hapInfo.compileMode = ConvertCompileMode(it->second.compileMode);
     for (const auto &hqf : hqfInfos_) {
         if (hqf.moduleName == it->second.moduleName) {
@@ -1855,6 +1886,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
     appInfo = *baseApplicationInfo_;
 
     appInfo.accessTokenId = innerBundleUserInfo.accessTokenId;
+    appInfo.accessTokenIdEx = innerBundleUserInfo.accessTokenIdEx;
     appInfo.enabled = innerBundleUserInfo.bundleUserInfo.enabled;
     appInfo.uid = innerBundleUserInfo.uid;
 
@@ -1904,6 +1936,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
     appInfo = *baseApplicationInfo_;
 
     appInfo.accessTokenId = innerBundleUserInfo.accessTokenId;
+    appInfo.accessTokenIdEx = innerBundleUserInfo.accessTokenIdEx;
     appInfo.enabled = innerBundleUserInfo.bundleUserInfo.enabled;
     appInfo.uid = innerBundleUserInfo.uid;
 
@@ -2466,6 +2499,20 @@ void InnerBundleInfo::SetAccessTokenId(uint32_t accessToken, const int32_t userI
     infoItem->second.accessTokenId = accessToken;
 }
 
+void InnerBundleInfo::SetAccessTokenIdEx(
+    const Security::AccessToken::AccessTokenIDEx accessTokenIdEx,
+    const int32_t userId)
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        return;
+    }
+
+    infoItem->second.accessTokenId = accessTokenIdEx.tokenIdExStruct.tokenID;
+    infoItem->second.accessTokenIdEx = accessTokenIdEx.tokenIDEx;
+}
+
 void InnerBundleInfo::SetBundleUpdateTime(const int64_t time, int32_t userId)
 {
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
@@ -2857,7 +2904,9 @@ bool InnerBundleInfo::GetDependentModuleNames(const std::string &moduleName,
 {
     for (auto iter = innerModuleInfos_.begin(); iter != innerModuleInfos_.end(); ++iter) {
         if (iter->second.moduleName == moduleName) {
-            dependentModuleNames = iter->second.dependencies;
+            for (const auto &dependency : iter->second.dependencies) {
+                dependentModuleNames.push_back(dependency.moduleName);
+            }
             return true;
         }
     }
