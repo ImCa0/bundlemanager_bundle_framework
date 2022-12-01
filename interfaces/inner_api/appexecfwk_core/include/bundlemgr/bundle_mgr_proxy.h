@@ -773,6 +773,8 @@ public:
 #endif
     virtual ErrCode SetDebugMode(bool isDebug) override;
 
+    virtual ErrCode DumpPrivilege(const std::string &bundleName, bool dumpAllInfos, std::string &result) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.

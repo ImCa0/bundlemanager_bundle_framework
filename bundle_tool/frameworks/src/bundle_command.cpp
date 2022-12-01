@@ -63,7 +63,7 @@ const struct option LONG_OPTIONS[] = {
     {nullptr, 0, nullptr, 0},
 };
 
-const std::string SHORT_OPTIONS_DUMP = "hn:aisu:d:p";
+const std::string SHORT_OPTIONS_DUMP = "hn:aisu:d:";
 const struct option LONG_OPTIONS_DUMP[] = {
     {"help", no_argument, nullptr, 'h'},
     {"bundle-name", required_argument, nullptr, 'n'},
@@ -72,7 +72,6 @@ const struct option LONG_OPTIONS_DUMP[] = {
     {"shortcut-info", no_argument, nullptr, 's'},
     {"user-id", required_argument, nullptr, 'u'},
     {"device-id", required_argument, nullptr, 'd'},
-    {"preInstall-privilege", no_argument, nullptr, 'p'},
     {nullptr, 0, nullptr, 0},
 };
 
@@ -524,7 +523,6 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
     bool bundleDumpInfo = false;
     bool bundleDumpShortcut = false;
     bool bundleDumpDistributedBundleInfo = false;
-    bool dumpAllPreInstall = false;
     std::string deviceId = "";
     int32_t userId = Constants::ALL_USERID;
     while (true) {
@@ -635,13 +633,6 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
                 bundleDumpDistributedBundleInfo = true;
                 break;
             }
-            case 'p' : {
-                // 'bm dump -p'
-                // 'bm dump --preInstall-privilege'
-                APP_LOGD("bm dump preInstall applications privilege");
-                dumpAllPreInstall = true;
-                break;
-            }
             default: {
                 result = OHOS::ERR_INVALID_VALUE;
                 break;
@@ -675,8 +666,6 @@ ErrCode BundleManagerShellCommand::RunAsDumpCommand()
             dumpResults = DumpBundleList(userId);
         } else if (bundleDumpInfo) {
             dumpResults = DumpBundleInfo(bundleName, userId);
-        } else if (dumpAllPreInstall) {
-            dumpResults = DumpPreInstallList(userId);
         }
         if (dumpResults.empty() || (dumpResults == "")) {
             dumpResults = HELP_MSG_DUMP_FAILED + "\n";
@@ -1369,17 +1358,6 @@ std::string BundleManagerShellCommand::DumpDistributedBundleInfo(
         dumpResults.append(":\n");
         dumpResults.append(distributedBundleInfo.ToString());
         dumpResults.append("\n");
-    }
-    return dumpResults;
-}
-
-std::string BundleManagerShellCommand::DumpPreInstallList(int32_t userId) const
-{
-    std::string dumpResults;
-    bool dumpRet = bundleMgrProxy_->DumpInfos(
-        DumpFlag::DUMP_PRE_INSTALL_PRIVILEGE, BUNDLE_NAME_EMPTY, userId, dumpResults);
-    if (!dumpRet) {
-        APP_LOGE("failed to dump bundle list.");
     }
     return dumpResults;
 }

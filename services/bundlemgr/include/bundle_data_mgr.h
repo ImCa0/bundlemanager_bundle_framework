@@ -113,6 +113,8 @@ public:
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool UpdateInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
+
+    bool UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo);
     /**
      * @brief Get an InnerBundleInfo if exist (will change the status to DISABLED).
      * @param bundleName Indicates the bundle name.
@@ -790,7 +792,9 @@ public:
 
     void NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const;
 
-    bool GetPreInstallInfo(std::string& preInstallInfos) const;
+    ErrCode DumpAllPrivilege(std::string& privilegeInfos) const;
+
+    ErrCode DumpPrivilege(const std::string &bundleName, std::string &privilegeInfo) const;
 private:
     /**
      * @brief Init transferStates.

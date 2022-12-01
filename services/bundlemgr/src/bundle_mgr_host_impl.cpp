@@ -1039,15 +1039,29 @@ bool BundleMgrHostImpl::DumpInfos(
             ret = DumpShortcutInfo(bundleName, userId, result);
             break;
         }
-        case DumpFlag::DUMP_PRE_INSTALL_PRIVILEGE: {
-            ret = DumpPreInstallInfos(result);
-            break;
-        }
         default:
             APP_LOGE("dump flag error");
             return false;
     }
     return ret;
+}
+
+ErrCode BundleMgrHostImpl::DumpPrivilege(const std::string &bundleName, bool dumpAllInfos, std::string &result)
+{
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_SERVICE_NOT_READY;
+    }
+    if (dumpAllInfos) {
+        return dataMgr->DumpAllPrivilege(result);
+    }
+    return dataMgr->DumpPrivilege(bundleName, result);
 }
 
 bool BundleMgrHostImpl::DumpAllBundleInfoNames(int32_t userId, std::string &result)
@@ -1162,24 +1176,6 @@ bool BundleMgrHostImpl::DumpShortcutInfo(
         result.append("\n");
     }
     APP_LOGD("DumpShortcutInfo success with bundleName %{public}s", bundleName.c_str());
-    return true;
-}
-
-bool BundleMgrHostImpl::DumpPreInstallInfos(std::string &result)
-{
-    APP_LOGD("DumpAllPreInstallInfos begin");
-
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    if (!dataMgr->GetPreInstallInfo(result)) {
-        APP_LOGE("Get preInstall privilege from BundleDataMgr failed.");
-        return false;
-    }
-
-    APP_LOGD("DumpAllPreInstallInfos success");
     return true;
 }
 
