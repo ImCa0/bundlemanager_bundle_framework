@@ -39,8 +39,10 @@ bool QuickFixManagerRdb::QueryAllInnerAppQuickFix(std::map<std::string, InnerApp
 {
     APP_LOGI("begin to QueryAllInnerAppQuickFix");
     bool ret = GetAllDataFromDb(innerAppQuickFixes);
+    APP_LOGI("cjy00001");
     if (!ret) {
         APP_LOGE("GetAllDataFromDb failed.");
+        APP_LOGI("cjy00002");
         return false;
     }
     return true;
@@ -61,8 +63,10 @@ bool QuickFixManagerRdb::SaveInnerAppQuickFix(const InnerAppQuickFix &innerAppQu
 {
     APP_LOGI("begin to SaveInnerAppQuickFix");
     bool ret = SaveDataToDb(innerAppQuickFix);
+    APP_LOGI("jun aaaaaa");
     if (!ret) {
         APP_LOGE("SaveDataToDb failed.");
+        APP_LOGI("jun bbbbb");
         return false;
     }
     return true;
@@ -81,11 +85,13 @@ bool QuickFixManagerRdb::DeleteInnerAppQuickFix(const std::string &bundleName)
 
 bool QuickFixManagerRdb::GetAllDataFromDb(std::map<std::string, InnerAppQuickFix> &innerAppQuickFixes)
 {
+    APP_LOGI("cjy00003");
     if (rdbDataManager_ == nullptr) {
+        APP_LOGI("cjy00004");
         APP_LOGE("rdbDataManager is null");
         return false;
     }
-
+APP_LOGI("cjy00005");
     std::map<std::string, std::string> values;
     bool result = rdbDataManager_->QueryAllData(values);
     if (!result) {
@@ -130,10 +136,13 @@ bool QuickFixManagerRdb::GetDataFromDb(const std::string &bundleName, InnerAppQu
 
 bool QuickFixManagerRdb::SaveDataToDb(const InnerAppQuickFix &innerAppQuickFix)
 {
+    APP_LOGE("jun00001");
     if (rdbDataManager_ == nullptr) {
+        APP_LOGE("jun00002");
         APP_LOGE("rdbDataManager is null");
         return false;
     }
+    APP_LOGE("jun00003");
 
     return rdbDataManager_->InsertData(innerAppQuickFix.GetAppQuickFix().bundleName, innerAppQuickFix.ToString());
 }
