@@ -593,13 +593,14 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     APP_LOGD("VerifyCallingPermission permission %{public}s", permissionName.c_str());
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
     APP_LOGD("callerToken : %{private}u", callerToken);
-    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
-    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
-        APP_LOGD("caller tokenType is native, verify success");
-        return true;
-    }
     int32_t ret = AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
     if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
+        AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+        if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
+            APP_LOGE("caller tokenType is native, permisionName: %{public}s, callerTokenId:%{public}u", permissionName.c_str(),
+                callerToken);
+            return true;
+        }
         APP_LOGE("permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
         return false;
     }
