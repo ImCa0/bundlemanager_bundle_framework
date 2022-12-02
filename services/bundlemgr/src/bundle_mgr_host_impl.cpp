@@ -70,6 +70,10 @@ ErrCode BundleMgrHostImpl::GetApplicationInfoV9(
 {
     APP_LOGD("start GetApplicationInfoV9, bundleName : %{public}s, flags : %{public}d, userId : %{public}d",
         appName.c_str(), flags, userId);
+    if (!BundlePermissionMgr::VerifySystemApp(IsSystemApiInVersion::VERSION_NINE_SYSTEM_API)) {
+        APP_LOGE("non-system app calling system api");
+        return ;
+    }
     if (!VerifyQueryPermission(appName)) {
         APP_LOGE("verify permission failed");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
@@ -2174,6 +2178,5 @@ ErrCode BundleMgrHostImpl::SetDebugMode(bool isDebug)
         BundleVerifyMgr::DisableDebug();
     }
     return ERR_OK;
-}
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -675,12 +675,46 @@ bool BundlePermissionMgr::MatchSignature(
         permission.appSignature.end(), signature) != permission.appSignature.end();
 }
 
-bool BundlePermissionMgr::VerifySystemApp()
+bool BundlePermissionMgr::VerifySystemApp(IsSystemApiInVersion flag)
 {
-    if (isSystemApi()) {
+    auto apiVersion = getApiVersion();
+    uint64_t accessTokenIdEx = IPCSkeleton::GetCallingFullTokenId();
+    if ((apiVersion <= 8 &&
+            (static_cast<int32_t>(flag) & static_cast<int32_t>(IsSystemApiInVersion::VERSION_EIGHT_SYSTEM_API))) ||
+        (apiVersion == 9 &&
+            (static_cast<int32_t>(flag) & static_cast<int32_t>(IsSystemApiInVersion::VERSION_NINE_SYSTEM_API)))) {
+            if (!AccessToken::TokenIdKit::isSystemAppByTokenIDEx(accessTokenIdEx)) {
+                APP_LOGE("non-system app calling system api");
+                return false;
+            }
+            return true;
+        }
+    return true;
+}
 
-    } else {
-        return true;
+uint32_t getApiVersion() {
+    std::string bundleName;
+    auto uid = IPCSkeleton::GetCallingUid();
+    auto userId = uid / Constants::BASE_USER_RANGE;
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ;
     }
+    auto ret = dataMgr->GetBundleNameForUid(uid, bundleName);
+    if (!ret) {
+        APP_LOGE("getBundleName failed");
+        return false;
+    }
+    ApplicationInfo applicationInfo;
+    ret = dataMgr->GetApplicationInfoV9(bundleName,
+        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), userId, applicationInfo);
+    if (!ret) {
+        APP_LOGE("getApplicationInfo failed");
+        return false;
+    }
+    auto apiVersion = applicationInfo.apiTargetVersion;
+    APP_LOGI("apiTargetVersion is {public}u", apiVersion);
+    return apiVersion;
 }  // namespace AppExecFwk
 }  // namespace OHOS

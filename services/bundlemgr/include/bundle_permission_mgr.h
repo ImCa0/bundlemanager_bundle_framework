@@ -24,6 +24,13 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+
+enum class IsSystemApiInVersion {
+    NEVER_SYSTEM_API = 0,
+    VERSION_EIGHT_SYSTEM_API = 0x000001,
+    VERSION_NINE_SYSTEM_API = 0x000010,
+};
+
 class BundlePermissionMgr {
 public:
     /**
@@ -94,7 +101,7 @@ public:
     static bool GetAllReqPermissionStateFull(Security::AccessToken::AccessTokenID tokenId,
         std::vector<Security::AccessToken::PermissionStateFull> &newPermissionState);
 
-    static bool VerifySystemApp();
+    static bool VerifySystemApp(IsSystemApiInVersion flag);
 
 private:
     static std::vector<Security::AccessToken::PermissionDef> GetPermissionDefList(
