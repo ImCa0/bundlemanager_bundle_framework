@@ -2096,6 +2096,11 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     return ret;
 }
 
+ErrCode BaseBundleInstaller::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    return bundleInstallChecker_->CheckDependency(infos);
+}
+
 ErrCode BaseBundleInstaller::CheckHapHashParams(
     std::unordered_map<std::string, InnerBundleInfo> &infos,
     std::map<std::string, std::string> hashParams)
