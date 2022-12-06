@@ -12,12 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#define private public
 
 #include <gtest/gtest.h>
 
 #include "bundle_data_storage_database.h"
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
+#include "bundle_sandbox_installer.h"
 #include "bundle_mgr_service.h"
 #include "directory_ex.h"
 #include "installd/installd_service.h"
@@ -78,12 +80,15 @@ public:
     ErrCode UninstallBundle(const std::string &bundleName) const;
     ErrCode GetSandboxAppInfo(
         const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info);
+    bool DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex);
     int32_t GenerateSandboxAppIndex(const std::string &bundleName);
     const std::shared_ptr<BundleSandboxAppHelper> GetBundleSandboxAppHelper() const;
     void SaveSandboxAppInfo(const InnerBundleInfo &info, const int32_t &appIndex);
     void DeleteSandboxAppInfo(const std::string &bundleName, const int32_t &appIndex);
     void CheckPathAreExisted(const std::string &bundleName, int32_t appIndex);
     void CheckPathAreNonExisted(const std::string &bundleName, int32_t appIndex);
+    void ClearDataMgr();
+    void SetDataMgr();
 
 private:
     bool GetDataMgr();
@@ -95,6 +100,8 @@ private:
     std::shared_ptr<BundleSandboxDataMgr> sandboxDataMgr_ = nullptr;
     std::shared_ptr<BundleSandboxAppHelper> bundleSandboxAppHelper_ =
         DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
+    const std::shared_ptr<BundleDataMgr> dataMgrInfo_ =
+        DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
 };
 
 BmsSandboxAppTest::BmsSandboxAppTest()
@@ -124,6 +131,18 @@ void BmsSandboxAppTest::SetUp()
 
 void BmsSandboxAppTest::TearDown()
 {
+}
+
+void BmsSandboxAppTest::ClearDataMgr()
+{
+    bundleMgrService_->dataMgr_ = nullptr;
+}
+
+void BmsSandboxAppTest::SetDataMgr()
+{
+    EXPECT_NE(dataMgrInfo_, nullptr);
+    bundleMgrService_->dataMgr_ = dataMgrInfo_;
+    EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
 ErrCode BmsSandboxAppTest::InstallSandboxApp(const std::string &bundleName, int32_t dplType, int32_t userId,
@@ -179,6 +198,14 @@ ErrCode BmsSandboxAppTest::GetSandboxAppInfo(
     const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info)
 {
     return bundleSandboxAppHelper_->GetSandboxAppInfo(bundleName, appIndex, userId, info);
+}
+
+bool BmsSandboxAppTest::DeleteSandboxAppIndex(const std::string &bundleName, int32_t appIndex)
+{
+    bool ret = GetSandboxDataMgr();
+    EXPECT_TRUE(ret);
+
+    return sandboxDataMgr_->DeleteSandboxAppIndex(bundleName, appIndex);
 }
 
 const std::shared_ptr<BundleSandboxAppHelper> BmsSandboxAppTest::GetBundleSandboxAppHelper() const
@@ -355,7 +382,6 @@ void BmsSandboxAppTest::CheckPathAreNonExisted(const std::string &bundleName, in
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input bundleName is empty
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0100, Function | SmallTest | Level0)
 {
@@ -369,7 +395,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0100, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input dlp type is anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0200, Function | SmallTest | Level0)
 {
@@ -391,7 +416,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0200, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input dlp type is anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0300, Function | SmallTest | Level0)
 {
@@ -413,7 +437,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0300, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input userId is anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0400, Function | SmallTest | Level0)
 {
@@ -435,7 +458,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0400, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input bundleName and dlp type are anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0500, Function | SmallTest | Level0)
 {
@@ -449,7 +471,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0500, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input bundleName and useId are anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0600, Function | SmallTest | Level0)
 {
@@ -465,7 +486,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0600, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input dlp type and useId are anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0700, Function | SmallTest | Level0)
 {
@@ -487,7 +507,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0700, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1.the input bundleName, dlp type and useId are anormal
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0800, Function | SmallTest | Level0)
 {
@@ -501,7 +520,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0800, Function | SmallTest 
  * @tc.name: test original bundle has not been installed
  * @tc.desc: 1. the original bundle has not been installed
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0900, Function | SmallTest | Level0)
 {
@@ -515,7 +533,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0900, Function | SmallTest 
  * @tc.name: test original bundle has been installed at other userId
  * @tc.desc: 1. the original bundle has been installed at other userId
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1000, Function | SmallTest | Level1)
 {
@@ -537,7 +554,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1000, Function | SmallTest 
  * @tc.name: test original bundle has been installed at other userId
  * @tc.desc: 1. the original bundle has been installed at other userId
  *           2.the sandbox app install failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1100, Function | SmallTest | Level1)
 {
@@ -559,7 +575,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1100, Function | SmallTest 
  * @tc.name: test original bundle has been installed at other userId
  * @tc.desc: 1. the original bundle has been installed at current userId
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1200, Function | SmallTest | Level1)
 {
@@ -583,7 +598,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1200, Function | SmallTest 
  * @tc.name: test original bundle has been installed at other userId
  * @tc.desc: 1. the original bundle has been installed at current userId
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1300, Function | SmallTest | Level1)
 {
@@ -608,7 +622,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1300, Function | SmallTest 
  * @tc.name: test install sandbox app multiple times
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1400, Function | SmallTest | Level1)
 {
@@ -640,7 +653,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1400, Function | SmallTest 
  * @tc.name: test install sandbox app multiple times
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1500, Function | SmallTest | Level1)
 {
@@ -672,7 +684,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1500, Function | SmallTest 
  * @tc.name: test install sandbox app multiple times
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1600, Function | SmallTest | Level1)
 {
@@ -704,7 +715,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1600, Function | SmallTest 
  * @tc.name: test install sandbox app multiple times
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1700, Function | SmallTest | Level1)
 {
@@ -736,7 +746,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1700, Function | SmallTest 
  * @tc.name: test install sandbox app multiple times
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1800, Function | SmallTest | Level1)
 {
@@ -775,7 +784,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1800, Function | SmallTest 
  * @tc.name: test install sandbox app multiple times
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1900, Function | SmallTest | Level1)
 {
@@ -814,7 +822,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1900, Function | SmallTest 
  * @tc.name: test update original bundle after installing sandbox app
  * @tc.desc: 1.update original bundle after installing sandbox app
  *           2.the sandbox app will be installed successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_2000, Function | SmallTest | Level1)
 {
@@ -849,7 +856,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_2000, Function | SmallTest 
  * @tc.name: test uninstall original bundle after installing sandbox app
  * @tc.desc: 1.uninstall original bundle after installing sandbox app
  *           2.the sandbox app will be installed successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_2100, Function | SmallTest | Level1)
 {
@@ -883,7 +889,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_2100, Function | SmallTest 
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input bundleName is anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0100, Function | SmallTest | Level0)
 {
@@ -896,7 +901,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0100, Function | SmallTes
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input app index is anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0200, Function | SmallTest | Level0)
 {
@@ -923,7 +927,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0200, Function | SmallTes
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input userId is anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0300, Function | SmallTest | Level0)
 {
@@ -952,7 +955,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0300, Function | SmallTes
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input bundleName and app index are anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0400, Function | SmallTest | Level1)
 {
@@ -965,7 +967,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0400, Function | SmallTes
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input bundleName and userId are anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0500, Function | SmallTest | Level1)
 {
@@ -978,7 +979,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0500, Function | SmallTes
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input app index and userId are anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0600, Function | SmallTest | Level1)
 {
@@ -1005,7 +1005,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0600, Function | SmallTes
  * @tc.name: test anormal input parameters
  * @tc.desc: 1. input bundleName, app index and userId are anormal
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0700, Function | SmallTest | Level1)
 {
@@ -1018,7 +1017,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0700, Function | SmallTes
  * @tc.name: test uninstall sandbox without installing the original bundle
  * @tc.desc: 1. uninstall sandbox without installing the original bundle
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0800, Function | SmallTest | Level1)
 {
@@ -1031,7 +1029,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0800, Function | SmallTes
  * @tc.name: test uninstall sandbox with installing the original bundle
  * @tc.desc: 1. uninstall sandbox without installing the sandbox
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0900, Function | SmallTest | Level1)
 {
@@ -1052,7 +1049,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_0900, Function | SmallTes
  * @tc.name: test uninstall sandbox with installing the original bundle
  * @tc.desc: 1. uninstall sandbox with installing the sandbox at other userId
  *           2.the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1000, Function | SmallTest | Level1)
 {
@@ -1079,7 +1075,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1000, Function | SmallTes
  * @tc.name: test uninstall sandbox with installing the original bundle
  * @tc.desc: 1. uninstall sandbox with installing the sandbox at current userId
  *           2.the sandbox app will be uninstalled successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1100, Function | SmallTest | Level1)
 {
@@ -1109,7 +1104,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1100, Function | SmallTes
  * @tc.name: test uninstall sandbox multiple times
  * @tc.desc: 1. uninstall sandbox multiple times
  *           2. the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1200, Function | SmallTest | Level1)
 {
@@ -1150,7 +1144,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1200, Function | SmallTes
  * @tc.name: test uninstall sandbox multiple times
  * @tc.desc: 1. uninstall sandbox multiple times
  *           2. the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1300, Function | SmallTest | Level1)
 {
@@ -1191,7 +1184,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1300, Function | SmallTes
  * @tc.name: test uninstall sandbox multiple times
  * @tc.desc: 1. uninstall sandbox multiple times
  *           2. the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1400, Function | SmallTest | Level1)
 {
@@ -1235,7 +1227,6 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1400, Function | SmallTes
  * @tc.name: test uninstall sandbox multiple times
  * @tc.desc: 1. uninstall sandbox multiple times
  *           2. the sandbox app will be uninstalled failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1500, Function | SmallTest | Level1)
 {
@@ -1275,12 +1266,104 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1500, Function | SmallTes
 }
 
 /**
+ * @tc.number: BmsSandboxAppUnInstallTest_1600
+ * @tc.name: InstallSandboxApp
+ * @tc.desc: 1.Test the interface of InstallSandboxApp
+ */
+HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1600, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    auto installer = std::make_shared<BundleSandboxInstaller>();
+    int32_t appIndex = 0;
+    auto ret = installer->InstallSandboxApp("", DLP_TYPE_1, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+    int32_t userId = Constants::DEFAULT_USERID - 1;
+    ret = installer->InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_1, userId, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    UninstallBundle(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsSandboxAppUnInstallTest_1700
+ * @tc.name: InstallSandboxApp
+ * @tc.desc: 1.Test the interface of InstallSandboxApp
+ */
+HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1700, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    auto installer = std::make_shared<BundleSandboxInstaller>();
+    ClearDataMgr();
+
+    InnerBundleInfo info;
+    installer->SandboxAppRollBack(info, USERID);
+    EXPECT_EQ(installer->GetSandboxDataMgr(), ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
+    SetDataMgr();
+
+    installer->SandboxAppRollBack(info, Constants::INVALID_USERID);
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+    installer->SandboxAppRollBack(info, USERID);
+
+    UninstallBundle(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsSandboxAppUnInstallTest_1800
+ * @tc.name: InstallSandboxApp
+ * @tc.desc: 1.Test the interface of InstallSandboxApp
+ */
+HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1800, Function | SmallTest | Level1)
+{
+    auto installer = std::make_shared<BundleSandboxInstaller>();
+    ClearDataMgr();
+
+    InnerBundleInfo info;
+    ErrCode res = installer->UninstallAllSandboxApps("", USERID);
+    EXPECT_EQ(res, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    res = installer->UninstallAllSandboxApps("bundleName", USERID);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
+    SetDataMgr();
+
+    res = installer->UninstallAllSandboxApps("bundleName", USERID);
+    EXPECT_EQ(res, ERR_OK);
+
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+    res = installer->UninstallAllSandboxApps(BUNDLE_NAME, USERID);
+    EXPECT_EQ(res, ERR_OK);
+}
+/**
  * @tc.number: BmsGETSandboxAppMSG_0100
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0100, Function | SmallTest | Level1)
 {
@@ -1309,7 +1392,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0100, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by invalid appIndex
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0200, Function | SmallTest | Level1)
 {
@@ -1338,7 +1420,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0200, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by invalid userId
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0300, Function | SmallTest | Level1)
 {
@@ -1367,7 +1448,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0300, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0400, Function | SmallTest | Level1)
 {
@@ -1396,7 +1476,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0400, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandboxApp bundleInfo information failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0500, Function | SmallTest | Level1)
 {
@@ -1425,7 +1504,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0500, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0600, Function | SmallTest | Level1)
 {
@@ -1453,7 +1531,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0600, Function | SmallTest | Lev
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. the sandbox app install failed
  *           2. get sandbox app bundleInfo information failed by not installed hap
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0700, Function | SmallTest | Level1)
 {
@@ -1467,7 +1544,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0700, Function | SmallTest | Lev
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. install a hap successfully
  *           2. get sandbox app bundleInfo information failed by not installed sandbox app
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0800, Function | SmallTest | Level1)
 {
@@ -1490,7 +1566,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0800, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install failed
  *           3. get sandbox app bundleInfo information by not installed sandbox app under the specified user
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0900, Function | SmallTest | Level1)
 {
@@ -1519,7 +1594,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0900, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1000, Function | SmallTest | Level1)
 {
@@ -1548,7 +1622,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1000, Function | SmallTest | Lev
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1100, Function | SmallTest | Level1)
 {
@@ -1577,7 +1650,6 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1100, Function | SmallTest | Lev
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. install a hap successfully
  *           2. get sandbox app bundleInfo information failed by not install sanbox app
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1200, Function | SmallTest | Level1)
 {
@@ -1596,12 +1668,34 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1200, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.number: BmsGETSandboxAppMSG_1300
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. install a hap successfully
+ *           2. get sandbox app bundleInfo information failed by not install sanbox app
+ */
+HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_1300, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    BundleInfo info;
+    auto bundleSandboxAppHelper = GetBundleSandboxAppHelper();
+    auto ret = bundleSandboxAppHelper->GetSandboxAppBundleInfo(
+        BUNDLE_NAME, APP_INDEX_1, Constants::ALL_USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    UninstallBundle(BUNDLE_NAME);
+}
+
+/**
  * @tc.number: GetSandboxHapModuleInfo_0100
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0100, Function | SmallTest | Level1)
 {
@@ -1632,7 +1726,6 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0100, Function | SmallTest |
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0200, Function | SmallTest | Level1)
 {
@@ -1652,7 +1745,6 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0200, Function | SmallTest |
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0300, Function | SmallTest | Level1)
 {
@@ -1670,7 +1762,6 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0300, Function | SmallTest |
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0400, Function | SmallTest | Level1)
 {
@@ -1703,7 +1794,6 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0400, Function | SmallTest |
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0500, Function | SmallTest | Level1)
 {
@@ -1763,7 +1853,6 @@ HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0100, Function | SmallTest |
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by empty bundlename
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0200, Function | SmallTest | Level1)
 {
@@ -1778,7 +1867,6 @@ HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0200, Function | SmallTest |
  * @tc.desc: 1. install a hap successfully
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by wrong uid
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0300, Function | SmallTest | Level1)
 {
@@ -1806,7 +1894,6 @@ HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0300, Function | SmallTest |
  * @tc.name: test original bundle has been installed at other userId
  * @tc.desc: 1. the original bundle has been installed at current userId
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GenerateSandboxAppIndex_0100, Function | SmallTest | Level1)
 {
@@ -1819,6 +1906,9 @@ HWTEST_F(BmsSandboxAppTest, GenerateSandboxAppIndex_0100, Function | SmallTest |
     int32_t ret1 = GenerateSandboxAppIndex(BUNDLE_NAME);
     EXPECT_NE(ret1, Constants::INITIAL_APP_INDEX);
 
+    ret1 = GenerateSandboxAppIndex("");
+    EXPECT_EQ(ret1, Constants::INITIAL_APP_INDEX);
+
     UninstallBundle(BUNDLE_NAME);
     CheckPathAreNonExisted(BUNDLE_NAME, APP_INDEX_1);
 }
@@ -1828,7 +1918,6 @@ HWTEST_F(BmsSandboxAppTest, GenerateSandboxAppIndex_0100, Function | SmallTest |
  * @tc.name: test original bundle has been installed at other userId
  * @tc.desc: 1. the original bundle has been installed at current userId
  *           2.the sandbox app install successfully
- * @tc.require: AR000H02C4
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0100, Function | SmallTest | Level1)
 {
@@ -1850,7 +1939,26 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0100, Function | SmallTest | Level
         BUNDLE_NAME, appIndex, RightUserId, info);
     EXPECT_EQ(ret1, ERR_OK);
 
+    RightUserId = Constants::DEFAULT_USERID - 1;
+    ret1 = GetSandboxAppInfo(
+        BUNDLE_NAME, appIndex, RightUserId, info);
+    EXPECT_EQ(ret1, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+    DeleteSandboxAppInfo("", 0);
+
     DeleteSandboxAppInfo(BUNDLE_NAME, 0);
     UninstallBundle(BUNDLE_NAME);
     CheckPathAreNonExisted(BUNDLE_NAME, APP_INDEX_1);
+}
+
+/**
+ * @tc.number: DeleteSandboxAppIndex_001
+ * @tc.name: ConvertResourcePath
+ * @tc.desc: 1.Test the interface of ConvertResourcePath
+ */
+HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0200, Function | SmallTest | Level1)
+{
+    std::string bundleName = "";
+    int32_t appIndex = 0;
+    bool ret = DeleteSandboxAppIndex(bundleName, appIndex);
+    EXPECT_EQ(ret, false);
 }

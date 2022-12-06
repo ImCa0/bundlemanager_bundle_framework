@@ -43,6 +43,8 @@
 #include "launcher_service.h"
 #include "mock_clean_cache.h"
 #include "mock_bundle_status.h"
+#include "nlohmann/json.hpp"
+#include "perf_profile.h"
 #include "service_control.h"
 #include "system_ability_helper.h"
 #include "want.h"
@@ -195,8 +197,22 @@ const std::string URI_PATH_DUPLICATE_001 = SCHEME_001 + SCHEME_SEPARATOR +
 const std::string URI_PATH_REGEX_001 = SCHEME_001 + SCHEME_SEPARATOR + HOST_001 +
     PORT_SEPARATOR + PORT_001 + PATH_SEPARATOR + PATH_REGEX_001;
 const int32_t DEFAULT_USERID = 100;
+const int32_t ALL_USERID = -3;
 const int32_t WAIT_TIME = 5; // init mocked bms
 constexpr int32_t DISPOSED_STATUS = 10;
+const int32_t ICON_ID = 16777258;
+const int32_t LABEL_ID = 16777257;
+const std::string BUNDLE_NAME = "bundleName";
+const std::string MODULE_NAME = "moduleName";
+const std::string ABILITY_NAME = "abilityName";
+const std::string SHORTCUT_ID_KEY = "shortcutId";
+const std::string ICON_KEY = "icon";
+const std::string ICON_ID_KEY = "iconId";
+const std::string LABEL_KEY = "label";
+const std::string LABEL_ID_KEY = "labelId";
+const std::string SHORTCUT_WANTS_KEY = "wants";
+const std::string SHORTCUTS_KEY = "shortcuts";
+const size_t ZERO = 0;
 }  // namespace
 
 class BmsBundleKitServiceTest : public testing::Test {
@@ -211,7 +227,7 @@ public:
     static sptr<BundleMgrProxy> GetBundleMgrProxy();
     std::shared_ptr<LauncherService> GetLauncherService() const;
     void MockInnerBundleInfo(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, const std::vector<std::string> &dependencies,
+        const std::string &abilityName, const std::vector<Dependency> &dependencies,
         InnerBundleInfo &innerBundleInfo) const;
     void MockInstallBundle(
         const std::string &bundleName, const std::string &moduleName, const std::string &abilityName,
@@ -230,6 +246,9 @@ public:
     FormInfo MockFormInfo(
         const std::string &bundleName, const std::string &module, const std::string &abilityName) const;
     ShortcutInfo MockShortcutInfo(const std::string &bundleName, const std::string &shortcutId) const;
+    ShortcutIntent MockShortcutIntent() const;
+    ShortcutWant MockShortcutWant() const;
+    Shortcut MockShortcut() const;
     CommonEventInfo MockCommonEventInfo(const std::string &bundleName, const int uid) const;
     void CheckBundleInfo(const std::string &bundleName, const std::string &moduleName, const uint32_t abilitySize,
         const BundleInfo &bundleInfo) const;
@@ -267,6 +286,7 @@ public:
         const std::string &abilityName, InnerBundleInfo &innerBundleInfo) const;
     void SaveToDatabase(const std::string &bundleName, InnerBundleInfo &innerBundleInfo,
         bool userDataClearable, bool isSystemApp) const;
+    void ShortcutWantToJson(nlohmann::json &jsonObject, const ShortcutWant &shortcutWant);
 
 public:
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -483,8 +503,8 @@ void BmsBundleKitServiceTest::SaveToDatabase(const std::string &bundleName,
     innerBundleInfo.AddInnerBundleUserInfo(innerBundleUserInfo);
     innerBundleInfo.AddInnerBundleUserInfo(innerBundleUserInfo1);
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
-    auto accessTokenId = BundlePermissionMgr::CreateAccessTokenId(innerBundleInfo, bundleName, DEFAULT_USERID);
-    innerBundleInfo.SetAccessTokenId(accessTokenId, DEFAULT_USERID);
+    auto accessTokenId = BundlePermissionMgr::CreateAccessTokenIdEx(innerBundleInfo, bundleName, DEFAULT_USERID);
+    innerBundleInfo.SetAccessTokenIdEx(accessTokenId, DEFAULT_USERID);
     auto moduleNameVec = innerBundleInfo.GetModuleNameVec();
     auto abilityNameVec = innerBundleInfo.GetAbilityNames();
     if (!moduleNameVec.empty() && !abilityNameVec.empty()) {
@@ -569,12 +589,43 @@ ShortcutInfo BmsBundleKitServiceTest::MockShortcutInfo(
     shortcutInfos.isStatic = true;
     shortcutInfos.isHomeShortcut = true;
     shortcutInfos.isEnables = true;
-    for (auto &info : shortcutInfos.intents) {
-        info.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
-        info.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
-        info.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
-    }
+    ShortcutIntent intent;
+    intent.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
+    intent.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
+    intent.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
+    shortcutInfos.intents.push_back(intent);
     return shortcutInfos;
+}
+
+ShortcutIntent BmsBundleKitServiceTest::MockShortcutIntent() const
+{
+    ShortcutIntent intent;
+    intent.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
+    intent.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
+    intent.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
+    return intent;
+}
+
+ShortcutWant BmsBundleKitServiceTest::MockShortcutWant() const
+{
+    ShortcutWant shortcutWant;
+    shortcutWant.bundleName = BUNDLE_NAME_DEMO;
+    shortcutWant.moduleName = MODULE_NAME_DEMO;
+    shortcutWant.abilityName = ABILITY_NAME_DEMO;
+    return shortcutWant;
+}
+
+Shortcut BmsBundleKitServiceTest::MockShortcut() const
+{
+    Shortcut shortcut;
+    shortcut.shortcutId = SHORTCUT_TEST_ID;
+    shortcut.icon = SHORTCUT_ICON;
+    shortcut.iconId = ICON_ID;
+    shortcut.label = SHORTCUT_LABEL;
+    shortcut.labelId = LABEL_ID;
+    ShortcutWant want = MockShortcutWant();
+    shortcut.wants.push_back(want);
+    return shortcut;
 }
 
 CommonEventInfo BmsBundleKitServiceTest::MockCommonEventInfo(
@@ -657,7 +708,7 @@ ExtensionAbilityInfo BmsBundleKitServiceTest::MockExtensionInfo(
 }
 
 void BmsBundleKitServiceTest::MockInnerBundleInfo(const std::string &bundleName, const std::string &moduleName,
-    const std::string &abilityName, const std::vector<std::string> &dependencies,
+    const std::string &abilityName, const std::vector<Dependency> &dependencies,
     InnerBundleInfo &innerBundleInfo) const
 {
     ApplicationInfo appInfo;
@@ -1077,6 +1128,15 @@ void BmsBundleKitServiceTest::CheckShortcutInfoDemo(std::vector<ShortcutInfo> &s
             EXPECT_EQ(intent.targetClass, SHORTCUT_INTENTS_TARGET_CLASS);
         }
     }
+}
+
+void BmsBundleKitServiceTest::ShortcutWantToJson(nlohmann::json &jsonObject, const ShortcutWant &shortcutWant)
+{
+    jsonObject = nlohmann::json {
+        {BUNDLE_NAME, shortcutWant.bundleName},
+        {MODULE_NAME, shortcutWant.moduleName},
+        {ABILITY_NAME, shortcutWant.abilityName},
+    };
 }
 
 /**
@@ -1682,7 +1742,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0400, Function | SmallTest | L
  * @tc.name: test can not get the ability's label if module doesn't exist
  * @tc.desc: 1.system run normally
  *           2.get empty ability label
- * @tc.require: SR000H48EM
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0500, Function | SmallTest | Level1)
 {
@@ -1700,7 +1759,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0500, Function | SmallTest | L
  * @tc.name: test can not get the ability's label if module and ability exist
  * @tc.desc: 1.system run normally
  *           2.get empty ability label
- * @tc.require: AR000H4931
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0600, Function | SmallTest | Level1)
 {
@@ -1718,7 +1776,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0600, Function | SmallTest | L
  * @tc.name: test can not get the ability's label if module exist and ability doesn't exist
  * @tc.desc: 1.system run normally
  *           2.get empty ability label
- * @tc.require: AR000H4931
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0700, Function | SmallTest | Level1)
 {
@@ -1736,7 +1793,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0700, Function | SmallTest | L
  * @tc.name: test can not get the ability's label if module exist and ability doesn't exist
  * @tc.desc: 1.system run normally
  *           2.get empty ability label
- * @tc.require: AR000H4931
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0800, Function | SmallTest | Level1)
 {
@@ -1755,7 +1811,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0800, Function | SmallTest | L
  * @tc.name: test can get the ability info by want
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0100, Function | SmallTest | Level1)
 {
@@ -1818,7 +1873,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0300, Function | SmallTest | 
 /**
  * @tc.number: QueryAbilityInfo_0400
  * @tc.name: test can not get the ability info by want which bundle doesn't exist
- * @tc.require: SR000H48EM
  * @tc.desc: 1.system run normally
  *           2.get ability info failed
  */
@@ -1837,7 +1891,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0400, Function | SmallTest | 
  * @tc.name: test can get the ability info by want with bundleName, moduleName, abilityName
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0500, Function | SmallTest | Level1)
 {
@@ -1867,7 +1920,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0500, Function | SmallTest | 
  * @tc.name: test can get the ability info by want with bundleName, moduleName, abilityName
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0600, Function | SmallTest | Level1)
 {
@@ -1896,7 +1948,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0600, Function | SmallTest | 
  * @tc.name: test can get the ability info by want with implicit query
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0700, Function | SmallTest | Level1)
 {
@@ -1920,7 +1971,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0700, Function | SmallTest | 
  * @tc.name: test can get the ability info by want
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0800, Function | SmallTest | Level1)
 {
@@ -1948,7 +1998,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0800, Function | SmallTest | 
  * @tc.name: test can get the ability info of list by want
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: AR000GM5QP
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0100, Function | SmallTest | Level1)
 {
@@ -2016,7 +2065,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0300, Function | SmallTest |
  * @tc.name: test can not get the ability info by want which bundle doesn't exist
  * @tc.desc: 1.system run normally
  *           2.get ability info failed
- * @tc.require: AR000H4931
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0400, Function | SmallTest | Level1)
 {
@@ -2033,7 +2081,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0400, Function | SmallTest |
  * @tc.name: test can get the ability info of list by want with bundleName, moduleName and abilityName
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: AR000H4931
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0500, Function | SmallTest | Level1)
 {
@@ -2076,7 +2123,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0500, Function | SmallTest |
  * @tc.name: test can get the ability info of list by want with bundleName, moduleName and abilityName
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: AR000H4931
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0600, Function | SmallTest | Level1)
 {
@@ -2111,7 +2157,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0600, Function | SmallTest |
  * @tc.name: test can get the ability info by want with implicit query
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0700, Function | SmallTest | Level1)
 {
@@ -2134,7 +2179,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0700, Function | SmallTest |
  * @tc.name: test can get the ability info by want with implicit query
  * @tc.desc: 1.system run normally
  *           2.get ability info successfully
- * @tc.require: SR000GM5QO
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_0800, Function | SmallTest | Level1)
 {
@@ -2518,6 +2562,68 @@ HWTEST_F(BmsBundleKitServiceTest, DUMP_0400, Function | SmallTest | Level1)
     EXPECT_FALSE(emptyRet);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: DUMP_0500
+ * @tc.name: Dump empty bundle info for empty bundle name
+ * @tc.desc: 1.system run normally
+ *           2.dump with empty bundle name
+ */
+HWTEST_F(BmsBundleKitServiceTest, DUMP_0500, Function | SmallTest | Level0)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string emptyResult;
+    bool emptyRet = hostImpl->DumpInfos(
+        DumpFlag::DUMP_SHORTCUT_INFO, EMPTY_STRING, DEFAULT_USERID, emptyResult);
+    EXPECT_FALSE(emptyRet);
+    emptyRet = hostImpl->DumpInfos(
+        DumpFlag::DUMP_SHORTCUT_INFO, BUNDLE_NAME_TEST, DEFAULT_USERID, emptyResult);
+    EXPECT_TRUE(emptyRet);
+    emptyRet = hostImpl->DumpInfos(
+        DumpFlag::DUMP_SHORTCUT_INFO, BUNDLE_NAME_TEST, ALL_USERID, emptyResult);
+    EXPECT_TRUE(emptyRet);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: DUMP_0600
+ * @tc.name: Dump bundlelist, bundle info for bundleName
+ * @tc.desc: 1.system run normally
+ *           2.dump with empty bundle name
+ */
+HWTEST_F(BmsBundleKitServiceTest, DUMP_0600, Function | SmallTest | Level0)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string emptyResult;
+    bool emptyRet = hostImpl->DumpInfos(
+        DumpFlag::DUMP_BUNDLE_LIST, EMPTY_STRING, ALL_USERID, emptyResult);
+    EXPECT_TRUE(emptyRet);
+}
+
+/**
+ * @tc.number: GetSandboxBundleInfo_0100
+ * @tc.name: GetSandboxBundleInfo
+ * @tc.desc: 1.test GetSandboxBundleInfo
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetSandboxBundleInfo_0100, Function | SmallTest | Level0)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string bundleName = "";
+    int32_t appIndex = 100;
+    std::string bundleName1 = BUNDLE_NAME_TEST;
+    int32_t appIndex1 = 1000;
+    int32_t appIndex2 = -1;
+    BundleInfo info;
+    bool emptyRet = hostImpl->GetSandboxBundleInfo(bundleName, appIndex, DEFAULT_USERID, info);
+    EXPECT_NE(emptyRet, ERR_OK);
+    emptyRet = hostImpl->GetSandboxBundleInfo(bundleName1, appIndex1, DEFAULT_USERID, info);
+    EXPECT_NE(emptyRet, ERR_OK);
+    emptyRet = hostImpl->GetSandboxBundleInfo(bundleName1, appIndex2, DEFAULT_USERID, info);
+    EXPECT_NE(emptyRet, ERR_OK);
 }
 
 /**
@@ -2929,6 +3035,37 @@ HWTEST_F(BmsBundleKitServiceTest, GetHapModuleInfo_0400, Function | SmallTest | 
 }
 
 /**
+ * @tc.number: GetHapModuleInfo_0500
+ * @tc.name: test can get the hap module info
+ * @tc.desc: 1.system run normally
+ *           2.get the hap module info failed
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetHapModuleInfo_0500, Function | SmallTest | Level1)
+{
+    AbilityInfo abilityInfo1;
+    abilityInfo1.bundleName = "";
+    abilityInfo1.package = PACKAGE_NAME;
+
+    AbilityInfo abilityInfo2;
+    abilityInfo2.bundleName = BUNDLE_NAME_TEST;
+    abilityInfo2.package = "";
+
+    AbilityInfo abilityInfo3;
+    abilityInfo3.bundleName = "";
+    abilityInfo3.package = "";
+
+    HapModuleInfo hapModuleInfo;
+    bool ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo1, hapModuleInfo);
+    EXPECT_FALSE(ret);
+
+    ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo2, hapModuleInfo);
+    EXPECT_FALSE(ret);
+
+    ret = GetBundleDataMgr()->GetHapModuleInfo(abilityInfo3, hapModuleInfo);
+    EXPECT_FALSE(ret);
+}
+
+/**
  * @tc.number: CheckApplicationEnabled_0100
  * @tc.name: test can check bundle status is enable by no setting
  * @tc.desc: 1.system run normally
@@ -3166,7 +3303,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfosByMetaData_0400, Function | Medi
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files successfully
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0100, Function | SmallTest | Level1)
 {
@@ -3187,7 +3323,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0100, Function | SmallTes
  * @tc.name: test can clean the bundle data files by empty bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0200, Function | SmallTest | Level1)
 {
@@ -3208,7 +3343,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0200, Function | SmallTes
  * @tc.name: test can clean the bundle data files by no exist bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0300, Function | SmallTest | Level1)
 {
@@ -3230,7 +3364,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0300, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0400, Function | SmallTest | Level1)
 {
@@ -3252,7 +3385,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0400, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is true, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0500, Function | SmallTest | Level1)
 {
@@ -3274,7 +3406,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0500, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, isSystemApp is true
  *           3.clean the cache files failed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0600, Function | SmallTest | Level1)
 {
@@ -3295,7 +3426,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0600, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is true, isSystemApp is true
  *           3.clean the cache files failed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0700, Function | SmallTest | Level1)
 {
@@ -3320,7 +3450,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0700, Function | SmallTes
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files successfully
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0800, Function | SmallTest | Level1)
 {
@@ -3341,7 +3470,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0800, Function | SmallTes
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files failed by empty bundle name
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0900, Function | SmallTest | Level1)
 {
@@ -3360,7 +3488,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0900, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, userId is false
  *           3.clean the cache files failed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_1000, Function | SmallTest | Level1)
 {
@@ -3381,7 +3508,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_1000, Function | SmallTes
  * @tc.name: test can clean the cache files by empty bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the cache files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0200, Function | SmallTest | Level1)
 {
@@ -3403,7 +3529,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0200, Function | SmallTest | Level1
  * @tc.name: test can clean the cache files by no exist bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the cache files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0300, Function | SmallTest | Level1)
 {
@@ -3426,7 +3551,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0300, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is true, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0400, Function | SmallTest | Level1)
 {
@@ -3448,7 +3572,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0400, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0500, Function | SmallTest | Level1)
 {
@@ -3470,7 +3593,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0500, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is true, isSystemApp is true
  *           3.clean the cache files succeed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0600, Function | SmallTest | Level1)
 {
@@ -3492,7 +3614,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0600, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is true
  *           3.clean the cache files failed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0700, Function | SmallTest | Level1)
 {
@@ -3515,7 +3636,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0700, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0800, Function | SmallTest | Level1)
 {
@@ -3541,7 +3661,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0800, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, isSystemApp is false
  *           3.clean the cache files failed by empty name
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0900, Function | SmallTest | Level1)
 {
@@ -3561,7 +3680,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0900, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3.clean the cache files failed by nullptr cleaCache
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_1000, Function | SmallTest | Level1)
 {
@@ -3586,7 +3704,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_1000, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3. clean the cache files failed by failed userId
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_1100, Function | SmallTest | Level1)
 {
@@ -4029,7 +4146,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_0600, Function | SmallTest
 /**
  * @tc.number: CheckAbilityEnabled_0700
  * @tc.name: test can check ability status is enable by empty moduleName
- * @tc.require: AR000H4931
  * @tc.desc: 1.system run normally
  *           2.check the ability status successful
  */
@@ -4052,7 +4168,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_0700, Function | SmallTest
 /**
  * @tc.number: CheckAbilityEnabled_0800
  * @tc.name: test can check ability status is disable by moduleName
- * @tc.require: AR000H4931
  * @tc.desc: 1.system run normally
  *           2.check the ability status successful
  */
@@ -4076,7 +4191,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_0800, Function | SmallTest
 /**
  * @tc.number: CheckAbilityEnabled_0900
  * @tc.name: test can check ability status is disable by moduleName
- * @tc.require: AR000H4931
  * @tc.desc: 1.system run normally
  *           2.check the ability status failed
  */
@@ -4095,7 +4209,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_0900, Function | SmallTest
 /**
  * @tc.number: CheckAbilityEnabled_1000
  * @tc.name: test can check ability status is enable by no setting
- * @tc.require: AR000H4931
  * @tc.desc: 1.system run normally
  *           2.check the ability status successfully
  */
@@ -4115,7 +4228,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_1000, Function | SmallTest
 /**
  * @tc.number: CheckAbilityEnabled_1100
  * @tc.name: test can check ability status is enable by no setting
- * @tc.require: AR000H4931
  * @tc.desc: 1.system run normally
  *           2.check the ability status successfully
  */
@@ -4136,7 +4248,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_1100, Function | SmallTest
 /**
  * @tc.number: CheckAbilityEnabled_1200
  * @tc.name: test can check ability status is enable by wrong moduleName
- * @tc.require: AR000H4931
  * @tc.desc: 1.system run normally
  *           2.check the ability status failed
  */
@@ -4190,6 +4301,28 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_1400, Function | SmallTest
     bool isEnable = false;
     int32_t testRet1 = hostImpl->IsAbilityEnabled(abilityInfoEmpty, isEnable);
     EXPECT_NE(0, testRet1);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: CheckAbilityEnabled_1500
+ * @tc.name: test can check ability status is enable by empty moduleName
+ * @tc.desc: 1.system run normally
+ *           2.check the ability status successful
+ */
+HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_1500, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    AbilityInfo abilityInfo;
+    abilityInfo.name = ABILITY_NAME_TEST;
+    abilityInfo.bundleName = BUNDLE_NAME_TEST;
+    int32_t testRet = GetBundleDataMgr()->SetAbilityEnabled(abilityInfo, true, Constants::UNSPECIFIED_USERID);
+    EXPECT_NE(0, testRet);
+    bool isEnable = false;
+    int32_t testRet1 = GetBundleDataMgr()->IsAbilityEnabled(abilityInfo, isEnable);
+    EXPECT_EQ(0, testRet1);
+    EXPECT_TRUE(isEnable);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -4431,6 +4564,22 @@ HWTEST_F(BmsBundleKitServiceTest, GetFormInfoByApp_0700, Function | SmallTest | 
     std::vector<FormInfo> formInfo;
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     auto ret = hostImpl->GetFormsInfoByApp("", formInfo);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: GetDistributedBundleInfo_0100
+ * @tc.name: GetDistributedBundleInfo
+ * @tc.desc: 1.system run normally
+ *           2.test GetDistributedBundleInfo
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetDistributedBundleInfo_0100, Function | SmallTest | Level1)
+{
+    std::string networkId = "";
+    const std::string bundleName = "";
+    DistributedBundleInfo distributedBundleInfo;
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    auto ret = hostImpl->GetDistributedBundleInfo(bundleName, bundleName, distributedBundleInfo);
     EXPECT_EQ(ret, false);
 }
 
@@ -4774,7 +4923,6 @@ HWTEST_F(BmsBundleKitServiceTest, Application_0200, Function | SmallTest | Level
  * @tc.number: QueryAllAbilityInfos
  * @tc.name: test can get the All AbilityInfo
  * @tc.desc: 1.can get All AbilityInfo
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, AllAbility_001, Function | SmallTest | Level1)
 {
@@ -4910,7 +5058,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAllCommonEventInfo_0800, Function | SmallTe
  * @tc.number: skill match rules
  * @tc.name: action match test: want empty; skill empty
  * @tc.desc: expect false
- * @tc.require: SR000GGT3C
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_001, Function | SmallTest | Level1)
 {
@@ -4924,7 +5071,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_001, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: action match test: want not empty; skill empty
  * @tc.desc: expect false
- * @tc.require: SR000GGT3C
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_002, Function | SmallTest | Level1)
 {
@@ -4939,7 +5085,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_002, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: action match test: want empty; skill not empty
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_003, Function | SmallTest | Level1)
 {
@@ -4954,7 +5099,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_003, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: action match test: want not empty; skill not empty; skill contains want
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_004, Function | SmallTest | Level1)
 {
@@ -4970,7 +5114,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_004, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: action match test: want not empty; skill not empty; skill not contains want
  * @tc.desc: expect false
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_005, Function | SmallTest | Level1)
 {
@@ -4986,7 +5129,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_005, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: entities match test: want empty; skill empty;
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_001, Function | SmallTest | Level1)
 {
@@ -5001,7 +5143,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_001, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: entities match test: want not empty; skill empty;
  * @tc.desc: expect false
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_002, Function | SmallTest | Level1)
 {
@@ -5017,7 +5158,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_002, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: entities match test: want empty; skill not empty;
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_003, Function | SmallTest | Level1)
 {
@@ -5033,7 +5173,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_003, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: entities match test: want not empty; skill not empty; skill contains want
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_004, Function | SmallTest | Level1)
 {
@@ -5050,7 +5189,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_004, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: entities match test: want not empty; skill not empty; skill contains want
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_005, Function | SmallTest | Level1)
 {
@@ -5069,7 +5207,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_005, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: entities match test: want not empty; skill not empty; skill not contains want
  * @tc.desc: expect false
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_006, Function | SmallTest | Level1)
 {
@@ -5086,7 +5223,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Entity_006, Function | SmallTest | 
  * @tc.number: skill match rules
  * @tc.name: uri and type match test: want empty; skill empty
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_001, Function | SmallTest | Level1)
 {
@@ -5103,7 +5239,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_001, Function | SmallTes
  * @tc.number: skill match rules
  * @tc.name: uri and type match test: want uri empty, type not empty; skill uri empty, type not empty
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_002, Function | SmallTest | Level1)
 {
@@ -5122,7 +5257,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_002, Function | SmallTes
  * @tc.number: skill match rules
  * @tc.name: uri and type match test: want uri empty, type not empty; skill uri empty, type not empty; type not equal
  * @tc.desc: expect false
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_003, Function | SmallTest | Level1)
 {
@@ -5141,7 +5275,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_003, Function | SmallTes
  * @tc.number: skill match rules
  * @tc.name: uri and type match test: want uri not empty, type empty; skill uri not empty, type empty
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_004, Function | SmallTest | Level1)
 {
@@ -5151,7 +5284,7 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_004, Function | SmallTes
     skillUri.scheme = SCHEME_001;
     skill.uris.emplace_back(skillUri);
     Want want;
-    want.SetUri(SCHEME_001);
+    want.SetUri(SCHEME_001 + SCHEME_SEPARATOR);
     bool ret = skill.Match(want);
     EXPECT_EQ(true, ret);
 }
@@ -5160,7 +5293,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_004, Function | SmallTes
  * @tc.number: skill match rules
  * @tc.name: uri and type match test: want uri not empty, type empty; skill uri not empty, type empty; uri not equal
  * @tc.desc: expect false
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_005, Function | SmallTest | Level1)
 {
@@ -5170,7 +5302,7 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_005, Function | SmallTes
     skillUri.scheme = SCHEME_001;
     skill.uris.emplace_back(skillUri);
     Want want;
-    want.SetUri(SCHEME_002);
+    want.SetUri(SCHEME_002 + SCHEME_SEPARATOR);
     bool ret = skill.Match(want);
     EXPECT_EQ(false, ret);
 }
@@ -5179,7 +5311,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_005, Function | SmallTes
  * @tc.number: skill match rules
  * @tc.name: uri and type match test: want uri empty, type not empty; skill uri empty, type not empty; regex
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_006, Function | SmallTest | Level1)
 {
@@ -5199,7 +5330,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_006, Function | SmallTes
  * @tc.name: uri and type match test: want uri not empty, type empty; skill uri not empty, type empty
  *           uri path match.
  * @tc.desc: expect true
- * @tc.require: AR000GHO34
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_007, Function | SmallTest | Level1)
 {
@@ -5222,7 +5352,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_007, Function | SmallTes
  * @tc.name: uri and type match test: want uri not empty, type empty; skill uri not empty, type empty
  *           uri pathStartWith match.
  * @tc.desc: expect true
- * @tc.require: AR000GHO3B
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_008, Function | SmallTest | Level1)
 {
@@ -5245,7 +5374,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_008, Function | SmallTes
  * @tc.name: uri and type match test: want uri not empty, type empty; skill uri not empty, type empty
  *           uri pathRegex match.
  * @tc.desc: expect true
- * @tc.require: AR000GHO3B
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_009, Function | SmallTest | Level1)
 {
@@ -5264,15 +5392,143 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriAndType_009, Function | SmallTes
 }
 
 /**
+ * @tc.number: skill match rules
+ * @tc.name: uri's scheme prefix match test
+ * @tc.desc: config only has scheme, param has "scheme://" prefix then match, otherwise not match.
+ */
+HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriPrefix_001, Function | SmallTest | Level1)
+{
+    struct Skill skill;
+    skill.actions.emplace_back(ACTION_001);
+    SkillUri skillUri;
+    skillUri.scheme = SCHEME_001;
+    skill.uris.emplace_back(skillUri);
+    // success testCase
+    std::string uri = SCHEME_001 + SCHEME_SEPARATOR;
+    Want want;
+    want.SetUri(uri);
+    bool ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri.append(HOST_001);
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri.append(PORT_SEPARATOR).append(PORT_001);
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri.append(PATH_SEPARATOR).append(PATH_001);
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+    // fail testCase
+    uri = SCHEME_002 + SCHEME_SEPARATOR;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.number: skill match rules
+ * @tc.name: uri's scheme prefix match test
+ * @tc.desc: config only has scheme and host, param has "scheme://host" prefix then match, otherwise not match.
+ */
+HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriPrefix_002, Function | SmallTest | Level1)
+{
+    struct Skill skill;
+    skill.actions.emplace_back(ACTION_001);
+    SkillUri skillUri;
+    skillUri.scheme = SCHEME_001;
+    skillUri.host = HOST_001;
+    skill.uris.emplace_back(skillUri);
+    // success testCase
+    std::string uri = SCHEME_001 + SCHEME_SEPARATOR + HOST_001;
+    Want want;
+    want.SetUri(uri);
+    bool ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri.append(PORT_SEPARATOR).append(PORT_001);
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri.append(PATH_SEPARATOR).append(PATH_001);
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri = SCHEME_001 + SCHEME_SEPARATOR + HOST_001 + PATH_SEPARATOR + PATH_001;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+    // fail testCase
+    uri = SCHEME_001 + SCHEME_SEPARATOR + HOST_002;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+
+    uri = SCHEME_002 + SCHEME_SEPARATOR + HOST_001;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.number: skill match rules
+ * @tc.name: uri's scheme prefix match test
+ * @tc.desc: config only has scheme and host and port,
+ * param has "scheme://host:port" prefix then match, otherwise not match.
+ */
+HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriPrefix_003, Function | SmallTest | Level1)
+{
+    struct Skill skill;
+    skill.actions.emplace_back(ACTION_001);
+    SkillUri skillUri;
+    skillUri.scheme = SCHEME_001;
+    skillUri.host = HOST_001;
+    skillUri.port = PORT_001;
+    skill.uris.emplace_back(skillUri);
+    // success testCase
+    std::string uri = SCHEME_001 + SCHEME_SEPARATOR + HOST_001 + PORT_SEPARATOR + PORT_001;
+    Want want;
+    want.SetUri(uri);
+    bool ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+
+    uri.append(PATH_SEPARATOR).append(PATH_001);
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+    // fail testCase
+    uri = SCHEME_001 + SCHEME_SEPARATOR + HOST_001 + PORT_SEPARATOR + PORT_002;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+
+    uri = SCHEME_001 + SCHEME_SEPARATOR + HOST_002 + PORT_SEPARATOR + PORT_001;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+
+    uri = SCHEME_002 + SCHEME_SEPARATOR + HOST_001 + PORT_SEPARATOR + PORT_001;
+    want.SetUri(uri);
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+}
+
+/**
  * @tc.number: GetAlldependentModuleNames
  * @tc.name: no dependencies
  * @tc.desc: expect true
- * @tc.require: SR000H00TB
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_001, Function | SmallTest | Level1)
 {
     InnerBundleInfo innerBundleInfo;
-    std::vector<std::string> dependencies;
+    std::vector<Dependency> dependencies;
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
     std::vector<std::string> dependentModuleName;
     auto res = innerBundleInfo.GetAllDependentModuleNames(MODULE_NAME_TEST, dependentModuleName);
@@ -5284,13 +5540,14 @@ HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_001, Function | Sma
  * @tc.number: GetAlldependentModuleNames
  * @tc.name: one dependent module
  * @tc.desc: expect true
- * @tc.require: SR000H0DUR
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_002, Function | SmallTest | Level1)
 {
     InnerBundleInfo innerBundleInfo;
-    std::vector<std::string> dependencies;
-    dependencies.push_back(MODULE_NAME_TEST_1);
+    std::vector<Dependency> dependencies;
+    Dependency dependency;
+    dependency.moduleName = MODULE_NAME_TEST_1;
+    dependencies.push_back(dependency);
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
     dependencies.clear();
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST_1, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
@@ -5308,14 +5565,17 @@ HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_002, Function | Sma
  * @tc.number: GetAlldependentModuleNames
  * @tc.name: more than one dependent module
  * @tc.desc: expect true
- * @tc.require: AR000H0362
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_003, Function | SmallTest | Level1)
 {
     InnerBundleInfo innerBundleInfo;
-    std::vector<std::string> dependencies;
-    dependencies.push_back(MODULE_NAME_TEST_1);
-    dependencies.push_back(MODULE_NAME_TEST_2);
+    std::vector<Dependency> dependencies;
+    Dependency dependency_1;
+    dependency_1.moduleName = MODULE_NAME_TEST_1;
+    Dependency dependency_2;
+    dependency_2.moduleName = MODULE_NAME_TEST_2;
+    dependencies.push_back(dependency_1);
+    dependencies.push_back(dependency_2);
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
     dependencies.clear();
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST_1, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
@@ -5335,19 +5595,24 @@ HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_003, Function | Sma
  * @tc.number: GetAlldependentModuleNames
  * @tc.name: Multiple dependent modules
  * @tc.desc: expect true
- * @tc.require: AR000HDTN
  */
 HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_004, Function | SmallTest | Level1)
 {
     InnerBundleInfo innerBundleInfo;
-    std::vector<std::string> dependencies;
-    dependencies.push_back(MODULE_NAME_TEST_1);
-    dependencies.push_back(MODULE_NAME_TEST_2);
+    std::vector<Dependency> dependencies;
+    Dependency dependency_1;
+    dependency_1.moduleName = MODULE_NAME_TEST_1;
+    Dependency dependency_2;
+    dependency_2.moduleName = MODULE_NAME_TEST_2;
+    dependencies.push_back(dependency_1);
+    dependencies.push_back(dependency_2);
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
     dependencies.clear();
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST_1, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
     dependencies.clear();
-    dependencies.push_back(MODULE_NAME_TEST_3);
+    Dependency dependency_3;
+    dependency_3.moduleName = MODULE_NAME_TEST_3;
+    dependencies.push_back(dependency_3);
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST_2, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
     dependencies.clear();
     MockInnerBundleInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST_3, ABILITY_NAME_TEST, dependencies, innerBundleInfo);
@@ -5367,7 +5632,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetAlldependentModuleNames_004, Function | Sma
  * @tc.number: SetDisposedStatus_001
  * @tc.name: test SetDisposedStatus
  * @tc.desc: bundleName empty, expect false
- * @tc.require: SR000H7MUF
  */
 HWTEST_F(BmsBundleKitServiceTest, SetDisposedStatus_001, Function | SmallTest | Level1)
 {
@@ -5379,7 +5643,6 @@ HWTEST_F(BmsBundleKitServiceTest, SetDisposedStatus_001, Function | SmallTest | 
  * @tc.number: SetDisposedStatus_002
  * @tc.name: test SetDisposedStatus
  * @tc.desc: wrong bundleName, expect false
- * @tc.require: SR000H7MUF
  */
 HWTEST_F(BmsBundleKitServiceTest, SetDisposedStatus_002, Function | SmallTest | Level1)
 {
@@ -5391,7 +5654,6 @@ HWTEST_F(BmsBundleKitServiceTest, SetDisposedStatus_002, Function | SmallTest | 
  * @tc.number: SetDisposedStatus_003
  * @tc.name: test SetDisposedStatus
  * @tc.desc: right bundleName, expect true
- * @tc.require: AR000H7N9D
  */
 HWTEST_F(BmsBundleKitServiceTest, SetDisposedStatus_003, Function | SmallTest | Level1)
 {
@@ -5405,7 +5667,6 @@ HWTEST_F(BmsBundleKitServiceTest, SetDisposedStatus_003, Function | SmallTest | 
  * @tc.number: GetDisposedStatus_001
  * @tc.name: test GetDisposedStatus
  * @tc.desc: empty bundleName, expect 0
- * @tc.require: AR000H7N9D
  */
 HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_001, Function | SmallTest | Level1)
 {
@@ -5417,7 +5678,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_001, Function | SmallTest | 
  * @tc.number: GetDisposedStatus_002
  * @tc.name: test GetDisposedStatus
  * @tc.desc: wrong bundleName, expect 0
- * @tc.require: AR000H7N9D
  */
 HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_002, Function | SmallTest | Level1)
 {
@@ -5429,7 +5689,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_002, Function | SmallTest | 
  * @tc.number: GetDisposedStatus_003
  * @tc.name: test GetDisposedStatus
  * @tc.desc: right bundleName, expect true
- * @tc.require: AR000H7N9D
  */
 HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_003, Function | SmallTest | Level1)
 {
@@ -5899,7 +6158,6 @@ HWTEST_F(BmsBundleKitServiceTest, CompatibleApplicationInfo_002, Function | Smal
  * @tc.number: GetDisposedStatus_002
  * @tc.name: test GetDisposedStatus
  * @tc.desc: wrong bundleName, expect 0
- * @tc.require: AR000H7N9D
  */
 HWTEST_F(BmsBundleKitServiceTest, GetDisposedStatus_004, Function | SmallTest | Level1)
 {
@@ -6886,7 +7144,7 @@ HWTEST_F(BmsBundleKitServiceTest, AgingTest_0001, Function | SmallTest | Level0)
     BundleAgingMgr bundleAgingMgr;
     bundleAgingMgr.Start(
         OHOS::AppExecFwk::BundleAgingMgr::AgingTriggertype::PREIOD);
-    EXPECT_FALSE(bundleAgingMgr.running);
+    EXPECT_FALSE(bundleAgingMgr.running_);
 }
 
 /**
@@ -6899,7 +7157,7 @@ HWTEST_F(BmsBundleKitServiceTest, AgingTest_0002, Function | SmallTest | Level0)
     BundleAgingMgr bundleAgingMgr;
     bundleAgingMgr.Start(
         OHOS::AppExecFwk::BundleAgingMgr::AgingTriggertype::FREE_INSTALL);
-    EXPECT_FALSE(bundleAgingMgr.running);
+    EXPECT_FALSE(bundleAgingMgr.running_);
 }
 
 /**
@@ -6912,7 +7170,7 @@ HWTEST_F(BmsBundleKitServiceTest, AgingTest_0003, Function | SmallTest | Level0)
     BundleAgingMgr bundleAgingMgr;
     bundleAgingMgr.Start(
         OHOS::AppExecFwk::BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
-    EXPECT_FALSE(bundleAgingMgr.running);
+    EXPECT_FALSE(bundleAgingMgr.running_);
 }
 
 /**
@@ -6925,8 +7183,6 @@ HWTEST_F(BmsBundleKitServiceTest, AginTest_0004, Function | SmallTest | Level0)
     BundleAgingMgr bundleAgingMgr;
     bundleAgingMgr.InitAgingtTimer();
     bundleAgingMgr.InitAgingRunner();
-    EXPECT_EQ(bundleAgingMgr.agingTimerInterval,
-        AgingConstants::DEFAULT_AGING_TIMER_INTERVAL);
 }
 
 /**
@@ -7013,6 +7269,23 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleUserInfo_0100, Function | SmallTest |
         BUNDLE_NAME_DEMO, innerBundleUserInfos);
     EXPECT_EQ(ret, true);
     MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetBundleArchiveInfoBySandBoxPath_0100
+ * @tc.name: Test GetBundleArchiveInfoBySandBoxPath
+ * @tc.desc: 1.Test the GetBundleUserInfo by BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfoBySandBoxPath_0100, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string hapFilePath = "";
+    int32_t flags = 1;
+    BundleInfo bundleInfo;
+    bool fromV9 = false;
+    auto ret = hostImpl->GetBundleArchiveInfoBySandBoxPath(
+        hapFilePath, flags, bundleInfo, fromV9);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -7631,4 +7904,720 @@ HWTEST_F(BmsBundleKitServiceTest, AppRunningControlRuleResult_001, Function | Sm
     auto ret2 = result.Unmarshalling(parcel);
     EXPECT_NE(ret2, nullptr);
 }
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_001
+ * @tc.name: Marshalling branch cover
+ * @tc.desc: 1.Test Marshalling
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_001, Function | SmallTest | Level1)
+{
+    ShortcutInfo shortcutInfo = MockShortcutInfo(BUNDLE_NAME_DEMO, SHORTCUT_TEST_ID);
+    Parcel parcel;
+    auto ret1 = shortcutInfo.Marshalling(parcel);
+    EXPECT_EQ(ret1, true);
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_002
+ * @tc.name: shortcutIntent to_json and from_json branch cover
+ * @tc.desc: 1.Test shortcutIntent to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_002, Function | SmallTest | Level1)
+{
+    ShortcutIntent intent = MockShortcutIntent();
+    nlohmann::json jsonObj;
+    to_json(jsonObj, intent);
+    ShortcutIntent result;
+    from_json(jsonObj, result);
+    EXPECT_EQ(result.targetBundle, SHORTCUT_INTENTS_TARGET_BUNDLE);
+    EXPECT_EQ(result.targetModule, SHORTCUT_INTENTS_TARGET_MODULE);
+    EXPECT_EQ(result.targetClass, SHORTCUT_INTENTS_TARGET_CLASS);
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_003
+ * @tc.name: shortcutInfo to_json and from_json branch cover
+ * @tc.desc: 1.Test shortcutInfo to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_003, Function | SmallTest | Level1)
+{
+    ShortcutInfo shortcutInfo = MockShortcutInfo(BUNDLE_NAME_DEMO, SHORTCUT_TEST_ID);
+    nlohmann::json jsonObj;
+    to_json(jsonObj, shortcutInfo);
+    ShortcutInfo result;
+    from_json(jsonObj, result);
+    EXPECT_EQ(result.id, SHORTCUT_TEST_ID);
+    EXPECT_EQ(result.bundleName, BUNDLE_NAME_DEMO);
+    EXPECT_EQ(result.hostAbility, SHORTCUT_HOST_ABILITY);
+    EXPECT_EQ(result.icon, SHORTCUT_ICON);
+    EXPECT_EQ(result.label, SHORTCUT_LABEL);
+    EXPECT_EQ(result.disableMessage, SHORTCUT_DISABLE_MESSAGE);
+    EXPECT_EQ(result.isStatic, true);
+    EXPECT_EQ(result.isHomeShortcut, true);
+    EXPECT_EQ(result.isEnables, true);
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_004
+ * @tc.name: shortcutInfo to_json and from_json branch cover
+ * @tc.desc: 1.Test shortcutInfo to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_004, Function | SmallTest | Level1)
+{
+    nlohmann::json jsonObject;
+    jsonObject["id"] = false;
+    jsonObject["label"] = "1";
+    jsonObject["icon"] = "1";
+    ShortcutInfo shortcutInfo;
+    from_json(jsonObject, shortcutInfo);
+    EXPECT_NE(shortcutInfo.icon, "1");
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_005
+ * @tc.name: shortcutWant to_json and from_json branch cover
+ * @tc.desc: 1.Test shortcutWant to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_005, Function | SmallTest | Level1)
+{
+    ShortcutWant shortcutWant = MockShortcutWant();
+    nlohmann::json jsonObj;
+    ShortcutWantToJson(jsonObj, shortcutWant);
+    ShortcutWant result;
+    from_json(jsonObj, result);
+    EXPECT_EQ(result.bundleName, BUNDLE_NAME_DEMO);
+    EXPECT_EQ(result.moduleName, MODULE_NAME_DEMO);
+    EXPECT_EQ(result.abilityName, ABILITY_NAME_DEMO);
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_006
+ * @tc.name: shortcutWant to_json and from_json branch cover
+ * @tc.desc: 1.Test shortcutWant to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_006, Function | SmallTest | Level1)
+{
+    nlohmann::json jsonObject;
+    jsonObject["bundleName"] = false;
+    jsonObject["moduleName"] = "1";
+    jsonObject["abilityName"] = "1";
+    ShortcutWant shortcutWant;
+    from_json(jsonObject, shortcutWant);
+    EXPECT_NE(shortcutWant.moduleName, "1");
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_007
+ * @tc.name: shortcut from_json branch cover
+ * @tc.desc: 1.Test shortcut from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_007, Function | SmallTest | Level1)
+{
+    nlohmann::json jsonObject;
+    jsonObject["shortcutId"] = "1";
+    jsonObject["label"] = "1";
+    jsonObject["icon"] = "1";
+    Shortcut shortcut;
+    from_json(jsonObject, shortcut);
+    EXPECT_EQ(shortcut.icon, "1");
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_008
+ * @tc.name: shortcut from_json branch cover
+ * @tc.desc: 1.Test shortcut from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_008, Function | SmallTest | Level1)
+{
+    nlohmann::json jsonObject;
+    jsonObject["shortcutId"] = false;
+    jsonObject["label"] = "1";
+    jsonObject["icon"] = "1";
+    Shortcut shortcut;
+    from_json(jsonObject, shortcut);
+    EXPECT_NE(shortcut.icon, "1");
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_009
+ * @tc.name: shortcutJson from_json branch cover
+ * @tc.desc: 1.Test shortcutJson from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_009, Function | SmallTest | Level1)
+{
+    nlohmann::json jsonObject = R"({"shortcuts":[{"shortcutId":"1","label":"1","icon":"1"}]})"_json;
+    ShortcutJson shortcutJson;
+    from_json(jsonObject, shortcutJson);
+    Shortcut shortcut = shortcutJson.shortcuts.front();
+    EXPECT_EQ(shortcut.shortcutId, "1");
+    EXPECT_EQ(shortcut.label, "1");
+    EXPECT_EQ(shortcut.icon, "1");
+}
+
+/**
+ * @tc.number: ShortcutInfoBranchCover_0010
+ * @tc.name: shortcutJson from_json branch cover
+ * @tc.desc: 1.Test shortcutJson from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_0010, Function | SmallTest | Level1)
+{
+    nlohmann::json jsonObject;
+    jsonObject["shortcuts"] = "1";
+    ShortcutJson shortcutJson;
+    from_json(jsonObject, shortcutJson);
+    EXPECT_EQ(shortcutJson.shortcuts.size(), 0);
+}
+
+/**
+ * @tc.number: DBMSBranchCover_0001
+ * @tc.name: dbms Marshalling branch cover
+ * @tc.desc: 1.Test dbms Marshalling and ReadFromParcel branch cover
+ */
+HWTEST_F(BmsBundleKitServiceTest, DBMSBranchCover_0001, Function | SmallTest | Level1)
+{
+    DistributedModuleInfo distributedModuleInfo1;
+    DistributedModuleInfo distributedModuleInfo2;
+    distributedModuleInfo1.moduleName = "testModuleName";
+    DistributedAbilityInfo distributedAbioityInfo;
+    distributedModuleInfo1.abilities.emplace_back(distributedAbioityInfo);
+    Parcel parcel;
+    auto ret1 = distributedModuleInfo1.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    auto ret2 = distributedModuleInfo2.ReadFromParcel(parcel);
+    EXPECT_TRUE(ret2);
+}
+
+/**
+ * @tc.number: DBMSBranchCover_0002
+ * @tc.name: dbms Unmarshalling branch cover
+ * @tc.desc: 1.Test dbms Unmarshalling branch cover
+ */
+HWTEST_F(BmsBundleKitServiceTest, DBMSBranchCover_0002, Function | SmallTest | Level1)
+{
+    DistributedModuleInfo distributedModuleInfo1;
+    distributedModuleInfo1.moduleName = "testModuleName";
+    DistributedAbilityInfo distributedAbioityInfo;
+    distributedModuleInfo1.abilities.emplace_back(distributedAbioityInfo);
+    Parcel parcel;
+    auto ret1 = distributedModuleInfo1.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    DistributedModuleInfo distributedModuleInfo2;
+    auto ret2 = distributedModuleInfo2.Unmarshalling(parcel);
+    EXPECT_NE(ret2, nullptr);
+    EXPECT_EQ(distributedModuleInfo1.moduleName, ret2->moduleName);
+}
+
+/**
+ * @tc.number: DBMSBranchCover_0003
+ * @tc.name: dbms Unmarshalling branch cover
+ * @tc.desc: 1.Test dbms Unmarshalling branch cover
+ */
+HWTEST_F(BmsBundleKitServiceTest, DBMSBranchCover_0003, Function | SmallTest | Level1)
+{
+    DistributedModuleInfo distributedModuleInfo;
+    std::string path = "/data/test/distributedModuleinfo.txt";
+    std::ofstream file(path);
+    file.close();
+    int fd = -1;
+    std::string prefix = "[ability]";
+    distributedModuleInfo.Dump(prefix, fd);
+    long length = lseek(fd, ZERO, SEEK_END);
+    EXPECT_EQ(length, -1);
+}
+
+/**
+ * @tc.number: DBMSAbilityInfoBranchCover_0001
+ * @tc.name: DBMSAbilityInfo ReadFromParcel and marshalling test
+ * @tc.desc: 1.DBMSAbilityInfo ReadFromParcel and marshalling test
+ */
+HWTEST_F(BmsBundleKitServiceTest, DBMSAbilityInfoBranchCover_0001, Function | SmallTest | Level1)
+{
+    DistributedAbilityInfo distributedAbilityInfo1;
+    DistributedAbilityInfo distributedAbilityInfo2;
+    distributedAbilityInfo1.abilityName = "testAbilityName";
+    Parcel parcel;
+    auto ret1 = distributedAbilityInfo1.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    auto ret2 = distributedAbilityInfo2.ReadFromParcel(parcel);
+    EXPECT_TRUE(ret2);
+}
+
+/**
+ * @tc.number: DBMSAbilityInfoBranchCover_0002
+ * @tc.name: DBMSAbilityInfo Unmarshalling test
+ * @tc.desc: 1.DBMSAbilityInfo Unmarshalling test
+ */
+HWTEST_F(BmsBundleKitServiceTest, DBMSAbilityInfoBranchCover_0002, Function | SmallTest | Level1)
+{
+     DistributedAbilityInfo distributedAbilityInfo1;
+    DistributedAbilityInfo distributedAbilityInfo2;
+    distributedAbilityInfo1.abilityName = "testAbilityName";
+    Parcel parcel;
+    auto ret1 = distributedAbilityInfo1.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    auto ret2 = distributedAbilityInfo2.Unmarshalling(parcel);
+    EXPECT_NE(ret2, nullptr);
+    EXPECT_EQ(distributedAbilityInfo1.abilityName, ret2->abilityName);
+}
+
+/**
+ * @tc.number: DBMSAbilityInfoBranchCover_0003
+ * @tc.name: DBMSAbilityInfo dump test
+ * @tc.desc: 1.DBMSAbilityInfo dump test
+ */
+HWTEST_F(BmsBundleKitServiceTest, DBMSAbilityInfoBranchCover_0003, Function | SmallTest | Level1)
+{
+    DistributedAbilityInfo distributedAbilityInfo;
+    std::string path = "/data/test/distributedAbilityInfo.txt";
+    std::ofstream file(path);
+    file.close();
+    int fd = -1;
+    std::string prefix = "[ability]";
+    distributedAbilityInfo.Dump(prefix, fd);
+    long length = lseek(fd, ZERO, SEEK_END);
+    EXPECT_EQ(length, -1);
+}
+
+/**
+ * @tc.number: PermissionDefBranchCover_0001
+ * @tc.name: PermissionDef Marshalling test
+ * @tc.desc: 1.PermissionDef Marshalling test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PermissionDefBranchCover_0001, Function | SmallTest | Level1)
+{
+    PermissionDef param1;
+    param1.permissionName = "testPermissioinName";
+    param1.bundleName = "testBundleName";
+    param1.label = "testLabel";
+    param1.description = "testDescription";
+    Parcel parcel;
+    auto ret1 = param1.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    PermissionDef param2;
+    auto ret2 = param2.Unmarshalling(parcel);
+    EXPECT_NE(ret2, nullptr);
+    EXPECT_EQ(param1.permissionName, ret2->permissionName);
+    EXPECT_EQ(param1.bundleName, ret2->bundleName);
+    EXPECT_EQ(param1.grantMode, ret2->grantMode);
+    EXPECT_EQ(param1.availableLevel, ret2->availableLevel);
+    EXPECT_EQ(param1.provisionEnable, ret2->provisionEnable);
+    EXPECT_EQ(param1.distributedSceneEnable, ret2->distributedSceneEnable);
+    EXPECT_EQ(param1.label, ret2->label);
+    EXPECT_EQ(param1.labelId, ret2->labelId);
+    EXPECT_EQ(param1.description, ret2->description);
+    EXPECT_EQ(param1.descriptionId, ret2->descriptionId);
+}
+
+/**
+ * @tc.number: CommonEventInfoBranchCover_0001
+ * @tc.name: CommonEventInfo Marshalling test
+ * @tc.desc: 1.CommonEventInfo Marshalling test
+ */
+HWTEST_F(BmsBundleKitServiceTest, CommonEventInfoBranchCover_0001, Function | SmallTest | Level1)
+{
+    CommonEventInfo commonEventInfo;
+    commonEventInfo.name = COMMON_EVENT_NAME;
+    commonEventInfo.bundleName = BUNDLE_NAME;
+    commonEventInfo.uid = 100;
+    commonEventInfo.permission = COMMON_EVENT_PERMISSION;
+    Parcel parcel;
+    auto ret1 = commonEventInfo.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    CommonEventInfo commonEventInfo2;
+    auto ret2 = commonEventInfo2.Unmarshalling(parcel);
+    EXPECT_NE(ret2, nullptr);
+    EXPECT_EQ(commonEventInfo.name, ret2->name);
+    EXPECT_EQ(commonEventInfo.bundleName, ret2->bundleName);
+    EXPECT_EQ(commonEventInfo.uid, ret2->uid);
+    EXPECT_EQ(commonEventInfo.permission, ret2->permission);
+}
+
+/**
+ * @tc.number: CommonEventInfoBranchCover_0002
+ * @tc.name: CommonEventInfo from_json test
+ * @tc.desc: 1.CommonEventInfo from_json test
+ */
+HWTEST_F(BmsBundleKitServiceTest, CommonEventInfoBranchCover_0002, Function | SmallTest | Level1)
+{
+    CommonEventInfo commonEventInfo;
+    commonEventInfo.name = COMMON_EVENT_NAME;
+    commonEventInfo.bundleName = BUNDLE_NAME;
+    commonEventInfo.uid = 100;
+    commonEventInfo.permission = COMMON_EVENT_PERMISSION;
+    nlohmann::json jsonObj;
+    to_json(jsonObj, commonEventInfo);
+    CommonEventInfo result;
+    from_json(jsonObj, result);
+    EXPECT_EQ(result.name, COMMON_EVENT_NAME);
+    EXPECT_EQ(result.bundleName, BUNDLE_NAME);
+    EXPECT_EQ(result.uid, 100);
+    EXPECT_EQ(result.permission, COMMON_EVENT_PERMISSION);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0001
+ * @tc.name: PerfProfile GetBmsLoadStartTime test
+ * @tc.desc: 1.PerfProfile GetBmsLoadStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0001, Function | SmallTest | Level1)
+{
+    int64_t time = 100;
+    PerfProfile perfProfile;
+    perfProfile.SetBmsLoadStartTime(time);
+    int64_t ret = perfProfile.GetBmsLoadStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0002
+ * @tc.name: PerfProfile GetBmsLoadEndTime test
+ * @tc.desc: 1.PerfProfile GetBmsLoadEndTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0002, Function | SmallTest | Level1)
+{
+    int64_t time = 100;
+    PerfProfile perfProfile;
+    perfProfile.SetBmsLoadEndTime(time);
+    int64_t ret = perfProfile.GetBmsLoadEndTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0003
+ * @tc.name: PerfProfile GetBundleScanStartTime test
+ * @tc.desc: 1.PerfProfile GetBundleScanStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0003, Function | SmallTest | Level1)
+{
+    int64_t time = 100;
+    PerfProfile perfProfile;
+    perfProfile.SetBundleScanStartTime(time);
+    int64_t ret = perfProfile.GetBundleScanStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0004
+ * @tc.name: PerfProfile GetBundleScanEndTime test
+ * @tc.desc: 1.PerfProfile GetBundleScanEndTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0004, Function | SmallTest | Level1)
+{
+    int64_t time = 100;
+    PerfProfile perfProfile;
+    perfProfile.SetBundleScanEndTime(time);
+    int64_t ret = perfProfile.GetBundleScanEndTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0005
+ * @tc.name: PerfProfile GetBundleDownloadStartTime test
+ * @tc.desc: 1.PerfProfile GetBundleDownloadStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0005, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleDownloadStartTime(time);
+    int64_t ret = perfProfile.GetBundleDownloadStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0006
+ * @tc.name: PerfProfile GetBundleDownloadStartTime test
+ * @tc.desc: 1.PerfProfile GetBundleDownloadStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0006, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleDownloadEndTime(time);
+    int64_t ret = perfProfile.GetBundleDownloadEndTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0007
+ * @tc.name: PerfProfile GetBundleInstallStartTime test
+ * @tc.desc: 1.PerfProfile GetBundleInstallStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0007, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleInstallStartTime(time);
+    int64_t ret = perfProfile.GetBundleInstallStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0008
+ * @tc.name: PerfProfile GetBundleTotalInstallTime test
+ * @tc.desc: 1.PerfProfile GetBundleTotalInstallTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0008, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t ret = perfProfile.GetBundleTotalInstallTime();
+    EXPECT_EQ(ret, ZERO);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0009
+ * @tc.name: PerfProfile GetBundleUninstallStartTime test
+ * @tc.desc: 1.PerfProfile GetBundleUninstallStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0009, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleUninstallStartTime(time);
+    int64_t ret = perfProfile.GetBundleUninstallStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0010
+ * @tc.name: PerfProfile GetBundleUninstallEndTime test
+ * @tc.desc: 1.PerfProfile GetBundleUninstallEndTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0010, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleUninstallEndTime(time);
+    int64_t ret = perfProfile.GetBundleUninstallEndTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0011
+ * @tc.name: PerfProfile GetBundleParseStartTime test
+ * @tc.desc: 1.PerfProfile GetBundleParseStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0011, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleParseStartTime(time);
+    int64_t ret = perfProfile.GetBundleParseStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0012
+ * @tc.name: PerfProfile GetBundleParseEndTime test
+ * @tc.desc: 1.PerfProfile GetBundleParseEndTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0012, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetBundleParseEndTime(time);
+    int64_t ret = perfProfile.GetBundleParseEndTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0013
+ * @tc.name: PerfProfile GetAmsLoadStartTime test
+ * @tc.desc: 1.PerfProfile GetAmsLoadStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0013, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetAmsLoadStartTime(time);
+    int64_t ret = perfProfile.GetAmsLoadStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0014
+ * @tc.name: PerfProfile GetAbilityLoadStartTime test
+ * @tc.desc: 1.PerfProfile GetAbilityLoadStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0014, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetAbilityLoadStartTime(time);
+    int64_t ret = perfProfile.GetAbilityLoadStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0015
+ * @tc.name: PerfProfile GetAppForkStartTime test
+ * @tc.desc: 1.PerfProfile GetAppForkStartTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0015, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetAppForkStartTime(time);
+    int64_t ret = perfProfile.GetAppForkStartTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0016
+ * @tc.name: PerfProfile GetPerfProfileEnabled test
+ * @tc.desc: 1.PerfProfile GetPerfProfileEnabled test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0016, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    bool enabled = true;
+    perfProfile.SetPerfProfileEnabled(enabled);
+    int64_t ret = perfProfile.GetPerfProfileEnabled();
+    EXPECT_EQ(ret, enabled);
+}
+
+/**
+ * @tc.number: PerfProfileBranchCover_0017
+ * @tc.name: PerfProfile GetAmsLoadEndTime test
+ * @tc.desc: 1.PerfProfile GetAmsLoadEndTime test
+ */
+HWTEST_F(BmsBundleKitServiceTest, PerfProfileBranchCover_0017, Function | SmallTest | Level1)
+{
+    PerfProfile perfProfile;
+    int64_t time = 100;
+    perfProfile.SetAmsLoadEndTime(time);
+    int64_t ret = perfProfile.GetAmsLoadEndTime();
+    EXPECT_EQ(ret, time);
+}
+
+/**
+ * @tc.number: CompatibleAbilityBranchCover_0001
+ * @tc.name: CompatibleAbility ReadFromParcel permission valid test
+ * @tc.desc: 1.CompatibleAbility ReadFromParcel permission valid test
+ */
+HWTEST_F(BmsBundleKitServiceTest, CompatibleAbilityBranchCover_0001, Function | SmallTest | Level1)
+{
+    CompatibleAbilityInfo compatibleAbility;
+    AbilityType type = AbilityType::UNKNOWN;
+    DisplayOrientation orientation = DisplayOrientation::UNSPECIFIED;
+    LaunchMode launchMode = LaunchMode::SINGLETON;
+    std::vector<std::string> permissions;
+    std::string permission = "permission";
+    permissions.push_back(permission);
+    compatibleAbility.type = type;
+    compatibleAbility.orientation = orientation;
+    compatibleAbility.launchMode = launchMode;
+    compatibleAbility.permissions = permissions;
+    Parcel parcel;
+    bool ret1 = compatibleAbility.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    CompatibleAbilityInfo compatibleAbilityInfo2;
+    bool ret2 = compatibleAbilityInfo2.ReadFromParcel(parcel);
+    EXPECT_TRUE(ret2);
+    EXPECT_EQ(compatibleAbilityInfo2.type, compatibleAbility.type);
+    EXPECT_EQ(compatibleAbilityInfo2.orientation, compatibleAbility.orientation);
+    EXPECT_EQ(compatibleAbilityInfo2.launchMode, compatibleAbility.launchMode);
+    EXPECT_EQ(compatibleAbilityInfo2.permissions, compatibleAbility.permissions);
+}
+
+/**
+ * @tc.number: CompatibleAbilityBranchCover_0002
+ * @tc.name: CompatibleAbility ReadFromParcel params  test
+ * @tc.desc: 1.CompatibleAbility ReadFromParcel params  test
+ */
+HWTEST_F(BmsBundleKitServiceTest, CompatibleAbilityBranchCover_0002, Function | SmallTest | Level1)
+{
+    CompatibleAbilityInfo compatibleAbility;
+    compatibleAbility.supportPipMode = false;
+    compatibleAbility.grantPermission = false;
+    compatibleAbility.readPermission = "readPermission";
+    compatibleAbility.writePermission = "writePermisson";
+    compatibleAbility.uriPermissionMode = "uriPermissionMode";
+    compatibleAbility.uriPermissionPath = "uriPermissionPath";
+    compatibleAbility.directLaunch = true;
+    compatibleAbility.bundleName = "bundleName";
+    compatibleAbility.className = "className";
+    compatibleAbility.originalClassName = "originalClassName";
+    compatibleAbility.deviceId = "deviceId";
+    Parcel parcel;
+    bool ret1 = compatibleAbility.Marshalling(parcel);
+    EXPECT_TRUE(ret1);
+    CompatibleAbilityInfo compatibleAbilityInfo2;
+    bool ret2 = compatibleAbilityInfo2.ReadFromParcel(parcel);
+    EXPECT_TRUE(ret2);
+    EXPECT_EQ(compatibleAbility.supportPipMode, compatibleAbilityInfo2.supportPipMode);
+    EXPECT_EQ(compatibleAbility.grantPermission, compatibleAbilityInfo2.grantPermission);
+    EXPECT_EQ(compatibleAbility.readPermission, compatibleAbilityInfo2.readPermission);
+    EXPECT_EQ(compatibleAbility.writePermission, compatibleAbilityInfo2.writePermission);
+    EXPECT_EQ(compatibleAbility.uriPermissionMode, compatibleAbilityInfo2.uriPermissionMode);
+    EXPECT_EQ(compatibleAbility.uriPermissionPath, compatibleAbilityInfo2.uriPermissionPath);
+    EXPECT_EQ(compatibleAbility.directLaunch, compatibleAbilityInfo2.directLaunch);
+    EXPECT_EQ(compatibleAbility.bundleName, compatibleAbilityInfo2.bundleName);
+    EXPECT_EQ(compatibleAbility.className, compatibleAbilityInfo2.className);
+    EXPECT_EQ(compatibleAbility.originalClassName, compatibleAbilityInfo2.originalClassName);
+    EXPECT_EQ(compatibleAbility.deviceId, compatibleAbilityInfo2.deviceId);
+    EXPECT_EQ(compatibleAbility.formEntity, compatibleAbilityInfo2.formEntity);
+    EXPECT_EQ(compatibleAbility.minFormHeight, compatibleAbilityInfo2.minFormHeight);
+    EXPECT_EQ(compatibleAbility.defaultFormHeight, compatibleAbilityInfo2.defaultFormHeight);
+    EXPECT_EQ(compatibleAbility.minFormWidth, compatibleAbilityInfo2.minFormWidth);
+    EXPECT_EQ(compatibleAbility.defaultFormWidth, compatibleAbilityInfo2.defaultFormWidth);
+    EXPECT_EQ(compatibleAbility.iconId, compatibleAbilityInfo2.iconId);
+    EXPECT_EQ(compatibleAbility.labelId, compatibleAbilityInfo2.labelId);
+    EXPECT_EQ(compatibleAbility.descriptionId, compatibleAbilityInfo2.descriptionId);
+    EXPECT_EQ(compatibleAbility.enabled, compatibleAbilityInfo2.enabled);
+}
+
+/**
+ * @tc.number: FormInfoBranchCover_0001
+ * @tc.name: FormInfo FormInfo params  test
+ * @tc.desc: 1.FormInfo FormInfo params  test
+ */
+HWTEST_F(BmsBundleKitServiceTest, FormInfoBranchCover_0001, Function | SmallTest | Level1)
+{
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.bundleName = "bundleName";
+    extensionAbilityInfo.moduleName = "moduleName";
+    extensionAbilityInfo.name = "name";
+    
+    ExtensionFormInfo extensionFormInfo;
+    extensionFormInfo.description = "description";
+    extensionFormInfo.formConfigAbility = "formConfigAbility";
+    extensionFormInfo.scheduledUpdateTime = "scheduledUpdateTime";
+    extensionFormInfo.src = "src";
+    extensionFormInfo.window.designWidth = 240;
+    extensionFormInfo.window.autoDesignWidth = 240;
+    extensionFormInfo.updateDuration = 60;
+    extensionFormInfo.defaultDimension = 4;
+    extensionFormInfo.isDefault = false;
+    extensionFormInfo.formVisibleNotify = true;
+    extensionFormInfo.updateEnabled = true;
+    extensionFormInfo.type = FormType::JS;
+    extensionFormInfo.colorMode = FormsColorMode::AUTO_MODE;
+
+    FormInfo form(extensionAbilityInfo, extensionFormInfo);
+    EXPECT_EQ(form.package, extensionAbilityInfo.bundleName + extensionAbilityInfo.moduleName);
+    EXPECT_EQ(form.bundleName, extensionAbilityInfo.bundleName);
+    EXPECT_EQ(form.originalBundleName, extensionAbilityInfo.bundleName);
+    EXPECT_EQ(form.relatedBundleName, extensionAbilityInfo.bundleName);
+    EXPECT_EQ(form.moduleName, extensionAbilityInfo.moduleName);
+    EXPECT_EQ(form.abilityName, extensionAbilityInfo.name);
+    EXPECT_EQ(form.name, extensionFormInfo.name);
+    EXPECT_EQ(form.description, extensionFormInfo.description);
+    EXPECT_EQ(form.jsComponentName, "");
+    EXPECT_EQ(form.deepLink, "");
+    EXPECT_EQ(form.formConfigAbility, extensionFormInfo.formConfigAbility);
+    EXPECT_EQ(form.scheduledUpdateTime, extensionFormInfo.scheduledUpdateTime);
+    EXPECT_EQ(form.src, extensionFormInfo.src);
+    EXPECT_EQ(form.window.designWidth, extensionFormInfo.window.designWidth);
+    EXPECT_EQ(form.window.autoDesignWidth, extensionFormInfo.window.autoDesignWidth);
+    EXPECT_EQ(form.updateDuration, extensionFormInfo.updateDuration);
+    EXPECT_EQ(form.defaultDimension, extensionFormInfo.defaultDimension);
+    EXPECT_EQ(form.defaultFlag, extensionFormInfo.isDefault);
+    EXPECT_EQ(form.formVisibleNotify, extensionFormInfo.formVisibleNotify);
+    EXPECT_EQ(form.updateEnabled, extensionFormInfo.updateEnabled);
+    EXPECT_EQ(form.type, extensionFormInfo.type);
+    EXPECT_EQ(form.colorMode, extensionFormInfo.colorMode);
+}
+
 }

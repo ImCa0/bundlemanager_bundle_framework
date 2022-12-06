@@ -60,6 +60,7 @@ const std::string WRONG_BUNDLE_NAME = "wrong_bundle_name.ha";
 const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
 const int32_t USERID = 100;
+const int32_t WRONG_UID = -1;
 const std::string INSTALL_THREAD = "TestInstall";
 const int32_t WAIT_TIME = 5; // init mocked bms
 const std::string BUNDLE_BACKUP_TEST = "backup.hap";
@@ -95,11 +96,15 @@ public:
     void StopBundleService();
     void CreateInstallerManager();
     void ClearBundleInfo();
+    void ClearDataMgr();
+    void SetDataMgr();
 
 private:
     std::shared_ptr<BundleInstallerManager> manager_ = nullptr;
     std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
+    const std::shared_ptr<BundleDataMgr> dataMgrInfo_ =
+        DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
 };
 
 BmsBundleManagerTest::BmsBundleManagerTest()
@@ -234,6 +239,18 @@ const std::shared_ptr<BundleInstallerManager> BmsBundleManagerTest::GetBundleIns
     return manager_;
 }
 
+void BmsBundleManagerTest::ClearDataMgr()
+{
+    bundleMgrService_->dataMgr_ = nullptr;
+}
+
+void BmsBundleManagerTest::SetDataMgr()
+{
+    EXPECT_NE(dataMgrInfo_, nullptr);
+    bundleMgrService_->dataMgr_ = dataMgrInfo_;
+    EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
+}
+
 void BmsBundleManagerTest::StopInstalldService() const
 {
     if (installdService_->IsServiceReady()) {
@@ -295,7 +312,6 @@ void BmsBundleManagerTest::ClearBundleInfo()
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: SR000H0383
  */
 HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0100, Function | SmallTest | Level0)
 {
@@ -326,7 +342,6 @@ HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0100, Function | Sma
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0200, Function | SmallTest | Level0)
 {
@@ -349,7 +364,6 @@ HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0200, Function | Sma
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0300, Function | SmallTest | Level0)
 {
@@ -374,7 +388,6 @@ HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0300, Function | Sma
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_0400, Function | SmallTest | Level0)
 {
@@ -1161,8 +1174,8 @@ HWTEST_F(BmsBundleManagerTest, GetApplicationInfosV9_0200, Function | MediumTest
 
 /**
  * @tc.number: CheckFilePath_0001
- * @tc.name: Test GetApplicationInfoV9
- * @tc.desc: 1.Test the GetApplicationInfoV9 of InnerBundleInfo
+ * @tc.name: Test CheckFilePath
+ * @tc.desc: 1.Test the CheckFilePath
  */
 HWTEST_F(BmsBundleManagerTest, CheckFilePath_0001, Function | MediumTest | Level1)
 {
@@ -1195,8 +1208,7 @@ HWTEST_F(BmsBundleManagerTest, CheckFilePath_0001, Function | MediumTest | Level
  * @tc.name: test QueryLauncherAbilityInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0001, Function | SmallTest | Level1)
 {
     Want want;
@@ -1212,8 +1224,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0001, Function | SmallTest | Lev
  * @tc.name: test ImplicitQueryAbilityInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0002, Function | SmallTest | Level1)
 {
     AAFwk::Want want;
@@ -1234,8 +1245,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0002, Function | SmallTest | Lev
  * @tc.name: test QueryAbilityInfoByUri
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0003, Function | SmallTest | Level1)
 {
     AbilityInfo abilityInfo;
@@ -1251,8 +1261,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0003, Function | SmallTest | Lev
  * @tc.name: test QueryAbilityInfosByUri
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0004, Function | SmallTest | Level1)
 {
     std::vector<AbilityInfo> abilityInfos;
@@ -1268,8 +1277,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0004, Function | SmallTest | Lev
  * @tc.name: test GetApplicationInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0005, Function | SmallTest | Level1)
 {
     std::vector<ApplicationInfo> appInfos;
@@ -1285,8 +1293,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0005, Function | SmallTest | Lev
  * @tc.name: test GetApplicationInfosV9
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0006, Function | SmallTest | Level1)
 {
     std::vector<ApplicationInfo> appInfos;
@@ -1302,8 +1309,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0006, Function | SmallTest | Lev
  * @tc.name: test GetBundleInfosByMetaData
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0007, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> Info;
@@ -1320,8 +1326,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0007, Function | SmallTest | Lev
  * @tc.name: test GetBundleInfosByMetaData
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0008, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> Info;
@@ -1338,8 +1343,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0008, Function | SmallTest | Lev
  * @tc.name: test ImplicitQueryAbilityInfosV9
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0009, Function | SmallTest | Level1)
 {
     AAFwk::Want want;
@@ -1360,8 +1364,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0009, Function | SmallTest | Lev
  * @tc.name: test GetBundleList
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0010, Function | SmallTest | Level1)
 {
     std::vector<std::string> info;
@@ -1377,8 +1380,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0010, Function | SmallTest | Lev
  * @tc.name: test GetBundleInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0011, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> bundleInfos;
@@ -1394,8 +1396,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0011, Function | SmallTest | Lev
  * @tc.name: test GetAllBundleInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0012, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> bundleInfos;
@@ -1411,8 +1412,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0012, Function | SmallTest | Lev
  * @tc.name: test GetBundleInfosV9
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0013, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> bundleInfos;
@@ -1428,8 +1428,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0013, Function | SmallTest | Lev
  * @tc.name: test GetInnerBundleInfoByUid
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0014, Function | SmallTest | Level1)
 {
     InnerBundleInfo innerBundleInfo;
@@ -1445,8 +1444,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0014, Function | SmallTest | Lev
  * @tc.name: test QueryKeepAliveBundleInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0015, Function | SmallTest | Level1)
 {
     std::vector<BundleInfo> bundleInfos;
@@ -1462,8 +1460,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0015, Function | SmallTest | Lev
  * @tc.name: test GetHapModuleInfo
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0016, Function | SmallTest | Level1)
 {
     AbilityInfo abilityInfo;
@@ -1480,8 +1477,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0016, Function | SmallTest | Lev
  * @tc.name: test GetInnerBundleInfoWithFlags
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0017, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1497,8 +1493,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0017, Function | SmallTest | Lev
  * @tc.name: test GetInnerBundleInfoWithFlagsV9
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0018, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1514,8 +1509,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0018, Function | SmallTest | Lev
  * @tc.name: test GetInnerBundleInfoWithBundleFlagsV9
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0019, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1531,8 +1525,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0019, Function | SmallTest | Lev
  * @tc.name: test GetAllFormsInfo
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0020, Function | SmallTest | Level1)
 {
     std::vector<FormInfo> formInfos;
@@ -1548,8 +1541,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0020, Function | SmallTest | Lev
  * @tc.name: test GetFormsInfoByModule
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0021, Function | SmallTest | Level1)
 {
     std::vector<FormInfo> formInfos;
@@ -1565,8 +1557,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0021, Function | SmallTest | Lev
  * @tc.name: test GetFormsInfoByApp
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0022, Function | SmallTest | Level1)
 {
     std::vector<FormInfo> formInfos;
@@ -1582,8 +1573,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0022, Function | SmallTest | Lev
  * @tc.name: test GetAllCommonEventInfo
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0023, Function | SmallTest | Level1)
 {
     std::string eventKey = "eventKey";
@@ -1600,8 +1590,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0023, Function | SmallTest | Lev
  * @tc.name: test GetFormsInfoByApp
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0024, Function | SmallTest | Level1)
 {
     std::vector<FormInfo> formInfos;
@@ -1617,8 +1606,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0024, Function | SmallTest | Lev
  * @tc.name: test GetInnerBundleUserInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0025, Function | SmallTest | Level1)
 {
     std::vector<FormInfo> formInfos;
@@ -1635,8 +1623,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0025, Function | SmallTest | Lev
  * @tc.name: test GetAccessibleAppCodePaths
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0026, Function | SmallTest | Level1)
 {
     GetBundleDataMgr()->bundleInfos_.clear();
@@ -1650,8 +1637,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0026, Function | SmallTest | Lev
  * @tc.name: test QueryExtensionAbilityInfoByUri
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0027, Function | SmallTest | Level1)
 {
     ExtensionAbilityInfo extensionAbilityInfo;
@@ -1667,8 +1653,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0027, Function | SmallTest | Lev
  * @tc.name: test GetAllUriPrefix
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0028, Function | SmallTest | Level1)
 {
     std::vector<std::string> uriPrefixList;
@@ -1684,8 +1669,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0028, Function | SmallTest | Lev
  * @tc.name: test GetRemovableBundleNameVec
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0029, Function | SmallTest | Level1)
 {
     std::map<std::string, int> bundlenameAndUids;
@@ -1701,8 +1685,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0029, Function | SmallTest | Lev
  * @tc.name: test MatchUriAndType
  * @tc.desc: 1.system run normally
  *           2.uris is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, SkillFalse_0001, Function | SmallTest | Level1)
 {
     struct Skill skill;
@@ -1717,8 +1700,7 @@ HWTEST_F(BmsBundleManagerTest, SkillFalse_0001, Function | SmallTest | Level1)
  * @tc.name: test MatchUri
  * @tc.desc: 1.system run normally
  *           2.uris is empty
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, SkillFalse_0002, Function | SmallTest | Level1)
 {
     struct Skill skill;
@@ -1738,8 +1720,7 @@ HWTEST_F(BmsBundleManagerTest, SkillFalse_0002, Function | SmallTest | Level1)
  * @tc.number: SkillFalse_0003
  * @tc.name: test MatchType
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, SkillFalse_0003, Function | SmallTest | Level1)
 {
     struct Skill skill;
@@ -1752,8 +1733,7 @@ HWTEST_F(BmsBundleManagerTest, SkillFalse_0003, Function | SmallTest | Level1)
  * @tc.number: InnerBundleInfoFalse_0001
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0001, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1766,8 +1746,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0001, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0002
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0002, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1780,8 +1759,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0002, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0003
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0003, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1795,8 +1773,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0003, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0004
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0004, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1810,8 +1787,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0004, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0005
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0005, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1825,8 +1801,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0005, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0006
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0006, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1839,8 +1814,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0006, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0007
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0007, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1854,8 +1828,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0007, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0008
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0008, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1869,12 +1842,11 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0008, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0009
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0009, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
-    bool isEnabled = false;
+    bool isEnabled = true;
     ErrCode ret = info.SetAbilityEnabled(
         Constants::BUNDLE_NAME, Constants::MODULE_NAME,
             Constants::ABILITY_NAME, isEnabled, Constants::NOT_EXIST_USERID);
@@ -1885,13 +1857,12 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0009, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0010
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0010, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
     info.innerBundleUserInfos_.clear();
-    bool enabled = false;
+    bool enabled = true;
     ErrCode ret = info.SetApplicationEnabled(enabled, USERID);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
@@ -1900,8 +1871,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0010, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0011
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0011, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1913,8 +1883,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0011, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0012
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0012, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1927,8 +1896,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0012, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0013
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0013, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1944,8 +1912,7 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0013, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0014
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0014, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
@@ -1961,12 +1928,2017 @@ HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0014, Function | SmallTest |
  * @tc.number: InnerBundleInfoFalse_0015
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
- * @tc.require: SR000GM5QO
- */
+*/
 HWTEST_F(BmsBundleManagerTest, InnerBundleInfoFalse_0015, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
     bool ret = info.IsLibIsolated("");
     EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0100
+ * @tc.name: test GetBundleInfosV9 proxy
+ * @tc.desc: 1.query bundle infos success
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0100, Function | MediumTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    int32_t flags = 0;
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = hostImpl->GetBundleInfosV9(
+        flags, bundleInfos, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0200
+ * @tc.name: test CheckIsSystemAppByUid proxy
+ * @tc.desc: 1.CheckIsSystemAppByUid failed
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0200, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+
+    bool ret = hostImpl->CheckIsSystemAppByUid(WRONG_UID);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0300
+ * @tc.name: test QueryAbilityInfos proxy
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0300, Function | MediumTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<AbilityInfo> abilityInfos;
+    bool ret = hostImpl->QueryAbilityInfos(
+        want, abilityInfos);
+    EXPECT_EQ(ret, false);
+    std::vector<AbilityInfo> abilityInfos1;
+    ret = hostImpl->QueryAbilityInfos(
+        want, flags, USERID, abilityInfos1);
+    EXPECT_EQ(ret, true);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0400
+ * @tc.name: test QueryAllAbilityInfos proxy
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0400, Function | MediumTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<AbilityInfo> abilityInfos;
+    bool ret = hostImpl->QueryAllAbilityInfos(
+        want, USERID, abilityInfos);
+    EXPECT_EQ(ret, true);
+    std::vector<AbilityInfo> abilityInfos1;
+    ret = hostImpl->QueryAbilityInfosV9(
+        want, flags, USERID, abilityInfos1);
+    EXPECT_EQ(ret, false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0500
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0500, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<std::u16string> args;
+    int fd = 8;
+    int res = hostImpl->Dump(fd, args);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0600
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0600, Function | MediumTest | Level1)
+{
+    SetDataMgr();
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::set<int32_t> ret = hostImpl->GetExistsCommonUserIs();
+
+    EXPECT_EQ(ret.size(), 1);
+    ClearDataMgr();
+    ret = hostImpl->GetExistsCommonUserIs();
+    EXPECT_EQ(ret.size(), 0);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0700
+ * @tc.name: BundleMgrHostImpl
+ * @tc.desc: 1.Test the interface of ConvertResourcePath
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0700, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t appIndex = -1;
+    BundleInfo info;
+    ErrCode ret = hostImpl->GetSandboxBundleInfo("", appIndex, USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    ret = hostImpl->GetSandboxBundleInfo("bundleName", appIndex, USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    appIndex = 101;
+    ret = hostImpl->GetSandboxBundleInfo("bundleName", appIndex, USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    appIndex = 1;
+    ret = hostImpl->GetSandboxBundleInfo(
+        "bundleName", appIndex, Constants::INVALID_USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_QUERY_INVALID_USER_ID);
+    ClearDataMgr();
+    ret = hostImpl->GetSandboxBundleInfo("bundleName", appIndex, USERID, info);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR);
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_0900
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0900, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    ApplicationInfo appInfo;
+    std::vector<ApplicationInfo> appInfos;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->GetApplicationInfo("", flags, USERID, appInfo);
+    EXPECT_EQ(retBool, false);
+
+    ErrCode retCode = hostImpl->GetApplicationInfoV9("", flags, USERID, appInfo);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retBool = hostImpl->GetApplicationInfos(flags, USERID, appInfos);
+    EXPECT_EQ(retBool, false);
+
+    retCode = hostImpl->GetApplicationInfosV9(flags, USERID, appInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1000
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1000, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    int uid = -1;
+    BundleInfo bundleInfo;
+    BundlePackInfo bundlePackInfo;
+    InnerBundleUserInfo innerBundleUserInfo;
+    std::string bundleName;
+    std::vector<std::string> bundleNames;
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    std::vector<BundleInfo> bundleInfos;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->GetBundleInfo("", flags, bundleInfo, USERID);
+    EXPECT_EQ(retBool, false);
+
+    ErrCode retCode = hostImpl->GetBundleInfoV9("", flags, bundleInfo, USERID);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retCode = hostImpl->GetBundlePackInfo("", flags, bundlePackInfo, USERID);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR);
+
+    retBool = hostImpl->GetBundleUserInfo("", USERID, innerBundleUserInfo);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetBundleUserInfos("", innerBundleUserInfos);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetBundleInfos(flags, bundleInfos, USERID);
+    EXPECT_EQ(retBool, false);
+
+    retCode = hostImpl->GetBundleInfosV9(flags, bundleInfos, USERID);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retBool = hostImpl->GetBundleNameForUid(uid, bundleName);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetBundlesForUid(uid, bundleNames);
+    EXPECT_EQ(retBool, false);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1100
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1100, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int uid = -1;
+    std::string bundleName;
+    std::vector<int> gids;
+    std::vector<BundleInfo> bundleInfos;
+
+    ClearDataMgr();
+    ErrCode retCode = hostImpl->GetNameForUid(uid, bundleName);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    bool retBool = hostImpl->GetBundleGids("", gids);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetBundleGidsByUid("", uid, gids);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->CheckIsSystemAppByUid(uid);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetBundleInfosByMetaData("", bundleInfos);
+    EXPECT_EQ(retBool, false);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1200
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1200, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfos;
+    Want want;
+    AbilityInfo abilityInfo;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->QueryAbilityInfo(want, flags, USERID, abilityInfo);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->QueryAbilityInfos(want, flags, USERID, abilityInfos);
+    EXPECT_EQ(retBool, false);
+
+    ErrCode retCode = hostImpl->QueryAbilityInfosV9(want, flags, USERID, abilityInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retBool = hostImpl->QueryAllAbilityInfos(want, USERID, abilityInfos);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->QueryAbilityInfoByUri("", abilityInfo);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->QueryAbilityInfosByUri("", abilityInfos);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->QueryAbilityInfoByUri("", USERID, abilityInfo);
+    EXPECT_EQ(retBool, false);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1300
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1300, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string label;
+    std::vector<BundleInfo> bundleInfos;
+    Want want;
+    HapModuleInfo hapModuleInfo;
+    AbilityInfo abilityInfo;
+    abilityInfo.bundleName = "bundleName";
+    abilityInfo.package = "package";
+
+    ClearDataMgr();
+    bool retBool = hostImpl->QueryKeepAliveBundleInfos(bundleInfos);
+    EXPECT_EQ(retBool, false);
+
+    std::string retString = hostImpl->GetAbilityLabel("", "");
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+
+    ErrCode retCode = hostImpl->GetAbilityLabel("", "", "", label);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_NOT_READY);
+
+    retBool = hostImpl->GetHapModuleInfo(abilityInfo, USERID, hapModuleInfo);
+    EXPECT_EQ(retBool, false);
+
+    retCode = hostImpl->GetLaunchWantForBundle("", want, USERID);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1200
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1400, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t upgradeFlag = 0;
+    std::string result;
+    bool isRemovable = true;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->UnregisterBundleStatusCallback();
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->DumpAllBundleInfoNamesByUserId(USERID, result);
+    EXPECT_EQ(retBool, false);
+
+    ErrCode retCode = hostImpl->IsModuleRemovable("", "", isRemovable);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR);
+
+    retBool = hostImpl->SetModuleRemovable("", "", isRemovable);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetModuleUpgradeFlag("", "");
+    EXPECT_EQ(retBool, false);
+
+    retCode = hostImpl->SetModuleUpgradeFlag("", "", upgradeFlag);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1500
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1500, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    bool isRemovable = true;
+    std::vector<FormInfo> formInfos;
+    std::vector<ShortcutInfo> shortcutInfos;
+    std::vector<CommonEventInfo> commonEventInfos;
+    AbilityInfo abilityInfo;
+
+    ClearDataMgr();
+    ErrCode retCode = hostImpl->IsApplicationEnabled("", isRemovable);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_NOT_READY);
+
+    retCode = hostImpl->SetApplicationEnabled("", isRemovable, USERID);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_NOT_READY);
+
+    retCode = hostImpl->IsAbilityEnabled(abilityInfo, isRemovable);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_NOT_READY);
+
+    bool retBool = hostImpl->GetAllFormsInfo(formInfos);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetFormsInfoByApp("", formInfos);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetShortcutInfos("", USERID, shortcutInfos);
+    EXPECT_EQ(retBool, false);
+
+    retCode = hostImpl->GetShortcutInfoV9("", shortcutInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retBool = hostImpl->GetAllCommonEventInfo("", commonEventInfos);
+    EXPECT_EQ(retBool, false);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1600
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1600, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    Want want;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->QueryExtensionAbilityInfos(want, flags, USERID, extensionInfos);
+    EXPECT_EQ(retBool, false);
+
+    ErrCode retCode = hostImpl->QueryExtensionAbilityInfosV9(want, flags, USERID, extensionInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retBool = hostImpl->QueryExtensionAbilityInfos(
+        want, ExtensionAbilityType::BACKUP, flags, USERID, extensionInfos);
+    EXPECT_EQ(retBool, false);
+
+    retCode = hostImpl->QueryExtensionAbilityInfosV9(
+        want, ExtensionAbilityType::BACKUP, flags, USERID, extensionInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retBool = hostImpl->QueryExtensionAbilityInfos(ExtensionAbilityType::BACKUP, USERID, extensionInfos);
+    EXPECT_EQ(retBool, false);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1600
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1700, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    ExtensionAbilityInfo extensionAbilityInfo;
+
+    ClearDataMgr();
+    hostImpl->GetAccessibleAppCodePaths(USERID);
+    std::string retString = hostImpl->GetAppPrivilegeLevel("", USERID);
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+
+    bool retBool = hostImpl->QueryExtensionAbilityInfoByUri("", USERID, extensionAbilityInfo);
+    EXPECT_EQ(retBool, false);
+
+    retString = hostImpl->GetAppIdByBundleName("", USERID);
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+
+    retString = hostImpl->GetAppType("");
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+
+    auto res = hostImpl->GetUidByBundleName("", USERID);
+    EXPECT_EQ(res, Constants::INVALID_UID);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1800
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1800, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfos;
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    std::vector<std::string> dependentModuleNames;
+    Want want;
+    AbilityInfo abilityInfo;
+    ExtensionAbilityInfo extensionInfo;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->ImplicitQueryInfoByPriority(
+        want, flags, USERID, abilityInfo, extensionInfo);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->ImplicitQueryInfos(
+        want, flags, USERID, abilityInfos, extensionInfos);
+    EXPECT_EQ(retBool, false);
+
+    retBool = hostImpl->GetAllDependentModuleNames(
+        "", "", dependentModuleNames);
+    EXPECT_EQ(retBool, false);
+
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_1900
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.query infos failed by data mgr is empty
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1900, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t status = 0;
+    uint32_t resId = 0;
+    int32_t appIndex = 1;
+    size_t len = 1;
+    bool isEnabled = true;
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    std::unique_ptr<uint8_t[]> mediaDataPtr;
+    Want want;
+    AbilityInfo abilityInfo;
+    ExtensionAbilityInfo extensionInfo;
+    HapModuleInfo hapModuleInfo;
+
+    ClearDataMgr();
+    bool retBool = hostImpl->SetDisposedStatus("", status);
+    EXPECT_EQ(retBool, false);
+
+    int32_t retInt = hostImpl->GetDisposedStatus("");
+    EXPECT_EQ(retInt, Constants::DEFAULT_DISPOSED_STATUS);
+
+    std::string retString = hostImpl->GetStringById("", "", resId, USERID, "");
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+
+    retString = hostImpl->GetIconById("", "", resId, resId, USERID);
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+
+    ErrCode retCode = hostImpl->GetSandboxAbilityInfo(
+        want, appIndex, status, USERID, abilityInfo);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR);
+
+    retCode = hostImpl->GetSandboxExtAbilityInfos(
+        want, appIndex, status, USERID, extensionInfos);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR);
+
+    retCode = hostImpl->GetSandboxHapModuleInfo(
+        abilityInfo, appIndex, USERID, hapModuleInfo);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR);
+
+    retCode = hostImpl->GetMediaData(
+        "", "", "", mediaDataPtr, len, USERID);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    int res1 = hostImpl->CheckPublicKeys("", "");
+    EXPECT_EQ(res1, false);
+
+    retCode = hostImpl->SetApplicationEnabled("", isEnabled, USERID);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_NOT_READY);
+
+    retCode = hostImpl->SetAbilityEnabled(abilityInfo, isEnabled, USERID);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_SERVICE_NOT_READY);
+
+    std::vector<FormInfo> formInfos;
+    retBool = hostImpl->GetFormsInfoByModule(
+        "bundleName", "moduleName", formInfos);
+    EXPECT_EQ(retBool, false);
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2000
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test GetBundleArchiveInfoV9
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2000, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    BundleInfo bundleInfo;
+    ErrCode retCode = hostImpl->GetBundleArchiveInfoV9("", flags, bundleInfo);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INVALID_HAP_PATH);
+    retCode = hostImpl->GetBundleArchiveInfoV9("/data/storage/el2/base/noExist", flags, bundleInfo);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    retCode = hostImpl->GetBundleArchiveInfoV9("/data/storage/el2/base", flags, bundleInfo);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2100
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test GetBundleArchiveInfoV9
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2100, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    BundleInfo bundleInfo;
+    ErrCode retCode = hostImpl->GetBundleArchiveInfoBySandBoxPath("", flags, bundleInfo, true);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    retCode = hostImpl->GetBundleArchiveInfoBySandBoxPath("/data/storage/el2/base/", flags, bundleInfo, true);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    retCode = hostImpl->GetBundleArchiveInfoBySandBoxPath("/data/storage/el2/base", flags, bundleInfo, false);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2200
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2200, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    AbilityInfo abilityInfo;
+    HapModuleInfo hapModuleInfo;
+    abilityInfo.bundleName = "";
+    abilityInfo.package = "";
+    bool ret = hostImpl->GetHapModuleInfo(abilityInfo, USERID, hapModuleInfo);
+    EXPECT_EQ(ret, false);
+
+    abilityInfo.bundleName = "bundleName";
+    ret = hostImpl->GetHapModuleInfo(abilityInfo, USERID, hapModuleInfo);
+    EXPECT_EQ(ret, false);
+
+    abilityInfo.bundleName = "";
+    abilityInfo.package = "package";
+    ret = hostImpl->GetHapModuleInfo(abilityInfo, USERID, hapModuleInfo);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2300
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test CleanBundleCacheFiles
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2300, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    ErrCode ret = hostImpl->CleanBundleCacheFiles("", nullptr, Constants::INVALID_USERID);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2400
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test GetBundleArchiveInfoV9
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2400, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string result;
+    bool ret = hostImpl->DumpBundleInfo("", Constants::ALL_USERID, result);
+    EXPECT_EQ(ret, false);
+    ret = hostImpl->DumpBundleInfo("bundleName", Constants::ALL_USERID, result);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2500
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test GetBundleArchiveInfoV9
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2500, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string result;
+    bool ret = hostImpl->DumpShortcutInfo("", Constants::ALL_USERID, result);
+    EXPECT_EQ(ret, false);
+    ret = hostImpl->DumpShortcutInfo("bundleName", Constants::ALL_USERID, result);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2600
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test GetBundleArchiveInfoV9
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2600, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    DistributedBundleInfo distributedBundleInfo;
+    bool ret = hostImpl->GetDistributedBundleInfo("", "", distributedBundleInfo);
+    EXPECT_EQ(ret, false);
+    std::string retString = hostImpl->GetAppType("");
+    EXPECT_EQ(retString, Constants::EMPTY_STRING);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2700
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2700, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string bundleName;
+    bool ret = hostImpl->ObtainCallingBundleName(bundleName);
+    EXPECT_EQ(ret, false);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    ret = hostImpl->QueryExtensionAbilityInfos(
+        ExtensionAbilityType::BACKUP, Constants::INVALID_USERID, extensionInfos);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2800
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2800, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<int64_t> bundleStats;
+    bool ret = hostImpl->GetBundleStats("", Constants::INVALID_USERID, bundleStats);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_2900
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test GetUdidByNetworkId
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2900, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string udid;
+    int32_t ret = hostImpl->GetUdidByNetworkId("", udid);
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0001
+ * @tc.name: test ImplicitQueryAbilityInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0001, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", "", "", MODULE_NAME);
+    std::vector<AbilityInfo> abilityInfos;
+    int32_t appIndex = 1;
+    bool testRet = GetBundleDataMgr()->ImplicitQueryAbilityInfos(
+        want, 0, 100, abilityInfos, appIndex);
+    EXPECT_EQ(testRet, true);
+    testRet = GetBundleDataMgr()->ImplicitQueryAbilityInfos(
+        want, 0, Constants::INVALID_USERID, abilityInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0002
+ * @tc.name: test ImplicitQueryAbilityInfosV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0002, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", "", "", MODULE_NAME);
+    std::vector<AbilityInfo> abilityInfos;
+    int32_t appIndex = 1;
+    ErrCode testRet = GetBundleDataMgr()->ImplicitQueryAbilityInfosV9(
+        want, 0, 100, abilityInfos, appIndex);
+    EXPECT_EQ(testRet, ERR_OK);
+    testRet = GetBundleDataMgr()->ImplicitQueryAbilityInfosV9(
+        want, 0, Constants::INVALID_USERID, abilityInfos, appIndex);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0003
+ * @tc.name: test QueryLauncherAbilityInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0003, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", "", "", MODULE_NAME);
+    std::vector<AbilityInfo> abilityInfos;
+    bool testRet = GetBundleDataMgr()->QueryLauncherAbilityInfos(want, 100, abilityInfos);
+    EXPECT_EQ(testRet, true);
+    testRet = GetBundleDataMgr()->QueryLauncherAbilityInfos(want, Constants::INVALID_USERID, abilityInfos);
+    EXPECT_EQ(testRet, false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0004
+ * @tc.name: test IsAppOrAbilityInstalled
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0004, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    bool testRet = GetBundleDataMgr()->IsAppOrAbilityInstalled("");
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->IsAppOrAbilityInstalled(BUNDLE_BACKUP_NAME);
+    EXPECT_EQ(testRet, true);
+    testRet = GetBundleDataMgr()->IsAppOrAbilityInstalled("bundlename");
+    EXPECT_EQ(testRet, false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0005
+ * @tc.name: test StoreSandboxPersistentInfo
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0005, Function | SmallTest | Level1)
+{
+    SandboxAppPersistentInfo info;
+
+    GetBundleDataMgr()->StoreSandboxPersistentInfo("", info);
+    EXPECT_EQ(info.appIndex, 0);
+    GetBundleDataMgr()->DeleteSandboxPersistentInfo("", info);
+    EXPECT_EQ(info.appIndex, 0);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0006
+ * @tc.name: test CheckPublicKeys
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0006, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+    std::string bundlePath1 = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult1 = InstallThirdPartyBundle(bundlePath1);
+    EXPECT_EQ(installResult1, ERR_OK);
+
+    int res = GetBundleDataMgr()->CheckPublicKeys("", "secondBundleName");
+    int res1 = GetBundleDataMgr()->CheckPublicKeys("firstBundleName", "");
+    int res2 = GetBundleDataMgr()->CheckPublicKeys("", "");
+    int res3 = GetBundleDataMgr()->CheckPublicKeys(BUNDLE_BACKUP_NAME, BUNDLE_PREVIEW_NAME);
+    EXPECT_EQ(res, Constants::SIGNATURE_UNKNOWN_BUNDLE);
+    EXPECT_EQ(res1, Constants::SIGNATURE_UNKNOWN_BUNDLE);
+    EXPECT_EQ(res2, Constants::SIGNATURE_UNKNOWN_BUNDLE);
+    EXPECT_EQ(res3, 0);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0007
+ * @tc.name: test GetPreInstallBundleInfo
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0007, Function | SmallTest | Level1)
+{
+    PreInstallBundleInfo preInstallBundleInfo;
+    bool res = GetBundleDataMgr()->GetPreInstallBundleInfo("", preInstallBundleInfo);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0008
+ * @tc.name: test GetInnerBundleUserInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0008, Function | SmallTest | Level1)
+{
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    bool res = GetBundleDataMgr()->GetInnerBundleUserInfos("", innerBundleUserInfos);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0009
+ * @tc.name: test GetInnerBundleUserInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0009, Function | SmallTest | Level1)
+{
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    bool res = GetBundleDataMgr()->GetInnerBundleUserInfos("", innerBundleUserInfos);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0010
+ * @tc.name: test ImplicitQueryExtensionInfosV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0010, Function | SmallTest | Level1)
+{
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", "", "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 1;
+    bool testRet = GetBundleDataMgr()->ImplicitQueryExtensionInfos(
+        want, 0, 100, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, true);
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    testRet = GetBundleDataMgr()->ImplicitQueryExtensionInfos(
+        want, 0, Constants::INVALID_USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+    ErrCode testRet1 = GetBundleDataMgr()->ImplicitQueryExtensionInfosV9(
+        want, 0, Constants::INVALID_USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    testRet1 = GetBundleDataMgr()->ImplicitQueryExtensionInfosV9(
+        want, 0, 100, extensionInfos, appIndex);
+    EXPECT_NE(testRet1, ERR_OK);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0011
+ * @tc.name: test UpdatePrivilegeCapability and UpdateRemovable
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0011, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    ApplicationInfo appInfo;
+    GetBundleDataMgr()->UpdateRemovable("", true);
+    GetBundleDataMgr()->UpdatePrivilegeCapability("", appInfo);
+    EXPECT_EQ(appInfo.bundleName, "");
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0012
+ * @tc.name: test FetchInnerBundleInfo
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0012, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    bool res = GetBundleDataMgr()->FetchInnerBundleInfo("", innerBundleInfo);
+    EXPECT_EQ(res, false);
+    res = GetBundleDataMgr()->FetchInnerBundleInfo("", innerBundleInfo);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0013
+ * @tc.name: test ExplicitQueryAbilityInfo
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0013, Function | SmallTest | Level1)
+{
+    Want want;
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfos;
+    InnerBundleInfo innerBundleInfo;
+    GetBundleDataMgr()->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::INVALID_USERID);
+    bool res = GetBundleDataMgr()->QueryAbilityInfos(
+        want, flags, Constants::INVALID_USERID, abilityInfos);
+    EXPECT_EQ(res, false);
+    AbilityInfo abilityInfo;
+    int32_t appIndex = 1;
+    res = GetBundleDataMgr()->ExplicitQueryAbilityInfo(
+        want, flags, Constants::INVALID_USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, false);
+    ErrCode ret = GetBundleDataMgr()->ExplicitQueryAbilityInfoV9(
+        want, flags, Constants::INVALID_USERID, abilityInfo, appIndex);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0014
+ * @tc.name: test QueryAbilityInfoByUri
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0014, Function | SmallTest | Level1)
+{
+    AbilityInfo abilityInfo;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfoByUri(
+        Constants::DATA_ABILITY_URI_PREFIX, Constants::INVALID_USERID, abilityInfo);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0015
+ * @tc.name: test GetApplicationInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0015, Function | SmallTest | Level1)
+{
+    ApplicationInfo appInfo;
+    std::vector<ApplicationInfo> appInfos;
+    bool testRet = GetBundleDataMgr()->GetApplicationInfo(
+        "bundleName", 0, Constants::INVALID_USERID, appInfo);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->GetApplicationInfos(
+        0, Constants::INVALID_USERID, appInfos);
+    EXPECT_EQ(testRet, false);
+    ErrCode testRet1 = GetBundleDataMgr()->GetApplicationInfosV9(
+        0, Constants::INVALID_USERID, appInfos);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0016
+ * @tc.name: test GetBundleInfoV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0016, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    std::vector<ApplicationInfo> appInfos;
+    bool testRet = GetBundleDataMgr()->GetBundleInfo(
+        "bundleName", 0, bundleInfo, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, false);
+    ErrCode testRet1 = GetBundleDataMgr()->GetBundleInfoV9(
+        "bundleName", 0, bundleInfo, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    testRet1 = GetBundleDataMgr()->GetBundleInfoV9(
+        "bundleName", 0, bundleInfo, Constants::ANY_USERID);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0017
+ * @tc.name: test GetBundleInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0017, Function | SmallTest | Level1)
+{
+    std::vector<std::string> appInfos;
+    std::vector<BundleInfo> bundleInfos;
+    bool testRet = GetBundleDataMgr()->GetBundleList(
+        appInfos, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->GetBundleInfos(
+        0, bundleInfos, Constants::ALL_USERID);
+    bool testRet1 = GetBundleDataMgr()->GetAllBundleInfos(
+        0, bundleInfos);
+    EXPECT_EQ(testRet, testRet1);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0018
+ * @tc.name: test GetBundleInfosV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0018, Function | SmallTest | Level1)
+{
+    std::vector<std::string> appInfos;
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode testRet = GetBundleDataMgr()->GetBundleInfosV9(
+        0, bundleInfos, Constants::ALL_USERID);
+    ErrCode testRet1 = GetBundleDataMgr()->GetAllBundleInfosV9(
+        0, bundleInfos);
+    EXPECT_EQ(testRet, testRet1);
+    testRet = GetBundleDataMgr()->GetBundleInfosV9(
+        0, bundleInfos, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0020
+ * @tc.name: test GetInnerBundleInfoWithBundleFlagsV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0020, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    ErrCode testRet = GetBundleDataMgr()->GetInnerBundleInfoWithFlagsV9(
+        "bundleName", 0, info, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    testRet = GetBundleDataMgr()->GetInnerBundleInfoWithBundleFlagsV9(
+        "bundleName", 0, info, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0021
+ * @tc.name: test SetAbilityEnabled
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0021, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    ErrCode testRet = GetBundleDataMgr()->SetApplicationEnabled(
+        "bundleName", false, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    AbilityInfo abilityInfo;
+    testRet = GetBundleDataMgr()->SetAbilityEnabled(
+        abilityInfo, false, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    testRet = GetBundleDataMgr()->SetAbilityEnabled(
+        abilityInfo, false, Constants::UNSPECIFIED_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0022
+ * @tc.name: test GetShortcutInfoV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0022, Function | SmallTest | Level1)
+{
+    std::vector<ShortcutInfo> shortcutInfos;
+    bool testRet = GetBundleDataMgr()->GetShortcutInfos(
+        "bundleName", Constants::INVALID_USERID, shortcutInfos);
+    EXPECT_EQ(testRet, false);
+    ErrCode testRet1 = GetBundleDataMgr()->GetShortcutInfoV9(
+        "bundleName", Constants::INVALID_USERID, shortcutInfos);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0023
+ * @tc.name: test GetInnerBundleUserInfoByUserId
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0023, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    bool testRet = GetBundleDataMgr()->GetInnerBundleUserInfoByUserId(
+        "bundleName", Constants::INVALID_USERID, innerBundleUserInfo);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0024
+ * @tc.name: test ExplicitQueryExtensionInfo
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0024, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+    
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", "", "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 1;
+    bool testRet = GetBundleDataMgr()->QueryExtensionAbilityInfos(
+        want, 0, Constants::INVALID_USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->QueryExtensionAbilityInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+    ExtensionAbilityInfo extensionInfo;
+    testRet = GetBundleDataMgr()->ExplicitQueryExtensionInfo(
+        want, 0, Constants::INVALID_USERID, extensionInfo, appIndex);
+    EXPECT_EQ(testRet, false);
+    ErrCode testRet1 = GetBundleDataMgr()->ExplicitQueryExtensionInfoV9(
+        want, 0, Constants::INVALID_USERID, extensionInfo, appIndex);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0025
+ * @tc.name: test ImplicitQueryInfoByPriority
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0025, Function | SmallTest | Level1)
+{
+    AAFwk::Want want;
+    AbilityInfo abilityInfo;
+    ExtensionAbilityInfo extensionInfo;
+    bool testRet = GetBundleDataMgr()->ImplicitQueryInfoByPriority(
+        want, 0, Constants::INVALID_USERID, abilityInfo, extensionInfo);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0026
+ * @tc.name: test QueryExtensionAbilityInfoByUri
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0026, Function | SmallTest | Level1)
+{
+    ExtensionAbilityInfo extensionAbilityInfo;
+    bool testRet = GetBundleDataMgr()->QueryExtensionAbilityInfoByUri(
+        "dataability://com.example.hiworld.himusic.UserADataAbility",
+            USERID, extensionAbilityInfo);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->QueryExtensionAbilityInfoByUri(
+        "", USERID, extensionAbilityInfo);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: TestMgrByUserId_0027
+ * @tc.name: test CheckInnerBundleInfoWithFlags
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0027, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    ErrCode testRet = GetBundleDataMgr()->CheckInnerBundleInfoWithFlags(
+        innerBundleInfo, ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE, USERID);
+    EXPECT_EQ(testRet, ERR_OK);
+    testRet = GetBundleDataMgr()->CheckInnerBundleInfoWithFlags(
+        innerBundleInfo,
+            ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE, Constants::INVALID_USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0001
+ * @tc.name: test QueryLauncherAbilityInfos
+ * @tc.desc: 1.system run normally
+ *           2.bundle is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0001, Function | SmallTest | Level1)
+{
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<AbilityInfo> abilityInfos;
+    bool testRet = GetBundleDataMgr()->QueryLauncherAbilityInfos(
+        want, USERID, abilityInfos);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0002
+ * @tc.name: test GetHapModuleInfo
+ * @tc.desc: 1.system run normally
+ *           2.bundle is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0002, Function | SmallTest | Level1)
+{
+    AbilityInfo abilityInfo;
+    HapModuleInfo hapModuleInfo;
+    bool testRet = GetBundleDataMgr()->GetHapModuleInfo(
+        abilityInfo, hapModuleInfo, USERID);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0004
+ * @tc.name: test GetInnerBundleInfoWithFlags
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0004, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    bool testRet = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
+        "bundleName", 0, info, USERID);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0005
+ * @tc.name: test GetInnerBundleInfoWithFlagsV9
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0005, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    ErrCode testRet = GetBundleDataMgr()->GetInnerBundleInfoWithFlagsV9(
+        "bundleName", 0, info, USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0006
+ * @tc.name: test GetInnerBundleInfoWithBundleFlagsV9
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0006, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    ErrCode testRet = GetBundleDataMgr()->GetInnerBundleInfoWithBundleFlagsV9(
+        "bundleName", 0, info, USERID);
+    EXPECT_NE(testRet, ERR_OK);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0007
+ * @tc.name: test GetInnerBundleInfo
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0007, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    bool testRet = GetBundleDataMgr()->GetInnerBundleInfo(
+        "bundleName", info);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0008
+ * @tc.name: test EnableBundle
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0008, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    bool testRet = GetBundleDataMgr()->EnableBundle(
+        "bundleName");
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0009
+ * @tc.name: test SetApplicationEnabled
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0009, Function | SmallTest | Level1)
+{
+    bool isEnable = true;
+    ErrCode testRet = GetBundleDataMgr()->SetApplicationEnabled(
+        "bundleName", isEnable, USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0010
+ * @tc.name: test IsModuleRemovable
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0010, Function | SmallTest | Level1)
+{
+    bool isRemovable;
+    ErrCode testRet = GetBundleDataMgr()->IsModuleRemovable(
+        "bundleName", MODULE_NAME, isRemovable);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0011
+ * @tc.name: test IsAbilityEnabled and SetAbilityEnabled
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0011, Function | SmallTest | Level1)
+{
+    bool isEnable = true;
+    AbilityInfo abilityInfo;
+    ErrCode testRet = GetBundleDataMgr()->IsAbilityEnabled(
+        abilityInfo, isEnable);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    testRet = GetBundleDataMgr()->SetAbilityEnabled(
+        abilityInfo, isEnable, USERID);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0012
+ * @tc.name: test SetModuleUpgradeFlag
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0012, Function | SmallTest | Level1)
+{
+    int32_t upgradeFlag = 1;
+    ErrCode testRet = GetBundleDataMgr()->SetModuleUpgradeFlag(
+        "bundleName", MODULE_NAME, upgradeFlag);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0013
+ * @tc.name: test GetModuleUpgradeFlag
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0013, Function | SmallTest | Level1)
+{
+    int32_t testRet = GetBundleDataMgr()->GetModuleUpgradeFlag(
+        "bundleName", MODULE_NAME);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0014
+ * @tc.name: test GetInnerBundleUserInfoByUserId
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0014, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo info;
+    bool testRet = GetBundleDataMgr()->GetInnerBundleUserInfoByUserId(
+        "bundleName", USERID, info);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0015
+ * @tc.name: test GetInnerBundleUserInfos
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0015, Function | SmallTest | Level1)
+{
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+    bool testRet = GetBundleDataMgr()->GetInnerBundleUserInfos(
+        "bundleName", innerBundleUserInfos);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0016
+ * @tc.name: test GetAllDependentModuleNames
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0016, Function | SmallTest | Level1)
+{
+    std::vector<std::string> dependentModuleNames;
+    bool testRet = GetBundleDataMgr()->GetAllDependentModuleNames(
+        "bundleName", MODULE_NAME, dependentModuleNames);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0017
+ * @tc.name: test SetDisposedStatus and GetDisposedStatus
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0017, Function | SmallTest | Level1)
+{
+    int32_t status = 1;
+    bool testRet = GetBundleDataMgr()->SetDisposedStatus(
+        "", status);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->GetDisposedStatus(
+        "");
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0018
+ * @tc.name: test FetchInnerBundleInfo
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0018, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    bool testRet = GetBundleDataMgr()->FetchInnerBundleInfo(
+        "bundleName", innerBundleInfo);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0001
+ * @tc.name: test ExplicitQueryAbilityInfo
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0001, Function | SmallTest | Level1)
+{
+    Want want;
+    int32_t flags = 0;
+    AbilityInfo abilityInfo;
+    int32_t appIndex = 1;
+    bool res = GetBundleDataMgr()->ExplicitQueryAbilityInfo(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, false);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    res = GetBundleDataMgr()->ExplicitQueryAbilityInfo(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0002
+ * @tc.name: test ExplicitQueryAbilityInfoV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0002, Function | SmallTest | Level1)
+{
+    Want want;
+    int32_t flags = 0;
+    AbilityInfo abilityInfo;
+    int32_t appIndex = 1;
+    ErrCode res = GetBundleDataMgr()->ExplicitQueryAbilityInfoV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    res = GetBundleDataMgr()->ExplicitQueryAbilityInfoV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0003
+ * @tc.name: test ImplicitQueryCurAbilityInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0003, Function | SmallTest | Level1)
+{
+    Want want;
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfo;
+    int32_t appIndex = 0;
+    bool res = GetBundleDataMgr()->ImplicitQueryCurAbilityInfos(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, false);
+    appIndex = 1;
+    res = GetBundleDataMgr()->ImplicitQueryCurAbilityInfos(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, false);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    res = GetBundleDataMgr()->ImplicitQueryCurAbilityInfos(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0004
+ * @tc.name: test ImplicitQueryCurAbilityInfosV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0004, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfo;
+    int32_t appIndex = 0;
+    ErrCode res = GetBundleDataMgr()->ImplicitQueryCurAbilityInfosV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, ERR_OK);
+    appIndex = 1;
+    res = GetBundleDataMgr()->ImplicitQueryCurAbilityInfosV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    res = GetBundleDataMgr()->ImplicitQueryCurAbilityInfosV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0005
+ * @tc.name: test ImplicitQueryAllAbilityInfos
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0005, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfo;
+    int32_t appIndex = 1;
+    GetBundleDataMgr()->ImplicitQueryAllAbilityInfos(
+        want, flags, USERID, abilityInfo, appIndex);
+    GetBundleDataMgr()->ImplicitQueryAllAbilityInfos(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(abilityInfo.size(), 0);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    GetBundleDataMgr()->ImplicitQueryAllAbilityInfos(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(abilityInfo.size(), 0);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0006
+ * @tc.name: test ImplicitQueryAllAbilityInfosV9
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0006, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+
+    int32_t flags = 0;
+    std::vector<AbilityInfo> abilityInfo;
+    int32_t appIndex = 1;
+    GetBundleDataMgr()->ImplicitQueryAllAbilityInfosV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    GetBundleDataMgr()->ImplicitQueryAllAbilityInfosV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(abilityInfo.size(), 0);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    GetBundleDataMgr()->ImplicitQueryAllAbilityInfosV9(
+        want, flags, USERID, abilityInfo, appIndex);
+    EXPECT_EQ(abilityInfo.size(), 0);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0007
+ * @tc.name: test QueryAbilityInfosByUri
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0007, Function | SmallTest | Level1)
+{
+    std::vector<AbilityInfo> abilityInfos;
+    bool testRet = GetBundleDataMgr()->QueryAbilityInfosByUri(
+        "", abilityInfos);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->QueryAbilityInfosByUri(
+        "dataability://com.example.hiworld.himusic.UserADataAbility", abilityInfos);
+    EXPECT_EQ(testRet, false);
+    testRet = GetBundleDataMgr()->QueryAbilityInfosByUri(
+        "UserADataAbility", abilityInfos);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0008
+ * @tc.name: test GetAllBundleInfosV9
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0008, Function | SmallTest | Level1)
+{
+    std::vector<BundleInfo> Info;
+    int32_t flags = 1;
+    GetBundleDataMgr()->bundleInfos_.clear();
+    ErrCode testRet = GetBundleDataMgr()->GetAllBundleInfosV9(
+        flags, Info);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    EXPECT_EQ(GetBundleDataMgr()->bundleInfos_.empty(), true);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0009
+ * @tc.name: test GetBundleNameForUid
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0009, Function | SmallTest | Level1)
+{
+    std::string bundleName;
+    std::vector<ApplicationInfo> appInfos;
+    bool ret = GetBundleDataMgr()->GetBundleNameForUid(1, bundleName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0010
+ * @tc.name: test GetBundleNameForUid
+ * @tc.desc: 1.system run normally
+ *           2.sandboxAppHelper_ is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0010, Function | SmallTest | Level1)
+{
+    std::string bundleName;
+    bool testRet = GetBundleDataMgr()->GetBundleNameForUid(
+        1, bundleName);
+    EXPECT_EQ(testRet, false);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    testRet = GetBundleDataMgr()->GetBundleNameForUid(
+        1, bundleName);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0011
+ * @tc.name: test GetNameForUid
+ * @tc.desc: 1.system run normally
+ *           2.sandboxAppHelper_ is empty
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0011, Function | SmallTest | Level1)
+{
+    std::string bundlenName;
+    bool testRet = GetBundleDataMgr()->GetNameForUid(
+        1, bundlenName);
+    EXPECT_EQ(testRet, true);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    testRet = GetBundleDataMgr()->GetNameForUid(
+        1, bundlenName);
+    EXPECT_EQ(testRet, true);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0012
+ * @tc.name: test CheckIsSystemAppByUid
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0012, Function | SmallTest | Level1)
+{
+    bool testRet = GetBundleDataMgr()->CheckIsSystemAppByUid(Constants::ROOT_UID);
+    EXPECT_EQ(testRet, true);
+    testRet = GetBundleDataMgr()->CheckIsSystemAppByUid(Constants::BMS_UID);
+    EXPECT_EQ(testRet, true);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0013
+ * @tc.name: test CheckIsSystemAppByUid
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0013, Function | SmallTest | Level1)
+{
+    bool testRet = GetBundleDataMgr()->IsDisableState(InstallState::UPDATING_START);
+    EXPECT_EQ(testRet, true);
+    testRet = GetBundleDataMgr()->IsDisableState(InstallState::UNINSTALL_START);
+    EXPECT_EQ(testRet, true);
+    testRet = GetBundleDataMgr()->IsDisableState(InstallState::ROLL_BACK);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0014
+ * @tc.name: test ExplicitQueryExtensionInfo
+ * @tc.desc: 1.system run normally
+ *           2.sandboxAppHelper_ is empty
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0014, Function | SmallTest | Level1)
+{
+    Want want;
+    int32_t appIndex = 1;
+    ExtensionAbilityInfo extensionInfo;
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    bool testRet = GetBundleDataMgr()->ExplicitQueryExtensionInfo(
+        want, 0, USERID, extensionInfo, appIndex);
+    EXPECT_EQ(testRet, false);
+    ErrCode testRet1 = GetBundleDataMgr()->ExplicitQueryExtensionInfoV9(
+        want, 0, USERID, extensionInfo, appIndex);
+    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0015
+ * @tc.name: test ImplicitQueryExtensionInfos
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0015, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 0;
+    bool testRet = GetBundleDataMgr()->ImplicitQueryExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, true);
+    ExtensionAbilityInfo info;
+    info.bundleName = BUNDLE_BACKUP_NAME;
+    info.moduleName = MODULE_NAME;
+    extensionInfos.push_back(info);
+    appIndex = 2;
+    testRet = GetBundleDataMgr()->ImplicitQueryExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0016
+ * @tc.name: test ImplicitQueryCurExtensionInfos
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0016, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 0;
+    bool testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, true);
+    appIndex = 2;
+    testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0017
+ * @tc.name: test ImplicitQueryCurExtensionInfosV9
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0017, Function | SmallTest | Level1)
+{
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 2;
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    ErrCode testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfosV9(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0018
+ * @tc.name: test ImplicitQueryAllExtensionInfos
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0018, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 2;
+    GetBundleDataMgr()->ImplicitQueryAllExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(extensionInfos.size(), 0);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    GetBundleDataMgr()->ImplicitQueryAllExtensionInfos(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(extensionInfos.size(), 0);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0019
+ * @tc.name: test ImplicitQueryAllExtensionInfosV9
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0019, Function | SmallTest | Level1)
+{
+    AAFwk::Want want;
+    want.SetAction("action.system.home");
+    want.AddEntity("entity.system.home");
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    int32_t appIndex = 2;
+    GetBundleDataMgr()->ImplicitQueryAllExtensionInfosV9(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(extensionInfos.size(), 0);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    GetBundleDataMgr()->ImplicitQueryAllExtensionInfosV9(
+        want, 0, USERID, extensionInfos, appIndex);
+    EXPECT_EQ(extensionInfos.size(), 0);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0020
+ * @tc.name: test QueryAllDeviceIds
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0020, Function | SmallTest | Level1)
+{
+    std::vector<std::string> deviceIds;
+    bool res = GetBundleDataMgr()->QueryAllDeviceIds(deviceIds);
+    EXPECT_EQ(res, true);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0021
+ * @tc.name: test AddInnerBundleUserInfo
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0021, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    innerBundleUserInfo.bundleName = "bundleName";
+    innerBundleUserInfo.bundleUserInfo.enabled = true;
+    innerBundleUserInfo.bundleUserInfo.userId = Constants::INVALID_USERID;
+    innerBundleUserInfo.uid = 65535;
+    bool res = GetBundleDataMgr()->AddInnerBundleUserInfo(
+        "bundleName", innerBundleUserInfo);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: GetBundleDataMgr_0022
+ * @tc.name: test ImplicitQueryAllExtensionInfos
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleDataMgr_0022, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    innerBundleUserInfo.bundleName = "bundleName";
+    innerBundleUserInfo.bundleUserInfo.enabled = true;
+    innerBundleUserInfo.bundleUserInfo.userId = Constants::INVALID_USERID;
+    bool res = GetBundleDataMgr()->RemoveInnerBundleUserInfo(
+        "bundleName", Constants::INVALID_USERID);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: RegisterBundleEventCallback_0001
+ * @tc.name: test RegisterBundleEventCallback
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, RegisterBundleEventCallback_0001, Function | SmallTest | Level1)
+{
+    bool res = GetBundleDataMgr()->RegisterBundleEventCallback(nullptr);
+    EXPECT_EQ(res, false);
+    res = GetBundleDataMgr()->UnregisterBundleEventCallback(nullptr);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: GetDataStorage_0001
+ * @tc.name: test LoadAllData
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetDataStorage_0001, Function | SmallTest | Level1)
+{
+    auto dataStorage = GetBundleDataMgr()->GetDataStorage();
+    EXPECT_NE(dataStorage, nullptr);
+    std::map<std::string, InnerBundleInfo> infos;
+    bool res = dataStorage->LoadAllData(infos);
+    EXPECT_EQ(res, true);
+}
+
+/**
+ * @tc.number: GetDataStorage_0002
+ * @tc.name: test LoadAllData
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetDataStorage_0002, Function | SmallTest | Level1)
+{
+    auto dataStorage = GetBundleDataMgr()->GetDataStorage();
+    EXPECT_NE(dataStorage, nullptr);
+    InnerBundleInfo innerBundleInfo;
+    bool res = dataStorage->SaveStorageBundleInfo(innerBundleInfo);
+    EXPECT_EQ(res, true);
+    res = dataStorage->DeleteStorageBundleInfo(innerBundleInfo);
+    EXPECT_EQ(res, true);
 }
 } // OHOS

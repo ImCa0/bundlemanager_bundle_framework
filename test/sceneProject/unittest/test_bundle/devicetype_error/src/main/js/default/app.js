@@ -12,10 +12,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#ifndef TEST_FUZZTEST_BUNDLE_PACK_INFO__FUZZER_H
-#define TEST_FUZZTEST_BUNDLE_PACK_INFO__FUZZER_H
-
-#define FUZZ_PROJECT_NAME "bundlepackinfo_fuzzer"
-
-#endif // TEST_FUZZTEST_BUNDLE_PACK_INFO__FUZZER_H
+export default {
+    onCreate() {
+        console.info('AceApplication onCreate');
+    },
+    onDestroy() {
+        console.info('AceApplication onDestroy');
+    }
+};

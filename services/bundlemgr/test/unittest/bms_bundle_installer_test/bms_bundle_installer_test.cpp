@@ -52,6 +52,7 @@ const std::string BUNDLE_NAME = "com.example.l3jsdemo";
 const std::string RESOURCE_ROOT_PATH = "/data/test/resource/bms/install_bundle/";
 const std::string INVALID_PATH = "/install_bundle/";
 const std::string RIGHT_BUNDLE = "right.hap";
+const std::string TYPE_BUNDLE = "devicetype_error.hap";
 const std::string INVALID_BUNDLE = "nonfile.hap";
 const std::string WRONG_BUNDLE_NAME = "wrong_bundle_name.ha";
 const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
@@ -67,7 +68,11 @@ const std::string BUNDLE_PREVIEW_NAME = "com.example.previewtest";
 const std::string BUNDLE_THUMBNAIL_NAME = "com.example.thumbnailtest";
 const std::string MODULE_NAME = "entry";
 const std::string EXTENSION_ABILITY_NAME = "extensionAbility_A";
+const std::string TEST_STRING = "test.string";
 const size_t NUMBER_ONE = 1;
+const int32_t INVAILD_CODE = -1;
+const int32_t ZERO_CODE = 0;
+
 }  // namespace
 
 class BmsBundleInstallerTest : public testing::Test {
@@ -91,11 +96,15 @@ public:
     void StopBundleService();
     void CreateInstallerManager();
     void ClearBundleInfo();
+    void ClearDataMgr();
+    void SetDataMgr();
 
 private:
     std::shared_ptr<BundleInstallerManager> manager_ = nullptr;
     std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
+    const std::shared_ptr<BundleDataMgr> dataMgrInfo_ =
+        DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
 };
 
 BmsBundleInstallerTest::BmsBundleInstallerTest()
@@ -245,6 +254,18 @@ const std::shared_ptr<BundleInstallerManager> BmsBundleInstallerTest::GetBundleI
     return manager_;
 }
 
+void BmsBundleInstallerTest::ClearDataMgr()
+{
+    bundleMgrService_->dataMgr_ = nullptr;
+}
+
+void BmsBundleInstallerTest::SetDataMgr()
+{
+    EXPECT_NE(dataMgrInfo_, nullptr);
+    bundleMgrService_->dataMgr_ = dataMgrInfo_;
+    EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
+}
+
 void BmsBundleInstallerTest::StopInstalldService() const
 {
     if (installdService_->IsServiceReady()) {
@@ -321,7 +342,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0100, Function | SmallTest | Leve
  * @tc.name: test the wrong system bundle file can't be installed
  * @tc.desc: 1.the system bundle file don't exists
  *           2.the system bundle can't be installed and the result is fail
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemInstall_0200, Function | SmallTest | Level0)
 {
@@ -336,7 +356,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0200, Function | SmallTest | Leve
  * @tc.name: test the empty path can't be installed
  * @tc.desc: 1.the system bundle file path is empty
  *           2.the system bundle can't be installed and the result is fail
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemInstall_0300, Function | SmallTest | Level0)
 {
@@ -350,7 +369,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0300, Function | SmallTest | Leve
  * @tc.name: test the illegal bundleName file can't be installed
  * @tc.desc: 1.the system bundle name is illegal
  *           2.the system bundle can't be installed and the result is fail
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemInstall_0400, Function | SmallTest | Level0)
 {
@@ -365,7 +383,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0400, Function | SmallTest | Leve
  * @tc.name: test the bundle file with invalid path will cause the result of install failure
  * @tc.desc: 1.the bundle file has invalid path
  *           2.the system bundle can't be installed and the result is fail
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemInstall_0500, Function | SmallTest | Level0)
 {
@@ -380,7 +397,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0500, Function | SmallTest | Leve
  * @tc.name: test the install will fail when installd service has error
  * @tc.desc: 1.the installd service has error
  *           2.the install result is fail
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemInstall_0600, Function | SmallTest | Level0)
 {
@@ -391,11 +407,24 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0600, Function | SmallTest | Leve
 }
 
 /**
+ * @tc.number: ThirdPartyInstall_0100
+ * @tc.name: test the install will fail when installd service has error
+ * @tc.desc: 1.the installd service has error
+ *           2.the install result is fail
+ */
+HWTEST_F(BmsBundleInstallerTest, ThirdPartyInstall_0100, Function | SmallTest | Level0)
+{
+    StopInstalldService();
+    std::string bundleFile = RESOURCE_ROOT_PATH + TYPE_BUNDLE;
+    auto result = InstallThirdPartyBundle(bundleFile);
+    EXPECT_EQ(result, ERR_APPEXECFWK_INSTALL_DEVICE_TYPE_NOT_SUPPORTED);
+}
+
+/**
  * @tc.number: SystemUpdateData_0100
  * @tc.name: test the right bundle file can be installed and update its info to bms
  * @tc.desc: 1.the system bundle is available
  *           2.the right bundle can be installed and update its info to bms
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0100, Function | SmallTest | Level0)
 {
@@ -418,7 +447,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0100, Function | SmallTest | L
  * @tc.name: test the wrong bundle file can't be installed and its info will not updated to bms
  * @tc.desc: 1.the system bundle is wrong
  *           2.the wrong bundle can't be installed and its info will not updated to bms
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0200, Function | SmallTest | Level0)
 {
@@ -439,7 +467,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0200, Function | SmallTest | L
  * @tc.name: test the already installed bundle can't be reinstalled and update its info to bms
  * @tc.desc: 1.the bundle is already installed
  *           2.the already installed  bundle can't be reinstalled and update its info to bms
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0300, Function | SmallTest | Level0)
 {
@@ -463,7 +490,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0300, Function | SmallTest | L
  * @tc.name: test the already installing bundle can't be reinstalled and update its info to bms
  * @tc.desc: 1.the bundle is already installing.
  *           2.the already installing bundle can't be reinstalled and update its info to bms
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0400, Function | SmallTest | Level0)
 {
@@ -484,7 +510,6 @@ HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0400, Function | SmallTest | L
  * @tc.name: test the installer manager can create task
  * @tc.desc: 1.the bundle file exists
  *           2.the bundle can be installed successfully
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0100, Function | SmallTest | Level0)
 {
@@ -505,7 +530,6 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0100, Function | SmallTest | 
  * @tc.name: test the installer manager can not create task while bundle invalid
  * @tc.desc: 1.the invalid bundle file exists
  *           2.install the invalid bundle failed
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0200, Function | SmallTest | Level0)
 {
@@ -525,7 +549,6 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0200, Function | SmallTest | 
  * @tc.name: test the installer manager can not create task while bundle invalid
  * @tc.desc: 1.the invalid bundle file exists
  *           2.uninstall the bundle failed
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, CreateUninstallTask_0200, Function | SmallTest | Level0)
 {
@@ -547,7 +570,6 @@ HWTEST_F(BmsBundleInstallerTest, CreateUninstallTask_0200, Function | SmallTest 
  * @tc.desc: 1.the bundle is already installing.
  *           2.You can query the related moudle.json information
  *           3.The system field tested is the configured field
- * @tc.require: AR000GHLL7
  */
 HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Level0)
 {
@@ -627,7 +649,6 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleInstallerTest, BackupExtension_0100, Function | SmallTest | Level0)
 {
@@ -717,7 +738,6 @@ HWTEST_F(BmsBundleInstallerTest, THUMBNAILExtension_0100, Function | SmallTest |
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: SR000H0383
  */
 HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0100, Function | SmallTest | Level0)
 {
@@ -748,7 +768,6 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0100, Function | Sma
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0200, Function | SmallTest | Level0)
 {
@@ -771,7 +790,6 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0200, Function | Sma
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0300, Function | SmallTest | Level0)
 {
@@ -800,7 +818,6 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0300, Function | Sma
  * @tc.name: test the backup type
  * @tc.desc: 1.install the hap
  *           2.query extensionAbilityInfos
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_0400, Function | SmallTest | Level0)
 {
@@ -1056,7 +1073,6 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_1200, Function | Sma
  * @tc.name: test the GetBundleStats
  * @tc.desc: 1.install the hap
  *           2.GetBundleStats
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleInstallerTest, GetBundleStats_001, Function | SmallTest | Level0)
 {
@@ -1384,19 +1400,19 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_0300, Function | SmallTest 
     int32_t uid = 0;
     ErrCode ret = installer.ProcessBundleInstall(
         inBundlePaths, installParam, appType, uid);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
     installer.dataMgr_ = GetBundleDataMgr();
 
     installParam.userId = Constants::INVALID_USERID;
     ret = installer.ProcessBundleInstall(
         inBundlePaths, installParam, appType, uid);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+    EXPECT_NE(ret, ERR_OK);
 
     installParam.userId = Constants::DEFAULT_USERID;
     installer.dataMgr_->multiUserIdsSet_.insert(installParam.userId);
     ret = installer.ProcessBundleInstall(
         inBundlePaths, installParam, appType, uid);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1637,5 +1653,511 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1500, Function | SmallTest 
     ErrCode ret = installer.ProcessDiffFiles(
         appQfInfo, nativeLibraryPath);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_1600
+ * @tc.name: test SaveOldRemovableInfo
+ * @tc.desc: 1.Test the SaveOldRemovableInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1600, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerModuleInfo info;
+    info.isRemovable.try_emplace("removeInfo1", false);
+    info.isRemovable.try_emplace("removeInfo2", true);
+    oldInfo.innerModuleInfos_.try_emplace("entry", info);
+    InnerModuleInfo newModuleInfo;
+    bool existModule = true;
+    installer.SaveOldRemovableInfo(newModuleInfo, oldInfo, existModule);
+    newModuleInfo.modulePackage = "entry";
+    installer.SaveOldRemovableInfo(newModuleInfo, oldInfo, existModule);
+    EXPECT_EQ(newModuleInfo.isRemovable["removeInfo1"], false);
+    EXPECT_EQ(newModuleInfo.isRemovable["removeInfo2"], true);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_1700
+ * @tc.name: test ExtractArkNativeFile
+ * @tc.desc: 1.Test the ExtractArkNativeFile of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1700, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo info;
+    std::string modulePath;
+    ErrCode ret = installer.ExtractArkNativeFile(info, modulePath);
+    EXPECT_EQ(ret, ERR_OK);
+
+    info.baseApplicationInfo_->arkNativeFilePath = "";
+    info.baseApplicationInfo_->arkNativeFileAbi = "errorType";
+    ret = installer.ExtractArkNativeFile(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARSE_AN_FAILED);
+
+    info.baseApplicationInfo_->arkNativeFileAbi = "x86";
+    ret = installer.ExtractArkNativeFile(info, modulePath);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_1800
+ * @tc.name: test DeleteOldArkNativeFile
+ * @tc.desc: 1.Test the DeleteOldArkNativeFile of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1800, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    oldInfo.baseApplicationInfo_->arkNativeFilePath = "/an/x86/x86.so";
+    ErrCode ret = installer.DeleteOldArkNativeFile(oldInfo);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_1900
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the CheckArkNativeFileWithOldInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1900, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    ApplicationInfo applicationInfo;
+    oldInfo.SetBaseApplicationInfo(applicationInfo);
+    oldInfo.SetArkNativeFileAbi("x86");
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(applicationInfo);
+    info.SetArkNativeFileAbi("");
+    newInfos.try_emplace("so", info);
+    ErrCode ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_OK);
+
+    newInfos.clear();
+    info.SetArkNativeFileAbi("arm");
+    newInfos.try_emplace("so", info);
+    ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_AN_INCOMPATIBLE);
+
+    newInfos.clear();
+    info.SetArkNativeFileAbi("x86");
+    newInfos.try_emplace("so", info);
+    ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2000
+ * @tc.name: test CheckNativeSoWithOldInfo
+ * @tc.desc: 1.Test the CheckNativeSoWithOldInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2000, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    ApplicationInfo applicationInfo;
+    oldInfo.SetBaseApplicationInfo(applicationInfo);
+    oldInfo.SetNativeLibraryPath("/an/x86/x86.so");
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(applicationInfo);
+    info.SetNativeLibraryPath("/an/arm/arm.so");
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    newInfos.try_emplace("so", info);
+    ErrCode ret = installer.CheckNativeSoWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE);
+
+    newInfos.clear();
+    info.SetNativeLibraryPath("/an/x86/x86.so");
+    oldInfo.SetCpuAbi("arm");
+    info.SetCpuAbi("x86");
+    newInfos.try_emplace("so", info);
+    ret = installer.CheckNativeSoWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE);
+
+    newInfos.clear();
+    info.SetNativeLibraryPath("");
+    oldInfo.SetCpuAbi("x86");
+    newInfos.try_emplace("so", info);
+    ret = installer.CheckNativeSoWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2100
+ * @tc.name: test baseBundleInstaller
+ * @tc.desc: 1.Test the dataMgr_ is nullptr
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.dataMgr_ = nullptr;
+    ClearDataMgr();
+    std::vector<std::string> inBundlePaths;
+    InstallParam installParam;
+    auto appType = Constants::AppType::THIRD_SYSTEM_APP;
+    int32_t uid = 0;
+    bool recoverMode = true;
+    ErrCode ret = installer.ProcessBundleInstall(
+        inBundlePaths, installParam, appType, uid);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR);
+    ret = installer.ProcessBundleUninstall(
+        "bundleName", installParam, uid);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR);
+    ret = installer.ProcessBundleUninstall(
+        "bundleName", "modulePackage", installParam, uid);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR);
+    ret = installer.InnerProcessInstallByPreInstallInfo(
+        "bundleName", installParam, uid, recoverMode);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR);
+    InnerBundleInfo info;
+    bool res = installer.GetInnerBundleInfo(info, recoverMode);
+    EXPECT_EQ(res, false);
+    SetDataMgr();
+
+    installParam.userId = Constants::INVALID_USERID;
+    ret = installer.ProcessBundleUninstall(
+        "bundleName", installParam, uid);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+    ret = installer.ProcessBundleUninstall(
+        "bundleName", "modulePackage", installParam, uid);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2200
+ * @tc.name: test RemoveBundle
+ * @tc.desc: 1.Test the RemoveBundle
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo info;
+    ErrCode res = installer.RemoveBundle(info, false);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2300
+ * @tc.name: test ProcessBundleUpdateStatus
+ * @tc.desc: 1.Test the ProcessBundleUpdateStatus
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2300, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    installer.isFeatureNeedUninstall_ = true;
+    ErrCode res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, false, false);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2400
+ * @tc.name: test ProcessBundleUpdateStatus
+ * @tc.desc: 1.Test the ProcessBundleUpdateStatus
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2400, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.userId_ = USERID;
+    InnerBundleInfo info;
+    ErrCode res = installer.CreateBundleDataDir(info);
+    EXPECT_EQ(res, ERR_APPEXECFWK_USER_NOT_EXIST);
+
+    installer.userId_ = Constants::INVALID_USERID;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    info.SetBaseApplicationInfo(applicationInfo);
+    res = installer.CreateBundleDataDir(info);
+    EXPECT_EQ(res, ERR_APPEXECFWK_USER_NOT_EXIST);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2500
+ * @tc.name: test UpdateDefineAndRequestPermissions
+ * @tc.desc: 1.Test the UpdateDefineAndRequestPermissions of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2500, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.accessTokenId = 0;
+    newInfo.innerBundleUserInfos_.insert(pair<std::string, InnerBundleUserInfo>("1", userInfo));
+
+    auto res = installer.UpdateDefineAndRequestPermissions(oldInfo, newInfo);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2600
+ * @tc.name: test ProcessBundleUninstall
+ * @tc.desc: 1.Test the ProcessBundleUninstall of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2600, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::string bundleName = SYSTEMFIEID_NAME;
+    std::string modulePackage = MODULE_NAME;
+    InstallParam installParam;
+    installParam.userId = -1;
+    int32_t uid = USERID;
+
+    auto res = installer.ProcessBundleUninstall(bundleName, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+    res = installer.ProcessBundleUninstall(bundleName, modulePackage, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2700
+ * @tc.name: test ProcessBundleUpdateStatus
+ * @tc.desc: 1.Test the ProcessBundleUpdateStatus of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2700, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    newInfo.currentPackage_ = "";
+    bool isReplace = false;
+    bool noSkipsKill = false;
+
+    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, noSkipsKill);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2800
+ * @tc.name: test ProcessBundleUpdateStatus
+ * @tc.desc: 1.Test the ProcessBundleUpdateStatus of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2800, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    oldInfo.baseApplicationInfo_->singleton = true;
+    InnerBundleInfo newInfo;
+    newInfo.currentPackage_ = MODULE_NAME;
+    bool isReplace = false;
+    bool noSkipsKill = false;
+
+    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, noSkipsKill);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_STATE_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2900
+ * @tc.name: test ProcessBundleUpdateStatus
+ * @tc.desc: 1.Test the ProcessBundleUpdateStatus of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2900, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    newInfo.currentPackage_ = MODULE_NAME;
+    newInfo.baseApplicationInfo_->singleton = true;
+    bool isReplace = false;
+    bool noSkipsKill = false;
+
+    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, noSkipsKill);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_STATE_ERROR);
+
+    installer.modulePackage_ = MODULE_NAME;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.isLibIsolated = true;
+    moduleInfo.cpuAbi = "123";
+    moduleInfo.nativeLibraryPath = "/data/test";
+    newInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, moduleInfo));
+    installer.ProcessHqfInfo(oldInfo, newInfo);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_3000
+ * @tc.name: test ProcessDeployedHqfInfo
+ * @tc.desc: 1.Test the ProcessDeployedHqfInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3000, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.isFeatureNeedUninstall_ = false;
+    std::string nativeLibraryPath = "/data/test";
+    std::string cpuAbi = "123";
+    InnerBundleInfo newInfo;
+    AppQuickFix oldAppQuickFix;
+    HqfInfo hqfInfo;
+    oldAppQuickFix.deployedAppqfInfo.hqfInfos.push_back(hqfInfo);
+
+    auto res = installer.ProcessDeployedHqfInfo(nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
+
+    hqfInfo.moduleName = MODULE_NAME;
+    installer.modulePackage_ = "123";
+    res = installer.ProcessDeployedHqfInfo(nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_3100
+ * @tc.name: test UpdateLibAttrs
+ * @tc.desc: 1.Test the UpdateLibAttrs of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo newInfo;
+    newInfo.currentPackage_ = MODULE_NAME;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = MODULE_NAME;
+    newInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, moduleInfo));
+    std::string cpuAbi = "123";
+    std::string nativeLibraryPath = "/data/test";
+    AppqfInfo appQfInfo;
+
+    auto res = installer.UpdateLibAttrs(newInfo, cpuAbi, nativeLibraryPath, appQfInfo);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0100
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the CreateBundleDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0100, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.CreateBundleDir("");
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0200
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the ExtractModuleFiles of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0200, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.ExtractModuleFiles("", "", TEST_STRING, TEST_STRING);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    ret = impl.ExtractModuleFiles("wrong", TEST_STRING, "wrong", "wrong");
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0300
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the RenameModuleDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0300, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.RenameModuleDir("", "");
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    ret = impl.RenameModuleDir("wrong", "wrong");
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_RNAME_DIR_FAILED);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0400
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the CreateBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0400, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.CreateBundleDataDir("", INVAILD_CODE, INVAILD_CODE, INVAILD_CODE, TEST_STRING);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+    ret = impl.CreateBundleDataDir(TEST_STRING, 99, ZERO_CODE, ZERO_CODE, TEST_STRING);
+    EXPECT_EQ(ret, ERR_OK);
+    ret = impl.CreateBundleDataDir(TEST_STRING, ZERO_CODE, 99, 99, TEST_STRING);
+    EXPECT_EQ(ret, -1);
+    ret = impl.CreateBundleDataDir(TEST_STRING, ZERO_CODE, ZERO_CODE, ZERO_CODE, "wrong");
+    EXPECT_EQ(ret, -1);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0500
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the RemoveBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0500, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.RemoveBundleDataDir("", INVAILD_CODE);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    ret = impl.RemoveBundleDataDir(TEST_STRING, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0600
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the RemoveModuleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0600, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.RemoveModuleDataDir("", INVAILD_CODE);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    ret = impl.RemoveModuleDataDir(TEST_STRING, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0700
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the GetBundleCachePath of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0700, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::vector<std::string> vec;
+    auto ret = impl.GetBundleCachePath(TEST_STRING, vec);
+    EXPECT_EQ(ret, ERR_OK);
+
+    ret = impl.GetBundleCachePath("", vec);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0800
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the Mkdir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0800, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    auto ret = impl.Mkdir("", ZERO_CODE, ZERO_CODE, ZERO_CODE);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_0900
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: 1.Test the ExtractFiles of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0900, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+
+    ExtractParam extractParam;
+    auto ret = impl.ExtractFiles(extractParam);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    extractParam.srcPath = "/data/app/el1/bundle/public/com.example.test/entry.hap";
+    extractParam.targetPath = "/data/app/el1/bundle/public/com.example.test/";
+    extractParam.cpuAbi = "arm64";
+    extractParam.extractFileType = ExtractFileType::AN;
+
+    ret = impl.ExtractFiles(extractParam);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT);
 }
 } // OHOS
