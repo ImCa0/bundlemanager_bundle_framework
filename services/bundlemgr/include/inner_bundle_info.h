@@ -19,6 +19,7 @@
 #include "nocopyable.h"
 
 #include "ability_info.h"
+#include "access_token.h"
 #include "bundle_constants.h"
 #include "bundle_info.h"
 #include "common_event_info.h"
@@ -54,6 +55,11 @@ struct DefinePermission {
     int32_t labelId = 0;
     std::string description;
     int32_t descriptionId = 0;
+};
+
+struct Dependency {
+    std::string moduleName;
+    std::string bundleName;
 };
 
 struct InnerModuleInfo {
@@ -101,7 +107,7 @@ struct InnerModuleInfo {
     std::vector<std::string> extensionSkillKeys;
     std::vector<Metadata> metadata;
     int32_t upgradeFlag = 0;
-    std::vector<std::string> dependencies;
+    std::vector<Dependency> dependencies;
     std::string compileMode;
     bool isLibIsolated = false;
     std::string nativeLibraryPath;
@@ -131,6 +137,7 @@ private:
     bool MatchEntities(const std::vector<std::string> &paramEntities) const;
     bool MatchUriAndType(const std::string &uriString, const std::string &type) const;
     bool MatchUri(const std::string &uriString, const SkillUri &skillUri) const;
+    bool StartsWith(const std::string &sourceString, const std::string &targetPrefix) const;
 };
 
 enum InstallExceptionStatus : int32_t {
@@ -1365,6 +1372,17 @@ public:
 
     void SetAccessTokenId(uint32_t accessToken, const int32_t userId);
 
+    uint64_t GetAccessTokenIdEx(const int32_t userId) const
+    {
+        InnerBundleUserInfo userInfo;
+        if (GetInnerBundleUserInfo(userId, userInfo)) {
+            return userInfo.accessTokenIdEx;
+        }
+        return 0;
+    }
+
+    void SetAccessTokenIdEx(const Security::AccessToken::AccessTokenIDEx accessTokenIdEx, const int32_t userId);
+
     void SetIsNewVersion(bool flag)
     {
         isNewVersion_ = flag;
@@ -1747,6 +1765,7 @@ void from_json(const nlohmann::json &jsonObject, Distro &distro);
 void from_json(const nlohmann::json &jsonObject, InstallMark &installMark);
 void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermission);
 void from_json(const nlohmann::json &jsonObject, SandboxAppPersistentInfo &sandboxPersistentInfo);
+void from_json(const nlohmann::json &jsonObject, Dependency &dependency);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_INNER_BUNDLE_INFO_H

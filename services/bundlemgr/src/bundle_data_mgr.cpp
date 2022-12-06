@@ -3783,10 +3783,11 @@ bool BundleDataMgr::GetRemovableBundleNameVec(std::map<std::string, int>& bundle
         APP_LOGE("bundleInfos_ is data is empty.");
         return false;
     }
+
+    int32_t userId = AccountHelper::GetCurrentActiveUserId();
+    APP_LOGD("bundle userId= %{public}d", userId);
     for (auto &it : bundleInfos_) {
         APP_LOGD("bundleName: %{public}s", it.first.c_str());
-        int32_t userId = AccountHelper::GetCurrentActiveUserId();
-        APP_LOGD("bundle userId= %{public}d", userId);
         if (!it.second.HasInnerBundleUserInfo(userId)) {
             continue;
         }
@@ -4189,6 +4190,29 @@ bool BundleDataMgr::UpdateQuickFixInnerBundleInfo(const std::string &bundleName,
         return true;
     }
     APP_LOGE("to update info:%{public}s failed", bundleName.c_str());
+    return false;
+}
+
+bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo)
+{
+    std::string bundleName = innerBundleInfo.GetBundleName();
+    if (bundleName.empty()) {
+        APP_LOGE("UpdateInnerBundleInfo failed, empty bundle name");
+        return false;
+    }
+    APP_LOGD("UpdateInnerBundleInfo:%{public}s", bundleName.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("bundle info is not existed");
+        return false;
+    }
+
+    if (dataStorage_->SaveStorageBundleInfo(innerBundleInfo)) {
+        bundleInfos_.at(bundleName) = innerBundleInfo;
+        return true;
+    }
+    APP_LOGE("to update InnerBundleInfo:%{public}s failed", bundleName.c_str());
     return false;
 }
 
