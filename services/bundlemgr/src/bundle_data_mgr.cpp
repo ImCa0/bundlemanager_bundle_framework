@@ -1479,6 +1479,32 @@ bool BundleDataMgr::GetBundleList(
     return find;
 }
 
+bool BundleDataMgr::DumpAllPrivilege(std::string& privilegeInfos) const
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ data is empty");
+        return false;
+    }
+
+    bool find = false;
+    for (const auto &infoItem : bundleInfos_) {
+        const InnerBundleInfo &innerBundleInfo = infoItem.second;
+
+        std::string bundleName = innerBundleInfo.GetBaseBundleInfo().name;
+        auto appPrivilegeCapability = innerBundleInfo.GetAppPrivilegeCapability();
+
+        privilegeInfos.append(bundleName);
+        privilegeInfos.append(": ");
+        privilegeInfos.append(appPrivilegeCapability.ToString());
+        privilegeInfos.append("\n");
+
+        find = true;
+    }
+    APP_LOGD("get bundles privilege list result(%{public}d)", find);
+    return find;
+}
+
 bool BundleDataMgr::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {

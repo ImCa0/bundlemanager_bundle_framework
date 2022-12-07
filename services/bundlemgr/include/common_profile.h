@@ -229,6 +229,14 @@ constexpr const char* BUNDLE_INSTALL_MARK_STATUS = "installMarkStatus";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_ACCESS_TOKEN_ID = "accessTokenId";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_APP_INDEX = "appIndex";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_USER_ID = "userId";
+// sub APP_PRIVILEGE_CAPABILITY
+const std::string ALLOW_MULTI_PROCESS = "allowMultiProcess";
+const std::string ALLOW_QUERY_PRIORITY = "allowQueryPriority";
+const std::string ALLOW_EXCLUDE_FROM_MISSIONS = "allowExcludeFromMissions";
+const std::string ALLOW_USER_PRIVILEGE_EXTENSION = "allowUsePrivilegeExtension";
+const std::string USER_DATA_CLEARABLE = "userDataClearable";
+const std::string HIDE_DESKTOP_ICON = "hideDesktopIcon";
+const std::string FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 
 const uint32_t VALUE_HOME_SCREEN = 1 << 0;
 // 000010 represents supporting search box

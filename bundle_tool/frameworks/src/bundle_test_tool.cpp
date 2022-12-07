@@ -46,6 +46,8 @@ namespace AppExecFwk {
 namespace {
 // param
 const int32_t INDEX_OFFSET = 2;
+const int32_t USER_ID_EMPTY = 100;
+const std::string BUNDLE_NAME_EMPTY = "";
 // quick fix error code
 const int32_t ERR_BUNDLEMANAGER_FEATURE_IS_NOT_SUPPORTED = 801;
 // quick fix error message
@@ -143,15 +145,16 @@ static const std::string HELP_MSG = "usage: bundle_test_tool <command> <options>
                              "  deployQuickFix      deploy a quick fix patch of an already installed bundle\n"
                              "  switchQuickFix      switch a quick fix patch of an already installed bundle\n"
                              "  deleteQuickFix      delete a quick fix patch of an already installed bundle\n"
-                             "  setDebugMode        enable signature debug mode\n";
+                             "  setDebugMode        enable signature debug mode\n"
+                             "  dumpPrivilege       dump apps privilege information\n";
 
 const std::string HELP_MSG_GET_REMOVABLE =
     "usage: bundle_test_tool getrm <options>\n"
     "eg:bundle_test_tool getrm -m <module-name> -n <bundle-name> \n"
     "options list:\n"
     "  -h, --help                             list available commands\n"
-    "  -n, --bundle-name  <bundle-name>       get isRemovable by moduleNmae and bundleName\n"
-    "  -m, --module-name <module-name>        get isRemovable by moduleNmae and bundleName\n";
+    "  -n, --bundle-name  <bundle-name>       get isRemovable by moduleName and bundleName\n"
+    "  -m, --module-name <module-name>        get isRemovable by moduleName and bundleName\n";
 
 const std::string HELP_MSG_NO_REMOVABLE_OPTION =
     "error: you must specify a bundle name with '-n' or '--bundle-name' \n"
@@ -162,9 +165,9 @@ const std::string HELP_MSG_SET =
     "eg:bundle_test_tool setrm -m <module-name> -n <bundle-name> -i 1\n"
     "options list:\n"
     "  -h, --help                               list available commands\n"
-    "  -n, --bundle-name  <bundle-name>         set isRemovable by moduleNmae and bundleName\n"
+    "  -n, --bundle-name  <bundle-name>         set isRemovable by moduleName and bundleName\n"
     "  -i, --is-removable <is-removable>        set isRemovable  0 or 1\n"
-    "  -m, --module-name <module-name>          set isRemovable by moduleNmae and bundleName\n";
+    "  -m, --module-name <module-name>          set isRemovable by moduleName and bundleName\n";
 
 const std::string HELP_MSG_INSTALL_SANDBOX =
     "usage: bundle_test_tool installSandbox <options>\n"
@@ -371,6 +374,15 @@ const std::string HELP_MSG_SET_DEBUG_MODE =
 const std::string HELP_MSG_NO_BUNDLE_NAME_OPTION =
     "error: you must specify a bundle name with '-n' or '--bundle-name' \n";
 
+const std::string HELP_MSG_GET_PRIVILEGE =
+    "usage: bundle_test_tool dumpPrivilege <options>\n"
+    "eg:bundle_test_tool dumpPrivilege -a\n"
+    "options list:\n"
+    "  -h, --help                             list available commands\n"
+    "  -a, --all                              list all apps privileges\n";
+
+const std::string STRING_DUMP_PRIVILEGE_NG = "error: failed to dump privilege \n";
+
 const std::string STRING_SET_REMOVABLE_OK = "set removable is ok \n";
 const std::string STRING_SET_REMOVABLE_NG = "error: failed to set removable \n";
 const std::string STRING_GET_REMOVABLE_OK = "get removable is ok \n";
@@ -473,6 +485,13 @@ const struct option LONG_OPTIONS_DEBUG_MODE[] = {
     {"enable", required_argument, nullptr, 'e'},
     {nullptr, 0, nullptr, 0},
 };
+
+const std::string SHORT_OPTIONS_DUMP_PRIVILEGE = "ha";
+const struct option LONG_OPTIONS_DUMP_PRIVILEGE[] = {
+    {"help", no_argument, nullptr, 'h'},
+    {"all", no_argument, nullptr, 'a'},
+    {nullptr, 0, nullptr, 0},
+};
 }  // namespace
 
 BundleTestTool::BundleTestTool(int argc, char *argv[]) : ShellCommand(argc, argv, TOOL_NAME)
@@ -506,7 +525,8 @@ ErrCode BundleTestTool::CreateCommandMap()
         {"deployQuickFix", std::bind(&BundleTestTool::RunAsDeployQuickFix, this)},
         {"switchQuickFix", std::bind(&BundleTestTool::RunAsSwitchQuickFix, this)},
         {"deleteQuickFix", std::bind(&BundleTestTool::RunAsDeleteQuickFix, this)},
-        {"setDebugMode", std::bind(&BundleTestTool::RunAsSetDebugMode, this)}
+        {"setDebugMode", std::bind(&BundleTestTool::RunAsSetDebugMode, this)},
+        {"dumpPrivilege", std::bind(&BundleTestTool::RunAsDumpPrivilege, this)}
     };
 
     return OHOS::ERR_OK;
@@ -2509,6 +2529,97 @@ ErrCode BundleTestTool::SetDebugMode(int32_t debugMode)
         return ERR_BUNDLEMANAGER_SET_DEBUG_MODE_INTERNAL_ERROR;
     }
     return bundleMgrProxy_->SetDebugMode(enable);
+}
+
+ErrCode BundleTestTool::RunAsDumpPrivilege()
+{
+    int32_t result = OHOS::ERR_OK;
+    int32_t counter = 0;
+    std::string bundleName;
+    bool dumpAllPrivilege = false;
+    while (true) {
+        counter++;
+        int32_t option = getopt_long(argc_, argv_,
+            SHORT_OPTIONS_DUMP_PRIVILEGE.c_str(), LONG_OPTIONS_DUMP_PRIVILEGE, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+
+        if (option == -1) {
+            if (counter == 1) {
+                // When scanning the first argument
+                if (strcmp(argv_[optind], cmd_.c_str()) == 0) {
+                    // 'bundle_test_tool dumpPrivilege' with no option: bundle_test_tool dumpPrivilege
+                    // 'bundle_test_tool dumpPrivilege' with a wrong argument: bundle_test_tool dumpPrivilege xxx
+                    APP_LOGD("'bundle_test_tool dumpPrivilege' %{public}s", HELP_MSG_NO_OPTION.c_str());
+                    resultReceiver_.append(HELP_MSG_NO_OPTION + "\n");
+                    result = OHOS::ERR_INVALID_VALUE;
+                }
+            }
+            break;
+        }
+        if (option == '?') {
+            // 'bundle_test_tool dumpPrivilege' with an unknown option: bundle_test_tool dumpPrivilege -x
+            // 'bundle_test_tool dumpPrivilege' with an unknown option: bundle_test_tool dumpPrivilege -xxx
+            std::string unknownOption = "";
+            std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+            APP_LOGD("'bundle_test_tool dumpPrivilege' with an unknown option.");
+            resultReceiver_.append(unknownOptionMsg);
+            result = OHOS::ERR_INVALID_VALUE;
+            break;
+        }
+        switch (option) {
+            case 'h': {
+                // 'bundle_test_tool dumpPrivilege -h'
+                // 'bundle_test_tool dumpPrivilege --help'
+                APP_LOGD("'bundle_test_tool dumpPrivilege %{public}s'", argv_[optind - 1]);
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+            case 'a': {
+                // 'bundle_test_tool dumpPrivilege -a'
+                // 'bundle_test_tool dumpPrivilege --all'
+                APP_LOGD("'bundle_test_tool dumpPrivilege %{public}s'", argv_[optind - 1]);
+                dumpAllPrivilege = true;
+                break;
+            }
+            default: {
+                result = OHOS::ERR_INVALID_VALUE;
+                break;
+            }
+        }
+        if (result != OHOS::ERR_OK) {
+            resultReceiver_.append(HELP_MSG_GET_PRIVILEGE);
+        } else {
+            std::string dumpResults = "";
+            APP_LOGD("dumpResults: %{public}s", dumpResults.c_str());
+            if (dumpAllPrivilege) {
+                result = DumpPrivilege(dumpResults);
+            }
+            if (dumpResults.empty() || (dumpResults == "")) {
+                dumpResults = STRING_DUMP_PRIVILEGE_NG + "\n";
+            }
+            resultReceiver_.append(dumpResults);
+        }
+    }
+    return result;
+}
+
+ErrCode BundleTestTool::DumpPrivilege(std::string &result)
+{
+    if (bundleMgrProxy_ == nullptr) {
+        APP_LOGE("bundleMgrProxy_ is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    bool dumpRet = bundleMgrProxy_->DumpInfos(
+        DumpFlag::DUMP_PRIVILEGE, BUNDLE_NAME_EMPTY, USER_ID_EMPTY, result);
+    if (!dumpRet) {
+        APP_LOGE("failed to dump bundle list.");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return ERR_OK;
 }
 } // AppExecFwk
 } // OHOS
