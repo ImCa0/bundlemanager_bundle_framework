@@ -19,6 +19,7 @@
 #include "nocopyable.h"
 
 #include "ability_info.h"
+#include "app_privilege_capability.h"
 #include "bundle_constants.h"
 #include "bundle_info.h"
 #include "common_event_info.h"
@@ -1643,6 +1644,16 @@ public:
         }
     }
 
+    void SetAppPrivilegeCapability(const AppPrivilegeCapability &appPrivilege)
+    {
+        appPrivilegeCapability_ = appPrivilege;
+    }
+
+    AppPrivilegeCapability GetAppPrivilegeCapability() const
+    {
+        return appPrivilegeCapability_;
+    }
+
     void SetDisposedStatus(int32_t status);
 
     int32_t GetDisposedStatus() const;
@@ -1738,6 +1749,8 @@ private:
     std::vector<SandboxAppPersistentInfo> sandboxPersistentInfo_;
     // quick fix hqf info
     std::vector<HqfInfo> hqfInfos_;
+    // preInstall-privilege
+    AppPrivilegeCapability appPrivilegeCapability_;
 };
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info);
@@ -1747,6 +1760,7 @@ void from_json(const nlohmann::json &jsonObject, Distro &distro);
 void from_json(const nlohmann::json &jsonObject, InstallMark &installMark);
 void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermission);
 void from_json(const nlohmann::json &jsonObject, SandboxAppPersistentInfo &sandboxPersistentInfo);
+void from_json(const nlohmann::json &jsonObject, AppPrivilegeCapability &appPrivilegeCapability);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_INNER_BUNDLE_INFO_H
