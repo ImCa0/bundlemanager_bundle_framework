@@ -794,6 +794,7 @@ private:
     void NotifyBundleStatus(const NotifyBundleEvents &installRes);
     ErrCode GetBundleArchiveInfoBySandBoxPath(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo, bool fromV9 = false);
+    bool GetSystemParameter(const std::string &key, std::string &value);
 
 private:
     std::shared_ptr<BMSEventHandler> handler_;
