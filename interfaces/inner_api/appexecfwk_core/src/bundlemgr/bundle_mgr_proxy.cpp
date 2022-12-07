@@ -3243,6 +3243,44 @@ ErrCode BundleMgrProxy::SetDebugMode(bool isDebug)
     return reply.ReadInt32();
 }
 
+ErrCode BundleMgrProxy::DumpPrivilege(const std::string &bundleName, bool dumpAllInfos, std::string &result)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to dumpPrivilege");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to dumpPrivilege due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to dumpPrivilege due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteBool(dumpAllInfos)) {
+        APP_LOGE("fail to dumpPrivilege due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::DUMP_PRIVILEGE, data, reply)) {
+        APP_LOGE("sendTransactCmd failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    auto res = reply.ReadInt32();
+    if (res != ERR_OK) {
+        APP_LOGE("host returns error, error code: %{public}d.", res);
+        return res;
+    }
+
+    std::vector<std::string> dumpInfos;
+    if (!reply.ReadStringVector(&dumpInfos)) {
+        APP_LOGE("fail to dumpPrivilege from reply");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    result = std::accumulate(dumpInfos.begin(), dumpInfos.end(), result);
+    return ERR_OK;
+}
+
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(IBundleMgr::Message code, MessageParcel &data, T &parcelableInfo)
 {

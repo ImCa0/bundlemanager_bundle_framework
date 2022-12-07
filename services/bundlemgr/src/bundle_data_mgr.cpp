@@ -1479,6 +1479,61 @@ bool BundleDataMgr::GetBundleList(
     return find;
 }
 
+ErrCode BundleDataMgr::DumpAllPrivilege(std::string& preInstallInfos) const
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ data is empty");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    bool find = false;
+    for (const auto &infoItem : bundleInfos_) {
+        const InnerBundleInfo &innerBundleInfo = infoItem.second;
+
+        std::string bundleName = innerBundleInfo.GetBaseBundleInfo().name;
+        auto appPrivilegeCapability = innerBundleInfo.GetAppPrivilegeCapability();
+
+        preInstallInfos.append(bundleName);
+        preInstallInfos.append(": ");
+        preInstallInfos.append(appPrivilegeCapability.ToString());
+        preInstallInfos.append("\n");
+
+        find = true;
+    }
+    APP_LOGD("get bundles privilege list result(%{public}d)", find);
+    return find ? ERR_OK : ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+}
+
+ErrCode BundleDataMgr::DumpPrivilege(const std::string &bundleName, std::string& preInstallInfos) const
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (bundleInfos_.empty()) {
+        APP_LOGE("bundleInfos_ data is empty");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    bool find = false;
+    for (const auto &infoItem : bundleInfos_) {
+        const InnerBundleInfo &innerBundleInfo = infoItem.second;
+
+        std::string name = innerBundleInfo.GetBaseBundleInfo().name;
+        if (bundleName != name) {
+            continue;
+        }
+        auto appPrivilegeCapability = innerBundleInfo.GetAppPrivilegeCapability();
+
+        preInstallInfos.append(bundleName);
+        preInstallInfos.append(": ");
+        preInstallInfos.append(appPrivilegeCapability.ToString());
+        preInstallInfos.append("\n");
+
+        find = true;
+    }
+    APP_LOGD("get specified privilege result(%{public}d)", find);
+    return find ? ERR_OK : ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+}
+
 bool BundleDataMgr::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {

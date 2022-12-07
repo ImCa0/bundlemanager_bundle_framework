@@ -624,6 +624,8 @@ private:
 
     ErrCode HandleSetDebugMode(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleDumpPrivilege(MessageParcel &data, MessageParcel &reply);
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

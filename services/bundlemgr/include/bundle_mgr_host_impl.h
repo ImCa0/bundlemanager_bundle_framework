@@ -767,6 +767,7 @@ public:
         uint32_t resId, uint32_t density, int32_t userId) override;
     virtual int32_t GetUdidByNetworkId(const std::string &networkId, std::string &udid) override;
     virtual ErrCode SetDebugMode(bool isDebug) override;
+    virtual ErrCode DumpPrivilege(const std::string &bundleName, bool dumpAllInfos, std::string &result) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
@@ -786,6 +787,8 @@ private:
     bool DumpAllBundleInfoNamesByUserId(int32_t userId, std::string &result);
     bool DumpBundleInfo(const std::string &bundleName, int32_t userId, std::string &result);
     bool DumpShortcutInfo(const std::string &bundleName, int32_t userId, std::string &result);
+    bool DumpAllPrivilege(std::string &result);
+    bool DumpPrivilege(const std::string &bundleName, std::string &result);
     std::set<int32_t> GetExistsCommonUserIs();
     bool VerifyQueryPermission(const std::string &queryBundleName);
     bool VerifyPrivilegedPermission(const std::string &queryBundleName);

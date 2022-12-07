@@ -42,9 +42,12 @@
 namespace OHOS {
 namespace AppExecFwk {
 enum class DumpFlag {
-    DUMP_BUNDLE_LIST = 1,  // corresponse to option "-bundle-list"
-    DUMP_BUNDLE_INFO,      // corresponse to option "-bundle [name]"
-    DUMP_SHORTCUT_INFO,    // corresponse to option "-bundle [name] -shortcut-info"
+    // correspond to option "-bundle-list"
+    DUMP_BUNDLE_LIST = 1,
+    // correspond to option "-bundle [name]"
+    DUMP_BUNDLE_INFO,
+    // correspond to option "-bundle [name] -shortcut-info"
+    DUMP_SHORTCUT_INFO,
 };
 
 class IBundleMgr : public IRemoteBroker {
@@ -1101,6 +1104,11 @@ public:
         return ERR_BUNDLEMANAGER_SET_DEBUG_MODE_INTERNAL_ERROR;
     }
 
+    virtual ErrCode DumpPrivilege(const std::string &bundleName, bool dumpAllInfos, std::string &result)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -1207,6 +1215,7 @@ public:
         GET_SHORTCUT_INFO_V9,
         REGISTER_BUNDLE_EVENT_CALLBACK,
         UNREGISTER_BUNDLE_EVENT_CALLBACK,
+        DUMP_PRIVILEGE,
     };
 };
 }  // namespace AppExecFwk

@@ -791,6 +791,10 @@ public:
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
     void NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const;
+
+    ErrCode DumpAllPrivilege(std::string& privilegeInfos) const;
+
+    ErrCode DumpPrivilege(const std::string &bundleName, std::string &privilegeInfo) const;
 private:
     /**
      * @brief Init transferStates.

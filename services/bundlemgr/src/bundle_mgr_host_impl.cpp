@@ -1046,6 +1046,24 @@ bool BundleMgrHostImpl::DumpInfos(
     return ret;
 }
 
+ErrCode BundleMgrHostImpl::DumpPrivilege(const std::string &bundleName, bool dumpAllInfos, std::string &result)
+{
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_SERVICE_NOT_READY;
+    }
+    if (dumpAllInfos) {
+        return dataMgr->DumpAllPrivilege(result);
+    }
+    return dataMgr->DumpPrivilege(bundleName, result);
+}
+
 bool BundleMgrHostImpl::DumpAllBundleInfoNames(int32_t userId, std::string &result)
 {
     APP_LOGD("DumpAllBundleInfoNames begin");
