@@ -70,7 +70,8 @@ const std::string HELP_MSG_DUMP =
     "  -n, --bundle-name <bundle-name>      list the bundle info by a bundle name\n"
     "  -s, --shortcut-info                  list the shortcut info\n"
     "  -d, --device-id <device-id>          specify a device id\n"
-    "  -u, --user-id <user-id>              specify a user id\n";
+    "  -u, --user-id <user-id>              specify a user id\n"
+    "  -p, --preInstall-privilege           list all preInstall apps privilege\n";
 
 const std::string HELP_MSG_CLEAN =
     "usage: bm clean <options>\n"
@@ -186,6 +187,7 @@ private:
     std::string DumpShortcutInfos(const std::string &bundleName, int32_t userId) const;
     std::string DumpDistributedBundleInfo(const std::string &deviceId, const std::string &bundleName);
     std::string DumpDependentModuleNames(const std::string &bundleName, const std::string &moduleName) const;
+    std::string DumpPreInstallList(int32_t userId) const;
 
     int32_t InstallOperation(const std::vector<std::string> &bundlePaths, InstallParam &installParam,
         int32_t waittingTime) const;

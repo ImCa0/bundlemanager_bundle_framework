@@ -42,9 +42,14 @@
 namespace OHOS {
 namespace AppExecFwk {
 enum class DumpFlag {
-    DUMP_BUNDLE_LIST = 1,  // corresponse to option "-bundle-list"
-    DUMP_BUNDLE_INFO,      // corresponse to option "-bundle [name]"
-    DUMP_SHORTCUT_INFO,    // corresponse to option "-bundle [name] -shortcut-info"
+    // correspond to option "-bundle-list"
+    DUMP_BUNDLE_LIST = 1,
+    // correspond to option "-bundle [name]"
+    DUMP_BUNDLE_INFO,
+    // correspond to option "-bundle [name] -shortcut-info"
+    DUMP_SHORTCUT_INFO,
+    // correspond to option "-preInstall-list"
+    DUMP_PRE_INSTALL_PRIVILEGE,
 };
 
 class IBundleMgr : public IRemoteBroker {

@@ -110,6 +110,14 @@ const std::string BUNDLE_SANDBOX_PERSISTENT_INFO = "sandboxPersistentInfo";
 const std::string DISPOSED_STATUS = "disposedStatus";
 const std::string MODULE_COMPILE_MODE = "compileMode";
 const std::string BUNDLE_HQF_INFOS = "hqfInfos";
+const std::string APP_PRIVILEGE_CAPABILITY = "appPrivilegeCapability";
+const std::string ALLOW_MULTI_PROCESS = "allowMultiProcess";
+const std::string ALLOW_QUERY_PRIORITY = "allowQueryPriority";
+const std::string ALLOW_EXCLUDE_FROM_MISSIONS = "allowExcludeFromMissions";
+const std::string ALLOW_USER_PRIVILEGE_EXTENSION = "allowUsePrivilegeExtension";
+const std::string USER_DATA_CLEARABLE = "userDataClearable";
+const std::string HIDE_DESKTOP_ICON = "hideDesktopIcon";
+const std::string FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -360,6 +368,7 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     this->baseExtensionInfos_= info.baseExtensionInfos_;
     this->extensionSkillInfos_ = info.extensionSkillInfos_;
     this->sandboxPersistentInfo_ = info.sandboxPersistentInfo_;
+    this->appPrivilegeCapability_ = info.appPrivilegeCapability_;
     this->baseApplicationInfo_ = std::make_shared<ApplicationInfo>();
     if (this->baseApplicationInfo_ == nullptr) {
         APP_LOGE("baseApplicationInfo_ is nullptr, create failed");
@@ -497,6 +506,19 @@ void to_json(nlohmann::json &jsonObject, const SandboxAppPersistentInfo &sandbox
     };
 }
 
+void to_json(nlohmann::json &jsonObject, const AppPrivilegeCapability &appPrivilegeCapability)
+{
+    jsonObject = nlohmann::json {
+            {ProfileReader::ALLOW_MULTI_PROCESS, appPrivilegeCapability.allowMultiProcess},
+            {ProfileReader::ALLOW_QUERY_PRIORITY, appPrivilegeCapability.allowQueryPriority},
+            {ProfileReader::ALLOW_EXCLUDE_FROM_MISSIONS, appPrivilegeCapability.allowExcludeFromMissions},
+            {ProfileReader::ALLOW_USER_PRIVILEGE_EXTENSION, appPrivilegeCapability.allowUsePrivilegeExtension},
+            {ProfileReader::USER_DATA_CLEARABLE, appPrivilegeCapability.userDataClearable},
+            {ProfileReader::HIDE_DESKTOP_ICON, appPrivilegeCapability.hideDesktopIcon},
+            {ProfileReader::FORM_VISIBLE_NOTIFY, appPrivilegeCapability.formVisibleNotify}
+    };
+}
+
 void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
 {
     jsonObject[APP_TYPE] = appType_;
@@ -524,6 +546,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[BUNDLE_SANDBOX_PERSISTENT_INFO] = sandboxPersistentInfo_;
     jsonObject[DISPOSED_STATUS] = disposedStatus_;
     jsonObject[BUNDLE_HQF_INFOS] = hqfInfos_;
+    jsonObject[APP_PRIVILEGE_CAPABILITY] = appPrivilegeCapability_;
 }
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
@@ -1174,6 +1197,67 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
     }
 }
 
+void from_json(const nlohmann::json &jsonObject, AppPrivilegeCapability &appPrivilegeCapability)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_MULTI_PROCESS,
+        appPrivilegeCapability.allowMultiProcess,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_QUERY_PRIORITY,
+        appPrivilegeCapability.allowQueryPriority,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_EXCLUDE_FROM_MISSIONS,
+        appPrivilegeCapability.allowExcludeFromMissions,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_USER_PRIVILEGE_EXTENSION,
+        appPrivilegeCapability.allowUsePrivilegeExtension,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        USER_DATA_CLEARABLE,
+        appPrivilegeCapability.userDataClearable,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        HIDE_DESKTOP_ICON,
+        appPrivilegeCapability.hideDesktopIcon,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        FORM_VISIBLE_NOTIFY,
+        appPrivilegeCapability.formVisibleNotify,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
 int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
 {
     const auto &jsonObjectEnd = jsonObject.end();
@@ -1404,6 +1488,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         ProfileReader::parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<AppPrivilegeCapability>(jsonObject,
+        jsonObjectEnd,
+        APP_PRIVILEGE_CAPABILITY,
+        appPrivilegeCapability_,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerBundleInfo from database error, error code : %{public}d", parseResult);
         return parseResult;
