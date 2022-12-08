@@ -39,6 +39,8 @@
 #include "json_serializer.h"
 #include "system_ability_definition.h"
 
+#include "parameter.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 bool BundleMgrHostImpl::GetApplicationInfo(
@@ -1018,9 +1020,39 @@ bool BundleMgrHostImpl::UnregisterBundleStatusCallback()
     return dataMgr->UnregisterBundleStatusCallback();
 }
 
+bool BundleMgrHostImpl::GetSystemParameter(const std::string &key, std::string &value)
+{
+    char firmware[60] = {0};
+    int32_t ret = GetParameter(key.c_str(), "", firmware, 60);
+    if (ret <= 0) {
+        APP_LOGE("GetParameter failed!");
+        return false;
+    }
+
+    value = firmware;
+    return true;
+}
+
 bool BundleMgrHostImpl::DumpInfos(
     const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
 {
+    std::string key = "persist.bms.test-upgrade";
+    std::string v = "djc";
+    std::string value1;
+    GetSystemParameter("persist.bms.test-upgrade", value1);
+    APP_LOGI("djc--value1----persist.bms.test-upgrade-------(%{public}s)", value1.c_str());
+
+    std::string value2;
+    GetSystemParameter("const.product.software.version", value2);
+    APP_LOGI("djc------const.product.software.version-------(%{public}s)", value2.c_str());
+
+    int rets = SetParameter(key.c_str(), v.c_str());
+    APP_LOGI("djc------set -------(%{public}d)", rets);
+
+    std::string value3;
+    GetSystemParameter("persist.bms.test-upgrade", value3);
+    APP_LOGI("djc---value3---persist.bms.test-upgrade-------(%{public}s)", value3.c_str());
+
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
