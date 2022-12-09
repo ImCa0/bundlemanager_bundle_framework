@@ -3332,7 +3332,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfosByMetaData_0400, Function | Medi
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files successfully
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0100, Function | SmallTest | Level1)
 {
@@ -3353,7 +3352,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0100, Function | SmallTes
  * @tc.name: test can clean the bundle data files by empty bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0200, Function | SmallTest | Level1)
 {
@@ -3374,7 +3372,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0200, Function | SmallTes
  * @tc.name: test can clean the bundle data files by no exist bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0300, Function | SmallTest | Level1)
 {
@@ -3396,7 +3393,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0300, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0400, Function | SmallTest | Level1)
 {
@@ -3418,7 +3414,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0400, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is true, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0500, Function | SmallTest | Level1)
 {
@@ -3440,7 +3435,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0500, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, isSystemApp is true
  *           3.clean the cache files failed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0600, Function | SmallTest | Level1)
 {
@@ -3461,7 +3455,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0600, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is true, isSystemApp is true
  *           3.clean the cache files failed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0700, Function | SmallTest | Level1)
 {
@@ -3486,7 +3479,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0700, Function | SmallTes
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files successfully
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0800, Function | SmallTest | Level1)
 {
@@ -3507,7 +3499,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0800, Function | SmallTes
  * @tc.name: test can clean the bundle data files by bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the bundle data files failed by empty bundle name
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0900, Function | SmallTest | Level1)
 {
@@ -3526,7 +3517,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0900, Function | SmallTes
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, userId is false
  *           3.clean the cache files failed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_1000, Function | SmallTest | Level1)
 {
@@ -3547,7 +3537,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_1000, Function | SmallTes
  * @tc.name: test can clean the cache files by empty bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the cache files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0200, Function | SmallTest | Level1)
 {
@@ -3569,7 +3558,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0200, Function | SmallTest | Level1
  * @tc.name: test can clean the cache files by no exist bundle name
  * @tc.desc: 1.system run normally
  *           2.clean the cache files failed
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0300, Function | SmallTest | Level1)
 {
@@ -3592,7 +3580,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0300, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is true, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0400, Function | SmallTest | Level1)
 {
@@ -3614,7 +3601,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0400, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0500, Function | SmallTest | Level1)
 {
@@ -3636,7 +3622,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0500, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is true, isSystemApp is true
  *           3.clean the cache files succeed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0600, Function | SmallTest | Level1)
 {
@@ -3658,7 +3643,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0600, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is true
  *           3.clean the cache files failed
- * @tc.require: AR000H035G
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0700, Function | SmallTest | Level1)
 {
@@ -3681,7 +3665,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0700, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3.clean the cache files succeed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0800, Function | SmallTest | Level1)
 {
@@ -3707,7 +3690,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0800, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2.userDataClearable is false, isSystemApp is false
  *           3.clean the cache files failed by empty name
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_0900, Function | SmallTest | Level1)
 {
@@ -3727,7 +3709,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_0900, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, isSystemApp is false
  *           3.clean the cache files failed by nullptr cleaCache
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_1000, Function | SmallTest | Level1)
 {
@@ -3774,7 +3755,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanCache_1100, Function | SmallTest | Level1
  * @tc.desc: 1.system run normally
  *           2. userDataClearable is false, dataMgr is nullptr
  *           3.clean the cache files failed
- * @tc.require: SR000H00TH
  */
 HWTEST_F(BmsBundleKitServiceTest, CleanCache_1200, Function | SmallTest | Level1)
 {
@@ -5093,7 +5073,6 @@ HWTEST_F(BmsBundleKitServiceTest, Application_0200, Function | SmallTest | Level
  * @tc.number: QueryAllAbilityInfos
  * @tc.name: test can get the All AbilityInfo
  * @tc.desc: 1.can get All AbilityInfo
- * @tc.require: AR000GJUJ8
  */
 HWTEST_F(BmsBundleKitServiceTest, AllAbility_001, Function | SmallTest | Level1)
 {
