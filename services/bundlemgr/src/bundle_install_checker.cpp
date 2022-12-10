@@ -377,13 +377,12 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
 
     InnerBundleInfo bundleInfo;
     bool isBundleExist = dataMgr->GetInnerBundleInfo(bundleName, bundleInfo);
-    if (isBundleExist) {
-        if (!bundleInfo.FindModule(moduleName)) {
-            APP_LOGW("the module: %{public}s is not install", moduleName.c_str());
-            return false;
-        }
-    } else {
+    if (!isBundleExist) {
         APP_LOGW("the bundle: %{public}s is not install", bundleName.c_str());
+        return false;
+    }
+    if (!bundleInfo.FindModule(moduleName)) {
+        APP_LOGW("the module: %{public}s is not install", moduleName.c_str());
         return false;
     }
 
