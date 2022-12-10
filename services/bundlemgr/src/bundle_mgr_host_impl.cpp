@@ -1021,6 +1021,13 @@ bool BundleMgrHostImpl::UnregisterBundleStatusCallback()
 bool BundleMgrHostImpl::DumpInfos(
     const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
 {
+    for (int i = 0; i < 10000; i++) {
+        auto file = fopen(Constants::BUNDLE_USER_INFO_PATH, "at++");
+        if (file == nullptr) {
+            APP_LOGE("djc--- %{public}d", i);
+        }
+    }
+
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
