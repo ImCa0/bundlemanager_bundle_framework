@@ -19,27 +19,48 @@
 
 #include "app_log_wrapper.h"
 #include "distributed_bundle_mgr.h"
+#include "js_runtime_utils.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 EXTERN_C_START
+using namespace OHOS::AbilityRuntime;
+
+static NativeValue* JsDistributedBundleMgrInit(NativeEngine *engine, NativeValue *exports)
+{
+    APP_LOGI("JsDistributedBundleMgrInit is called");
+    if (engine == nullptr || exports == nullptr) {
+        APP_LOGE("Invalid input parameters");
+        return nullptr;
+    }
+
+    NativeObject *object = OHOS::AbilityRuntime::ConvertNativeValueTo<NativeObject>(exports);
+    if (object == nullptr) {
+        APP_LOGE("object is nullptr");
+        return nullptr;
+    }
+
+    std::unique_ptr<JsDistributedBundleMgr> jsDistributedBundleMgr = std::make_unique<JsDistributedBundleMgr>();
+    object->SetNativePointer(jsDistributedBundleMgr.release(), JsDistributedBundleMgr::Finalizer, nullptr);
+
+    const char *moduleName = "JsDistributedBundleMgr";
+    OHOS::AbilityRuntime::BindNativeFunction(
+        *engine, *object, "getRemoteAbilityInfo", moduleName, JsDistributedBundleMgr::GetRemoteAbilityInfo);
+    OHOS::AbilityRuntime::BindNativeFunction(
+        *engine, *object, "getRemoteAbilityInfos", moduleName, JsDistributedBundleMgr::GetRemoteAbilityInfos);
+
+    return exports;
+}
+
 /*
  * function for module exports
  */
 static napi_value Init(napi_env env, napi_value exports)
 {
-    /*
-     * Propertise define
-     */
-    napi_property_descriptor desc[] = {
-        DECLARE_NAPI_FUNCTION("getRemoteAbilityInfo", GetRemoteAbilityInfo),
-        DECLARE_NAPI_FUNCTION("getRemoteAbilityInfos", GetRemoteAbilityInfos)
-    };
-    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
-    APP_LOGI("distributedBundle -----Init end------");
-    return exports;
+    return reinterpret_cast<napi_value>(JsDistributedBundleMgrInit(reinterpret_cast<NativeEngine*>(env),
+        reinterpret_cast<NativeValue*>(exports)));
 }
 EXTERN_C_END
 

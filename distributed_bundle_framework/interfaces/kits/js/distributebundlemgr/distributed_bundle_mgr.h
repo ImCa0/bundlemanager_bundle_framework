@@ -17,6 +17,7 @@
 #define APPEXECFWK_STANDARD_KITS_APPKIT_NAPI_DISTRIBUTEBUNDLEMGR_DISTRIBUTED_BUNDLE_MGR_H
 #include <vector>
 
+#include "js_runtime_utils.h"
 #include "napi/native_api.h"
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
@@ -57,6 +58,24 @@ struct ElementNameInfos: public AsyncWorkData {
 
 napi_value GetRemoteAbilityInfo(napi_env env, napi_callback_info info);
 napi_value GetRemoteAbilityInfos(napi_env env, napi_callback_info info);
+
+class JsDistributedBundleMgr {
+public:
+    JsDistributedBundleMgr() = default;
+    ~JsDistributedBundleMgr() = default;
+
+    static void Finalizer(NativeEngine *engine, void *data, void *hint);
+    static NativeValue* GetRemoteAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetRemoteAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
+private:
+    NativeValue* OnGetRemoteAbilityInfo(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnGetRemoteAbilityInfos(NativeEngine &engine, const NativeCallbackInfo &info);
+    bool UnwarpGetRemoteAbilityInfoParams(
+        NativeEngine &engine, const NativeCallbackInfo &info, std::string &locale, int32_t &errCode);
+    NativeValue* CreateRemoteAbilityInfo(NativeEngine &engine, const RemoteAbilityInfo &remoteAbilityInfo);
+    NativeValue* CreateRemoteAbilityInfos(NativeEngine &engine, const std::vector<RemoteAbilityInfo> &remoteAbilityInfos);
+    NativeValue* CreateElementName(NativeEngine &engine, const ElementName &elementName);
+};
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* APPEXECFWK_STANDARD_KITS_APPKIT_NAPI_DISTRIBUTEBUNDLEMGR_DISTRIBUTED_BUNDLE_MGR_H */

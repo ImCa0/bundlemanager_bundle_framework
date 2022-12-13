@@ -33,9 +33,11 @@ namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS;
 using namespace OHOS::AppExecFwk;
+using namespace OHOS::AbilityRuntime;
 
 namespace {
 constexpr size_t ARGS_SIZE_ONE = 1;
+constexpr size_t ARGS_SIZE_TWO = 2;
 constexpr size_t ARGS_SIZE_THREE = 3;
 constexpr int32_t PARAM0 = 0;
 constexpr int32_t PARAM1 = 1;
@@ -486,6 +488,225 @@ napi_value GetRemoteAbilityInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
     callbackPtr.release();
     return promise;
+}
+
+void JsDistributedBundleMgr::Finalizer(NativeEngine *engine, void *data, void *hint)
+{
+    APP_LOGI("JsDistributedBundleMgr::Finalizer is called");
+    std::unique_ptr<JsDistributedBundleMgr>(static_cast<JsDistributedBundleMgr*>(data));
+}
+
+NativeValue* JsDistributedBundleMgr::GetRemoteAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsDistributedBundleMgr *me = OHOS::AbilityRuntime::CheckParamsAndGetThis<JsDistributedBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetRemoteAbilityInfo(*engine, *info) : nullptr;
+}
+
+NativeValue* JsDistributedBundleMgr::GetRemoteAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsDistributedBundleMgr *me = OHOS::AbilityRuntime::CheckParamsAndGetThis<JsDistributedBundleMgr>(engine, info);
+    return (me != nullptr) ? me->OnGetRemoteAbilityInfos(*engine, *info) : nullptr;
+}
+
+NativeValue* JsDistributedBundleMgr::OnGetRemoteAbilityInfo(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = 0;
+    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        return engine.CreateUndefined();
+    }
+
+    auto env = reinterpret_cast<napi_env>(&engine);
+    auto arg0 = reinterpret_cast<napi_value>(info.argv[PARAM0]);
+    ElementName element;
+    if (info.argv[PARAM0]->TypeOf() == NATIVE_OBJECT) {
+        if (!ParseElementName(env, element, arg0)) {
+            errCode = ERR_INVALID_PARAM;
+        }
+    } else {
+        errCode = ERR_INVALID_PARAM;
+    }
+
+    std::string sLocale("");
+    bool flagCall = UnwarpGetRemoteAbilityInfoParams(engine, info, sLocale, errCode);
+    auto remoteAbilityInfo = std::make_shared<RemoteAbilityInfo>();
+    auto ret = std::make_shared<int32_t>(ERR_OK);
+    auto execute = [element, info = remoteAbilityInfo, result = ret, sLocale, errCode] () {
+        if (errCode == ERR_OK) {
+            std::string locale(sLocale);
+            *result = InnerGetRemoteAbilityInfo(element, locale, *info);
+            return;
+        }
+    };
+    auto complete = [obj = this, info = remoteAbilityInfo, result = ret, errCode] (
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != ERR_OK) {
+            task.Reject(engine, CreateJsValue(engine, errCode));
+            return;
+        }
+        if (info == nullptr) {
+            APP_LOGE("info is nullptr");
+            task.Reject(engine, CreateJsValue(engine, ERR_INVALID_PARAM));
+            return;
+        }
+        if (*result != ERR_OK) {
+            task.Reject(engine, CreateJsValue(engine, *result));
+            return;
+        }
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateRemoteAbilityInfo(engine, *info));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = flagCall ? ((info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : info.argv[PARAM2]) : nullptr;
+    AsyncTask::Schedule("JsDistributedBundleMgr::OnGetRemoteAbilityInfo",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsDistributedBundleMgr::OnGetRemoteAbilityInfos(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    int32_t errCode = 0;
+    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_ONE) {
+        APP_LOGE("wrong number of arguments!");
+        return engine.CreateUndefined();
+    }
+
+    if (!(info.argv[PARAM0]->IsArray())){
+        APP_LOGE("input params is not array!");
+        return engine.CreateUndefined();
+    }
+    auto env = reinterpret_cast<napi_env>(&engine);
+    auto arg0 = reinterpret_cast<napi_value>(info.argv[PARAM0]);
+    std::vector<ElementName> elements;
+    if (!ParseElementNames(env, elements, arg0)) {
+        errCode = ERR_INVALID_PARAM;
+    }
+    if (static_cast<int32_t>(elements.size()) > GET_REMOTE_ABILITY_INFO_MAX_SIZE) {
+        APP_LOGE("InnerGetRemoteAbilityInfos elementNames more than max");
+        errCode = ERR_PARAMETERS_MORE_THAN_MAX;
+    }
+
+    std::string sLocale("");
+    bool flagCall = UnwarpGetRemoteAbilityInfoParams(engine, info, sLocale, errCode);
+    auto remoteAbilityInfos = std::make_shared<std::vector<RemoteAbilityInfo>>();
+    auto ret = std::make_shared<int32_t>(ERR_OK);
+    auto execute = [elementNames = elements, infos = remoteAbilityInfos, result = ret, sLocale, errCode] () {
+        if (errCode == ERR_OK) {
+            std::string locale(sLocale);
+            *result = InnerGetRemoteAbilityInfos(elementNames, locale, *infos);
+            return;
+        }
+    };
+    auto complete = [obj = this, infos = remoteAbilityInfos, result = ret, errCode] (
+                        NativeEngine &engine, AsyncTask &task, int32_t status) {
+        if (errCode != ERR_OK) {
+            task.Reject(engine, CreateJsValue(engine, errCode));
+            return;
+        }
+        if (infos == nullptr) {
+            task.Reject(engine, CreateJsValue(engine, ERR_INVALID_PARAM));
+            return;
+        }
+        if (*result != ERR_OK) {
+            task.Reject(engine, CreateJsValue(engine, *result));
+            return;
+        }
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateRemoteAbilityInfos(engine, *infos));
+    };
+
+    NativeValue *result = nullptr;
+    auto callback = flagCall ? ((info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : info.argv[PARAM2]) : nullptr;
+    AsyncTask::Schedule("JsDistributedBundleMgr::OnGetRemoteAbilityInfos",
+        engine, CreateAsyncTaskWithLastParam(engine, callback, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
+bool JsDistributedBundleMgr::UnwarpGetRemoteAbilityInfoParams(
+    NativeEngine &engine, const NativeCallbackInfo &info, std::string &locale, int32_t &errCode)
+{
+    bool flagCall = true;
+    if (info.argc == ARGS_SIZE_ONE) {
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_TWO && info.argv[PARAM1]->TypeOf() != NATIVE_FUNCTION) {
+        if (!AbilityRuntime::ConvertFromJsValue(engine, info.argv[PARAM1], locale)) {
+            APP_LOGE("input params string error");
+            errCode = ERR_INVALID_PARAM;
+        }
+        flagCall = false;
+    } else if (info.argc == ARGS_SIZE_THREE) {
+        if (!AbilityRuntime::ConvertFromJsValue(engine, info.argv[PARAM1], locale)) {
+            APP_LOGE("input params string error");
+            errCode = ERR_INVALID_PARAM;
+        }
+    }
+
+    return flagCall;
+}
+
+NativeValue* JsDistributedBundleMgr::CreateRemoteAbilityInfo(
+    NativeEngine &engine, const RemoteAbilityInfo &remoteAbilityInfo)
+{
+    APP_LOGI("called");
+
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = AbilityRuntime::ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("elementName", CreateElementName(engine, remoteAbilityInfo.elementName));
+    object->SetProperty("label", AbilityRuntime::CreateJsValue(engine, remoteAbilityInfo.label));
+    object->SetProperty("icon", AbilityRuntime::CreateJsValue(engine, remoteAbilityInfo.icon));
+
+    return objContext;
+}
+
+NativeValue* JsDistributedBundleMgr::CreateRemoteAbilityInfos(
+    NativeEngine &engine, const std::vector<RemoteAbilityInfo> &remoteAbilityInfos)
+{
+    auto *arrayValue = engine.CreateArray(remoteAbilityInfos.size());
+    auto array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    if (array == nullptr) {
+        APP_LOGE("CreateArray failed");
+        return engine.CreateUndefined();
+    }
+
+    for (uint32_t i = 0; i < remoteAbilityInfos.size(); i++) {
+        array->SetElement(i, CreateRemoteAbilityInfo(engine, remoteAbilityInfos.at(i)));
+    }
+    return arrayValue;
+}
+
+NativeValue* JsDistributedBundleMgr::CreateElementName(NativeEngine &engine, const ElementName &elementName)
+{
+    APP_LOGI("called");
+
+    auto objContext = engine.CreateObject();
+    if (objContext == nullptr) {
+        APP_LOGE("CreateObject failed");
+        return engine.CreateUndefined();
+    }
+
+    auto object = AbilityRuntime::ConvertNativeValueTo<NativeObject>(objContext);
+    if (object == nullptr) {
+        APP_LOGE("ConvertNativeValueTo object failed");
+        return engine.CreateUndefined();
+    }
+
+    object->SetProperty("deviceId", AbilityRuntime::CreateJsValue(engine, elementName.GetDeviceID()));
+    object->SetProperty("bundleName", AbilityRuntime::CreateJsValue(engine, elementName.GetBundleName()));
+    object->SetProperty("moduleName", AbilityRuntime::CreateJsValue(engine, elementName.GetModuleName()));
+    object->SetProperty("abilityName", AbilityRuntime::CreateJsValue(engine, elementName.GetAbilityName()));
+
+    return objContext;
 }
 }
 }
