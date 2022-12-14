@@ -20,138 +20,203 @@
 
 #include "app_log_wrapper.h"
 
+#include "hilog_wrapper.h"
+#include "js_runtime_utils.h"
 #include "napi/native_api.h"
 #include "napi/native_node_api.h"
 
+using namespace OHOS::AbilityRuntime;
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-constexpr int32_t INDEX_ZERO = 0;
 constexpr int32_t UNSUPPORTED_FEATURE_ERRCODE = 801;
 const std::string UNSUPPORTED_FEATURE_MESSAGE = "unsupported BundleManagerService feature";
 constexpr int32_t INDEX_ONE = 1;
 constexpr int32_t INDEX_TWO = 2;
-constexpr int32_t INDEX_THREE = 3;
-constexpr int32_t NAPI_RETURN_ONE = 1;
+constexpr int32_t ARGS_SIZE_ONE = 1;
+constexpr int32_t ARGS_SIZE_TWO = 2;
+constexpr int32_t ARGS_SIZE_THREE = 3;
 }
-static napi_value JsLauncherCommon(napi_env env, size_t argc, napi_value *argv)
+
+class JsLauncherUnsupported {
+public:
+    JsLauncherUnsupported() = default;
+    ~JsLauncherUnsupported() = default;
+
+    static void Finalizer(NativeEngine *engine, void *data, void *hint);
+    static NativeValue* JSGetLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* JSGetShortcutInfos(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* JSLauncherServiceOn(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* JSLauncherServiceOff(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* JSGetAllLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
+private:
+    NativeValue* OnJSGetLauncherAbilityInfos(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnJSGetShortcutInfos(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnJSLauncherServiceOn(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnJSLauncherServiceOff(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnJSGetAllLauncherAbilityInfos(NativeEngine &engine, const NativeCallbackInfo &info);
+};
+
+void JsLauncherUnsupported::Finalizer(NativeEngine *engine, void *data, void *hint)
 {
-    napi_ref callback = nullptr;
-    if (argc > INDEX_ZERO) {
-        napi_valuetype valueType = napi_undefined;
-        napi_typeof(env, argv[argc - INDEX_ONE], &valueType);
-        if (valueType == napi_function) {
-            napi_create_reference(env, argv[argc - INDEX_ONE], NAPI_RETURN_ONE, &callback);
-        }
+    APP_LOGD("JsLauncherUnsupported::Finalizer is called");
+    std::unique_ptr<JsLauncherUnsupported>(static_cast<JsLauncherUnsupported*>(data));
+}
+
+NativeValue* JsLauncherUnsupportedInit(NativeEngine *engine, NativeValue *exports)
+{
+    APP_LOGD("JsLauncherUnsupportedInit is called");
+    if (engine == nullptr || exports == nullptr) {
+        APP_LOGE("Invalid input parameters");
+        return nullptr;
     }
-    napi_value promise = nullptr;
-    napi_deferred deferred = nullptr;
-    if (callback == nullptr) {
-        napi_create_promise(env, &deferred, &promise);
-    } else {
-        napi_get_undefined(env, &promise);
+
+    NativeObject *object = ConvertNativeValueTo<NativeObject>(exports);
+    if (object == nullptr) {
+        APP_LOGE("object is nullptr");
+        return nullptr;
     }
 
-    napi_value result[INDEX_TWO] = { 0 };
-    napi_create_int32(env, UNSUPPORTED_FEATURE_ERRCODE, &result[INDEX_ZERO]);
-    napi_create_string_utf8(env, UNSUPPORTED_FEATURE_MESSAGE.c_str(),
-        NAPI_AUTO_LENGTH, &result[INDEX_ONE]);
-    if (callback) {
-        napi_value callbackTemp = nullptr;
-        napi_value placeHolder = nullptr;
-        napi_get_reference_value(env, callback, &callbackTemp);
-        napi_call_function(env, nullptr, callbackTemp,
-            sizeof(result) / sizeof(result[0]), result, &placeHolder);
-    } else {
-        napi_reject_deferred(env, deferred, result[INDEX_ZERO]);
-    }
-    napi_delete_reference(env, callback);
-    return promise;
-}
+    std::unique_ptr<JsLauncherUnsupported> jsLauncherUnsupported = std::make_unique<JsLauncherUnsupported>();
+    object->SetNativePointer(jsLauncherUnsupported.release(), JsLauncherUnsupported::Finalizer, nullptr);
 
-static napi_value JSLauncherServiceOn(napi_env env, napi_callback_info info)
-{
-    size_t argc = INDEX_THREE;
-    napi_value argv[INDEX_THREE] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    napi_get_cb_info(env, info, &argc, argv, &thisArg, &data);
+    const char *moduleName = "JsLauncherUnsupported";
+    BindNativeFunction(*engine, *object, "getLauncherAbilityInfos", moduleName,
+        JsLauncherUnsupported::JSGetLauncherAbilityInfos);
+    BindNativeFunction(*engine, *object, "getShortcutInfos", moduleName, JsLauncherUnsupported::JSGetShortcutInfos);
+    BindNativeFunction(*engine, *object, "on", moduleName, JsLauncherUnsupported::JSLauncherServiceOn);
+    BindNativeFunction(*engine, *object, "off", moduleName, JsLauncherUnsupported::JSLauncherServiceOff);
+    BindNativeFunction(*engine, *object, "getAllLauncherAbilityInfos", moduleName,
+        JsLauncherUnsupported::JSGetAllLauncherAbilityInfos);
 
-    return JsLauncherCommon(env, argc, argv);
-}
-
-static napi_value JSLauncherServiceOff(napi_env env, napi_callback_info info)
-{
-    size_t argc = INDEX_TWO;
-    napi_value argv[INDEX_TWO] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    napi_get_cb_info(env, info, &argc, argv, &thisArg, &data);
-
-    return JsLauncherCommon(env, argc, argv);
-}
-
-static napi_value JSGetAllLauncherAbilityInfos(napi_env env, napi_callback_info info)
-{
-    size_t argc = INDEX_TWO;
-    napi_value argv[INDEX_TWO] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    napi_get_cb_info(env, info, &argc, argv, &thisArg, &data);
-
-    return JsLauncherCommon(env, argc, argv);
-}
-
-static napi_value JSGetLauncherAbilityInfos(napi_env env, napi_callback_info info)
-{
-    size_t argc = INDEX_THREE;
-    napi_value argv[INDEX_THREE] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-    napi_get_cb_info(env, info, &argc, argv, &thisArg, &data);
-
-    return JsLauncherCommon(env, argc, argv);
-}
-
-static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
-{
-    size_t argc = INDEX_TWO;
-    napi_value argv[INDEX_TWO] = { 0 };
-    napi_value thisArg = nullptr;
-    void *data = nullptr;
-
-    napi_get_cb_info(env, info, &argc, argv, &thisArg, &data);
-
-    return JsLauncherCommon(env, argc, argv);
-}
-
-static napi_value LauncherServiceExport(napi_env env, napi_value exports)
-{
-    static napi_property_descriptor launcherDesc[] = {
-        DECLARE_NAPI_FUNCTION("on", JSLauncherServiceOn),
-        DECLARE_NAPI_FUNCTION("off", JSLauncherServiceOff),
-        DECLARE_NAPI_FUNCTION("getAllLauncherAbilityInfos", JSGetAllLauncherAbilityInfos),
-        DECLARE_NAPI_FUNCTION("getLauncherAbilityInfos", JSGetLauncherAbilityInfos),
-        DECLARE_NAPI_FUNCTION("getShortcutInfos", JSGetShortcutInfos),
-    };
-
-    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(launcherDesc) / sizeof(launcherDesc[0]), launcherDesc));
     return exports;
 }
 
-static napi_module launcherServiceModule = {
-    .nm_version = 1,
-    .nm_flags = 0,
-    .nm_filename = nullptr,
-    .nm_register_func = LauncherServiceExport,
-    .nm_modname = "bundle.innerBundleManager",
-    .nm_priv = ((void*)0),
-    .reserved = { 0 },
-};
-
-extern "C" __attribute__((constructor)) void LauncherServiceRegister()
+NativeValue* JsLauncherUnsupported::JSGetLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
 {
-    napi_module_register(&launcherServiceModule);
+    JsLauncherUnsupported *me = CheckParamsAndGetThis<JsLauncherUnsupported>(engine, info);
+    return (me != nullptr) ? me->OnJSGetLauncherAbilityInfos(*engine, *info) : nullptr;
+}
+
+NativeValue* JsLauncherUnsupported::OnJSGetLauncherAbilityInfos(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_THREE) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    AsyncTask::CompleteCallback complete = [] (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        task.Reject(engine, CreateJsError(engine, UNSUPPORTED_FEATURE_ERRCODE, UNSUPPORTED_FEATURE_MESSAGE));
+    };
+    NativeValue *lastParam = (info.argc < ARGS_SIZE_THREE) ? nullptr : info.argv[INDEX_TWO];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsDefaultAppUnsupported::OnJSGetLauncherAbilityInfos",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsLauncherUnsupported::JSGetShortcutInfos(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsLauncherUnsupported *me = CheckParamsAndGetThis<JsLauncherUnsupported>(engine, info);
+    return (me != nullptr) ? me->OnJSGetShortcutInfos(*engine, *info) : nullptr;
+}
+
+NativeValue* JsLauncherUnsupported::OnJSGetShortcutInfos(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    if (info.argc < ARGS_SIZE_ONE || info.argc > ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    AsyncTask::CompleteCallback complete = [] (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        task.Reject(engine, CreateJsError(engine, UNSUPPORTED_FEATURE_ERRCODE, UNSUPPORTED_FEATURE_MESSAGE));
+    };
+    NativeValue *lastParam = (info.argc < ARGS_SIZE_TWO) ? nullptr : info.argv[INDEX_ONE];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsDefaultAppUnsupported::OnJSGetShortcutInfos",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsLauncherUnsupported::JSLauncherServiceOn(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsLauncherUnsupported *me = CheckParamsAndGetThis<JsLauncherUnsupported>(engine, info);
+    return (me != nullptr) ? me->OnJSLauncherServiceOn(*engine, *info) : nullptr;
+}
+
+NativeValue* JsLauncherUnsupported::OnJSLauncherServiceOn(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_THREE) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    AsyncTask::CompleteCallback complete = [] (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        task.Reject(engine, CreateJsError(engine, UNSUPPORTED_FEATURE_ERRCODE, UNSUPPORTED_FEATURE_MESSAGE));
+    };
+    NativeValue *lastParam = (info.argc < ARGS_SIZE_THREE) ? nullptr : info.argv[INDEX_TWO];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsDefaultAppUnsupported::OnJSLauncherServiceOn",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsLauncherUnsupported::JSLauncherServiceOff(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsLauncherUnsupported *me = CheckParamsAndGetThis<JsLauncherUnsupported>(engine, info);
+    return (me != nullptr) ? me->OnJSLauncherServiceOff(*engine, *info) : nullptr;
+}
+
+NativeValue* JsLauncherUnsupported::OnJSLauncherServiceOff(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    if (info.argc < ARGS_SIZE_ONE || info.argc > ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    AsyncTask::CompleteCallback complete = [] (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        task.Reject(engine, CreateJsError(engine, UNSUPPORTED_FEATURE_ERRCODE, UNSUPPORTED_FEATURE_MESSAGE));
+    };
+    NativeValue *lastParam = (info.argc < ARGS_SIZE_TWO) ? nullptr : info.argv[INDEX_ONE];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsDefaultAppUnsupported::OnJSLauncherServiceOff",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+NativeValue* JsLauncherUnsupported::JSGetAllLauncherAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
+{
+    JsLauncherUnsupported *me = CheckParamsAndGetThis<JsLauncherUnsupported>(engine, info);
+    return (me != nullptr) ? me->OnJSGetAllLauncherAbilityInfos(*engine, *info) : nullptr;
+}
+
+NativeValue* JsLauncherUnsupported::OnJSGetAllLauncherAbilityInfos(NativeEngine &engine, const NativeCallbackInfo &info)
+{
+    APP_LOGD("%{public}s is called", __FUNCTION__);
+    if (info.argc < ARGS_SIZE_ONE || info.argc > ARGS_SIZE_TWO) {
+        APP_LOGE("wrong number of arguments.");
+        return engine.CreateUndefined();
+    }
+    AsyncTask::CompleteCallback complete = [] (NativeEngine &engine, AsyncTask &task, int32_t status) {
+        task.Reject(engine, CreateJsError(engine, UNSUPPORTED_FEATURE_ERRCODE, UNSUPPORTED_FEATURE_MESSAGE));
+    };
+    NativeValue *lastParam = (info.argc < ARGS_SIZE_TWO) ? nullptr : info.argv[INDEX_ONE];
+    NativeValue *result = nullptr;
+    AsyncTask::Schedule("JsDefaultAppUnsupported::OnJSGetAllLauncherAbilityInfos",
+        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
+extern "C" __attribute__((constructor))
+void NAPI_bundlemanager_LauncherUnsupported_AutoRegister()
+{
+    NativeModule newModuleInfo = {
+        .name = "bundle.innerBundleManager",
+        .registerCallback = OHOS::AppExecFwk::JsLauncherUnsupportedInit,
+    };
+
+    auto moduleManager = NativeModuleManager::GetInstance();
+    moduleManager->Register(&newModuleInfo);
 }
 } // AppExecFwk
 } // OHOS
