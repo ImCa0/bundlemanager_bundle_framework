@@ -6570,7 +6570,7 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
-        info->ret = false;
+        queryAbilityInfo->ret = false;
         return;
     }
     auto execute = [want, bundleFlags, userId, info = queryAbilityInfo, bundleMgr = iBundleMgr, &engine] () {
