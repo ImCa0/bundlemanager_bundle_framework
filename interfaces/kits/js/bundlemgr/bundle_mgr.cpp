@@ -6583,7 +6583,7 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
         }
         if (bundleMgr == nullptr) {
             APP_LOGE("can not get iBundleMgr");
-            queryAbilityInfo->ret = false;
+            info->ret = false;
             return;
         }
         info->ret = bundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
@@ -6603,7 +6603,7 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
                         APP_LOGD("has cache,no need to query from host");
                         if (bundleMgr == nullptr) {
                             APP_LOGE("can not get iBundleMgr");
-                            queryAbilityInfo->ret = false;
+                            info->ret = false;
                             return;
                         }
                         info->ret = bundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
