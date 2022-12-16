@@ -6568,11 +6568,7 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
 
     std::shared_ptr<JsQueryAbilityInfo> queryAbilityInfo = std::make_shared<JsQueryAbilityInfo>();
     auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        queryAbilityInfo->ret = false;
-        return;
-    }
+    
     auto execute = [want, bundleFlags, userId, info = queryAbilityInfo, bundleMgr = iBundleMgr, &engine] () {
         {
             std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
@@ -6584,6 +6580,11 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
                 info->getCache = true;
                 return;
             }
+        }
+        if (bundleMgr == nullptr) {
+            APP_LOGE("can not get iBundleMgr");
+            queryAbilityInfo->ret = false;
+            return;
         }
         info->ret = bundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
     };
@@ -6600,6 +6601,11 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
                         QUERY_ABILITY_BY_WANT, bundleFlags, userId, env));
                     if (item == nativeAbilityInfoCache.end()) {
                         APP_LOGD("has cache,no need to query from host");
+                        if (bundleMgr == nullptr) {
+                            APP_LOGE("can not get iBundleMgr");
+                            queryAbilityInfo->ret = false;
+                            return;
+                        }
                         info->ret = bundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
                     } else {
                         cacheAbilityInfos  = item->second->Get();
