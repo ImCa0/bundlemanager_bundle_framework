@@ -426,21 +426,31 @@ bool ZipFile::UnzipWithStore(const ZipEntry &zipEntry, const uint16_t extraSize,
     }
 
     uint32_t remainSize = zipEntry.compressedSize;
-    std::string readBuffer;
-    readBuffer.reserve(UNZIP_BUF_OUT_LEN);
-    readBuffer.resize(UNZIP_BUF_OUT_LEN - 1);
+    char *readBuffer = new char[UNZIP_BUF_OUT_LEN];
+    if (readBuffer == nullptr) {
+        APP_LOGE("unzip store read malloc failed");
+        return false;
+    }
+    if (memset_s(readBuffer, UNZIP_BUF_OUT_LEN, 0, UNZIP_BUF_OUT_LEN)) {
+        APP_LOGE("unzip store read memset failed");
+        delete [] readBuffer;
+        readBuffer = nullptr;
+        return false;
+    }
     while (remainSize > 0) {
-        size_t readBytes;
         size_t readLen = (remainSize > UNZIP_BUF_OUT_LEN) ? UNZIP_BUF_OUT_LEN : remainSize;
-        readBytes = fread(&(readBuffer[0]), sizeof(Byte), readLen, file_);
+        size_t readBytes = fread(readBuffer, sizeof(Byte), readLen, file_);
         if (readBytes == 0) {
             APP_LOGE("unzip store read failed, error: %{public}d", ferror(file_));
+            delete [] readBuffer;
+            readBuffer = nullptr;
             return false;
         }
         remainSize -= readBytes;
-        dest.write(&(readBuffer[0]), readBytes);
+        dest.write(readBuffer, readBytes);
     }
-
+    delete [] readBuffer;
+    readBuffer = nullptr;
     return true;
 }
 
