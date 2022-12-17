@@ -1039,11 +1039,30 @@ bool BundleMgrHostImpl::DumpInfos(
             ret = DumpShortcutInfo(bundleName, userId, result);
             break;
         }
+        case DumpFlag::DUMP_PRIVILEGE: {
+            ret = DumpPrivilege(result);
+            break;
+        }
         default:
             APP_LOGE("dump flag error");
             return false;
     }
     return ret;
+}
+
+bool BundleMgrHostImpl::DumpPrivilege(std::string &result)
+{
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return false;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->DumpAllPrivilege(result);
 }
 
 bool BundleMgrHostImpl::DumpAllBundleInfoNames(int32_t userId, std::string &result)
