@@ -64,7 +64,7 @@ public:
     }
 
 private:
-    std::mutex stateMutex_;
+    mutable std::mutex stateMutex_;
     bool isRunning_ = false;
     std::shared_ptr<BundlePromise> agingPromise_ = nullptr;
 };

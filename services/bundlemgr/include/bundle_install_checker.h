@@ -25,6 +25,7 @@
 #include "bundle_pack_info.h"
 #include "bundle_verify_mgr.h"
 #include "inner_bundle_info.h"
+#include "pre_install_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -63,7 +64,7 @@ public:
     ErrCode CheckHapHashParams(
         std::unordered_map<std::string, InnerBundleInfo> &infos,
         std::map<std::string, std::string> hashParams);
-    
+
     /**
      * @brief To check the version code and bundleName in all haps.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
@@ -149,7 +150,7 @@ private:
     void ParseAppPrivilegeCapability(
         const Security::Verify::ProvisionInfo &provisionInfo,
         AppPrivilegeCapability &appPrivilegeCapability);
-    
+
     ErrCode CheckMainElement(const InnerBundleInfo &info);
 
     ErrCode CheckBundleName(const std::string &provisionInfoBundleName, const std::string &bundleName);
@@ -177,6 +178,8 @@ private:
     bool FindModuleInInstalledPackage(
         const std::string &moduleName,
         const std::string &bundleName);
+
+    void SaveAppPrivilegeCapability(std::string bundleName, const AppPrivilegeCapability &appPrivilegeCapability);
 
     bool isContainEntry_ = false;
 };

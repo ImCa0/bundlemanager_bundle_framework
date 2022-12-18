@@ -185,7 +185,7 @@ private:
     std::shared_ptr<BundleInstallerManager> manager_;
     std::vector<sptr<IBundleStreamInstaller>> streamInstallers_;
     std::atomic<uint32_t> streamInstallerIds_ = 0;
-    std::mutex streamInstallMutex_;
+    mutable std::mutex streamInstallMutex_;
 
     DISALLOW_COPY_AND_MOVE(BundleInstallerHost);
 };

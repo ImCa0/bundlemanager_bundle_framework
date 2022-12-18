@@ -47,7 +47,7 @@ private:
     std::shared_ptr<QuickFixer> CreateQuickFixer(const sptr<IQuickFixStatusCallback> &statusCallback);
     void RemoveQuickFixer(const int64_t fixerId);
 
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     // map key will use timestamp.
     std::unordered_map<int64_t, std::shared_ptr<QuickFixer>> quickFixer_;
 

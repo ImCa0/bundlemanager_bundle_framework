@@ -46,7 +46,7 @@ private:
     void AfterCreateNewUser(int32_t userId);
     void RemoveArkProfile(int32_t userId);
 
-    std::mutex bundleUserMgrMutex_;
+    mutable std::mutex bundleUserMgrMutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

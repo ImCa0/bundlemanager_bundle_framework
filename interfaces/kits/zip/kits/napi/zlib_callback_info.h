@@ -48,7 +48,7 @@ private:
     bool isCallBack_ = false;
     bool deliverErrcode_ = false;
     bool valid_ = true;
-    std::mutex validMutex_;
+    mutable std::mutex validMutex_;
     DISALLOW_COPY_AND_MOVE(ZlibCallbackInfo);
 };
 

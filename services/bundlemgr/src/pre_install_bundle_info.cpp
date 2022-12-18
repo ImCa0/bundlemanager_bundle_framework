@@ -25,7 +25,29 @@ const std::string VERSION_CODE = "versionCode";
 const std::string BUNDLE_PATHS = "bundlePaths";
 const std::string APP_TYPE = "appType";
 const std::string REMOVABLE = "removable";
+const std::string APP_PRIVILEGE_CAPABILITY = "appPrivilegeCapability";
+// sub APP_PRIVILEGE_CAPABILITY
+const std::string ALLOW_MULTI_PROCESS = "allowMultiProcess";
+const std::string ALLOW_QUERY_PRIORITY = "allowQueryPriority";
+const std::string ALLOW_EXCLUDE_FROM_MISSIONS = "allowExcludeFromMissions";
+const std::string ALLOW_USER_PRIVILEGE_EXTENSION = "allowUsePrivilegeExtension";
+const std::string USER_DATA_CLEARABLE = "userDataClearable";
+const std::string HIDE_DESKTOP_ICON = "hideDesktopIcon";
+const std::string FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 }  // namespace
+
+void to_json(nlohmann::json &jsonObject, const AppPrivilegeCapability &appPrivilegeCapability)
+{
+    jsonObject = nlohmann::json {
+            {ALLOW_MULTI_PROCESS, appPrivilegeCapability.allowMultiProcess},
+            {ALLOW_QUERY_PRIORITY, appPrivilegeCapability.allowQueryPriority},
+            {ALLOW_EXCLUDE_FROM_MISSIONS, appPrivilegeCapability.allowExcludeFromMissions},
+            {ALLOW_USER_PRIVILEGE_EXTENSION, appPrivilegeCapability.allowUsePrivilegeExtension},
+            {USER_DATA_CLEARABLE, appPrivilegeCapability.userDataClearable},
+            {HIDE_DESKTOP_ICON, appPrivilegeCapability.hideDesktopIcon},
+            {FORM_VISIBLE_NOTIFY, appPrivilegeCapability.formVisibleNotify}
+    };
+}
 
 void PreInstallBundleInfo::ToJson(nlohmann::json &jsonObject) const
 {
@@ -34,6 +56,68 @@ void PreInstallBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[BUNDLE_PATHS] = bundlePaths_;
     jsonObject[APP_TYPE] = appType_;
     jsonObject[REMOVABLE] = removable_;
+    jsonObject[APP_PRIVILEGE_CAPABILITY] = appPrivilegeCapability_;
+}
+
+void from_json(const nlohmann::json &jsonObject, AppPrivilegeCapability &appPrivilegeCapability)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_MULTI_PROCESS,
+        appPrivilegeCapability.allowMultiProcess,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_QUERY_PRIORITY,
+        appPrivilegeCapability.allowQueryPriority,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_EXCLUDE_FROM_MISSIONS,
+        appPrivilegeCapability.allowExcludeFromMissions,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_USER_PRIVILEGE_EXTENSION,
+        appPrivilegeCapability.allowUsePrivilegeExtension,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        USER_DATA_CLEARABLE,
+        appPrivilegeCapability.userDataClearable,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        HIDE_DESKTOP_ICON,
+        appPrivilegeCapability.hideDesktopIcon,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        FORM_VISIBLE_NOTIFY,
+        appPrivilegeCapability.formVisibleNotify,
+        JsonType::BOOLEAN,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 int32_t PreInstallBundleInfo::FromJson(const nlohmann::json &jsonObject)
@@ -79,6 +163,14 @@ int32_t PreInstallBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<AppPrivilegeCapability>(jsonObject,
+        jsonObjectEnd,
+        APP_PRIVILEGE_CAPABILITY,
+        appPrivilegeCapability_,
+        JsonType::OBJECT,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
     int32_t ret = ProfileReader::parseResult;
     // need recover parse result to ERR_OK
     ProfileReader::parseResult = ERR_OK;
@@ -93,6 +185,7 @@ std::string PreInstallBundleInfo::ToString() const
     j[BUNDLE_PATHS] = bundlePaths_;
     j[APP_TYPE] = appType_;
     j[REMOVABLE] = removable_;
+    j[APP_PRIVILEGE_CAPABILITY] = appPrivilegeCapability_;
     return j.dump();
 }
 }  // namespace AppExecFwk

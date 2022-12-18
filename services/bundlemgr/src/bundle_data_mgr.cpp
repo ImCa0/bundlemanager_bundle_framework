@@ -4319,5 +4319,25 @@ bool BundleDataMgr::CheckAppInstallControl(const std::string &appId, int32_t use
     return true;
 #endif
 }
+
+bool BundleDataMgr::DumpPrivilege(std::string& privilegeInfos)
+{
+    auto infos = GetAllPreInstallBundleInfos();
+    bool find = !(infos.empty());
+    std::map<std::string, AppPrivilegeCapability> dumpResults;
+    for (const auto &infoItem : infos) {
+        std::string bundleName = infoItem.GetBundleName();
+        const auto &appPrivilegeCapability = infoItem.GetAppPrivilegeCapability();
+        dumpResults.insert(std::pair<std::string, AppPrivilegeCapability>(bundleName, appPrivilegeCapability));
+    }
+    for (auto it = dumpResults.begin(); it != dumpResults.end(); it++) {
+        privilegeInfos.append(it->first);
+        privilegeInfos.append(": ");
+        privilegeInfos.append(it->second.ToString());
+        privilegeInfos.append("\n");
+    }
+    APP_LOGD("get bundles privilege list result(%{public}d)", find);
+    return find;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

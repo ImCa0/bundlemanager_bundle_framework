@@ -63,7 +63,7 @@ private:
     bool QueryModuleUsageRecords(std::vector<DeviceUsageStats::BundleActiveModuleRecord> &results);
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     bool running_ = false;
     AgingHandlerChain chain_;
     AgingRequest request_;

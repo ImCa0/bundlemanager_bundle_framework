@@ -167,7 +167,7 @@ private:
     }
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     sptr<IInstalld> installdProxy_;
     sptr<IRemoteObject::DeathRecipient> recipient_;
 };

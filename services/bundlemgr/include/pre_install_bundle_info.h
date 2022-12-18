@@ -16,6 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_PRE_INSTALL_BUNDLE_INFO_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_PRE_INSTALL_BUNDLE_INFO_H
 
+#include "app_privilege_capability.h"
 #include "inner_bundle_info.h"
 
 namespace OHOS {
@@ -151,13 +152,33 @@ public:
     {
         return bundleName_ == info.GetBundleName();
     }
+    /**
+     * @brief set AppPrivilegeCapability.
+     * @param AppPrivilegeCapability Indicates the app privilege capability info.
+     */
+    void SetAppPrivilegeCapability(const AppPrivilegeCapability& appPrivilegeCapability)
+    {
+        appPrivilegeCapability_ = appPrivilegeCapability;
+    }
+    /**
+     * @brief get AppPrivilegeCapability.
+     * @return returns the app privilege capability info.
+     */
+    AppPrivilegeCapability GetAppPrivilegeCapability() const
+    {
+        return appPrivilegeCapability_;
+    }
 private:
     std::string bundleName_;
     uint32_t versionCode_;
     std::vector<std::string> bundlePaths_;
     bool removable_ = true;
     Constants::AppType appType_ = Constants::AppType::SYSTEM_APP;
+    // preInstall-privilege
+    AppPrivilegeCapability appPrivilegeCapability_;
 };
+
+void from_json(const nlohmann::json &jsonObject, AppPrivilegeCapability &appPrivilegeCapability);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_PRE_INSTALL_BUNDLE_INFO_H
