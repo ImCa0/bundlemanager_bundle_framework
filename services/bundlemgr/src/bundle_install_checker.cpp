@@ -756,8 +756,7 @@ bool BundleInstallChecker::MatchSignature(
 }
 
 ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
-    const AppPrivilegeCapability &appPrivilegeCapability,
-    InnerBundleInfo &innerBundleInfo)
+    const AppPrivilegeCapability &appPrivilegeCapability, InnerBundleInfo &innerBundleInfo)
 {
     // process application
     ApplicationInfo applicationInfo = innerBundleInfo.GetBaseApplicationInfo();
@@ -766,6 +765,7 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
     }
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     BundleInfo bundleInfo = innerBundleInfo.GetBaseBundleInfo();
+    innerBundleInfo.SetAppPrivilegeCapability(appPrivilegeCapability);
     // process ability
     auto &abilityInfos = innerBundleInfo.FetchAbilityInfos();
     for (auto iter = abilityInfos.begin(); iter != abilityInfos.end(); ++iter) {

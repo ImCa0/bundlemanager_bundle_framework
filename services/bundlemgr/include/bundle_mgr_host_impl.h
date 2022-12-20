@@ -786,6 +786,7 @@ private:
     bool DumpAllBundleInfoNamesByUserId(int32_t userId, std::string &result);
     bool DumpBundleInfo(const std::string &bundleName, int32_t userId, std::string &result);
     bool DumpShortcutInfo(const std::string &bundleName, int32_t userId, std::string &result);
+    bool DumpPrivilege(std::string &result);
     std::set<int32_t> GetExistsCommonUserIs();
     bool VerifyQueryPermission(const std::string &queryBundleName);
     bool VerifyPrivilegedPermission(const std::string &queryBundleName);
@@ -794,7 +795,6 @@ private:
     void NotifyBundleStatus(const NotifyBundleEvents &installRes);
     ErrCode GetBundleArchiveInfoBySandBoxPath(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo, bool fromV9 = false);
-
 private:
     std::shared_ptr<BMSEventHandler> handler_;
     const std::string BUNDLE_MGR_THREAD = "BundleMgrThread";
