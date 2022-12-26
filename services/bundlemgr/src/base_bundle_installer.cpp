@@ -636,7 +636,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 
     SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
-    RemoveModuleDirs(newInfos);
+    RemoveEmptyDirs(newInfos);
     if (installParam.copyHapToInstallPath) {
         APP_LOGD("begin to copy hap to install path");
         if (!SaveHapToInstallPath()) {
@@ -1958,13 +1958,17 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) co
     return result;
 }
 
-void BaseBundleInstaller::RemoveModuleDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+void BaseBundleInstaller::RemoveEmptyDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
 {
     for (const auto &item : infos) {
         const InnerBundleInfo &info = item.second;
         std::string moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
-        APP_LOGD("remove module dir : %{public}s", moduleDir.c_str());
-        InstalldClient::GetInstance()->RemoveDir(moduleDir);
+        bool isDirEmpty = false;
+        InstalldClient::GetInstance()->IsDirEmpty(moduleDir, isDirEmpty);
+        if (isDirEmpty) {
+            APP_LOGD("remove empty dir : %{public}s", moduleDir.c_str());
+            InstalldClient::GetInstance()->RemoveDir(moduleDir);
+        }
     }
 }
 
