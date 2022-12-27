@@ -2331,6 +2331,27 @@ HWTEST_F(BmsBundleInstallerTest, ZipFile_0100, Function | SmallTest | Level1)
 }
 
 /**
+ * @tc.number: ZipFile_0200
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test open file, file name is bigger than PATH_MAX
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0200, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+    ZipPos start = 0;
+    size_t length = 0;
+    file.SetContentLocation(start, length);
+    bool ret = file.ParseEndDirectory();
+    EXPECT_EQ(ret, false);
+
+    std::string maxFileName = std::string(4096, 'a');
+    maxFileName.append(".zip");
+    file.pathName_ = maxFileName;
+    ret = file.Open();
+    EXPECT_EQ(ret, false);
+}
+
+/**
  * @tc.number: BaseExtractor_0100
  * @tc.name: Test HasEntry
  * @tc.desc: 1.Test HasEntry of BaseExtractor
