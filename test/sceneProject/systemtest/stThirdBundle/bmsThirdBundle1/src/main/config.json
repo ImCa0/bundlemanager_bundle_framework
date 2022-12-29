@@ -36,6 +36,7 @@
                 "name": "bmsThirdBundle_A1",
                 "description": "himusic main ability",
                 "icon": "$media:ic_launcher",
+                "iconid": 16777218,
                 "label": "bmsThirdBundle_A1 Ability",
                 "launchType": "standard",
                 "orientation": "unspecified",
