@@ -1332,6 +1332,14 @@ bool ParserNativeSo(ApplicationInfo &applicationInfo, const BundleExtractor &bun
                 return true;
             }
 
+#if defined(__riscv)
+            if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::RISCV64)) {
+                applicationInfo.cpuAbi = Constants::RISCV64;
+                applicationInfo.nativeLibraryPath =
+                    Constants::LIBS + Constants::ABI_MAP.at(Constants::RISCV64);
+                return true;
+            }
+#endif
             return false;
         }
 
