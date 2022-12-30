@@ -99,6 +99,9 @@ constexpr const char* ARM_EABI_V7A = "armeabi-v7a";
 constexpr const char* ARM64_V8A = "arm64-v8a";
 constexpr const char* X86 = "x86";
 constexpr const char* X86_64 = "x86_64";
+#if defined(__riscv)
+constexpr const char* RISCV64 = "riscv64-gc";
+#endif
 const std::string LIBS = "libs/";
 constexpr const char* LIBS_ARM_EABI_V7A = "libs/armeabi-v7a/";
 constexpr const char* ARM = "arm";
@@ -108,6 +111,9 @@ const std::map<std::string, std::string> ABI_MAP = {
     {ARM64_V8A, "arm64"},
     {X86, "x86"},
     {X86_64, "x86_64"},
+#if defined(__riscv)
+    {RISCV64, "riscv64"},
+#endif
 };
 constexpr const char* SO_SUFFIX = ".so";
 constexpr const char* SYSTEM_LIB64 = "/system/lib64";
