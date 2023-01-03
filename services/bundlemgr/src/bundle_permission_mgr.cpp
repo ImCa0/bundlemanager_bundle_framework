@@ -19,6 +19,7 @@
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "ipc_skeleton.h"
+#include "tokenid_kit.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -598,10 +599,6 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
         APP_LOGD("caller tokenType is native, verify success");
         return true;
     }
-    if (!VerifySystemApp()) {
-        APP_LOGE("non-system APP calling system API, permission denied");
-        return false;
-    }
     int32_t ret = AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
     if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
         APP_LOGE("permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
@@ -675,46 +672,22 @@ bool BundlePermissionMgr::MatchSignature(
         permission.appSignature.end(), signature) != permission.appSignature.end();
 }
 
-bool BundlePermissionMgr::VerifySystemApp(IsSystemApiInVersion flag)
+bool BundlePermissionMgr::VerifySystemApp()
 {
-    auto apiVersion = getApiVersion();
-    uint64_t accessTokenIdEx = IPCSkeleton::GetCallingFullTokenId();
-    if ((apiVersion <= 8 &&
-            (static_cast<int32_t>(flag) & static_cast<int32_t>(IsSystemApiInVersion::VERSION_EIGHT_SYSTEM_API))) ||
-        (apiVersion == 9 &&
-            (static_cast<int32_t>(flag) & static_cast<int32_t>(IsSystemApiInVersion::VERSION_NINE_SYSTEM_API)))) {
-            if (!AccessToken::TokenIdKit::isSystemAppByTokenIDEx(accessTokenIdEx)) {
-                APP_LOGE("non-system app calling system api");
-                return false;
-            }
-            return true;
-        }
+    APP_LOGI("verifying systemApp");
+    AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    APP_LOGD("callerToken : %{private}u", callerToken);
+    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
+        APP_LOGD("caller tokenType is native, verify success");
+        return true;
+    }
+    uint64_t accessTokenIdEx = IPCSkeleton::GetCallingFullTokenID();
+    if (!Security::AccessToken::TokenIdKit::IsSystemAppByFullTokenID(accessTokenIdEx)) {
+        APP_LOGE("non-system app calling system api");
+        return false;
+    }
     return true;
 }
-
-uint32_t getApiVersion() {
-    std::string bundleName;
-    auto uid = IPCSkeleton::GetCallingUid();
-    auto userId = uid / Constants::BASE_USER_RANGE;
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return ;
-    }
-    auto ret = dataMgr->GetBundleNameForUid(uid, bundleName);
-    if (!ret) {
-        APP_LOGE("getBundleName failed");
-        return false;
-    }
-    ApplicationInfo applicationInfo;
-    ret = dataMgr->GetApplicationInfoV9(bundleName,
-        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), userId, applicationInfo);
-    if (!ret) {
-        APP_LOGE("getApplicationInfo failed");
-        return false;
-    }
-    auto apiVersion = applicationInfo.apiTargetVersion;
-    APP_LOGI("apiTargetVersion is {public}u", apiVersion);
-    return apiVersion;
 }  // namespace AppExecFwk
 }  // namespace OHOS

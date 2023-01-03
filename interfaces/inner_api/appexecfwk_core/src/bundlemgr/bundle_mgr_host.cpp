@@ -435,7 +435,7 @@ ErrCode BundleMgrHost::HandleGetBundleInfoForSelf(MessageParcel &data, MessagePa
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t flags = data.ReadInt32();
-    APP_LOGD("name %{public}s, flags %{public}d", name.c_str(), flags);
+    APP_LOGD("GetBundleInfoForSelf, flags %{public}d", flags);
     BundleInfo info;
     reply.SetDataCapacity(Constants::CAPACITY_SIZE);
     auto ret = GetBundleInfoForSelf(flags, info);

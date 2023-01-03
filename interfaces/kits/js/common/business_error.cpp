@@ -26,7 +26,7 @@ constexpr const char* ERR_MSG_BUSINESS_ERROR = "BusinessError $: ";
 constexpr const char* ERR_MSG_PERMISSION_DENIED_ERROR =
     "Permission denied. An attempt was made to $ forbidden by permission: $.";
 constexpr const char* ERR_MSG_NOT_SYSTEM_APP =
-    "Permission denied. Non-system APP called system API";
+    "Permission denied. Non-system APP calling system API";
 constexpr const char* ERR_MSG_PARAM_TYPE_ERROR = "Parameter error. The type of $ must be $.";
 constexpr const char* ERR_MSG_ABILITY_NOT_SUPPORTED =
     "Capability not supported. Function $ can not work correctly due to limited device capabilities.";

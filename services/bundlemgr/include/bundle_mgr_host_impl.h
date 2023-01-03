@@ -805,7 +805,6 @@ private:
 private:
     std::shared_ptr<BMSEventHandler> handler_;
     const std::string BUNDLE_MGR_THREAD = "BundleMgrThread";
-    bool VerifySystemApp(IsSystemApiInVersion flag);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

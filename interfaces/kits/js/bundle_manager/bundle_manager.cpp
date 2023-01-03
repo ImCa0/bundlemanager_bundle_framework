@@ -2399,8 +2399,7 @@ static ErrCode InnerGetBundleInfo(const std::string &bundleName, int32_t flags,
     return CommonFunc::ConvertErrCode(ret);
 }
 
-static ErrCode InnerGetBundleInfoForSelf(const std::string &bundleName, int32_t flags,
-    int32_t userId, BundleInfo &bundleInfo)
+static ErrCode InnerGetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
@@ -2518,7 +2517,7 @@ void GetBundleInfoForSelfExec(napi_env env, void *data)
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
         asyncCallbackInfo->err = InnerGetBundleInfoForSelf(
-            asyncCallbackInfo->flags, asyncCallbackInfo->userId, asyncCallbackInfo->bundleInfo);
+            asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfo);
     }
 }
 

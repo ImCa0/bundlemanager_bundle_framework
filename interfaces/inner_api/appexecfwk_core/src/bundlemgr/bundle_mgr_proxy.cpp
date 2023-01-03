@@ -396,10 +396,6 @@ ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleIn
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get bundle info for self");
-    if (bundleName.empty()) {
-        APP_LOGE("fail to GetBundleInfoForSelf due to params empty");
-        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-    }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
