@@ -70,6 +70,8 @@ const std::string INVALID_WANT_ERROR =
 } // namespace
 using namespace OHOS::AAFwk;
 static std::unordered_map<Query, napi_ref, QueryHash> cache;
+
+static thread_local bool pixelMapNapiLoaded = false;
 namespace {
 const std::string PARAMETER_BUNDLE_NAME = "bundleName";
 }
@@ -1074,8 +1076,11 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
     napi_value result[2] = {0};
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
-        napi_value exports = nullptr;
-        Media::PixelMapNapi::Init(env, exports);
+        if (!OHOS::AppExecFwk::pixelMapNapiLoaded) {
+            napi_value exports = nullptr;
+            Media::PixelMapNapi::Init(env, exports);
+            OHOS::AppExecFwk::pixelMapNapiLoaded = true;
+        }
         result[1] = Media::PixelMapNapi::CreatePixelMap(env, asyncCallbackInfo->pixelMap);
     } else {
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
