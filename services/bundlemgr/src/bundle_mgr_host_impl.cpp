@@ -72,7 +72,7 @@ ErrCode BundleMgrHostImpl::GetApplicationInfoV9(
         appName.c_str(), flags, userId);
     if (!BundlePermissionMgr::VerifySystemApp(IsSystemApiInVersion::VERSION_NINE_SYSTEM_API)) {
         APP_LOGE("non-system app calling system api");
-        return ;
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (!VerifyQueryPermission(appName)) {
         APP_LOGE("verify permission failed");
@@ -149,6 +149,24 @@ bool BundleMgrHostImpl::GetBundleInfo(
         return false;
     }
     return dataMgr->GetBundleInfo(bundleName, flags, bundleInfo, userId);
+}
+
+ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
+{
+    auto uid = IPCSkeleton::GetCallingUid();
+    int32_t userId = uid / Constants::BASE_USER_RANGE;
+    string bundleName;
+    bool ret = GetBundleNameForUid(uid, bundleName);
+    if (!ret) {
+        APP_LOGE("GetBundleNameForUid failed");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
 }
 
 ErrCode BundleMgrHostImpl::GetBundleInfoV9(
@@ -2178,5 +2196,6 @@ ErrCode BundleMgrHostImpl::SetDebugMode(bool isDebug)
         BundleVerifyMgr::DisableDebug();
     }
     return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
