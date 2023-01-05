@@ -536,7 +536,7 @@ void EventQueue::DumpQueueInfo(std::string& queueInfo)
         queueInfo +=  "            " + priority[i] + " priority event queue:" + LINE_SEPARATOR;
         for (auto it = subEventQueues_[i].queue.begin(); it != subEventQueues_[i].queue.end(); ++it) {
             ++n;
-            queueInfo +=  "            No." + std::to_string(n) + " : " + (*it)->Dump();
+            //queueInfo +=  "            No." + std::to_string(n) + " : " + (*it)->Dump();
             ++total;
         }
         queueInfo +=  "              Total size of " + priority[i] + " events : " + std::to_string(n) + LINE_SEPARATOR;
@@ -547,7 +547,7 @@ void EventQueue::DumpQueueInfo(std::string& queueInfo)
     int n = 0;
     for (auto it = idleEvents_.begin(); it != idleEvents_.end(); ++it) {
         ++n;
-        queueInfo += "            No." + std::to_string(n) + " : " + (*it)->Dump();
+        //queueInfo += "            No." + std::to_string(n) + " : " + (*it)->Dump();
         ++total;
     }
     queueInfo += "              Total size of Idle events : " + std::to_string(n) + LINE_SEPARATOR;
