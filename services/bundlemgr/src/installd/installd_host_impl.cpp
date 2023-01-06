@@ -153,7 +153,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (bundleName.empty() || userid < 0 || uid < 0 || gid < 0) {
+    if (!InstalldOperator::CheckBundleNameIsValid(bundleName) || userid < 0 || uid < 0 || gid < 0) {
         APP_LOGE("Calling the function CreateBundleDataDir with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
@@ -220,7 +220,7 @@ ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, con
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (bundleName.empty() || userid < 0) {
+    if (!InstalldOperator::CheckBundleNameIsValid(bundleName) || userid < 0) {
         APP_LOGE("Calling the function CreateBundleDataDir with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
@@ -313,7 +313,7 @@ ErrCode InstalldHostImpl::GetBundleStats(
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (bundleName.empty()) {
+    if (!InstalldOperator::CheckBundleNameIsValid(bundleName)) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     std::string path = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
@@ -372,7 +372,7 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (dir.empty() || bundleName.empty()) {
+    if (dir.empty() || !InstalldOperator::CheckBundleNameIsValid(bundleName)) {
         APP_LOGE("Calling the function SetDirApl with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }

@@ -190,6 +190,8 @@ public:
 
     static bool CopyFiles(const std::string &sourceDir, const std::string &destinationDir);
 
+    static bool CheckBundleNameIsValid(const std::string &bundleName);
+
 private:
     static bool OpenHandle(void **handle);
 
