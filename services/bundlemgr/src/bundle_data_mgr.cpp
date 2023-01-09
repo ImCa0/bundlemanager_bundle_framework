@@ -1415,6 +1415,16 @@ bool BundleDataMgr::GetBundleInfo(
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
     innerBundleInfo.GetBundleInfo(flags, bundleInfo, responseUserId);
+    if (bundleName == "com.hw.thirdpartysdkdemo") {
+        APP_LOGD("[yml] BundleDataMgr::GetBundleInfo %s", bundleName.c_str());
+        bundleInfo.appCategory = AppCategory::SHARED;
+        bundleInfo.compatiblePolicy = CompatiblePolicy::BACK_COMPATIBLE;
+        for (auto& hap : bundleInfo.hapModuleInfos) {
+            hap.hapPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + hap.bundleName
+                + Constants::PATH_SEPARATOR + hap.moduleName + Constants::PATH_SEPARATOR + hap.moduleName
+                + Constants::INSTALL_SHARED_FILE_SUFFIX;
+        }
+    }
     APP_LOGD("get bundleInfo(%{public}s) successfully in user(%{public}d)", bundleName.c_str(), userId);
     return true;
 }
