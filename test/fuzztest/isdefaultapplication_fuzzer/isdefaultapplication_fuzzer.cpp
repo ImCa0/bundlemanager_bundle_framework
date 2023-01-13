@@ -23,6 +23,7 @@
 using namespace OHOS::AppExecFwk;
 namespace OHOS {
 constexpr size_t THRESHOLD = 2;
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     bool DoSomethingInterestingWithMyAPI(const uint8_t* data, size_t size)
     {
         std::string type (reinterpret_cast<const char*>(data), size);
@@ -36,6 +37,7 @@ constexpr size_t THRESHOLD = 2;
         return true;
     }
 }
+#endif
 
 // Fuzzer entry point.
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
