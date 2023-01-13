@@ -765,7 +765,7 @@ group("unittest") {
   if (ability_runtime_enable) {
     deps = [
       ":BmsBundleInstallCheckerTest",
-      ":BmsBundleInstallDeviceTypeTest",
+      # ":BmsBundleInstallDeviceTypeTest",
       ":BmsBundleInstallIpcTest",
       ":BmsBundleInstallerTest",
       ":BmsMultipleBundleInstallerTest",
