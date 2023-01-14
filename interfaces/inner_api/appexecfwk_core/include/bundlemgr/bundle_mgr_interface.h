@@ -912,6 +912,11 @@ public:
         return true;
     }
 
+    virtual bool VerifySystemApp(const std::string &permission)
+    {
+        return true;
+    }
+
     /**
      * @brief Obtains the dependent module names.
      *
