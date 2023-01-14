@@ -182,7 +182,7 @@ static ErrCode InnerGetBundleNameByUid(int32_t uid, std::string &bundleName)
         APP_LOGE("iBundleMgr is null");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    ErrCode ret = iBundleMgr->GetNameForUid(uid, bundleName);
+    ErrCode ret = iBundleMgr->GetNameForUidV9(uid, bundleName);
     APP_LOGD("GetNameForUid ErrCode : %{public}d", ret);
     return CommonFunc::ConvertErrCode(ret);
 }
@@ -549,7 +549,7 @@ static ErrCode InnerIsApplicationEnabled(const std::string &bundleName, bool &is
         APP_LOGE("CommonFunc::GetBundleMgr failed.");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    ErrCode ret = bundleMgr->IsApplicationEnabled(bundleName, isEnable);
+    ErrCode ret = bundleMgr->IsApplicationEnabledV9(bundleName, isEnable);
     return CommonFunc::ConvertErrCode(ret);
 }
 
@@ -571,7 +571,7 @@ static ErrCode InnerIsAbilityEnabled(const AbilityInfo &abilityInfo, bool &isEna
         APP_LOGE("CommonFunc::GetBundleMgr failed.");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    ErrCode ret = bundleMgr->IsAbilityEnabled(abilityInfo, isEnable);
+    ErrCode ret = bundleMgr->IsAbilityEnabledV9(abilityInfo, isEnable);
     return CommonFunc::ConvertErrCode(ret);
 }
 
@@ -583,7 +583,7 @@ static ErrCode InnerGetAbilityLabel(const std::string &bundleName, const std::st
         APP_LOGE("CommonFunc::GetBundleMgr failed.");
         return ERROR_SYSTEM_ABILITY_NOT_FOUND;
     }
-    ErrCode ret = bundleMgr->GetAbilityLabel(bundleName, moduleName, abilityName, abilityLabel);
+    ErrCode ret = bundleMgr->GetAbilityLabelV9(bundleName, moduleName, abilityName, abilityLabel);
     return CommonFunc::ConvertErrCode(ret);
 }
 
@@ -1599,7 +1599,7 @@ static ErrCode InnerGetLaunchWantForBundleExec(
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
 
-    ErrCode result = iBundleMgr->GetLaunchWantForBundle(bundleName, want, userId);
+    ErrCode result = iBundleMgr->GetLaunchWantForBundleV9(bundleName, want, userId);
     if (result != ERR_OK) {
         APP_LOGE("GetLaunchWantForBundle call error");
     }
@@ -2397,6 +2397,17 @@ static ErrCode InnerGetBundleInfo(const std::string &bundleName, int32_t flags,
     return CommonFunc::ConvertErrCode(ret);
 }
 
+static ErrCode InnerGetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode ret = iBundleMgr->GetBundleInfoForSelf(flags, bundleInfo);
+    return CommonFunc::ConvertErrCode(ret);
+}
+
 static void ProcessBundleInfos(
     napi_env env, napi_value result, const std::vector<BundleInfo> &bundleInfos, int32_t flags)
 {
@@ -2492,6 +2503,19 @@ void GetBundleInfoExec(napi_env env, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         asyncCallbackInfo->err = InnerGetBundleInfo(asyncCallbackInfo->bundleName,
             asyncCallbackInfo->flags, asyncCallbackInfo->userId, asyncCallbackInfo->bundleInfo);
+    }
+}
+
+void GetBundleInfoForSelfExec(napi_env env, void *data)
+{
+    BundleInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<BundleInfoCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        asyncCallbackInfo->err = InnerGetBundleInfoForSelf(
+            asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfo);
     }
 }
 
@@ -2658,19 +2682,8 @@ napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info)
             return nullptr;
         }
     }
-    asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    auto iBundleMgr = CommonFunc::GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("iBundleMgr is null");
-        return nullptr;
-    }
-    bool ret = iBundleMgr->GetBundleNameForUid(IPCSkeleton::GetCallingUid(), asyncCallbackInfo->bundleName);
-    if (!ret) {
-        APP_LOGE("GetBundleNameForUid failed");
-        asyncCallbackInfo->err = ERROR_BUNDLE_NOT_EXIST;
-    }
     auto promise = CommonFunc::AsyncCallNativeMethod<BundleInfoCallbackInfo>(
-        env, asyncCallbackInfo, "GetBundleInfoForSelf", GetBundleInfoExec, GetBundleInfoComplete);
+        env, asyncCallbackInfo, "GetBundleInfoForSelf", GetBundleInfoForSelfExec, GetBundleInfoComplete);
     callbackPtr.release();
     APP_LOGD("call GetBundleInfoForSelf done.");
     return promise;

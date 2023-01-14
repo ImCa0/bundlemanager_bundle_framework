@@ -372,6 +372,30 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     return ERR_OK;
 }
 
+ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to get bundle info for self");
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundleInfoForSelf due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to GetBundleInfoForSelf due to write flag fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    auto res = GetParcelableInfoWithErrCode<BundleInfo>(
+        IBundleMgr::Message::GET_BUNDLE_INFO_FOR_SELF, data, bundleInfo);
+    if (res != ERR_OK) {
+        APP_LOGE("fail to GetBundleInfoForSelf from server, error code: %{public}d", res);
+        return res;
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrProxy::GetBundlePackInfo(
     const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo, int32_t userId)
 {
@@ -648,6 +672,34 @@ ErrCode BundleMgrProxy::GetNameForUid(const int uid, std::string &name)
 
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::GET_NAME_FOR_UID, data, reply)) {
+        APP_LOGE("fail to GetNameForUid from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply errCode : %{public}d", ret);
+        return ret;
+    }
+    name = reply.ReadString();
+    return ERR_OK;
+}
+
+ErrCode BundleMgrProxy::GetNameForUidV9(const int uid, std::string &name)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to GetNameForUid of %{public}d", uid);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetNameForUid due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(uid)) {
+        APP_LOGE("fail to GetNameForUid due to write uid fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::GET_NAME_FOR_UID_V9, data, reply)) {
         APP_LOGE("fail to GetNameForUid from server");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -1155,6 +1207,44 @@ ErrCode BundleMgrProxy::GetAbilityLabel(const std::string &bundleName, const std
     return ERR_OK;
 }
 
+ErrCode BundleMgrProxy::GetAbilityLabelV9(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, std::string &label)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("begin to GetAbilityLabel of %{public}s", bundleName.c_str());
+    if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
+        APP_LOGE("fail to GetAbilityLabel due to params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetAbilityLabel due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetAbilityLabel due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(moduleName)) {
+        APP_LOGE("fail to GetAbilityLabel due to write moduleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(abilityName)) {
+        APP_LOGE("fail to GetAbilityLabel due to write abilityName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::GET_ABILITY_LABEL_WITH_MODULE_NAME_V9, data, reply)) {
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    int32_t errCode = reply.ReadInt32();
+    if (errCode != ERR_OK) {
+        return errCode;
+    }
+    label = reply.ReadString();
+    return ERR_OK;
+}
+
 bool BundleMgrProxy::GetBundleArchiveInfo(const std::string &hapFilePath, const BundleFlag flag, BundleInfo &bundleInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -1324,6 +1414,35 @@ ErrCode BundleMgrProxy::GetLaunchWantForBundle(const std::string &bundleName, Wa
 
     return GetParcelableInfoWithErrCode<Want>(
         IBundleMgr::Message::GET_LAUNCH_WANT_FOR_BUNDLE, data, want);
+}
+
+ErrCode BundleMgrProxy::GetLaunchWantForBundleV9(const std::string &bundleName, Want &want, int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to GetLaunchWantForBundle of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetHapModuleInfo due to params empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetLaunchWantForBundle due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetLaunchWantForBundle due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetLaunchWantForBundle due to write userId fail");
+        return false;
+    }
+
+    return GetParcelableInfoWithErrCode<Want>(
+        IBundleMgr::Message::GET_LAUNCH_WANT_FOR_BUNDLE_V9, data, want);
 }
 
 int BundleMgrProxy::CheckPublicKeys(const std::string &firstBundleName, const std::string &secondBundleName)
@@ -1862,6 +1981,36 @@ ErrCode BundleMgrProxy::IsApplicationEnabled(const std::string &bundleName, bool
     return NO_ERROR;
 }
 
+ErrCode BundleMgrProxy::IsApplicationEnabledV9(const std::string &bundleName, bool &isEnable)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to IsApplicationEnabled of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("fail to IsApplicationEnabled due to params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to IsApplicationEnabled due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to IsApplicationEnabled due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::IS_APPLICATION_ENABLED_V9, data, reply)) {
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    int32_t ret = reply.ReadInt32();
+    if (ret != NO_ERROR) {
+        return ret;
+    }
+    isEnable = reply.ReadBool();
+    return NO_ERROR;
+}
+
 ErrCode BundleMgrProxy::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -1914,6 +2063,35 @@ ErrCode BundleMgrProxy::IsAbilityEnabled(const AbilityInfo &abilityInfo, bool &i
     }
     MessageParcel reply;
     if (!SendTransactCmd(IBundleMgr::Message::IS_ABILITY_ENABLED, data, reply)) {
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    int32_t ret = reply.ReadInt32();
+    if (ret != NO_ERROR) {
+        return ret;
+    }
+    isEnable = reply.ReadBool();
+    return NO_ERROR;
+}
+
+ErrCode BundleMgrProxy::IsAbilityEnabledV9(const AbilityInfo &abilityInfo, bool &isEnable)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to IsAbilityEnabled of %{public}s", abilityInfo.name.c_str());
+    if (abilityInfo.bundleName.empty() || abilityInfo.name.empty()) {
+        APP_LOGE("fail to IsAbilityEnabled due to params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to IsAbilityEnabled due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteParcelable(&abilityInfo)) {
+        APP_LOGE("fail to IsAbilityEnabled due to write abilityInfo fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(IBundleMgr::Message::IS_ABILITY_ENABLED_V9, data, reply)) {
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
     int32_t ret = reply.ReadInt32();
