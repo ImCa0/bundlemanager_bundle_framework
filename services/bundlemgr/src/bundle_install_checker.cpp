@@ -306,7 +306,7 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
                 continue;
             }
 
-            std::string bundleName = 
+            std::string bundleName =
                 dependency.bundleName.empty() ? info.second.GetBundleName() : dependency.bundleName;
             isModuleExist = FindModuleInInstallingPackage(dependency.moduleName, bundleName, infos);
             if (!isModuleExist) {
@@ -901,6 +901,8 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
         applicationInfo.process = applicationInfo.bundleName;
     }
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    auto bundleName = applicationInfo.name;
+    SaveAppPrivilegeCapability(bundleName, appPrivilegeCapability);
     BundleInfo bundleInfo = innerBundleInfo.GetBaseBundleInfo();
     // process ability
     auto &abilityInfos = innerBundleInfo.FetchAbilityInfos();
@@ -983,6 +985,21 @@ ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, In
         }
     }
     return ERR_OK;
+}
+
+void BundleInstallChecker::SaveAppPrivilegeCapability(
+    std::string bundleName, const AppPrivilegeCapability &appPrivilegeCapability)
+{
+    PreInstallBundleInfo info;
+    info.SetBundleName(bundleName);
+    info.SetAppPrivilegeCapability(appPrivilegeCapability);
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return;
+    }
+    APP_LOGE("bundleName(%{public}s): %{public}s", bundleName.c_str(), appPrivilegeCapability.ToString().c_str());
+    dataMgr->SavePreInstallBundleInfo(bundleName, info);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

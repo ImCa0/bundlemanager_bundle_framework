@@ -1039,6 +1039,10 @@ bool BundleMgrHostImpl::DumpInfos(
             ret = DumpShortcutInfo(bundleName, userId, result);
             break;
         }
+        case DumpFlag::DUMP_PRIVILEGE: {
+            ret = DumpPrivilege(result);
+            break;
+        }
         default:
             APP_LOGE("dump flag error");
             return false;
@@ -1159,6 +1163,21 @@ bool BundleMgrHostImpl::DumpShortcutInfo(
     }
     APP_LOGD("DumpShortcutInfo success with bundleName %{public}s", bundleName.c_str());
     return true;
+}
+
+bool BundleMgrHostImpl::DumpPrivilege(std::string &result)
+{
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return false;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->DumpPrivilege(result);
 }
 
 ErrCode BundleMgrHostImpl::IsModuleRemovable(const std::string &bundleName, const std::string &moduleName,

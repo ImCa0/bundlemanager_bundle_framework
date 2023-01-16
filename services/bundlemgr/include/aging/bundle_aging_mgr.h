@@ -59,7 +59,7 @@ private:
     bool QueryBundleStatsInfoByInterval(std::vector<DeviceUsageStats::BundleActivePackageStats> &results);
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     bool running_ = false;
     AgingHandlerChain chain_;
     AgingRequest request_;

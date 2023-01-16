@@ -29,7 +29,7 @@ struct AppPrivilegeCapability {
     bool hideDesktopIcon = false;
     bool formVisibleNotify = false;
 
-    std::string ToString()
+    std::string ToString() const
     {
         return "[ allowMultiProcess = " + BundleUtil::GetBoolStrVal(allowMultiProcess)
             + ", allowQueryPriority = " + BundleUtil::GetBoolStrVal(allowQueryPriority)

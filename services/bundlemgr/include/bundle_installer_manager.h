@@ -117,7 +117,7 @@ private:
     void AddTask(const ThreadPoolTask &task);
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     // map key will use timestamp.
     std::unordered_map<int64_t, std::shared_ptr<BundleInstaller>> installers_;
 

@@ -787,6 +787,7 @@ public:
 
     void NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const;
 
+    bool DumpPrivilege(std::string& privilegeInfos);
     const std::map<std::string, InnerBundleInfo> &GetAllInnerbundleInfos() const
     {
         std::lock_guard<std::mutex> lock(bundleInfoMutex_);

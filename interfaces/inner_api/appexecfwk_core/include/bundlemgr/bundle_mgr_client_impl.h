@@ -79,7 +79,7 @@ private:
     bool TransformFileToJsonString(const std::string &resPath, std::string &profile) const;
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     sptr<IBundleMgr> bundleMgr_;
     sptr<IBundleInstaller> bundleInstaller_;
     sptr<IRemoteObject::DeathRecipient> deathRecipient_ = nullptr;

@@ -30,7 +30,7 @@ public:
     void Clean();
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     std::condition_variable cv_;
     std::string waiting_message_;
     std::vector<std::string> complete_message_;

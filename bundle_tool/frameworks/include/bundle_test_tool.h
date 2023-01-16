@@ -59,9 +59,10 @@ private:
     ErrCode RunAsSwitchQuickFix();
     ErrCode RunAsDeleteQuickFix();
     ErrCode RunAsSetDebugMode();
+    ErrCode RunAsDumpPrivilege();
 
     std::condition_variable cv_;
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     bool dataReady_ {false};
 
     sptr<IBundleMgr> bundleMgrProxy_;
@@ -105,6 +106,7 @@ private:
     ErrCode DeleteQuickFix(const std::string &bundleName, std::shared_ptr<QuickFixResult> &quickFixRes);
     ErrCode GetQuickFixPath(int32_t index, std::vector<std::string>& quickFixPaths) const;
     ErrCode SetDebugMode(int32_t debugMode);
+    ErrCode DumpPrivilege(std::string &result);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

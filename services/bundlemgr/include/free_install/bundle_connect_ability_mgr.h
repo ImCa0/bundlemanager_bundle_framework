@@ -232,8 +232,8 @@ private:
 
     mutable std::atomic<int> transactId_ = 0;
     std::condition_variable cv_;
-    std::mutex mapMutex_;
-    std::mutex mutex_;
+    mutable std::mutex mapMutex_;
+    mutable std::mutex mutex_;
     sptr<ServiceCenterConnection> serviceCenterConnection_;
     std::map<std::string, FreeInstallParams> freeInstallParamsMap_;
     sptr<IRemoteObject> serviceCenterRemoteObject_;
