@@ -49,7 +49,6 @@ group("unittest") {
       "unittest/bms_bundle_app_control_test:unittest",
       "unittest/bms_bundle_crowdtesting_test:unittest",
       "unittest/bms_bundle_data_storage_test:unittest",
-      "unittest/bms_bundle_default_app_test:unittest",
       "unittest/bms_bundle_dependencies_test:unittest",
       "unittest/bms_bundle_free_install_test:unittest",
       "unittest/bms_bundle_hap_verify_test:unittest",
@@ -77,5 +76,10 @@ group("unittest") {
       "unittest/bms_service_startup_test:unittest",
       "unittest/bms_syscap_tool_test:unittest",
     ]
+    if (bundle_framework_default_app) {
+      deps += [
+      "unittest/bms_bundle_default_app_test:unittest",
+    ]
+  }
   }
 }
