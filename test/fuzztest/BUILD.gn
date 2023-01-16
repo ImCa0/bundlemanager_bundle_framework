@@ -11,6 +11,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("../../services/bundlemgr/appexecfwk_bundlemgr.gni")
+
 group("fuzztest") {
   testonly = true
   deps = []
@@ -20,12 +22,8 @@ group("fuzztest") {
     "abilityinfofromjson_fuzzer:AbilityInfoFromJsonFuzzTest",
     "abilityinfomarshalling_fuzzer:AbilityInfoMarshallingFuzzTest",
     "abilityinfounmarshalling_fuzzer:AbilityInfoUnmarshallingFuzzTest",
-    "addappInstallcontrolrule_fuzzer:AddAppInstallControlRuleFuzzTest",
-    "addapprunningcontrolrule_fuzzer:AddAppRunningControlRuleFuzzTest",
     "applicationinfo_fuzzer:ApplicationInfoFuzzTest",
     "applicationinfofromjson_fuzzer:ApplicationInfoFromJsonFuzzTest",
-    "apprunningcontrolrule_fuzzer:AppRunningControlRuleFuzzTest",
-    "apprunningcontrolruleresult_fuzzer:AppRunningControlRuleResultFuzzTest",
     "bundlefileutil_fuzzer:BundleFileUtilFuzzTest",
     "bundleinfo_fuzzer:BundleInfoFuzzTest",
     "bundleinfofromjson_fuzzer:BundleInfoFromJsonFuzzTest",
@@ -45,9 +43,6 @@ group("fuzztest") {
     "compatibleabilityinfo_fuzzer:CompatibleAbilityInfoFuzzTest",
     "compatibleapplicationinfo_fuzzer:CompatibleApplicationInfoFuzzTest",
     "copyfiles_fuzzer:CopyFilesFuzzTest",
-    "deleteappinstallcontrolrule_fuzzer:DeleteAppInstallControlRuleFuzzTest",
-    "deleteapprunningcontrolrule_fuzzer:DeleteAppRunningControlRuleFuzzTest",
-    "deletedisposedstatus_fuzzer:DeleteDisposedStatusFuzzTest",
     "deletequickfix_fuzzer:DeleteQuickFixFuzzTest",
     "deployquickfix_fuzzer:DeployQuickFixFuzzTest",
     "elementname_fuzzer:ElementNameFuzzTest",
@@ -56,10 +51,8 @@ group("fuzztest") {
     "getabilitylabel_fuzzer:GetAbilityLabelFuzzTest",
     "getaccessibleappcodepaths_fuzzer:GetAccessibleAppCodePathsFuzzTest",
     "getappidbybundlename_fuzzer:GetAppIdByBundleNameFuzzTest",
-    "getappinstallcontrolrule_fuzzer:GetAppInstallControlRuleFuzzTest",
     "getapplicationinfo_fuzzer:GetApplicationInfoFuzzTest",
     "getapplicationinfos_fuzzer:GetApplicationInfosFuzzTest",
-    "getapprunningcontrolrule_fuzzer:GetAppRunningControlRuleFuzzTest",
     "getapptype_fuzzer:GetAppTypeFuzzTest",
     "getbundleInfosbymetadata_fuzzer:GetBundleInfosByMetaDataFuzzTest",
     "getbundlearchiveinfo_fuzzer:GetBundleArchiveInfoFuzzTest",
@@ -71,7 +64,6 @@ group("fuzztest") {
     "getbundlepackinfo_fuzzer:GetBundlePackInfoFuzzTest",
     "getbundlesforuid_fuzzer:GetBundlesForUidFuzzTest",
     "getdefaultapplication_fuzzer:GetDefaultApplicationFuzzTest",
-    "getdisposedstatus_fuzzer:GetDisposedStatusFuzzTest",
     "gethapmoduleinfo_fuzzer:GetHapModuleInfoFuzzTest",
     "getlaunchwantforbundle_fuzzer:GetLaunchWantForBundleFuzzTest",
     "getnameforuid_fuzzer:GetNameForUidFuzzTest",
@@ -97,10 +89,24 @@ group("fuzztest") {
     "remoteabilityinfo_fuzzer:RemoteAbilityInfoFuzzTest",
     "resetdefaultapplication_fuzzer:ResetDefaultApplicationFuzzTest",
     "setdefaultapplication_fuzzer:SetDefaultApplicationFuzzTest",
-    "setdisposedstatus_fuzzer:SetDisposedStatusFuzzTest",
     "shortcutinfo_fuzzer:ShortcutInfoFuzzTest",
     "switchquickfix_fuzzer:SwitchQuickFixFuzzTest",
     "upgradeatomicservice_fuzzer:UpgradeAtomicServiceFuzzTest",
     "verifycallingpermission_fuzzer:VerifyCallingPermissionFuzzTest",
   ]
+  if (bundle_framework_app_control) {
+    deps += [
+      "addappInstallcontrolrule_fuzzer:AddAppInstallControlRuleFuzzTest",
+      "addapprunningcontrolrule_fuzzer:AddAppRunningControlRuleFuzzTest",
+      "apprunningcontrolrule_fuzzer:AppRunningControlRuleFuzzTest",
+      "apprunningcontrolruleresult_fuzzer:AppRunningControlRuleResultFuzzTest",
+      "deleteappinstallcontrolrule_fuzzer:DeleteAppInstallControlRuleFuzzTest",
+      "deleteapprunningcontrolrule_fuzzer:DeleteAppRunningControlRuleFuzzTest",
+      "deletedisposedstatus_fuzzer:DeleteDisposedStatusFuzzTest",
+      "getappinstallcontrolrule_fuzzer:GetAppInstallControlRuleFuzzTest",
+      "getapprunningcontrolrule_fuzzer:GetAppRunningControlRuleFuzzTest",
+      "getdisposedstatus_fuzzer:GetDisposedStatusFuzzTest",
+      "setdisposedstatus_fuzzer:SetDisposedStatusFuzzTest",
+    ]
+  }
 }
