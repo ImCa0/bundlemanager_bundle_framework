@@ -6565,7 +6565,9 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
     NativeValue* lastParam = UnwarpQueryAbilityInfoParams(engine, info, userId, errCode);
 
     std::shared_ptr<JsQueryAbilityInfo> queryAbilityInfo = std::make_shared<JsQueryAbilityInfo>();
-    auto execute = [want, bundleFlags, userId, info = queryAbilityInfo, &engine] () {
+    auto iBundleMgr = GetBundleMgr();
+    
+    auto execute = [want, bundleFlags, userId, info = queryAbilityInfo, bundleMgr = iBundleMgr, &engine] () {
         {
             std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
             auto env = reinterpret_cast<napi_env>(&engine);
@@ -6577,27 +6579,39 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
                 return;
             }
         }
-        auto iBundleMgr = GetBundleMgr();
-        if (iBundleMgr == nullptr) {
+        if (bundleMgr == nullptr) {
             APP_LOGE("can not get iBundleMgr");
             info->ret = false;
             return;
         }
-        info->ret = iBundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
+        info->ret = bundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
     };
 
-    AsyncTask::CompleteCallback complete = [obj = this, want, bundleFlags, userId, errCode, info = queryAbilityInfo]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
+    AsyncTask::CompleteCallback complete = [obj = this, want, bundleFlags, userId, errCode, info = queryAbilityInfo,
+        bundleMgr = iBundleMgr] (NativeEngine &engine, AsyncTask &task, int32_t status) {
             std::string queryAbilityInfosErrData;
             auto env = reinterpret_cast<napi_env>(&engine);
-            if (info->getCache) {
-                NativeValue *cacheAbilityInfos;
-                auto item = nativeAbilityInfoCache.find(Query(want.ToString(),
-                    QUERY_ABILITY_BY_WANT, bundleFlags, userId, env));
-                cacheAbilityInfos  = item->second->Get();
-                APP_LOGD("has cache,no need to query from host");
-                task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), cacheAbilityInfos);
-                return;
+            {
+                std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
+                if (info->getCache) {
+                    NativeValue *cacheAbilityInfos;
+                    auto item = nativeAbilityInfoCache.find(Query(want.ToString(),
+                        QUERY_ABILITY_BY_WANT, bundleFlags, userId, env));
+                    if (item == nativeAbilityInfoCache.end()) {
+                        APP_LOGD("has cache,no need to query from host");
+                        if (bundleMgr == nullptr) {
+                            APP_LOGE("can not get iBundleMgr");
+                            info->ret = false;
+                            return;
+                        }
+                        info->ret = bundleMgr->QueryAbilityInfos(want, bundleFlags, userId, info->abilityInfos);
+                    } else {
+                        cacheAbilityInfos  = item->second->Get();
+                        APP_LOGD("has cache,no need to query from host");
+                        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), cacheAbilityInfos);
+                        return;
+                    }
+                }
             }
             if (errCode != ERR_OK) {
                 queryAbilityInfosErrData = "type mismatch";
