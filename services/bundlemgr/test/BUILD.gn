@@ -77,9 +77,7 @@ group("unittest") {
       "unittest/bms_syscap_tool_test:unittest",
     ]
     if (bundle_framework_default_app) {
-      deps += [
-      "unittest/bms_bundle_default_app_test:unittest",
-    ]
-  }
+      deps += [ "unittest/bms_bundle_default_app_test:unittest" ]
+    }
   }
 }
