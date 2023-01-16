@@ -95,8 +95,6 @@ group("fuzztest") {
     "queryallabilityinfos_fuzzer:QueryAllAbilityInfosFuzzTest",
     "querykeepalivebundleinfos_fuzzer:QueryKeepAliveBundleInfosFuzzTest",
     "remoteabilityinfo_fuzzer:RemoteAbilityInfoFuzzTest",
-    "resetdefaultapplication_fuzzer:ResetDefaultApplicationFuzzTest",
-    "setdefaultapplication_fuzzer:SetDefaultApplicationFuzzTest",
     "setdisposedstatus_fuzzer:SetDisposedStatusFuzzTest",
     "shortcutinfo_fuzzer:ShortcutInfoFuzzTest",
     "switchquickfix_fuzzer:SwitchQuickFixFuzzTest",
@@ -108,6 +106,8 @@ group("fuzztest") {
       deps += [
       "getdefaultapplication_fuzzer:GetDefaultApplicationFuzzTest",
       "isdefaultapplication_fuzzer:IsDefaultApplicationFuzzTest",
+      "setdefaultapplication_fuzzer:SetDefaultApplicationFuzzTest",
+      "resetdefaultapplication_fuzzer:ResetDefaultApplicationFuzzTest",
       ]
     }
   }
