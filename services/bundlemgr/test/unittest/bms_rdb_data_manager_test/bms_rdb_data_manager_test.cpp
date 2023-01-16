@@ -281,6 +281,7 @@ HWTEST_F(BmsRdbDataManagerTest, DefaultAppRdb_0100, Function | SmallTest | Level
 #endif
 }
 
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 /**
  * @tc.number: DefaultAppRdb_0200
  * @tc.name: save get and delete
@@ -316,4 +317,5 @@ HWTEST_F(BmsRdbDataManagerTest, DefaultAppRdb_0300, Function | SmallTest | Level
     bool ret = defaultAppRdb.SetDefaultApplicationInfo(Constants::INVALID_UID, "", element);
     EXPECT_FALSE(ret);
 }
+#endif
 }  // namespace
