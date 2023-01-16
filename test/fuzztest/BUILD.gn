@@ -64,7 +64,6 @@ group("fuzztest") {
     "getbundlepackinfo_fuzzer:GetBundlePackInfoFuzzTest",
     "getbundlesforuid_fuzzer:GetBundlesForUidFuzzTest",
     "getdefaultapplication_fuzzer:GetDefaultApplicationFuzzTest",
-    "getdisposedstatus_fuzzer:GetDisposedStatusFuzzTest",
     "gethapmoduleinfo_fuzzer:GetHapModuleInfoFuzzTest",
     "getlaunchwantforbundle_fuzzer:GetLaunchWantForBundleFuzzTest",
     "getnameforuid_fuzzer:GetNameForUidFuzzTest",
@@ -90,7 +89,6 @@ group("fuzztest") {
     "remoteabilityinfo_fuzzer:RemoteAbilityInfoFuzzTest",
     "resetdefaultapplication_fuzzer:ResetDefaultApplicationFuzzTest",
     "setdefaultapplication_fuzzer:SetDefaultApplicationFuzzTest",
-    "setdisposedstatus_fuzzer:SetDisposedStatusFuzzTest",
     "shortcutinfo_fuzzer:ShortcutInfoFuzzTest",
     "switchquickfix_fuzzer:SwitchQuickFixFuzzTest",
     "upgradeatomicservice_fuzzer:UpgradeAtomicServiceFuzzTest",
@@ -107,6 +105,8 @@ group("fuzztest") {
       "deletedisposedstatus_fuzzer:DeleteDisposedStatusFuzzTest",
       "getappinstallcontrolrule_fuzzer:GetAppInstallControlRuleFuzzTest",
       "getapprunningcontrolrule_fuzzer:GetAppRunningControlRuleFuzzTest",
+      "getdisposedstatus_fuzzer:GetDisposedStatusFuzzTest",
+      "setdisposedstatus_fuzzer:SetDisposedStatusFuzzTest",
     ]
   }
 }
