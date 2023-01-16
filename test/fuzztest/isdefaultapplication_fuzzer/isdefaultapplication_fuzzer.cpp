@@ -22,7 +22,6 @@
 
 using namespace OHOS::AppExecFwk;
 namespace OHOS {
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 constexpr size_t THRESHOLD = 2;
     bool DoSomethingInterestingWithMyAPI(const uint8_t* data, size_t size)
     {
@@ -36,15 +35,12 @@ constexpr size_t THRESHOLD = 2;
         defaultApp.IsDefaultApplication(type, isDefaultApp);
         return true;
     }
-#endif
 }
 
 // Fuzzer entry point.
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
-#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     // Run your code on data.
     OHOS::DoSomethingInterestingWithMyAPI(data, size);
-#endif
     return 0;
 }
