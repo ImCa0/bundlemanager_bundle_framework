@@ -73,12 +73,14 @@ group("unittest") {
       "unittest/bms_syscap_tool_test:unittest",
     ]
     if (bundle_framework_quick_fix) {
-      "unittest/bms_bundle_quick_fix_boot_scanner_test:unittest",
-      "unittest/bms_bundle_quick_fix_deleter_test:unittest",
-      "unittest/bms_bundle_quick_fix_manager_test:unittest",
-      "unittest/bms_bundle_quick_fix_query_test:unittest",
-      "unittest/bms_bundle_quick_fix_switcher_test:unittest",
-      "unittest/bms_bundle_quick_fix_test:unittest",
+        deps += [
+            "unittest/bms_bundle_quick_fix_boot_scanner_test:unittest",
+            "unittest/bms_bundle_quick_fix_deleter_test:unittest",
+            "unittest/bms_bundle_quick_fix_manager_test:unittest",
+            "unittest/bms_bundle_quick_fix_query_test:unittest",
+            "unittest/bms_bundle_quick_fix_switcher_test:unittest",
+            "unittest/bms_bundle_quick_fix_test:unittest",
+        ]
     }
   }
 }
