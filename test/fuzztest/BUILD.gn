@@ -70,7 +70,6 @@ group("fuzztest") {
     "getbundlenameforuid_fuzzer:GetBundleNameForUidFuzzTest",
     "getbundlepackinfo_fuzzer:GetBundlePackInfoFuzzTest",
     "getbundlesforuid_fuzzer:GetBundlesForUidFuzzTest",
-    "getdefaultapplication_fuzzer:GetDefaultApplicationFuzzTest",
     "getdisposedstatus_fuzzer:GetDisposedStatusFuzzTest",
     "gethapmoduleinfo_fuzzer:GetHapModuleInfoFuzzTest",
     "getlaunchwantforbundle_fuzzer:GetLaunchWantForBundleFuzzTest",
@@ -82,7 +81,6 @@ group("fuzztest") {
     "hassystemcapability_fuzzer:HasSystemCapabilityFuzzTest",
     "installparam_fuzzer:InstallParamFuzzTest",
     "installparamunmarshalling_fuzzer:InstallParamUnmarshallingFuzzTest",
-    "isdefaultapplication_fuzzer:IsDefaultApplicationFuzzTest",
     "launcherservice_fuzzer:LauncherServiceFuzzTest",
     "moduleinfo_fuzzer:ModuleInfoFuzzTest",
     "moduleusagerecord_fuzzer:ModuleUsageRecordFuzzTest",
@@ -103,4 +101,11 @@ group("fuzztest") {
     "upgradeatomicservice_fuzzer:UpgradeAtomicServiceFuzzTest",
     "verifycallingpermission_fuzzer:VerifyCallingPermissionFuzzTest",
   ]
-}
+
+  if (bundle_framework_default_app) {
+      deps += [
+      "getdefaultapplication_fuzzer:GetDefaultApplicationFuzzTest",
+      "isdefaultapplication_fuzzer:IsDefaultApplicationFuzzTest",
+      ]
+    }
+  }
