@@ -46,7 +46,6 @@ group("fuzztest") {
     "compatibleapplicationinfo_fuzzer:CompatibleApplicationInfoFuzzTest",
     "copyfiles_fuzzer:CopyFilesFuzzTest",
     
-    "deletedisposedstatus_fuzzer:DeleteDisposedStatusFuzzTest",
     "deletequickfix_fuzzer:DeleteQuickFixFuzzTest",
     "deployquickfix_fuzzer:DeployQuickFixFuzzTest",
     "elementname_fuzzer:ElementNameFuzzTest",
@@ -111,6 +110,7 @@ group("fuzztest") {
       "deleteapprunningcontrolrule_fuzzer:DeleteAppRunningControlRuleFuzzTest",
       "getappinstallcontrolrule_fuzzer:GetAppInstallControlRuleFuzzTest",
       "getapprunningcontrolrule_fuzzer:GetAppRunningControlRuleFuzzTest",
+      "deletedisposedstatus_fuzzer:DeleteDisposedStatusFuzzTest",
     ]
   }
 }
