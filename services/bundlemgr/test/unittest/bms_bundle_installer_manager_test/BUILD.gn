@@ -54,7 +54,7 @@ ohos_unittest("BmsBundleInstallerManagerTest") {
 
   configs = [
     "${services_path}/bundlemgr/test:bundlemgr_test_config",
-    "//base/notification/eventhandler/frameworks/eventhandler:libeventhandler_config",
+    "../../../../../../../../base/notification/eventhandler/frameworks/eventhandler:libeventhandler_config",
   ]
   cflags = []
   if (target_cpu == "arm") {
@@ -66,10 +66,8 @@ ohos_unittest("BmsBundleInstallerManagerTest") {
   ]
 
   if (bundle_framework_graphics) {
-    include_dirs += [
-      "//foundation/multimedia/image_framework/interfaces/innerkits/include",
-    ]
-    deps += [ "//foundation/multimedia/image_framework/interfaces/innerkits:image_native" ]
+    include_dirs += [ "../../../../../../../../foundation/multimedia/image_framework/interfaces/innerkits/include" ]
+    deps += [ "../../../../../../../../foundation/multimedia/image_framework/interfaces/innerkits:image_native" ]
   }
 
   deps += bundle_install_deps
