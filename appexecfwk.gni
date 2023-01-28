@@ -40,10 +40,10 @@ declare_args() {
   bundle_framework_graphics = false
   bundle_framework_free_install = false
   bundle_framework_default_app = false
-  bundle_framework_launcher = true
+  bundle_framework_launcher = false
   bundle_framework_sandbox_app = false
   bundle_framework_quick_fix = true
-  bundle_framework_app_control = true
+  bundle_framework_app_control = false
   distributed_bundle_framework = false
 
   ability_runtime_enable = true
