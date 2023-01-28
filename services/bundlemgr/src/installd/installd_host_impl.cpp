@@ -34,6 +34,7 @@
 #endif // WITH_SELINUX
 #include "installd/installd_operator.h"
 #include "installd/installd_permission_mgr.h"
+#include "installd/installd_quota_utils.h"
 #include "parameters.h"
 
 namespace OHOS {
@@ -210,6 +211,14 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
         }
     }
     CreateBackupExtHomeDir(bundleName, userid, uid);
+
+    const auto el = Constants::BUNDLE_EL[1];
+    std::string bundleDataDir = GetBundleDataDir(el, userid) + Constants::BASE;
+    bundleDataDir += bundleName;
+    APP_LOGW("luc,000 CreateBundleDataDir, start quota, InstalldQuotaUtils::PrepareBundleDirQuota(bundleDataDir:%{public}s, uid=%{public}d, true)", bundleDataDir.c_str(), uid);
+    (void)InstalldQuotaUtils::PrepareBundleDirQuota(bundleName, uid, bundleDataDir);
+    APP_LOGI("luc,999 CreateBundledatadir PrepareBundleDirQuota ok over");
+
     return ERR_OK;
 }
 
