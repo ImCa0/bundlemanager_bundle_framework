@@ -41,6 +41,12 @@ const std::map<std::string, FormType> formTypeMap = {
     {"JS", FormType::JS},
     {"eTS", FormType::ETS}
 };
+
+const std::map<std::string, FormContinuableType> formContinuableTypeMap = {
+    {"shared", FormContinuableType::SHARED},
+    {"coordinated", FormContinuableType::COORDINATED}
+};
+
 struct Window {
     int32_t designWidth = 720;
     bool autoDesignWidth = false;
@@ -67,6 +73,8 @@ struct ExtensionFormProfileInfo {
     std::string defaultDimension;
     std::vector<std::string> supportDimensions {};
     std::vector<Metadata> metadata {};
+    std::string previewImage;
+    std::string continuableType;
 };
 
 struct ExtensionFormProfileInfoVec {
@@ -238,6 +246,22 @@ void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfo &exten
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ExtensionFormProfileReader::PREVIEWIMAGE,
+        extensionFormProfileInfo.previewImage,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ExtensionFormProfileReader::CONTINUABLETYPE,
+        extensionFormProfileInfo.continuableType,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfoVec &infos)
@@ -335,6 +359,14 @@ bool TransformToExtensionFormInfo(const ExtensionFormProfileInfo &form, Extensio
         customizeData.name = data.name;
         customizeData.value = data.value;
         info.metadata.emplace_back(customizeData);
+    }
+
+    if (info.isDefault) {
+        info.previewImage = form.previewImage;
+    }
+    auto continuableType = formContinuableTypeMap.find(form.continuableType);
+    if (continuableType != formContinuableTypeMap.end()) {
+        info.continuableType = continuableType->second;
     }
     return true;
 }

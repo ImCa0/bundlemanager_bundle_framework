@@ -44,6 +44,8 @@ const std::string SUPPORT_DIMENSIONS = "supportDimensions";
 const std::string METADATA = "metadata";
 const std::string METADATA_NAME = "name";
 const std::string METADATA_VALUE = "value";
+const std::string PREVIEWIMAGE = "previewImage";
+const std::string CONTINUABLETYPE = "continuableType";
 }
 
 class ExtensionFormProfile {

@@ -40,6 +40,8 @@ struct ExtensionFormInfo {
     std::int32_t defaultDimension;
     std::vector<int32_t> supportDimensions {};
     std::vector<FormCustomizeData> metadata {};
+    std::string previewImage;
+    FormContinuableType continuableType = FormContinuableType::UNDEFINED;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

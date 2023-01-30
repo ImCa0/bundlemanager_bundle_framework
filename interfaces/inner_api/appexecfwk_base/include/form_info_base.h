@@ -41,6 +41,12 @@ enum class FormType {
     JS = 1,
     ETS = 2,
 };
+
+enum class FormContinuableType {
+    UNDEFINED = 0,
+    SHARED = 1,
+    COORDINATED = 2,
+};
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_FORM_INFO_BASE_H
