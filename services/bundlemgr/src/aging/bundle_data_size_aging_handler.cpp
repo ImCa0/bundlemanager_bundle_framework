@@ -20,8 +20,8 @@ namespace OHOS {
 namespace AppExecFwk {
 bool BundleDataSizeAgingHandler::CheckBundle(const AgingBundleInfo &bundle) const
 {
-    // the size of all app is bigger than 0
-    return true;
+    return (AgingUtil::GetNowSysTimeMs() - bundle.GetRecentlyUsedTime()) <
+        (AgingConstants::TIME_10_DAYS * AgingRequest::GetOneDayTimeMs());
 }
 
 const std::string &BundleDataSizeAgingHandler::GetName() const

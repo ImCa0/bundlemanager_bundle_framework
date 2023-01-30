@@ -21,8 +21,9 @@ namespace OHOS {
 namespace AppExecFwk {
 bool Over20DaysUnusedBundleAgingHandler::CheckBundle(const AgingBundleInfo &bundle) const
 {
-    return (AgingUtil::GetNowSysTimeMs() - bundle.GetRecentlyUsedTime()) >
-        (AgingConstants::TIME_20_DAYS * AgingRequest::GetOneDayTimeMs());
+    auto time = AgingUtil::GetNowSysTimeMs() - bundle.GetRecentlyUsedTime();
+    return time >= (AgingConstants::TIME_20_DAYS * AgingRequest::GetOneDayTimeMs()) &&
+        time < (AgingConstants::TIME_30_DAYS * AgingRequest::GetOneDayTimeMs());
 }
 
 const std::string &Over20DaysUnusedBundleAgingHandler::GetName() const
