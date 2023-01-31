@@ -34,14 +34,18 @@
 #include "image_packer.h"
 #include "image_source.h"
 #include "system_ability_definition.h"
+#ifdef HICOLLIE_ENABLE
 #include "xcollie/xcollie.h"
 #include "xcollie/xcollie_define.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+#ifdef HICOLLIE_ENABLE
     const unsigned int LOCAL_TIME_OUT_SECONDS = 5;
     const unsigned int REMOTE_TIME_OUT_SECONDS = 10;
+#endif
     const uint8_t DECODE_VALUE_ONE = 1;
     const uint8_t DECODE_VALUE_TWO = 2;
     const uint8_t DECODE_VALUE_THREE = 3;
@@ -59,6 +63,7 @@ namespace {
     };
     const std::string POSTFIX = "_Compress.";
 #ifdef HISYSEVENT_ENABLE
+#ifdef HICOLLIE_ENABLE
     DBMSEventInfo GetEventInfo(
         const std::vector<ElementName> &elements, const std::string &localeInfo, int32_t resultCode)
     {
@@ -98,6 +103,7 @@ namespace {
         eventInfo.resultCode = resultCode;
         return eventInfo;
     }
+#endif
 #endif
 }
 const bool REGISTER_RESULT =
@@ -175,6 +181,7 @@ OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> DistributedBms::GetBundleMgr()
     return bundleMgr_;
 }
 
+#ifdef HICOLLIE_ENABLE
 static OHOS::sptr<OHOS::AppExecFwk::IDistributedBms> GetDistributedBundleMgr(const std::string &deviceId)
 {
     auto samgr = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -188,6 +195,7 @@ static OHOS::sptr<OHOS::AppExecFwk::IDistributedBms> GetDistributedBundleMgr(con
     }
     return OHOS::iface_cast<IDistributedBms>(remoteObject);
 }
+#endif
 
 int32_t DistributedBms::GetRemoteAbilityInfo(
     const OHOS::AppExecFwk::ElementName &elementName, RemoteAbilityInfo &remoteAbilityInfo)
@@ -211,8 +219,10 @@ int32_t DistributedBms::GetRemoteAbilityInfo(const OHOS::AppExecFwk::ElementName
         HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
     }
 #ifdef HISYSEVENT_ENABLE
+#ifdef HICOLLIE_ENABLE
     EventReport::SendSystemEvent(
         DBMSEventType::GET_REMOTE_ABILITY_INFO, GetEventInfo(elementName, localeInfo, resultCode));
+#endif
 #endif
     return resultCode;
 }
@@ -243,8 +253,10 @@ int32_t DistributedBms::GetRemoteAbilityInfos(const std::vector<ElementName> &el
         HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
     }
 #ifdef HISYSEVENT_ENABLE
+#ifdef HICOLLIE_ENABLE
     EventReport::SendSystemEvent(
         DBMSEventType::GET_REMOTE_ABILITY_INFOS, GetEventInfo(elementNames, localeInfo, resultCode));
+#endif
 #endif
     return resultCode;
 }
@@ -380,12 +392,17 @@ bool DistributedBms::GetMediaBase64(std::unique_ptr<uint8_t[]> &data, int64_t fi
 bool DistributedBms::GetDistributedBundleInfo(const std::string &networkId, const std::string &bundleName,
     DistributedBundleInfo &distributedBundleInfo)
 {
+#ifdef HICOLLIE_ENABLE
     int timerId = HiviewDFX::XCollie::GetInstance().SetTimer("GetDistributedBundleInfo", LOCAL_TIME_OUT_SECONDS,
         nullptr, nullptr, HiviewDFX::XCOLLIE_FLAG_RECOVERY);
     bool ret = DistributedDataStorage::GetInstance()->GetStorageDistributeInfo(
         networkId, bundleName, distributedBundleInfo);
     HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
     return ret;
+#else
+    APP_LOGI("HICOLLIE_ENABLE is false");
+    return false;
+#endif
 }
 
 std::unique_ptr<char[]> DistributedBms::EncodeBase64(std::unique_ptr<uint8_t[]> &data, int srcLen)
