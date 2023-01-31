@@ -62,8 +62,7 @@ namespace {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/'
     };
     const std::string POSTFIX = "_Compress.";
-#ifdef HISYSEVENT_ENABLE
-#ifdef HICOLLIE_ENABLE
+#if define HISYSEVENT_ENABLE && HICOLLIE_ENABLE
     DBMSEventInfo GetEventInfo(
         const std::vector<ElementName> &elements, const std::string &localeInfo, int32_t resultCode)
     {
@@ -103,7 +102,6 @@ namespace {
         eventInfo.resultCode = resultCode;
         return eventInfo;
     }
-#endif
 #endif
 }
 const bool REGISTER_RESULT =
@@ -206,6 +204,7 @@ int32_t DistributedBms::GetRemoteAbilityInfo(
 int32_t DistributedBms::GetRemoteAbilityInfo(const OHOS::AppExecFwk::ElementName &elementName,
     const std::string &localeInfo, RemoteAbilityInfo &remoteAbilityInfo)
 {
+#ifdef HICOLLIE_ENABLE
     auto iDistBundleMgr = GetDistributedBundleMgr(elementName.GetDeviceID());
     int32_t resultCode;
     if (!iDistBundleMgr) {
@@ -219,12 +218,14 @@ int32_t DistributedBms::GetRemoteAbilityInfo(const OHOS::AppExecFwk::ElementName
         HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
     }
 #ifdef HISYSEVENT_ENABLE
-#ifdef HICOLLIE_ENABLE
     EventReport::SendSystemEvent(
         DBMSEventType::GET_REMOTE_ABILITY_INFO, GetEventInfo(elementName, localeInfo, resultCode));
 #endif
-#endif
     return resultCode;
+#else
+    APP_LOGI("HICOLLIE_ENABLE is false");
+    return NO_ERROR;
+#endif
 }
 
 int32_t DistributedBms::GetRemoteAbilityInfos(
@@ -236,6 +237,7 @@ int32_t DistributedBms::GetRemoteAbilityInfos(
 int32_t DistributedBms::GetRemoteAbilityInfos(const std::vector<ElementName> &elementNames,
     const std::string &localeInfo, std::vector<RemoteAbilityInfo> &remoteAbilityInfos)
 {
+#ifdef HICOLLIE_ENABLE
     if (elementNames.empty()) {
         APP_LOGE("GetDistributedBundle failed due to elementNames empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
@@ -253,12 +255,14 @@ int32_t DistributedBms::GetRemoteAbilityInfos(const std::vector<ElementName> &el
         HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
     }
 #ifdef HISYSEVENT_ENABLE
-#ifdef HICOLLIE_ENABLE
     EventReport::SendSystemEvent(
         DBMSEventType::GET_REMOTE_ABILITY_INFOS, GetEventInfo(elementNames, localeInfo, resultCode));
 #endif
-#endif
     return resultCode;
+#else
+    APP_LOGI("HICOLLIE_ENABLE is false");
+    return NO_ERROR;
+#endif
 }
 
 int32_t DistributedBms::GetAbilityInfo(
