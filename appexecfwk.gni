@@ -47,7 +47,7 @@ declare_args() {
   distributed_bundle_framework = true
 
   ability_runtime_enable = true
-  account_enable = false
+  account_enable = true
   configpolicy_enable = true
   device_manager_enable = true
   global_resmgr_enable = true
