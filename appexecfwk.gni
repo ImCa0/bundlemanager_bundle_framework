@@ -47,12 +47,12 @@ declare_args() {
   distributed_bundle_framework = true
 
   ability_runtime_enable = true
-  account_enable = true
+  account_enable = false
   configpolicy_enable = true
   device_manager_enable = true
   global_resmgr_enable = true
   global_i18n_enable = true
-  hicollie_enable = true
+  hicollie_enable = false
   hisysevent_enable = false
   bms_rdb_enable = true
   use_pre_bundle_profile = true
