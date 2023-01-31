@@ -62,7 +62,7 @@ namespace {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/'
     };
     const std::string POSTFIX = "_Compress.";
-#if define HISYSEVENT_ENABLE && HICOLLIE_ENABLE
+#if defined HISYSEVENT_ENABLE && HICOLLIE_ENABLE
     DBMSEventInfo GetEventInfo(
         const std::vector<ElementName> &elements, const std::string &localeInfo, int32_t resultCode)
     {
