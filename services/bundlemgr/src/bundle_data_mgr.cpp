@@ -22,8 +22,10 @@
 #include "app_control_constants.h"
 #endif
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+#ifdef ACCOUNT_ENABLE
 #include "installd_client.h"
 #include "os_account_info.h"
+#endif
 #endif
 #include "account_helper.h"
 #include "app_log_wrapper.h"
