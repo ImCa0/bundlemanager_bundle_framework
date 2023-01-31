@@ -53,8 +53,8 @@ declare_args() {
   global_resmgr_enable = true
   global_i18n_enable = true
   hicollie_enable = true
-  hisysevent_enable = true
-  bms_rdb_enable = false
+  hisysevent_enable = false
+  bms_rdb_enable = true
   use_pre_bundle_profile = true
 
   if (defined(global_parts_info) &&
