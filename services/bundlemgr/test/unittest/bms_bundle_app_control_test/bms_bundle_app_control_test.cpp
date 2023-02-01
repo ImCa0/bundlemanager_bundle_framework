@@ -20,7 +20,9 @@
 
 #include "ability_info.h"
 #include "app_control_constants.h"
+#ifdef BMS_RDB_ENABLE
 #include "app_control_manager_rdb.h"
+#endif
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
