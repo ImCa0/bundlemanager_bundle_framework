@@ -64,11 +64,13 @@ group("unittest") {
       "unittest/bms_data_mgr_test:unittest",
       "unittest/bms_install_daemon_test:unittest",
       "unittest/bms_patch_parser_test:unittest",
-      "unittest/bms_rdb_data_manager_test:unittest",
       "unittest/bms_service_bundle_scan_test:unittest",
       "unittest/bms_service_startup_test:unittest",
       "unittest/bms_syscap_tool_test:unittest",
     ]
+    if (bms_rdb_enable) {
+      deps += [ "unittest/bms_rdb_data_manager_test:unittest" ]
+    }
     if (bundle_framework_default_app) {
       deps += [ "unittest/bms_bundle_default_app_test:unittest" ]
     }
