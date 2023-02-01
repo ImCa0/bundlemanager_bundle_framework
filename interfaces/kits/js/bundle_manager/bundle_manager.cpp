@@ -781,11 +781,84 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
             return nullptr;
         }
     }
+
     auto promise = CommonFunc::AsyncCallNativeMethod<AbilityCallbackInfo>(
         env, asyncCallbackInfo, QUERY_ABILITY_INFOS, QueryAbilityInfosExec, QueryAbilityInfosComplete);
     callbackPtr.release();
     APP_LOGD("call QueryAbilityInfos done");
     return promise;
+}
+
+napi_value QueryAndCacheAbilityInfos(napi_env env, std::unique_ptr<AbilityCallbackInfo>& asyncCallbackInfo)
+{
+    napi_value nAbilityInfos;
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return nullptr;
+    }
+
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->QueryAbilityInfosV9(asyncCallbackInfo->want, asyncCallbackInfo->flags,
+            asyncCallbackInfo->userId, asyncCallbackInfo->abilityInfos));
+    if (ret != NO_ERROR) {
+        napi_value businessError = BusinessError::CreateCommonError(
+            env, ret, QUERY_ABILITY_INFOS, BUNDLE_PERMISSIONS);
+        napi_throw(env, businessError);
+        return nullptr;
+    }
+    NAPI_CALL(env, napi_create_array(env, &nAbilityInfos));
+    CommonFunc::ConvertAbilityInfos(env, asyncCallbackInfo->abilityInfos, nAbilityInfos);
+    Query query(asyncCallbackInfo->want.ToString(),
+        QUERY_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env);
+    CheckAbilityInfoCache(env, query, asyncCallbackInfo.get(), nAbilityInfos);
+    return nAbilityInfos;
+}
+
+napi_value QueryAbilityInfoSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI QueryAbilityInfoSync call");
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
+        APP_LOGE("param count invalid");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    std::unique_ptr<AbilityCallbackInfo> asyncCallbackInfo = std::make_unique<AbilityCallbackInfo>(env);
+
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if ((i == ARGS_POS_ZERO) && (valueType == napi_object)) {
+            if (!CommonFunc::ParseWantPerformance(env, args[i], asyncCallbackInfo->want)) {
+                APP_LOGE("invalid want");
+                BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, INVALID_WANT_ERROR);
+                return nullptr;
+            }
+        } else if ((i == ARGS_POS_ONE) && (valueType == napi_number)) {
+            CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags);
+        } else if ((i == ARGS_POS_TWO) && (valueType == napi_number)) {
+            CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId);
+        } else {
+            APP_LOGE("param check error");
+            std::string errMsg = PARAM_TYPE_CHECK_ERROR_WITH_POS + std::to_string(i + 1);
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, errMsg);
+            return nullptr;
+        }
+    }
+
+    napi_value nAbilityInfos = nullptr;
+    if (asyncCallbackInfo->userId == Constants::UNSPECIFIED_USERID) {
+        asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+    auto item = cache.find(Query(asyncCallbackInfo->want.ToString(), QUERY_ABILITY_INFOS,
+        asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+    if (item != cache.end()) {
+        APP_LOGD("getAbilityInfo param from cache");
+        NAPI_CALL(env, napi_get_reference_value(env, item->second, &nAbilityInfos));
+        return nAbilityInfos;
+    }
+    return QueryAndCacheAbilityInfos(env, asyncCallbackInfo);
 }
 
 static ErrCode InnerQueryExtensionInfos(ExtensionCallbackInfo *info)
