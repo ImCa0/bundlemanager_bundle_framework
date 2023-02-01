@@ -1106,7 +1106,9 @@ void BMSEventHandler::SaveSystemFingerprint()
         return;
     }
 
+#ifdef BMS_RDB_ENABLE
     bmsPara->SaveBmsParam(FINGERPRINT, curSystemFingerprint);
+#endif
 }
 
 bool BMSEventHandler::IsSystemUpgrade()
@@ -1176,7 +1178,9 @@ std::string BMSEventHandler::GetOldSystemFingerprint()
     std::string oldSystemFingerprint;
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara != nullptr) {
+#ifdef BMS_RDB_ENABLE
         bmsPara->GetBmsParam(FINGERPRINT, oldSystemFingerprint);
+#endif
     }
 
     return oldSystemFingerprint;
