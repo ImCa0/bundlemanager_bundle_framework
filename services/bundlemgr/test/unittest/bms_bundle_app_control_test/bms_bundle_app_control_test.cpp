@@ -72,8 +72,9 @@ public:
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
     void StartInstalldService() const;
     void StartBundleService();
+#ifdef BMS_RDB_ENABLE
     std::shared_ptr<IAppControlManagerDb> appControlManagerDb_ = std::make_shared<AppControlManagerRdb>();
-
+#endif
 private:
     std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -335,6 +336,7 @@ HWTEST_F(BmsBundleAppControlTest, AppInstallControlRule_0400, Function | SmallTe
     EXPECT_EQ(res, ERR_OK);
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: AppInstallControlRule_0500
  * @tc.name: test can not add app install control rule
@@ -361,6 +363,7 @@ HWTEST_F(BmsBundleAppControlTest, AppInstallControlRule_0500, Function | SmallTe
     EXPECT_EQ(InstallRes2, ERR_OK);
     EXPECT_EQ(InstallRes3, ERR_OK);
 }
+#endif
 
 /**
  * @tc.number: AppRunningControlRule_0100
@@ -509,6 +512,7 @@ HWTEST_F(BmsBundleAppControlTest, AppRunningControlRule_0500, Function | SmallTe
     EXPECT_EQ(res, ERR_OK);
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: AppRunningControlRule_0600
  * @tc.name: test running control rule
@@ -645,6 +649,7 @@ HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0300, Function | SmallTest | Le
     EXPECT_EQ(res, ERR_OK);
     EXPECT_EQ(want.GetAction(), "action.system.home");
 }
+#endif
 
 /**
  * @tc.number: DisposedStatus_0400
