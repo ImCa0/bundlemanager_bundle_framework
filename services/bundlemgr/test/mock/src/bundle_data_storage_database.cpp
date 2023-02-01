@@ -24,11 +24,15 @@
 using namespace OHOS::DistributedKv;
 
 namespace OHOS {
+#ifdef BMS_RDB_ENABLE
 static std::map<std::string, InnerBundleInfo> INNER_BUNDLE_INFOS;
+#endif
 namespace AppExecFwk {
 BundleDataStorageDatabase::BundleDataStorageDatabase()
 {
+#ifdef BMS_RDB_ENABL
     INNER_BUNDLE_INFOS.emplace("test.placeholder", InnerBundleInfo());
+#endif
 }
 
 BundleDataStorageDatabase::~BundleDataStorageDatabase()
@@ -36,22 +40,28 @@ BundleDataStorageDatabase::~BundleDataStorageDatabase()
 
 bool BundleDataStorageDatabase::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
+#ifdef BMS_RDB_ENABL
     infos = INNER_BUNDLE_INFOS;
+#endif
     return true;
 }
 
 bool BundleDataStorageDatabase::SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
+#ifdef BMS_RDB_ENABL
     INNER_BUNDLE_INFOS.emplace(innerBundleInfo.GetBundleName(), innerBundleInfo);
+#endif
     return true;
 }
 
 bool BundleDataStorageDatabase::DeleteStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
+#ifdef BMS_RDB_ENABL
     auto iter = INNER_BUNDLE_INFOS.find(innerBundleInfo.GetBundleName());
     if (iter != INNER_BUNDLE_INFOS.end()) {
         INNER_BUNDLE_INFOS.erase(iter);
     }
+#endif
     return true;
 }
 
