@@ -26,7 +26,9 @@
 #include "inner_app_quick_fix.h"
 #include "iservice_registry.h"
 #include "quick_fix_data_mgr.h"
+#ifdef BMS_RDB_ENABLE
 #include "quick_fix_manager_rdb.h"
+#endif
 #include "system_ability_definition.h"
 
 #define private public
