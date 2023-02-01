@@ -43,7 +43,9 @@ ohos_unittest("BmsBundleAppControlTest") {
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
   if (bms_rdb_enable) {
-     sources += [ "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp" ]
+    sources += [
+      "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
+    ]
   }
   sources += [
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
