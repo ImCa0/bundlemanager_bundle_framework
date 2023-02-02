@@ -42,7 +42,9 @@
 #include "quick_fix/patch_parser.h"
 #include "quick_fix/patch_profile.h"
 #include "quick_fix/quick_fix_boot_scanner.h"
+#ifdef BMS_RDB_ENABLE
 #include "quick_fix/quick_fix_manager_rdb.h"
+#endif
 #include "quick_fix/quick_fix_mgr.h"
 #include "quick_fix/quick_fixer.h"
 #include "system_ability_definition.h"
@@ -2875,6 +2877,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0210, Function | SmallTest
     }
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: BmsBundleQuickFixTest_0220
  * Function: QueryInnerAppQuickFix
@@ -2891,6 +2894,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0220, Function | SmallTest
         EXPECT_FALSE(ret);
     }
 }
+#endif
 
 /**
  * @tc.number: BmsBundleQuickFixTest_0230
@@ -3135,6 +3139,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0330, Function | SmallTest
     }
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: BmsBundleQuickFixTest_0340
  * Function: Query inner app quick fix
@@ -3159,6 +3164,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0340, Function | SmallTest
         EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SAVE_APP_QUICK_FIX_FAILED);
     }
 }
+#endif
 
 /**
  * @tc.number: BmsBundleQuickFixTest_0350
@@ -3658,6 +3664,7 @@ HWTEST_F(BmsBundleQuickFixTest, QuickFixDeployer_0300, Function | SmallTest | Le
     }
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: QuickFixManagerRdb_0100
  * @tc.name: Test QuickFixManagerRdb
@@ -3686,6 +3693,7 @@ HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerRdb_0200, Function | SmallTest | 
     bool ret = rdb.GetDataFromDb(BUNDLE_NAME, innerAppQuickFix);
     EXPECT_EQ(ret, true);
 }
+#endif
 
 /**
  * @tc.number: QuickFixBootScanner_0100
@@ -3720,6 +3728,7 @@ HWTEST_F(BmsBundleQuickFixTest, QuickFixer_0100, Function | SmallTest | Level0)
     EXPECT_EQ(fixer.statusCallback_, nullptr);
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: QuickFixDataMgr_0100
  * @tc.name: Test QuickFixDataMgr
@@ -3744,6 +3753,7 @@ HWTEST_F(BmsBundleQuickFixTest, QuickFixDataMgr_0100, Function | SmallTest | Lev
     ret = dataMgr.DeleteInnerAppQuickFix("");
     EXPECT_EQ(ret, false);
 }
+#endif
 
 /**
  * @tc.number: AddHqfInfo_0100

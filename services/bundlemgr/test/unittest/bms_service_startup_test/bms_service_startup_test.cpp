@@ -801,6 +801,7 @@ HWTEST_F(BmsServiceStartupTest, BundleStateStorage_0100, Function | SmallTest | 
     EXPECT_EQ(ret, false);
 }
 
+#ifdef BMS_RDB_ENABLE
 /**
  * @tc.number: BmsParam_0100
  * @tc.name: test GetBmsParam
@@ -833,3 +834,4 @@ HWTEST_F(BmsServiceStartupTest, BmsParam_0200, Function | SmallTest | Level0)
     ret = param.SaveBmsParam("bms_param", "bms_value");
     EXPECT_EQ(ret, false);
 }
+#endif

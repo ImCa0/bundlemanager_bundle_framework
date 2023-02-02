@@ -16,7 +16,9 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BMS_PARAM_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BMS_PARAM_H
 
+#ifdef BMS_RDB_ENABLE
 #include "rdb_data_manager.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -25,6 +27,7 @@ public:
     BmsParam();
     ~BmsParam();
 
+#ifdef BMS_RDB_ENABLE
     /**
      * @brief Get bms param.
      * @param key Indicates the key.
@@ -39,9 +42,12 @@ public:
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool SaveBmsParam(const std::string &paramKeyInfo, const std::string &paramValueInfo);
+#endif
 
 private:
+#ifdef BMS_RDB_ENABLE
     std::shared_ptr<RdbDataManager> rdbDataManager_ = nullptr;
+#endif
 };
 } // namespace AppExecFwk
 } // namespace OHOS

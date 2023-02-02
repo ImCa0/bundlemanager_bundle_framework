@@ -25,11 +25,13 @@ const std::string BMS_PARAM_TABLE_NAME = "bms_param";
 BmsParam::BmsParam()
 {
     APP_LOGD("instance:%{private}p is created", this);
+#ifdef BMS_RDB_ENABLE
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = Constants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = BMS_PARAM_TABLE_NAME;
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
+#endif
 }
 
 BmsParam::~BmsParam()
@@ -37,6 +39,7 @@ BmsParam::~BmsParam()
     APP_LOGD("instance:%{private}p is destroyed", this);
 }
 
+#ifdef BMS_RDB_ENABLE
 bool BmsParam::GetBmsParam(const std::string &key, std::string &value)
 {
     if (key.empty()) {
@@ -65,6 +68,7 @@ bool BmsParam::SaveBmsParam(const std::string &paramKeyInfo, const std::string &
 
     return rdbDataManager_->InsertData(paramKeyInfo, paramValueInfo);
 }
+#endif
 
 }  // namespace AppExecFwk
 }  // namespace OHOS

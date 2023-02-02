@@ -26,7 +26,6 @@ ohos_unittest("BmsBundleAppControlTest") {
   ]
   sources = [
     "${services_path}/bundlemgr/src/account_helper.cpp",
-    "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
     "${services_path}/bundlemgr/src/bms_param.cpp",
     "${services_path}/bundlemgr/src/bundle_common_event_mgr.cpp",
     "${services_path}/bundlemgr/src/bundle_data_mgr.cpp",
@@ -43,7 +42,11 @@ ohos_unittest("BmsBundleAppControlTest") {
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
-
+  if (bms_rdb_enable) {
+    sources += [
+      "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
+    ]
+  }
   sources += [
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
     "${services_path}/bundlemgr/test/mock/src/installd_permission_mgr.cpp",
