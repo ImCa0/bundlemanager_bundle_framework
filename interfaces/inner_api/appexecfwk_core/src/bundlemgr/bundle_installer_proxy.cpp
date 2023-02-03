@@ -326,11 +326,12 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
     }
 
     std::vector<std::string> realPaths;
+#ifdef ABILITY_RUNTIME_ENABLE
     if (!BundleFileUtil::CheckFilePath(bundleFilePaths, realPaths)) {
         APP_LOGE("stream install failed due to check file failed");
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
-
+#endif
     sptr<IBundleStreamInstaller> streamInstaller = CreateStreamInstaller(installParam, statusReceiver);
     if (streamInstaller == nullptr) {
         APP_LOGE("stream install failed due to nullptr stream installer");
