@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -198,10 +198,12 @@ ErrCode QuickFixManagerProxy::CopyFiles(
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
     }
     std::vector<std::string> hqfFilePaths;
+#ifdef ABILITY_RUNTIME_ENABLE
     if (!BundleFileUtil::CheckFilePath(sourceFiles, hqfFilePaths)) {
         APP_LOGE("CopyFiles CheckFilePath failed");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
     }
+#endif
     for (const std::string &sourcePath : hqfFilePaths) {
         size_t pos = sourcePath.find_last_of(SEPARATOR);
         if (pos == std::string::npos) {
