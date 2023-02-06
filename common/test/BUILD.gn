@@ -1,4 +1,4 @@
-# Copyright (c) 2021 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2023 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -22,9 +22,10 @@ config("common_test_config") {
 
 group("unittest") {
   testonly = true
-
-  deps = [
-    "unittest/common_appexecfwk_log_test:unittest",
-    "unittest/common_perf_profile_test:unittest",
-  ]
+  if (bundle_framework_graphics) {
+    deps = [
+      "unittest/common_appexecfwk_log_test:unittest",
+      "unittest/common_perf_profile_test:unittest",
+    ]
+  }
 }
