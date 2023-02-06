@@ -41,9 +41,9 @@ ohos_source_set("tools_bm_source_set") {
     "src/shell_command.cpp",
     "src/status_receiver_impl.cpp",
   ]
-  //if (bundle_framework_graphics) {
+
     sources += [ "${common_path}/log/src/app_log_wrapper.cpp" ]
-  //}
+
 
   public_configs = [ ":tools_bm_config" ]
 
