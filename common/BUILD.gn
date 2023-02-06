@@ -36,12 +36,12 @@ ohos_shared_library("libappexecfwk_common") {
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
   ]
-  if (bundle_framework_graphics) {
+  //if (bundle_framework_graphics) {
     sources += [
       "log/src/app_log_wrapper.cpp",
       "utils/src/bundle_file_util.cpp",
     ]
-  }
+  //}
 
   public_configs = [
     ":appexecfwk_common_config",
