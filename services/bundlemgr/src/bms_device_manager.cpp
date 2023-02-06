@@ -98,6 +98,7 @@ bool BmsDeviceManager::GetAllDeviceList(std::vector<std::string> &deviceIds)
         APP_LOGE("GetTrustedDeviceList failed");
         return false;
     }
+    deviceIds.resize(deviceList.size());
     std::transform(deviceList.begin(),
         deviceList.end(),
         std::back_inserter(deviceIds),

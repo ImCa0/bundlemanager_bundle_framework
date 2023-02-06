@@ -2058,6 +2058,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         }
         if ((static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_PERMISSION) ==
             GET_APPLICATION_INFO_WITH_PERMISSION) {
+            appInfo.permissions.resize(info.second.requestPermissions.size());
             std::transform(info.second.requestPermissions.begin(),
                 info.second.requestPermissions.end(),
                 std::back_inserter(appInfo.permissions),
@@ -2112,6 +2113,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
         if ((static_cast<uint32_t>(flags) &
             static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)) ==
             static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)) {
+            appInfo.permissions.resize(info.second.requestPermissions.size());
             std::transform(info.second.requestPermissions.begin(),
                 info.second.requestPermissions.end(),
                 std::back_inserter(appInfo.permissions),
@@ -2159,10 +2161,12 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
     for (const auto &info : innerModuleInfos_) {
         if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_REQUESTED_PERMISSION)
             == GET_BUNDLE_WITH_REQUESTED_PERMISSION) {
+            bundleInfo.reqPermissions.resize(info.second.requestPermissions.size());
             std::transform(info.second.requestPermissions.begin(),
                 info.second.requestPermissions.end(),
                 std::back_inserter(bundleInfo.reqPermissions),
                 [](const auto &p) { return p.name; });
+            bundleInfo.defPermissions.resize(info.second.definePermissions.size());
             std::transform(info.second.definePermissions.begin(),
                 info.second.definePermissions.end(),
                 std::back_inserter(bundleInfo.defPermissions),
@@ -2265,10 +2269,12 @@ void InnerBundleInfo::GetBundleWithReqPermissionsV9(int32_t flags, uint32_t user
         return;
     }
     for (const auto &info : innerModuleInfos_) {
+        bundleInfo.reqPermissions.resize(info.second.requestPermissions.size());
         std::transform(info.second.requestPermissions.begin(),
             info.second.requestPermissions.end(),
             std::back_inserter(bundleInfo.reqPermissions),
             [](const auto &p) { return p.name; });
+        bundleInfo.defPermissions.resize(info.second.definePermissions.size());
         std::transform(info.second.definePermissions.begin(),
             info.second.definePermissions.end(),
             std::back_inserter(bundleInfo.defPermissions),
@@ -2800,6 +2806,11 @@ std::vector<DefinePermission> InnerBundleInfo::GetAllDefinePermissions() const
 std::vector<RequestPermission> InnerBundleInfo::GetAllRequestPermissions() const
 {
     std::vector<RequestPermission> requestPermissions;
+    int32_t requestPermissionSize = 0;
+    for (const auto &info : innerModuleInfos_) {
+        requestPermissionSize += info.second.requestPermissions.size();
+    }
+    requestPermissions.resize(requestPermissionSize);
     for (const auto &info : innerModuleInfos_) {
         std::transform(info.second.requestPermissions.begin(),
             info.second.requestPermissions.end(),
@@ -3221,6 +3232,7 @@ int64_t InnerBundleInfo::GetAppCrowdtestDeadline() const
 std::vector<std::string> InnerBundleInfo::GetDistroModuleName() const
 {
     std::vector<std::string> moduleVec;
+    moduleVec.resize(innerModuleInfos_.size());
     std::transform(innerModuleInfos_.begin(), innerModuleInfos_.end(),
         std::back_inserter(moduleVec), [](const auto &info) {
             return info.second.moduleName;
