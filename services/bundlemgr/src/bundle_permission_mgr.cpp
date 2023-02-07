@@ -37,6 +37,7 @@ bool BundlePermissionMgr::Init()
         APP_LOGE("rootDirList is empty");
         return false;
     }
+    permissionFileList.resize(rootDirList.size());
     std::transform(rootDirList.begin(),
         rootDirList.end(),
         std::back_inserter(permissionFileList),
