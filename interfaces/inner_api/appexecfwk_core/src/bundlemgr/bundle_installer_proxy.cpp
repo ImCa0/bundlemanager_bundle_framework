@@ -330,6 +330,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
         APP_LOGE("stream install failed due to check file failed");
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
+
     sptr<IBundleStreamInstaller> streamInstaller = CreateStreamInstaller(installParam, statusReceiver);
     if (streamInstaller == nullptr) {
         APP_LOGE("stream install failed due to nullptr stream installer");
