@@ -1499,6 +1499,58 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::GetRunningSharedPackageInfos(const std::string &appBundleName,
+    int32_t userId, std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos) const
+{
+    APP_LOGE("wdj GetRunningSharedPackageInfos in bundleDataMgr");
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        APP_LOGE("GetRunningSharedPackageInfos input invalid userid");
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    InnerBundleInfo innerBundleInfo;
+
+    if (!GetInnerBundleInfoWithFlagsV9(appBundleName, 0, innerBundleInfo, requestUserId)) {
+        APP_LOGE("GetRunningSharedPackageInfos get bundleInfo failed");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    std::vector<Dependency> dependencies = innerBundleInfo.GetDependencies();
+    for (const auto &item : dependencies) {
+        BaseSharedPackageInfo baseSharedPackageInfo;
+        if (GetRunningSharedPackageInfo(item, requestUserId, baseSharedPackageInfo)) {
+            baseSharedPackageInfos.emplace_back(baseSharedPackageInfo);
+        }
+    }
+    APP_LOGD("getRunningSharedPackageInfos(%{public}s) successfully in user(%{public}d)", appBundleName.c_str(),
+        requestUserId);
+    return ERR_OK;
+}
+
+bool BundleDataMgr::GetRunningSharedPackageInfo(const Dependency &dependency, int32_t userId,
+    BaseSharedPackageInfo &baseSharedPackageInfo) const
+{
+    InnerBundleInfo innerBundleInfo;
+    if (!GetInnerBundleInfoWithFlagsV9(dependency.bundleName, 0, innerBundleInfo, userId)) {
+        APP_LOGE("getRunningSharedPackageInfo failed, can not find dependency bundle %{public}s",
+            dependency.bundleName.c_str());
+        return false;
+    }
+    if (innerBundleInfo.GetCompatiblePolicy() == CompatiblePolicy::BACK_COMPATIBLE) {
+        //userId
+        innerBundleInfo.GetMaxVerBaseSharedPackageInfo(dependency.moduleName, baseSharedPackageInfo);
+    } else if (innerBundleInfo.GetCompatiblePolicy() == CompatiblePolicy::PRECISE_MATCH) {
+        innerBundleInfo.GetBaseSharedPackageInfo(dependency.moduleName, dependency.versionCode, baseSharedPackageInfo);
+    } else {
+        APP_LOGE("getRunningSharedPackageInfo failed, can not find compatiblePolicy %{public}d",
+            innerBundleInfo.GetCompatiblePolicy());
+        return false;
+    }
+    APP_LOGE("getRunningSharedPackageInfo(%{public}s) successfully in user(%{public}d)", dependency.bundleName.c_str(), userId);
+    return true;
+}
+
 ErrCode BundleDataMgr::GetBundlePackInfo(
     const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId) const
 {

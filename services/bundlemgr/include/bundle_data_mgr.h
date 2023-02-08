@@ -800,6 +800,11 @@ public:
     void SaveOverlayInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
     void EnableOverlayBundle(const std::string &bundleName);
+	
+    ErrCode GetRunningSharedPackageInfos(const std::string &appBundleName,
+        int32_t userId, std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos) const;
+    bool GetRunningSharedPackageInfo(const Dependency &dependency, int32_t userId,
+        BaseSharedPackageInfo &baseSharedPackageInfo) const;
 
 private:
     /**

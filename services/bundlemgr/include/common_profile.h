@@ -433,6 +433,7 @@ constexpr const char* COMPILE_MODE_ES_MODULE = "esmodule";
 // dependencies
 constexpr const char* DEPENDENCIES_MODULE_NAME = "moduleName";
 constexpr const char* DEPENDENCIES_BUNDLE_NAME = "bundleName";
+constexpr const char* DEPENDENCIES_VERSION_CODE = "versionCode";
 
 // app detail ability library path
 constexpr const char* APP_DETAIL_ABILITY_LIBRARY_PATH = "/system/lib/appdetailability";
@@ -444,6 +445,9 @@ constexpr const char* APP_TARGET_PRIORITY = "targetPriority";
 
 constexpr const char* MODULE_TARGET_MODULE_NAME = "targetModuleName";
 constexpr const char* MODULE_TARGET_PRIORITY = "targetPriority";
+
+constexpr const char* APP_APP_CATEGORY = "appCategory";
+constexpr const char* APP_COMPATIBLE_POLICY = "compatiblePolicy";
 
 extern thread_local int32_t parseResult;
 }  // namespace Profile

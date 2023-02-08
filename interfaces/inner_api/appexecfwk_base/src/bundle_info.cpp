@@ -76,6 +76,8 @@ const std::string BUNDLE_INFO_SIGNATURE_INFO = "signatureInfo";
 const std::string OVERLAY_TYPE = "overlayType";
 const std::string BUNDLE_INFO_ASAN_ENABLED = "asanEnabled";
 const std::string OVERLAY_BUNDLE_INFO = "overlayBundleInfos";
+// const std::string BUNDLE_INFO_APP_CATEGORY = "appCategory";
+// const std::string BUNDLE_INFO_COMPATIBLE_POLICY = "compatiblePolicy";
 const size_t BUNDLE_CAPACITY = 10240; // 10K
 }
 
@@ -171,6 +173,35 @@ SignatureInfo *SignatureInfo::Unmarshalling(Parcel &parcel)
     return info;
 }
 
+bool BaseSharedPackageInfo::ReadFromParcel(Parcel &parcel)
+{
+    bundleName = Str16ToStr8(parcel.ReadString16());
+    moduleName = Str16ToStr8(parcel.ReadString16());
+    versionCode = parcel.ReadUint32();
+    nativeLibraryPath = Str16ToStr8(parcel.ReadString16());
+    return true;
+}
+
+bool BaseSharedPackageInfo::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, versionCode);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(nativeLibraryPath));
+    return true;
+}
+
+BaseSharedPackageInfo *BaseSharedPackageInfo::Unmarshalling(Parcel &parcel)
+{
+    BaseSharedPackageInfo *info = new (std::nothrow) BaseSharedPackageInfo();
+    if (info && !info->ReadFromParcel(parcel)) {
+        APP_LOGW("read from parcel failed");
+        delete info;
+        info = nullptr;
+    }
+    return info;
+}
+
 bool BundleInfo::ReadFromParcel(Parcel &parcel)
 {
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
@@ -235,6 +266,8 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     entryInstallationFree = parcel.ReadBool();
 
     appId = Str16ToStr8(parcel.ReadString16());
+    // appCategory = static_cast<AppCategory>(parcel.ReadInt32());
+    // compatiblePolicy = static_cast<CompatiblePolicy>(parcel.ReadInt32());
     uid = parcel.ReadInt32();
     gid = parcel.ReadInt32();
     installTime = parcel.ReadInt64();
@@ -381,6 +414,8 @@ bool BundleInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, entryInstallationFree);
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(appId));
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(appCategory));
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(compatiblePolicy));
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gid);
@@ -611,6 +646,8 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
         {BUNDLE_INFO_MAIN_ENTRY, bundleInfo.mainEntry},
         {BUNDLE_INFO_CPU_ABI, bundleInfo.cpuAbi},
         {BUNDLE_INFO_APPID, bundleInfo.appId},
+        // {BUNDLE_INFO_APP_CATEGORY, bundleInfo.appCategory},
+        // {BUNDLE_INFO_COMPATIBLE_POLICY, bundleInfo.compatiblePolicy},
         {BUNDLE_INFO_COMPATIBLE_VERSION, bundleInfo.compatibleVersion},
         {BUNDLE_INFO_TARGET_VERSION, bundleInfo.targetVersion},
         {BUNDLE_INFO_RELEASE_TYPE, bundleInfo.releaseType},
@@ -795,6 +832,22 @@ void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    // GetValueIfFindKey<AppCategory>(jsonObject,
+    //     jsonObjectEnd,
+    //     BUNDLE_INFO_APP_CATEGORY,
+    //     bundleInfo.appCategory,
+    //     JsonType::NUMBER,
+    //     false,
+    //     parseResult,
+    //     ArrayType::NOT_ARRAY);
+    // GetValueIfFindKey<CompatiblePolicy>(jsonObject,
+    //     jsonObjectEnd,
+    //     BUNDLE_INFO_COMPATIBLE_POLICY,
+    //     bundleInfo.compatiblePolicy,
+    //     JsonType::NUMBER,
+    //     false,
+    //     parseResult,
+    //     ArrayType::NOT_ARRAY);
     GetValueIfFindKey<int>(jsonObject,
         jsonObjectEnd,
         BUNDLE_INFO_COMPATIBLE_VERSION,

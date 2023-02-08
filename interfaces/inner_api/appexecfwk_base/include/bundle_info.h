@@ -55,6 +55,17 @@ enum class GetBundleInfoFlag {
     GET_BUNDLE_INFO_WITH_SIGNATURE_INFO = 0x00000080,
 };
 
+struct BaseSharedPackageInfo : public Parcelable {
+    std::string bundleName;
+    std::string moduleName;
+    uint32_t versionCode;
+    std::string nativeLibraryPath;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static BaseSharedPackageInfo *Unmarshalling(Parcel &parcel);
+};
+
 struct RequestPermissionUsedScene : public Parcelable {
     std::vector<std::string> abilities;
     std::string when;
