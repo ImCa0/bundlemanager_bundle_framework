@@ -735,5 +735,20 @@ bool BundlePermissionMgr::VerifySystemApp(int32_t beginSystemApiVersion)
     }
     return true;
 }
+
+bool BundlePermissionMgr::IsNativeTokenType()
+{
+    APP_LOGD("begin to verify token type");
+    AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE
+        || tokenType == AccessToken::ATokenTypeEnum::TOKEN_SHELL
+        || IPCSkeleton::GetCallingUid() == Constants::ROOT_UID) {
+        APP_LOGD("caller tokenType is native, verify success");
+        return true;
+    }
+    APP_LOGE("caller tokenType not native, verify failed");
+    return false;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
