@@ -208,6 +208,7 @@ void BundleMgrHost::init()
 #endif
     funcMap_.emplace(IBundleMgr::Message::SET_DEBUG_MODE, &BundleMgrHost::HandleSetDebugMode);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFO_FOR_SELF, &BundleMgrHost::HandleGetBundleInfoForSelf);
+    funcMap_.emplace(IBundleMgr::Message::VERIFY_SYSTEM_API, &BundleMgrHost::HandleVerifySystemApi);
     funcMap_.emplace(IBundleMgr::Message::GET_OVERLAY_MANAGER_PROXY, &BundleMgrHost::HandleGetOverlayManagerProxy);
     funcMap_.emplace(IBundleMgr::Message::GET_RUNNING_SHARED_PACKAGE_INFOS,
         &BundleMgrHost::HandleGetRunningSharedPackageInfos);
@@ -2226,6 +2227,18 @@ ErrCode BundleMgrHost::HandleGetQuickFixManagerProxy(MessageParcel &data, Messag
 
     if (!reply.WriteObject<IRemoteObject>(quickFixManagerProxy->AsObject())) {
         APP_LOGE("WriteObject failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleVerifySystemApi(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t beginApiVersion = data.ReadInt32();
+
+    bool ret = VerifySystemApi(beginApiVersion);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
