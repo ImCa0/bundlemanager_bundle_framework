@@ -758,6 +758,13 @@ public:
 
     virtual sptr<IOverlayManager> GetOverlayManagerProxy() override;
 
+    /**
+     * @brief Sets whether to enable upgradeFlag based on a given bundle name through the proxy object.
+     * @param want Indicates the information of the ability.
+     * @param preload Specifies whether to preload modules in atomicService.
+     * @return Returns ERR_OK if the preload config is successfully processed; returns other ErrCode otherwise.
+     */
+    virtual void ProcessPreload(const Want &want) override;
 private:
     /**
      * @brief Send a command message from the proxy object.

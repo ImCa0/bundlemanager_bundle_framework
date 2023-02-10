@@ -221,6 +221,7 @@ struct App {
     std::string targetBundle;
     int32_t targetPriority = 0;
     bool asanEnabled = false;
+    AppAtomicService atomicService;
 };
 
 struct Module {
@@ -246,12 +247,76 @@ struct Module {
     bool isLibIsolated = false;
     std::string targetModule;
     int32_t targetPriority = 0;
+    ModuleAtomicService atomicService;
+};
+
+struct AppAtomicService {
+    bool split = true;
+    std::string main;
+}
+
+struct ModuleAtomicService {
+    std::vector<Preload> preloads;
+}
+
+struct Preload {
+    std::string moduleName;
 };
 
 struct ModuleJson {
     App app;
     Module module;
 };
+
+void from_json(const nlohmann::json &jsonObject, AppAtomicService &appAtomicService)
+{
+    APP_LOGD("read atomicService tag from app.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APP_ATOMIC_SERVICE_SPLIT,
+        appAtomicService.split,
+        JsonType::BOOLEAN,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APP_ATOMIC_SERVICE_MAIN,
+        appAtomicService.main,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, ModuleAtomicService &moduleAtomicService)
+{
+    APP_LOGD("read atomicService tag from module.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::vector<Preload>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ATOMIC_SERVICE_PRELOADS,
+        moduleAtomicService.preloads,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+}
+
+void from_json(const nlohmann::json &jsonObject, Preload &preload)
+{
+    APP_LOGD("read atomicService tag from module.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::vector<Preload>>(jsonObject,
+        jsonObjectEnd,
+        PRELOADS_MODULE_NAME,
+        preload.moduleName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
 
 void from_json(const nlohmann::json &jsonObject, Metadata &metadata)
 {
@@ -555,7 +620,7 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         JsonType::BOOLEAN,
         false,
         parseResult,
-        ArrayType::NOT_ARRAY 
+        ArrayType::NOT_ARRAY
     );
 }
 
@@ -1096,6 +1161,14 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<AppAtomicService>(jsonObject,
+        jsonObjectEnd,
+        APP_ATOMIC_SERVICE,
+        app.atomicService,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1287,6 +1360,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         MODULE_TARGET_PRIORITY,
         module.targetPriority,
         JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ModuleAtomicService>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ATOMIC_SERVICE,
+        module.atomicService,
+        JsonType::OBJECT,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1525,6 +1606,33 @@ bool ParserArkNativeFilePath(
     }
 
     return false;
+}
+
+void ParseAtomicConfig(const Profile::ModuleJson &moduleJson,
+    ApplicationInfo &applicationInfo, InnerModuleInfo &innerModuleInfo)
+{
+    if (moduleJson.app.atomicService.split && !moduleJson.app.atomicService.main.empty()) {
+        applicationInfo.appType = AppType::ATOMIC_SERVICE;
+        applicationInfo.split = true;
+        innerModuleInfo.installationFree = true;
+        if (moduleJson.app.atomicService.main == moduleJson.module.name) {
+            innerModuleInfo.atomicServiceModuleType = AtomicServiceModuleType::MAIN;
+        }
+        else {
+            innerModuleInfo.atomicServiceModuleType = AtomicServiceModuleType::NORMAL;
+        }
+        for (size_t i = 0; i < moduleJson.module.atomicService.preloads.size(); i++) {
+            PreloadItem item;
+            item.moduleName = moduleJson.module.atomicService.preloads[i];
+            innerModuleInfo.preloads.emplace_back(item);
+        }
+    }
+    if (!moduleJson.app.atomicService.split && moduleJson.app.atomicService.main.empty()) {
+        applicationInfo.appType = AppType::ATOMIC_SERVICE;
+        applicationInfo.split = false;
+        innerModuleInfo.atomicServiceModuleType = AtomicServiceModuleType::MAIN;
+        innerModuleInfo.installationFree = true;
+    }
 }
 
 bool ToApplicationInfo(
@@ -1925,6 +2033,7 @@ bool ToInnerBundleInfo(
 
     InnerModuleInfo innerModuleInfo;
     ToInnerModuleInfo(moduleJson, transformParam, overlayMsg, innerModuleInfo);
+    ParseAtomicConfig(moduleJson, applicationInfo, innerModuleInfo);
 
     BundleInfo bundleInfo;
     ToBundleInfo(applicationInfo, innerModuleInfo, transformParam, bundleInfo);

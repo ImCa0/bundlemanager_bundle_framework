@@ -1087,6 +1087,11 @@ public:
         return nullptr;
     }
 
+    virtual void ProcessPreload(const Want &want)
+    {
+        return;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -1191,6 +1196,7 @@ public:
         GET_BUNDLE_INFO_FOR_SELF,
         VERIFY_SYSTEM_API,
         GET_OVERLAY_MANAGER_PROXY,
+        PROCESS_PRELOAD,
     };
 };
 }  // namespace AppExecFwk
