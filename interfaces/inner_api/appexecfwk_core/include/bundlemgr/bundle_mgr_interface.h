@@ -1087,6 +1087,11 @@ public:
         return nullptr;
     }
 
+    virtual void ProcessPreload(const Want &want)
+    {
+        return;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,

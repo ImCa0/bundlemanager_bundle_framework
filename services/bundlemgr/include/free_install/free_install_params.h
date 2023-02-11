@@ -48,6 +48,7 @@ enum ServiceCenterFunction {
     CONNECT_SILENT_INSTALL = 2,
     CONNECT_UPGRADE_CHECK = 3,
     CONNECT_UPGRADE_INSTALL = 4,
+    CONNECT_PRELOAD_INSTALL = 5,
 };
 
 enum ServiceCenterResultCode {

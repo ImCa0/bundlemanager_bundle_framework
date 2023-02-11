@@ -2003,6 +2003,21 @@ void UpdateNativeSoAttrs(
     innerBundleInfo.SetModuleCpuAbi(cpuAbi);
 }
 
+void UpdateAtomicServiceConfig(InnerBundleInfo &innerBundleInfo)
+{
+    for (auto it : innerBundleInfo.GetInnerModuleInfos) {
+        if (it.second.isEntry) {
+            innerBundleInfo.SetInnerModuleAtomicType(it.first, AtomicServiceModuleType::MAIN);
+        }
+        else {
+            innerBundleInfo.SetInnerModuleAtomicType(it.first, AtomicServiceModuleType::NORMAL);
+        }
+    }
+    if (innerBundleInfo.GetEntryInstallationFree()) {
+        innerBundleInfo.SetApplicationAppType(AppType::ATOMIC_SERVICE);
+    }
+}
+
 bool ParserNativeSo(
     const ProfileReader::ConfigJson &configJson,
     const BundleExtractor &bundleExtractor,
@@ -2511,6 +2526,7 @@ bool ToInnerBundleInfo(
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
     innerBundleInfo.InsertInnerModuleInfo(configJson.module.package, innerModuleInfo);
+    UpdateAtomicServiceConfig(innerBundleInfo);
     return true;
 }
 
