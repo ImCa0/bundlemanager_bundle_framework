@@ -140,6 +140,15 @@ struct Metadata {
     std::string resource;
 };
 
+struct Preload
+{
+    std::string moduleName;
+};
+
+struct ModuleAtomicService {
+    std::vector<Preload> preloads;
+};
+
 struct Ability {
     std::string name;
     std::string srcEntrance;
@@ -252,6 +261,34 @@ struct ModuleJson {
     App app;
     Module module;
 };
+
+void from_json(const nlohmann::json &jsonObject, Preload &preload)
+{
+    APP_LOGD("read preloads tag from module.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::PRELOADS_MODULE_NAME,
+        preload.moduleName,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, ModuleAtomicService &moduleAtomicService)
+{
+    APP_LOGD("read atomicService tag from module.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::vector<Preload>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_EXTENSION_ABILITIES,
+        moduleAtomicService.preloads,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+}
 
 void from_json(const nlohmann::json &jsonObject, Metadata &metadata)
 {
@@ -555,7 +592,7 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         JsonType::BOOLEAN,
         false,
         parseResult,
-        ArrayType::NOT_ARRAY 
+        ArrayType::NOT_ARRAY
     );
 }
 
@@ -1468,6 +1505,77 @@ bool ParserNativeSo(
     return false;
 }
 
+void ParserAtomicModuleConfig(const nlohmann::json &jsonObject, InnerBundleInfo &innerBundleInfo)
+{
+    nlohmann::json appJson = jsonObject.at(Profile::APP);
+    nlohmann::json moduleJson = jsonObject.at(Profile::MODULE);
+    std::vector<PreloadItem> preloads;
+    if (moduleJson.contains(Profile::MODULE_ATOMIC_SERVICE)) {
+        nlohmann::json moduleAtomicObj = moduleJson.at(Profile::MODULE_ATOMIC_SERVICE);
+        ModuleAtomicService moduleAtomicService;
+        from_json(moduleAtomicObj, moduleAtomicService);
+        for (const auto &preload : moduleAtomicService.preloads) {
+            PreloadItem item;
+            item.moduleName = preload.moduleName;
+            preloads.emplace_back(item);
+        }
+    }
+    innerBundleInfo.SetInnerModuleAtomicPreload(jsonObject, innerBundleInfo);
+}
+
+bool ParserAtomicConfig(const nlohmann::json &jsonObject, InnerBundleInfo &innerBundleInfo)
+{
+    if (!jsonObject.contains(Profile::MODULE) || !jsonObject.contains(Profile::APP)) {
+        APP_LOGE("ParserAtomicConfig failed due to bad module.json");
+        Profile::parseResult = ERR_APPEXECFWK_INSTALL_FAILED_PROFILE_PARSE_FAIL;
+        return overlayMsg;
+    }
+    nlohmann::json appJson = jsonObject.at(Profile::APP);
+    nlohmann::json moduleJson = jsonObject.at(Profile::MODULE);
+    if (!moduleJson.is_object() || !appJson.is_object()) {
+        APP_LOGE("module.json file lacks of invalid module or app properties");
+        Profile::parseResult = ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+        return overlayMsg;
+    }
+    bool split = true;
+    AppType appType = AppType::APP;
+    AtomicServiceModuleType atomicServiceModuleType = AtomicServiceModuleType::MAIN;
+    std::string moduleName = moduleJson.at(MODULE_NAME);
+    if (appJson.contains(Profile::APP_ATOMIC_SERVICE)) {
+        appType = AppType::ATOMIC_SERVICE;
+        nlohmann::json appAtomicObj = appJson.at(Profile::APP_ATOMIC_SERVICE);
+        if (!appAtomicObj.contains(Profile::APP_ATOMIC_SERVICE_SPLIT)) {
+            APP_LOGE("app.json file lacks of invalid module or app properties");
+            Profile::parseResult = ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+            return false;
+        }
+        split = appAtomicObj.at(APP_ATOMIC_SERVICE_SPLIT);
+        if (!split && appAtomicObj.contains(Profile::APP_ATOMIC_SERVICE_MAIN)) {
+            APP_LOGE("app.json file lacks of invalid module or app properties");
+            Profile::parseResult = ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+            return false;
+        }
+        if (appAtomicObj.contains(Profile::APP_ATOMIC_SERVICE_MAIN) &&
+                appAtomicObj.at(Profile::APP_ATOMIC_SERVICE_MAIN) != moduleName) {
+            atomicServiceModuleType = AtomicServiceModuleType::NORMAL;
+        }
+    }
+    else {
+        if (moduleJson.contains(Profile::MODULE_INSTALLATION_FREE) &&
+                moduleJson.at(Profile::MODULE_INSTALLATION_FREE)) {
+            appType = AppType::ATOMIC_SERVICE;
+            if (moduleJson.at(MODULE_TYPE) != "entry") {
+                atomicServiceModuleType = AtomicServiceModuleType::NORMAL;
+            }
+        }
+    }
+    innerBundleInfo.SetApplicationSplit(split);
+    innerBundleInfo.SetApplicationAppType(appType);
+    innerBundleInfo.SetInnerModuleAtomicType(moduleName, atomicServiceModuleType);
+    ParserAtomicModuleConfig(jsonObject, innerBundleInfo);
+    return true;
+}
+
 bool ParserArkNativeFilePath(
     const Profile::ModuleJson &moduleJson,
     const BundleExtractor &bundleExtractor,
@@ -2120,6 +2228,10 @@ ErrCode ModuleProfile::TransformTo(
     if (!ToInnerBundleInfo(
         moduleJson, bundleExtractor, overlayMsg, innerBundleInfo)) {
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
+    }
+    if (!ParserAtomicConfig(jsonObject, innerBundleInfo)) {
+        APP_LOGE("Parser atomicService config failed.");
+        return ERR_APPEXECFWK_PARSE_NATIVE_SO_FAILED;
     }
     if (!ParserNativeSo(moduleJson, bundleExtractor, innerBundleInfo)) {
         APP_LOGE("Parser native so failed.");

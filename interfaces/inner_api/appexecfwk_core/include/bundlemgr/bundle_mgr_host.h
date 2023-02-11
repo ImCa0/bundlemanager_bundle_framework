@@ -605,6 +605,7 @@ private:
 
     ErrCode HandleGetOverlayManagerProxy(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleProcessPreload(MessageParcel &data, MessageParcel &reply);
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

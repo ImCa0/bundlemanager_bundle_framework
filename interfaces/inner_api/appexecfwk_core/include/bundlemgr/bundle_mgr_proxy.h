@@ -711,6 +711,13 @@ public:
      */
     virtual ErrCode SetModuleUpgradeFlag(
         const std::string &bundleName, const std::string &moduleName, int32_t upgradeFlag) override;
+    /**
+     * @brief Sets whether to enable upgradeFlag based on a given bundle name through the proxy object.
+     * @param want Indicates the information of the ability.
+     * @param preload Specifies whether to preload modules in atomicService.
+     * @return Returns ERR_OK if the preload config is successfully processed; returns other ErrCode otherwise.
+     */
+    virtual void ProcessPreload(const Want &want) override;
 
     virtual bool SetDisposedStatus(const std::string &bundleName, int32_t status) override;
 

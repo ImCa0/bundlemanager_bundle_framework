@@ -79,6 +79,11 @@ public:
 
     bool SendRequest(int32_t code, MessageParcel &data, MessageParcel &reply);
 
+    /**
+     * @brief send preload request to service center.
+     * @param preloadItems the modules need to be preloaded.
+     */
+    void ProcessPreload(const Want &want);
 private:
     void Init();
     /**
@@ -224,6 +229,18 @@ private:
      */
     bool IsObtainAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
         const sptr<IRemoteObject> &callBack, InnerBundleInfo &innerBundleInfo);
+    /**
+     * @brief Obtains the target preload modules Info object which will be send to service center.
+     * @param want Indicates the information of the ability.
+     * @param preloadItems Indicates modules need to preload.
+     * @param targetAbilityInfo Indicates the targetAbilityInfo of the bundle which will be returned.
+     */
+    void GetPreloadTargetAbilityInfo(const Want &want, const std::set<std::string> &preloadItems,
+        const std::string &appId, sptr<TargetAbilityInfo> &targetAbilityInfo);
+
+    void PreloadRequest(int32_t flag, const TargetAbilityInfo &targetAbilityInfo);
+    bool ProcessPreloadCheck(const TargetAbilityInfo &targetAbilityInfo);
+    void ProcessPreloadRequestToServiceCenter(int32_t flag, const TargetAbilityInfo &targetAbilityInfo);
 
     bool GetAbilityMgrProxy();
     void WaitFromConnecting(std::unique_lock<std::mutex> &lock);

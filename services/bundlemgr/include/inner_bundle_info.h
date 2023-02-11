@@ -115,6 +115,8 @@ struct InnerModuleInfo {
     std::string targetModuleName;
     int32_t targetPriority;
     std::vector<OverlayModuleInfo> overlayModuleInfo;
+    AtomicServiceModuleType atomicServiceModuleType;
+    std::vector<PreloadItem> preloads;
 };
 
 struct SkillUri {
@@ -1848,6 +1850,36 @@ public:
     std::string GetAsanLogPath() const
     {
         return baseApplicationInfo_->asanLogPath;
+    }
+
+
+    void SetApplicationSplit(bool split)
+    {
+        baseApplicationInfo_->split = split;
+    }
+    void SetApplicationAppType(AppType type)
+    {
+        baseApplicationInfo_->appType = type;
+    }
+
+    bool SetInnerModuleAtomicPreload(const std::string &moduleName, const std::vector<PreloadItem> &preloads)
+    {
+        if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
+            APP_LOGE("innerBundleInfo does not contain the module.");
+            return false;
+        }
+        innerModuleInfos_.at(moduleName).preloads = preloads;
+        return true;
+    }
+
+    bool SetInnerModuleAtomicType(const std::string &moduleName, AtomicServiceModuleType type)
+    {
+        if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
+            APP_LOGE("innerBundleInfo does not contain the module.");
+            return false;
+        }
+        innerModuleInfos_.at(moduleName).atomicServiceModuleType = type;
+        return true;
     }
 
     void SetDisposedStatus(int32_t status);
