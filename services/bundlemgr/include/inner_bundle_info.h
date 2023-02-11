@@ -115,6 +115,8 @@ struct InnerModuleInfo {
     std::string targetModuleName;
     int32_t targetPriority;
     std::vector<OverlayModuleInfo> overlayModuleInfo;
+    AtomicServiceModuleType atomicServiceModuleType = AtomicServiceModuleType::NORMAL;
+    std::vector<PreloadItem> preloads;
 };
 
 struct SkillUri {

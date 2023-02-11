@@ -17,6 +17,7 @@
 
 #include <dirent.h>
 #include <future>
+#include <set>
 #include <string>
 
 #include "app_log_wrapper.h"
@@ -2359,6 +2360,17 @@ bool BundleMgrHostImpl::VerifySystemApi(int32_t beginApiVersion)
 {
     APP_LOGD("begin to verify system app");
     return BundlePermissionMgr::VerifySystemApp(beginApiVersion);
+}
+
+void BundleMgrHostImpl::ProcessPreload(const Want &want)
+{
+    APP_LOGD("begin to process preload.");
+    auto connectAbilityMgr = GetConnectAbilityMgrFromService();
+    if (connectAbilityMgr == nullptr) {
+        APP_LOGE("connectAbilityMgr is nullptr");
+        return;
+    }
+    connectAbilityMgr->ProcessPreload(want, preloadModuleNames, bundleInfo.signatureInfo.appId);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -119,6 +119,11 @@ struct CompatibleApplicationInfo : public Parcelable {
     void ConvertToApplicationInfo(ApplicationInfo& applicationInfo) const;
 };
 
+enum class AppType {
+    APP = 0,
+    ATOMIC_SERVICE,
+};
+
 // configuration information about an application
 struct ApplicationInfo : public Parcelable {
     std::string name;  // application name is same to bundleName
@@ -224,6 +229,9 @@ struct ApplicationInfo : public Parcelable {
     // overlay installation
     std::string targetBundleName;
     int32_t targetPriority;
+
+    bool split = false;
+    AppType appType = AppType::APP;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

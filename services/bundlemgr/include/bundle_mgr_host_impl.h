@@ -749,6 +749,7 @@ public:
     virtual int32_t GetUdidByNetworkId(const std::string &networkId, std::string &udid) override;
     virtual ErrCode SetDebugMode(bool isDebug) override;
     virtual sptr<IOverlayManager> GetOverlayManagerProxy() override;
+    virtual void BundleMgrHostImpl::ProcessPreload(const Want &want);
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
