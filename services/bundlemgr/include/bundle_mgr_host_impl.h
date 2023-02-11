@@ -749,6 +749,9 @@ public:
     virtual int32_t GetUdidByNetworkId(const std::string &networkId, std::string &udid) override;
     virtual ErrCode SetDebugMode(bool isDebug) override;
     virtual sptr<IOverlayManager> GetOverlayManagerProxy() override;
+	
+    virtual ErrCode GetRunningSharedPackageInfos(const std::string &appBundleName, int32_t userId,
+        std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

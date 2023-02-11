@@ -203,6 +203,8 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFO_FOR_SELF, &BundleMgrHost::HandleGetBundleInfoForSelf);
     funcMap_.emplace(IBundleMgr::Message::VERIFY_SYSTEM_API, &BundleMgrHost::HandleVerifySystemApi);
     funcMap_.emplace(IBundleMgr::Message::GET_OVERLAY_MANAGER_PROXY, &BundleMgrHost::HandleGetOverlayManagerProxy);
+    funcMap_.emplace(IBundleMgr::Message::GET_RUNNING_SHARED_PACKAGE_INFOS,
+        &BundleMgrHost::HandleGetRunningSharedPackageInfos);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -2347,6 +2349,29 @@ ErrCode BundleMgrHost::HandleGetOverlayManagerProxy(MessageParcel &data, Message
 
     if (!reply.WriteObject<IRemoteObject>(overlayManagerProxy->AsObject())) {
         APP_LOGE("WriteObject failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetRunningSharedPackageInfos(MessageParcel &data, MessageParcel &reply)
+{
+    APP_LOGI("start to process HandleGetRunningSharedPackageInfos message");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string appBundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+
+    std::vector<BaseSharedPackageInfo> infos;
+    ErrCode ret = GetRunningSharedPackageInfos(appBundleName, userId, infos);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret != ERR_OK) {
+        return ret;
+    }
+    if (!WriteParcelableVector(infos, reply)) {
+        APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

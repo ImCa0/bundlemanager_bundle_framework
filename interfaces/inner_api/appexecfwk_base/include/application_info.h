@@ -47,6 +47,17 @@ enum class GetApplicationFlag {
     GET_APPLICATION_INFO_WITH_DISABLE = 0x00000004,
 };
 
+enum class AppCategory {
+    NORMAL = 0,
+    SHARED = 1,
+};
+
+enum class CompatiblePolicy {
+    NORMAL = 0,
+    BACK_COMPATIBLE = 1,
+    PRECISE_MATCH = 2,
+};
+
 struct Metadata : public Parcelable {
     std::string name;
     std::string value;
@@ -224,6 +235,10 @@ struct ApplicationInfo : public Parcelable {
     // overlay installation
     std::string targetBundleName;
     int32_t targetPriority;
+
+    // wdj app shared library info
+    AppCategory appCategory = AppCategory::NORMAL;
+    CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);
