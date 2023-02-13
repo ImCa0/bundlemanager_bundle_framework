@@ -50,6 +50,15 @@ enum class GetApplicationFlag {
 enum class AppType {
     APP = 0,
     ATOMIC_SERVICE = 1,
+enum class AppCategory {
+    NORMAL = 0,
+    SHARED = 1,
+};
+
+enum class CompatiblePolicy {
+    NORMAL = 0,
+    BACK_COMPATIBLE = 1,
+    PRECISE_MATCH = 2,
 };
 
 struct Metadata : public Parcelable {
@@ -232,6 +241,9 @@ struct ApplicationInfo : public Parcelable {
 
     bool split = true;
     AppType appType = AppType::APP;
+    // wdj app shared library info
+    AppCategory appCategory = AppCategory::NORMAL;
+    CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

@@ -17,6 +17,8 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BASE_BUNDLE_INSTALLER_H
 
 #include <map>
+#include <unordered_set>
+#include <unordered_map>
 #include <string>
 
 #include "nocopyable.h"
@@ -170,6 +172,17 @@ private:
 
     ErrCode InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid);
+
+    ErrCode ParseSharedPackages(const InstallParam &installParam, const Constants::AppType appType,
+        std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &newInfosMap);
+
+    ErrCode InstallSharedPackages(
+        std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &hspInfos);
+
+    ErrCode ExtractSharedPackages(InnerBundleInfo &newInfo, const std::string &bundlePath,
+        std::vector<std::string> &newDirs);
+
+    ErrCode MkdirIfNotExist(const std::string &dir, std::vector<std::string> &newDirs);
     /**
      * @brief The real procedure function for uninstall a bundle.
      * @param bundleName Indicates the bundle name of the application to uninstall.
@@ -349,9 +362,13 @@ private:
     /**
      * @brief To check dependency whether or not exists.
      * @param infos Indicates all innerBundleInfo for all haps need to be installed.
+     * @param hsps Indicates all hsps for all haps need to be installed
      * @return Returns ERR_OK if haps checking successfully; returns error code otherwise.
      */
-    ErrCode CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos);
+    ErrCode CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
+        std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &hsps);
+
+    ErrCode CheckDependency(std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &infos);
     /**
      * @brief To check the hap hash param.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
@@ -367,6 +384,8 @@ private:
      * @return Returns ERR_OK if haps checking successfully; returns error code otherwise.
      */
     ErrCode CheckAppLabelInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+
+    ErrCode CheckSharedPackageLabelInfo(std::unordered_map<std::string, InnerBundleInfo> &infos);
     /**
      * @brief To check native file in all haps.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
@@ -410,6 +429,8 @@ private:
      * @return Returns ERR_OK if the innerBundleInfo is obtained successfully; returns error code otherwise.
      */
     bool GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist);
+
+    bool GetInnerBundleInfo(const std::string bundleName, InnerBundleInfo &info, bool &isAppExist);
     /**
      * @brief To check whether the version code is compatible for application or not.
      * @param oldInfo Indicates the original innerBundleInfo of the bundle.

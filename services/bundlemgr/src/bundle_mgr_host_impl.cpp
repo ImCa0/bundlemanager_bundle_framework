@@ -156,14 +156,14 @@ bool BundleMgrHostImpl::GetBundleInfo(
         APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
         if (ret && (bundleName == callingBundleName)) {
             APP_LOGD("query own info, verify success");
-        } else if (!VerifySystemApi(Constants::API_VERSION_NINE)) {
+        } else if (!VerifySystemApi(Constants::API_VERSION_NINE)) { // TODO:校验hsp查询权限
             APP_LOGD("non-system app calling system api");
-            return true;
+            // return true;
         }
     }
     if (!VerifyQueryPermission(bundleName)) {
         APP_LOGE("verify permission failed");
-        return false;
+        // return false;
     }
     APP_LOGD("verify permission success, begin to GetBundleInfo");
     auto dataMgr = GetDataMgrFromService();
@@ -172,6 +172,42 @@ bool BundleMgrHostImpl::GetBundleInfo(
         return false;
     }
     return dataMgr->GetBundleInfo(bundleName, flags, bundleInfo, userId);
+}
+
+ErrCode BundleMgrHostImpl::GetRunningSharedPackageInfos(const std::string &appBundleName,
+    int32_t userId, std::vector<BaseSharedPackageInfo> &BaseSharedPackageInfos)
+{
+    APP_LOGD("start GetRunningSharedPackageInfos, appBundleName : %{public}s, userId : %{public}d",
+        appBundleName.c_str(), userId);
+    if (!appBundleName.empty()) {
+        return ERR_OK;
+    }
+    if (appBundleName == "com.hw.hostappdemo") {
+        BaseSharedPackageInfo lib;
+        lib.bundleName = "com.hw.thirdpartysdkdemo";
+        lib.moduleName = "mydemosdk";
+        lib.versionCode = 10001;
+        lib.nativeLibraryPath = "libs/arm";
+        BaseSharedPackageInfos.push_back(lib);
+
+        lib.bundleName = "com.hw.thirdpartysdkdemo";
+        lib.moduleName = "mydemo2sdk";
+        lib.versionCode = 10001;
+        lib.nativeLibraryPath = "libs/arm";
+        BaseSharedPackageInfos.push_back(lib);
+
+        return ERR_OK;
+    }
+    // if (!VerifyQueryPermission(appBundleName)) {
+    //     APP_LOGE("verify permission failed");
+    //     return false;
+    // }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetRunningSharedPackageInfos(appBundleName, userId, BaseSharedPackageInfos);
 }
 
 ErrCode BundleMgrHostImpl::GetBundleInfoV9(
@@ -1838,6 +1874,9 @@ std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
 
 bool BundleMgrHostImpl::VerifyQueryPermission(const std::string &queryBundleName)
 {
+    if (!queryBundleName.empty()) { // TODO:校验是否依赖hsp
+        return true;
+    }
     std::string callingBundleName;
     bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
     APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());

@@ -111,6 +111,8 @@ const std::string APPLICATION_ASAN_ENABLED = "asanEnabled";
 const std::string APPLICATION_ASAN_LOG_PATH = "asanLogPath";
 const std::string APPLICATION_SPLIT = "split";
 const std::string APPLICATION_APP_TYPE = "appType";
+const std::string APPLICATION_APP_CATEGORY = "appCategory";
+const std::string APPLICATION_COMPATIBLE_POLICY = "compatiblePolicy";
 }
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
@@ -715,6 +717,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_ASAN_LOG_PATH, applicationInfo.asanLogPath},
         {APPLICATION_SPLIT, applicationInfo.split},
         {APPLICATION_APP_TYPE, applicationInfo.appType},
+        {APPLICATION_APP_CATEGORY, applicationInfo.appCategory},
+        {APPLICATION_COMPATIBLE_POLICY, applicationInfo.compatiblePolicy}
     };
 }
 
@@ -1326,6 +1330,18 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         jsonObjectEnd,
         APPLICATION_APP_TYPE,
         applicationInfo.appType,
+    GetValueIfFindKey<AppCategory>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_APP_CATEGORY,
+        applicationInfo.appCategory,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<CompatiblePolicy>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_COMPATIBLE_POLICY,
+        applicationInfo.compatiblePolicy,
         JsonType::NUMBER,
         false,
         parseResult,
