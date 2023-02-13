@@ -292,7 +292,8 @@ ErrCode BundleInstallChecker::ParseHapFiles(
     return result;
 }
 
-ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos)
+ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &hsps)
 {
     APP_LOGD("CheckDependency");
 
@@ -302,13 +303,26 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
         }
         // There is only one innerModuleInfo when installing
         InnerModuleInfo moduleInfo = info.second.GetInnerModuleInfos().begin()->second;
+        APP_LOGD("current module:%s, dependencies = %s", moduleInfo.moduleName.c_str(), GetJsonStrFromInfo(moduleInfo.dependencies).c_str());
         bool isModuleExist = false;
         for (const auto &dependency : moduleInfo.dependencies) {
             if (!NeedCheckDependency(dependency, info.second)) {
                 APP_LOGD("deliveryWithInstall is false, do not check whether the dependency exists.");
                 continue;
             }
-            std::string bundleName =
+
+            if (!dependency.bundleName.empty() && info.second.GetBundleName() != dependency.bundleName) {
+                isModuleExist = FindModuleInInstallingPackage(dependency, hsps) ||
+                    FindModuleInInstalledPackage(dependency);
+                if (isModuleExist) {
+                    APP_LOGE("The dependency is exist : %s", GetJsonStrFromInfo(dependency).c_str());
+                    continue;
+                }
+                APP_LOGE("The dependency is not exist : %s", GetJsonStrFromInfo(dependency).c_str());
+                return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
+            }
+
+            std::string bundleName = 
                 dependency.bundleName.empty() ? info.second.GetBundleName() : dependency.bundleName;
             isModuleExist = FindModuleInInstallingPackage(dependency.moduleName, bundleName, infos);
             if (!isModuleExist) {
@@ -396,6 +410,92 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
     }
 
     return true;
+}
+
+bool BundleInstallChecker::FindModuleInInstallingPackage(const Dependency &dependency,
+    const std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &infos)
+{
+    APP_LOGD("FindModuleInInstallingPackage : dependency = %s", GetJsonStrFromInfo(dependency).c_str());
+    const auto &iter = infos.find(dependency.bundleName);
+    if (iter == infos.end()) {
+        return false;
+    }
+    for (auto& bundleInfo : iter->second) {
+        APP_LOGD("bundle:%s", bundleInfo.second.GetBundleName().c_str());
+        BaseSharedPackageInfo hsp;
+        bool isModuleExist = bundleInfo.second.GetMaxVerBaseSharedPackageInfo(dependency.moduleName, hsp);
+        if (isModuleExist && dependency.versionCode <= hsp.versionCode) {
+             return true;
+        }
+    }
+    return false;
+}
+
+bool BundleInstallChecker::FindModuleInInstalledPackage(const Dependency &dependency)
+{
+    APP_LOGD("FindModuleInInstalledPackage : dependency = %s", GetJsonStrFromInfo(dependency).c_str());
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return false;
+    }
+
+    InnerBundleInfo bundleInfo;
+    bool isBundleExist = dataMgr->GetInnerBundleInfo(dependency.bundleName, bundleInfo);
+    if (!isBundleExist) {
+        APP_LOGE("the bundle: %{public}s is not install", dependency.bundleName.c_str());
+        return false;
+    }
+    BaseSharedPackageInfo hsp;
+    bool isModuleExist = bundleInfo.GetMaxVerBaseSharedPackageInfo(dependency.moduleName, hsp);
+    if (isModuleExist && dependency.versionCode <= hsp.versionCode) {
+        return true;
+    }
+    return false;
+}
+
+ErrCode BundleInstallChecker::CheckDependency(
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &infos)
+{
+    APP_LOGD("CheckDependency of shared packages");
+    // dependency去重，bundleName和moduleName相同时只保留最高版本
+    std::unordered_map<std::string, std::unordered_map<std::string, Dependency>> allDepedencies;
+    for (auto& info : infos) {
+        for (auto& bundleInfo : info.second) {
+            auto& modules = bundleInfo.second.GetInnerSharedPackageModuleInfos();
+            if (modules.empty()) {
+                APP_LOGW("GetInnerSharedPackageModuleInfos(%s) is empty", bundleInfo.second.GetBundleName().c_str());
+                continue;
+            }
+            for (auto& moduleItem : modules) {
+                auto& moduleVersions = moduleItem.second;
+                if (moduleVersions.empty()) { // moduleVersions.size() should be 1
+                    continue;
+                }
+                auto& maxVerInnerModuleInfo = moduleVersions.front();
+                for (auto& dependency : maxVerInnerModuleInfo.dependencies) {
+                    auto &depsWithSameBundle = allDepedencies[dependency.bundleName];
+                    if (depsWithSameBundle.count(dependency.moduleName) == 0 ||
+                        depsWithSameBundle[dependency.moduleName].versionCode < dependency.versionCode) {
+                        depsWithSameBundle[dependency.moduleName] = dependency;
+                    }
+                }
+            }
+        }
+    }
+
+    APP_LOGD("allDepedencies = %s", GetJsonStrFromInfo(allDepedencies).c_str());
+    for (auto& depsWithSameBundle : allDepedencies) {
+        for (auto& dependency : depsWithSameBundle.second) {
+            bool isModuleExist = FindModuleInInstallingPackage(dependency.second, infos) ||
+                FindModuleInInstalledPackage(dependency.second);
+            if (!isModuleExist) {
+                APP_LOGE("dependency not satisfied: %s", GetJsonStrFromInfo(dependency).c_str());
+                return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
+            }
+        }
+    }
+    return ERR_OK;
 }
 
 ErrCode BundleInstallChecker::CheckBundleName(const std::string &provisionBundleName, const std::string &bundleName)
@@ -658,6 +758,43 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
     }
     APP_LOGD("finish check APP label");
     return ret;
+}
+
+ErrCode BundleInstallChecker::CheckSharedPackageLabelInfo(std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (infos.empty()) {
+        return ERR_OK;
+    }
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+
+    InnerBundleInfo oldInfo;
+    auto& firstBundle = infos.begin()->second;
+    bool isBundleExist = dataMgr->GetInnerBundleInfo(firstBundle.GetBundleName(), oldInfo);
+    if (isBundleExist) {
+        infos.emplace(oldInfo.GetBundleName(), oldInfo); // check old InnerBundleInfo together
+    } else {
+        oldInfo = firstBundle;
+    }
+
+    for (auto& item : infos) {
+        auto& bundle = item.second;
+        if (bundle.GetBaseApplicationInfo().appCategory != oldInfo.GetBaseApplicationInfo().appCategory) {
+            return ERR_APPEXECFWK_INSTALL_APPCATEGORY_NOT_SAME;
+        }
+        if (bundle.GetBaseApplicationInfo().compatiblePolicy != oldInfo.GetBaseApplicationInfo().compatiblePolicy) {
+            return ERR_APPEXECFWK_INSTALL_COMPATIBLE_POLICY_NOT_SAME;
+        }
+    }
+
+    ErrCode result = CheckAppLabelInfo(infos);
+    if (isBundleExist) {
+        infos.erase(oldInfo.GetBundleName());
+    }
+    return result;
 }
 
 ErrCode BundleInstallChecker::CheckMultiNativeFile(

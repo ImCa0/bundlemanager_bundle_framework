@@ -18,6 +18,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include "bundle_constants.h"
 #include "parcel.h"
@@ -56,6 +57,7 @@ struct InstallParam : public Parcelable {
     std::map<std::string, std::string> hashParams;
     // whether need copy hap to install path
     bool copyHapToInstallPath = true;
+    std::vector<std::string> hspDirs;
 
     // the parcel object function is not const.
     bool ReadFromParcel(Parcel &parcel);
