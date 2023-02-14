@@ -1508,6 +1508,75 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::GetRunningSharedPackageInfos(const std::string &appBundleName,
+    int32_t userId, std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos) const
+{
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        APP_LOGE("GetRunningSharedPackageInfos input invalid userid");
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(appBundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("GetRunningSharedPackageInfos get bundleInfo failed");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+
+    std::vector<Dependency> dependencies = innerBundleInfo.GetDependencies();
+    for (const auto &item : dependencies) {
+        BaseSharedPackageInfo baseSharedPackageInfo;
+        if (GetRunningSharedPackageInfo(item, requestUserId, baseSharedPackageInfo)) {
+            baseSharedPackageInfos.emplace_back(baseSharedPackageInfo);
+        }
+    }
+    APP_LOGD("getRunningSharedPackageInfos(%{public}s) successfully in user(%{public}d)", appBundleName.c_str(),
+        requestUserId);
+    return ERR_OK;
+}
+
+bool BundleDataMgr::GetRunningSharedPackageInfo(const Dependency &dependency, int32_t userId,
+    BaseSharedPackageInfo &baseSharedPackageInfo) const
+{
+    auto infoItem = bundleInfos_.find(dependency.bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("getRunningSharedPackageInfo failed, can not find dependency bundle %{public}s",
+            dependency.bundleName.c_str());
+        return false;
+    }
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+    if (innerBundleInfo.GetCompatiblePolicy() == CompatiblePolicy::BACK_COMPATIBLE) {
+        //userId
+        innerBundleInfo.GetMaxVerBaseSharedPackageInfo(dependency.moduleName, baseSharedPackageInfo);
+    } else if (innerBundleInfo.GetCompatiblePolicy() == CompatiblePolicy::PRECISE_MATCH) {
+        innerBundleInfo.GetBaseSharedPackageInfo(dependency.moduleName, dependency.versionCode, baseSharedPackageInfo);
+    } else {
+        APP_LOGE("getRunningSharedPackageInfo failed, can not find compatiblePolicy %{public}d",
+            innerBundleInfo.GetCompatiblePolicy());
+        return false;
+    }
+    APP_LOGE("getRunningSharedPackageInfo(%{public}s) successfully in user(%{public}d)", dependency.bundleName.c_str(), userId);
+    return true;
+}
+
+bool BundleDataMgr::DeleteSharedPackage(const std::string &bundleName)
+{
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem != bundleInfos_.end()) {
+        APP_LOGD("del bundle name:%{public}s", bundleName.c_str());
+        const InnerBundleInfo &innerBundleInfo = infoItem->second;
+        bool ret = dataStorage_->DeleteStorageBundleInfo(innerBundleInfo);
+        if (!ret) {
+            APP_LOGW("delete storage error name:%{public}s", bundleName.c_str());
+        }
+        bundleInfos_.erase(bundleName);
+        return ret;
+    }
+    return false;
+}
+
 ErrCode BundleDataMgr::GetBundlePackInfo(
     const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId) const
 {
@@ -2340,6 +2409,7 @@ bool BundleDataMgr::GetInnerBundleInfo(const std::string &bundleName, InnerBundl
         APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return false;
     }
+
     infoItem->second.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
     info = infoItem->second;
     return true;

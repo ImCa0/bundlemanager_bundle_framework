@@ -112,14 +112,16 @@ ErrCode BundleParser::Parse(
         APP_LOGE("extract profile file failed");
         return ERR_APPEXECFWK_PARSE_NO_PROFILE;
     }
-
+    APP_LOGE("wdj module.json transform to InnerBundleInfo1");
     if (bundleExtractor.IsNewVersion()) {
+        APP_LOGE("wdj module.json transform to InnerBundleInfo2");
         APP_LOGD("module.json transform to InnerBundleInfo");
         innerBundleInfo.SetIsNewVersion(true);
         ModuleProfile moduleProfile;
         return moduleProfile.TransformTo(
             outStream, bundleExtractor, innerBundleInfo);
     }
+    APP_LOGE("wdj module.json transform to InnerBundleInfo3");
     APP_LOGD("config.json transform to InnerBundleInfo");
     innerBundleInfo.SetIsNewVersion(false);
     BundleProfile bundleProfile;
@@ -137,7 +139,6 @@ ErrCode BundleParser::Parse(
             iter->second.isStageBasedModel = info.second.isStageBasedModel;
         }
     }
-
     return ERR_OK;
 }
 

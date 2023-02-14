@@ -122,6 +122,15 @@ const std::unordered_map<std::string, SupportWindowMode> WINDOW_MODE_MAP = {
     {"split", SupportWindowMode::SPLIT},
     {"floating", SupportWindowMode::FLOATING}
 };
+const std::unordered_map<std::string, AppCategory> APP_CATEGORY_MAP = {
+    {"normal", AppCategory::NORMAL},
+    {"shared", AppCategory::SHARED}
+};
+const std::unordered_map<std::string, CompatiblePolicy> COMPATIBLE_POLICY_MAP = {
+    {"normal", CompatiblePolicy::NORMAL},
+    {"backCompatible", CompatiblePolicy::BACK_COMPATIBLE},
+    {"preciseMatch", CompatiblePolicy::PRECISE_MATCH}
+};
 
 struct DeviceConfig {
     // pair first : if exist in module.json then true, otherwise false
@@ -229,6 +238,8 @@ struct App {
     std::string targetBundle;
     int32_t targetPriority = 0;
     bool asanEnabled = false;
+    std::string appCategory;
+    std::string compatiblePolicy;
 };
 
 struct Module {
@@ -1104,6 +1115,22 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APP_APP_CATEGORY,
+        app.appCategory,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APP_COMPATIBLE_POLICY,
+        app.compatiblePolicy,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1386,8 +1413,9 @@ void UpdateNativeSoAttrs(
         innerBundleInfo.SetNativeLibraryPath(soRelativePath);
         return;
     }
-
     innerBundleInfo.SetModuleNativeLibraryPath(
+        innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
+    innerBundleInfo.SetSharedPackageModuleNativeLibraryPath(
         innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
     innerBundleInfo.SetModuleCpuAbi(cpuAbi);
 }
@@ -1717,6 +1745,19 @@ bool ToApplicationInfo(
     applicationInfo.process = app.bundleName;
     applicationInfo.targetBundleName = app.targetBundle;
     applicationInfo.targetPriority = app.targetPriority;
+
+    auto iterAppCategory = std::find_if(std::begin(Profile::APP_CATEGORY_MAP),
+        std::end(Profile::APP_CATEGORY_MAP),
+        [&app](const auto &item) { return item.first == app.appCategory; });
+    if (iterAppCategory != Profile::APP_CATEGORY_MAP.end()) {
+        applicationInfo.appCategory = iterAppCategory->second;
+    }
+    auto iterCompatiblePolicy = std::find_if(std::begin(Profile::COMPATIBLE_POLICY_MAP),
+        std::end(Profile::COMPATIBLE_POLICY_MAP),
+        [&app](const auto &item) { return item.first == app.compatiblePolicy; });
+    if (iterCompatiblePolicy != Profile::COMPATIBLE_POLICY_MAP.end()) {
+        applicationInfo.compatiblePolicy = iterCompatiblePolicy->second;
+    }
     return true;
 }
 
@@ -2131,6 +2172,19 @@ bool ToInnerBundleInfo(
     innerBundleInfo.SetCurrentModulePackage(moduleJson.module.name);
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+
+    // wdj handle shared module info
+    // 将innerModuleInfo存入到SharedPackageModuleInfo中，需要判断是否是sharedModule，并且需要判断是否是sharedLibrary。app中的三个字段需要存入到module中
+    // if (applicationInfo.appCategory == AppCategory::SHARED && innerModuleInfo.distro.moduleType == Profile::MODULE_TYPE_SHARED) {
+    if (applicationInfo.appCategory == AppCategory::SHARED) {
+        innerModuleInfo.appCategory = applicationInfo.appCategory;
+        innerModuleInfo.compatiblePolicy = applicationInfo.compatiblePolicy;
+        innerModuleInfo.libVersionCode = applicationInfo.versionCode;
+        APP_LOGE("wdj get innerModuleInfo module.name is %{public}s, appCategory is %{public}d, compatiblePolicy is %{public}d, libVersionCode is %{public}d",
+            moduleJson.module.name.c_str(), innerModuleInfo.appCategory, innerModuleInfo.compatiblePolicy, innerModuleInfo.libVersionCode);
+        innerBundleInfo.InsertInnerSharedPackageModuleInfo(moduleJson.module.name, innerModuleInfo);
+    }
+
     innerBundleInfo.InsertInnerModuleInfo(moduleJson.module.name, innerModuleInfo);
     innerBundleInfo.SetOverlayType(overlayMsg.type);
 
