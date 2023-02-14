@@ -18,6 +18,7 @@ install_daemon_sources = [
   "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
   "${services_path}/bundlemgr/src/installd/installd_permission_mgr.cpp",
   "${services_path}/bundlemgr/src/installd/installd_service.cpp",
+  "${services_path}/bundlemgr/src/installd/installd_quota_utils.cpp",
   "${services_path}/bundlemgr/src/installd_client.cpp",
   "${services_path}/bundlemgr/src/ipc/extract_param.cpp",
   "${services_path}/bundlemgr/src/ipc/file_stat.cpp",
