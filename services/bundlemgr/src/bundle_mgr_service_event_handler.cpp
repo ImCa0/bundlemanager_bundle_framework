@@ -45,6 +45,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string APP_SUFFIX = "/app";
+const std::string HSP_SUFFIX = "/shared_packages";
 const std::string TEMP_PREFIX = "temp_";
 const std::string MODULE_PREFIX = "module_";
 const std::string BMS_TEST_UPGRADE = "persist.bms.test-upgrade";
@@ -784,6 +785,15 @@ void BMSEventHandler::ProcessBootBundleInstallFromScan(int32_t userId)
     }
 }
 
+// static std::string ToString(const std::list<std::string> &dirs)
+// {
+//     std::string res;
+//     for (const auto &dir : dirs) {
+//         res += dir + ", ";
+//     }
+//     return res;
+// }
+
 void BMSEventHandler::GetBundleDirFromScan(std::list<std::string> &bundleDirs)
 {
     std::vector<std::string> rootDirList;
@@ -795,6 +805,11 @@ void BMSEventHandler::GetBundleDirFromScan(std::list<std::string> &bundleDirs)
 
     for (const auto &rootDir : rootDirList) {
         ProcessScanDir(rootDir + APP_SUFFIX, bundleDirs);
+        // APP_LOGW("scan result: %{public}u, %{public}s", bundleDirs.size(), ToString(bundleDirs).c_str());
+        // bundleDirs.remove_if([&rootDir](const std::string &dir) {
+        //     return dir.find(rootDir + APP_SUFFIX + HSP_SUFFIX) == 0;
+        // });
+        // APP_LOGW("remove result: %{public}u, %{public}s", bundleDirs.size(), ToString(bundleDirs).c_str());
     }
 
     auto iter = std::find(bundleDirs.begin(), bundleDirs.end(), Constants::SYSTEM_RESOURCES_APP_PATH);
@@ -915,13 +930,15 @@ bool BMSEventHandler::LoadAllPreInstallBundleInfos()
 
 void BMSEventHandler::ProcessRebootBundleInstall()
 {
-    APP_LOGD("Process reboot bundle install start");
+    APP_LOGE("Process reboot bundle install start");
 #ifdef USE_PRE_BUNDLE_PROFILE
+    APP_LOGE("USE_PRE_BUNDLE_PROFILE");
     if (LoadPreInstallProFile()) {
         ProcessReBootPreBundleProFileInstall();
         return;
     }
 #else
+    APP_LOGE("not USE_PRE_BUNDLE_PROFILE");
     ProcessRebootBundleInstallFromScan();
 #endif
 }
@@ -944,7 +961,7 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
 
 void BMSEventHandler::ProcessRebootBundleInstallFromScan()
 {
-    APP_LOGD("Process reboot bundle install from scan");
+    APP_LOGE("Process reboot bundle install from scan");
     std::list<std::string> bundleDirs;
     GetBundleDirFromScan(bundleDirs);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
