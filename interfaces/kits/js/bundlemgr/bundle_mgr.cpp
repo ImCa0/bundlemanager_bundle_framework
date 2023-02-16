@@ -5577,6 +5577,7 @@ void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> 
             installResult->resMessage = "STATUS_INSTALL_FAILURE_INCOMPATIBLE";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PERMISSION_DENIED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SHARE_APP_LIBRARY_NOT_ALLOWED):
             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_PERMISSION_DENIED);
             installResult->resMessage = "STATUS_INSTALL_PERMISSION_DENIED";
             break;
@@ -5602,6 +5603,7 @@ void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> 
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NOT_UNIQUE_DISTRO_MODULE_NAME):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SINGLETON_INCOMPATIBLE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INCONSISTENT_MODULE_NAME):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_COMPATIBLE_POLICY_NOT_SAME):
             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT);
             installResult->resMessage = "STATUS_INSTALL_FAILURE_CONFLICT";
             break;

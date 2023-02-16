@@ -70,6 +70,8 @@ public:
      * @return Returns ERR_OK if haps checking successfully; returns error code otherwise.
      */
     ErrCode CheckAppLabelInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+
+    ErrCode CheckSharedPackageLabelInfo(std::unordered_map<std::string, InnerBundleInfo> &infos);
     /**
      * @brief To check native file in all haps.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
@@ -104,9 +106,13 @@ public:
     /**
      * @brief To check dependency whether or not exists.
      * @param infos Indicates all innerBundleInfo for all haps need to be installed.
+     * @param hsps
      * @return Returns ERR_OK if haps checking successfully; returns error code otherwise.
      */
-    ErrCode CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos);
+    ErrCode CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
+        std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &hsps);
+
+    ErrCode CheckDependency(std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &infos);
 
     void ResetProperties();
 
@@ -177,6 +183,11 @@ private:
     bool FindModuleInInstalledPackage(
         const std::string &moduleName,
         const std::string &bundleName);
+
+    bool FindModuleInInstallingPackage(const Dependency &dependency,
+        const std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &infos);
+
+    bool FindModuleInInstalledPackage(const Dependency &dependency);
 
     bool isContainEntry_ = false;
 };

@@ -2020,6 +2020,7 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
 void from_json(const nlohmann::json &jsonObject, SandboxAppPersistentInfo &sandboxPersistentInfo);
 void from_json(const nlohmann::json &jsonObject, Dependency &dependency);
 void from_json(const nlohmann::json &jsonObject, OverlayBundleInfo &overlayBundleInfo);
+void to_json(nlohmann::json &jsonObject, const Dependency &dependency);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_INNER_BUNDLE_INFO_H
