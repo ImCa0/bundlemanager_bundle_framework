@@ -1093,6 +1093,12 @@ public:
         return;
     }
 
+    virtual ErrCode GetRunningSharedPackageInfos(const std::string &appBundleName,
+        int32_t userId, std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos)
+    {
+        return false;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -1197,6 +1203,7 @@ public:
         GET_OVERLAY_MANAGER_PROXY,
         SILENT_INSTALL,
         PROCESS_PRELOAD,
+        GET_RUNNING_SHARED_PACKAGE_INFOS,
     };
 };
 }  // namespace AppExecFwk

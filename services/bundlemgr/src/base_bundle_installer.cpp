@@ -935,6 +935,50 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(newInfos, sysEventInfo_);
     sync();
+
+
+        APP_LOGE("wdj dataMgr_.GetInnerBundleInfo start bundleName is %{public}s", bundleName_.c_str());
+        InnerBundleInfo info1;
+        dataMgr_->GetInnerBundleInfoWithFlagsV9("com.hw.thirdpartysdkdemo", 0, info1, 0);
+        APP_LOGE("wdj install.GetInnerModuleInfos start");
+        for (const auto &tempModule : info1.GetInnerModuleInfos()) {
+            APP_LOGE("wdj install.GetInnerModuleInfos moduleName is %{public}s", tempModule.second.name.c_str());
+            APP_LOGE("wdj install.GetInnerModuleInfos modulePackage is %{public}s", tempModule.second.modulePackage.c_str());
+            APP_LOGE("wdj install.GetInnerModuleInfos libVersionCode is %{public}d", tempModule.second.libVersionCode);
+        }
+        APP_LOGE("wdj install.GetInnerModuleInfos end");
+        APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos start");
+        for (const auto &tempModule : info1.GetInnerSharedPackageModuleInfos()) {
+            for (const auto &it : tempModule.second) {
+                APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos moduleName is %{public}s", it.name.c_str());
+                APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos modulePackage is %{public}s", it.modulePackage.c_str());
+                APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos libVersionCode is %{public}d", it.libVersionCode);
+            }
+        }
+        APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos end");
+
+        std::vector<BaseSharedPackageInfo> baseSharedPackageInfos;
+        dataMgr_->GetRunningSharedPackageInfos("com.hw.hostappdemo", 0, baseSharedPackageInfos);
+        for (const auto &tempModule : baseSharedPackageInfos) {
+            APP_LOGE("wdj install.baseSharedPackageInfos bundleName is %{public}s", tempModule.bundleName.c_str());
+            APP_LOGE("wdj install.baseSharedPackageInfos moduleName is %{public}s", tempModule.moduleName.c_str());
+            APP_LOGE("wdj install.baseSharedPackageInfos versionCode is %{public}d", tempModule.versionCode);
+            APP_LOGE("wdj install.baseSharedPackageInfos nativeLibraryPath is %{public}s", tempModule.nativeLibraryPath.c_str());
+        }
+
+        APP_LOGE("wdj info1 start GetBundleStatus is %{public}d", info1.GetBundleStatus());
+        
+        BundleInfo temp1;
+        APP_LOGE("wdj install.getApplicationInfo start");
+        dataMgr_->GetBundleInfo("com.hw.thirdpartysdkdemo", GET_BUNDLE_WITH_ABILITIES, temp1, 100);
+        APP_LOGE("wdj install.getApplicationInfo bundleName is %{public}s", temp1.applicationInfo.name.c_str());
+        APP_LOGE("wdj install.getApplicationInfo compatiblePolicy is %{public}d", temp1.applicationInfo.compatiblePolicy);
+        BundleInfo temp2;
+        APP_LOGE("wdj install.getApplicationInfo2 start");
+        dataMgr_->GetBundleInfo("com.hw.thirdpartysdkdemo", GET_BUNDLE_WITH_ABILITIES, temp2, 0);
+        APP_LOGE("wdj install.getApplicationInfo2 bundleName is %{public}s", temp2.applicationInfo.name.c_str());
+        APP_LOGE("wdj install.getApplicationInfo2 compatiblePolicy is %{public}d", temp2.applicationInfo.compatiblePolicy);
+
     return result;
 }
 

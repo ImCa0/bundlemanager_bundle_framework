@@ -269,7 +269,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         FetchPrivilegeCapabilityFromPreConfig(
             newInfo.GetBundleName(), provisionInfo.fingerprint, appPrivilegeCapability);
         // process bundleInfo by appPrivilegeCapability
-        result = ProcessBundleInfoByPrivilegeCapability(appPrivilegeCapability, newInfo);
+        // result = ProcessBundleInfoByPrivilegeCapability(appPrivilegeCapability, newInfo);
         if (result != ERR_OK) {
             return result;
         }

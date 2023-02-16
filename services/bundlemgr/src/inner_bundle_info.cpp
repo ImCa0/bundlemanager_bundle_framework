@@ -120,6 +120,9 @@ const std::string MODULE_ATOMIC_SERVICE_MODULE_TYPE = "atomicServiceModuleType";
 const std::string MODULE_PRELOADS = "preloads";
 const std::string HAS_ATOMIC_SERVICE_CONFIG = "hasAtomicServiceConfig";
 const std::string MAIN_ATOMIC_MODULE_NAME = "mainAtomicModuleName";
+const std::string INNER_SHARED_PACKAGE_MODULE_INFO = "innerSharedPackageModuleInfos";
+const std::string MODULE_COMPATIBLE_POLICY = "compatiblePolicy";
+const std::string MODULE_LIB_VERSION_CODE = "libVersionCode";
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -395,6 +398,7 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     this->currentPackage_ = info.currentPackage_;
     this->onlyCreateBundleUser_ = info.onlyCreateBundleUser_;
     this->innerModuleInfos_ = info.innerModuleInfos_;
+    this->innerSharedPackageModuleInfos_ = info.innerSharedPackageModuleInfos_;
     this->formInfos_ = info.formInfos_;
     this->commonEvents_ = info.commonEvents_;
     this->shortcutInfos_ = info.shortcutInfos_;
@@ -424,6 +428,25 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     this->applyQuickFixFrequency_ = info.applyQuickFixFrequency_;
     this->hasAtomicServiceConfig_ = info.hasAtomicServiceConfig_;
     this->mainAtomicModuleName_ = info.mainAtomicModuleName_;
+
+    APP_LOGE("wdj1 innerbundleinfo bundleName is %{public}s", GetBundleName().c_str());
+    if (GetBundleName() == "com.hw.thirdpartysdkdemo") {
+        APP_LOGE("wdj1 com.hw.thirdpartysdkdemo exist");
+        for (const auto &tempModule : GetInnerModuleInfos()) {
+            APP_LOGE("wdj1 install.GetInnerModuleInfos moduleName is %{public}s", tempModule.second.name.c_str());
+            APP_LOGE("wdj1 install.GetInnerModuleInfos modulePackage is %{public}s", tempModule.second.modulePackage.c_str());
+            APP_LOGE("wdj1 install.GetInnerModuleInfos libVersionCode is %{public}d", tempModule.second.libVersionCode);
+        }
+        for (const auto &tempModule : GetInnerSharedPackageModuleInfos()) {
+            for (const auto &it : tempModule.second) {
+                APP_LOGE("wdj1 install.GetInnerSharedPackageModuleInfos moduleName is %{public}s", it.name.c_str());
+                APP_LOGE("wdj1 install.GetInnerSharedPackageModuleInfos modulePackage is %{public}s", it.modulePackage.c_str());
+                APP_LOGE("wdj1 install.GetInnerSharedPackageModuleInfos libVersionCode is %{public}d", it.libVersionCode);
+            }
+        }
+        APP_LOGE("wdj1 com.hw.thirdpartysdkdemo exist end");
+
+    }
     return *this;
 }
 
@@ -461,7 +484,8 @@ void to_json(nlohmann::json &jsonObject, const Dependency &dependency)
 {
     jsonObject = nlohmann::json {
         {Profile::DEPENDENCIES_MODULE_NAME, dependency.moduleName},
-        {Profile::DEPENDENCIES_BUNDLE_NAME, dependency.bundleName}
+        {Profile::DEPENDENCIES_BUNDLE_NAME, dependency.bundleName},
+        {Profile::DEPENDENCIES_VERSION_CODE, dependency.versionCode}
     };
 }
 
@@ -517,7 +541,9 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_TARGET_PRIORITY, info.targetPriority},
         {MODULE_OVERLAY_MODULE_INFO, info.overlayModuleInfo},
         {MODULE_ATOMIC_SERVICE_MODULE_TYPE, info.atomicServiceModuleType},
-        {MODULE_PRELOADS, info.preloads}
+        {MODULE_PRELOADS, info.preloads},
+        {MODULE_COMPATIBLE_POLICY, info.compatiblePolicy},
+        {MODULE_LIB_VERSION_CODE, info.libVersionCode}
     };
 }
 
@@ -571,6 +597,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[BASE_BUNDLE_INFO] = *baseBundleInfo_;
     jsonObject[BASE_ABILITY_INFO] = baseAbilityInfos_;
     jsonObject[INNER_MODULE_INFO] = innerModuleInfos_;
+    jsonObject[INNER_SHARED_PACKAGE_MODULE_INFO] = innerSharedPackageModuleInfos_;
     jsonObject[SKILL_INFOS] = skillInfos_;
     jsonObject[USER_ID] = userId_;
     jsonObject[APP_FEATURE] = appFeature_;
@@ -999,6 +1026,22 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         ProfileReader::parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<CompatiblePolicy>(jsonObject,
+        jsonObjectEnd,
+        MODULE_COMPATIBLE_POLICY,
+        info.compatiblePolicy,
+        JsonType::NUMBER,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_LIB_VERSION_CODE,
+        info.libVersionCode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerModuleInfo from database error, error code : %{public}d", parseResult);
     }
@@ -1301,6 +1344,14 @@ void from_json(const nlohmann::json &jsonObject, Dependency &dependency)
         false,
         ProfileReader::parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEPENDENCIES_VERSION_CODE,
+        dependency.versionCode,
+        JsonType::NUMBER,
+        false,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
@@ -1382,6 +1433,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         jsonObjectEnd,
         INNER_MODULE_INFO,
         innerModuleInfos_,
+        JsonType::OBJECT,
+        true,
+        ProfileReader::parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::map<std::string, std::vector<InnerModuleInfo>>>(jsonObject,
+        jsonObjectEnd,
+        INNER_SHARED_PACKAGE_MODULE_INFO,
+        innerSharedPackageModuleInfos_,
         JsonType::OBJECT,
         true,
         ProfileReader::parseResult,
@@ -1981,6 +2040,189 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
     AddModuleFormInfo(newInfo.formInfos_);
     AddModuleShortcutInfo(newInfo.shortcutInfos_);
     AddModuleCommonEvent(newInfo.commonEvents_);
+}
+
+void InnerBundleInfo::RemoveSharedPackageModuleInfo(const std::string &modulePackage, uint32_t versionCode) const
+{
+    auto it = innerSharedPackageModuleInfos_.find(modulePackage);
+    if (it == innerSharedPackageModuleInfos_.end()) {
+        APP_LOGE("The sharedPackageModule(%{public}s) infomation does not exist", modulePackage.c_str());
+        return;
+    }
+    // auto sharedPackageModuleInfoVector = it->second;
+    // if (sharedPackageModuleInfoVector.empty()) {
+    //     APP_LOGE("No version exists for the shared library module(%{public}s)", modulePackage.c_str());
+    //     return;
+    // }
+    bool removeSuccess = false;
+    for (auto &item : it->second) {
+        if (item.libVersionCode == versionCode) {
+            // sharedPackageModuleInfoList.erase(item);
+            removeSuccess = true;
+            break;
+        }
+    }
+    if (!removeSuccess) {
+        APP_LOGE("removeSharedPackageModuleInfo failed, the version is not exists");
+        return;
+    }
+    //
+    // innerSharedPackageModuleInfos_.try_emplace(modulePackage, sharedPackageModuleInfoList);
+    return;
+}
+
+bool InnerBundleInfo::GetMaxVerBaseSharedPackageInfo(const std::string &modulePackage,
+    BaseSharedPackageInfo &baseSharedPackageInfo) const
+{
+
+        APP_LOGE("wdj install1.GetInnerSharedPackageModuleInfos start");
+        for (const auto &tempModule : GetInnerSharedPackageModuleInfos()) {
+            for (const auto &it : tempModule.second) {
+                APP_LOGE("wdj install1.GetInnerSharedPackageModuleInfos moduleName is %{public}s", it.name.c_str());
+                APP_LOGE("wdj install1.GetInnerSharedPackageModuleInfos modulePackage is %{public}s", it.modulePackage.c_str());
+                APP_LOGE("wdj install1.GetInnerSharedPackageModuleInfos libVersionCode is %{public}d", it.libVersionCode);
+            }
+        }
+
+
+    auto it = innerSharedPackageModuleInfos_.find(modulePackage);
+    if (it == innerSharedPackageModuleInfos_.end()) {
+        APP_LOGE("The shared library module(%{public}s) infomation does not exist", modulePackage.c_str());
+        return false;
+    }
+    auto sharedPackageModuleInfoVector = it->second;
+    if (sharedPackageModuleInfoVector.empty()) {
+        APP_LOGE("No version exists for the shared library module(%{public}s)", modulePackage.c_str());
+        return false;
+    }
+    InnerModuleInfo innerModuleInfo = sharedPackageModuleInfoVector.front();
+    if (innerModuleInfo.compatiblePolicy != CompatiblePolicy::BACK_COMPATIBLE &&
+        innerModuleInfo.compatiblePolicy != CompatiblePolicy::PRECISE_MATCH) {
+        APP_LOGE("getBaseSharedPackageInfo failed, compatiblePolicy is invalid!");
+        // return false;
+    }
+    baseSharedPackageInfo.bundleName = baseBundleInfo_->name;
+    baseSharedPackageInfo.moduleName = innerModuleInfo.moduleName;
+    baseSharedPackageInfo.versionCode = innerModuleInfo.libVersionCode;
+    baseSharedPackageInfo.nativeLibraryPath = innerModuleInfo.nativeLibraryPath;
+    return true;
+}
+
+bool InnerBundleInfo::GetBaseSharedPackageInfo(const std::string &modulePackage, uint32_t versionCode,
+    BaseSharedPackageInfo &baseSharedPackageInfo) const
+{
+    auto it = innerSharedPackageModuleInfos_.find(modulePackage);
+    if (it == innerSharedPackageModuleInfos_.end()) {
+        APP_LOGE("The shared library module(%{public}s) infomation does not exist", modulePackage.c_str());
+        return false;
+    }
+    auto sharedPackageModuleInfoVector = it->second;
+    if (sharedPackageModuleInfoVector.empty()) {
+        APP_LOGE("No version exists for the shared library module(%{public}s)", modulePackage.c_str());
+        return false;
+    }
+    for (const auto &item : sharedPackageModuleInfoVector) {
+        if (item.compatiblePolicy != CompatiblePolicy::BACK_COMPATIBLE &&
+            item.compatiblePolicy != CompatiblePolicy::PRECISE_MATCH) {
+            APP_LOGE("getBaseSharedPackageInfo failed, compatiblePolicy is invalid!");
+            return false;
+        }
+        if (item.libVersionCode == versionCode) {
+            baseSharedPackageInfo.bundleName = baseBundleInfo_->name;
+            baseSharedPackageInfo.moduleName = item.moduleName;
+            baseSharedPackageInfo.versionCode = item.libVersionCode;
+            baseSharedPackageInfo.nativeLibraryPath = item.nativeLibraryPath;
+            return true;
+        }
+    }
+    APP_LOGE("getBaseSharedPackageInfo failed, the version(%{public}d) is not exists for this module(%{public}s)",
+        versionCode, modulePackage.c_str());
+    return false;
+}
+
+bool InnerBundleInfo::GetMaxVerSharedPackageModuleInfo(const std::string &modulePackage,
+    InnerModuleInfo &innerModuleInfo) const
+{
+    auto it = innerSharedPackageModuleInfos_.find(modulePackage);
+    if (it == innerSharedPackageModuleInfos_.end()) {
+        APP_LOGE("The shared library module(%{public}s) infomation does not exist", modulePackage.c_str());
+        return false;
+    }
+    auto sharedPackageModuleInfoList = it->second;
+    if (sharedPackageModuleInfoList.empty()) {
+        APP_LOGE("No version exists for the shared library module(%{public}s)", modulePackage.c_str());
+        return false;
+    }
+    innerModuleInfo = sharedPackageModuleInfoList.front();
+    return true;
+}
+
+void InnerBundleInfo::InsertInnerSharedPackageModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo)
+{
+    auto iterator = innerSharedPackageModuleInfos_.find(modulePackage);
+    if (iterator != innerSharedPackageModuleInfos_.end()) {
+        auto innerModuleInfoVector = iterator->second;
+        bool flag = false;
+        for (int i = 0; i < innerModuleInfoVector.size(); i++) {
+            if(innerModuleInfo.libVersionCode == innerModuleInfoVector.at(i).libVersionCode) {
+                // replace old innerModuleInfo
+                APP_LOGE("wdj InsertInnerSharedPackageModuleInfo replace old innerModuleInfo i is %{public}d", i);
+                innerModuleInfoVector.at(i) = innerModuleInfo;
+                flag = true;
+                break;
+            } else if (innerModuleInfo.libVersionCode > innerModuleInfoVector.at(i).libVersionCode) {
+                // insert innerModuleInfo in this place
+                APP_LOGE("wdj InsertInnerSharedPackageModuleInfo insert innerModuleInfo in this place i is %{public}d", i);
+                innerModuleInfoVector.emplace(innerModuleInfoVector.begin() + i, innerModuleInfo);
+                flag = true;
+                break;
+            } else {
+                continue;
+            }
+        }
+        if (!flag) {
+            // insert innerModuleInfo in last place
+            APP_LOGE("wdj InsertInnerSharedPackageModuleInfo insert innerModuleInfo in last place");
+            innerModuleInfoVector.emplace(innerModuleInfoVector.end(), innerModuleInfo);
+        }
+        APP_LOGE("wdj InsertInnerSharedPackageModuleInfo start2, innerModuleInfoVector size is %{public}d", innerModuleInfoVector.size());
+
+        // std::vector<InnerModuleInfo> newInnerModuleInfoVector;
+        // newInnerModuleInfoVector.assign(iter->second.begin(), iter->second.end());
+        // newInnerModuleInfoVector.emplace_back(innerModuleInfo);
+        innerSharedPackageModuleInfos_[modulePackage] = innerModuleInfoVector;
+
+        //test
+        for (auto &it : innerModuleInfoVector) {
+            APP_LOGE("wdj InsertInnerSharedPackageModuleInfo test name is %{public}s", it.name.c_str());
+            APP_LOGE("wdj InsertInnerSharedPackageModuleInfo test modulePackage is %{public}s", it.modulePackage.c_str());
+            APP_LOGE("wdj InsertInnerSharedPackageModuleInfo test moduleName is %{public}s", it.moduleName.c_str());
+            APP_LOGE("wdj InsertInnerSharedPackageModuleInfo test libVersionCode is %{public}d", it.libVersionCode);
+        }
+
+    } else {
+        APP_LOGE("wdj InsertInnerSharedPackageModuleInfo create new modulePackage is %{public}s", innerModuleInfo.modulePackage.c_str());
+        std::vector<InnerModuleInfo> newInnerModuleInfoVector;
+        newInnerModuleInfoVector.emplace_back(innerModuleInfo);
+        innerSharedPackageModuleInfos_.try_emplace(modulePackage, newInnerModuleInfoVector);
+    }
+}
+
+void InnerBundleInfo::SetSharedPackageModuleNativeLibraryPath(const std::string &nativeLibraryPath)
+{
+    auto iterator = innerSharedPackageModuleInfos_.find(currentPackage_);
+    if (iterator == innerSharedPackageModuleInfos_.end()) {
+        APP_LOGI("innerSharedPackageModuleInfos do not have moduleName is %{public}s", currentPackage_.c_str());
+        return;
+    }
+    auto innerModuleInfoVector = iterator->second;
+    for (auto iter = innerModuleInfoVector.begin(); iter != innerModuleInfoVector.end();) {
+        if (iter->libVersionCode == innerModuleInfos_.at(currentPackage_).libVersionCode) {
+            iter->nativeLibraryPath = nativeLibraryPath;
+            break;
+        }
+    }
+    innerSharedPackageModuleInfos_[currentPackage_] = innerModuleInfoVector;
 }
 
 void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)

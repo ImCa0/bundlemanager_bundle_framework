@@ -60,6 +60,7 @@ struct DefinePermission {
 struct Dependency {
     std::string moduleName;
     std::string bundleName;
+    uint32_t versionCode;
 };
 
 struct InnerModuleInfo {
@@ -117,6 +118,19 @@ struct InnerModuleInfo {
     std::vector<OverlayModuleInfo> overlayModuleInfo;
     AtomicServiceModuleType atomicServiceModuleType;
     std::vector<std::string> preloads;
+    CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
+    uint32_t libVersionCode = 0;
+};
+
+struct InnerSharedPackageInfo {
+    std::string bundleName;
+    std::string moduleName;
+    int versionCode;
+    std::string versionName;
+    std::string nativeLibraryPath;
+    std::string description;
+    std::vector<std::string> dependencies;
+    CompatiblePolicy compatiblePolicy;
 };
 
 struct SkillUri {
@@ -913,6 +927,21 @@ public:
         return Constants::EMPTY_STRING;
     }
 
+    void SetModuleLibVersionCode(int libVersionCode)
+    {
+        if (innerModuleInfos_.count(currentPackage_) == 1) {
+            innerModuleInfos_.at(currentPackage_).libVersionCode = libVersionCode;
+        }
+    }
+
+    void SetModuleLibCompatiblePolicy(CompatiblePolicy compatiblePolicy)
+    {
+        if (innerModuleInfos_.count(currentPackage_) == 1) {
+            innerModuleInfos_.at(currentPackage_).compatiblePolicy = compatiblePolicy;
+        }
+    }
+
+
     const std::string &GetModuleName(const std::string &modulePackage) const
     {
         if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
@@ -1117,6 +1146,9 @@ public:
             innerModuleInfos_.at(currentPackage_).nativeLibraryPath = nativeLibraryPath;
         }
     }
+
+    void SetSharedPackageModuleNativeLibraryPath(const std::string &nativeLibraryPath);
+
     /**
      * @brief Set ability enabled.
      * @param moduleName Indicates the moduleName.
@@ -1419,6 +1451,23 @@ public:
     {
         return allowedAcls_;
     }
+
+    std::vector<Dependency> GetDependencies() const
+    {
+        std::vector<Dependency> dependenciesList;
+        for (auto it = innerModuleInfos_.begin(); it != innerModuleInfos_.end(); it++) {
+            for (const auto &item : it->second.dependencies) {
+                dependenciesList.emplace_back(item);
+            }
+        }
+        return dependenciesList;
+    }
+
+    CompatiblePolicy GetCompatiblePolicy() const
+    {
+        return baseApplicationInfo_->compatiblePolicy;
+    }
+
     /**
      * @brief ability is enabled.
      * @param abilityInfo Indicates the abilityInfo.
@@ -1853,6 +1902,13 @@ public:
         return baseApplicationInfo_->asanLogPath;
     }
 
+    void AddInnerSharedPackageModuleInfo(const std::map<std::string, std::vector<InnerModuleInfo>> &innerSharedPackageModuleInfos)
+    {
+        for (const auto &innerSharedPackage : innerSharedPackageModuleInfos) {
+            innerSharedPackageModuleInfos_.try_emplace(innerSharedPackage.first, innerSharedPackage.second);
+        }
+    }
+
     void SetApplicationSplit(bool split)
     {
         baseApplicationInfo_->split = split;
@@ -1943,6 +1999,19 @@ public:
     int32_t GetApplyQuickFixFrequency() const;
     void ResetApplyQuickFixFrequency();
 
+    void RemoveSharedPackageModuleInfo(const std::string &modulePackage, uint32_t versionCode) const;
+    bool GetBaseSharedPackageInfo(const std::string &modulePackage, uint32_t versionCode,
+        BaseSharedPackageInfo &baseSharedPackageInfo) const;
+    bool GetMaxVerBaseSharedPackageInfo(const std::string &modulePackage,
+        BaseSharedPackageInfo &baseSharedPackageInfo) const;
+    bool GetMaxVerSharedPackageModuleInfo(const std::string &modulePackage,
+        InnerModuleInfo &innerModuleInfo) const;
+    const std::map<std::string, std::vector<InnerModuleInfo>> &GetInnerSharedPackageModuleInfos() const
+    {
+        return innerSharedPackageModuleInfos_;
+    }
+    void InsertInnerSharedPackageModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo);
+
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(
@@ -1979,6 +2048,8 @@ private:
     bool onlyCreateBundleUser_ = false;
 
     std::map<std::string, InnerModuleInfo> innerModuleInfos_;
+
+    std::map<std::string, std::vector<InnerModuleInfo>> innerSharedPackageModuleInfos_ ;
 
     std::map<std::string, std::vector<FormInfo>> formInfos_;
     std::map<std::string, CommonEventInfo> commonEvents_;

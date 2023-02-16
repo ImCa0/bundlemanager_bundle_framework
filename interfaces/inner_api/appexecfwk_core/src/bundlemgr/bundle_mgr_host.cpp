@@ -204,6 +204,8 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_OVERLAY_MANAGER_PROXY, &BundleMgrHost::HandleGetOverlayManagerProxy);
     funcMap_.emplace(IBundleMgr::Message::SILENT_INSTALL, &BundleMgrHost::HandleSilentInstall);
     funcMap_.emplace(IBundleMgr::Message::PROCESS_PRELOAD, &BundleMgrHost::HandleProcessPreload);
+    funcMap_.emplace(IBundleMgr::Message::GET_RUNNING_SHARED_PACKAGE_INFOS,
+        &BundleMgrHost::HandleGetRunningSharedPackageInfos);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -367,6 +369,19 @@ ErrCode BundleMgrHost::HandleGetBundleInfo(MessageParcel &data, MessageParcel &r
     BundleInfo info;
     reply.SetDataCapacity(Constants::CAPACITY_SIZE);
     bool ret = GetBundleInfo(name, flag, info, userId);
+
+    APP_LOGE("wdj BundleMgrHost::GetBundleInfo bundleName is %{public}s", name.c_str());
+    if (name == "com.hw.thirdpartysdkdemo") {
+        APP_LOGE("wdj BundleMgrHost::GetBundleInfo exist");
+        APP_LOGE("wdj BundleMgrHost::GetBundleInfo bundleName is %{public}s", info.applicationInfo.name.c_str());
+        APP_LOGE("wdj BundleMgrHost::GetBundleInfo compatiblePolicy is %{public}d", info.applicationInfo.compatiblePolicy);
+    }
+    APP_LOGE("wdj BundleMgrHost::GetBundleInfo end");
+
+
+
+
+
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -2357,6 +2372,29 @@ ErrCode BundleMgrHost::HandleProcessPreload(MessageParcel &data, MessageParcel &
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     ProcessPreload(*want);
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetRunningSharedPackageInfos(MessageParcel &data, MessageParcel &reply)
+{
+    APP_LOGI("start to process HandleGetRunningSharedPackageInfos message");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string appBundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+
+    std::vector<BaseSharedPackageInfo> infos;
+    ErrCode ret = GetRunningSharedPackageInfos(appBundleName, userId, infos);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret != ERR_OK) {
+        return ret;
+    }
+    if (!WriteParcelableVector(infos, reply)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
     return ERR_OK;
 }
 }  // namespace AppExecFwk

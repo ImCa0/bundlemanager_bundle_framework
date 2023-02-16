@@ -432,6 +432,7 @@ constexpr const char* COMPILE_MODE_ES_MODULE = "esmodule";
 // dependencies
 constexpr const char* DEPENDENCIES_MODULE_NAME = "moduleName";
 constexpr const char* DEPENDENCIES_BUNDLE_NAME = "bundleName";
+constexpr const char* DEPENDENCIES_VERSION_CODE = "versionCode";
 
 // app detail ability library path
 constexpr const char* APP_DETAIL_ABILITY_LIBRARY_PATH = "/system/lib/appdetailability";
@@ -454,6 +455,10 @@ constexpr const char* MODULE_ATOMIC_SERVICE_PRELOADS = "preloads";
 // module atomicService preloads
 constexpr const char* PRELOADS_MODULE_NAME = "moduleName";
 extern thread_local int32_t parseResult;
+
+// app shared package
+constexpr const char* APP_COMPATIBLE_POLICY = "compatiblePolicy";
+constexpr const char* APP_SHARED = "shared";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS
