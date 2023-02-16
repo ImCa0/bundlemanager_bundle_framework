@@ -297,6 +297,15 @@ bool BundleMgrProxy::GetBundleInfo(
         APP_LOGE("fail to GetBundleInfo from server");
         return false;
     }
+
+    APP_LOGE("wdj BundleMgrProxy::GetBundleInfo bundleName is %{public}s", bundleName.c_str());
+    if (bundleName == "com.hw.thirdpartysdkdemo") {
+        APP_LOGE("wdj BundleMgrProxy::GetBundleInfo exist");
+        APP_LOGE("wdj BundleMgrProxy::GetBundleInfo bundleName is %{public}s", bundleInfo.applicationInfo.name.c_str());
+        APP_LOGE("wdj BundleMgrProxy::GetBundleInfo compatiblePolicy is %{public}d", bundleInfo.applicationInfo.compatiblePolicy);
+    }
+    APP_LOGE("wdj BundleMgrProxy::GetBundleInfo end");
+
     return true;
 }
 
@@ -3152,6 +3161,31 @@ sptr<IOverlayManager> BundleMgrProxy::GetOverlayManagerProxy()
     }
 
     return overlayManagerProxy;
+}
+
+ErrCode BundleMgrProxy::GetRunningSharedPackageInfos(const std::string &appBundleName,
+    int32_t userId, std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to get running shared library infos");
+    if (appBundleName.empty()) {
+        APP_LOGE("fail to GetRunningSharedPackageInfos due to appBundleName empty");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetRunningSharedPackageInfos due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(appBundleName)) {
+        APP_LOGE("fail to GetRunningSharedPackageInfos due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetRunningSharedPackageInfos due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return GetParcelableInfosWithErrCode(IBundleMgr::Message::GET_RUNNING_SHARED_PACKAGE_INFOS, data, baseSharedPackageInfos);
 }
 
 template<typename T>

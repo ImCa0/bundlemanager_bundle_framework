@@ -554,10 +554,233 @@ ErrCode BaseBundleInstaller::GrantRequestPermissions(const InnerBundleInfo &info
     return ERR_OK;
 }
 
+void to_json(nlohmann::json &jsonObject, const InnerBundleInfo &bundleInfo)
+{
+    bundleInfo.ToJson(jsonObject);
+}
+
+ErrCode BaseBundleInstaller::CheckDependency(
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &infos)
+{
+    return bundleInstallChecker_->CheckDependency(infos);
+}
+
+ErrCode BaseBundleInstaller::ParseSharedPackages(const InstallParam &installParam, const Constants::AppType appType,
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &newInfosMap)
+{
+    ErrCode result = ERR_OK;
+    if (installParam.hspDirs.empty()) {
+        return result;
+    }
+
+    for (auto& hspDir : installParam.hspDirs) {
+        APP_LOGW("[yml] current hspDir = %s", hspDir.c_str());
+        // check hsp paths
+        std::vector<std::string> bundlePaths;
+        result = BundleUtil::CheckFilePath({hspDir}, bundlePaths);
+        CHECK_RESULT(result, "hsp files check failed %{public}d");
+
+        // check syscap
+        result = CheckSysCap(bundlePaths);
+        CHECK_RESULT(result, "hap syscap check failed %{public}d");
+
+        // verify signature info for all haps
+        std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
+        result = CheckMultipleHapsSignInfo(bundlePaths, installParam, hapVerifyResults);
+        CHECK_RESULT(result, "hap files check signature info failed %{public}d");
+
+        // parse the bundle infos for all hsps
+        // key is bundlePath , value is innerBundleInfo
+        std::unordered_map<std::string, InnerBundleInfo> newInfos;
+        result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
+        CHECK_RESULT(result, "parse haps file failed %{public}d");
+
+        result = CheckSharedPackageLabelInfo(newInfos);
+        CHECK_RESULT(result, "check hsp labelInfo failed %{public}d");
+
+        // check native file
+        result = CheckMultiNativeFile(newInfos);
+        CHECK_RESULT(result, "native so is incompatible in all haps %{public}d");
+
+        auto& bundleName = newInfos.begin()->second.GetBundleName();
+        newInfosMap[bundleName].insert(newInfos.begin(), newInfos.end());
+    }
+    APP_LOGW("[yml] newInfosMap = %s", GetJsonStrFromInfo(newInfosMap).c_str());
+
+    result = CheckDependency(newInfosMap);
+    CHECK_RESULT(result, "check dependencies failed %{public}d");
+
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::MkdirIfNotExist(const std::string &dir, std::vector<std::string> &newDirs)
+{
+    bool isDirExist = false;
+    ErrCode result = InstalldClient::GetInstance()->IsExistDir(dir, isDirExist);
+    CHECK_RESULT(result, "check if dir exist failed %{public}d");
+    if (!isDirExist) {
+        result = InstalldClient::GetInstance()->CreateBundleDir(dir);
+        CHECK_RESULT(result, "create dir failed %{public}d");
+        newDirs.emplace_back(dir);
+    }
+    return result;
+}
+
+ErrCode BaseBundleInstaller::ExtractSharedPackages(InnerBundleInfo &newInfo, const std::string &bundlePath,
+        std::vector<std::string> &newDirs)
+{
+    ErrCode result = ERR_OK;
+    auto &bundleName = newInfo.GetBundleName();
+    std::string bundleDir = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
+    result = MkdirIfNotExist(bundleDir, newDirs);
+    CHECK_RESULT(result, "check bundle dir failed %{public}d");
+    newInfo.SetAppCodePath(bundleDir);
+
+    uint32_t versionCode = newInfo.GetVersionCode();
+    std::string versionDir = bundleDir + Constants::PATH_SEPARATOR + Constants::HSP_VERSION_PREFIX
+        + std::to_string(versionCode);
+    result = MkdirIfNotExist(versionDir, newDirs);
+    CHECK_RESULT(result, "check version dir failed %{public}d");
+
+    auto &moduleName = newInfo.GetInnerModuleInfos().begin()->second.moduleName;
+    std::string moduleDir = versionDir + Constants::PATH_SEPARATOR + moduleName;
+    result = MkdirIfNotExist(moduleDir, newDirs);
+    CHECK_RESULT(result, "check module dir failed %{public}d");
+
+    std::string cpuAbi;
+    std::string nativeLibraryPath;
+    newInfo.FetchNativeSoAttrs(moduleName, cpuAbi, nativeLibraryPath);
+    std::string targetSoPath = versionDir + Constants::PATH_SEPARATOR + nativeLibraryPath + Constants::PATH_SEPARATOR;
+    APP_LOGD("targetSoPath=%s,cpuAbi=%s, bundlePath=%s", targetSoPath.c_str(), cpuAbi.c_str(), bundlePath.c_str());
+
+    result = InstalldClient::GetInstance()->ExtractModuleFiles(bundlePath, moduleDir, targetSoPath, cpuAbi);
+    CHECK_RESULT(result, "extract module files failed %{public}d");
+
+    std::string hspPath = moduleDir + Constants::PATH_SEPARATOR + moduleName + Constants::INSTALL_SHARED_FILE_SUFFIX;
+    result = InstalldClient::GetInstance()->CopyFile(bundlePath, hspPath);
+    CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
+
+    newInfo.SetModuleHapPath(hspPath);
+    newInfo.AddModuleSrcDir(moduleDir);
+    newInfo.AddModuleResPath(moduleDir);
+    return ERR_OK;
+}
+
+template<class K, class V>
+static std::unordered_set<K> GetKeySet(std::unordered_map<K, V> &map)
+{
+    std::unordered_set<K> res;
+    for (auto& entry : map) {
+        res.emplace(entry.first);
+    }
+    return res;
+}
+
+ErrCode BaseBundleInstaller::InstallSharedPackages(
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &hspInfos)
+{
+    APP_LOGD("install shared packages");
+    ErrCode result = ERR_OK;
+    std::vector<std::string> newDirs; // 记录安装过程中新增的文件夹，安装失败则直接删除
+    std::vector<std::string> newBundles; // 记录新增的bundle，回滚时直接删除
+    std::unordered_map<std::string, InnerBundleInfo> backupBundles; // 记录初始状态下的InnerBundleInfo
+    ScopeGuard hspsGuard([&] {
+        auto keyset = GetKeySet(backupBundles);
+        APP_LOGE("hspsGuard : %s,%s,%s", GetJsonStrFromInfo(newDirs).c_str(), GetJsonStrFromInfo(newBundles).c_str(), GetJsonStrFromInfo(keyset).c_str());
+        for (auto iter = newDirs.rbegin(); iter != newDirs.rend(); ++iter) {
+            ErrCode err = InstalldClient::GetInstance()->RemoveDir(*iter);
+            if (err != ERR_OK) {
+                APP_LOGE("clean dir failed : %s", iter->c_str());
+            }
+        }
+        // rollback database
+        if (dataMgr_ == nullptr) {
+            APP_LOGE("roll back failed, dataMgr_ is nullptr");
+            return;
+        }
+        for (auto& entry : backupBundles) {
+            if (!dataMgr_->UpdateInnerBundleInfo(entry.second)) {
+                APP_LOGE("rollback old bundle failed : %s", entry.first.c_str());
+            }
+        }
+        for (auto& bundleName : newBundles) {
+            if (!dataMgr_->DeleteSharedPackage(bundleName)) {
+                APP_LOGE("rollback new bundle failed : %s", bundleName.c_str());
+            }
+        }
+    });
+
+    for (auto& hspBundles : hspInfos) {
+        if (hspBundles.second.empty()) {
+            continue;
+        }
+        std::string bundleName = hspBundles.first;
+        bool isAppExist = false;
+        InnerBundleInfo oldInfo;
+        if (!GetInnerBundleInfo(bundleName, oldInfo, isAppExist)) {
+            return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+        }
+        if (isAppExist) { // backup
+            backupBundles[bundleName] = oldInfo; // deep copy
+        } else {
+            newBundles.emplace_back(bundleName);
+        }
+
+        // 1. extract files
+        for (auto& bundleInfo : hspBundles.second) {
+            result = ExtractSharedPackages(bundleInfo.second, bundleInfo.first, newDirs);
+            CHECK_RESULT(result, "extract hsp failed %{public}d");
+        }
+        // 2. merge bundleinfos
+        auto iter = hspBundles.second.begin();
+        if (!isAppExist) {
+            oldInfo = iter->second;
+            ++iter;
+        }
+        InnerBundleUserInfo newInnerBundleUserInfo;
+        newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
+        newInnerBundleUserInfo.bundleName = bundleName;
+        oldInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
+
+        while (iter != hspBundles.second.end()) {
+            auto& infos = iter->second.GetInnerSharedPackageModuleInfos();
+            if (!infos.empty()) {
+                auto& innerModuleInfos = infos.begin()->second;
+                if (!innerModuleInfos.empty()) {
+                    auto& innerModuleInfo = innerModuleInfos.front();
+                    oldInfo.InsertInnerSharedPackageModuleInfo(innerModuleInfo.modulePackage, innerModuleInfo);
+                }
+            }
+            ++iter;
+        }
+        // 3. save bundleinfos
+        oldInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
+        oldInfo.SetHideDesktopIcon(true);
+        if (isAppExist) {
+            if (!dataMgr_->UpdateInnerBundleInfo(oldInfo)) {
+                APP_LOGE("save bundle failed : %s", oldInfo.GetBundleName().c_str());
+                return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+            }
+        } else {
+            dataMgr_->UpdateBundleInstallState(bundleName, InstallState::INSTALL_START); // ignore hsp install state
+            if (!dataMgr_->AddInnerBundleInfo(bundleName, oldInfo)) {
+                APP_LOGE("save bundle failed : %s", oldInfo.GetBundleName().c_str());
+                return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+            }
+        }
+    }
+    hspsGuard.Dismiss();
+    return ERR_OK;
+}
+
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
     const InstallParam &installParam, const Constants::AppType appType, int32_t &uid)
 {
-    APP_LOGD("ProcessBundleInstall bundlePath install");
+    APP_LOGD("ProcessBundleInstall bundlePath install paths = %s", GetJsonStrFromInfo(inBundlePaths).c_str());
+    // if (inBundlePaths.empty() && installParam.hspDirs.empty()) { // TODO:取消注释
+    //     return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
+    // }
+    ErrCode result = ERR_OK;
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
@@ -566,8 +789,25 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         }
     }
 
+    // <bundleName, <hspPath, InnerBundleInfo>>
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hspInfos;
+    if (std::find_if(inBundlePaths.begin(), inBundlePaths.end(), [](const auto& path) {// TODO: 删除这段代码
+            return path.find("/data/service/el1/public/bms/bundle_manager_service/stream_install") != std::string::npos;
+        }) != inBundlePaths.end()) {
+        APP_LOGE("add /data/hspTest/hsp to params");
+        const_cast<InstallParam*>(&installParam)->hspDirs.emplace_back("/data/hspTest/hsp");
+    }
+    if (!installParam.hspDirs.empty()) {
+        result = ParseSharedPackages(installParam, appType, hspInfos);
+        CHECK_RESULT(result, "parse hsp failed %{public}d");
+    }
+
+    if (inBundlePaths.empty()) {
+        return InstallSharedPackages(hspInfos);// TODO:是否需要通知事件？
+    }
+
     userId_ = GetUserId(installParam.userId);
-    ErrCode result = CheckUserId(userId_);
+    result = CheckUserId(userId_);
     CHECK_RESULT(result, "userId check failed %{public}d");
 
     std::vector<std::string> bundlePaths;
@@ -593,7 +833,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
     CHECK_RESULT(result, "parse haps file failed %{public}d");
     // check the dependencies whether or not exists
-    result = CheckDependency(newInfos);
+    result = CheckDependency(newInfos, hspInfos);
     CHECK_RESULT(result, "check dependency failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
@@ -659,6 +899,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
 
+    result = InstallSharedPackages(hspInfos);
+    CHECK_RESULT_WITH_ROLLBACK(result, "install cross-app hsps failed %{public}d", newInfos, oldInfo);
+
     SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
     RemoveEmptyDirs(newInfos);
     if (installParam.copyHapToInstallPath) {
@@ -692,6 +935,50 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(newInfos, sysEventInfo_);
     sync();
+
+
+        APP_LOGE("wdj dataMgr_.GetInnerBundleInfo start bundleName is %{public}s", bundleName_.c_str());
+        InnerBundleInfo info1;
+        dataMgr_->GetInnerBundleInfoWithFlagsV9("com.hw.thirdpartysdkdemo", 0, info1, 0);
+        APP_LOGE("wdj install.GetInnerModuleInfos start");
+        for (const auto &tempModule : info1.GetInnerModuleInfos()) {
+            APP_LOGE("wdj install.GetInnerModuleInfos moduleName is %{public}s", tempModule.second.name.c_str());
+            APP_LOGE("wdj install.GetInnerModuleInfos modulePackage is %{public}s", tempModule.second.modulePackage.c_str());
+            APP_LOGE("wdj install.GetInnerModuleInfos libVersionCode is %{public}d", tempModule.second.libVersionCode);
+        }
+        APP_LOGE("wdj install.GetInnerModuleInfos end");
+        APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos start");
+        for (const auto &tempModule : info1.GetInnerSharedPackageModuleInfos()) {
+            for (const auto &it : tempModule.second) {
+                APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos moduleName is %{public}s", it.name.c_str());
+                APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos modulePackage is %{public}s", it.modulePackage.c_str());
+                APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos libVersionCode is %{public}d", it.libVersionCode);
+            }
+        }
+        APP_LOGE("wdj install.GetInnerSharedPackageModuleInfos end");
+
+        std::vector<BaseSharedPackageInfo> baseSharedPackageInfos;
+        dataMgr_->GetRunningSharedPackageInfos("com.hw.hostappdemo", 0, baseSharedPackageInfos);
+        for (const auto &tempModule : baseSharedPackageInfos) {
+            APP_LOGE("wdj install.baseSharedPackageInfos bundleName is %{public}s", tempModule.bundleName.c_str());
+            APP_LOGE("wdj install.baseSharedPackageInfos moduleName is %{public}s", tempModule.moduleName.c_str());
+            APP_LOGE("wdj install.baseSharedPackageInfos versionCode is %{public}d", tempModule.versionCode);
+            APP_LOGE("wdj install.baseSharedPackageInfos nativeLibraryPath is %{public}s", tempModule.nativeLibraryPath.c_str());
+        }
+
+        APP_LOGE("wdj info1 start GetBundleStatus is %{public}d", info1.GetBundleStatus());
+        
+        BundleInfo temp1;
+        APP_LOGE("wdj install.getApplicationInfo start");
+        dataMgr_->GetBundleInfo("com.hw.thirdpartysdkdemo", GET_BUNDLE_WITH_ABILITIES, temp1, 100);
+        APP_LOGE("wdj install.getApplicationInfo bundleName is %{public}s", temp1.applicationInfo.name.c_str());
+        APP_LOGE("wdj install.getApplicationInfo compatiblePolicy is %{public}d", temp1.applicationInfo.compatiblePolicy);
+        BundleInfo temp2;
+        APP_LOGE("wdj install.getApplicationInfo2 start");
+        dataMgr_->GetBundleInfo("com.hw.thirdpartysdkdemo", GET_BUNDLE_WITH_ABILITIES, temp2, 0);
+        APP_LOGE("wdj install.getApplicationInfo2 bundleName is %{public}s", temp2.applicationInfo.name.c_str());
+        APP_LOGE("wdj install.getApplicationInfo2 compatiblePolicy is %{public}d", temp2.applicationInfo.compatiblePolicy);
+
     return result;
 }
 
@@ -2222,9 +2509,10 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     return ret;
 }
 
-ErrCode BaseBundleInstaller::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos)
+ErrCode BaseBundleInstaller::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> &hsps)
 {
-    return bundleInstallChecker_->CheckDependency(infos);
+    return bundleInstallChecker_->CheckDependency(infos, hsps);
 }
 
 ErrCode BaseBundleInstaller::CheckHapHashParams(
@@ -2246,6 +2534,11 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     return ERR_OK;
 }
 
+ErrCode BaseBundleInstaller::CheckSharedPackageLabelInfo(std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    return bundleInstallChecker_->CheckSharedPackageLabelInfo(infos);
+}
+
 ErrCode BaseBundleInstaller::CheckMultiNativeFile(
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
@@ -2254,6 +2547,11 @@ ErrCode BaseBundleInstaller::CheckMultiNativeFile(
 
 bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)
 {
+    return GetInnerBundleInfo(bundleName_, info, isAppExist);
+}
+
+bool BaseBundleInstaller::GetInnerBundleInfo(const std::string bundleName, InnerBundleInfo &info, bool &isAppExist)
+{
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
@@ -2261,7 +2559,7 @@ bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppE
             return false;
         }
     }
-    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName_, info);
+    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName, info);
     return true;
 }
 
