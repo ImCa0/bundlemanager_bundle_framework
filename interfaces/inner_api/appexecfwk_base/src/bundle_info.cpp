@@ -171,6 +171,35 @@ SignatureInfo *SignatureInfo::Unmarshalling(Parcel &parcel)
     return info;
 }
 
+bool BaseSharedPackageInfo::ReadFromParcel(Parcel &parcel)
+{
+    bundleName = Str16ToStr8(parcel.ReadString16());
+    moduleName = Str16ToStr8(parcel.ReadString16());
+    versionCode = parcel.ReadUint32();
+    nativeLibraryPath = Str16ToStr8(parcel.ReadString16());
+    return true;
+}
+
+bool BaseSharedPackageInfo::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, versionCode);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(nativeLibraryPath));
+    return true;
+}
+
+BaseSharedPackageInfo *BaseSharedPackageInfo::Unmarshalling(Parcel &parcel)
+{
+    BaseSharedPackageInfo *info = new (std::nothrow) BaseSharedPackageInfo();
+    if (info && !info->ReadFromParcel(parcel)) {
+        APP_LOGW("read from parcel failed");
+        delete info;
+        info = nullptr;
+    }
+    return info;
+}
+
 bool BundleInfo::ReadFromParcel(Parcel &parcel)
 {
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());

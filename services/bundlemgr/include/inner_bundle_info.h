@@ -60,6 +60,7 @@ struct DefinePermission {
 struct Dependency {
     std::string moduleName;
     std::string bundleName;
+    uint32_t versionCode;
 };
 
 struct InnerModuleInfo {
@@ -117,6 +118,8 @@ struct InnerModuleInfo {
     std::vector<OverlayModuleInfo> overlayModuleInfo;
     AtomicServiceModuleType atomicServiceModuleType;
     std::vector<std::string> preloads;
+    CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
+    uint32_t libVersionCode = 0;
 };
 
 struct SkillUri {
@@ -1117,6 +1120,7 @@ public:
             innerModuleInfos_.at(currentPackage_).nativeLibraryPath = nativeLibraryPath;
         }
     }
+
     /**
      * @brief Set ability enabled.
      * @param moduleName Indicates the moduleName.
@@ -1419,6 +1423,12 @@ public:
     {
         return allowedAcls_;
     }
+
+    CompatiblePolicy GetCompatiblePolicy() const
+    {
+        return baseApplicationInfo_->compatiblePolicy;
+    }
+
     /**
      * @brief ability is enabled.
      * @param abilityInfo Indicates the abilityInfo.
@@ -1902,6 +1912,22 @@ public:
         mainAtomicModuleName_ = main;
     }
 
+    const std::map<std::string, std::vector<InnerModuleInfo>> &GetInnerSharedPackageModuleInfos() const
+    {
+        return innerSharedPackageModuleInfos_;
+    }
+
+    std::vector<Dependency> GetDependencies() const
+    {
+        std::vector<Dependency> dependenciesList;
+        for (auto it = innerModuleInfos_.begin(); it != innerModuleInfos_.end(); it++) {
+            for (const auto &item : it->second.dependencies) {
+                dependenciesList.emplace_back(item);
+            }
+        }
+        return dependenciesList;
+    }
+
     void SetAppDistributionType(const std::string &appDistributionType);
 
     std::string GetAppDistributionType() const;
@@ -1942,6 +1968,13 @@ public:
     void AddApplyQuickFixFrequency();
     int32_t GetApplyQuickFixFrequency() const;
     void ResetApplyQuickFixFrequency();
+
+    bool GetBaseSharedPackageInfo(const std::string &modulePackage, uint32_t versionCode,
+        BaseSharedPackageInfo &baseSharedPackageInfo) const;
+    bool GetMaxVerBaseSharedPackageInfo(const std::string &modulePackage,
+        BaseSharedPackageInfo &baseSharedPackageInfo) const;
+    void InsertInnerSharedPackageModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo);
+    void SetSharedPackageModuleNativeLibraryPath(const std::string &nativeLibraryPath);
 
 private:
     bool IsExistLauncherAbility() const;
@@ -2009,6 +2042,9 @@ private:
     // atomicService
     bool hasAtomicServiceConfig_ = false;
     std::string mainAtomicModuleName_;
+
+    // shared package info
+    std::map<std::string, std::vector<InnerModuleInfo>> innerSharedPackageModuleInfos_ ;
 };
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info);

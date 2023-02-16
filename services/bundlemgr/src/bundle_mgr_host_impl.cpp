@@ -190,6 +190,23 @@ bool BundleMgrHostImpl::GetBundleInfo(
     return dataMgr->GetBundleInfo(bundleName, flags, bundleInfo, userId);
 }
 
+ErrCode BundleMgrHostImpl::GetRunningSharedPackageInfos(const std::string &appBundleName,
+    int32_t userId, std::vector<BaseSharedPackageInfo> &BaseSharedPackageInfos)
+{
+    APP_LOGD("start GetRunningSharedPackageInfos, appBundleName : %{public}s, userId : %{public}d",
+        appBundleName.c_str(), userId);
+    if (!VerifyQueryPermission(appBundleName)) {
+        APP_LOGE("verify permission failed");
+        return false;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetRunningSharedPackageInfos(appBundleName, userId, BaseSharedPackageInfos);
+}
+
 ErrCode BundleMgrHostImpl::GetBundleInfoV9(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId)
 {

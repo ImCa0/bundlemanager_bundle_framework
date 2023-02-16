@@ -767,6 +767,9 @@ public:
     virtual bool VerifySystemApi(int32_t beginApiVersion = Constants::INVALID_API_VERSION) override;
 
     virtual sptr<IOverlayManager> GetOverlayManagerProxy() override;
+	
+    virtual ErrCode GetRunningSharedPackageInfos(const std::string &appBundleName,
+        int32_t userId, std::vector<BaseSharedPackageInfo> &baseSharedPackageInfos) override;
 
 private:
     /**
