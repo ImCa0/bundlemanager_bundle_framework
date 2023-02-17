@@ -84,6 +84,7 @@ ohos_source_set("parser_common") {
     "bundle_framework:appexecfwk_base",
     "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
+    "relational_store:native_rdb"
   ]
 
   part_name = "bundle_framework"
@@ -191,6 +192,10 @@ ohos_shared_library("libbms") {
     "src/bundle_user_mgr_host_impl.cpp",
     "src/hidump_helper.cpp",
     "src/system_ability_helper.cpp",
+    "src/bundle_data_storage_rdb.cpp",
+    "src/preinstall_data_storage_rdb.cpp",
+    "src/rdb/bms_rdb_open_callback.cpp",
+    "src/rdb/rdb_data_manager.cpp",
   ]
 
   sources += bundle_install_sources
@@ -206,7 +211,10 @@ ohos_shared_library("libbms") {
     defines += [ "X86_EMULATOR_MODE" ]
   }
 
-  configs = [ ":bundlemgr_common_config" ]
+  configs = [
+    ":bundlemgr_common_config",
+    ":rdb_config"
+  ]
   cflags = [
     "-fvisibility=hidden",
     "-fdata-sections",
@@ -245,6 +253,7 @@ ohos_shared_library("libbms") {
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "relational_store:native_rdb",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "syscap_codec:syscap_interface_shared",
@@ -334,24 +343,6 @@ ohos_shared_library("libbms") {
     configs += [ ":overlay_installation_config" ]
     sources += overlay_installation
     defines += [ "BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION" ]
-  }
-
-  if (bms_rdb_enable) {
-    configs += [ ":rdb_config" ]
-    defines += [ "BMS_RDB_ENABLE" ]
-    external_deps += [ "relational_store:native_rdb" ]
-    sources += [
-      "src/bundle_data_storage_rdb.cpp",
-      "src/preinstall_data_storage_rdb.cpp",
-      "src/rdb/bms_rdb_open_callback.cpp",
-      "src/rdb/rdb_data_manager.cpp",
-    ]
-  } else {
-    sources += [
-      "src/bundle_data_storage_database.cpp",
-      "src/kvstore_death_recipient_callback.cpp",
-      "src/preinstall_data_storage.cpp",
-    ]
   }
 
   if (bundle_framework_app_control) {
