@@ -17,6 +17,8 @@
 
 #include "nlohmann/json.hpp"
 
+#include <unistd.h>
+
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "aging/bundle_aging_mgr.h"
 #endif
@@ -585,6 +587,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 #endif
     OnSingletonChange(installParam.noSkipsKill);
+    sync();
     return result;
 }
 
