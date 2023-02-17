@@ -18,6 +18,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include "bundle_constants.h"
 #include "parcel.h"
@@ -58,6 +59,7 @@ struct InstallParam : public Parcelable {
     bool copyHapToInstallPath = true;
     // is aging Cause uninstall.
     bool isAgingUninstall = false;
+    std::vector<std::string> hspDirs;
 
     // the parcel object function is not const.
     bool ReadFromParcel(Parcel &parcel);
