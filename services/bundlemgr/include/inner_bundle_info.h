@@ -1744,6 +1744,16 @@ public:
         baseApplicationInfo_->targetPriority = priority;
     }
 
+    int32_t GetOverlayState() const
+    {
+        return baseApplicationInfo_->overlayState;
+    }
+
+    void SetOverlayState(int32_t state)
+    {
+        baseApplicationInfo_->overlayState = state;
+    }
+
     int32_t GetOverlayType() const
     {
         return overlayType_;
@@ -1840,6 +1850,20 @@ public:
                     innerModuleInfo.second.overlayModuleInfo;
                 return;
             }
+        }
+    }
+
+    void SetOverlayModuleState(const std::string &moduleName, const int32_t &state)
+    {
+        for (auto &innerUserInfo : innerBundleUserInfos_) {
+            auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
+            std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
+                if (item.find(moduleName) != std::string::npos) {
+                    item = moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
+                    return true;
+                }
+                return false;
+            });
         }
     }
 
@@ -1942,6 +1966,8 @@ public:
     void AddApplyQuickFixFrequency();
     int32_t GetApplyQuickFixFrequency() const;
     void ResetApplyQuickFixFrequency();
+
+    bool GetOverlayModuleState(const std::string &moduleName, int32_t &userId, int32_t &state) const;
 
 private:
     bool IsExistLauncherAbility() const;

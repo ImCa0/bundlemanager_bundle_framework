@@ -2055,6 +2055,20 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 
         extensionSkillInfos_.erase(extensionSkillItem);
     }
+
+    // delete overlay module state
+    for (auto &innerUserInfo : innerBundleUserInfos_) {
+        auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
+        auto iter = std::find_if(overlayStates.begin(), overlayStates.end(), [&modulePackage](const auto &item) {
+            if (item.find(modulePackage) != std::string::npos) {
+                return true;
+            }
+            return false;
+        });
+        if (iter != overlayStates.end()) {
+            overlayStates.erase(iter);
+        }
+    }
 }
 
 std::string InnerBundleInfo::ToString() const
@@ -2750,6 +2764,36 @@ bool InnerBundleInfo::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t u
     } else {
         return true;
     }
+}
+
+bool InnerBundleInfo::GetOverlayModuleState(const std::string &moduleName, int32_t &userId, int32_t &state) const
+{
+    APP_LOGD("start to get overlay state of moduleName:%{public}s, userId:%{public}d", moduleName.c_str(), userId);
+    if (userId == Constants::NOT_EXIST_USERID) {
+        APP_LOGE("invalid userId %{public}d", userId);
+        return false;
+    }
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("no userInfo under userId %{public}d", userId);
+        return false;
+    }
+
+    auto overlayModulesState = infoItem->second.bundleUserInfo.overlayModulesState;
+    if (overlayModulesState.empty()) {
+        APP_LOGE("no overlay module installed under userId %{public}d", userId);
+        return false;
+    }
+    for (const auto &item : overlayModulesState) {
+        auto pos = item.find(moduleName);
+        if (pos == std::string::npos) {
+            continue;
+        }
+        return OHOS::StrToInt(item.substr(moduleName.length() + 1), state);
+    }
+    APP_LOGE("no overlay module installed under userId %{public}d", userId);
+    return false;
 }
 
 ErrCode InnerBundleInfo::IsAbilityEnabledV9(const AbilityInfo &abilityInfo, int32_t userId, bool &isEnable) const

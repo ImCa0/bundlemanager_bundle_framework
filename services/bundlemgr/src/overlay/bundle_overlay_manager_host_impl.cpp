@@ -17,8 +17,11 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_permission_mgr.h"
+#include "bundle_overlay_data_manager.h"
 #include "bundle_overlay_manager.h"
 #include "bundle_util.h"
+#include "ipc_skeleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -39,6 +42,10 @@ ErrCode OverlayManagerHostImpl::GetAllOverlayModuleInfo(const std::string &bundl
         userId = BundleUtil::GetUserIdByCallingUid();
     }
     APP_LOGD("calling userId is %{public}d", userId);
+    if (!VerifyQueryPermission(bundleName, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("no permission to query overlay info of bundleName %{public}s", bundleName.c_str());
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
+    }
     return BundleOverlayManager::GetInstance()->GetAllOverlayModuleInfo(bundleName, overlayModuleInfo, userId);
 }
 
@@ -49,6 +56,11 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfo(const std::string &bundleNa
         userId = BundleUtil::GetUserIdByCallingUid();
     }
     APP_LOGD("calling userId is %{public}d", userId);
+
+    if (!VerifyQueryPermission(bundleName, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("no permission to query overlay info of bundleName %{public}s", bundleName.c_str());
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
+    }
     return BundleOverlayManager::GetInstance()->GetOverlayModuleInfo(bundleName, moduleName, overlayModuleInfo, userId);
 }
 
@@ -59,6 +71,10 @@ ErrCode OverlayManagerHostImpl::GetOverlayBundleInfoForTarget(const std::string 
         userId = BundleUtil::GetUserIdByCallingUid();
     }
     APP_LOGD("calling userId is %{public}d", userId);
+    if (!VerifyQueryPermission(targetBundleName, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("no permission to query overlay info of targetBundleName %{public}s", targetBundleName.c_str());
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
+    }
     return BundleOverlayManager::GetInstance()->
         GetOverlayBundleInfoForTarget(targetBundleName, overlayBundleInfo, userId);
 }
@@ -70,8 +86,56 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfoForTarget(const std::string 
         userId = BundleUtil::GetUserIdByCallingUid();
     }
     APP_LOGD("calling userId is %{public}d", userId);
+
+    if (!VerifyQueryPermission(targetBundleName, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("no permission to query overlay info of targetBundleName %{public}s", targetBundleName.c_str());
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
+    }
     return BundleOverlayManager::GetInstance()->GetOverlayModuleInfoForTarget(targetBundleName, targetModuleName,
         overlayModuleInfo, userId);
+}
+
+ErrCode OverlayManagerHostImpl::SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName,
+    bool isEnabled, int32_t userId)
+{
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = BundleUtil::GetUserIdByCallingUid();
+    }
+    APP_LOGD("calling userId is %{public}d", userId);
+    if (!VerifyQueryPermission(bundleName, Constants::PERMISSION_CHANGE_OVERLAY_ENABLED_STATE)) {
+        APP_LOGE("no permission to query overlay info of bundleName %{public}s", bundleName.c_str());
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
+    }
+    return BundleOverlayManager::GetInstance()->SetOverlayEnabled(bundleName, moduleName, isEnabled, userId);
+}
+
+ErrCode OverlayManagerHostImpl::SetOverlayEnabled(const std::string &moduleName, bool isEnabled, int32_t userId)
+{
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = BundleUtil::GetUserIdByCallingUid();
+    }
+    APP_LOGD("calling userId is %{public}d", userId);
+    return BundleOverlayManager::GetInstance()->SetOverlayEnabled(moduleName, isEnabled, userId);
+}
+
+bool OverlayManagerHostImpl::VerifyQueryPermission(const std::string &queryBundleName,
+    const std::string &permission) const
+{
+    std::string callingBundleName = OverlayDataMgr::GetInstance()->GetCallingBundleName();
+    if (callingBundleName.empty()) {
+        APP_LOGD("GetCallingBundleName failed");
+        return false;
+    }
+    if (queryBundleName == callingBundleName) {
+        APP_LOGD("query own info, verify success");
+        return true;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermission(permission)) {
+        APP_LOGE("verify query permission failed");
+        return false;
+    }
+    APP_LOGD("verify query permission successfully");
+    return true;
 }
 } // AppExecFwk
 } // OHOS

@@ -32,7 +32,7 @@ public:
 
     ErrCode UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
 
-    ErrCode UpdateExternalOverlayInfo(const InnerBundleInfo &newInfo);
+    ErrCode UpdateExternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
 
     ErrCode BuildOverlayConnection(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
 
@@ -53,6 +53,19 @@ public:
 
     void EnableOverlayBundle(const std::string &bundleName);
 
+    ErrCode SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo, int32_t userId,
+        InnerBundleInfo &innerBundleInfo) const;
+
+    ErrCode SaveExternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
+        const std::string &targetBundleName, int32_t userId, InnerBundleInfo &innerBundleInfo);
+
+    void ResetInternalOverlayModuleState(const std::map<std::string, InnerModuleInfo> &innerModuleInfos,
+        const std::string & modulePackage, InnerBundleInfo &oldInfo);
+
+    void ResetExternalOverlayModuleState(const std::string &bundleName, const std::string &modulePackage);
+
+    void ResetExternalOverlayModuleState(const std::string &bundleName);
+
     ErrCode GetAllOverlayModuleInfo(const std::string &bundleName, std::vector<OverlayModuleInfo> &overlayModuleInfos,
         int32_t userId);
 
@@ -65,8 +78,22 @@ public:
     ErrCode GetOverlayModuleInfoForTarget(const std::string &targetBundleName, const std::string &targetModuleName,
         std::vector<OverlayModuleInfo> &overlayModuleInfo, int32_t userId);
 
+    ErrCode SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName, bool isEnabled,
+        int32_t userId);
+
+    ErrCode SetOverlayEnabled(const std::string &moduleName, bool isEnabled, int32_t userId);
+
+    std::string GetCallingBundleName();
+
 private:
     ErrCode GetBundleDataMgr();
+
+    std::map<std::string, int32_t> GetModulesStateFromUserInfo(const InnerBundleUserInfo &userInfo) const;
+
+    ErrCode ObtainOverlayModuleState(OverlayModuleInfo &overlayModuleInfo, int32_t userId);
+
+    ErrCode GetOverlayModuleInfoForTarget(const InnerBundleInfo &innerBundleInfo,
+        std::vector<OverlayModuleInfo> &overlayModuleInfo, int32_t userId);
 
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
 };
