@@ -60,12 +60,6 @@ public:
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
 
-    virtual ErrCode SetOverlayEnabled(const std::string &moduleName, bool isEnabled,
-        int32_t userId = Constants::UNSPECIFIED_USERID)
-    {
-        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
-    }
-
     enum Message : uint32_t {
         GET_ALL_OVERLAY_MODULE_INFO = 0,
         GET_OVERLAY_MODULE_INFO = 1,

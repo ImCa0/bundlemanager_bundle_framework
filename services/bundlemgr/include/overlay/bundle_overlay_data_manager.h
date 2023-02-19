@@ -45,9 +45,9 @@ public:
     void RemoveOverlayModuleInfo(const std::string &bundleName,
         const std::string &modulePackage, InnerBundleInfo &oldInfo);
 
-    void BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo);
+    void BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo, int32_t userId);
 
-    void BuildInternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo);
+    void BuildInternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo, int32_t userId);
 
     bool GetOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
 
@@ -80,8 +80,6 @@ public:
 
     ErrCode SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName, bool isEnabled,
         int32_t userId);
-
-    ErrCode SetOverlayEnabled(const std::string &moduleName, bool isEnabled, int32_t userId);
 
     std::string GetCallingBundleName();
 

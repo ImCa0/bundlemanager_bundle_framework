@@ -1853,6 +1853,23 @@ public:
         }
     }
 
+    void SetOverlayModuleState(const std::string &moduleName, const int32_t &state, int32_t userId)
+    {
+        for (auto &innerUserInfo : innerBundleUserInfos_) {
+            if (innerUserInfo.second.bundleUserInfo.userId != userId) {
+                continue;
+            }
+            auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
+            std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
+                if (item.find(moduleName) != std::string::npos) {
+                    item = moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
+                    return true;
+                }
+                return false;
+            });
+        }
+    }
+
     void SetOverlayModuleState(const std::string &moduleName, const int32_t &state)
     {
         for (auto &innerUserInfo : innerBundleUserInfos_) {

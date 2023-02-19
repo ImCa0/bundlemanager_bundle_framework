@@ -109,15 +109,6 @@ ErrCode OverlayManagerHostImpl::SetOverlayEnabled(const std::string &bundleName,
     return BundleOverlayManager::GetInstance()->SetOverlayEnabled(bundleName, moduleName, isEnabled, userId);
 }
 
-ErrCode OverlayManagerHostImpl::SetOverlayEnabled(const std::string &moduleName, bool isEnabled, int32_t userId)
-{
-    if (userId == Constants::UNSPECIFIED_USERID) {
-        userId = BundleUtil::GetUserIdByCallingUid();
-    }
-    APP_LOGD("calling userId is %{public}d", userId);
-    return BundleOverlayManager::GetInstance()->SetOverlayEnabled(moduleName, isEnabled, userId);
-}
-
 bool OverlayManagerHostImpl::VerifyQueryPermission(const std::string &queryBundleName,
     const std::string &permission) const
 {

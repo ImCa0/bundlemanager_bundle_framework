@@ -247,7 +247,8 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
             OverlayDataMgr::GetInstance()->UpdateExternalOverlayInfo(newInfo, info);
         }
         if (info.GetOverlayType() == NON_OVERLAY_TYPE) {
-            OverlayDataMgr::GetInstance()->BuildExternalOverlayConnection(info.GetCurrentModulePackage(), info);
+            OverlayDataMgr::GetInstance()->BuildExternalOverlayConnection(info.GetCurrentModulePackage(), info,
+                info.GetUserId());
         }
 #endif
         if (dataStorage_->SaveStorageBundleInfo(info)) {

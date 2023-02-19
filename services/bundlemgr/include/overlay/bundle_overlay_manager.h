@@ -43,8 +43,6 @@ public:
 
     ErrCode SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName, bool isEnabled,
         int32_t userId);
-
-    ErrCode SetOverlayEnabled(const std::string &moduleName, bool isEnabled, int32_t userId);
 };
 } // AppExecFwk
 } // OHOS

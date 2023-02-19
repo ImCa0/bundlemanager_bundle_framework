@@ -104,15 +104,5 @@ ErrCode BundleOverlayManager::SetOverlayEnabled(const std::string &bundleName, c
     return OverlayDataMgr::GetInstance()->SetOverlayEnabled(bundleName, moduleName, isEnabled, userId);
 
 }
-
-ErrCode BundleOverlayManager::SetOverlayEnabled(const std::string &moduleName, bool isEnabled, int32_t userId)
-{
-    APP_LOGD("start to SetOverlayEnabled");
-    if (moduleName.empty() || userId == Constants::INVALID_USERID) {
-        APP_LOGE("invalid bundleName or userId for get innerBundleInfo");
-        return ERR_BUNDLEMANAGER_OVERLAY_SET_OVERLAY_PARAM_ERROR;
-    }
-    return OverlayDataMgr::GetInstance()->SetOverlayEnabled(moduleName, isEnabled, userId);
-}
 } // AppExecFwk
 } // OHOS

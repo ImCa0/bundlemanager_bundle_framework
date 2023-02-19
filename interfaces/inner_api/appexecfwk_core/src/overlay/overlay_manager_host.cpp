@@ -45,8 +45,6 @@ void OverlayManagerHost::init()
     funcMap_.emplace(IOverlayManager::Message::GET_OVERLAY_MODULE_INFO_FOR_TARGET,
         &OverlayManagerHost::HandleGetOverlayModuleInfoForTarget);
     funcMap_.emplace(IOverlayManager::Message::SET_OVERLAY_ENABLED, &OverlayManagerHost::HandleSetOverlayEnabled);
-    funcMap_.emplace(IOverlayManager::Message::SET_SELF_OVERLAY_ENABLED,
-        &OverlayManagerHost::HandleSetSelfOverlayEnabled);
 }
 
 
@@ -173,21 +171,6 @@ ErrCode OverlayManagerHost::HandleSetOverlayEnabled(MessageParcel &data, Message
     int userId = data.ReadInt32();
 
     auto res = SetOverlayEnabled(bundleName, moduleName, isEnabled, userId);
-    if (!reply.WriteInt32(res)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    return ERR_OK;
-}
-
-ErrCode OverlayManagerHost::HandleSetSelfOverlayEnabled(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string moduleName = data.ReadString();
-    bool isEnabled = data.ReadBool();
-    int userId = data.ReadInt32();
-
-    auto res = SetOverlayEnabled(moduleName, isEnabled, userId);
     if (!reply.WriteInt32(res)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
