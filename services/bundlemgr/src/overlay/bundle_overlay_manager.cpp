@@ -104,5 +104,7 @@ ErrCode BundleOverlayManager::SetOverlayEnabled(const std::string &bundleName, c
     return OverlayDataMgr::GetInstance()->SetOverlayEnabled(bundleName, moduleName, isEnabled, userId);
 
 }
+
+
 } // AppExecFwk
 } // OHOS

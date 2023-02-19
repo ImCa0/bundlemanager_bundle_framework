@@ -843,5 +843,65 @@ std::string OverlayDataMgr::GetCallingBundleName()
     }
     return callingBundleName;
 }
+
+void OverlayDataMgr::AddOverlayModuleStates(const InnerBundleInfo &innerBundleInfo, InnerBundleUserInfo &userInfo)
+{
+    if (GetBundleDataMgr() != ERR_OK) {
+        APP_LOGE("get dataMgr failed");
+        return;
+    }
+
+    auto userSet = dataMgr_->GetAllUser();
+    std::vector<std::string> overlayModuleStatesVec;
+    for (const auto &userId : userSet) {
+        if (userId == userInfo.bundleUserInfo.userId) {
+            continue;
+        }
+        InnerBundleUserInfo innerUserInfo;
+        if (!innerBundleInfo.GetInnerBundleUserInfo(userId, innerUserInfo)) {
+            APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",
+                innerBundleInfo.GetBundleName().c_str(), userId);
+            return;
+        }
+        overlayModuleStatesVec = innerUserInfo.bundleUserInfo.overlayModulesState;
+        if (overlayModuleStatesVec.empty()) {
+            continue;
+        }
+        break;
+    }
+    for (auto &item : overlayModuleStatesVec) {
+        size_t pos = item.find(Constants::FILE_UNDERLINE);
+        if (pos == std::string::npos) {
+            continue;
+        }
+        std::string moduleName = item.substr(0, pos);
+        auto innerModuleInfo = innerBundleInfo.GetInnerModuleInfoByModuleName(moduleName);
+        if (innerModuleInfo == std::nullopt) {
+            APP_LOGW("no innerModuleInfo in dataMgr");
+            continue;
+        }
+        const auto &moduleInfo = innerModuleInfo.value();
+        if (innerBundleInfo.GetOverlayType() == OVERLAY_INTERNAL_BUNDLE) {
+            bool isTargetModuleExisted = innerBundleInfo.FindModule(moduleInfo.targetModuleName);
+            item = isTargetModuleExisted ? (moduleName + Constants::FILE_UNDERLINE + std::to_string(OVERLAY_ENABLE)) :
+                (moduleName + Constants::FILE_UNDERLINE + std::to_string(OVERLAY_INVALID));
+
+        }
+        if (innerBundleInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
+            std::string targetBundleName = innerBundleInfo.GetTargetBundleName();
+            InnerBundleInfo targetInnerBundleInfo;
+            if (!dataMgr_->GetOverlayInnerBundleInfo(targetBundleName, targetInnerBundleInfo)) {
+                APP_LOGD("target bundle %{public}s is not installed", targetBundleName.c_str());
+                item = moduleName + Constants::FILE_UNDERLINE + std::to_string(OVERLAY_INVALID);
+                continue;
+            }
+            dataMgr_->EnableOverlayBundle(targetBundleName);
+            bool isTargetModuleExisted = targetInnerBundleInfo.FindModule(moduleInfo.targetModuleName);
+            item = isTargetModuleExisted ? (moduleName + Constants::FILE_UNDERLINE + std::to_string(OVERLAY_ENABLE)) :
+                (moduleName + Constants::FILE_UNDERLINE + std::to_string(OVERLAY_INVALID));
+        }
+    }
+    userInfo.bundleUserInfo.overlayModulesState = overlayModuleStatesVec;
+}
 } // AppExecFwk
 } // OHOS

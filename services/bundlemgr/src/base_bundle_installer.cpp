@@ -2431,6 +2431,10 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
+#ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
+    OverlayDataMgr::GetInstance()->AddOverlayModuleStates(innerBundleInfo, innerBundleUserInfo);
+#endif
+
     if (!dataMgr_->AddInnerBundleUserInfo(innerBundleInfo.GetBundleName(), innerBundleUserInfo)) {
         APP_LOGE("update bundle user info to db failed %{public}s when createNewUser",
             innerBundleInfo.GetBundleName().c_str());

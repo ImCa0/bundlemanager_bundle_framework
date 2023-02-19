@@ -246,6 +246,10 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
             InnerBundleInfo newInfo = info;
             OverlayDataMgr::GetInstance()->UpdateExternalOverlayInfo(newInfo, info);
         }
+        if (info.GetOverlayType() == OVERLAY_INTERNAL_BUNDLE) {
+            info.SetOverlayModuleState(info.GetCurrentModulePackage(), info.GetUserId(),
+                OverlayState::OVERLAY_INVALID);
+        }
         if (info.GetOverlayType() == NON_OVERLAY_TYPE) {
             OverlayDataMgr::GetInstance()->BuildExternalOverlayConnection(info.GetCurrentModulePackage(), info,
                 info.GetUserId());

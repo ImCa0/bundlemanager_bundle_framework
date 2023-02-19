@@ -38,6 +38,10 @@ OverlayManagerHostImpl::~OverlayManagerHostImpl()
 ErrCode OverlayManagerHostImpl::GetAllOverlayModuleInfo(const std::string &bundleName,
     std::vector<OverlayModuleInfo> &overlayModuleInfo, int32_t userId)
 {
+    if (bundleName.empty()) {
+        APP_LOGE("invalid param");
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -52,6 +56,10 @@ ErrCode OverlayManagerHostImpl::GetAllOverlayModuleInfo(const std::string &bundl
 ErrCode OverlayManagerHostImpl::GetOverlayModuleInfo(const std::string &bundleName, const std::string &moduleName,
     OverlayModuleInfo &overlayModuleInfo, int32_t userId)
 {
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("invalid param");
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -67,6 +75,10 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfo(const std::string &bundleNa
 ErrCode OverlayManagerHostImpl::GetOverlayBundleInfoForTarget(const std::string &targetBundleName,
     std::vector<OverlayBundleInfo> &overlayBundleInfo, int32_t userId)
 {
+    if (targetBundleName.empty()) {
+        APP_LOGE("invalid param");
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -82,6 +94,10 @@ ErrCode OverlayManagerHostImpl::GetOverlayBundleInfoForTarget(const std::string 
 ErrCode OverlayManagerHostImpl::GetOverlayModuleInfoForTarget(const std::string &targetBundleName,
     const std::string &targetModuleName, std::vector<OverlayModuleInfo> &overlayModuleInfo, int32_t userId)
 {
+    if (targetBundleName.empty() || targetModuleName.empty()) {
+        APP_LOGE("invalid param");
+        return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -98,6 +114,10 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfoForTarget(const std::string 
 ErrCode OverlayManagerHostImpl::SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName,
     bool isEnabled, int32_t userId)
 {
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGE("invalid param");
+        return ERR_BUNDLEMANAGER_OVERLAY_SET_OVERLAY_PARAM_ERROR;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -113,10 +133,6 @@ bool OverlayManagerHostImpl::VerifyQueryPermission(const std::string &queryBundl
     const std::string &permission) const
 {
     std::string callingBundleName = OverlayDataMgr::GetInstance()->GetCallingBundleName();
-    if (callingBundleName.empty()) {
-        APP_LOGD("GetCallingBundleName failed");
-        return false;
-    }
     if (queryBundleName == callingBundleName) {
         APP_LOGD("query own info, verify success");
         return true;

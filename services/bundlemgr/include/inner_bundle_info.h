@@ -1855,32 +1855,44 @@ public:
 
     void SetOverlayModuleState(const std::string &moduleName, const int32_t &state, int32_t userId)
     {
+        if (overlayType_ == NON_OVERLAY_TYPE) {
+            return;
+        }
         for (auto &innerUserInfo : innerBundleUserInfos_) {
             if (innerUserInfo.second.bundleUserInfo.userId != userId) {
                 continue;
             }
             auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
-            std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
+            bool isSetSucc = std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
                 if (item.find(moduleName) != std::string::npos) {
                     item = moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
                     return true;
                 }
                 return false;
             });
+            if (!isSetSucc) {
+                overlayStates.emplace_back(moduleName + Constants::FILE_UNDERLINE + std::to_string(state));
+            }
         }
     }
 
     void SetOverlayModuleState(const std::string &moduleName, const int32_t &state)
     {
+        if (overlayType_ == NON_OVERLAY_TYPE) {
+            return;
+        }
         for (auto &innerUserInfo : innerBundleUserInfos_) {
             auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
-            std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
+            bool isSetSucc = std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
                 if (item.find(moduleName) != std::string::npos) {
                     item = moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
                     return true;
                 }
                 return false;
             });
+            if (!isSetSucc) {
+                overlayStates.emplace_back(moduleName + Constants::FILE_UNDERLINE + std::to_string(state));
+            }
         }
     }
 

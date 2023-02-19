@@ -83,6 +83,8 @@ public:
 
     std::string GetCallingBundleName();
 
+    void AddOverlayModuleStates(const InnerBundleInfo &innerBundleInfo, InnerBundleUserInfo &userInfo);
+
 private:
     ErrCode GetBundleDataMgr();
 
