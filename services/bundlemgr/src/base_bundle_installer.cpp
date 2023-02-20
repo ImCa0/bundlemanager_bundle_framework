@@ -2907,6 +2907,7 @@ ErrCode BaseBundleInstaller::CheckOverlayInstallation(std::unordered_map<std::st
     bool isInternalOverlayExisted = false;
     bool isExternalOverlayExisted = false;
     for (auto &info : newInfos) {
+        info.second.SetUserId(userId);
         if (info.second.GetOverlayType() == NON_OVERLAY_TYPE) {
             APP_LOGW("the hap is not overlay hap");
             continue;
@@ -2928,7 +2929,6 @@ ErrCode BaseBundleInstaller::CheckOverlayInstallation(std::unordered_map<std::st
             APP_LOGE("check overlay installation failed due to errcode %{public}d", result);
             return result;
         }
-        info.second.SetUserId(userId);
     }
     overlayType_ = (newInfos.begin()->second).GetOverlayType();
     APP_LOGD("check overlay installation successfully and overlay type is %{public}d", overlayType_);

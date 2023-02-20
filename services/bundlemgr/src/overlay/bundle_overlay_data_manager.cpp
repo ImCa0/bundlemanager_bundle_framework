@@ -69,7 +69,7 @@ bool OverlayDataMgr::IsExistedNonOverlayHap(const std::string &bundleName)
     return false;
 }
 
-ErrCode OverlayDataMgr::UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const
+ErrCode OverlayDataMgr::UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
     APP_LOGD("start to update internal overlay info");
     auto &innerModuleInfos = newInfo.GetInnerModuleInfos();
@@ -85,7 +85,7 @@ ErrCode OverlayDataMgr::UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo
     overlayModuleInfo.hapPath = newInfo.GetModuleHapPath(newInfo.GetCurrentModulePackage());
     overlayModuleInfo.priority = (innerModuleInfos.begin()->second).targetPriority;
     oldInfo.AddOverlayModuleInfo(overlayModuleInfo);
-    SaveInternalOverlayModuleState(overlayModuleInfo, newInfo.GetUserId(), oldInfo);
+    SaveInternalOverlayModuleState(overlayModuleInfo, oldInfo);
     return ERR_OK;
 }
 
@@ -157,7 +157,8 @@ ErrCode OverlayDataMgr::BuildOverlayConnection(const InnerBundleInfo &newInfo, I
 void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo,
     int32_t userId)
 {
-    APP_LOGD("start to update internal overlay connection");
+    APP_LOGD("start to update internal overlay connection of module %{public}s under user %{public}d",
+        moduleName.c_str(), userId);
     if (oldInfo.GetOverlayType() != OVERLAY_INTERNAL_BUNDLE) {
         APP_LOGW("the old bundle is not internal overlay");
         return;
@@ -175,7 +176,7 @@ void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleNam
             int32_t state = OVERLAY_INVALID;
             oldInfo.GetOverlayModuleState(moduleInfo.second.moduleName, userId, state);
             if (state == OVERLAY_INVALID) {
-                oldInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OVERLAY_ENABLE, userId);
+                oldInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OVERLAY_ENABLE);
             }
         }
     }
@@ -184,7 +185,8 @@ void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleNam
 void OverlayDataMgr::BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo,
     int32_t userId)
 {
-    APP_LOGD("start to update external overlay connection");
+    APP_LOGD("start to update external overlay connection of module %{public}s under user %{public}d",
+        moduleName.c_str(), userId);
     if (GetBundleDataMgr() != ERR_OK) {
         return;
     }
@@ -232,7 +234,7 @@ void OverlayDataMgr::BuildExternalOverlayConnection(const std::string &moduleNam
             int32_t state = OVERLAY_INVALID;
             innerBundleInfo.GetOverlayModuleState(moduleInfo.second.moduleName, userId, state);
             if (state == OVERLAY_INVALID) {
-                innerBundleInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OVERLAY_ENABLE, userId);
+                innerBundleInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OVERLAY_ENABLE);
             }
             dataMgr_->SaveOverlayInfo(innerBundleInfo.GetBundleName(), innerBundleInfo);
         }
@@ -280,11 +282,13 @@ ErrCode OverlayDataMgr::RemoveOverlayModuleConnection(const InnerBundleInfo &new
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
     if (newInfo.GetOverlayType() == OVERLAY_INTERNAL_BUNDLE) {
+        APP_LOGD("start to remove internal overlay connection before update");
         oldInfo.RemoveOverlayModuleInfo(oldInnerModuleInfos.at(moduleName).targetModuleName, newInfo.GetBundleName(),
             moduleName);
         return ERR_OK;
     }
     if (newInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
+        APP_LOGD("start to remove external overlay connection before update");
         if (GetBundleDataMgr() != ERR_OK) {
             return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
         }
@@ -343,11 +347,14 @@ void OverlayDataMgr::RemoveOverlayModuleInfo(
     std::string targetModuleName = innerModuleInfos.at(modulePackage).targetModuleName;
     // remove internal overlay info from target module
     if (oldInfo.GetOverlayType() == OVERLAY_INTERNAL_BUNDLE) {
-        if (targetModuleName.empty() || !oldInfo.FindModule(targetModuleName)) {
+        // uninstall non-overlay module and state of overlay module will be OVERLAY_INVALID
+        if (targetModuleName.empty()) {
             ResetInternalOverlayModuleState(innerModuleInfos, modulePackage, oldInfo);
             return;
         }
+        // uninstall overlay module, remove state info from innerUserInfo
         oldInfo.RemoveOverlayModuleInfo(targetModuleName, bundleName, modulePackage);
+        oldInfo.ClearOverlayModuleStates(modulePackage);
         return;
     }
 
@@ -367,6 +374,8 @@ void OverlayDataMgr::RemoveOverlayModuleInfo(
         // save target innerBundleInfo
         dataMgr_->SaveOverlayInfo(targetBundleName, targetInnerBundleInfo);
         dataMgr_->EnableOverlayBundle(targetBundleName);
+        // uninstall overlay module, remove state info from innerUserInfo
+        oldInfo.ClearOverlayModuleStates(modulePackage);
     }
 
     // remove target module and overlay module state will change to OVERLAY_INVALID
@@ -460,47 +469,47 @@ ErrCode OverlayDataMgr::GetBundleDataMgr()
     return ERR_OK;
 }
 
-ErrCode OverlayDataMgr::SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo, int32_t userId,
-    InnerBundleInfo &innerBundleInfo) const
+ErrCode OverlayDataMgr::SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
+    InnerBundleInfo &innerBundleInfo)
 {
-    APP_LOGD("start to save internal overlay module state");
-    InnerBundleUserInfo userInfo;
-    if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
+    if (GetBundleDataMgr() != ERR_OK) {
+        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_SERVICE_EXCEPTION;
     }
-
-    int32_t state = OVERLAY_INVALID;
-    if (innerBundleInfo.FindModule(overlayModuleInfo.targetModuleName)) {
-        state = OVERLAY_ENABLE;
-    }
-    auto &overlayStates = userInfo.bundleUserInfo.overlayModulesState;
-    auto iter = std::find_if(overlayStates.begin(), overlayStates.end(), [&overlayModuleInfo](const auto &item) {
-        if (item.find(overlayModuleInfo.moduleName) != std::string::npos) {
-            return true;
+    auto userSet = dataMgr_->GetAllUser();
+    for (const auto &userId : userSet) {
+        APP_LOGD("start to save internal overlay module state under %{public}d", userId);
+        InnerBundleUserInfo userInfo;
+        if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
+            APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d",
+                innerBundleInfo.GetBundleName().c_str(), userId);
+            continue;
         }
-        return false;
-    });
-    if (iter != overlayStates.end()) {
-        overlayStates.erase(iter);
+
+        int32_t state = OVERLAY_INVALID;
+        if (innerBundleInfo.FindModule(overlayModuleInfo.targetModuleName)) {
+            state = OVERLAY_ENABLE;
+        }
+        auto &overlayStates = userInfo.bundleUserInfo.overlayModulesState;
+        auto iter = std::find_if(overlayStates.begin(), overlayStates.end(), [&overlayModuleInfo](const auto &item) {
+            if (item.find(overlayModuleInfo.moduleName) != std::string::npos) {
+                return true;
+            }
+            return false;
+        });
+        if (iter != overlayStates.end()) {
+            overlayStates.erase(iter);
+        }
+        std::string overlayModuleState = overlayModuleInfo.moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
+        overlayStates.emplace_back(overlayModuleState);
+        innerBundleInfo.AddInnerBundleUserInfo(userInfo);
     }
-    std::string overlayModuleState = overlayModuleInfo.moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
-    overlayStates.emplace_back(overlayModuleState);
-    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
     return ERR_OK;
 }
 
 ErrCode OverlayDataMgr::SaveExternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
     const std::string &targetBundleName, int32_t userId, InnerBundleInfo &innerBundleInfo)
 {
-    APP_LOGD("start to save external overlay module state");
-    InnerBundleUserInfo userInfo;
-    if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
-    }
+    APP_LOGD("start to save external overlay module state under %{public}d", userId);
     if (GetBundleDataMgr() != ERR_OK) {
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
@@ -510,6 +519,12 @@ ErrCode OverlayDataMgr::SaveExternalOverlayModuleState(const OverlayModuleInfo &
         targetInnerBundleInfo.FindModule(overlayModuleInfo.targetModuleName)) {
         dataMgr_->EnableOverlayBundle(targetBundleName);
         state = OVERLAY_ENABLE;
+    }
+    InnerBundleUserInfo userInfo;
+    if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
+        APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",
+            innerBundleInfo.GetBundleName().c_str(), userId);
+        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
     auto &overlayStates = userInfo.bundleUserInfo.overlayModulesState;
     auto iter = std::find_if(overlayStates.begin(), overlayStates.end(), [&overlayModuleInfo](const auto &item) {
@@ -623,8 +638,8 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
     overlayModuleInfo.hapPath = info.GetModuleHapPath(moduleInfo.moduleName);
     overlayModuleInfo.priority = moduleInfo.targetPriority;
     if (!info.GetOverlayModuleState(moduleName, userId, overlayModuleInfo.state)) {
-        APP_LOGE("GetOverlayModuleState of bundleName %{public}s and moduleName %{public}s", bundleName.c_str(),
-            moduleName.c_str());
+        APP_LOGE("GetOverlayModuleState failed of bundleName %{public}s and moduleName %{public}s",
+            bundleName.c_str(), moduleName.c_str());
     }
     return ERR_OK;
 }
@@ -848,6 +863,7 @@ std::string OverlayDataMgr::GetCallingBundleName()
 
 void OverlayDataMgr::AddOverlayModuleStates(const InnerBundleInfo &innerBundleInfo, InnerBundleUserInfo &userInfo)
 {
+    APP_LOGD("start to add overlay module state info at new userId %{public}d", userInfo.bundleUserInfo.userId);
     if (GetBundleDataMgr() != ERR_OK) {
         APP_LOGE("get dataMgr failed");
         return;
@@ -861,9 +877,9 @@ void OverlayDataMgr::AddOverlayModuleStates(const InnerBundleInfo &innerBundleIn
         }
         InnerBundleUserInfo innerUserInfo;
         if (!innerBundleInfo.GetInnerBundleUserInfo(userId, innerUserInfo)) {
-            APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",
+            APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d",
                 innerBundleInfo.GetBundleName().c_str(), userId);
-            return;
+            continue;
         }
         overlayModuleStatesVec = innerUserInfo.bundleUserInfo.overlayModulesState;
         if (overlayModuleStatesVec.empty()) {

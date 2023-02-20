@@ -30,7 +30,7 @@ public:
 
     ErrCode UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
 
-    ErrCode UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
+    ErrCode UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
 
     ErrCode UpdateExternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
 
@@ -53,8 +53,8 @@ public:
 
     void EnableOverlayBundle(const std::string &bundleName);
 
-    ErrCode SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo, int32_t userId,
-        InnerBundleInfo &innerBundleInfo) const;
+    ErrCode SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
+        InnerBundleInfo &innerBundleInfo);
 
     ErrCode SaveExternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
         const std::string &targetBundleName, int32_t userId, InnerBundleInfo &innerBundleInfo);

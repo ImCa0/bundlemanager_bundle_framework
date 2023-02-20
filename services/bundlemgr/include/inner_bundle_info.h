@@ -1953,11 +1953,13 @@ public:
     int32_t GetApplyQuickFixFrequency() const;
     void ResetApplyQuickFixFrequency();
 
-    bool GetOverlayModuleState(const std::string &moduleName, int32_t &userId, int32_t &state) const;
+    bool GetOverlayModuleState(const std::string &moduleName, int32_t userId, int32_t &state) const;
 
-    void SetOverlayModuleState(const std::string &moduleName, const int32_t &state, int32_t userId);
+    void SetOverlayModuleState(const std::string &moduleName, int32_t state, int32_t userId);
 
-    void SetOverlayModuleState(const std::string &moduleName, const int32_t &state);
+    void SetOverlayModuleState(const std::string &moduleName, int32_t state);
+
+    void ClearOverlayModuleStates(const std::string &moduleName);
 
 private:
     bool IsExistLauncherAbility() const;

@@ -2055,20 +2055,6 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 
         extensionSkillInfos_.erase(extensionSkillItem);
     }
-
-    // delete overlay module state
-    for (auto &innerUserInfo : innerBundleUserInfos_) {
-        auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
-        auto iter = std::find_if(overlayStates.begin(), overlayStates.end(), [&modulePackage](const auto &item) {
-            if (item.find(modulePackage) != std::string::npos) {
-                return true;
-            }
-            return false;
-        });
-        if (iter != overlayStates.end()) {
-            overlayStates.erase(iter);
-        }
-    }
 }
 
 std::string InnerBundleInfo::ToString() const
@@ -2766,7 +2752,7 @@ bool InnerBundleInfo::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t u
     }
 }
 
-void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, const int32_t &state, int32_t userId)
+void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, int32_t state, int32_t userId)
 {
     APP_LOGD("start to set overlay moduleInfo state of module %{public}s", moduleName.c_str());
     if (overlayType_ == NON_OVERLAY_TYPE) {
@@ -2793,7 +2779,7 @@ void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, const
     }
 }
 
-void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, const int32_t &state)
+void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, int32_t state)
 {
     APP_LOGD("start to set overlay moduleInfo state of module %{public}s", moduleName.c_str());
     if (overlayType_ == NON_OVERLAY_TYPE) {
@@ -2815,7 +2801,7 @@ void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, const
     }
 }
 
-bool InnerBundleInfo::GetOverlayModuleState(const std::string &moduleName, int32_t &userId, int32_t &state) const
+bool InnerBundleInfo::GetOverlayModuleState(const std::string &moduleName, int32_t userId, int32_t &state) const
 {
     APP_LOGD("start to get overlay state of moduleName:%{public}s, userId:%{public}d", moduleName.c_str(), userId);
     if (userId == Constants::NOT_EXIST_USERID) {
@@ -2843,6 +2829,23 @@ bool InnerBundleInfo::GetOverlayModuleState(const std::string &moduleName, int32
     }
     APP_LOGE("no overlay module installed under userId %{public}d", userId);
     return false;
+}
+
+void InnerBundleInfo::ClearOverlayModuleStates(const std::string &moduleName)
+{
+    // delete overlay module state
+    for (auto &innerUserInfo : innerBundleUserInfos_) {
+        auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
+        auto iter = std::find_if(overlayStates.begin(), overlayStates.end(), [&moduleName](const auto &item) {
+            if (item.find(moduleName) != std::string::npos) {
+                return true;
+            }
+            return false;
+        });
+        if (iter != overlayStates.end()) {
+            overlayStates.erase(iter);
+        }
+    }
 }
 
 ErrCode InnerBundleInfo::IsAbilityEnabledV9(const AbilityInfo &abilityInfo, int32_t userId, bool &isEnable) const
