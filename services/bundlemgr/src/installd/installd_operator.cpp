@@ -139,9 +139,6 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
             ExtractTargetFile(extractor, entryName, targetSoPath, cpuAbi);
             continue;
         }
-        if (system::GetBoolParameter(Constants::COMPRESS_PROPERTY, false)) {
-            continue;
-        }
         const std::string dir = GetPathDir(entryName);
         std::string filePath = targetDir + dir;
         if (!dir.empty()) {
