@@ -2828,4 +2828,36 @@ HWTEST_F(BmsBundleInstallerTest, checkAsanEnabled_0200, Function | SmallTest | L
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
 
+/**
+ * @tc.number: installVerifySystemApp_0100
+ * @tc.name: test VerifySystemApp if system api since it is published
+ * @tc.desc: 1.Test VerifySystemApp
+*/
+HWTEST_F(BmsBundleInstallerTest, installVerifySystemApp_0100, Function | SmallTest | Level0)
+{
+    BundleInstallerHost bundleInstallerHost;
+    bundleInstallerHost.Init();
+    Parcel data;
+    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    EXPECT_NE(object, 0);
+    sptr<IStatusReceiver> receiver = iface_cast<IStatusReceiver>(object);
+    EXPECT_NE(receiver, 0);
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    bool ret = bundleInstallerHost.Install("", installParam, receiver);
+    EXPECT_FALSE(ret);
+
+    std::vector<std::string> bundleFilePaths;
+    ret = bundleInstallerHost.Install(bundleFilePaths, installParam, receiver);
+    EXPECT_FALSE(ret);
+    ret = bundleInstallerHost.InstallByBundleName("", installParam, receiver);
+    EXPECT_FALSE(ret);
+    ret = bundleInstallerHost.Uninstall("", installParam, receiver);
+    EXPECT_FALSE(ret);
+    ret = bundleInstallerHost.Uninstall("", "", installParam, receiver);
+    EXPECT_FALSE(ret);
+    ret = bundleInstallerHost.Recover("", installParam, receiver);
+    EXPECT_FALSE(ret);
+}
 } // OHOS
