@@ -78,9 +78,7 @@ DefaultAppMgr::~DefaultAppMgr()
 
 void DefaultAppMgr::Init()
 {
-#ifdef BMS_RDB_ENABLE
     defaultAppDb_ = std::make_shared<DefaultAppRdb>();
-#endif
     defaultAppDb_->RegisterDeathListener();
 }
 
