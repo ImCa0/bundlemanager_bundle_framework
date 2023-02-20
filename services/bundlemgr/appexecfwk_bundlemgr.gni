@@ -83,6 +83,7 @@ default_app = [
 ]
 
 sandbox_app = [
+  "${services_path}/bundlemgr/src/default_app/default_app_rdb.cpp",
   "${services_path}/bundlemgr/src/sandbox_app/bundle_sandbox_data_mgr.cpp",
   "${services_path}/bundlemgr/src/sandbox_app/bundle_sandbox_exception_handler.cpp",
   "${services_path}/bundlemgr/src/sandbox_app/bundle_sandbox_installer.cpp",
@@ -95,6 +96,7 @@ quick_fix = [
   "${services_path}/bundlemgr/src/quick_fix/quick_fix_data_mgr.cpp",
   "${services_path}/bundlemgr/src/quick_fix/quick_fix_manager_host_impl.cpp",
   "${services_path}/bundlemgr/src/quick_fix/quick_fixer.cpp",
+  "${services_path}/bundlemgr/src/quick_fix/quick_fix_manager_rdb.cpp",
   "${services_path}/bundlemgr/src/quick_fix/quick_fix_mgr.cpp",
   "${services_path}/bundlemgr/src/quick_fix/quick_fix_deployer.cpp",
   "${services_path}/bundlemgr/src/quick_fix/quick_fix_switcher.cpp",
@@ -116,16 +118,6 @@ overlay_installation = [
   "${services_path}/bundlemgr/src/overlay/bundle_overlay_manager_host_impl.cpp",
   "${services_path}/bundlemgr/src/overlay/bundle_overlay_manager.cpp",
 ]
-
-if (bms_rdb_enable) {
-  default_app +=
-      [ "${services_path}/bundlemgr/src/default_app/default_app_rdb.cpp" ]
-  quick_fix +=
-      [ "${services_path}/bundlemgr/src/quick_fix/quick_fix_manager_rdb.cpp" ]
-} else {
-  default_app +=
-      [ "${services_path}/bundlemgr/src/default_app/default_app_db.cpp" ]
-}
 
 bundle_install_deps = [
   "${services_path}/bundlemgr:bundle_parser",
