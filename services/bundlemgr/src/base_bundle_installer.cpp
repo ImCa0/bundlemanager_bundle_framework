@@ -659,16 +659,16 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
 
-    SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
-    RemoveEmptyDirs(newInfos);
-    if (installParam.copyHapToInstallPath) {
-        APP_LOGD("begin to copy hap to install path");
-        if (!SaveHapToInstallPath()) {
-            APP_LOGE("copy hap to install path failed.");
-            return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
-        }
-        APP_LOGD("copy hap to install path success");
-    }
+    // SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
+    // RemoveEmptyDirs(newInfos);
+    // if (installParam.copyHapToInstallPath) {
+    //     APP_LOGD("begin to copy hap to install path");
+    //     if (!SaveHapToInstallPath()) {
+    //         APP_LOGE("copy hap to install path failed.");
+    //         return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
+    //     }
+    //     APP_LOGD("copy hap to install path success");
+    // }
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
@@ -1992,7 +1992,7 @@ ErrCode BaseBundleInstaller::ExtractAllArkProfileFile(const InnerBundleInfo &old
     for (auto iter = innerModuleInfos.cbegin(); iter != innerModuleInfos.cend(); ++iter) {
         ErrCode ret = ExtractArkProfileFile(iter->second.hapPath, bundleName, userId_);
         if (ret != ERR_OK) {
-            return ret;
+            return ERR_OK;
         }
     }
     APP_LOGD("ExtractAllArkProfileFile succeed, bundleName : %{public}s", bundleName.c_str());
