@@ -172,10 +172,10 @@ void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleNam
             overlayModuleInfo.hapPath = oldInfo.GetModuleHapPath(moduleInfo.second.moduleName);
             overlayModuleInfo.priority = moduleInfo.second.targetPriority;
             oldInfo.AddOverlayModuleInfo(overlayModuleInfo);
-            int32_t state = OverlayState::OVERLAY_INVALID;
+            int32_t state = OVERLAY_INVALID;
             oldInfo.GetOverlayModuleState(moduleInfo.second.moduleName, userId, state);
-            if (state == OverlayState::OVERLAY_INVALID) {
-                oldInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OverlayState::OVERLAY_ENABLE, userId);
+            if (state == OVERLAY_INVALID) {
+                oldInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OVERLAY_ENABLE, userId);
             }
         }
     }
@@ -229,10 +229,10 @@ void OverlayDataMgr::BuildExternalOverlayConnection(const std::string &moduleNam
             overlayModuleInfo.priority = moduleInfo.second.targetPriority;
             oldInfo.AddOverlayModuleInfo(overlayModuleInfo);
             InnerBundleInfo innerBundleInfo = info.second;
-            int32_t state = OverlayState::OVERLAY_INVALID;
+            int32_t state = OVERLAY_INVALID;
             innerBundleInfo.GetOverlayModuleState(moduleInfo.second.moduleName, userId, state);
-            if (state == OverlayState::OVERLAY_INVALID) {
-                innerBundleInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OverlayState::OVERLAY_ENABLE, userId);
+            if (state == OVERLAY_INVALID) {
+                innerBundleInfo.SetOverlayModuleState(moduleInfo.second.moduleName, OVERLAY_ENABLE, userId);
             }
             dataMgr_->SaveOverlayInfo(innerBundleInfo.GetBundleName(), innerBundleInfo);
         }
@@ -463,6 +463,7 @@ ErrCode OverlayDataMgr::GetBundleDataMgr()
 ErrCode OverlayDataMgr::SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo, int32_t userId,
     InnerBundleInfo &innerBundleInfo) const
 {
+    APP_LOGD("start to save internal overlay module state");
     InnerBundleUserInfo userInfo;
     if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
         APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",
@@ -493,6 +494,7 @@ ErrCode OverlayDataMgr::SaveInternalOverlayModuleState(const OverlayModuleInfo &
 ErrCode OverlayDataMgr::SaveExternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
     const std::string &targetBundleName, int32_t userId, InnerBundleInfo &innerBundleInfo)
 {
+    APP_LOGD("start to save external overlay module state");
     InnerBundleUserInfo userInfo;
     if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
         APP_LOGE("no userInfo of bundleName %{public}s under userId %{public}d",

@@ -2766,6 +2766,55 @@ bool InnerBundleInfo::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t u
     }
 }
 
+void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, const int32_t &state, int32_t userId)
+{
+    APP_LOGD("start to set overlay moduleInfo state of module %{public}s", moduleName.c_str());
+    if (overlayType_ == NON_OVERLAY_TYPE) {
+        APP_LOGW("no overlay module");
+        return;
+    }
+    for (auto &innerUserInfo : innerBundleUserInfos_) {
+        if (innerUserInfo.second.bundleUserInfo.userId != userId) {
+            continue;
+        }
+
+        auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
+        bool isSetSucc = std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
+            if (item.find(moduleName) != std::string::npos) {
+                item = moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
+                return true;
+            }
+            return false;
+        });
+        if (!isSetSucc) {
+            APP_LOGD("no overlay module state info under user %{public}d", userId);
+            overlayStates.emplace_back(moduleName + Constants::FILE_UNDERLINE + std::to_string(state));
+        }
+    }
+}
+
+void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, const int32_t &state)
+{
+    APP_LOGD("start to set overlay moduleInfo state of module %{public}s", moduleName.c_str());
+    if (overlayType_ == NON_OVERLAY_TYPE) {
+        APP_LOGW("no overlay module");
+        return;
+    }
+    for (auto &innerUserInfo : innerBundleUserInfos_) {
+        auto &overlayStates = innerUserInfo.second.bundleUserInfo.overlayModulesState;
+        bool isSetSucc = std::any_of(overlayStates.begin(), overlayStates.end(), [&moduleName, &state](auto &item) {
+            if (item.find(moduleName) != std::string::npos) {
+                item = moduleName + Constants::FILE_UNDERLINE + std::to_string(state);
+                return true;
+            }
+            return false;
+        });
+        if (!isSetSucc) {
+            overlayStates.emplace_back(moduleName + Constants::FILE_UNDERLINE + std::to_string(state));
+        }
+    }
+}
+
 bool InnerBundleInfo::GetOverlayModuleState(const std::string &moduleName, int32_t &userId, int32_t &state) const
 {
     APP_LOGD("start to get overlay state of moduleName:%{public}s, userId:%{public}d", moduleName.c_str(), userId);
