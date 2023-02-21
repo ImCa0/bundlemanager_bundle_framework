@@ -107,6 +107,7 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
         DECLARE_NAPI_PROPERTY("LaunchType", nLaunchType),
         DECLARE_NAPI_PROPERTY("SupportWindowMode", nSupportWindowMode),
         DECLARE_NAPI_PROPERTY("ModuleType", nModuleType),
+        DECLARE_NAPI_PROPERTY("CompatiblePolicy", nCompatiblePolicy),
         DECLARE_NAPI_FUNCTION("getAllSharedPackageInfo", GetAllSharedPackageInfo)
     };
 
