@@ -3192,7 +3192,7 @@ ErrCode BundleMgrProxy::GetAllSharedPackageInfo(int32_t userId, std::vector<Shar
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetAppProvisionInfo due to write userId fail");
+        APP_LOGE("fail to GetAllSharedPackageInfo due to write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return GetParcelableInfosWithErrCode<SharedPackageInfo>(IBundleMgr::Message::GET_ALL_SHARED_PACKAGE_INFO,
