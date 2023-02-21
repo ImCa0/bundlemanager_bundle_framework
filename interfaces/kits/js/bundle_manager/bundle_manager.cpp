@@ -2797,7 +2797,7 @@ void GetAllSharedPackageInfoComplete(napi_env env, napi_status status, void *dat
         ProcessGetAllSharedPackageInfo(env, result[ARGS_POS_ONE], asyncCallbackInfo->sharedPackages);
     } else {
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
-            GET_BUNDLE_INFOS, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
+            GET_ALL_SHARED_PACKAGE_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
     if (asyncCallbackInfo->deferred) {
         if (asyncCallbackInfo->err == NO_ERROR) {
