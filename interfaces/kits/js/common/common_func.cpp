@@ -1575,8 +1575,8 @@ void CommonFunc::ConvertSharedPackageInfo(napi_env env, napi_value value, const 
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, DESCRIPTION, nDescription));
 
     napi_value nCompatiblePolicy;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
-        env, packageInfo.compatiblePolicy.c_str(), NAPI_AUTO_LENGTH, &nCompatiblePolicy));
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(
+        env, static_cast<int32_t>(packageInfo.compatiblePolicy), &nCompatiblePolicy));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "compatiblePolicy", nCompatiblePolicy));
 
     napi_value nDependencies;

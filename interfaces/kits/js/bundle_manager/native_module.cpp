@@ -69,6 +69,10 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
     NAPI_CALL(env, napi_create_object(env, &nModuleType));
     CreateModuleTypeObject(env, nModuleType);
 
+    napi_value nCompatiblePolicy = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &nCompatiblePolicy));
+    CreateCompatiblePolicyObject(env, nCompatiblePolicy);
+
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("getBundleArchiveInfo", GetBundleArchiveInfo),
         DECLARE_NAPI_FUNCTION("getBundleNameByUid", GetBundleNameByUid),

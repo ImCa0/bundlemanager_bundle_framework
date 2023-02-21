@@ -2988,5 +2988,17 @@ void CreateModuleTypeObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(ModuleType::SHARED), &nShared));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SHARED", nShared));
 }
+
+void CreateCompatiblePolicyObject(napi_env env, napi_value value)
+{
+    napi_value nNORMAL;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(CompatiblePolicy::NORMAL), &nNORMAL));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "NORMAL", nNORMAL));
+
+    napi_value nBackCompatible;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(
+        env, static_cast<int32_t>(CompatiblePolicy::BACK_COMPATIBLE), &nBackCompatible));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "BACK_COMPATIBLE", nBackCompatible));
+}
 }
 }

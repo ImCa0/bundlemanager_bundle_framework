@@ -30,13 +30,19 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+enum class CompatiblePolicy {
+    NORMAL = 0,
+    BACK_COMPATIBLE = 1,
+    PRECISE_MATCH = 2,
+};
+
 struct SharedPackageInfo : public Parcelable {
     std::string bundleName;
     std::string moduleName;
     uint32_t versionCode = 0;
     std::string versionName;
     std::string description;
-    std::string compatiblePolicy;
+    CompatiblePolicy compatiblePolicy = CompatiblePolicy::BACK_COMPATIBLE;
     std::vector<Dependency> dependencies;
 
     bool ReadFromParcel(Parcel &parcel);
