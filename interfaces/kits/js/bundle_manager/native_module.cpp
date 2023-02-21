@@ -102,7 +102,8 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
         DECLARE_NAPI_PROPERTY("DisplayOrientation", nDisplayOrientation),
         DECLARE_NAPI_PROPERTY("LaunchType", nLaunchType),
         DECLARE_NAPI_PROPERTY("SupportWindowMode", nSupportWindowMode),
-        DECLARE_NAPI_PROPERTY("ModuleType", nModuleType)
+        DECLARE_NAPI_PROPERTY("ModuleType", nModuleType),
+        DECLARE_NAPI_FUNCTION("getAllSharedPackageInfo", GetAllSharedPackageInfo)
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));

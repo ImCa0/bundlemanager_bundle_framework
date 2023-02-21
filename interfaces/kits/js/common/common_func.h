@@ -131,6 +131,8 @@ static void ConvertShortCutInfos(napi_env env, const std::vector<ShortcutInfo> &
 
 static void ConvertPreloadItem(napi_env env, const PreloadItem &preloadItem, napi_value value);
 
+static void ConvertSharedPackageInfo(napi_env env, const SharedPackageInfo &packageInfo, napi_value value);
+
 template<typename T>
 static napi_value AsyncCallNativeMethod(napi_env env,
                                  T *asyncCallbackInfo,

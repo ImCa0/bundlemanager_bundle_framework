@@ -1548,5 +1548,18 @@ void CommonFunc::ConvertShortCutInfos(napi_env env, const std::vector<ShortcutIn
     }
 }
 
+void CommonFunc::ConvertSharedPackageInfo(napi_env env, const SharedPackageInfo &packageInfo, napi_value value)
+{
+    napi_value nBundleName;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+        env, packageInfo.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, BUNDLE_NAME, nBundleName));
+
+    napi_value nModuleName;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+        env, packageInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, MODULE_NAME, nModuleName));
+}
+
 }
 }

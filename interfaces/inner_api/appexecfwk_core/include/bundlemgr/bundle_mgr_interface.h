@@ -1100,6 +1100,11 @@ public:
         return ERR_OK;
     }
 
+    virtual ErrCode GetAllSharedPackageInfo(int32_t userId, std::vector<SharedPackageInfo> &sharedPackages)
+    {
+        return ERR_OK;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -1205,6 +1210,7 @@ public:
         SILENT_INSTALL,
         PROCESS_PRELOAD,
         GET_APP_PROVISION_INFO,
+        GET_ALL_SHARED_PACKAGE_INFO,
     };
 };
 }  // namespace AppExecFwk

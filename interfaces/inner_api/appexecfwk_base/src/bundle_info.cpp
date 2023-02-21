@@ -79,6 +79,35 @@ const std::string OVERLAY_BUNDLE_INFO = "overlayBundleInfos";
 const size_t BUNDLE_CAPACITY = 10240; // 10K
 }
 
+bool SharedPackageInfo::ReadFromParcel(Parcel &parcel)
+{
+    bundleName = Str16ToStr8(parcel.ReadString16());
+    moduleName = Str16ToStr8(parcel.ReadString16());
+    versionCode = parcel.ReadUint32();
+    // nativeLibraryPath = Str16ToStr8(parcel.ReadString16());
+    return true;
+}
+
+bool SharedPackageInfo::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, versionCode);
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(nativeLibraryPath));
+    return true;
+}
+
+SharedPackageInfo *SharedPackageInfo::Unmarshalling(Parcel &parcel)
+{
+    SharedPackageInfo *info = new (std::nothrow) SharedPackageInfo();
+    if (info && !info->ReadFromParcel(parcel)) {
+        APP_LOGW("read from parcel failed");
+        delete info;
+        info = nullptr;
+    }
+    return info;
+}
+
 bool RequestPermissionUsedScene::ReadFromParcel(Parcel &parcel)
 {
     int32_t size;
