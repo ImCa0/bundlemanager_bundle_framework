@@ -76,6 +76,7 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
     "init:libbegetutil",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "storage_service:storage_manager_sa_proxy",
   ]
 
   if (configpolicy_enable) {
@@ -136,6 +137,7 @@ ohos_unittest("BmsBundleOverlayInfoTest") {
     "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_single",
+    "storage_service:storage_manager_sa_proxy",
   ]
 
   if (configpolicy_enable) {
@@ -180,6 +182,7 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
+    "storage_service:storage_manager_sa_proxy",
   ]
 
   if (configpolicy_enable) {
@@ -256,6 +259,7 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
     "hitrace_native:hitrace_meter",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "storage_service:storage_manager_sa_proxy",
   ]
   if (bundle_framework_graphics) {
     external_deps += [ "multimedia_image_framework:image_native" ]

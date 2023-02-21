@@ -90,8 +90,8 @@ ErrCode InstalldProxy::RenameModuleDir(const std::string &oldPath, const std::st
     return TransactInstalldCmd(IInstalld::Message::RENAME_MODULE_DIR, data, reply, option);
 }
 
-ErrCode InstalldProxy::CreateBundleDataDir(const std::string &bundleName,
-    const int userid, const int uid, const int gid, const std::string &apl)
+ErrCode InstalldProxy::CreateBundleDataDir(const std::string &bundleName, const int userid,
+    const int uid, const int gid, const std::string &apl, const bool needQuotaDir)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
@@ -100,6 +100,7 @@ ErrCode InstalldProxy::CreateBundleDataDir(const std::string &bundleName,
     INSTALLD_PARCEL_WRITE(data, Int32, uid);
     INSTALLD_PARCEL_WRITE(data, Int32, gid);
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(apl));
+    INSTALLD_PARCEL_WRITE(data, Bool, needQuotaDir);
 
     MessageParcel reply;
     MessageOption option;

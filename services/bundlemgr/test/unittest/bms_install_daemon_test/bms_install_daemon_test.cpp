@@ -60,7 +60,7 @@ public:
 
     int CreateBundleDir(const std::string &bundleDir) const;
     int CreateBundleDataDir(const std::string &bundleDir, const int32_t userid, const int32_t uid, const int32_t gid,
-        const std::string &apl) const;
+        const std::string &apl, const bool needQuotaDir) const;
     int RemoveBundleDir(const std::string &bundleDir) const;
     int RemoveBundleDataDir(const std::string &bundleDataDir) const;
     int CleanBundleDataDir(const std::string &bundleDataDir) const;
@@ -113,13 +113,13 @@ int BmsInstallDaemonTest::CreateBundleDir(const std::string &bundleDir) const
     return InstalldClient::GetInstance()->CreateBundleDir(bundleDir);
 }
 
-int BmsInstallDaemonTest::CreateBundleDataDir(const std::string &bundleDataDir,
-    const int32_t userid, const int32_t uid, const int32_t gid, const std::string &apl) const
+int BmsInstallDaemonTest::CreateBundleDataDir(const std::string &bundleDataDir, const int32_t userid,
+    const int32_t uid, const int32_t gid, const std::string &apl, const bool needQuotaDir) const
 {
     if (!service_->IsServiceReady()) {
         service_->Start();
     }
-    return InstalldClient::GetInstance()->CreateBundleDataDir(bundleDataDir, userid, uid, gid, apl);
+    return InstalldClient::GetInstance()->CreateBundleDataDir(bundleDataDir, userid, uid, gid, apl, needQuotaDir);
 }
 
 int BmsInstallDaemonTest::RemoveBundleDir(const std::string &bundleDir) const
@@ -387,7 +387,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDir_0300, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0100, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL);
+    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL, 0);
     EXPECT_EQ(result, 0);
     bool dirExist = CheckBundleDataDirExist();
     EXPECT_TRUE(dirExist);
@@ -405,7 +405,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0100, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0200, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL);
+    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL, 0);
     EXPECT_EQ(result, 0);
     bool dirExist = CheckBundleDataDirExist();
     EXPECT_TRUE(dirExist);
@@ -423,7 +423,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0200, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0300, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir("", USERID, UID, GID, APL);
+    int result = CreateBundleDataDir("", USERID, UID, GID, APL, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     bool dirExist = CheckBundleDataDirExist();
     EXPECT_FALSE(dirExist);
@@ -437,7 +437,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0300, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0400, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, -1, GID, APL);
+    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, -1, GID, APL, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     bool dirExist = CheckBundleDataDirExist();
     EXPECT_FALSE(dirExist);
@@ -451,7 +451,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0400, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0500, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, -1, APL);
+    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, -1, APL, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     bool dirExist = CheckBundleDataDirExist();
     EXPECT_FALSE(dirExist);
@@ -465,7 +465,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0500, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0600, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir("", USERID, UID, GID, APL);
+    int result = CreateBundleDataDir("", USERID, UID, GID, APL, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     bool dirExist = CheckBundleDataDirExist();
     EXPECT_FALSE(dirExist);
@@ -479,7 +479,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0600, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0700, Function | SmallTest | Level0)
 {
-    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL);
+    int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL, 0);
     EXPECT_EQ(result, 0);
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {

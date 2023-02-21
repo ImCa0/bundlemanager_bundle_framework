@@ -36,11 +36,20 @@
 #include "installd/installd_permission_mgr.h"
 #include "parameters.h"
 
+#include "parameter.h"
+#include "storage_manager_proxy.h"
+#include "iservice_registry.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
 const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
+const std::string SYSTEM_PARAM_ATOMICSERVICE_DATASIZE_THRESHOLD =
+    "persist.sys.bms.aging.policy.atomicservice.datasize.threshold";
+const int32_t THRESHOLD_VAL_LEN = 20;
+const int32_t STORAGE_MANAGER_MANAGER_ID = 5003;
+const int32_t ATOMIC_SERVICE_DATASIZE_THRESHOLD_PRESET = (int32_t)1024;
 }
 
 InstalldHostImpl::InstalldHostImpl()
@@ -163,8 +172,53 @@ static void CreateShareDir(const std::string &bundleName, const int userid, cons
     }
 }
 
-ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
-    const int userid, const int uid, const int gid, const std::string &apl)
+static void SendToStorageQuota(const std::string &bundleName, const int uid,
+    const std::string &bundleDataDirPath, const int limitSizeMb)
+{
+    auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (!systemAbilityManager) {
+        APP_LOGW("SendToStorageQuota, systemAbilityManager error");
+    }
+
+    auto remote = systemAbilityManager->CheckSystemAbility(STORAGE_MANAGER_MANAGER_ID);
+    if (!remote) {
+        APP_LOGW("SendToStorageQuota, CheckSystemAbility error");
+    }
+
+    auto proxy = iface_cast<StorageManager::IStorageManager>(remote);
+    if (!proxy) {
+        APP_LOGW("SendToStorageQuotactl, proxy get error");
+    }
+
+    int err = proxy->SetBundleQuota(bundleName, uid, bundleDataDirPath, limitSizeMb);
+    if (err != ERR_OK) {
+        APP_LOGW("SendToStorageQuota, SetBundleQuota error, err=%{public}d", err);
+    }
+}
+
+static void PrepareBundleDirQuota(const std::string &bundleName, const int uid, const std::string &bundleDataDirPath)
+{
+    int32_t atomicserviceDatasizeThreshold = ATOMIC_SERVICE_DATASIZE_THRESHOLD_PRESET;
+    char szAtomicDatasizeThresholdMb[THRESHOLD_VAL_LEN] = {0};
+    int32_t ret = GetParameter(SYSTEM_PARAM_ATOMICSERVICE_DATASIZE_THRESHOLD.c_str(), "",
+        szAtomicDatasizeThresholdMb, THRESHOLD_VAL_LEN);
+    if (ret <= 0) {
+        APP_LOGI("GetParameter failed");
+    } else if (strcmp(szAtomicDatasizeThresholdMb, "") != 0) {
+        atomicserviceDatasizeThreshold = atoi(szAtomicDatasizeThresholdMb);
+        APP_LOGI("InstalldQuotaUtils init atomicserviceDataThreshold mb success");
+    }
+
+    if (atomicserviceDatasizeThreshold <= 0) {
+        APP_LOGW("BundleName[%{public}s] no need to prepare quota", bundleName.c_str());
+        return;
+    }
+
+    SendToStorageQuota(bundleName, uid, bundleDataDirPath, atomicserviceDatasizeThreshold);
+}
+
+ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName, const int userid,
+    const int uid, const int gid, const std::string &apl, const bool needQuotaDir)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         APP_LOGE("installd permission denied, only used for foundation process");
@@ -228,6 +282,12 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const std::string &bundleName,
     }
     CreateBackupExtHomeDir(bundleName, userid, uid);
     CreateShareDir(bundleName, userid, uid, gid);
+    if (needQuotaDir) {
+        const auto el = Constants::BUNDLE_EL[1];
+        std::string bundleDataDir = GetBundleDataDir(el, userid) + Constants::BASE;
+        bundleDataDir += bundleName;
+        PrepareBundleDirQuota(bundleName, uid, bundleDataDir);
+    }
     return ERR_OK;
 }
 
