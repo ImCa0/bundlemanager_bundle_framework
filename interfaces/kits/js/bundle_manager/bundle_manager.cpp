@@ -2763,24 +2763,6 @@ void GetAllSharedPackageInfoExec(napi_env env, void *data)
         asyncCallbackInfo->userId, asyncCallbackInfo->sharedPackages);
 }
 
-static void ProcessGetAllSharedPackageInfo(
-    napi_env env, napi_value result, const std::vector<SharedPackageInfo> &sharedPackages)
-{
-    if (sharedPackages.size() == 0) {
-        APP_LOGD("sharedPackages is null");
-        return;
-    }
-    size_t index = 0;
-    for (const auto &item : sharedPackages) {
-        APP_LOGD("bundleName{%s}, moduleName{%s} ", item.bundleName.c_str(), item.moduleName.c_str());
-        napi_value objPackageInfo;
-        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objPackageInfo));
-        CommonFunc::ConvertSharedPackageInfo(env, item, objPackageInfo);
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, objPackageInfo));
-        index++;
-    }
-}
-
 void GetAllSharedPackageInfoComplete(napi_env env, napi_status status, void *data)
 {
     SharedPackageCallbackInfo *asyncCallbackInfo =
@@ -2794,7 +2776,7 @@ void GetAllSharedPackageInfoComplete(napi_env env, napi_status status, void *dat
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_POS_ZERO]));
         NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[ARGS_POS_ONE]));
-        ProcessGetAllSharedPackageInfo(env, result[ARGS_POS_ONE], asyncCallbackInfo->sharedPackages);
+        CommonFunc::ConvertAllSharedPackageInfo(env, result[ARGS_POS_ONE], asyncCallbackInfo->sharedPackages);
     } else {
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_ALL_SHARED_PACKAGE_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
