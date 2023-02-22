@@ -30,6 +30,26 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+enum class CompatiblePolicy {
+    NORMAL = 0,
+    BACK_COMPATIBLE = 1,
+    PRECISE_MATCH = 2,
+};
+
+struct SharedPackageInfo : public Parcelable {
+    std::string bundleName;
+    std::string moduleName;
+    uint32_t versionCode = 0;
+    std::string versionName;
+    std::string description;
+    CompatiblePolicy compatiblePolicy = CompatiblePolicy::BACK_COMPATIBLE;
+    std::vector<Dependency> dependencies;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static SharedPackageInfo *Unmarshalling(Parcel &parcel);
+};
+
 enum BundleFlag {
     // get bundle info except abilityInfos
     GET_BUNDLE_DEFAULT = 0x00000000,
