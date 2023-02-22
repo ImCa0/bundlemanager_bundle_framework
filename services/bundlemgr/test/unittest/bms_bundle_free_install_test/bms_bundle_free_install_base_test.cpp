@@ -163,7 +163,7 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0004, Functi
  * @tc.number: BmsBundleFreeInstallBaseTest_0005
  * Function: ResultMarshalling
  * @tc.name: test ResultMarshalling
- * @tc.desc: ResultMarshalling
+ * @tc.desc: ResultMarshalling.
  */
 HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0005, Function | SmallTest | Level0)
 {
