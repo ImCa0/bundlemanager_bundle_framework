@@ -750,6 +750,8 @@ public:
         AppProvisionInfo &appProvisionInfo) override;
 
     virtual ErrCode GetAllSharedPackageInfo(int32_t userId, std::vector<SharedPackageInfo> &sharedPackages) override;
+    virtual ErrCode GetAllDependentSharedPackageInfo(int32_t userId,
+        std::vector<AppDependentSharedPackageInfo> &sharedPackages) override;
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;

@@ -618,6 +618,7 @@ private:
     ErrCode HandleGetBaseSharedPackageInfos(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetAllSharedPackageInfo(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetAllDependentSharedPackageInfo(MessageParcel &data, MessageParcel &reply);
 
 private:
     /**

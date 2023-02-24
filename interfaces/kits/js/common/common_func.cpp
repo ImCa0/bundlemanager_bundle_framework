@@ -1671,5 +1671,55 @@ void CommonFunc::ConvertAllSharedPackageInfo(napi_env env, napi_value value,
         index++;
     }
 }
-} // AppExecFwk
-} // OHOS
+
+void CommonFunc::ConvertAppInfo(napi_env env, napi_value value, const AppInfo &appInfo)
+{
+    napi_value nBundleName;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+        env, appInfo.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, BUNDLE_NAME, nBundleName));
+
+    napi_value nModuleName;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+        env, appInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, MODULE_NAME, nModuleName));
+}
+
+void CommonFunc::ConvertDependentSharedPackageInfo(napi_env env, napi_value value,
+    const AppDependentSharedPackageInfo info)
+{
+    napi_value nAppInfo;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nAppInfo));
+    ConvertAppInfo(env, nAppInfo, info.appInfo);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "appInfo", nAppInfo));
+
+    napi_value nInfos;
+    size_t size = info.sharedPackages.size();
+    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nInfos));
+    for (size_t index = 0; index < size; ++index) {
+        napi_value nInfo;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nInfo));
+        ConvertSharedPackageInfo(env, nInfo, info.sharedPackages[index]);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nInfos, index, nInfo));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "sharedPackagesInfo", nInfos));
+}
+
+void CommonFunc::ConvertAllDependentSharedPackageInfo(napi_env env, napi_value value,
+    const std::vector<AppDependentSharedPackageInfo> sharedPackages)
+{
+    if (sharedPackages.empty()) {
+        APP_LOGD("sharedPackages is empty");
+        return;
+    }
+    size_t index = 0;
+    for (const auto &item : sharedPackages) {
+        napi_value objPackageInfo;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objPackageInfo));
+        ConvertDependentSharedPackageInfo(env, objPackageInfo, item);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, value, index, objPackageInfo));
+        index++;
+    }
+}
+}  // AppExecFwk
+}  // OHOS

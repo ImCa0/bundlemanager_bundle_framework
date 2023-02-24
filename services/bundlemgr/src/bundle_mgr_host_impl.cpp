@@ -2414,5 +2414,43 @@ ErrCode BundleMgrHostImpl::GetAllSharedPackageInfo(int32_t userId, std::vector<S
 
     return ERR_OK;
 }
+
+ErrCode BundleMgrHostImpl::GetAllDependentSharedPackageInfo(int32_t userId,
+        std::vector<AppDependentSharedPackageInfo> &sharedPackages)
+{
+    APP_LOGD("begin to GetAllDependentSharedPackageInfo userId: %{public}d", userId);
+    if (!VerifySystemApi()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!VerifyQueryPermission("")) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    // auto dataMgr = GetDataMgrFromService();
+    // if (dataMgr == nullptr) {
+    //     APP_LOGE("DataMgr is nullptr");
+    //     return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    // }
+    // return dataMgr->GetAllSharedPackageInfo(userId, sharedPackages);
+    AppDependentSharedPackageInfo appDependentInfo;
+    AppInfo appInfo1;
+    appInfo1.bundleName = "bundle1";
+    appInfo1.moduleName = "module1";
+    std::vector<SharedPackageInfo> infos;
+    SharedPackageInfo sharedPackageInfo;
+    sharedPackageInfo.bundleName = "testBundleName";
+    sharedPackageInfo.moduleName = "testModuleName";
+    SharedPackageInfo sharedPackageInfo2;
+    sharedPackageInfo2.bundleName = "testBundleName2";
+    sharedPackageInfo2.moduleName = "testModuleName2";
+    infos.push_back(sharedPackageInfo);
+    infos.push_back(sharedPackageInfo2);
+    appDependentInfo.appInfo = appInfo1;
+    appDependentInfo.sharedPackages = infos;
+    sharedPackages.push_back(appDependentInfo);
+
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

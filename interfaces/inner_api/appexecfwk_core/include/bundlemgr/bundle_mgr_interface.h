@@ -38,6 +38,7 @@
 #include "hap_module_info.h"
 #include "module_usage_record.h"
 #include "permission_define.h"
+#include "shared_package/app_dependent_shared_package_info.h"
 #include "shared_package/base_shared_package_info.h"
 #include "shared_package/shared_package_info.h"
 #include "shortcut_info.h"
@@ -1119,6 +1120,12 @@ public:
         return ERR_OK;
     }
 
+    virtual ErrCode GetAllDependentSharedPackageInfo(int32_t userId,
+        std::vector<AppDependentSharedPackageInfo> &sharedPackages)
+    {
+        return ERR_OK;
+    }
+
     enum Message : uint32_t {
         GET_APPLICATION_INFO = 0,
         GET_APPLICATION_INFOS,
@@ -1227,6 +1234,7 @@ public:
         GET_PROVISION_METADATA,
         GET_BASE_SHARED_PACKAGE_INFOS,
         GET_ALL_SHARED_PACKAGE_INFO,
+        GET_ALL_DEPENDENT_SHARED_PACKAGE_INFO,
     };
 };
 }  // namespace AppExecFwk

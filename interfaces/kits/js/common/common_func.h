@@ -141,6 +141,11 @@ static std::string ObtainCallingBundleName();
 static void ConvertSharedPackageInfo(napi_env env, napi_value value, const SharedPackageInfo &packageInfo);
 static void ConvertAllSharedPackageInfo(napi_env env, napi_value value,
     const std::vector<SharedPackageInfo> &sharedPackages);
+static void ConvertAppInfo(napi_env env, napi_value value, const AppInfo &appInfo);
+static void ConvertDependentSharedPackageInfo(napi_env env, napi_value value,
+    const AppDependentSharedPackageInfo info);
+static void ConvertAllDependentSharedPackageInfo(napi_env env, napi_value value,
+    const std::vector<AppDependentSharedPackageInfo> sharedPackages);
 
 template<typename T>
 static napi_value AsyncCallNativeMethod(napi_env env,
