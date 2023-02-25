@@ -1038,7 +1038,7 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
     }
 
     if (InstalldClient::GetInstance()->CreateBundleDataDir(bundleName, userId, innerBundleUserInfo.uid,
-        innerBundleUserInfo.uid, GetAppPrivilegeLevel(bundleName, userId))) {
+        innerBundleUserInfo.uid, GetAppPrivilegeLevel(bundleName, userId), false)) {
         APP_LOGE("%{public}s, CreateBundleDataDir failed", bundleName.c_str());
         EventReport::SendCleanCacheSysEvent(bundleName, userId, false, true);
         return false;

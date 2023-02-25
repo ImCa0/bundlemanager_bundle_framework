@@ -29,6 +29,8 @@ config("bundlemgr_common_config") {
     "//base/powermgr/power_manager/interfaces/innerkits/native/include",
     "//utils/system/safwk/native/include",
     "../../interfaces/inner_api/appexecfwk_base/include",
+    "//foundation/filemanagement/storage_service/interfaces/innerkits/storage_manager/native",
+    "//foundation/filemanagement/storage_service/services/storage_manager/include/ipc",
   ]
 
   include_dirs += bundle_mgr_impl_include_dirs
@@ -365,7 +367,9 @@ ohos_executable("installs") {
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_single",
+    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "storage_service:storage_manager_sa_proxy",
   ]
 
   if (build_selinux) {

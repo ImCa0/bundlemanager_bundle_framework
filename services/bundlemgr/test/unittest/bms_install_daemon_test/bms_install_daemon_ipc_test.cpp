@@ -213,7 +213,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0400, Function | SmallTest |
     auto proxy = GetInstallProxy();
     EXPECT_NE(proxy, nullptr);
 
-    auto ret = proxy->CreateBundleDataDir(TEST_STRING, 0, 0, 0, TEST_STRING);
+    auto ret = proxy->CreateBundleDataDir(TEST_STRING, 0, 0, 0, TEST_STRING, 0);
     EXPECT_EQ(ret, ERR_OK);
 }
 

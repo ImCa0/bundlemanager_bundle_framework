@@ -2099,9 +2099,9 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0300, Function | SmallTest | L
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0400, Function | SmallTest | Level0)
 {
     InstalldHostImpl impl;
-    auto ret = impl.CreateBundleDataDir("", INVAILD_CODE, INVAILD_CODE, INVAILD_CODE, TEST_STRING);
+    auto ret = impl.CreateBundleDataDir("", INVAILD_CODE, INVAILD_CODE, INVAILD_CODE, TEST_STRING, 0);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
-    ret = impl.CreateBundleDataDir(TEST_STRING, 99, ZERO_CODE, ZERO_CODE, TEST_STRING);
+    ret = impl.CreateBundleDataDir(TEST_STRING, 99, ZERO_CODE, ZERO_CODE, TEST_STRING, 0);
     EXPECT_EQ(ret, ERR_OK);
 }
 

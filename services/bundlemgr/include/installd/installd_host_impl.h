@@ -61,10 +61,11 @@ public:
      * @param uid Indicates uid to be set to the directory.
      * @param gid Indicates gid to be set to the directory.
      * @param apl Indicates apl to be set to the directory.
+     * @param needQuotaDir Indicates whether to set quota of bundle directory.
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     virtual ErrCode CreateBundleDataDir(const std::string &bundleName, const int userid,
-        const int uid, const int gid, const std::string &apl) override;
+        const int uid, const int gid, const std::string &apl, const bool needQuotaDir) override;
     /**
      * @brief Remove a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be created.

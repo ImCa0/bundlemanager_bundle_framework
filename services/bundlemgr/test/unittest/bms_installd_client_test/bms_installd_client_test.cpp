@@ -270,7 +270,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0100, 
     int uid = UID;
     int gid = GID;
     std::string apl = APL;
-    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl);
+    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDataDir_0100 end";
 }
@@ -288,7 +288,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0200, 
     int uid = UID;
     int gid = GID;
     std::string apl = APL;
-    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl);
+    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDataDir_0200 end";
 }
@@ -306,7 +306,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0300, 
     int uid = -1;
     int gid = GID;
     std::string apl = APL;
-    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl);
+    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDataDir_0300 end";
 }
@@ -324,7 +324,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0400, 
     int uid = UID;
     int gid = -1;
     std::string apl = APL;
-    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl);
+    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl, 0);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDataDir_0400 end";
 }
@@ -342,9 +342,9 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0500, 
     int uid = UID;
     int gid = GID;
     std::string apl = APL;
-    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl);
+    ErrCode result = installClient_->CreateBundleDataDir(bundleName, userid, uid, gid, apl, 0);
     EXPECT_EQ(result, installClient_->CallService(&IInstalld::CreateBundleDataDir,
-    bundleName, userid, uid, gid, apl));
+    bundleName, userid, uid, gid, apl, 0));
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDataDir_0500 end";
 }
 
