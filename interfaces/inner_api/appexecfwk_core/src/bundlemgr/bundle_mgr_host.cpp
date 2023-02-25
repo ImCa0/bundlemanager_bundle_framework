@@ -209,6 +209,8 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_BASE_SHARED_PACKAGE_INFOS,
         &BundleMgrHost::HandleGetBaseSharedPackageInfos);
     funcMap_.emplace(IBundleMgr::Message::GET_ALL_SHARED_PACKAGE_INFO, &BundleMgrHost::HandleGetAllSharedPackageInfo);
+    funcMap_.emplace(IBundleMgr::Message::GET_ALL_DEPENDENT_SHARED_PACKAGE_INFO,
+        &BundleMgrHost::HandleGetAllDependentSharedPackageInfo);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -2437,6 +2439,23 @@ ErrCode BundleMgrHost::HandleGetAllSharedPackageInfo(MessageParcel &data, Messag
     int32_t userId = data.ReadInt32();
     std::vector<SharedPackageInfo> infos;
     ErrCode ret = GetAllSharedPackageInfo(userId, infos);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("HandleGetAllSharedPackageInfo write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ret == ERR_OK) && !WriteParcelableVector(infos, reply)) {
+        APP_LOGE("write infos failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetAllDependentSharedPackageInfo(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    int32_t userId = data.ReadInt32();
+    std::vector<AppDependentSharedPackageInfo> infos;
+    ErrCode ret = GetAllDependentSharedPackageInfo(userId, infos);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleGetAllSharedPackageInfo write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
