@@ -891,15 +891,15 @@ public:
 
     void SetModuleHapPath(const std::string &hapPath)
     {
-        if (innerModuleInfos_.count(currentPackage_) == 1) {
-            innerModuleInfos_.at(currentPackage_).hapPath = hapPath;
-            for (auto &abilityInfo : baseAbilityInfos_) {
-                abilityInfo.second.hapPath = hapPath;
-            }
-            for (auto &extensionInfo : baseExtensionInfos_) {
-                extensionInfo.second.hapPath = hapPath;
-            }
-        }
+        // if (innerModuleInfos_.count(currentPackage_) == 1) {
+        //     innerModuleInfos_.at(currentPackage_).hapPath = hapPath;
+        //     for (auto &abilityInfo : baseAbilityInfos_) {
+        //         abilityInfo.second.hapPath = hapPath;
+        //     }
+        //     for (auto &extensionInfo : baseExtensionInfos_) {
+        //         extensionInfo.second.hapPath = hapPath;
+        //     }
+        // }
     }
 
     const std::string &GetModuleHapPath(const std::string &modulePackage) const
