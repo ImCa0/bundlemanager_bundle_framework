@@ -1339,6 +1339,83 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTempDir_1500, Function | SmallTest
 }
 
 /**
+ * @tc.number: CreateInstallTempDir_1600
+ * @tc.name: test file size
+ * @tc.desc: 1.test GetFileSize of BundleUtil
+ */
+HWTEST_F(BmsBundleInstallerTest, CreateInstallTempDir_1600, Function | SmallTest | Level0)
+{
+    BundleUtil util;
+    int64_t ret = util.GetFileSize("");
+    EXPECT_EQ(ret, 0);
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+
+    bool installResult = InstallSystemBundle(bundleFile);
+    EXPECT_TRUE(installResult);
+    ret = util.GetFileSize(bundleFile);
+    EXPECT_NE(ret, 0);
+    CheckFileExist();
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: GetBaseSharedPackageInfosTest
+ * @tc.name: Test use different param with GetBaseSharedPackageInfos
+ * @tc.desc: 1.Test the GetBaseSharedPackageInfos with BundleDataMgr
+*/
+HWTEST_F(BmsBundleInstallerTest, GetBaseSharedPackageInfosTest, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetBundleDataMgr();
+    std::vector<BaseSharedPackageInfo> infos;
+    auto ret = dataMgr->GetBaseSharedPackageInfos(BUNDLE_NAME, Constants::INVALID_USERID, infos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    ret = dataMgr->GetBaseSharedPackageInfos("", USERID, infos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetBaseSharedPackageInfoTest
+ * @tc.name: Test use different param with GetBaseSharedPackageInfos
+ * @tc.desc: 1.Test the GetBaseSharedPackageInfo with BundleDataMgr
+*/
+HWTEST_F(BmsBundleInstallerTest, GetBaseSharedPackageInfoTest, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetBundleDataMgr();
+    Dependency dependency;
+    BaseSharedPackageInfo info;
+    auto ret = dataMgr->GetBaseSharedPackageInfo(dependency, USERID, info);
+    EXPECT_EQ(ret, false);
+    dependency.bundleName = BUNDLE_NAME;
+    InnerBundleInfo innerBundleInfo;
+    dataMgr->bundleInfos_[BUNDLE_NAME] = innerBundleInfo;
+    ret = dataMgr->GetBaseSharedPackageInfo(dependency, Constants::ALL_USERID, info);
+    EXPECT_EQ(ret, false);
+    ret = dataMgr->GetBaseSharedPackageInfo(dependency, Constants::NOT_EXIST_USERID, info);
+    EXPECT_EQ(ret, false);
+    dataMgr->bundleInfos_.clear();
+    innerBundleInfo.baseApplicationInfo_->compatiblePolicy = CompatiblePolicy::BACK_COMPATIBLE;
+    dataMgr->bundleInfos_[BUNDLE_NAME] = innerBundleInfo;
+    ret = dataMgr->GetBaseSharedPackageInfo(dependency, Constants::NOT_EXIST_USERID, info);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: DeleteSharedPackageTest
+ * @tc.name: Test use different param with GetBaseSharedPackageInfos
+ * @tc.desc: 1.Test the DeleteSharedPackage with BundleDataMgr
+*/
+HWTEST_F(BmsBundleInstallerTest, DeleteSharedPackageTest, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetBundleDataMgr();
+    bool ret = dataMgr->DeleteSharedPackage("");
+    EXPECT_EQ(ret, false);
+    InnerBundleInfo innerBundleInfo;
+    dataMgr->bundleInfos_[BUNDLE_NAME] = innerBundleInfo;
+    ret = dataMgr->DeleteSharedPackage(BUNDLE_NAME);
+    EXPECT_EQ(ret, true);
+}
+
+/**
  * @tc.number: OTASystemInstall_0100
  * @tc.name: test the right system bundle file can be installed
  * @tc.desc: 1.the system bundle file exists
@@ -2473,8 +2550,9 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_0300, Function | SmallTest | Lev
 HWTEST_F(BmsBundleInstallerTest, InstallChecker_0400, Function | SmallTest | Level0)
 {
     std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hsps;
     BundleInstallChecker installChecker;
-    auto ret = installChecker.CheckDependency(infos);
+    auto ret = installChecker.CheckDependency(infos, hsps);
     EXPECT_EQ(ret, ERR_OK);
 
     InnerBundleInfo innerBundleInfo;
@@ -2491,8 +2569,16 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_0400, Function | SmallTest | Lev
         pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
     infos.insert(pair<std::string, InnerBundleInfo>("moduleName", innerBundleInfo));
 
-    ret = installChecker.CheckDependency(infos);
+    ret = installChecker.CheckDependency(infos, hsps);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST);
+
+    applicationInfo.bundleName = "bundleName";
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("bundleName", innerBundleInfo));
+    ret = installChecker.CheckDependency(infos, hsps);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
@@ -2585,6 +2671,34 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_0900, Function | SmallTest | Lev
     infos.clear();
     auto ret = installChecker.CheckDeviceType(infos);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstallChecker_1000
+ * @tc.name: test the start function of CheckDependency
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_1000, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hsps;
+    BundleInstallChecker installChecker;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = "bundleName";
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "bundleName";
+    Dependency dependency;
+    dependency.moduleName = "moduleName";
+    dependency.bundleName = "bundleName";
+    innerModuleInfo.dependencies.push_back(dependency);
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("bundleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("bundleName", innerBundleInfo));
+
+    ErrCode ret = installChecker.CheckDependency(infos, hsps);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST);
 }
 
 /**
