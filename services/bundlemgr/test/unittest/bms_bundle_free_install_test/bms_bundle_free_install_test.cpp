@@ -44,9 +44,15 @@ namespace OHOS {
 namespace {
 const std::string BUNDLE_NAME = "com.example.freeInstall";
 const std::string BUNDLE_NAME_DEMO = "com.example.demo.freeInstall";
+const std::string BUNDLE_NAME_EMPTY = "";
 const std::string MODULE_NAME_TEST = "entry";
+const std::string MODULE_NAME_TEST_ONE = "HAP1";
+const std::string MODULE_NAME_TEST_TWO = "HAP2";
+const std::string MODULE_NAME_EMPTY = "";
 const std::string MODULE_NAME_NOT_EXIST = "notExist";
 const std::string ABILITY_NAME_TEST = "MainAbility";
+const std::string ABILITY_NAME_EMPTY = "";
+const std::string DEVICE_ID = "PHONE-001";
 const int32_t USERID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
 const int32_t UPGRADE_FLAG = 1;
@@ -62,11 +68,13 @@ public:
     static void TearDownTestCase();
     void SetUp();
     void TearDown();
-    void AddInnerBundleInfo(const std::string bundleName, const int32_t flag);
+    void AddInnerBundleInfo(const std::string bundleName, int32_t flag = 0);
+    void UpdateInnerBundleInfo(InnerBundleInfo &innerBundleInfo, int32_t flag);
     void UninstallBundleInfo(const std::string bundleName);
     BundlePackInfo CreateBundlePackInfo(const std::string &bundleName);
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
     const std::shared_ptr<BundleConnectAbilityMgr> GetBundleConnectAbilityMgr() const;
+    static sptr<BundleMgrProxy> GetBundleMgrProxy();
     void StartBundleService();
     void ClearDataMgr();
     void SetDataMgr();
@@ -113,7 +121,26 @@ void BmsBundleFreeInstallTest::SetDataMgr()
     EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
-void BmsBundleFreeInstallTest::AddInnerBundleInfo(const std::string bundleName, const int32_t flag)
+sptr<BundleMgrProxy> BmsBundleFreeInstallTest::GetBundleMgrProxy()
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (!systemAbilityManager) {
+        APP_LOGE("fail to get system ability mgr.");
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (!remoteObject) {
+        APP_LOGE("fail to get bundle manager proxy.");
+        return nullptr;
+    }
+
+    APP_LOGI("get bundle manager proxy success.");
+    return iface_cast<BundleMgrProxy>(remoteObject);
+}
+
+void BmsBundleFreeInstallTest::AddInnerBundleInfo(const std::string bundleName, int32_t flag = 0)
 {
     BundleInfo bundleInfo;
     bundleInfo.name = bundleName;
@@ -130,11 +157,6 @@ void BmsBundleFreeInstallTest::AddInnerBundleInfo(const std::string bundleName, 
     moduleInfo.moduleName = MODULE_NAME_TEST;
     moduleInfo.name = MODULE_NAME_TEST;
     moduleInfo.modulePackage = MODULE_NAME_TEST;
-    if (flag) {
-        application.bundleType = BundleType::ATOMIC_SERVICE;
-        moduleInfo.preloads.push_back(MODULE_NAME_TEST);
-        moduleInfo.preloads.push_back(bundleName);
-    }
 
     std::map<std::string, InnerModuleInfo> innerModuleInfoMap;
     innerModuleInfoMap[MODULE_NAME_TEST] = moduleInfo;
@@ -146,6 +168,10 @@ void BmsBundleFreeInstallTest::AddInnerBundleInfo(const std::string bundleName, 
     innerBundleInfo.SetBundlePackInfo(CreateBundlePackInfo(bundleName));
     innerBundleInfo.AddInnerModuleInfo(innerModuleInfoMap);
 
+    if (flag) {
+        innerBundleInfo.SetApplicationBundleType(BundleType::ATOMIC_SERVICE);
+        UpdateInnerBundleInfo(innerBundleInfo);
+    }
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
 
@@ -156,6 +182,30 @@ void BmsBundleFreeInstallTest::AddInnerBundleInfo(const std::string bundleName, 
     EXPECT_TRUE(startRet);
     EXPECT_TRUE(addRet);
     EXPECT_TRUE(endRet);
+}
+
+void BmsBundleFreeInstallTest::UpdateInnerBundleInfo(InnerBundleInfo &innerBundleInfo, int32_t flag) {
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = MODULE_NAME_TEST_ONE;
+    moduleInfo.name = MODULE_NAME_TEST_ONE;
+    moduleInfo.modulePackage = MODULE_NAME_TEST_ONE;
+    std::map<std::string, InnerModuleInfo> innerModuleInfoMap;
+    innerModuleInfoMap[MODULE_NAME_TEST_ONE] = moduleInfo;
+    innerBundleInfo.AddInnerModuleInfo(innerModuleInfoMap);
+
+    std::vector<std::string> preloads;
+    switch (flag) {
+        case 1:
+            preloads.emplace_back(MODULE_NAME_TEST_ONE);
+            break;
+        case 2:
+            preloads.emplace_back(MODULE_NAME_TEST_ONE);
+            preloads.emplace_back(MODULE_NAME_TEST_TWO);
+        default:
+            break;
+    }
+    auto ret = innerBundleInfo.SetInnerModuleAtomicPreload(MODULE_NAME_TEST, preloads);
+    EXPECT_TRUE(ret);
 }
 
 BundlePackInfo BmsBundleFreeInstallTest::CreateBundlePackInfo(const std::string &bundleName)
@@ -851,90 +901,14 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0032, Function | Sma
     EXPECT_EQ(installResult, true);
 }
 
-/**
- * @tc.number: BmsBundleFreeInstallTest_0035
- * Function: BundleConnectAbilityMgr
- * @tc.name: test GetPreloadList
- * @tc.desc: test GetPreloadList failed
- */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0035, Function | SmallTest | Level0)
-{
-    BundleConnectAbilityMgr connectAbilityMgr;
-    sptr<TargetAbilityInfo> targetAbilityInfo;
-    bool ret = connectAbilityMgr.GetPreloadList("", "", USERID, targetAbilityInfo);
-    EXPECT_EQ(ret, false);
-}
 
 /**
- * @tc.number: BmsBundleFreeInstallTest_0036
- * Function: BundleConnectAbilityMgr
- * @tc.name: test GetPreloadList
- * @tc.desc: test GetPreloadList failed
- */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0036, Function | SmallTest | Level0)
-{
-    BundleConnectAbilityMgr connectAbilityMgr;
-    sptr<TargetAbilityInfo> targetAbilityInfo;
-    bool ret = connectAbilityMgr.GetPreloadList(BUNDLE_NAME, "", USERID, targetAbilityInfo);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: BmsBundleFreeInstallTest_0037
- * Function: BundleConnectAbilityMgr
- * @tc.name: test GetPreloadList
- * @tc.desc: test GetPreloadList failed
- */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0037, Function | SmallTest | Level0)
-{
-    BundleConnectAbilityMgr connectAbilityMgr;
-    sptr<TargetAbilityInfo> targetAbilityInfo;
-    InnerBundleInfo innerBundleInfo;
-    std::string moudleName = "moudleName";
-    bool ret = connectAbilityMgr.GetPreloadList(
-        BUNDLE_NAME, moudleName, USERID, targetAbilityInfo);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: BmsBundleFreeInstallTest_0038
- * Function: BundleConnectAbilityMgr
- * @tc.name: test GetPreloadList
- * @tc.desc: test GetPreloadList failed
- */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0038, Function | SmallTest | Level0)
-{
-    BundleConnectAbilityMgr connectAbilityMgr;
-    sptr<TargetAbilityInfo> targetAbilityInfo;
-    InnerBundleInfo innerBundleInfo;
-    bool ret = connectAbilityMgr.GetPreloadList(
-        BUNDLE_NAME, "|", USERID, targetAbilityInfo);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: BmsBundleFreeInstallTest_0039
- * Function: BundleConnectAbilityMgr
- * @tc.name: test GetPreloadList
- * @tc.desc: test GetPreloadList failed
- */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0039, Function | SmallTest | Level0)
-{
-    BundleConnectAbilityMgr connectAbilityMgr;
-    sptr<TargetAbilityInfo> targetAbilityInfo;
-    InnerBundleInfo innerBundleInfo;
-    bool ret = connectAbilityMgr.GetPreloadList(
-        BUNDLE_NAME, MODULE_NAME_TEST, USERID, targetAbilityInfo);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: BmsBundleFreeInstallTest_0041
+ * @tc.number: BmsBundleFreeInstallTest_0033
  * Function: BundleConnectAbilityMgr
  * @tc.name: test CheckDependencies
  * @tc.desc: test CheckDependencies failed
  */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0041, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0033, Function | SmallTest | Level0)
 {
     BundleConnectAbilityMgr connectAbilityMgr;
     InnerBundleInfo innerBundleInfo;
@@ -944,12 +918,12 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0041, Function | Sma
 }
 
 /**
- * @tc.number: BmsBundleFreeInstallTest_0042
+ * @tc.number: BmsBundleFreeInstallTest_0034
  * Function: BundleConnectAbilityMgr
  * @tc.name: test CheckDependencies
  * @tc.desc: test CheckDependencies failed
  */
-HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0042, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0034, Function | SmallTest | Level0)
 {
     BundleConnectAbilityMgr connectAbilityMgr;
     InnerBundleInfo innerBundleInfo;
@@ -959,25 +933,172 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0042, Function | Sma
 }
 
 /**
- * @tc.number: BmsBundleFreeInstallTest_0043
+ * @tc.number: BmsBundleFreeInstallTest_0035
+ * Function: GetPreloadList
+ * @tc.name: test GetPreloadList
+ * @tc.desc: test GetPreloadList failed
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0035, Function | SmallTest | Level0)
+{
+    BundleConnectAbilityMgr connectAbilityMgr;
+    ClearDataMgr();
+    sptr<TargetAbilityInfo> targetAbilityInfo;
+    bool res = connectAbilityMgr.GetPreloadList(BUNDLE_NAME, MODULE_NAME_TEST, USERID, targetAbilityInfo);
+    EXPECT_FALSE(res);
+    SetDataMgr();
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0041
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0041, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, 2);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_TEST, MODULE_NAME_TEST_TWO);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_FALSE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0042
  * Function: BundleConnectAbilityMgr
  * @tc.name: test ProcessPreload
  * @tc.desc: test ProcessPreload success
  */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0042, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, 2);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_EMPTY, MODULE_NAME_TEST);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_TRUE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0043
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed
+ */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0043, Function | SmallTest | Level0)
 {
     AddInnerBundleInfo(BUNDLE_NAME, 1);
-    auto bundleMgr = GetBundleConnectAbilityMgr();
-    if (bundleMgr != nullptr) {
-        Want want;
-        ElementName name;
-        name.SetAbilityName(ABILITY_NAME_TEST);
-        name.SetBundleName(BUNDLE_NAME);
-        want.SetElement(name);
-        want.SetModuleName(MODULE_NAME_TEST);
-        want.SetParam("uid", -800000);
-        bundleMgr->ProcessPreload(want);
-    }
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME_DEMO, ABILITY_NAME_TEST, MODULE_NAME_TEST);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_FALSE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0044
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0044, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, 3);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_TEST, MODULE_NAME_TEST);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_FALSE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0045
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0045, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, 1);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_TEST, MODULE_NAME_TEST);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_FALSE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0046
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0046, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, 2);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    ElementName name;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_TEST, MODULE_NAME_TEST);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_TRUE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0047
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0047, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, 2);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    ElementName name;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_TEST, MODULE_NAME_EMPTY);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_FALSE(ret);
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0048
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0048, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    Want want;
+    want.SetElementName(DEVICE_ID, BUNDLE_NAME, ABILITY_NAME_TEST, MODULE_NAME_TEST);
+    want.SetParam("uid", -800000);
+    auto ret = bundleMgrProxy->ProcessPreload(want);
+    EXPECT_FALSE(ret);
     UninstallBundleInfo(BUNDLE_NAME);
 }
 
@@ -1179,7 +1300,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0010, Function | Smal
     connectAbilityMgr.handler_ = nullptr;
     bool res = connectAbilityMgr.SilentInstall(targetAbilityInfo, want, freeInstallParams, USERID);
     EXPECT_FALSE(res);
-    
+
     UninstallBundleInfo(BUNDLE_NAME);
 }
 
