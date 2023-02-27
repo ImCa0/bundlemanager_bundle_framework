@@ -138,29 +138,33 @@ ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std:
     return ERR_OK;
 }
 
-static void CreateBackupExtHomeDir(const std::string &bundleName, const int userid, const int uid)
+static bool CreateFsDir(const std::string &bundleName, const int userid, const int uid, const int gid,
+    const std::string &path)
 {
-    // Setup BackupExtensionAbility's home directory in a harmless way
-    std::string bundleBackupDir = Constants::BUNDLE_BACKUP_HOME_PATH + bundleName;
-    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
-    if (!InstalldOperator::MkOwnerDir(bundleBackupDir, S_IRWXU | S_IRWXG | S_ISGID, uid, Constants::BACKU_HOME_GID)) {
-        static std::once_flag logOnce;
-        std::call_once(logOnce, []() {
-            APP_LOGW("CreateBundledatadir MkOwnerDir(backup's home dir) failed");
-        });
-    }
+    std::string bundleFsDir = path + bundleName;
+    bundleFsDir = bundleFsDir.replace(bundleFsDir.find("%"), 1, std::to_string(userid));
+    return InstalldOperator::MkOwnerDir(bundleFsDir, S_IRWXU | S_IRWXG | S_ISGID, uid, gid);
 }
 
-static void CreateShareDir(const std::string &bundleName, const int userid, const int uid, const int gid)
+static bool CreateBundleFsDir(const std::string &bundleName, const int userid, const int uid, const int gid)
 {
-    std::string bundleShareDir = Constants::SHARE_FILE_PATH + bundleName;
-    bundleShareDir = bundleShareDir.replace(bundleShareDir.find("%"), 1, std::to_string(userid));
-    if (!InstalldOperator::MkOwnerDir(bundleShareDir, S_IRWXU | S_IRWXG | S_ISGID, uid, gid)) {
-        static std::once_flag logOnce;
-        std::call_once(logOnce, []() {
-            APP_LOGW("CreateBundledatadir MkOwnerDir(share's home dir) failed");
-        });
+    if (!CreateFsDir(bundleName, userid, uid, Constants::DFS_GID, Constants::DISTRIBUTED_FILE)) {
+        APP_LOGE("Create distributedfile dir failed");
+        return false;
     }
+    if (!CreateFsDir(bundleName, userid, uid, Constants::DFS_GID, Constants::DISTRIBUTED_FILE_NON_ACCOUNT)) {
+        APP_LOGE("Create non_account dir failed");
+        return false;
+    }
+    if (!CreateFsDir(bundleName, userid, uid, gid, Constants::BUNDLE_BACKUP_HOME_PATH)) {
+        APP_LOGE("Create backup dir failed");
+        return false;
+    }
+    if (!CreateFsDir(bundleName, userid, uid, gid, Constants::SHARE_FILE_PATH)) {
+        APP_LOGE("Create share file dir failed");
+        return false;
+    }
+    return true;
 }
 
 ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirParam)
@@ -212,36 +216,38 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
             return ret;
         }
     }
-    std::string distributedfile = Constants::DISTRIBUTED_FILE;
-    distributedfile = distributedfile.replace(distributedfile.find("%"), 1, std::to_string(createDirParam.userId));
-    if (!InstalldOperator::MkOwnerDir(distributedfile + createDirParam.bundleName,
-        S_IRWXU | S_IRWXG | S_ISGID, createDirParam.uid, Constants::DFS_GID)) {
-        APP_LOGE("Failed to mk dir for distributedfile");
+    if (!CreateBundleFsDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid)) {
         return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
     }
-
-    distributedfile = Constants::DISTRIBUTED_FILE_NON_ACCOUNT;
-    distributedfile = distributedfile.replace(distributedfile.find("%"), 1, std::to_string(createDirParam.userId));
-    if (!InstalldOperator::MkOwnerDir(distributedfile + createDirParam.bundleName,
-        S_IRWXU | S_IRWXG | S_ISGID, createDirParam.uid, Constants::DFS_GID)) {
-        APP_LOGE("Failed to mk dir for non account distributedfile");
-        return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
-    }
-
-    CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid);
-    CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
     return ERR_OK;
 }
 
-static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
+static bool RemoveFsDir(const std::string &bundleName, const int userid, const std::string &path)
 {
-    std::string shareFileDir = Constants::SHARE_FILE_PATH + bundleName;
-    shareFileDir = shareFileDir.replace(shareFileDir.find("%"), 1, std::to_string(userid));
-    if (!InstalldOperator::DeleteDir(shareFileDir)) {
-        APP_LOGE("remove dir %{public}s failed", shareFileDir.c_str());
-        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    std::string bundleFsDir = path + bundleName;
+    bundleFsDir = bundleFsDir.replace(bundleFsDir.find("%"), 1, std::to_string(userid));
+    return InstalldOperator::DeleteDir(bundleFsDir);
+}
+
+static bool RemoveBundleFsDir(const std::string &bundleName, const int userid)
+{
+    if (!RemoveFsDir(bundleName, userid, Constants::DISTRIBUTED_FILE)) {
+        APP_LOGE("Remove distributedfile dir failed");
+        return false;
     }
-    return ERR_OK;
+    if (!RemoveFsDir(bundleName, userid, Constants::DISTRIBUTED_FILE_NON_ACCOUNT)) {
+        APP_LOGE("Remove non_account dir failed");
+        return false;
+    }
+    if (!RemoveFsDir(bundleName, userid, Constants::BUNDLE_BACKUP_HOME_PATH)) {
+        APP_LOGE("Remove backup dir failed");
+        return false;
+    }
+    if (!RemoveFsDir(bundleName, userid, Constants::SHARE_FILE_PATH)) {
+        APP_LOGE("Remove sharefile dir failed");
+        return false;
+    }
+    return true;
 }
 
 ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userid)
@@ -267,7 +273,7 @@ ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, con
             return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
         }
     }
-    if (RemoveShareDir(bundleName, userid) != ERR_OK) {
+    if (RemoveBundleFsDir(bundleName, userid) != ERR_OK) {
         APP_LOGE("failed to remove share dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
