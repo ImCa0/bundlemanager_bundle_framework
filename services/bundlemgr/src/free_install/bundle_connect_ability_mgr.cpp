@@ -190,6 +190,7 @@ bool BundleConnectAbilityMgr::GetPreloadList(const std::string &bundleName, cons
         return false;
     }
     if (innerBundleInfo.GetBaseApplicationInfo().bundleType == BundleType::APP) {
+        APP_LOGD("application can not preload");
         return false;
     }
     if (moduleName.empty()) {
@@ -204,6 +205,7 @@ bool BundleConnectAbilityMgr::GetPreloadList(const std::string &bundleName, cons
     }
     auto preloadItems = moduleInfoMap[moduleName].preloads;
     if (preloadItems.empty()) {
+        APP_LOGD("preload list is empty");
         return false;
     }
     for (const auto &item : preloadItems) {
@@ -232,7 +234,8 @@ void BundleConnectAbilityMgr::ProcessPreload(const Want &want)
     std::string bundleName = want.GetElement().GetBundleName();
     std::string moduleName = want.GetElement().GetModuleName();
     std::string abilityName = want.GetElement().GetAbilityName();
-    int32_t uid = want.GetIntParam("uid", 0);
+    int32_t uid = IPCSkeleton::GetCallingUid();
+    APP_LOGE("callinguid: %{public}d", uid);
     int32_t userId = uid / Constants::BASE_USER_RANGE;
     sptr<TargetAbilityInfo> targetAbilityInfo = new(std::nothrow) TargetAbilityInfo();
     if (targetAbilityInfo == nullptr) {
@@ -774,8 +777,8 @@ void BundleConnectAbilityMgr::GetTargetAbilityInfo(const Want &want, int32_t use
         std::string value = wantParams.GetStringByType(info, typeId);
         extValues.emplace(it.first, value);
     }
-    int32_t callingUid = want.GetIntParam(PARAM_FREEINSTALL_UID, IPCSkeleton::GetCallingUid());
-    APP_LOGD("callingUid: %{public}d", callingUid);
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGE("callingUid: %{public}d", callingUid);
 
     targetAbilityInfo->targetExtSetting.extValues = extValues;
     targetAbilityInfo->targetInfo.transactId = std::to_string(this->GetTransactId());
