@@ -766,10 +766,6 @@ ErrCode BaseBundleInstaller::InnerInstallSharedPackages(const std::string &bundl
         oldInfo = iter->second;
         ++iter;
     }
-    InnerBundleUserInfo newInnerBundleUserInfo;
-    newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
-    newInnerBundleUserInfo.bundleName = bundleName;
-    oldInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
 
     for (; iter != parseResult.end(); ++iter) {
         const auto& infos = iter->second.GetInnerSharedPackageModuleInfos();
@@ -837,9 +833,6 @@ bool BaseBundleInstaller::TryInstallSharedBundleOnly(std::vector<std::string> &b
     }
 
     // install hsp only
-    if (userId_ == Constants::UNSPECIFIED_USERID) {
-        userId_ = AccountHelper::GetCurrentActiveUserId();
-    }
     result = InstallSharedPackages(hspInfos, installParam);
     sync();
     return true;
