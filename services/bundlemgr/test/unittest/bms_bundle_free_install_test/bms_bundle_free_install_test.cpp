@@ -61,6 +61,10 @@ const int32_t WAIT_TIME = 5; // init mocked bms
 const int32_t UPGRADE_FLAG = 1;
 const int32_t INVALID_USER_ID = -1;
 const std::string EMPTY_STRING = "";
+const int32_t NOFLAG = 0;
+const int32_t APPFLAG = 1;
+const int32_t MODULEFLAG = 2;
+const int32_t ALLFLAG = 3;
 }  // namespace
 
 class BmsBundleFreeInstallTest : public testing::Test {
@@ -139,10 +143,15 @@ void BmsBundleFreeInstallTest::AddInnerBundleInfo(const std::string bundleName, 
     moduleInfo.moduleName = MODULE_NAME_TEST;
     moduleInfo.name = MODULE_NAME_TEST;
     moduleInfo.modulePackage = MODULE_NAME_TEST;
-    if (flag) {
+    if (flag == APPFLAG) {
+        application.bundleType = BundleType::ATOMIC_SERVICE;
+    } else if (flag == MODULEFLAG) {
         application.bundleType = BundleType::ATOMIC_SERVICE;
         moduleInfo.preloads.push_back(MODULE_NAME_TEST);
-        moduleInfo.preloads.push_back(bundleName);
+    } else if (flag == ALLFLAG) {
+        application.bundleType = BundleType::ATOMIC_SERVICE;
+        moduleInfo.preloads.push_back(MODULE_NAME_TEST);
+        moduleInfo.preloads.push_back(MODULE_NAME_NOT_EXIST);
     }
 
     std::map<std::string, InnerModuleInfo> innerModuleInfoMap;
@@ -241,7 +250,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0001, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0002, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -263,7 +272,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0002, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0003, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -285,7 +294,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0003, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0004, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -307,7 +316,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0004, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0005, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -347,7 +356,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0006, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0007, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -367,7 +376,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0007, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0008, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -387,7 +396,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0008, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0009, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -425,7 +434,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0010, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0011, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -445,7 +454,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0011, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0012, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -465,7 +474,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0012, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0013, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -487,7 +496,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0013, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0014, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -509,7 +518,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0014, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0015, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -542,7 +551,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0015, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0016, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -571,7 +580,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0016, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0017, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -602,7 +611,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0017, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0018, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleDataMgr();
     if (bundleMgr != nullptr) {
@@ -971,11 +980,28 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0042, Function | Sma
  * @tc.number: BmsBundleFreeInstallTest_0043
  * Function: BundleConnectAbilityMgr
  * @tc.name: test ProcessPreload
- * @tc.desc: test ProcessPreload success
+ * @tc.desc: test ProcessPreload failed because get InnerBundleInfo failed
  */
 HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0043, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 1);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
+    auto bundleMgr = GetBundleConnectAbilityMgr();
+    if (bundleMgr != nullptr) {
+        Want want;
+        bundleMgr->ProcessPreload(want);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0044
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed because bundleType is APP
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0044, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
         Want want;
@@ -983,8 +1009,115 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0043, Function | Sma
         name.SetAbilityName(ABILITY_NAME_TEST);
         name.SetBundleName(BUNDLE_NAME);
         want.SetElement(name);
-        want.SetModuleName(MODULE_NAME_TEST);
-        want.SetParam("uid", -800000);
+        bundleMgr->ProcessPreload(want);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0045
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed because moduleName is empty
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0045, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, APPFLAG);
+    auto bundleMgr = GetBundleConnectAbilityMgr();
+    if (bundleMgr != nullptr) {
+        Want want;
+        ElementName name;
+        name.SetAbilityName(ABILITY_NAME_TEST);
+        name.SetBundleName(BUNDLE_NAME);
+        want.SetElement(name);
+        bundleMgr->ProcessPreload(want);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0046
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed because ModuleName non-existent in innerBundleInfo 
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0046, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, APPFLAG);
+    auto bundleMgr = GetBundleConnectAbilityMgr();
+    if (bundleMgr != nullptr) {
+        Want want;
+        ElementName name;
+        name.SetAbilityName(ABILITY_NAME_TEST);
+        name.SetBundleName(BUNDLE_NAME);
+        name.SetModuleName(MODULE_NAME_NOT_EXIST);
+        want.SetElement(name);
+        bundleMgr->ProcessPreload(want);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0047
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed bacause preloadItems is empty
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0047, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, APPFLAG);
+    auto bundleMgr = GetBundleConnectAbilityMgr();
+    if (bundleMgr != nullptr) {
+        Want want;
+        ElementName name;
+        name.SetAbilityName(ABILITY_NAME_TEST);
+        name.SetBundleName(BUNDLE_NAME);
+        name.SetModuleName(MODULE_NAME_TEST);
+        want.SetElement(name);
+        bundleMgr->ProcessPreload(want);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0048
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload failed becase all preload modules exist
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0048, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, MODULEFLAG);
+    auto bundleMgr = GetBundleConnectAbilityMgr();
+    if (bundleMgr != nullptr) {
+        Want want;
+        ElementName name;
+        name.SetAbilityName(ABILITY_NAME_TEST);
+        name.SetBundleName(BUNDLE_NAME);
+        name.SetModuleName(MODULE_NAME_TEST);
+        want.SetElement(name);
+        bundleMgr->ProcessPreload(want);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleFreeInstallTest_0049
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test ProcessPreload
+ * @tc.desc: test ProcessPreload success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0049, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, ALLFLAG);
+    auto bundleMgr = GetBundleConnectAbilityMgr();
+    if (bundleMgr != nullptr) {
+        Want want;
+        ElementName name;
+        name.SetAbilityName(ABILITY_NAME_TEST);
+        name.SetBundleName(BUNDLE_NAME);
+        name.SetModuleName(MODULE_NAME_TEST);
+        want.SetElement(name);
         bundleMgr->ProcessPreload(want);
     }
     UninstallBundleInfo(BUNDLE_NAME);
@@ -999,7 +1132,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0043, Function | Sma
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0001, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
@@ -1028,7 +1161,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0001, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0003, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
@@ -1056,7 +1189,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0003, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0004, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
@@ -1089,7 +1222,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0004, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0005, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
@@ -1118,7 +1251,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0005, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0006, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
@@ -1144,7 +1277,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0006, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0009, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     auto bundleMgr = GetBundleConnectAbilityMgr();
     if (bundleMgr != nullptr) {
@@ -1175,7 +1308,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0009, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0010, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
     BundleConnectAbilityMgr connectAbilityMgr;
 
     Want want;
@@ -1200,7 +1333,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0010, Function | Smal
  */
 HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0011, Function | SmallTest | Level0)
 {
-    AddInnerBundleInfo(BUNDLE_NAME, 0);
+    AddInnerBundleInfo(BUNDLE_NAME, NOFLAG);
 
     BundleConnectAbilityMgr connectAbilityMgr;
     InnerBundleInfo innerBundleInfo;
