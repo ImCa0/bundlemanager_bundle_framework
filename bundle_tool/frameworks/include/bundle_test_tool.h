@@ -20,6 +20,11 @@
 #include "bundle_event_callback_host.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_installer_interface.h"
+#include "service_router_mgr_helper.h"
+#include "service_router_mgr_proxy.h"
+#include "service_router_mgr_interface.h"
+#include "service_info.h"
+
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -73,12 +78,14 @@ private:
     ErrCode RunAsGetBundleStats();
     ErrCode RunAsGetAppProvisionInfo();
     ErrCode HandleBundleEventCallback();
+    ErrCode RunAsQueryPurposeInfos();
 
     std::condition_variable cv_;
     std::mutex mutex_;
     bool dataReady_ {false};
 
     sptr<IBundleMgr> bundleMgrProxy_;
+
     sptr<IBundleInstaller> bundleInstallerProxy_;
 
     bool CheckRemovableErrorOption(int option, int counter, const std::string &commandName);
@@ -126,6 +133,7 @@ private:
     void Sleep(int32_t seconds);
     ErrCode CallRegisterBundleEventCallback(sptr<BundleEventCallbackImpl> bundleEventCallback);
     ErrCode CallUnRegisterBundleEventCallback(sptr<BundleEventCallbackImpl> bundleEventCallback);
+    bool CheckQueryPurposeInfosOption(int option, const std::string &commandName, int &temp, std::string &name);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
