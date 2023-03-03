@@ -31,7 +31,7 @@ int AccountHelper::IsOsAccountExists(const int id, bool &isOsAccountExists)
 #ifdef ACCOUNT_ENABLE
     return AccountSA::OsAccountManager::IsOsAccountCompleted(id, isOsAccountExists);
 #else
-    APP_LOGI("ACCOUNT_ENABLE is false");
+    APP_LOGI("ACCOUNT_ENABLE is   false");
     // ACCOUNT_ENABLE is false, do nothing and return -1.
     return -1;
 #endif
