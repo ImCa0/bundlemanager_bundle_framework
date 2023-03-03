@@ -891,4 +891,173 @@ HWTEST_F(BmsBundleInstallCheckerTest, AddAppProvisionInfo_0001, Function | Small
     ret = baseBundleInstaller.DeleteAppProvisionInfo(BUNDLE_NAME);
     EXPECT_TRUE(ret);
 }
+
+/**
+ * @tc.number: SharedPackages_0001
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0001, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam installParam;
+    std::unordered_map<std::string, FilesParseResult> newInfosMap;
+    ErrCode ret = baseBundleInstaller.ParseSharedPackages(
+        installParam, Constants::AppType::SYSTEM_APP, newInfosMap);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: SharedPackages_0002
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0002, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    std::vector<std::string> newDirs;
+    ErrCode ret = baseBundleInstaller.MkdirIfNotExist("xxx", newDirs);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
+
+    ret = baseBundleInstaller.MkdirIfNotExist("data/test/test", newDirs);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
+}
+
+/**
+ * @tc.number: SharedPackages_0003
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0003, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    std::vector<std::string> newDirs;
+    InnerBundleInfo newInfo;
+    ErrCode ret = baseBundleInstaller.ExtractSharedPackages(newInfo, "", newDirs);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
+}
+
+/**
+ * @tc.number: SharedPackages_0004
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0004, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    std::unordered_map<std::string, FilesParseResult> hspInfos;
+    ErrCode ret = baseBundleInstaller.InstallSharedPackages(hspInfos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: SharedPackages_0005
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0005, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    FilesParseResult parseResult;
+    std::vector<std::string> newDirs;
+    std::vector<std::string> newBundles;
+    std::unordered_map<std::string, InnerBundleInfo> backupBundles;
+    ErrCode ret = baseBundleInstaller.InnerInstallSharedPackages(
+        "", parseResult, newDirs, newBundles, backupBundles);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: SharedPackages_0006
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0006, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    std::vector<std::string> bundlePaths;
+    std::unordered_map<std::string, FilesParseResult> hspInfos;
+    ErrCode result;
+    FilesParseResult parseResult;
+    bool ret = baseBundleInstaller.TryInstallSharedBundleOnly(bundlePaths, hspInfos, result);
+    EXPECT_EQ(ret, false);
+
+    bundlePaths.push_back("/data/test/test.hap");
+    ret = baseBundleInstaller.TryInstallSharedBundleOnly(bundlePaths, hspInfos, result);
+    EXPECT_EQ(ret, false);
+
+    hspInfos.insert(pair<std::string, FilesParseResult>("1", parseResult));
+    ret = baseBundleInstaller.TryInstallSharedBundleOnly(bundlePaths, hspInfos, result);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: SharedPackages_0006
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0007, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    std::vector<std::string> bundlePaths;
+    std::unordered_map<std::string, FilesParseResult> hspInfos;
+    ErrCode result;
+    FilesParseResult parseResult;
+    hspInfos.insert(pair<std::string, FilesParseResult>("1", parseResult));
+    bool ret = baseBundleInstaller.TryInstallSharedBundleOnly(bundlePaths, hspInfos, result);
+    EXPECT_EQ(ret, true);
+
+    baseBundleInstaller.userId_ = Constants::UNSPECIFIED_USERID;
+    ret = baseBundleInstaller.TryInstallSharedBundleOnly(bundlePaths, hspInfos, result);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: SharedPackages_0008
+ * @tc.name: test the start function of ParseSharedPackages
+ * @tc.desc: 1. BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0008, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    ErrCode ret = baseBundleInstaller.CheckSharedPackageLabelInfo(infos);
+    EXPECT_EQ(ret, ERR_OK);
+
+    InnerBundleInfo innerBundleInfo;
+    infos.insert(pair<std::string, InnerBundleInfo>("1", innerBundleInfo));
+    ret = baseBundleInstaller.CheckSharedPackageLabelInfo(infos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: CheckSystemSize_0500
+ * @tc.name: test the start function of CheckSystemSize
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0009, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 0;
+    BundleUtil bundleUtil;
+    std::string ret = bundleUtil.CreateInstallTempDir(installerId, DirType::STREAM_INSTALL_DIR);
+    EXPECT_NE(ret, "");
+    ret = bundleUtil.CreateInstallTempDir(installerId, DirType::QUICK_FIX_DIR);
+    EXPECT_NE(ret, "");
+    ret = bundleUtil.CreateInstallTempDir(installerId, DirType::UNKNOWN);
+    EXPECT_EQ(ret, "");
+}
+
+/**
+ * @tc.number: CheckSystemSize_0500
+ * @tc.name: test the start function of CheckSystemSize
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, SharedPackages_0010, Function | SmallTest | Level0)
+{
+    uint32_t installerId = 0;
+    uint32_t index = 0;
+    BundleUtil bundleUtil;
+    std::string ret = bundleUtil.CreateSharedPacakgeTempDir(installerId, index);
+    EXPECT_NE(ret, "");
+}
 } // OHOS

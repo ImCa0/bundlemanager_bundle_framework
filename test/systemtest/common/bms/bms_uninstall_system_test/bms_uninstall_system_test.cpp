@@ -101,8 +101,8 @@ public:
     void TearDown();
     static void Install(
         const std::string &bundleFilePath, const InstallFlag installFlag, std::vector<std::string> &resvec);
-    static void StreamInstall(const std::vector<std::string> &bundleFilePaths,
-        const InstallFlag installFlag, std::vector<std::string> &resvec);
+    ErrCode StreamInstall(const std::vector<std::string> &bundleFilePaths,
+        const InstallFlag installFlag, const std::string &sharedBundleDirPath);
     static void Uninstall(const std::string &bundleName, std::vector<std::string> &resvec);
     static void UninstallWithoutResvec(const std::string &bundleName);
     static void HapUninstall(
@@ -289,22 +289,20 @@ void BmsUninstallSystemTest::Install(
     resvec.push_back(statusReceiver->GetResultMsg());
 }
 
-void BmsUninstallSystemTest::StreamInstall(
-    const std::vector<std::string> &bundleFilePaths, const InstallFlag installFlag, std::vector<std::string> &resvec)
+ErrCode BmsUninstallSystemTest::StreamInstall(
+    const std::vector<std::string> &bundleFilePaths,
+        const InstallFlag installFlag, const std::string &sharedBundleDirPath)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
-    if (!installerProxy) {
-        APP_LOGE("get bundle installer failed.");
-        resvec.push_back(ERROR_INSTALL_FAILED);
-        return;
-    }
+
     InstallParam installParam;
     installParam.installFlag = installFlag;
     installParam.userId = userId;
+    installParam.sharedBundleDirPaths.push_back(sharedBundleDirPath);
     sptr<StatusReceiverImpl> statusReceiver = (new (std::nothrow) StatusReceiverImpl());
     EXPECT_NE(statusReceiver, nullptr);
-    installerProxy->StreamInstall(bundleFilePaths, installParam, statusReceiver);
-    resvec.push_back(statusReceiver->GetResultMsg());
+    ErrCode res = installerProxy->StreamInstall(bundleFilePaths, installParam, statusReceiver);
+    return res;
 }
 
 void BmsUninstallSystemTest::Uninstall(const std::string &bundleName, std::vector<std::string> &resvec)
@@ -1354,6 +1352,31 @@ HWTEST_F(BmsUninstallSystemTest, BMS_StreamInstall_0100, Function | MediumTest |
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     bool res = installerProxy->DestoryBundleStreamInstaller(0);
     EXPECT_EQ(res, true);
+}
+
+/**
+ * @tc.number: BMS_StreamInstall_0200
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsUninstallSystemTest, BMS_StreamInstall_0200, Function | MediumTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths;
+    ErrCode res = StreamInstall(bundleFilePaths, InstallFlag::NORMAL, "");
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: BMS_StreamInstall_0300
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsUninstallSystemTest, BMS_StreamInstall_0300, Function | MediumTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths;
+    bundleFilePaths.push_back(THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap");
+    ErrCode res = StreamInstall(bundleFilePaths, InstallFlag::NORMAL, "/data/test/test");
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**

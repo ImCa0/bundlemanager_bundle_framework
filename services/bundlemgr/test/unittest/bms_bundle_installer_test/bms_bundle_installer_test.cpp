@@ -2571,6 +2571,14 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_0400, Function | SmallTest | Lev
 
     ret = installChecker.CheckDependency(infos, hsps);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST);
+
+    applicationInfo.bundleName = "bundleName";
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("bundleName", innerBundleInfo));
+    ret = installChecker.CheckDependency(infos, hsps);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
@@ -2663,6 +2671,34 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_0900, Function | SmallTest | Lev
     infos.clear();
     auto ret = installChecker.CheckDeviceType(infos);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstallChecker_1000
+ * @tc.name: test the start function of CheckDependency
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_1000, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::unordered_map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hsps;
+    BundleInstallChecker installChecker;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = "bundleName";
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "bundleName";
+    Dependency dependency;
+    dependency.moduleName = "moduleName";
+    dependency.bundleName = "bundleName";
+    innerModuleInfo.dependencies.push_back(dependency);
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("bundleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("bundleName", innerBundleInfo));
+
+    ErrCode ret = installChecker.CheckDependency(infos, hsps);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST);
 }
 
 /**
