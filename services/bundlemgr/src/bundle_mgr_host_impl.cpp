@@ -438,6 +438,8 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_
         APP_LOGE("connectAbilityMgr is nullptr");
         return false;
     }
+    int32_t uid = IPCSkeleton::GetCallingUid();
+    APP_LOGE("callinguid: %{public}d", uid);
     return connectAbilityMgr->QueryAbilityInfo(want, flags, userId, abilityInfo, callBack);
 }
 
