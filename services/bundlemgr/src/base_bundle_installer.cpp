@@ -18,6 +18,8 @@
 #include <sys/stat.h>
 #include "nlohmann/json.hpp"
 
+#include <unistd.h>
+
 #include "account_helper.h"
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "aging/bundle_aging_mgr.h"
@@ -662,6 +664,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 #endif
     OnSingletonChange(installParam.noSkipsKill);
+    sync();
     return result;
 }
 
