@@ -770,7 +770,7 @@ protected:
             "uid": -1,
             "userId_": 100,
             "provisionMetadatas": {},
-            "innerSharedPackageModuleInfos": {}
+            "innerSharedBundleModuleInfos": {}
         }
     )"_json;
 
