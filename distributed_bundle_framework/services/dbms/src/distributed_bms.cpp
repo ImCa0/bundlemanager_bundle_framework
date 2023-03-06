@@ -249,6 +249,7 @@ int32_t DistributedBms::GetRemoteAbilityInfos(const std::vector<ElementName> &el
             nullptr, nullptr, HiviewDFX::XCOLLIE_FLAG_RECOVERY);
         HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
 #endif
+        APP_LOGD("GetDistributedBundleMgr get remote d-bms");
         resultCode = iDistBundleMgr->GetAbilityInfos(elementNames, localeInfo, remoteAbilityInfos);
     }
 #ifdef HISYSEVENT_ENABLE
