@@ -30,7 +30,9 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
 {
     APP_LOGD("CompatibleAbilityInfo::ReadFromParcel called");
     package = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("package: %{public}s", package.c_str());
     name = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("name: %{public}s", name.c_str());
     originalClassName = Str16ToStr8(parcel.ReadString16());
     label = Str16ToStr8(parcel.ReadString16());
     description = Str16ToStr8(parcel.ReadString16());
@@ -110,13 +112,19 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     supportPipMode = parcel.ReadBool();
     grantPermission = parcel.ReadBool();
     readPermission = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("readPermission: %{public}s", readPermission.c_str());
     writePermission = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("writePermission: %{public}s", writePermission.c_str());
     uriPermissionMode = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("uriPermissionMode: %{public}s", uriPermissionMode.c_str());
     uriPermissionPath = Str16ToStr8(parcel.ReadString16());
     directLaunch = parcel.ReadBool();
     bundleName = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("bundleName: %{public}s", bundleName.c_str());
     className = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("className: %{public}s", className.c_str());
     deviceId = Str16ToStr8(parcel.ReadString16());
+    APP_LOGE("deviceId: %{public}s", deviceId.c_str());
     std::unique_ptr<CompatibleApplicationInfo> appInfo(parcel.ReadParcelable<CompatibleApplicationInfo>());
     if (!appInfo) {
         APP_LOGE("ReadParcelable<CompatibleApplicationInfo> failed");
