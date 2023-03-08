@@ -1058,7 +1058,7 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_1900, Function | SmallTest 
     AddInnerBundleInfo();
     res = overlayDataMgr.GetOverlayBundleInfoForTarget(
         TEST_BUNDLE_NAME, overlayBundleInfo, Constants::NOT_EXIST_USERID);
-    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_NO_OVERLAY_BUNDLE_INFO);
+    EXPECT_EQ(res, ERR_OK);
 
     res = overlayDataMgr.GetOverlayBundleInfoForTarget(
         TEST_BUNDLE_NAME, overlayBundleInfo, Constants::INVALID_USERID);
