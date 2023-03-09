@@ -149,6 +149,8 @@ private:
         const std::string &permissionName, const Security::AccessToken::PermissionFlag flag,
         const std::string &bundleName);
 
+    static bool IsNativeTokenType();
+
     static std::map<std::string, DefaultPermission> defaultPermissions_;
 };
 }  // namespace AppExecFwk
