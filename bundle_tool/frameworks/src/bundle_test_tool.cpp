@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#define private public
+
 #include "bundle_test_tool.h"
 
 #include <chrono>
@@ -22,6 +24,7 @@
 #include <iostream>
 #include <set>
 #include <sstream>
+#include <string>
 #include <thread>
 #include <unistd.h>
 #include <vector>
@@ -34,13 +37,15 @@
 #include "bundle_mgr_proxy.h"
 #include "bundle_tool_callback_stub.h"
 #include "directory_ex.h"
+#include "json_util.h"
 #include "parameter.h"
+
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
 #include "quick_fix_status_callback_host_impl.h"
 #endif
 #include "status_receiver_impl.h"
 #include "string_ex.h"
-#include "json_util.h"
+
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -533,6 +538,14 @@ const struct option LONG_OPTIONS_BUNDLE_EVENT_CALLBACK[] = {
     {"uid", required_argument, nullptr, 'u'},
     {nullptr, 0, nullptr, 0},
 };
+
+const std::string SHORT_OPTIONS_QUERY_PURPOSE_INFOS = "hn:p:";
+const struct option LONG_OPTIONS_QUERY_PURPOSE_INFOS[] = {
+    {"help", no_argument, nullptr, 'h'},
+    {"bundle-name", required_argument, nullptr, 'n'},
+    {"purpose-name", required_argument, nullptr, 'p'},
+    {nullptr, 0, nullptr, 0},
+};
 }  // namespace
 
 BundleEventCallbackImpl::BundleEventCallbackImpl()
@@ -588,6 +601,7 @@ ErrCode BundleTestTool::CreateCommandMap()
         {"getBundleStats", std::bind(&BundleTestTool::RunAsGetBundleStats, this)},
         {"getAppProvisionInfo", std::bind(&BundleTestTool::RunAsGetAppProvisionInfo, this)},
         {"eventCB", std::bind(&BundleTestTool::HandleBundleEventCallback, this)},
+        {"qintent", std::bind(&BundleTestTool::RunAsQueryPurposeInfos, this)},
     };
 
     return OHOS::ERR_OK;
@@ -613,10 +627,19 @@ ErrCode BundleTestTool::Init()
         }
     }
 
-    if ((bundleMgrProxy_ == nullptr) || (bundleInstallerProxy_ == nullptr) ||
-        (bundleInstallerProxy_->AsObject() == nullptr)) {
-        result = OHOS::ERR_INVALID_VALUE;
-    }
+    // if (routerMgrProxy_ == nullptr) {
+    //     routerMgrProxy_ = ServiceRouterMgrHelper::GetServiceRouterMgr();
+    //     // if (routerMgrProxy_ != nullptr) {
+    //     //     if (bundleInstallerProxy_ == nullptr) {
+    //     //         bundleInstallerProxy_ = bundleMgrProxy_->GetBundleInstaller();
+    //     //     }
+    //     // }
+    // }
+
+    // if ((bundleMgrProxy_ == nullptr) || (bundleInstallerProxy_ == nullptr) ||
+    //     (bundleInstallerProxy_->AsObject() == nullptr)) {
+    //     result = OHOS::ERR_INVALID_VALUE;
+    // }
 
     return result;
 }
@@ -2871,6 +2894,127 @@ ErrCode BundleTestTool::HandleBundleEventCallback()
     }
     Sleep(SLEEP_SECONDS);
     return OHOS::ERR_OK;
+}
+
+bool BundleTestTool::CheckQueryPurposeInfosOption(
+    int option, const std::string &commandName, int &temp, std::string &name)
+{
+    bool ret = true;
+    switch (option) {
+        case 'h': {
+            APP_LOGD("bundle_test_tool %{public}s %{public}s", commandName.c_str(), argv_[optind - 1]);
+            ret = false;
+            break;
+        }
+        case 'n': {
+            name = optarg;
+            APP_LOGD("bundle_test_tool %{public}s -n %{public}s", commandName.c_str(), argv_[optind - 1]);
+            break;
+        }
+        case 'p': {
+            name = optarg;
+            APP_LOGD("bundle_test_tool %{public}s -p purpose-name:%{public}s, %{public}s",
+                commandName.c_str(), name.c_str(), argv_[optind - 1]);
+            break;
+        }
+        default: {
+            std::string unknownOption = "";
+            std::string unknownOptionMsg = GetUnknownOptionMsg(unknownOption);
+            APP_LOGD("bundle_test_tool %{public}s with an unknown option.", commandName.c_str());
+            resultReceiver_.append(unknownOptionMsg);
+            ret = false;
+            break;
+        }
+    }
+    return ret;
+}
+
+ErrCode BundleTestTool::RunAsQueryPurposeInfos()
+{
+    int result = OHOS::ERR_OK;
+    int counter = 0;
+    std::string commandName = "qintent";
+    std::string bundleName = "";
+    std::string purposeName = "";
+    std::string name = "";
+    APP_LOGD("RunAsQueryPurposeInfos is start");
+    while (true) {
+        counter++;
+        int32_t option = getopt_long(argc_, argv_, SHORT_OPTIONS_QUERY_PURPOSE_INFOS.c_str(),
+            LONG_OPTIONS_QUERY_PURPOSE_INFOS, nullptr);
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d", option, optopt, optind);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        if (option == -1) {
+            // When scanning the first argument
+            if ((counter == 1) && (strcmp(argv_[optind], cmd_.c_str()) == 0)) {
+                // 'QueryPurposeInfos' with no option: QueryPurposeInfos
+                // 'QueryPurposeInfos' with a wrong argument: QueryPurposeInfos
+                APP_LOGD("bundle_test_tool getStr with no option.");
+                resultReceiver_.append(HELP_MSG_NO_GETSTRING_OPTION);
+                return OHOS::ERR_INVALID_VALUE;
+            }
+            break;
+        }
+        int temp = 0;
+        result = !CheckQueryPurposeInfosOption(option, commandName, temp, name)
+            ? OHOS::ERR_INVALID_VALUE : result;
+        bundleName = option == 'n' ? name : bundleName;
+        purposeName = option == 'p' ? name : purposeName;
+    }
+
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_GET_STRING);
+    } else {
+        std::string results = "";
+        std::vector<PurposeInfo> purposeInfos;
+        sptr<IServiceRouterManager> routerMgrProxy = ServiceRouterMgrHelper::GetInstance().GetServiceRouterMgr();
+        if (routerMgrProxy == nullptr) {
+            APP_LOGE("routerMgrProxy is null.");
+            resultReceiver_.append("proxy is null");
+            return result;
+        }
+        AAFwk::Want want;
+        want.AAFwk::Want::SetBundle(bundleName);
+        auto result = routerMgrProxy->QueryPurposeInfos(want, purposeName, purposeInfos);
+        if (result != OHOS::ERR_OK) {
+            resultReceiver_.append(std::to_string(result));
+            return result;
+        }
+
+        resultReceiver_.append(std::to_string(result) + " : ");
+
+        auto jsonResult = nlohmann::json::array();
+        for (PurposeInfo purposeInfo : purposeInfos) {
+            nlohmann::json jsonObject;
+            PurposeInfoToJson(purposeInfo, jsonObject);
+            jsonResult.push_back(jsonObject);
+        }
+        resultReceiver_.append(jsonResult.dump());
+    }
+    return result;
+}
+
+void BundleTestTool::AppInfoToJson(const AppInfo &appInfo, nlohmann::json &jsonObject)
+{
+    jsonObject["bundleName"] = appInfo.bundleName;
+    jsonObject["iconId"] = appInfo.iconId;
+    jsonObject["labelId"] = appInfo.labelId;
+    jsonObject["descriptionId"] = appInfo.descriptionId;
+}
+
+void BundleTestTool::PurposeInfoToJson(const PurposeInfo &purposeInfo, nlohmann::json &jsonObject)
+{
+    nlohmann::json appInfoJson;
+    AppInfoToJson(purposeInfo.appInfo, appInfoJson);
+    jsonObject["appInfo"] = appInfoJson;
+    jsonObject["purposeName"] = purposeInfo.purposeName;
+    jsonObject["bundleName"] = purposeInfo.bundleName;
+    jsonObject["moduleName"] = purposeInfo.moduleName;
+    jsonObject["abilityName"] = purposeInfo.abilityName;
+    jsonObject["cardName"] = purposeInfo.cardName;
+    jsonObject["componentType"] = purposeInfo.componentType;
 }
 } // AppExecFwk
 } // OHOS
