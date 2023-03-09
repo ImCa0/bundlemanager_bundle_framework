@@ -56,7 +56,7 @@
 #include "bundle_overlay_install_checker.h"
 #endif
 
-#include "storage_manager_proxy.h"
+#include "istorage_manager.h"
 #include "iservice_registry.h"
 #ifdef QUOTA_SET_FOR_TEST
 #include "parameter.h"
