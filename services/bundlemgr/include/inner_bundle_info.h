@@ -116,6 +116,7 @@ struct InnerModuleInfo {
     std::vector<std::string> preloads;
     CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
     uint32_t versionCode = 0;
+    std::string versionName;
 };
 
 struct SkillUri {
