@@ -1971,4 +1971,18 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, ClearOverlayModuleStatesTest, Functio
     ret = info.innerBundleUserInfos_[MODULE_NAME_TEST].bundleUserInfo.overlayModulesState.empty();
     EXPECT_EQ(ret, true);
 }
+
+/**
+ * @tc.number: OTA_InnerBundleInfoJsonSerializer_0001
+ * @tc.name: save bundle installation information to persist storage
+ * @tc.desc: 1.system running normally
+ *           2.successfully deserialize InnerBundleInfo
+ */
+HWTEST_F(BmsBundleDataStorageDatabaseTest, OTA_InnerBundleInfoJsonSerializer_0001, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    // deserialize BundleInfo from json, test OTA
+    auto ret = innerBundleInfo.FromJson(INNER_BUNDLE_INFO_JSON_3_2);
+    EXPECT_EQ(ret, 0);
+}
 } // OHOS
