@@ -993,7 +993,7 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.split, &nSplit));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "split", nSplit));
 
-    napi_value ndebug;
+    napi_value  ndebug;
     NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.debug, &ndebug));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "debug", ndebug)); 
 
