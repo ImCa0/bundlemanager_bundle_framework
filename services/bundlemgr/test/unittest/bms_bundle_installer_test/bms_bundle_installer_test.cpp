@@ -2912,4 +2912,113 @@ HWTEST_F(BmsBundleInstallerTest, checkAsanEnabled_0200, Function | SmallTest | L
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
 
+/**
+ * @tc.number: ParseSharedPackages_0100
+ * @tc.name: test ParseSharedPackages
+ * @tc.desc: 1.Test ParseSharedPackages
+*/
+HWTEST_F(BmsBundleInstallerTest, ParseSharedPackages_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, FilesParseResult> newInfosMap;
+    InstallParam installParam;
+    auto appType = Constants::AppType::THIRD_PARTY_APP;
+    ErrCode ret = installer.ParseSharedPackages(installParam, appType, newInfosMap);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: ParseSharedPackages_0200
+ * @tc.name: test ParseSharedPackages
+ * @tc.desc: 1.Test ParseSharedPackages
+*/
+HWTEST_F(BmsBundleInstallerTest, ParseSharedPackages_0200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, FilesParseResult> newInfosMap;
+    InstallParam installParam;
+    installParam.sharedBundleDirPaths = {"/path/to/hsp/dir/"};
+    auto appType = Constants::AppType::THIRD_PARTY_APP;
+    ErrCode ret = installer.ParseSharedPackages(installParam, appType, newInfosMap);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
+}
+
+/**
+ * @tc.number: InstallSharedPackages_0100
+ * @tc.name: test InstallSharedPackages
+ * @tc.desc: 1.Test InstallSharedPackages
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallSharedPackages_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, FilesParseResult> newInfosMap;
+    ErrCode ret = installer.InstallSharedPackages(newInfosMap);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: TryInstallSharedBundleOnly_0100
+ * @tc.name: test TryInstallSharedBundleOnly
+ * @tc.desc: 1.Test TryInstallSharedBundleOnly
+*/
+HWTEST_F(BmsBundleInstallerTest, TryInstallSharedBundleOnly_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::vector<std::string> bundlePaths;
+    std::unordered_map<std::string, FilesParseResult> hspInfos;
+
+    ErrCode retCode = ERR_OK;
+    bool ret = installer.TryInstallSharedBundleOnly(bundlePaths, hspInfos, retCode);
+    EXPECT_FALSE(ret);
+    EXPECT_EQ(retCode, ERR_OK);
+
+    retCode = ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
+    ret = installer.TryInstallSharedBundleOnly(bundlePaths, hspInfos, retCode);
+    EXPECT_FALSE(ret);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
+}
+
+/**
+ * @tc.number: TryInstallSharedBundleOnly_0200
+ * @tc.name: test TryInstallSharedBundleOnly
+ * @tc.desc: 1.Test TryInstallSharedBundleOnly
+*/
+HWTEST_F(BmsBundleInstallerTest, TryInstallSharedBundleOnly_0200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::vector<std::string> bundlePaths;
+    std::unordered_map<std::string, FilesParseResult> hspInfos;
+
+    bundlePaths = {"/path/to/xxx.hap"};
+    ErrCode retCode = ERR_OK;
+    bool ret = installer.TryInstallSharedBundleOnly(bundlePaths, hspInfos, retCode);
+    EXPECT_FALSE(ret);
+    EXPECT_EQ(retCode, ERR_OK);
+}
+
+/**
+ * @tc.number: TryInstallSharedBundleOnly_0300
+ * @tc.name: test TryInstallSharedBundleOnly
+ * @tc.desc: 1.Test TryInstallSharedBundleOnly
+*/
+HWTEST_F(BmsBundleInstallerTest, TryInstallSharedBundleOnly_0300, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::vector<std::string> bundlePaths;
+    std::unordered_map<std::string, FilesParseResult> hspInfos;
+    installer.dataMgr_ = GetBundleDataMgr();
+
+    hspInfos["test.shared.bundle"] = {};
+    ErrCode retCode = ERR_OK;
+    bool ret = installer.TryInstallSharedBundleOnly(bundlePaths, hspInfos, retCode);
+    EXPECT_TRUE(ret);
+    EXPECT_EQ(retCode, ERR_OK);
+
+    hspInfos["test.shared.bundle"] = {};
+    retCode = ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
+    ret = installer.TryInstallSharedBundleOnly(bundlePaths, hspInfos, retCode);
+    EXPECT_TRUE(ret);
+    EXPECT_EQ(retCode, ERR_OK);
+}
+
 } // OHOS
