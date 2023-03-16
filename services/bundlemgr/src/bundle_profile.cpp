@@ -2515,9 +2515,6 @@ bool ToInnerBundleInfo(
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     innerBundleInfo.SetBaseBundleInfo(bundleInfo);
     innerBundleInfo.InsertInnerModuleInfo(configJson.module.package, innerModuleInfo);
-    if (innerBundleInfo.GetEntryInstallationFree()) {
-        innerBundleInfo.SetApplicationBundleType(BundleType::ATOMIC_SERVICE);
-    }
     return true;
 }
 
