@@ -561,6 +561,11 @@ void BundleInstallChecker::SetEntryInstallationFree(
     if (installationFree && !innerBundleInfo.GetIsNewVersion()) {
         innerBundleInfo.SetApplicationBundleType(BundleType::ATOMIC_SERVICE);
     }
+    if (!innerBundleInfo.GetIsNewVersion()) {
+        BundleType bundleType =
+            innerBundleInfo.GetEntryInstallationFree() ? BundleType::ATOMIC_SERVICE : BundleType::APP;
+        innerBundleInfo.SetApplicationBundleType(bundleType);
+    }
     APP_LOGI("SetEntryInstallationFree end");
 }
 
