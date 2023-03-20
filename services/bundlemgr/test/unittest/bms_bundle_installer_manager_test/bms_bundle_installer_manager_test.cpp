@@ -38,8 +38,6 @@ const std::string RIGHT_BUNDLE = "right.hap";
 const std::string BUNDLE_NAME = "com.ohos.launcher";
 const std::string MODULE_PACKAGE = "entry";
 const int32_t USERID = 100;
-const int32_t ERROR_NUM = 0;
-const int32_t ERROR_OK = 1;
 const std::string EMPTY_STRING = "";
 }  // namespace
 

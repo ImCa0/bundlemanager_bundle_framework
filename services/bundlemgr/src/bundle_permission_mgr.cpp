@@ -751,8 +751,9 @@ bool BundlePermissionMgr::IsNativeTokenType()
     APP_LOGD("calling uid is %{public}d", callingUid);
     if (callingUid == Constants::ROOT_UID ||
         callingUid == Constants::FOUNDATION_UID ||
+        callingUid == Constants::BMS_UID ||
         callingUid == Constants::SHELL_UID) {
-        APP_LOGD("caller is root or foundation, verify success");
+        APP_LOGD("caller is root or foundation or BMS_UID or shell, verify success");
         return true;
     }
     APP_LOGE("caller tokenType not native, verify failed");
