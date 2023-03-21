@@ -5675,7 +5675,6 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriPrefix_003, Function | SmallTest
  * @tc.number: skill match rules
  * @tc.name: uri with param match test
  * @tc.desc: want's uri has param, ignore param then match.
- * 
  */
 HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriWithParam_001, Function | SmallTest | Level1)
 {

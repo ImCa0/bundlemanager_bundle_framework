@@ -24,8 +24,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-QuickFixer::QuickFixer(const int64_t quickFixerId, const sptr<IQuickFixStatusCallback> &statusCallback)
-    : quickFixerId_(quickFixerId), statusCallback_(statusCallback)
+QuickFixer::QuickFixer(const sptr<IQuickFixStatusCallback> &statusCallback) : statusCallback_(statusCallback)
 {
     APP_LOGI("enter QuickFixer");
 }

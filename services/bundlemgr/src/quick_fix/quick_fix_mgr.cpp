@@ -92,10 +92,7 @@ ErrCode QuickFixMgr::DeleteQuickFix(const std::string &bundleName,
 
 std::shared_ptr<QuickFixer> QuickFixMgr::CreateQuickFixer(const sptr<IQuickFixStatusCallback> &statusCallback)
 {
-    int64_t quickFixerId = GetMicroTickCount();
-    auto fixer = std::make_shared<QuickFixer>(quickFixerId, statusCallback);
-    APP_LOGD("add the specific %{public}" PRId64 " quickFixer", quickFixerId);
-    return fixer;
+    return std::make_shared<QuickFixer>(statusCallback);
 }
 } // AppExecFwk
 } // OHOS

@@ -25,7 +25,7 @@ namespace OHOS {
 namespace AppExecFwk {
 class QuickFixer {
 public:
-    QuickFixer(const int64_t quickFixerId, const sptr<IQuickFixStatusCallback> &statusCallback);
+    QuickFixer(const sptr<IQuickFixStatusCallback> &statusCallback);
     ~QuickFixer() = default;
 
     void DeployQuickFix(const std::vector<std::string> &bundleFilePaths);
@@ -33,7 +33,6 @@ public:
     void DeleteQuickFix(const std::string &bundleName);
 
 private:
-    const int64_t quickFixerId_ = 0;
     const sptr<IQuickFixStatusCallback> statusCallback_;
 
     DISALLOW_COPY_AND_MOVE(QuickFixer);
