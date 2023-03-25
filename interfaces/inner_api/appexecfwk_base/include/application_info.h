@@ -50,6 +50,7 @@ enum class GetApplicationFlag {
 enum class BundleType {
     APP = 0,
     ATOMIC_SERVICE = 1,
+    SHARED = 2,
 };
 
 enum class CompatiblePolicy {
@@ -239,8 +240,6 @@ struct ApplicationInfo : public Parcelable {
 
     bool split = true;
     BundleType bundleType = BundleType::APP;
-
-    CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

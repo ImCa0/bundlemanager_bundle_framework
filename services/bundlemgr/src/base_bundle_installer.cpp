@@ -301,7 +301,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
         APP_LOGE("uninstall system app");
         return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
     }
-    if (info.GetCompatiblePolicy() == CompatiblePolicy::NORMAL) {
+    if (info.GetBundleType() != BundleType::SHARED) {
         APP_LOGE("uninstall bundle is not shared library");
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_NOT_EXIST;
     }
@@ -605,7 +605,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     ErrCode result = ERR_OK;
     if (isAppExist_) {
-        if (oldInfo.GetCompatiblePolicy() != CompatiblePolicy::NORMAL) {
+        if (oldInfo.GetBundleType() == BundleType::SHARED) {
             APP_LOGE("old bundle info is shared package");
             return ERR_APPEXECFWK_INSTALL_COMPATIBLE_POLICY_NOT_SAME;
         }
@@ -1036,7 +1036,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
-    if (oldInfo.GetCompatiblePolicy() != CompatiblePolicy::NORMAL) {
+    if (oldInfo.GetBundleType() == BundleType::SHARED) {
         APP_LOGE("uninstall bundle is shared library.");
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_IS_SHARED_LIBRARY;
     }
@@ -1159,7 +1159,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
-    if (oldInfo.GetCompatiblePolicy() != CompatiblePolicy::NORMAL) {
+    if (oldInfo.GetBundleType() == BundleType::SHARED) {
         APP_LOGE("uninstall bundle is shared library");
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_IS_SHARED_LIBRARY;
     }
@@ -2522,7 +2522,7 @@ ErrCode BaseBundleInstaller::CheckHapHashParams(
 ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     for (const auto &info : infos) {
-        if (info.second.GetCompatiblePolicy() != CompatiblePolicy::NORMAL) {
+        if (info.second.GetBundleType() == BundleType::SHARED) {
             APP_LOGE("installing cross-app shared library");
             return ERR_APPEXECFWK_INSTALL_FILE_IS_SHARED_LIBRARY;
         }

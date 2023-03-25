@@ -28,7 +28,7 @@ namespace OHOS {
 namespace AppExecFwk {
 struct SharedBundleInfo : public Parcelable {
     std::string name;
-    CompatiblePolicy compatiblePolicy = CompatiblePolicy::NORMAL;
+    BundleType bundleType = BundleType::APP;
     std::vector<SharedModuleInfo> sharedModuleInfos;
 
     bool ReadFromParcel(Parcel &parcel);
