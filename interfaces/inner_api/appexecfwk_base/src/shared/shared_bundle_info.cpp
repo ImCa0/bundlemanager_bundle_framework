@@ -25,14 +25,14 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string SHARED_BUNDLE_INFO_NAME = "name";
-const std::string SHARED_BUNDLE_INFO_COMPATIBLE_POLICY = "compatiblePolicy";
+const std::string SHARED_BUNDLE_TYPE = "bundleType";
 const std::string SHARED_MODULE_INFOS = "sharedModuleInfos";
 }
 
 bool SharedBundleInfo::ReadFromParcel(Parcel &parcel)
 {
     name = Str16ToStr8(parcel.ReadString16());
-    compatiblePolicy = static_cast<CompatiblePolicy>(parcel.ReadInt32());
+    bundleType = static_cast<BundleType>(parcel.ReadInt32());
 
     int32_t size;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, size);
@@ -52,7 +52,7 @@ bool SharedBundleInfo::ReadFromParcel(Parcel &parcel)
 bool SharedBundleInfo::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(name));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(compatiblePolicy));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(bundleType));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, sharedModuleInfos.size());
     for (auto &info : sharedModuleInfos) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &info);
@@ -76,7 +76,7 @@ void to_json(nlohmann::json &jsonObject, const SharedBundleInfo &sharedBundleInf
 {
     jsonObject = nlohmann::json {
         {SHARED_BUNDLE_INFO_NAME, sharedBundleInfo.name},
-        {SHARED_BUNDLE_INFO_COMPATIBLE_POLICY, sharedBundleInfo.compatiblePolicy},
+        {SHARED_BUNDLE_TYPE, sharedBundleInfo.bundleType},
         {SHARED_MODULE_INFOS, sharedBundleInfo.sharedModuleInfos}
     };
 }
@@ -93,10 +93,10 @@ void from_json(const nlohmann::json &jsonObject, SharedBundleInfo &sharedBundleI
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<CompatiblePolicy>(jsonObject,
+    GetValueIfFindKey<BundleType>(jsonObject,
         jsonObjectEnd,
-        SHARED_BUNDLE_INFO_COMPATIBLE_POLICY,
-        sharedBundleInfo.compatiblePolicy,
+        SHARED_BUNDLE_TYPE,
+        sharedBundleInfo.bundleType,
         JsonType::NUMBER,
         false,
         parseResult,
