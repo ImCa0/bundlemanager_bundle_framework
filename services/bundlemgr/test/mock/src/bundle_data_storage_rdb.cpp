@@ -21,7 +21,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-static std::map<std::string, InnerBundleInfo> INNER_BUNDLE_INFOS;
+static std::map<std::string, AppExecFwk::InnerBundleInfo> INNER_BUNDLE_INFOS;
 
 BundleDataStorageRdb::BundleDataStorageRdb()
 {
