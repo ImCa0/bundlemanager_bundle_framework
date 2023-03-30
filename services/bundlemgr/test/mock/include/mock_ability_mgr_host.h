@@ -418,6 +418,16 @@ public:
         return 0;
     }
 
+    int32_t AcquireShareData(const int32_t &missionId, const sptr<IAcquireShareDataCallback> &shareData) override
+    {
+        return 0;
+    }
+
+    int32_t ShareDataDone(const int32_t &resultCode, const int32_t &uniqueId, WantParams &wantParam) override
+    {
+        return 0;
+    }
+
 #ifdef SUPPORT_GRAPHICS
     virtual int RegisterWindowManagerServiceHandler(const sptr<IWindowManagerServiceHandler>& handler) override
     {
