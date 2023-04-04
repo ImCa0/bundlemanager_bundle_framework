@@ -3765,34 +3765,34 @@ void InnerBundleInfo::DeleteHspModuleByVersion(int32_t versionCode)
     }
 }
 
-bool InnerBundleInfo::GetProxyDatas(
+ErrCode InnerBundleInfo::GetProxyDatas(
     const std::string &moduleName, std::vector<ProxyData> proxyDatas) const
 {
     if (moduleName == Constants::EMPTY_STRING) {
         GetAllProxyDatas(proxyDatas);
-        return true;
+        return ERR_OK;
     }
-    auto moduleIt = std::find_if(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](const auto &info) {
-        return info.moduleName == moduleName;
+    auto moduleIt = std::find_if(innerModuleInfos_.begin(), innerModuleInfos_.end(), [&moduleName](const auto &info) {
+        return info.second.moduleName == moduleName;
     });
     if (moduleIt != innerModuleInfos_.end()) {
-        porxyDatas.insert(
-            proxyDatas.end(), moduleIt->proxyDatas.begin(), moduleIt->proxyDatas.end());
+        proxyDatas.insert(
+            proxyDatas.end(), moduleIt->second.proxyDatas.begin(), moduleIt->second.proxyDatas.end());
     } else {
         APP_LOGE("moduleName %{public}s not found", moduleName.c_str());
-        return false;
+        return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     if (proxyDatas.empty()) {
         APP_LOGW("proxyDatas is empty");
     }
-    return true;
+    return ERR_OK;
 }
 
 void InnerBundleInfo::GetAllProxyDatas(std::vector<ProxyData> proxyDatas) const
 {
     for (const auto &innerModuleInfo : innerModuleInfos_) {
-        porxyDatas.insert(
-            proxyDatas.end(), innerModuleInfo.proxyDatas.begin(), innerModuleInfo.proxyDatas.end());
+        proxyDatas.insert(
+            proxyDatas.end(), innerModuleInfo.second.proxyDatas.begin(), innerModuleInfo.second.proxyDatas.end());
     }
 }
 }  // namespace AppExecFwk

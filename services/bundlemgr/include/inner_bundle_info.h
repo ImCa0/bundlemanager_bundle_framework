@@ -2009,7 +2009,7 @@ public:
     std::vector<uint32_t> GetAllHspVersion() const;
     void DeleteHspModuleByVersion(int32_t versionCode);
     bool GetSharedBundleInfo(int32_t flags, BundleInfo &bundleInfo) const;
-    bool GetProxyDatas(const std::string &moduleName, std::vector<ProxyData> proxyDatas) const;
+    ErrCode GetProxyDatas(const std::string &moduleName, std::vector<ProxyData> proxyDatas) const;
     void GetAllProxyDatas(std::vector<ProxyData> proxyDatas) const;
 
 private:

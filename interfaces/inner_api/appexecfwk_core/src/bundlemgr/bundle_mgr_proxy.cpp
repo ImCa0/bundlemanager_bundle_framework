@@ -45,9 +45,8 @@ inline void ClearAshmem(sptr<Ashmem> &optMem)
         optMem->CloseAshmem();
     }
 }
-}
 
-bool BundleMgrProxy::SendData(void *&buffer, size_t size, const void *data)
+bool SendData(void *&buffer, size_t size, const void *data)
 {
     if (data == nullptr) {
         APP_LOGE("data is nullptr");
@@ -72,6 +71,7 @@ bool BundleMgrProxy::SendData(void *&buffer, size_t size, const void *data)
     }
 
     return true;
+}
 }
 
 BundleMgrProxy::BundleMgrProxy(const sptr<IRemoteObject> &impl) : IRemoteProxy<IBundleMgr>(impl)
@@ -3398,7 +3398,11 @@ ErrCode BundleMgrProxy::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
 {
     APP_LOGD("begin to GetAllProxyDatas");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetAllProxyDatas due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
     return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_ALL_PROXY_DATAS, data, proxyDatas);
 }
 

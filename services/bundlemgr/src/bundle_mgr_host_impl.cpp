@@ -2649,5 +2649,15 @@ ErrCode BundleMgrHostImpl::GetProxyDatas(const std::string &bundleName, const st
     }
     return dataMgr->GetProxyDatas(bundleName, moduleName, proxyDatas);
 }
+
+ErrCode BundleMgrHostImpl::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetAllProxyDatas(proxyDatas);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

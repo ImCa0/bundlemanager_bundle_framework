@@ -4686,6 +4686,10 @@ ErrCode BundleDataMgr::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas) cons
     for (const auto &info : bundleInfos_) {
         info.second.GetAllProxyDatas(proxyDatas);
     }
+    if (proxyDatas.empty()) {
+        APP_LOGW("proxyDatas is empty");
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

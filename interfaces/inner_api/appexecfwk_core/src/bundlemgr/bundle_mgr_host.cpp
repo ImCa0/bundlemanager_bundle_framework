@@ -2590,7 +2590,7 @@ ErrCode BundleMgrHost::HandleGetAllProxyDatas(MessageParcel &data, MessageParcel
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<ProxyData> proxyDatas;
-    ErrCode ret = GetAllProxyDatas(bundleName, moduleName, proxyDatas);
+    ErrCode ret = GetAllProxyDatas(proxyDatas);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleGetProxyDatas write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
