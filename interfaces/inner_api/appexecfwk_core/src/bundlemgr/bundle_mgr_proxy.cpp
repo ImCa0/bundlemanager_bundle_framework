@@ -1107,7 +1107,7 @@ ErrCode BundleMgrProxy::QueryLauncherAbilityInfos(
     }
     return GetVectorFromParcelIntelligentWithErrCode<AbilityInfo>(
         IBundleMgr::Message::QUERY_LAUNCHER_ABILITY_INFO, data, abilityInfo);
-}    
+}
 
 bool BundleMgrProxy::QueryAllAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
@@ -3361,6 +3361,45 @@ ErrCode BundleMgrProxy::GetSharedDependencies(const std::string &bundleName, con
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return GetParcelableInfosWithErrCode<Dependency>(IBundleMgr::Message::GET_SHARED_DEPENDENCIES, data, dependencies);
+}
+
+ErrCode BundleMgrProxy::GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
+    std::vector<ProxyData> &proxyDatas)
+{
+    APP_LOGD("begin to GetProxyDatas");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetProxyDatas due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetProxyDatas due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(moduleName)) {
+        APP_LOGE("fail to GetProxyDatas due to write moduleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_PROXY_DATAS, data, proxyDatas);
+}
+
+ErrCode BundleMgrProxy::GetProxyDatas(const std::string &bundleName, std::vector<ProxyData> &proxyDatas)
+{
+    return GetProxyDatas(bundleName, Constants::EMPTY_STRING, proxyDatas);
+}
+
+ErrCode BundleMgrProxy::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
+{
+    APP_LOGD("begin to GetAllProxyDatas");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_ALL_PROXY_DATAS, data, proxyDatas);
 }
 
 template<typename T>

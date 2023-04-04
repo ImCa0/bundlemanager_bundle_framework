@@ -216,6 +216,8 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_SHARED_DEPENDENCIES, &BundleMgrHost::HandleGetSharedDependencies);
     funcMap_.emplace(IBundleMgr::Message::GET_DEPENDENT_BUNDLE_INFO, &BundleMgrHost::HandleGetDependentBundleInfo);
     funcMap_.emplace(IBundleMgr::Message::GET_UID_BY_DEBUG_BUNDLE_NAME, &BundleMgrHost::HandleGetUidByDebugBundleName);
+    funcMap_.emplace(IBundleMgr::Message::GET_PROXY_DATAS, &BundleMgrHost::HandleGetProxyDatas);
+    funcMap_.emplace(IBundleMgr::Message::GET_ALL_PROXY_DATAS, &BundleMgrHost::HandleGetAllProxyDatas);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -2561,6 +2563,40 @@ ErrCode BundleMgrHost::HandleGetSharedDependencies(MessageParcel &data, MessageP
     }
     if ((ret == ERR_OK) && !WriteParcelableVector(dependencies, reply)) {
         APP_LOGE("write dependencies failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetProxyDatas(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+    std::vector<ProxyData> proxyDatas;
+    ErrCode ret = GetProxyDatas(bundleName, moduleName, proxyDatas);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("HandleGetProxyDatas write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ret == ERR_OK) && !WriteParcelableVector(proxyDatas, reply)) {
+        APP_LOGE("write proxyDatas failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetAllProxyDatas(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::vector<ProxyData> proxyDatas;
+    ErrCode ret = GetAllProxyDatas(bundleName, moduleName, proxyDatas);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("HandleGetProxyDatas write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ret == ERR_OK) && !WriteParcelableVector(proxyDatas, reply)) {
+        APP_LOGE("write proxyDatas failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

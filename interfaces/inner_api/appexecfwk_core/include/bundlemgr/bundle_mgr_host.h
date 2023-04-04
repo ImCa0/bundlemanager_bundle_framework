@@ -641,6 +641,10 @@ private:
 
     ErrCode HandleGetSharedDependencies(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetProxyDatas(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetAllProxyDatas(MessageParcel &data, MessageParcel &reply);
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

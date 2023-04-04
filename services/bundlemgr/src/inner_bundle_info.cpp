@@ -3764,5 +3764,36 @@ void InnerBundleInfo::DeleteHspModuleByVersion(int32_t versionCode)
         }
     }
 }
+
+bool InnerBundleInfo::GetProxyDatas(
+    const std::string &moduleName, std::vector<ProxyData> proxyDatas) const
+{
+    if (moduleName == Constants::EMPTY_STRING) {
+        GetAllProxyDatas(proxyDatas);
+        return true;
+    }
+    auto moduleIt = std::find_if(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](const auto &info) {
+        return info.moduleName == moduleName;
+    });
+    if (moduleIt != innerModuleInfos_.end()) {
+        porxyDatas.insert(
+            proxyDatas.end(), moduleIt->proxyDatas.begin(), moduleIt->proxyDatas.end());
+    } else {
+        APP_LOGE("moduleName %{public}s not found", moduleName.c_str());
+        return false;
+    }
+    if (proxyDatas.empty()) {
+        APP_LOGW("proxyDatas is empty");
+    }
+    return true;
+}
+
+void InnerBundleInfo::GetAllProxyDatas(std::vector<ProxyData> proxyDatas) const
+{
+    for (const auto &innerModuleInfo : innerModuleInfos_) {
+        porxyDatas.insert(
+            proxyDatas.end(), innerModuleInfo.proxyDatas.begin(), innerModuleInfo.proxyDatas.end());
+    }
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

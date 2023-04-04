@@ -811,6 +811,13 @@ public:
 
     bool SendData(void *&buffer, size_t size, const void *data);
 
+    virtual ErrCode GetAllProxyDatas(std::vector<ProxyData> &proxyDatas);
+
+    virtual ErrCode GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
+        std::vector<ProxyData> &proxyDatas);
+
+    virtual ErrCode GetProxyDatas(const std::string &bundleName, std::vector<ProxyData> &proxyDatas);
+
 private:
     /**
      * @brief Send a command message from the proxy object.

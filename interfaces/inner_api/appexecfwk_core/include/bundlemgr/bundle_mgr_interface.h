@@ -1161,18 +1161,18 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas)
+    virtual ErrCode GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
+    virtual ErrCode GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
         std::vector<ProxyData> &proxyDatas)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode GetProxyDataInfos(const std::string &bundleName, std::vector<ProxyData> &proxyDatas)
+    virtual ErrCode GetProxyDatas(const std::string &bundleName, std::vector<ProxyData> &proxyDatas)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -1291,6 +1291,8 @@ public:
         GET_DEPENDENT_BUNDLE_INFO,
         GET_UID_BY_DEBUG_BUNDLE_NAME,
         QUERY_LAUNCHER_ABILITY_INFO,
+        GET_PROXY_DATAS,
+        GET_ALL_PROXY_DATAS,
     };
 };
 }  // namespace AppExecFwk
