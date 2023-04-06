@@ -693,6 +693,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0019, Function | Sma
     Want want;
     FreeInstallParams freeInstallParams;
     bool res = connectAbilityMgr.SilentInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(res);
 }
 
@@ -709,6 +710,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0021, Function | Sma
     Want want;
     FreeInstallParams freeInstallParams;
     bool res = connectAbilityMgr.UpgradeInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(res);
 }
 
@@ -726,6 +728,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0022, Function | Sma
     Want want;
     FreeInstallParams freeInstallParams;
     bool res = connectAbilityMgr.SendRequestToServiceCenter(flag, targetAbilityInfo, want, USERID, freeInstallParams);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_FALSE(res);
 }
 
@@ -744,6 +747,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0023, Function | Sma
     FreeInstallParams freeInstallParams;
     freeInstallParams.serviceCenterFunction = ServiceCenterFunction::CONNECT_UPGRADE_INSTALL;
     bool res = connectAbilityMgr.SendRequestToServiceCenter(flag, targetAbilityInfo, want, USERID, freeInstallParams);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_FALSE(res);
     sptr<ISystemAbilityManager> systemAbilityManager =
         SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -766,6 +770,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0024, Function | Sma
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":0}}";
     connectAbilityMgr.OnServiceCenterCall(installResult);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_NE(installResult, "");
 }
 
@@ -784,6 +789,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0025, Function | Sma
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":0}}";
     connectAbilityMgr.OnServiceCenterCall(installResult);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_NE(installResult, "");
 }
 
@@ -801,6 +807,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0026, Function | Sma
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":1}}";
     connectAbilityMgr.OnServiceCenterCall(installResult);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_NE(installResult, "");
 }
 
@@ -819,9 +826,9 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0027, Function | Sma
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":-1}}";
     connectAbilityMgr.OnServiceCenterCall(installResult);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_NE(installResult, "");
 }
-
 
 /**
  * @tc.number: BmsBundleFreeInstallTest_0028
@@ -860,6 +867,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0029, Function | Sma
     int32_t userId = USERID;
     std::string transactId = "1";
     connectAbilityMgr.SendCallBack(resultCode, want, userId, transactId);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_EQ(transactId, "1");
 }
 
@@ -883,6 +891,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0030, Function | Sma
     int32_t userId = USERID;
     std::string transactId = "1";
     connectAbilityMgr.SendCallBack(resultCode, want, userId, transactId);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_EQ(transactId, "1");
 }
 
@@ -912,6 +921,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0032, Function | Sma
     BundleConnectAbilityMgr connectAbilityMgr;
     TargetAbilityInfo targetAbilityInfo;
     bool installResult = connectAbilityMgr.ProcessPreloadCheck(targetAbilityInfo);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_EQ(installResult, true);
 }
 
@@ -1313,6 +1323,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0013, Function | Smal
     FreeInstallParams freeInstallParams;
     connectAbilityMgr.DisconnectDelay();
     bool res = connectAbilityMgr.UpgradeInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_FALSE(res);
 }
 
@@ -1362,6 +1373,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0016, Function | Smal
     std::string transactId = "1";
     connectAbilityMgr.OutTimeMonitor(transactId);
     EXPECT_EQ(transactId, "1");
+    connectAbilityMgr.Init();
 }
 
 /**
@@ -1384,6 +1396,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0017, Function | Smal
         SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     sptr<IRemoteObject> callBack = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     bool res = connectAbilityMgr.CheckIsModuleNeedUpdate(innerBundleInfo, want, USERID, callBack);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(res);
 }
 
@@ -1489,6 +1502,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0025, Function | Smal
     Want want;
     FreeInstallParams freeInstallParams;
     bool res = connectAbilityMgr.SilentInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(res);
 }
 
@@ -1511,6 +1525,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0026, Function | Smal
     EXPECT_CALL(*erms, QueryFreeInstallExperience(_, _, _)).Times(1)
         .WillRepeatedly(DoAll(SetArgReferee<2>(rule), Return(ERR_OK)));
     bool res = connectAbilityMgr.SilentInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(res);
 }
 
@@ -1534,6 +1549,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0027, Function | Smal
     EXPECT_CALL(*erms, QueryFreeInstallExperience(_, _, _)).Times(1)
         .WillRepeatedly(DoAll(SetArgReferee<2>(rule), Return(ERR_OK)));
     bool res = connectAbilityMgr.SilentInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(res);
 }
 
@@ -1557,6 +1573,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0028, Function | Smal
     EXPECT_CALL(*erms, QueryFreeInstallExperience(_, _, _)).Times(1)
         .WillRepeatedly(DoAll(SetArgReferee<2>(rule), Return(ERR_OK)));
     bool res = connectAbilityMgr.SilentInstall(targetAbilityInfo, want, freeInstallParams, USERID);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_FALSE(res);
 }
 
@@ -1578,6 +1595,7 @@ HWTEST_F(BmsBundleFreeInstallTest, OnAbilityConnectDone_0001, Function | SmallTe
     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     int32_t resultCode = 1;
     connection.OnAbilityConnectDone(element, remoteObject, resultCode);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_TRUE(resultCode);
 }
 
@@ -1599,6 +1617,7 @@ HWTEST_F(BmsBundleFreeInstallTest, OnAbilityConnectDone_0002, Function | SmallTe
     sptr<IRemoteObject> remoteObject = nullptr;
     int32_t resultCode = 0;
     connection.OnAbilityConnectDone(element, remoteObject, resultCode);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_FALSE(resultCode);
 }
 
@@ -1620,6 +1639,7 @@ HWTEST_F(BmsBundleFreeInstallTest, OnAbilityConnectDone_0003, Function | SmallTe
     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     int32_t resultCode = 0;
     connection.OnAbilityConnectDone(element, remoteObject, resultCode);
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
     EXPECT_FALSE(resultCode);
 }
 
