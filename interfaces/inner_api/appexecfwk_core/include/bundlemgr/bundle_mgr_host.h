@@ -57,13 +57,6 @@ private:
      */
     ErrCode HandleGetApplicationInfos(MessageParcel &data, MessageParcel &reply);
     /**
-     * @brief Handles the GetApplicationInfos function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetApplicationInfosWithIntFlags(MessageParcel &data, MessageParcel &reply);
-    /**
      * @brief Handles the GetApplicationsInfoV9 function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -99,20 +92,6 @@ private:
      */
     ErrCode HandleGetBundlePackInfo(MessageParcel &data, MessageParcel &reply);
     /**
-     * @brief Handles the GetBundlePackInfo function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetBundlePackInfoWithIntFlags(MessageParcel &data, MessageParcel &reply);
-    /**
-     * @brief Handles the GetBundleInfo function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetBundleInfoWithIntFlags(MessageParcel &data, MessageParcel &reply);
-    /**
      * @brief Handles the GetBundleInfo function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -126,13 +105,6 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleGetBundleInfos(MessageParcel &data, MessageParcel &reply);
-    /**
-     * @brief Handles the GetBundleInfos function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetBundleInfosWithIntFlags(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the GetBundleInfo function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.

@@ -67,21 +67,13 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS, &BundleMgrHost::HandleGetApplicationInfos);
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9,
         &BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9);
-    funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS_WITH_INT_FLAGS,
-        &BundleMgrHost::HandleGetApplicationInfosWithIntFlags);
     funcMap_.emplace(IBundleMgr::Message::GET_APPLICATION_INFOS_WITH_INT_FLAGS_V9,
         &BundleMgrHost::HandleGetApplicationInfosWithIntFlagsV9);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFO, &BundleMgrHost::HandleGetBundleInfo);
-    funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFO_WITH_INT_FLAGS,
-        &BundleMgrHost::HandleGetBundleInfoWithIntFlags);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9,
         &BundleMgrHost::HandleGetBundleInfoWithIntFlagsV9);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_PACK_INFO, &BundleMgrHost::HandleGetBundlePackInfo);
-    funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS,
-        &BundleMgrHost::HandleGetBundlePackInfoWithIntFlags);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFOS, &BundleMgrHost::HandleGetBundleInfos);
-    funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFOS_WITH_INT_FLAGS,
-        &BundleMgrHost::HandleGetBundleInfosWithIntFlags);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_INFOS_WITH_INT_FLAGS_V9,
         &BundleMgrHost::HandleGetBundleInfosWithIntFlagsV9);
     funcMap_.emplace(IBundleMgr::Message::GET_BUNDLE_NAME_FOR_UID, &BundleMgrHost::HandleGetBundleNameForUid);
@@ -286,7 +278,7 @@ ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9(MessageParcel &dat
 ErrCode BundleMgrHost::HandleGetApplicationInfos(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    ApplicationFlag flag = static_cast<ApplicationFlag>(data.ReadInt32());
+    int32_t flag = data.ReadInt32();
     int userId = data.ReadInt32();
     std::vector<ApplicationInfo> infos;
     bool ret = GetApplicationInfos(flag, userId, infos);
@@ -296,26 +288,6 @@ ErrCode BundleMgrHost::HandleGetApplicationInfos(MessageParcel &data, MessagePar
     }
     if (ret) {
         if (!WriteParcelableVector(infos, reply)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BundleMgrHost::HandleGetApplicationInfosWithIntFlags(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    int flags = data.ReadInt32();
-    int userId = data.ReadInt32();
-    std::vector<ApplicationInfo> infos;
-    bool ret = GetApplicationInfos(flags, userId, infos);
-    if (!reply.WriteBool(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret) {
-        if (!WriteVectorToParcelIntelligent(infos, reply)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
@@ -347,8 +319,8 @@ ErrCode BundleMgrHost::HandleGetBundleInfo(MessageParcel &data, MessageParcel &r
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string name = data.ReadString();
-    BundleFlag flag = static_cast<BundleFlag>(data.ReadInt32());
-    int userId = data.ReadInt32();
+    int32_t flag = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flag %{public}d", name.c_str(), flag);
     BundleInfo info;
     reply.SetDataCapacity(Constants::CAPACITY_SIZE);
@@ -404,29 +376,6 @@ ErrCode BundleMgrHost::HandleGetDependentBundleInfo(MessageParcel &data, Message
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetBundleInfoWithIntFlags(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string name = data.ReadString();
-    int flags = data.ReadInt32();
-    int userId = data.ReadInt32();
-    APP_LOGD("name %{public}s, flags %{public}d", name.c_str(), flags);
-    BundleInfo info;
-    reply.SetDataCapacity(Constants::CAPACITY_SIZE);
-    bool ret = GetBundleInfo(name, flags, info, userId);
-    if (!reply.WriteBool(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret) {
-        if (!reply.WriteParcelable(&info)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
 ErrCode BundleMgrHost::HandleGetBundleInfoWithIntFlagsV9(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -456,8 +405,8 @@ ErrCode BundleMgrHost::HandleGetBundlePackInfo(MessageParcel &data, MessageParce
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string name = data.ReadString();
-    BundlePackFlag flag = static_cast<BundlePackFlag>(data.ReadInt32());
-    int userId = data.ReadInt32();
+    int32_t flag = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flag %{public}d", name.c_str(), flag);
     BundlePackInfo info;
     ErrCode ret = GetBundlePackInfo(name, flag, info, userId);
@@ -474,59 +423,15 @@ ErrCode BundleMgrHost::HandleGetBundlePackInfo(MessageParcel &data, MessageParce
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetBundlePackInfoWithIntFlags(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string name = data.ReadString();
-    int flags = data.ReadInt32();
-    int userId = data.ReadInt32();
-    APP_LOGD("name %{public}s, flags %{public}d", name.c_str(), flags);
-    BundlePackInfo info;
-    ErrCode ret = GetBundlePackInfo(name, flags, info, userId);
-    if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret == ERR_OK) {
-        if (!reply.WriteParcelable(&info)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
 ErrCode BundleMgrHost::HandleGetBundleInfos(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    BundleFlag flag = static_cast<BundleFlag>(data.ReadInt32());
-    int userId = data.ReadInt32();
+    int32_t flag = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
 
     std::vector<BundleInfo> infos;
     reply.SetDataCapacity(Constants::MAX_CAPACITY_BUNDLES);
     bool ret = GetBundleInfos(flag, infos, userId);
-    if (!reply.WriteBool(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret) {
-        if (!WriteVectorToParcelIntelligent(infos, reply)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BundleMgrHost::HandleGetBundleInfosWithIntFlags(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    int flags = data.ReadInt32();
-    int userId = data.ReadInt32();
-
-    std::vector<BundleInfo> infos;
-    reply.SetDataCapacity(Constants::MAX_CAPACITY_BUNDLES);
-    bool ret = GetBundleInfos(flags, infos, userId);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

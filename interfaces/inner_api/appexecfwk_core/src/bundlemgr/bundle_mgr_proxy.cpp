@@ -157,32 +157,6 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
 }
 
 bool BundleMgrProxy::GetApplicationInfos(
-    const ApplicationFlag flag, int userId, std::vector<ApplicationInfo> &appInfos)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to get GetApplicationInfos of specific userId id %{private}d", userId);
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetApplicationInfo due to write descriptor fail");
-        return false;
-    }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetApplicationInfo due to write flag fail");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetApplicationInfos due to write userId error");
-        return false;
-    }
-
-    if (!GetParcelableInfos<ApplicationInfo>(IBundleMgr::Message::GET_APPLICATION_INFOS, data, appInfos)) {
-        APP_LOGE("fail to GetApplicationInfos from server");
-        return false;
-    }
-    return true;
-}
-
-bool BundleMgrProxy::GetApplicationInfos(
     int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -201,7 +175,7 @@ bool BundleMgrProxy::GetApplicationInfos(
         return false;
     }
     if (!GetVectorFromParcelIntelligent<ApplicationInfo>(
-        IBundleMgr::Message::GET_APPLICATION_INFOS_WITH_INT_FLAGS, data, appInfos)) {
+        IBundleMgr::Message::GET_APPLICATION_INFOS, data, appInfos)) {
         APP_LOGE("failed to GetApplicationInfos from server");
         return false;
     }
@@ -228,41 +202,6 @@ ErrCode BundleMgrProxy::GetApplicationInfosV9(
     }
     return GetVectorFromParcelIntelligentWithErrCode<ApplicationInfo>(
         IBundleMgr::Message::GET_APPLICATION_INFOS_WITH_INT_FLAGS_V9, data, appInfos);
-}
-
-bool BundleMgrProxy::GetBundleInfo(
-    const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo, int32_t userId)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
-    if (bundleName.empty()) {
-        APP_LOGE("fail to GetBundleInfo due to params empty");
-        return false;
-    }
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundleInfo due to write InterfaceToken fail");
-        return false;
-    }
-    if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetBundleInfo due to write bundleName fail");
-        return false;
-    }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetBundleInfo due to write flag fail");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetBundleInfo due to write userId fail");
-        return false;
-    }
-
-    if (!GetParcelableInfo<BundleInfo>(IBundleMgr::Message::GET_BUNDLE_INFO, data, bundleInfo)) {
-        APP_LOGE("fail to GetBundleInfo from server");
-        return false;
-    }
-    return true;
 }
 
 bool BundleMgrProxy::GetBundleInfo(
@@ -293,7 +232,7 @@ bool BundleMgrProxy::GetBundleInfo(
         return false;
     }
 
-    if (!GetParcelableInfo<BundleInfo>(IBundleMgr::Message::GET_BUNDLE_INFO_WITH_INT_FLAGS, data, bundleInfo)) {
+    if (!GetParcelableInfo<BundleInfo>(IBundleMgr::Message::GET_BUNDLE_INFO, data, bundleInfo)) {
         APP_LOGE("fail to GetBundleInfo from server");
         return false;
     }
@@ -384,37 +323,6 @@ ErrCode BundleMgrProxy::GetDependentBundleInfo(const std::string &bundleName, Bu
     return ERR_OK;
 }
 
-ErrCode BundleMgrProxy::GetBundlePackInfo(
-    const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo, int32_t userId)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
-    if (bundleName.empty()) {
-        APP_LOGE("fail to GetBundlePackInfo due to params empty");
-        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-    }
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundlePackInfo due to write InterfaceToken fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write bundleName fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetBundlePackInfo due to write flag fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write userId fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-
-    return GetParcelableInfoWithErrCode<BundlePackInfo>(IBundleMgr::Message::GET_BUNDLE_PACK_INFO, data,
-        bundlePackInfo);
-}
 
 ErrCode BundleMgrProxy::GetBundlePackInfo(
     const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId)
@@ -445,33 +353,7 @@ ErrCode BundleMgrProxy::GetBundlePackInfo(
     }
 
     return GetParcelableInfoWithErrCode<BundlePackInfo>(
-        IBundleMgr::Message::GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS, data, bundlePackInfo);
-}
-
-bool BundleMgrProxy::GetBundleInfos(
-    const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to get bundle infos");
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundleInfos due to write InterfaceToken fail");
-        return false;
-    }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetBundleInfos due to write flag fail");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetBundleInfo due to write userId fail");
-        return false;
-    }
-    if (!GetVectorFromParcelIntelligent<BundleInfo>(
-        IBundleMgr::Message::GET_BUNDLE_INFOS, data, bundleInfos)) {
-        APP_LOGE("fail to GetBundleInfos from server");
-        return false;
-    }
-    return true;
+        IBundleMgr::Message::GET_BUNDLE_PACK_INFO, data, bundlePackInfo);
 }
 
 bool BundleMgrProxy::GetBundleInfos(
@@ -493,7 +375,7 @@ bool BundleMgrProxy::GetBundleInfos(
         return false;
     }
     if (!GetVectorFromParcelIntelligent<BundleInfo>(
-        IBundleMgr::Message::GET_BUNDLE_INFOS_WITH_INT_FLAGS, data, bundleInfos)) {
+        IBundleMgr::Message::GET_BUNDLE_INFOS, data, bundleInfos)) {
         APP_LOGE("fail to GetBundleInfos from server");
         return false;
     }
