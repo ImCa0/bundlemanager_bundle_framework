@@ -35,17 +35,6 @@ public:
     /**
      * @brief Obtains the ApplicationInfo based on a given bundle name through the proxy object.
      * @param appName Indicates the application bundle name to be queried.
-     * @param flag Indicates the flag used to specify information contained
-     *             in the ApplicationInfo object that will be returned.
-     * @param userId Indicates the user ID.
-     * @param appInfo Indicates the obtained ApplicationInfo object.
-     * @return Returns true if the application is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetApplicationInfo(
-        const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo) override;
-    /**
-     * @brief Obtains the ApplicationInfo based on a given bundle name through the proxy object.
-     * @param appName Indicates the application bundle name to be queried.
      * @param flags Indicates the flag used to specify information contained
      *             in the ApplicationInfo object that will be returned.
      * @param userId Indicates the user ID.

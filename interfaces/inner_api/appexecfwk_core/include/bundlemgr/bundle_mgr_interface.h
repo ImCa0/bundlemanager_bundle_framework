@@ -58,20 +58,6 @@ public:
     /**
      * @brief Obtains the ApplicationInfo based on a given bundle name.
      * @param appName Indicates the application bundle name to be queried.
-     * @param flag Indicates the flag used to specify information contained
-     *             in the ApplicationInfo object that will be returned.
-     * @param userId Indicates the user ID.
-     * @param appInfo Indicates the obtained ApplicationInfo object.
-     * @return Returns true if the application is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetApplicationInfo(
-        const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
-    {
-        return false;
-    }
-    /**
-     * @brief Obtains the ApplicationInfo based on a given bundle name.
-     * @param appName Indicates the application bundle name to be queried.
      * @param flags Indicates the flag used to specify information contained
      *             in the ApplicationInfo object that will be returned.
      * @param userId Indicates the user ID.
@@ -1220,7 +1206,6 @@ public:
         QUERY_ABILITY_INFO_MUTI_PARAM,
         QUERY_ABILITY_INFOS_MUTI_PARAM,
         QUERY_ALL_ABILITY_INFOS,
-        GET_APPLICATION_INFO_WITH_INT_FLAGS,
         GET_APPLICATION_INFOS_WITH_INT_FLAGS,
         GET_BUNDLE_INFO_WITH_INT_FLAGS,
         GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS,

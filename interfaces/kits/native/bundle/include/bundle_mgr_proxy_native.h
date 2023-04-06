@@ -45,7 +45,7 @@ public:
      * @return Returns true if the application is successfully obtained; returns false otherwise.
      */
     bool GetApplicationInfo(
-        const std::string &appName, ApplicationFlag flags, int32_t userId, ApplicationInfo &appInfo);
+        const std::string &appName, int32_t flag, int32_t userId, ApplicationInfo &appInfo);
 
     enum {
         GET_APPLICATION_INFO = 0,

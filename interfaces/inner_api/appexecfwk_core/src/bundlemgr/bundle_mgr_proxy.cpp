@@ -85,41 +85,6 @@ BundleMgrProxy::~BundleMgrProxy()
 }
 
 bool BundleMgrProxy::GetApplicationInfo(
-    const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to GetApplicationInfo of %{public}s", appName.c_str());
-    if (appName.empty()) {
-        APP_LOGE("fail to GetApplicationInfo due to params empty");
-        return false;
-    }
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetApplicationInfo due to write descriptor fail");
-        return false;
-    }
-    if (!data.WriteString(appName)) {
-        APP_LOGE("fail to GetApplicationInfo due to write appName fail");
-        return false;
-    }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetApplicationInfo due to write flag fail");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetApplicationInfo due to write userId fail");
-        return false;
-    }
-
-    if (!GetParcelableInfo<ApplicationInfo>(IBundleMgr::Message::GET_APPLICATION_INFO, data, appInfo)) {
-        APP_LOGE("fail to GetApplicationInfo from server");
-        return false;
-    }
-    return true;
-}
-
-bool BundleMgrProxy::GetApplicationInfo(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -147,7 +112,7 @@ bool BundleMgrProxy::GetApplicationInfo(
         return false;
     }
 
-    if (!GetParcelableInfo<ApplicationInfo>(IBundleMgr::Message::GET_APPLICATION_INFO_WITH_INT_FLAGS, data, appInfo)) {
+    if (!GetParcelableInfo<ApplicationInfo>(IBundleMgr::Message::GET_APPLICATION_INFO, data, appInfo)) {
         APP_LOGE("fail to GetApplicationInfo from server");
         return false;
     }

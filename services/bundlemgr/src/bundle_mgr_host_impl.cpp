@@ -43,12 +43,6 @@
 namespace OHOS {
 namespace AppExecFwk {
 bool BundleMgrHostImpl::GetApplicationInfo(
-    const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
-{
-    return GetApplicationInfo(appName, static_cast<int32_t>(flag), userId, appInfo);
-}
-
-bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
 {
     APP_LOGD("start GetApplicationInfo, bundleName : %{public}s, flags : %{public}d, userId : %{public}d",
