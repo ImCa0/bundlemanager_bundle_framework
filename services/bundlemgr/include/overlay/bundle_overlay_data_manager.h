@@ -51,7 +51,7 @@ public:
 
     bool GetOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
 
-    void EnableOverlayBundle(const std::string &bundleName);
+    bool QueryOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
 
     ErrCode SaveInternalOverlayModuleState(const OverlayModuleInfo &overlayModuleInfo,
         InnerBundleInfo &innerBundleInfo);
