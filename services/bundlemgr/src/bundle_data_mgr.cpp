@@ -4040,20 +4040,6 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
 }
 #endif
 
-bool BundleDataMgr::QueryAllDeviceIds(std::vector<std::string> &deviceIds)
-{
-#ifdef DEVICE_MANAGER_ENABLE
-    auto deviceManager = DelayedSingleton<BundleMgrService>::GetInstance()->GetDeviceManager();
-    if (deviceManager == nullptr) {
-        APP_LOGE("deviceManager is nullptr");
-        return false;
-    }
-    return deviceManager->GetAllDeviceList(deviceIds);
-#else
-    return true;
-#endif
-}
-
 const std::vector<PreInstallBundleInfo>& BundleDataMgr::GetAllPreInstallBundleInfos()
 {
     std::lock_guard<std::mutex> lock(preInstallInfoMutex_);
@@ -4440,6 +4426,19 @@ bool BundleDataMgr::GetOverlayInnerBundleInfo(const std::string &bundleName, Inn
     std::lock_guard<std::mutex> lock(overlayMutex_);
     if (bundleInfos_.find(bundleName) != bundleInfos_.end()) {
         bundleInfos_.at(bundleName).SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+        info = bundleInfos_.at(bundleName);
+        return true;
+    }
+
+    APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
+    return false;
+}
+
+bool BundleDataMgr::QueryOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
+{
+    APP_LOGI("start to query overlay innerBundleInfo");
+    std::lock_guard<std::mutex> lock(overlayMutex_);
+    if (bundleInfos_.find(bundleName) != bundleInfos_.end()) {
         info = bundleInfos_.at(bundleName);
         return true;
     }
