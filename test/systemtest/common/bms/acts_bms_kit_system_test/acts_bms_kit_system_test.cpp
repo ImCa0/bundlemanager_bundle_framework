@@ -60,8 +60,6 @@ const std::string DEFAULT_APP_BUNDLE_NAME = "com.test.defaultApp";
 const std::string DEFAULT_APP_MODULE_NAME = "module01";
 const std::string DEFAULT_APP_VIDEO = "VIDEO";
 const std::string DEVICE_ID = "deviceID";
-const std::string PROXY_DATA_SYSTEM_BUNDLE = "com.test.proxyDataSystem";
-const std::string PROXY_DATA_SYSTEM_BUNDLE = "com.test.proxyDataNormal";
 const int COMPATIBLEVERSION = 3;
 const int TARGETVERSION = 3;
 const int32_t USERID = 100;
@@ -6313,35 +6311,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetPermissionDef_0200, Function | SmallTest | Lev
     int32_t ret = bundleMgrProxy->GetPermissionDef(permissionName, permissionDef);
     EXPECT_EQ(permissionDef.permissionName, permissionName);
     EXPECT_NE(ret, ERR_OK);
-}
-
-/**
- * @tc.number: GetUdidByNetworkId_0100
- * @tc.name: test GetUdidByNetworkId proxy
- * @tc.desc: 1.system run normally
- *           2.get udid info failed by empty networkid
- */
-HWTEST_F(ActsBmsKitSystemTest, GetUdidByNetworkId_0100, Function | SmallTest | Level1)
-{
-    std::cout << "START GetUdidByNetworkId_0100" << std::endl;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
-    CommonTool commonTool;
-    std::string installResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(installResult, "Success") << "install fail!";
-
-    std::string udid;
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    bundleMgrProxy->GetUdidByNetworkId("", udid);
-    EXPECT_EQ(udid, "");
-
-    resvec.clear();
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetUdidByNetworkId_0100" << std::endl;
 }
 
 /**

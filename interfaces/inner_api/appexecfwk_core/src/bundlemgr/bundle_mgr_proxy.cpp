@@ -2864,27 +2864,6 @@ std::string BundleMgrProxy::GetIconById(
     return reply.ReadString();
 }
 
-int32_t BundleMgrProxy::GetUdidByNetworkId(const std::string &networkId, std::string &udid)
-{
-    APP_LOGD("begin to GetUdidByNetworkId.");
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetUdidByNetworkId due to write InterfaceToken fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteString(networkId)) {
-        APP_LOGE("fail to GetUdidByNetworkId due to write bundleName fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    MessageParcel reply;
-    if (!SendTransactCmd(IBundleMgr::Message::GET_UDID_BY_NETWORK_ID, data, reply)) {
-        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
-    }
-    udid = reply.ReadString();
-    return NO_ERROR;
-}
-
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 sptr<IDefaultApp> BundleMgrProxy::GetDefaultAppProxy()
 {
@@ -3363,7 +3342,7 @@ ErrCode BundleMgrProxy::GetSharedDependencies(const std::string &bundleName, con
     return GetParcelableInfosWithErrCode<Dependency>(IBundleMgr::Message::GET_SHARED_DEPENDENCIES, data, dependencies);
 }
 
-ErrCode BundleMgrProxy::GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
+ErrCode BundleMgrProxy::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
     std::vector<ProxyData> &proxyDatas)
 {
     APP_LOGD("begin to GetProxyDatas");
@@ -3389,7 +3368,7 @@ ErrCode BundleMgrProxy::GetProxyDatas(const std::string &bundleName, const std::
     return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_PROXY_DATA_INFOS, data, proxyDatas);
 }
 
-ErrCode BundleMgrProxy::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
+ErrCode BundleMgrProxy::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas)
 {
     APP_LOGD("begin to GetAllProxyDatas");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);

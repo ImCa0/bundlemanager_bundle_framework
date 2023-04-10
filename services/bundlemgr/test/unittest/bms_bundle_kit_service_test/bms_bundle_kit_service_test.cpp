@@ -24,7 +24,6 @@
 #include "ability_manager_client.h"
 #include "ability_info.h"
 #include "app_provision_info.h"
-#include "bms_device_manager.h"
 #include "bundle_data_mgr.h"
 #include "bundle_info.h"
 #include "bundle_permission_mgr.h"
@@ -180,6 +179,7 @@ const std::string TYPE_001 = "type001";
 const std::string TYPE_002 = "type002";
 const std::string TYPE_IMG_REGEX = "img/*";
 const std::string TYPE_IMG_JPEG = "img/jpeg";
+const std::string TYPE_WILDCARD = "*/*";
 const std::string SCHEME_SEPARATOR = "://";
 const std::string PORT_SEPARATOR = ":";
 const std::string PATH_SEPARATOR = "/";
@@ -5727,6 +5727,33 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_UriWithParam_001, Function | SmallT
 
 /**
  * @tc.number: skill match rules
+ * @tc.name: special type test.
+ * @tc.desc: when want set type = Constants::TYPE_ONLY_MATCH_WILDCARD, only match wildcard.
+ */
+HWTEST_F(BmsBundleKitServiceTest, SkillMatch_TYPE_WILDCARD_001, Function | SmallTest | Level1)
+{
+    struct Skill skill;
+    skill.actions.emplace_back(ACTION_001);
+    SkillUri skillUri;
+    skillUri.type = TYPE_WILDCARD;
+    skill.uris.emplace_back(skillUri);
+    // success testCase
+    Want want;
+    want.SetType(Constants::TYPE_ONLY_MATCH_WILDCARD);
+    bool ret = skill.Match(want);
+    EXPECT_EQ(true, ret);
+    // failed testCase
+    skill.uris[0].type = TYPE_IMG_REGEX;
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+
+    skill.uris[0].type = TYPE_IMG_JPEG;
+    ret = skill.Match(want);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.number: skill match rules
  * @tc.name: action match test
  * @tc.desc: "action.system.home" is equal to "ohos.want.action.home"
  */
@@ -6332,24 +6359,6 @@ HWTEST_F(BmsBundleKitServiceTest, SeriviceStatusCallback_001, Function | SmallTe
 }
 
 /**
- * @tc.number: SeriviceStatusCallback_002
- * @tc.name: OnBundleAdded
- * @tc.desc: 1.Test StatusCallbackProxy
- */
-HWTEST_F(BmsBundleKitServiceTest, SeriviceStatusCallback_002, Function | SmallTest | Level1)
-{
-    sptr<ISystemAbilityManager> systemAbilityManager =
-        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-    APP_LOGI("get proxy success.");
-    auto proxy = iface_cast<BundleStatusCallbackProxy>(remoteObject);
-    std::string bundleName = "com.example.bundlekit.test";
-    int32_t userId = 100;
-    proxy->OnBundleAdded(bundleName, userId);
-    EXPECT_EQ(bundleName, "com.example.bundlekit.test");
-}
-
-/**
  * @tc.number: SeriviceStatusCallback_003
  * @tc.name: OnBundleUpdated
  * @tc.desc: 1.Test StatusCallbackProxy
@@ -6361,10 +6370,11 @@ HWTEST_F(BmsBundleKitServiceTest, SeriviceStatusCallback_003, Function | SmallTe
     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     APP_LOGI("get proxy success.");
     auto proxy = iface_cast<BundleStatusCallbackProxy>(remoteObject);
-    std::string bundleName = "com.example.bundlekit.test";
+    std::string bundleName = BUNDLE_NAME_TEST;
     int32_t userId = 100;
+    proxy->OnBundleAdded(bundleName, userId);
     proxy->OnBundleUpdated(bundleName, userId);
-    EXPECT_EQ(bundleName, "com.example.bundlekit.test");
+    EXPECT_EQ(bundleName, BUNDLE_NAME_TEST);
     EXPECT_EQ(userId, 100);
 }
 
@@ -6380,10 +6390,10 @@ HWTEST_F(BmsBundleKitServiceTest, SeriviceStatusCallback_004, Function | SmallTe
     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     APP_LOGI("get proxy success.");
     auto proxy = iface_cast<BundleStatusCallbackProxy>(remoteObject);
-    std::string bundleName = "com.example.bundlekit.test";
+    std::string bundleName = BUNDLE_NAME_TEST;
     int32_t userId = 100;
     proxy->OnBundleRemoved(bundleName, userId);
-    EXPECT_EQ(bundleName, "com.example.bundlekit.test");
+    EXPECT_EQ(bundleName, BUNDLE_NAME_TEST);
 }
 
 /**
@@ -7426,6 +7436,19 @@ HWTEST_F(BmsBundleKitServiceTest, AginTest_0009, Function | SmallTest | Level0)
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
+
+/**
+ * @tc.number: AgingTest_0010
+ * @tc.name: test Aging QueryBundleStatsInfoByInterval
+ * @tc.desc: QueryBundleStatsInfoByInterval is true
+ */
+HWTEST_F(BmsBundleKitServiceTest, AgingTest_0010, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    std::vector<DeviceUsageStats::BundleActivePackageStats> results;
+    bool res = bundleAgingMgr.QueryBundleStatsInfoByInterval(results);
+    EXPECT_FALSE(res);
+}
 #endif
 
 /**
@@ -7686,6 +7709,7 @@ HWTEST_F(BmsBundleKitServiceTest, BundleStreamInstallerHostImplInit_0100, Functi
     sptr<IStatusReceiver> statusReceiver;
     bool res = impl.Init(installParam, statusReceiver);
     EXPECT_TRUE(res);
+    impl.UnInit();
 }
 
 /**
@@ -7744,35 +7768,6 @@ HWTEST_F(BmsBundleKitServiceTest, Install_0100, Function | SmallTest | Level0)
     int32_t installedUid = 100;
     BundleStreamInstallerHostImpl impl(installerId, installedUid);
     bool res = impl.Install();
-    EXPECT_FALSE(res);
-}
-
-/**
- * @tc.number: GetAllDeviceList_0100
- * @tc.name: test GetAllDeviceList
- * @tc.desc: GetAllDeviceList is success
- */
-HWTEST_F(BmsBundleKitServiceTest, GetAllDeviceList_0100, Function | SmallTest | Level0)
-{
-    BmsDeviceManager deviceManager;
-    std::string deviceId = "100";
-    std::vector<std::string> deviceIds;
-    deviceIds.push_back(deviceId);
-    bool res = deviceManager.GetAllDeviceList(deviceIds);
-    EXPECT_TRUE(res);
-}
-
-/**
- * @tc.number: GetUdidByNetworkId_0100
- * @tc.name: test GetUdidByNetworkId
- * @tc.desc: GetUdidByNetworkId is false
- */
-HWTEST_F(BmsBundleKitServiceTest, GetUdidByNetworkId_0100, Function | SmallTest | Level0)
-{
-    BmsDeviceManager deviceManager;
-    std::string netWorkId = "100";
-    std::string uid = "100";
-    bool res = deviceManager.GetUdidByNetworkId(netWorkId, uid);
     EXPECT_FALSE(res);
 }
 
@@ -7985,15 +7980,11 @@ HWTEST_F(BmsBundleKitServiceTest, Hidump_0006, Function | SmallTest | Level0)
     HidumpParam hidumpParam;
     hidumpParam.hidumpFlag = HidumpFlag::GET_DEVICEID;
     std::string result = "";
-    auto res1 = dumpHelper.ProcessDump(hidumpParam, result);
-    EXPECT_EQ(res1, ERR_APPEXECFWK_HIDUMP_SERVICE_ERROR);
-
     std::string arg = "-device";
     std::vector<std::string> args;
     args.push_back(arg);
-    result.clear();
-    auto res2 = bundleMgrService_->Hidump(args, result);
-    EXPECT_TRUE(res2);
+    auto res = bundleMgrService_->Hidump(args, result);
+    EXPECT_TRUE(res);
 }
 
 /**
@@ -8884,7 +8875,7 @@ HWTEST_F(BmsBundleKitServiceTest, FormInfoBranchCover_0001, Function | SmallTest
     extensionAbilityInfo.bundleName = "bundleName";
     extensionAbilityInfo.moduleName = "moduleName";
     extensionAbilityInfo.name = "name";
-    
+
     ExtensionFormInfo extensionFormInfo;
     extensionFormInfo.description = "description";
     extensionFormInfo.formConfigAbility = "formConfigAbility";
@@ -8951,10 +8942,8 @@ HWTEST_F(BmsBundleKitServiceTest, SelfClean_0100, Function | SmallTest | Level0)
 
     int32_t systemAbilityId = 0;
     const std::string deviceId = "";
-    bundleMgrService->deviceManager_ = nullptr;
     bundleMgrService->OnRemoveSystemAbility(systemAbilityId, deviceId);
 
-    bundleMgrService->deviceManager_ = std::make_shared<BmsDeviceManager>();
     bundleMgrService->OnRemoveSystemAbility(systemAbilityId, deviceId);
 }
 

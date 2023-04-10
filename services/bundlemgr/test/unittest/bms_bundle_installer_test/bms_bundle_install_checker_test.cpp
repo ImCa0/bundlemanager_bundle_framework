@@ -1265,8 +1265,9 @@ HWTEST_F(BmsBundleInstallCheckerTest, BaseBundleInstaller_0001, Function | Small
 */
 HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyData_0001, Function | SmallTest | Level0)
 {
+    BundleInstallChecker bundleInstallChecker;
     InnerBundleInfo info;
-    ErrCode ret = BundleInstallChecker::CheckProxyDatas(info);
+    ErrCode ret = bundleInstallChecker.CheckProxyDatas(info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED);
 }
 } // OHOS

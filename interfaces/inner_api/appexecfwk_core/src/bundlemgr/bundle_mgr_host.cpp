@@ -195,7 +195,6 @@ void BundleMgrHost::init()
     funcMap_.emplace(IBundleMgr::Message::GET_SANDBOX_MODULE_INFO, &BundleMgrHost::HandleGetSandboxHapModuleInfo);
     funcMap_.emplace(IBundleMgr::Message::GET_MEDIA_DATA, &BundleMgrHost::HandleGetMediaData);
     funcMap_.emplace(IBundleMgr::Message::GET_QUICK_FIX_MANAGER_PROXY, &BundleMgrHost::HandleGetQuickFixManagerProxy);
-    funcMap_.emplace(IBundleMgr::Message::GET_UDID_BY_NETWORK_ID, &BundleMgrHost::HandleGetUdidByNetworkId);
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     funcMap_.emplace(IBundleMgr::Message::GET_APP_CONTROL_PROXY, &BundleMgrHost::HandleGetAppControlProxy);
 #endif
@@ -2052,24 +2051,6 @@ ErrCode BundleMgrHost::HandleGetIconById(MessageParcel &data, MessageParcel &rep
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetUdidByNetworkId(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string networkId = data.ReadString();
-    if (networkId.empty()) {
-        return ERR_INVALID_VALUE;
-    }
-    std::string udid;
-    int32_t ret = GetUdidByNetworkId(networkId, udid);
-    if (ret == ERR_OK) {
-        if (!reply.WriteString(udid)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ret;
-}
-
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 ErrCode BundleMgrHost::HandleGetDefaultAppProxy(MessageParcel &data, MessageParcel &reply)
 {
@@ -2586,11 +2567,11 @@ ErrCode BundleMgrHost::HandleGetProxyDataInfos(MessageParcel &data, MessageParce
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetAllProxyDatas(MessageParcel &data, MessageParcel &reply)
+ErrCode BundleMgrHost::HandleGetAllProxyDataInfos(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<ProxyData> proxyDatas;
-    ErrCode ret = GetAllProxyDatas(proxyDatas);
+    ErrCode ret = GetAllProxyDataInfos(proxyDatas);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleGetProxyDatas write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
