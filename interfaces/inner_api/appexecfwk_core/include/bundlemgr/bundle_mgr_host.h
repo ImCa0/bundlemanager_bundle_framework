@@ -641,9 +641,9 @@ private:
 
     ErrCode HandleGetSharedDependencies(MessageParcel &data, MessageParcel &reply);
 
-    ErrCode HandleGetProxyDatas(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetProxyDataInfos(MessageParcel &data, MessageParcel &reply);
 
-    ErrCode HandleGetAllProxyDatas(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetAllProxyDataInfos(MessageParcel &data, MessageParcel &reply);
 
 private:
     /**

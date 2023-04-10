@@ -60,6 +60,8 @@ const std::string DEFAULT_APP_BUNDLE_NAME = "com.test.defaultApp";
 const std::string DEFAULT_APP_MODULE_NAME = "module01";
 const std::string DEFAULT_APP_VIDEO = "VIDEO";
 const std::string DEVICE_ID = "deviceID";
+const std::string PROXY_DATA_SYSTEM_BUNDLE = "com.test.proxyDataSystem";
+const std::string PROXY_DATA_SYSTEM_BUNDLE = "com.test.proxyDataNormal";
 const int COMPATIBLEVERSION = 3;
 const int TARGETVERSION = 3;
 const int32_t USERID = 100;
@@ -7832,6 +7834,5 @@ HWTEST_F(ActsBmsKitSystemTest, GetSharedBundleInfo_0100, Function | SmallTest | 
         BASE_BUNDLE_NAME, BASE_MODULE_NAME, sharedBundles);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -3739,7 +3739,7 @@ std::vector<uint32_t> InnerBundleInfo::GetAllHspVersion() const
 {
     std::vector<uint32_t> versionCodes;
     for (const auto &[moduleName, modules] : innerSharedModuleInfos_) {
-        for (const auto &module : modules) {
+    for (const auto &module : modules) {
             if (std::find(versionCodes.begin(), versionCodes.end(), module.versionCode) == versionCodes.end()) {
                 versionCodes.emplace_back(module.versionCode);
             }
@@ -3765,7 +3765,7 @@ void InnerBundleInfo::DeleteHspModuleByVersion(int32_t versionCode)
     }
 }
 
-ErrCode InnerBundleInfo::GetProxyDatas(
+ErrCode InnerBundleInfo::GetProxyDataInfos(
     const std::string &moduleName, std::vector<ProxyData> proxyDatas) const
 {
     if (moduleName == Constants::EMPTY_STRING) {
@@ -3788,7 +3788,7 @@ ErrCode InnerBundleInfo::GetProxyDatas(
     return ERR_OK;
 }
 
-void InnerBundleInfo::GetAllProxyDatas(std::vector<ProxyData> proxyDatas) const
+void InnerBundleInfo::GetAllProxyDataInfos(std::vector<ProxyData> proxyDatas) const
 {
     for (const auto &innerModuleInfo : innerModuleInfos_) {
         proxyDatas.insert(

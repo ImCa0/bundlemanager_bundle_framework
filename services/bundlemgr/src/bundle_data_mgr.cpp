@@ -4667,7 +4667,7 @@ bool BundleDataMgr::IsPreInstallApp(const std::string &bundleName)
     return item->second.IsPreInstallApp();
 }
 
-ErrCode BundleDataMgr::GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
+ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
     std::vector<ProxyData> &proxyDatas) const
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
@@ -4677,10 +4677,10 @@ ErrCode BundleDataMgr::GetProxyDatas(const std::string &bundleName, const std::s
             bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-    return item->second.GetProxyDatas(moduleName, proxyDatas);
+    return item->second.GetProxyDataInfos(moduleName, proxyDatas);
 }
 
-ErrCode BundleDataMgr::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas) const
+ErrCode BundleDataMgr::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas) const
 {
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     for (const auto &info : bundleInfos_) {

@@ -2639,7 +2639,7 @@ bool BundleMgrHostImpl::IsPreInstallApp(const std::string &bundleName)
     return dataMgr->IsPreInstallApp(bundleName);
 }
 
-ErrCode BundleMgrHostImpl::GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
+ErrCode BundleMgrHostImpl::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
     std::vector<ProxyData> &proxyDatas)
 {
     auto dataMgr = GetDataMgrFromService();
@@ -2650,14 +2650,14 @@ ErrCode BundleMgrHostImpl::GetProxyDatas(const std::string &bundleName, const st
     return dataMgr->GetProxyDatas(bundleName, moduleName, proxyDatas);
 }
 
-ErrCode BundleMgrHostImpl::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
+ErrCode BundleMgrHostImpl::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    return dataMgr->GetAllProxyDatas(proxyDatas);
+    return dataMgr->GetAllProxyDataInfos(proxyDatas);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

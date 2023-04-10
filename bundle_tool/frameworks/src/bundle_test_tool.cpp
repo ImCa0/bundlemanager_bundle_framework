@@ -588,6 +588,7 @@ ErrCode BundleTestTool::CreateCommandMap()
         {"getBundleStats", std::bind(&BundleTestTool::RunAsGetBundleStats, this)},
         {"getAppProvisionInfo", std::bind(&BundleTestTool::RunAsGetAppProvisionInfo, this)},
         {"eventCB", std::bind(&BundleTestTool::HandleBundleEventCallback, this)},
+        {"getProxyDatas", std::bind(&BundleTestTool::RunAsGetProxyDatas, this)},
     };
 
     return OHOS::ERR_OK;
@@ -2758,6 +2759,47 @@ ErrCode BundleTestTool::GetAppProvisionInfo(const std::string &bundleName,
         msg += "}\n";
     }
     return ret;
+}
+
+ErrCode BundleTestTool::RunAsGetProxyDatas()
+{
+    std::string bundleName;
+    std::string moduleName;
+    int counter = 0;
+    int result = OHOS::ERR_OK;
+    while (true) {
+        counter++;
+        int32_t option = getopt_long(argc_, argv_, SHORT_OPTIONS.c_str(), LONG_OPTIONS, nullptr);
+        if (optind < 0 || optind > argc_) {
+            return OHOS::ERR_INVALID_VALUE;
+        }
+        APP_LOGD("option: %{public}d, optopt: %{public}d, optind: %{public}d, argv_[optind - 1]:%{public}s", option,
+            optopt, optind, argv_[optind - 1]);
+        if (option == -1 || option == '?') {
+            result = !CheckRemovableErrorOption(option, counter, commandName)? OHOS::ERR_INVALID_VALUE : result;
+            break;
+        }
+        result = !CheckRemovableCorrectOption(option, commandName, isRemovable, name)
+            ? OHOS::ERR_INVALID_VALUE : result;
+        moduleName = option == 'm' ? name : moduleName;
+        bundleName = option == 'n' ? name : bundleName;
+    }
+    if (result == OHOS::ERR_OK) {
+        if (resultReceiver_ == "" && (bundleName.size() == 0 || moduleName.size() == 0)) {
+            APP_LOGD("'bundle_test_tool setrm' with not enough option.");
+            resultReceiver_.append(HELP_MSG_NO_REMOVABLE_OPTION);
+            result = OHOS::ERR_INVALID_VALUE;
+        }
+    }
+    if (result != OHOS::ERR_OK) {
+        resultReceiver_.append(HELP_MSG_SET);
+    } else {
+        bool setResult = false;
+        setResult = SetIsRemovableOperation(bundleName, moduleName, isRemovable);
+        APP_LOGD("'bundle_test_tool setrm' isRemovable is %{public}d", isRemovable);
+        resultReceiver_ = setResult ? STRING_SET_REMOVABLE_OK : STRING_SET_REMOVABLE_NG;
+    }
+    return result;
 }
 
 bool BundleTestTool::ParseEventCallbackOptions(bool &onlyUnregister, int32_t &uid)

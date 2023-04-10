@@ -3386,12 +3386,7 @@ ErrCode BundleMgrProxy::GetProxyDatas(const std::string &bundleName, const std::
         APP_LOGE("fail to GetProxyDatas due to write moduleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_PROXY_DATAS, data, proxyDatas);
-}
-
-ErrCode BundleMgrProxy::GetProxyDatas(const std::string &bundleName, std::vector<ProxyData> &proxyDatas)
-{
-    return GetProxyDatas(bundleName, Constants::EMPTY_STRING, proxyDatas);
+    return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_PROXY_DATA_INFOS, data, proxyDatas);
 }
 
 ErrCode BundleMgrProxy::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
@@ -3403,7 +3398,7 @@ ErrCode BundleMgrProxy::GetAllProxyDatas(std::vector<ProxyData> &proxyDatas)
         APP_LOGE("fail to GetAllProxyDatas due to write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_ALL_PROXY_DATAS, data, proxyDatas);
+    return GetParcelableInfosWithErrCode<ProxyData>(IBundleMgr::Message::GET_ALL_PROXY_DATA_INFOS, data, proxyDatas);
 }
 
 template<typename T>

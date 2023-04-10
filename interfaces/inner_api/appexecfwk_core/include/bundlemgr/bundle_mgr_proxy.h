@@ -811,10 +811,10 @@ public:
 
     virtual ErrCode GetAllProxyDatas(std::vector<ProxyData> &proxyDatas) override;
 
-    virtual ErrCode GetProxyDatas(const std::string &bundleName, const std::string &moduleName,
+    virtual ErrCode GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
         std::vector<ProxyData> &proxyDatas) override;
 
-    virtual ErrCode GetProxyDatas(const std::string &bundleName, std::vector<ProxyData> &proxyDatas) override;
+    virtual ErrCode GetProxyDataInfos(const std::string &bundleName, std::vector<ProxyData> &proxyDatas) override;
 
 private:
     /**
