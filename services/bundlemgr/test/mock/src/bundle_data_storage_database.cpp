@@ -24,7 +24,7 @@
 using namespace OHOS::DistributedKv;
 
 namespace OHOS {
-static std::map<std::string, InnerBundleInfo> INNER_BUNDLE_INFOS;
+static std::map<std::string, AppExecFwk::InnerBundleInfo> INNER_BUNDLE_INFOS;
 namespace AppExecFwk {
 BundleDataStorageDatabase::BundleDataStorageDatabase()
 {
