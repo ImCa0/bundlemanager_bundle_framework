@@ -61,6 +61,10 @@ struct InstallParam : public Parcelable {
     bool isAgingUninstall = false;
     // shared bundle directory paths
     std::vector<std::string> sharedBundleDirPaths;
+    // status of install bundle permission
+    uint8_t installBundlePermissionStatus = Constants::NOT_VERIFIED_PERMISSION_STATUS;
+    // status of install enterprise bundle permission
+    uint8_t installEnterpriseBundlePermissionStatus = Constants::NOT_VERIFIED_PERMISSION_STATUS;
 
     // the parcel object function is not const.
     bool ReadFromParcel(Parcel &parcel);

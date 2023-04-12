@@ -21,6 +21,8 @@
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
+#include "app_provision_info.h"
+#include "app_provision_info_manager.h"
 #include "bundle_constants.h"
 #include "bundle_memory_guard.h"
 #include "bundle_permission_mgr.h"
@@ -393,11 +395,25 @@ bool BundleInstallerHost::Uninstall(
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
-        APP_LOGE("uninstall permission denied");
-        statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
+    AppProvisionInfo newProvisionInfo;
+    if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(bundleName, newProvisionInfo)) {
+        APP_LOGE("bundleName:%{public}s GetAppProvisionInfo failed.", bundleName.c_str());
         return false;
     }
+    if (newProvisionInfo.appDistributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE) {
+        if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+            APP_LOGE("uninstall enterprise bundle permission denied");
+            statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
+            return false;
+        }
+    } else {
+        if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+            APP_LOGE("uninstall permission denied");
+            statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
+            return false;
+        }
+    }
+    
     manager_->CreateUninstallTask(bundleName, CheckInstallParam(installParam), statusReceiver);
     return true;
 }
@@ -542,7 +558,20 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return nullptr;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+    InstallParam installParam2 = installParam;
+    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+        installParam2.installBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
+    } else {
+        installParam2.installBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
+    }
+    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+        installParam2.installEnterpriseBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
+    } else {
+        installParam2.installEnterpriseBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
+    }
+    uint8_t count = installParam2.installBundlePermissionStatus 
+        + installParam2.installEnterpriseBundlePermissionStatus;
+    if (count == Constants::NONE_OF_THEM_HAVE_PERMISSION_STATUS) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return nullptr;
@@ -555,7 +584,7 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return nullptr;
     }
-    bool res = streamInstaller->Init(installParam, statusReceiver);
+    bool res = streamInstaller->Init(installParam2, statusReceiver);
     if (!res) {
         APP_LOGE("stream installer init failed");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");

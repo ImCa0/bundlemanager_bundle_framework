@@ -157,6 +157,7 @@ constexpr const char* FOUNDATION_PROCESS_NAME = "foundation";
 
 // permissions
 constexpr const char* PERMISSION_INSTALL_BUNDLE = "ohos.permission.INSTALL_BUNDLE";
+constexpr const char* PERMISSION_INSTALL_ENTERPRISE_BUNDLE = "ohos.permission.INSTALL_ENTERPRISE_BUNDLE";
 constexpr const char* PERMISSION_GET_BUNDLE_INFO = "ohos.permission.GET_BUNDLE_INFO";
 constexpr const char* PERMISSION_GET_BUNDLE_INFO_PRIVILEGED = "ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
 constexpr const char* PERMISSION_CHANGE_ABILITY_ENABLED_STATE = "ohos.permission.CHANGE_ABILITY_ENABLED_STATE";
@@ -198,6 +199,15 @@ constexpr uint8_t MAX_JSON_ELEMENT_LENGTH = 255;
 constexpr uint16_t MAX_JSON_ARRAY_LENGTH = 512;
 // max number of haps under one direction
 constexpr uint8_t MAX_HAP_NUMBER = 128;
+
+// unchecked permission status
+constexpr uint8_t NOT_VERIFIED_PERMISSION_STATUS = 0;
+// have permission status
+constexpr uint8_t HAVE_PERMISSION_STATUS = 1;
+// not have permission status
+constexpr uint8_t NON_HAVE_PERMISSION_STATUS = 2;
+// none of them have permission status
+constexpr uint8_t NONE_OF_THEM_HAVE_PERMISSION_STATUS = 4;
 
 // distributed database
 constexpr const char* APP_ID = "bundle_manager_service";

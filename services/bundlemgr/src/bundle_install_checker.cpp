@@ -220,6 +220,30 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     return ERR_OK;
 }
 
+bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installParam,
+    std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+{
+    uint8_t installBundlestatus = installParam.installBundlePermissionStatus;
+    uint8_t installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
+    if (installBundlestatus == Constants::HAVE_PERMISSION_STATUS &&
+        installEnterpriseBundleStatus == Constants::HAVE_PERMISSION_STATUS) {
+        return false;
+    }
+    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
+        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE &&
+            installEnterpriseBundleStatus != Constants::HAVE_PERMISSION_STATUS) {
+            APP_LOGE("install enterprise bundle permission denied");
+            return true;
+        }else if (provisionInfo.distributionType  != Security::Verify::AppDistType::ENTERPRISE &&
+            installBundlestatus != Constants::HAVE_PERMISSION_STATUS) {
+            APP_LOGE("install permission denied");
+            return true;
+        }
+    }
+    return false;
+}
+
 ErrCode BundleInstallChecker::ParseHapFiles(
     const std::vector<std::string> &bundlePaths,
     const InstallCheckParam &checkParam,
