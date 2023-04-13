@@ -43,12 +43,6 @@
 namespace OHOS {
 namespace AppExecFwk {
 bool BundleMgrHostImpl::GetApplicationInfo(
-    const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
-{
-    return GetApplicationInfo(appName, static_cast<int32_t>(flag), userId, appInfo);
-}
-
-bool BundleMgrHostImpl::GetApplicationInfo(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
 {
     APP_LOGD("start GetApplicationInfo, bundleName : %{public}s, flags : %{public}d, userId : %{public}d",
@@ -93,12 +87,6 @@ ErrCode BundleMgrHostImpl::GetApplicationInfoV9(
 }
 
 bool BundleMgrHostImpl::GetApplicationInfos(
-    const ApplicationFlag flag, const int userId, std::vector<ApplicationInfo> &appInfos)
-{
-    return GetApplicationInfos(static_cast<int32_t>(flag), userId, appInfos);
-}
-
-bool BundleMgrHostImpl::GetApplicationInfos(
     int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos)
 {
     APP_LOGD("start GetApplicationInfos, flags : %{public}d, userId : %{public}d", flags, userId);
@@ -138,12 +126,6 @@ ErrCode BundleMgrHostImpl::GetApplicationInfosV9(
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetApplicationInfosV9(flags, userId, appInfos);
-}
-
-bool BundleMgrHostImpl::GetBundleInfo(
-    const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo, int32_t userId)
-{
-    return GetBundleInfo(bundleName, static_cast<int32_t>(flag), bundleInfo, userId);
 }
 
 bool BundleMgrHostImpl::GetBundleInfo(
@@ -243,12 +225,6 @@ ErrCode BundleMgrHostImpl::GetDependentBundleInfo(const std::string &sharedBundl
 }
 
 ErrCode BundleMgrHostImpl::GetBundlePackInfo(
-    const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo, int32_t userId)
-{
-    return GetBundlePackInfo(bundleName, static_cast<int32_t>(flag), bundlePackInfo, userId);
-}
-
-ErrCode BundleMgrHostImpl::GetBundlePackInfo(
     const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId)
 {
     // check permission
@@ -288,11 +264,6 @@ bool BundleMgrHostImpl::GetBundleUserInfos(
         return false;
     }
     return dataMgr->GetInnerBundleUserInfos(bundleName, innerBundleUserInfos);
-}
-
-bool BundleMgrHostImpl::GetBundleInfos(const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId)
-{
-    return GetBundleInfos(static_cast<int32_t>(flag), bundleInfos, userId);
 }
 
 bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId)

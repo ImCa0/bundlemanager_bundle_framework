@@ -44,17 +44,6 @@ public:
     /**
      * @brief Obtains the ApplicationInfo based on a given bundle name.
      * @param appName Indicates the application bundle name to be queried.
-     * @param flag Indicates the flag used to specify information contained
-     *             in the ApplicationInfo object that will be returned.
-     * @param userId Indicates the user ID.
-     * @param appInfo Indicates the obtained ApplicationInfo object.
-     * @return Returns true if the application is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetApplicationInfo(
-        const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo) override;
-    /**
-     * @brief Obtains the ApplicationInfo based on a given bundle name.
-     * @param appName Indicates the application bundle name to be queried.
      * @param flags Indicates the flag used to specify information contained
      *             in the ApplicationInfo object that will be returned.
      * @param userId Indicates the user ID.
@@ -76,16 +65,6 @@ public:
         const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo) override;
     /**
      * @brief Obtains information about all installed applications of a specified user.
-     * @param flag Indicates the flag used to specify information contained
-     *             in the ApplicationInfo objects that will be returned.
-     * @param userId Indicates the user ID.
-     * @param appInfos Indicates all of the obtained ApplicationInfo objects.
-     * @return Returns true if the applications is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetApplicationInfos(
-        const ApplicationFlag flag, const int userId, std::vector<ApplicationInfo> &appInfos) override;
-    /**
-     * @brief Obtains information about all installed applications of a specified user.
      * @param flags Indicates the flag used to specify information contained
      *             in the ApplicationInfo objects that will be returned.
      * @param userId Indicates the user ID.
@@ -104,16 +83,6 @@ public:
      */
     virtual ErrCode GetApplicationInfosV9(
         int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos) override;
-    /**
-     * @brief Obtains the BundleInfo based on a given bundle name.
-     * @param bundleName Indicates the application bundle name to be queried.
-     * @param flag Indicates the information contained in the BundleInfo object to be returned.
-     * @param bundleInfo Indicates the obtained BundleInfo object.
-     * @param userId Indicates the user ID.
-     * @return Returns true if the BundleInfo is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetBundleInfo(const std::string &bundleName,
-        const BundleFlag flag, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
      * @brief Obtains the BundleInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
@@ -156,29 +125,8 @@ public:
      * @param userId Indicates the user ID.
      * @return Returns ERR_OK if the BundlePackInfo is successfully obtained; returns other ErrCode otherwise.
      */
-    virtual ErrCode GetBundlePackInfo(const std::string &bundleName, const BundlePackFlag flag,
-        BundlePackInfo &bundlePackInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
-
-    /**
-     * @brief Obtains the BundlePackInfo based on a given bundle name.
-     * @param bundleName Indicates the application bundle name to be queried.
-     * @param flags Indicates the information contained in the BundleInfo object to be returned.
-     * @param BundlePackInfo Indicates the obtained BundlePackInfo object.
-     * @param userId Indicates the user ID.
-     * @return Returns ERR_OK if the BundlePackInfo is successfully obtained; returns other ErrCode otherwise.
-     */
     virtual ErrCode GetBundlePackInfo(const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
-
-    /**
-     * @brief Obtains BundleInfo of all bundles available in the system.
-     * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.
-     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
-     * @param userId Indicates the user ID.
-     * @return Returns true if the BundleInfos is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetBundleInfos(const BundleFlag flag,
-        std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
      * @brief Obtains BundleInfo of all bundles available in the system.
      * @param flags Indicates the flag used to specify information contained in the BundleInfo that will be returned.

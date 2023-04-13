@@ -65,7 +65,7 @@ bool BundleMgrProxyNative::GetBundleNameForUid(const int uid, std::string &bundl
 }
 
 bool BundleMgrProxyNative::GetApplicationInfo(
-    const std::string &appName, ApplicationFlag flag, int32_t userId, ApplicationInfo &appInfo)
+    const std::string &appName, int32_t flag, int32_t userId, ApplicationInfo &appInfo)
 {
     APP_LOGI("begin to GetApplicationInfo : %{private}s", appName.c_str());
     MessageParcel data;
@@ -78,7 +78,7 @@ bool BundleMgrProxyNative::GetApplicationInfo(
         APP_LOGE("fail to GetApplicationInfo due to write appName fail");
         return false;
     }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
+    if (!data.WriteInt32(flag)) {
         APP_LOGE("fail to GetApplicationInfo due to write flag fail");
         return false;
     }
