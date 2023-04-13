@@ -67,6 +67,8 @@ bool BundleMgrHostImpl::GetApplicationInfo(
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
+    APP_LOGD("test LOGD");
+    APP_LOGD("LOGD test");
     return dataMgr->GetApplicationInfo(appName, flags, userId, appInfo);
 }
 
