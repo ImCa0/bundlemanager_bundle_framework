@@ -7803,6 +7803,5 @@ HWTEST_F(ActsBmsKitSystemTest, GetSharedBundleInfo_0100, Function | SmallTest | 
         BASE_BUNDLE_NAME, BASE_MODULE_NAME, sharedBundles);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
-
 }  // namespace AppExecFwk
 }  // namespace OHOS

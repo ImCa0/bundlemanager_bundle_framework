@@ -1,0 +1,53 @@
+{
+    "module": {
+        "name": "module01",
+        "type": "entry",
+        "mainElement": "MainAbility",
+        "srcEntry": "./ets/Application/AbilityStage.ts",
+        "description": "$string:entry_desc",
+        "deviceTypes": [
+            "tablet",
+            "default",
+            "phone"
+        ],
+        "deliveryWithInstall": true,
+        "installationFree": false,
+        "pages": "$profile:main_pages",
+        "abilities": [
+            {
+                "name": "EntryAbility",
+                "srcEntrance": "./ets/entryability/EntryAbility.ts",
+                "description": "$string:EntryAbility_desc",
+                "icon": "$media:icon",
+                "label": "$string:EntryAbility_label",
+                "startWindowIcon": "$media:icon",
+                "startWindowBackground": "$color:start_window_background",
+                "visible": true,
+                "skills": [
+                  {
+                    "entities": [
+                      "entity.system.home"
+                    ],
+                    "actions": [
+                      "action.system.home"
+                    ]
+                  }
+                ]
+              }
+        ],
+        "proxyDatas": [
+            {
+              "uri": "datashareproxy: //com.example.dataproxy/whatever1",
+              "requiredReadPermission": "ohos.permission.PERMISSION1",
+              "requiredWritePermission": "ohos.permission.PERMISSION2",
+              "metadata": {"name": "name", "resource": "$profile:main_pages"}
+            },
+            {
+                "uri": "datashareproxy: //com.example.dataproxy/whatever2",
+                "requiredReadPermission": "ohos.permission.PERMISSION1",
+                "requiredWritePermission": "ohos.permission.PERMISSION2",
+                "metadata": {"name": "name", "resource": "$profile:main_pages"}
+            }
+        ]
+    }
+  }

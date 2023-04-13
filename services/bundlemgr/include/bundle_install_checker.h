@@ -126,7 +126,7 @@ public:
 
     AppProvisionInfo ConvertToAppProvisionInfo(const Security::Verify::ProvisionInfo &provisionInfo) const;
 
-    ErrCode CheckProxyDatas(const InnerBundleInfo &info) const;
+    ErrCode CheckProxyDatas(const InnerBundleInfo &innerBundleInfo) const;
 private:
 
     ErrCode ParseBundleInfo(
