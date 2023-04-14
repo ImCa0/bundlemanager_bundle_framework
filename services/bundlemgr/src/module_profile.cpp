@@ -30,7 +30,7 @@ namespace OHOS {
 namespace AppExecFwk {
 
 namespace Profile {
-thread_local int32_t parseResult;
+thread_local int32_t parseResult = ERR_OK;
 
 const std::set<std::string> MODULE_TYPE_SET = {
     "entry",
@@ -87,7 +87,8 @@ const std::vector<std::string> EXTENSION_TYPE_SET = {
     "preview",
     "print",
     "ui",
-    "push"
+    "push",
+    "driver"
 };
 
 const std::set<std::string> GRANT_MODE_SET = {
@@ -1870,8 +1871,8 @@ ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type)
 
 std::string ConvertToExtensionTypeName(ExtensionAbilityType type)
 {
-    for (auto index = 0; index < Profile::EXTENSION_TYPE_SET.size(); ++index) {
-        if (index == static_cast<int32_t>(type)) {
+    for (size_t index = 0; index < Profile::EXTENSION_TYPE_SET.size(); ++index) {
+        if (index == static_cast<size_t>(type)) {
             return Profile::EXTENSION_TYPE_SET[index];
         }
     }
