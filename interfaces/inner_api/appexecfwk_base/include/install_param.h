@@ -65,6 +65,8 @@ struct InstallParam : public Parcelable {
     uint8_t installBundlePermissionStatus = Constants::NOT_VERIFIED_PERMISSION_STATUS;
     // status of install enterprise bundle permission
     uint8_t installEnterpriseBundlePermissionStatus = Constants::NOT_VERIFIED_PERMISSION_STATUS;
+    // is shell token
+    bool isCallByShell = false;
     // Indicates the distribution type
     std::string specifiedDistributionType = "";
     // Indicates the additional Info

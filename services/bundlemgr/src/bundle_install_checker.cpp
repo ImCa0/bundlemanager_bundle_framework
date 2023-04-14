@@ -225,18 +225,23 @@ bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installPar
 {
     uint8_t installBundlestatus = installParam.installBundlePermissionStatus;
     uint8_t installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
+    bool isCallByShell = installParam.isCallByShell;
     if (installBundlestatus == Constants::HAVE_PERMISSION_STATUS &&
         installEnterpriseBundleStatus == Constants::HAVE_PERMISSION_STATUS) {
         return false;
     }
     for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE &&
-            installEnterpriseBundleStatus != Constants::HAVE_PERMISSION_STATUS) {
-            APP_LOGE("install enterprise bundle permission denied");
-            return true;
-        }else if (provisionInfo.distributionType  != Security::Verify::AppDistType::ENTERPRISE &&
-            installBundlestatus != Constants::HAVE_PERMISSION_STATUS) {
+        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
+            if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
+                APP_LOGE("install enterprise bundle permission denied");
+                return true;
+            }
+            if (!isCallByShell && installEnterpriseBundleStatus != Constants::HAVE_PERMISSION_STATUS) {
+                APP_LOGE("install enterprise bundle permission denied");
+                return true;
+            }
+        }else if (installBundlestatus != Constants::HAVE_PERMISSION_STATUS) {
             APP_LOGE("install permission denied");
             return true;
         }

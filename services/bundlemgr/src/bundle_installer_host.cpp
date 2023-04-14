@@ -559,19 +559,7 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
         return nullptr;
     }
     InstallParam installParam2 = installParam;
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
-        installParam2.installBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
-    } else {
-        installParam2.installBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
-    }
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
-        installParam2.installEnterpriseBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
-    } else {
-        installParam2.installEnterpriseBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
-    }
-    uint8_t count = installParam2.installBundlePermissionStatus 
-        + installParam2.installEnterpriseBundlePermissionStatus;
-    if (count == Constants::NONE_OF_THEM_HAVE_PERMISSION_STATUS) {
+    if (!vaildPermission(installParam, installParam2)) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return nullptr;
@@ -591,6 +579,29 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
         return nullptr;
     }
     return streamInstaller;
+}
+
+bool BundleInstallerHost::vaildPermission(const InstallParam &installParam, InstallParam &installParam2)
+{
+    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+        installParam2.installBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
+    } else {
+        installParam2.installBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
+    }
+    if (BundlePermissionMgr::IsNativeTokenType()) {
+        installParam2.isCallByShell = true;
+    }
+    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+        installParam2.installEnterpriseBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
+    } else {
+        installParam2.installEnterpriseBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
+    }
+    uint8_t count = installParam2.installBundlePermissionStatus 
+        + installParam2.installEnterpriseBundlePermissionStatus;
+    if (count == Constants::NONE_OF_THEM_HAVE_PERMISSION_STATUS) {
+        return false;
+    }
+    return true;
 }
 
 bool BundleInstallerHost::DestoryBundleStreamInstaller(uint32_t streamInstallerId)
