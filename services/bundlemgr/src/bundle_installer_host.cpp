@@ -596,7 +596,7 @@ bool BundleInstallerHost::vaildPermission(const InstallParam &installParam, Inst
     } else {
         installParam2.installEnterpriseBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
     }
-    uint8_t count = installParam2.installBundlePermissionStatus 
+    uint8_t count = installParam2.installBundlePermissionStatus
         + installParam2.installEnterpriseBundlePermissionStatus;
     if (count == Constants::NONE_OF_THEM_HAVE_PERMISSION_STATUS) {
         return false;

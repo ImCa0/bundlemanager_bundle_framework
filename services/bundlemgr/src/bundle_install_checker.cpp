@@ -241,7 +241,7 @@ bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installPar
                 APP_LOGE("install enterprise bundle permission denied");
                 return true;
             }
-        }else if (installBundlestatus != Constants::HAVE_PERMISSION_STATUS) {
+        } else if (installBundlestatus != Constants::HAVE_PERMISSION_STATUS) {
             APP_LOGE("install permission denied");
             return true;
         }
