@@ -39,6 +39,13 @@ enum class ModuleType {
     SHARED = 3
 };
 
+enum class ISOLATION_MODE {
+    ONLY_SUPPORT_ISOLATION = 0,
+    ONLY_SUPPORT_NOT_ISOLATION = 1,
+    ISOLATION_FIRST = 2,
+    NOT_ISOLATION_FIRST = 3
+};
+
 enum class AtomicServiceModuleType {
     NORMAL = 0,
     MAIN = 1,
@@ -122,6 +129,7 @@ struct HapModuleInfo : public Parcelable {
     bool isStageBasedModel = false;
     std::map<std::string, bool> isRemovable;
     ModuleType moduleType = ModuleType::UNKNOWN;
+    ISOLATION_MODE isolationMode = ISOLATION_MODE::NOT_ISOLATION_FIRST;
     std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<Metadata> metadata;
     std::vector<ProxyData> proxyDatas;

@@ -93,6 +93,7 @@ const std::string MODULE_PROCESS = "process";
 const std::string MODULE_SRC_ENTRANCE = "srcEntrance";
 const std::string MODULE_DEVICE_TYPES = "deviceTypes";
 const std::string MODULE_VIRTUAL_MACHINE = "virtualMachine";
+const std::string MODULE_ISOLATION_MODE = "isolationMode";
 const std::string MODULE_UI_SYNTAX = "uiSyntax";
 const std::string MODULE_PAGES = "pages";
 const std::string MODULE_META_DATA = "metadata";
@@ -472,6 +473,7 @@ void to_json(nlohmann::json &jsonObject, const Distro &distro)
             {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DELIVERY_WITH_INSTALL, distro.deliveryWithInstall},
             {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_NAME, distro.moduleName},
             {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE, distro.moduleType},
+            {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_ISOLATION_MODE, distro.isolationMode},
             {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE, distro.installationFree}
     };
 }
@@ -1202,6 +1204,14 @@ void from_json(const nlohmann::json &jsonObject, Distro &distro)
         true,
         Profile::parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_ISOLATION_MODE,
+        distro.isolationMode,
+        JsonType::STRING,
+        false,
+        Profile::parseResult,
+        ArrayType::NOT_ARRAY);
     // mustFlag decide by distro.moduleType
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
@@ -1712,6 +1722,18 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         hapInfo.moduleType = ModuleType::SHARED;
     } else {
         hapInfo.moduleType = ModuleType::UNKNOWN;
+    }
+    std::string isolationMode = it->second.distro.isolationMode;
+    if (isolationMode == Profile::ISOLATION_MODE_ONLY_SUPPORT_ISOLATION) {
+        hapInfo.isolationMode = ISOLATION_MODE::ONLY_SUPPORT_ISOLATION;
+    } else if (isolationMode == Profile::ISOLATION_MODE_ONLY_SUPPORT_NOT_ISOLATION) {
+        hapInfo.isolationMode = ISOLATION_MODE::ONLY_SUPPORT_NOT_ISOLATION;
+    } else if (isolationMode == Profile::ISOLATION_MODE_ISOLATION_FIRST) {
+        hapInfo.isolationMode = ISOLATION_MODE::ISOLATION_FIRST;
+    } else if (isolationMode == Profile::ISOLATION_MODE_NOT_ISOLATION_FIRST) {
+        hapInfo.isolationMode = ISOLATION_MODE::NOT_ISOLATION_FIRST;
+    } else {
+        hapInfo.isolationMode = ISOLATION_MODE::NOT_ISOLATION_FIRST;
     }
     std::string key;
     key.append(".").append(modulePackage).append(".");

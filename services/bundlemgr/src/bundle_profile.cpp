@@ -35,6 +35,12 @@ const std::set<std::string> MODULE_TYPE_SET = {
     "feature",
     "shared"
 };
+const std::set<std::string> ISOLATION_MODE_SET = {
+    "onlySupportIsolation",
+    "onlySupportNotIsolation",
+    "isolationFirst",
+    "notIsolationFirst"
+};
 const std::map<std::string, AbilityType> ABILITY_TYPE_MAP = {
     {"page", AbilityType::PAGE},
     {"service", AbilityType::SERVICE},

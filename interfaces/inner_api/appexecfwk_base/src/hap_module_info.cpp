@@ -55,6 +55,7 @@ const std::string HAP_MODULE_INFO_IS_MODULE_JSON = "isModuleJson";
 const std::string HAP_MODULE_INFO_IS_STAGE_BASED_MODEL = "isStageBasedModel";
 const std::string HAP_MODULE_INFO_IS_REMOVABLE = "isRemovable";
 const std::string HAP_MODULE_INFO_MODULE_TYPE = "moduleType";
+const std::string HAP_MODULE_INFO_ISOLATION_MODE = "isolationMode";
 const std::string HAP_MODULE_INFO_EXTENSION_INFOS = "extensionInfos";
 const std::string HAP_MODULE_INFO_META_DATA = "metadata";
 const std::string HAP_MODULE_INFO_DEPENDENCIES = "dependencies";
@@ -371,6 +372,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
         isRemovable[key] = isRemove;
     }
     moduleType = static_cast<ModuleType>(parcel.ReadInt32());
+    isolationMode = static_cast<ISOLATION_MODE>(parcel.ReadInt32());
 
     int32_t metadataSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadataSize);
@@ -511,6 +513,7 @@ bool HapModuleInfo::Marshalling(Parcel &parcel) const
     }
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(moduleType));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(isolationMode));
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, metadata.size());
     for (auto &mete : metadata) {
@@ -578,6 +581,7 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
         {HAP_MODULE_INFO_IS_REMOVABLE, hapModuleInfo.isRemovable},
         {HAP_MODULE_INFO_UPGRADE_FLAG, hapModuleInfo.upgradeFlag},
         {HAP_MODULE_INFO_MODULE_TYPE, hapModuleInfo.moduleType},
+        {HAP_MODULE_INFO_ISOLATION_MODE, hapModuleInfo.isolationMode},
         {HAP_MODULE_INFO_EXTENSION_INFOS, hapModuleInfo.extensionInfos},
         {HAP_MODULE_INFO_META_DATA, hapModuleInfo.metadata},
         {HAP_MODULE_INFO_DEPENDENCIES, hapModuleInfo.dependencies},
@@ -866,6 +870,14 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         jsonObjectEnd,
         HAP_MODULE_INFO_MODULE_TYPE,
         hapModuleInfo.moduleType,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ISOLATION_MODE>(jsonObject,
+        jsonObjectEnd,
+        HAP_MODULE_INFO_ISOLATION_MODE,
+        hapModuleInfo.isolationMode,
         JsonType::NUMBER,
         false,
         parseResult,

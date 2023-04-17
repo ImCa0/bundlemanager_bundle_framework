@@ -38,6 +38,13 @@ const std::set<std::string> MODULE_TYPE_SET = {
     "shared"
 };
 
+const std::set<std::string> ISOLATION_MODE_SET = {
+    "onlySupportIsolation",
+    "onlySupportNotIsolation",
+    "isolationFirst",
+    "notIsolationFirst"
+};
+
 const std::set<std::string> DEVICE_TYPE_SET = {
     "default",
     "phone",
@@ -236,6 +243,7 @@ struct App {
 struct Module {
     std::string name;
     std::string type;
+    std::string isolationMode;
     std::string srcEntrance;
     std::string description;
     int32_t descriptionId = 0;
@@ -1136,6 +1144,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         true,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ISOLATION_MODE,
+        module.isolationMode,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
         MODULE_DEVICE_TYPES,
@@ -1969,6 +1985,10 @@ bool ToInnerModuleInfo(
         if (moduleJson.module.type == Profile::MODULE_TYPE_ENTRY) {
             innerModuleInfo.isEntry = true;
         }
+    }
+
+    if (Profile::ISOLATION_MODE.find(moduleJson.module.isolationMode) != Profile::ISOLATION_MODE.end()) {
+        innerModuleInfo.distro.isolationMode = moduleJson.module.isolationMode;
     }
 
     innerModuleInfo.mainAbility = moduleJson.module.mainElement;

@@ -124,6 +124,7 @@ constexpr const char* BUNDLE_MODULE_PROFILE_KEY_SRC_PATH = "srcPath";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_DELIVERY_WITH_INSTALL = "deliveryWithInstall";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MODULE_NAME = "moduleName";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE = "moduleType";
+constexpr const char* BUNDLE_MODULE_PROFILE_KEY_ISOLATION_MODE = "isolationMode";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE = "installationFree";
 // sub BUNDLE_MODULE_PROFILE_KEY_SKILLS
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_ACTIONS = "actions";
@@ -341,6 +342,7 @@ constexpr const char* BUNDLE_TYPE = "bundleType";
 // module
 constexpr const char* MODULE_NAME = "name";
 constexpr const char* MODULE_TYPE = "type";
+constexpr const char* MODULE_ISOLATION_MODE = "isolationMode";
 constexpr const char* MODULE_PROCESS = "process";
 constexpr const char* MODULE_MAIN_ELEMENT = "mainElement";
 constexpr const char* MODULE_DEVICE_TYPES = "deviceTypes";
@@ -364,6 +366,11 @@ constexpr const char* MODULE_PROXY_DATAS = "proxyDatas";
 constexpr const char* MODULE_TYPE_ENTRY = "entry";
 constexpr const char* MODULE_TYPE_FEATURE = "feature";
 constexpr const char* MODULE_TYPE_SHARED = "shared";
+// isolation mode
+constexpr const char* ISOLATION_MODE_ONLY_SUPPORT_ISOLATION = "onlySupportIsolation";
+constexpr const char* ISOLATION_MODE_ONLY_SUPPORT_NOT_ISOLATION = "onlySupportNotIsolation";
+constexpr const char* ISOLATION_MODE_ISOLATION_FIRST = "isolationFirst";
+constexpr const char* ISOLATION_MODE_NOT_ISOLATION_FIRST = "notIsolationFirst";
 // deviceConfig
 constexpr const char* MIN_API_VERSION = "minAPIVersion";
 constexpr const char* DEVICE_CONFIG_KEEP_ALIVE = "keepAlive";
