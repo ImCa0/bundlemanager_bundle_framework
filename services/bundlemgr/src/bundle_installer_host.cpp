@@ -584,21 +584,20 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
 bool BundleInstallerHost::vaildPermission(const InstallParam &installParam, InstallParam &installParam2)
 {
     if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
-        installParam2.installBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
+        installParam2.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
     } else {
-        installParam2.installBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
+        installParam2.installBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
     }
     if (BundlePermissionMgr::IsNativeTokenType()) {
         installParam2.isCallByShell = true;
     }
     if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
-        installParam2.installEnterpriseBundlePermissionStatus = Constants::HAVE_PERMISSION_STATUS;
+        installParam2.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
     } else {
-        installParam2.installEnterpriseBundlePermissionStatus = Constants::NON_HAVE_PERMISSION_STATUS;
+        installParam2.installEnterpriseBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
     }
-    uint8_t count = installParam2.installBundlePermissionStatus +
-        installParam2.installEnterpriseBundlePermissionStatus;
-    if (count == Constants::NONE_OF_THEM_HAVE_PERMISSION_STATUS) {
+    if (installParam2.installBundlePermissionStatus == PermissionStatus::NON_HAVE_PERMISSION_STATUS &&
+        installParam2.installEnterpriseBundlePermissionStatus == PermissionStatus::NON_HAVE_PERMISSION_STATUS) {
         return false;
     }
     return true;

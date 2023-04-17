@@ -2516,9 +2516,8 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     if (ret != ERR_OK) {
         APP_LOGE("CheckDeviceType failed due to errorCode : %{public}d", ret);
     }
-    uint8_t count = installParam.installBundlePermissionStatus
-        + installParam.installEnterpriseBundlePermissionStatus;
-    if (count > Constants::NOT_VERIFIED_PERMISSION_STATUS &&
+    if ((installParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
         bundleInstallChecker_->vaildInstallPermission(installParam, hapVerifyRes)) {
         // need vaild permission
         APP_LOGE("install permission denied");

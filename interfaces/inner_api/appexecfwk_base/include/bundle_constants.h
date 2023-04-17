@@ -200,15 +200,6 @@ constexpr uint16_t MAX_JSON_ARRAY_LENGTH = 512;
 // max number of haps under one direction
 constexpr uint8_t MAX_HAP_NUMBER = 128;
 
-// unchecked permission status
-constexpr uint8_t NOT_VERIFIED_PERMISSION_STATUS = 0;
-// have permission status
-constexpr uint8_t HAVE_PERMISSION_STATUS = 1;
-// not have permission status
-constexpr uint8_t NON_HAVE_PERMISSION_STATUS = 2;
-// none of them have permission status
-constexpr uint8_t NONE_OF_THEM_HAVE_PERMISSION_STATUS = 4;
-
 // distributed database
 constexpr const char* APP_ID = "bundle_manager_service";
 constexpr const char* STORE_ID = "installed_bundle_datas";

@@ -224,11 +224,11 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installParam,
     std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
 {
-    uint8_t installBundlestatus = installParam.installBundlePermissionStatus;
-    uint8_t installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
+    PermissionStatus installBundlestatus = installParam.installBundlePermissionStatus;
+    PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
     bool isCallByShell = installParam.isCallByShell;
-    if (installBundlestatus == Constants::HAVE_PERMISSION_STATUS &&
-        installEnterpriseBundleStatus == Constants::HAVE_PERMISSION_STATUS) {
+    if (installBundlestatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return false;
     }
     for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
@@ -238,11 +238,11 @@ bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installPar
                 APP_LOGE("install enterprise bundle permission denied");
                 return true;
             }
-            if (!isCallByShell && installEnterpriseBundleStatus != Constants::HAVE_PERMISSION_STATUS) {
+            if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
                 APP_LOGE("install enterprise bundle permission denied");
                 return true;
             }
-        } else if (installBundlestatus != Constants::HAVE_PERMISSION_STATUS) {
+        } else if (installBundlestatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
             APP_LOGE("install permission denied");
             return true;
         }

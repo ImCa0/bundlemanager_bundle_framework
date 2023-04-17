@@ -37,6 +37,15 @@ enum class InstallLocation {
     PREFER_EXTERNAL = 2,
 };
 
+enum class PermissionStatus {
+    // unchecked permission status
+    NOT_VERIFIED_PERMISSION_STATUS = 0,
+    // have permission status
+    HAVE_PERMISSION_STATUS,
+    // not have permission status
+    NON_HAVE_PERMISSION_STATUS
+};
+
 // provides parameters required for installing or uninstalling an application
 struct InstallParam : public Parcelable {
     InstallFlag installFlag = InstallFlag::NORMAL;
@@ -62,9 +71,9 @@ struct InstallParam : public Parcelable {
     // shared bundle directory paths
     std::vector<std::string> sharedBundleDirPaths;
     // status of install bundle permission
-    uint8_t installBundlePermissionStatus = Constants::NOT_VERIFIED_PERMISSION_STATUS;
+    PermissionStatus installBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
     // status of install enterprise bundle permission
-    uint8_t installEnterpriseBundlePermissionStatus = Constants::NOT_VERIFIED_PERMISSION_STATUS;
+    PermissionStatus installEnterpriseBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
     // is shell token
     bool isCallByShell = false;
     // Indicates the distribution type
