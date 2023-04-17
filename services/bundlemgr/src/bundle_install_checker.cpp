@@ -227,7 +227,7 @@ bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installPar
     PermissionStatus installBundlestatus = installParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
     bool isCallByShell = installParam.isCallByShell;
-    if (installBundlestatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+    if (!isCallByShell && installBundlestatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
         installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return false;
     }
