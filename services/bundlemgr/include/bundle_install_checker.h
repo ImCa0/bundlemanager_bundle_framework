@@ -117,7 +117,7 @@ public:
         return isContainEntry_;
     }
 
-    bool vaildInstallPermission(const InstallParam &installParam,
+    bool VaildInstallPermission(const InstallParam &installParam,
         std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
 
     ErrCode CheckModuleNameForMulitHaps(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;

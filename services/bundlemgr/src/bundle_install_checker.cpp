@@ -221,7 +221,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     return ERR_OK;
 }
 
-bool BundleInstallChecker::vaildInstallPermission(const InstallParam &installParam,
+bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installParam,
     std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
 {
     PermissionStatus installBundlestatus = installParam.installBundlePermissionStatus;
