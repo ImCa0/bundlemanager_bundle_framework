@@ -52,6 +52,7 @@ const std::string PACK_SUMMARY_MODULE_ABILITY_FORMS_DEFAULT_DIMENSION = "default
 
 // module distro
 const std::string PACK_SUMMARY_MODULE_DISTRO_MODULE_TYPE = "moduleType";
+const std::string PACK_SUMMARY_MODULE_DISTRO_ISOLATION_MODE = "isolationMode";
 const std::string PACK_SUMMARY_MODULE_DISTRO_INSTALLATION_FREE = "installationFree";
 const std::string PACK_SUMMARY_MODULE_DISTRO_DELIVERY_WITH_INSTALL = "deliveryWithInstall";
 
@@ -75,6 +76,7 @@ const std::string PACK_SUMMARY_MODULE = "modules";
 // packages
 const std::string PACK_PACKAGES_DEVICE_TYPE = "deviceType";
 const std::string PACK_PACKAGES_MODULE_TYPE = "moduleType";
+const std::string PACK_PACKAGES_ISOLATION_MODE = "isolationMode";
 const std::string PACK_PACKAGES_DELIVERY_WITH_INSTALL = "deliveryWithInstall";
 const std::string PACK_PACKAGES_NAME = "name";
 
@@ -284,6 +286,7 @@ void to_json(nlohmann::json &jsonObject, const ModuleDistro &distro)
 {
     jsonObject = nlohmann::json {
         {PACK_SUMMARY_MODULE_DISTRO_MODULE_TYPE, distro.moduleType},
+        {PACK_SUMMARY_MODULE_DISTRO_ISOLATION_MODE, distro.isolationMode},
         {Constants::MODULE_NAME, distro.moduleName},
         {PACK_SUMMARY_MODULE_DISTRO_INSTALLATION_FREE, distro.installationFree},
         {PACK_SUMMARY_MODULE_DISTRO_DELIVERY_WITH_INSTALL, distro.deliveryWithInstall}
@@ -298,6 +301,14 @@ void from_json(const nlohmann::json &jsonObject, ModuleDistro &distro)
         jsonObjectEnd,
         PACK_SUMMARY_MODULE_DISTRO_MODULE_TYPE,
         distro.moduleType,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        PACK_SUMMARY_MODULE_DISTRO_ISOLATION_MODE,
+        distro.isolationMode,
         JsonType::STRING,
         false,
         parseResult,
@@ -480,6 +491,7 @@ void to_json(nlohmann::json &jsonObject, const Packages &packages)
     jsonObject = nlohmann::json {
         {PACK_PACKAGES_DEVICE_TYPE, packages.deviceType},
         {PACK_PACKAGES_MODULE_TYPE, packages.moduleType},
+        {PACK_PACKAGES_ISOLATION_MODE, packages.isolationMode},
         {PACK_PACKAGES_DELIVERY_WITH_INSTALL, packages.deliveryWithInstall},
         {PACK_PACKAGES_NAME, packages.name}
     };
@@ -501,6 +513,14 @@ void from_json(const nlohmann::json &jsonObject, Packages &packages)
         jsonObjectEnd,
         PACK_PACKAGES_MODULE_TYPE,
         packages.moduleType,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        PACK_PACKAGES_ISOLATION_MODE,
+        packages.isolationMode,
         JsonType::STRING,
         false,
         parseResult,

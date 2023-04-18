@@ -62,6 +62,7 @@ struct ModuleAbilityInfo {
 struct ModuleDistro {
     std::string moduleType;
     std::string moduleName;
+    std::string isolationMode;
     bool installationFree = false;
     bool deliveryWithInstall = false;
 };
@@ -94,6 +95,7 @@ struct Summary {
 struct Packages {
     std::vector<std::string> deviceType;
     std::string moduleType;
+    std::string isolationMode;
     bool deliveryWithInstall = false;
     std::string name;
 };

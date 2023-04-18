@@ -45,6 +45,7 @@ struct Distro {
     std::string moduleName;
     std::string moduleType;
     bool installationFree = false;
+    std::string isolationMode;
 };
 
 struct DefinePermission {
