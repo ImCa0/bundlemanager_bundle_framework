@@ -51,8 +51,8 @@ ohos_unittest("BmsBundleProxyDataTest") {
   }
   deps = [
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
-    "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/proxyDataNormalTest:proxyDataNormalTest",
-    "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/proxyDataSystemTest:proxyDataSystemTest",
+    "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/proxyDataNormal:proxyDataNormalTest",
+    "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/proxyDataSystem:proxyDataSystemTest",
   ]
   deps += bundle_install_deps
 
@@ -97,11 +97,6 @@ ohos_unittest("BmsBundleProxyDataTest") {
       "syscap_codec:syscap_interface_shared",
     ]
     defines += [ "BUNDLE_FRAMEWORK_FREE_INSTALL" ]
-  }
-  if (device_manager_enable) {
-    sources += [ "${services_path}/bundlemgr/src/bms_device_manager.cpp" ]
-    external_deps += [ "device_manager:devicemanagersdk" ]
-    defines += [ "DEVICE_MANAGER_ENABLE" ]
   }
   if (global_resmgr_enable) {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]

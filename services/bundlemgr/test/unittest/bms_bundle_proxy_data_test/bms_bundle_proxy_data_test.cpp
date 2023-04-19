@@ -39,11 +39,12 @@ using namespace OHOS::Security;
 
 namespace OHOS {
 namespace {
-const std::string NORMAL_BUNDLE_PATH = "/data/test/resource/bms/proxy_data_bundle/proxyDataTestNormal.hap";
-const std::string SYSTEM_BUNDLE_PATH = "/data/test/resource/bms/proxy_data_bundle/proxyDataTestSystem.hap";
+const std::string NORMAL_BUNDLE_PATH = "/data/test/resource/bms/proxy_data_bundle/proxyDataNormal.hap";
+const std::string SYSTEM_BUNDLE_PATH = "/data/test/resource/bms/proxy_data_bundle/proxyDataSystem.hap";
 const std::string NORMAL_BUNDLE_NAME = "com.test.proxyDataNormal";
 const std::string SYSTEM_BUNDLE_NAME = "com.test.proxyDataSystem";
 const std::string MODULE_NAME = "module01";
+const int32_t USER_ID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
 }  // namespace
 
@@ -81,6 +82,7 @@ void BmsBundleProxyDataTest::SetUp()
 {
     StartBundleService();
     StartInstalldService();
+    InstallBundle(SYSTEM_BUNDLE_PATH);
 }
 
 void BmsBundleProxyDataTest::TearDown()
@@ -177,7 +179,7 @@ sptr<BundleMgrProxy> BmsBundleProxyDataTest::GetBundleMgrProxy()
 HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0100, Function | SmallTest | Level1)
 {
     auto bundleMgr = GetBundleMgrProxy();
-    EXPECT_NE(ProxyDataProxy, nullptr);
+    EXPECT_NE(bundleMgr, nullptr);
     std::vector<ProxyData> proxyDatas;
     ErrCode ret = bundleMgr->GetProxyDataInfos(NORMAL_BUNDLE_NAME, MODULE_NAME, proxyDatas);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
@@ -192,7 +194,6 @@ HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0100, Function | SmallTest |
  */
 HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0200, Function | SmallTest | Level1)
 {
-    ErrCode ret = InstallBundle(SYSTEM_BUNDLE_PATH);
     auto bundleMgr = GetBundleMgrProxy();
     EXPECT_NE(bundleMgr, nullptr);
     std::vector<ProxyData> proxyDatas;
@@ -207,10 +208,10 @@ HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0200, Function | SmallTest |
  * @tc.name: test GetProxyDataInfos
  * @tc.desc: 1. call GetProxyDataInfos, return ok
  */
-HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0300, Function | SmallTest | Level1)
 {
     ErrCode ret = InstallBundle(NORMAL_BUNDLE_PATH);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_PERMISSION_FAILED);
 }
 
 /**
@@ -218,7 +219,7 @@ HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0200, Function | SmallTest |
  * @tc.name: test GetAllProxyDataInfos
  * @tc.desc: 1. call GetProxyDataInfos, return false
  */
-HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleProxyDataTest, BmsBundleProxyData_0400, Function | SmallTest | Level1)
 {
     auto bundleMgr = GetBundleMgrProxy();
     EXPECT_NE(bundleMgr, nullptr);
