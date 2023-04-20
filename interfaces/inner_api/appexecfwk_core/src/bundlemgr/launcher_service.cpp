@@ -156,11 +156,6 @@ bool LauncherService::GetAbilityList(
         return true;
     }
 
-    if (bundleInfo.entryInstallationFree) {
-        APP_LOGD("Bundle(%{public}s) is atomic service, hide desktop icon", bundleName.c_str());
-        return true;
-    }
-
     for (auto &ability : abilityInfos) {
         if (ability.bundleName != bundleName || !ability.enabled) {
             continue;
@@ -222,10 +217,7 @@ bool LauncherService::GetAllLauncherAbilityInfos(int32_t userId, std::vector<Lau
             APP_LOGE("Get bundle info failed for %{public}s",  ability.bundleName.c_str());
             continue;
         }
-        if (bundleInfo.entryInstallationFree) {
-            APP_LOGD("Bundle(%{public}s) is atomic service, hide desktop icon", bundleInfo.name.c_str());
-            continue;
-        }
+
         info.installTime = bundleInfo.installTime;
         info.applicationInfo = ability.applicationInfo;
         info.labelId = ability.labelId;
@@ -335,11 +327,6 @@ ErrCode LauncherService::GetLauncherAbilityByBundleName(const std::string &bundl
         return ERR_OK;
     }
 
-    if (bundleInfo.entryInstallationFree) {
-        APP_LOGD("Bundle(%{public}s) is atomic service, hide desktop icon", bundleName.c_str());
-        return ERR_OK;
-    }
-
     for (const auto &ability : abilityInfos) {
         if (ability.bundleName != bundleName || !ability.enabled) {
             continue;
@@ -377,10 +364,6 @@ ErrCode LauncherService::GetAllLauncherAbility(const int32_t userId,
         BundleFlag flags = BundleFlag::GET_BUNDLE_DEFAULT;
         if (!iBundleMgr->GetBundleInfo(ability.bundleName, flags, bundleInfo, userId)) {
             APP_LOGW("Get bundle info failed for %{public}s",  ability.bundleName.c_str());
-            continue;
-        }
-        if (bundleInfo.entryInstallationFree) {
-            APP_LOGD("Bundle(%{public}s) is atomic service, hide desktop icon", bundleInfo.name.c_str());
             continue;
         }
         LauncherAbilityInfo info;
