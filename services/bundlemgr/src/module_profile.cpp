@@ -29,7 +29,12 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+constexpr int THRESHOLD_VAL_LEN = 20;
 
+const std::string SYSTEM_PARAM_SUPPORTISOLATIONMODE_DATASIZE_THRESHOLD = 
+    "persist.sys.bms.aging.policy.supportIsolationMode.datasize.threshold";
+};
 namespace Profile {
 int32_t parseResult = ERR_OK;
 std::mutex g_mutex;
@@ -260,6 +265,7 @@ struct Module {
     std::string targetModule;
     int32_t targetPriority = 0;
     std::vector<ProxyData> proxyDatas;
+    std::string isolationMode;
 };
 
 struct ModuleJson {
@@ -1319,6 +1325,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ISOLATION_MODE,
+        module.isolationMode,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ModuleJson &moduleJson)
@@ -2001,6 +2015,23 @@ bool ToInnerModuleInfo(
         innerModuleInfo.targetPriority = moduleJson.module.targetPriority;
     }
     innerModuleInfo.proxyDatas = moduleJson.module.proxyDatas;
+    char szIsolationModeThresholdMb[THRESHOLD_VAL_LEN] = {0};
+    int32_t ret = GetParameter(SYSTEM_PARAM_SUPPORTISOLATIONMODE_DATASIZE_THRESHOLD.c_str(), "",
+            szIsolationModeThresholdMb, THRESHOLD_VAL_LEN);
+    APP_LOGD("ret is %{public}d, szIsolationModeThresholdMb is %{public}d",
+            ret, szIsolationModeThresholdMb);
+    if (ret <= 0) {
+        APP_LOGE("GetParameter failed!");
+        return false;
+    }
+    if (((szIsolationModeThresholdMb == "true") &&
+        (moduleJson.module.isolationMode == "onlySupportNotIsolation")) || 
+        ((szIsolationModeThresholdMb == "false") &&
+        (moduleJson.module.isolationMode == "onlySupportIsolation"))) {
+        APP_LOGE("Parser isolation mode failed.");
+        return ERR_APPEXECFWK_INSTALL_ISOLATION_MODE_FAILED;
+    }
+    innerModuleInfo.isolationMode = moduleJson.module.isolationMode;
     // abilities and extensionAbilities store in InnerBundleInfo
     return true;
 }
