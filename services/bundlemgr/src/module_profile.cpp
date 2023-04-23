@@ -2024,10 +2024,10 @@ bool ToInnerModuleInfo(
         APP_LOGE("GetParameter failed!");
         return false;
     }
-    if (((szIsolationModeThresholdMb == "true") &&
+    if (((szIsstrcmp(szIsolationModeThresholdMb, "true") == true) &&
         (moduleJson.module.isolationMode == "onlySupportNotIsolation")) || 
         ((szIsolationModeThresholdMb == "false") &&
-        (moduleJson.module.isolationMode == "onlySupportIsolation"))) {
+        (strcmp(szIsolationModeThresholdMb, "false") == true))) {
         APP_LOGE("Parser isolation mode failed.");
         return ERR_APPEXECFWK_INSTALL_ISOLATION_MODE_FAILED;
     }
