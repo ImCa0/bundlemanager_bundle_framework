@@ -44,6 +44,13 @@ enum class AtomicServiceModuleType {
     MAIN = 1,
 };
 
+enum class IsolationMode {
+    NOT_ISOLATION_FIRST = 0,
+    ISOLATION_FIRST = 1,
+    ONLY_SUPPORT_ISOLATION = 2,
+    ONLY_SUPPORT_NOT_ISOLATION = 3,
+};
+
 struct PreloadItem : public Parcelable {
     std::string moduleName;
 
@@ -133,6 +140,7 @@ struct HapModuleInfo : public Parcelable {
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static HapModuleInfo *Unmarshalling(Parcel &parcel);
+    IsolationMode isolationMode = IsolationMode::NOT_ISOLATION_FIRST;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
