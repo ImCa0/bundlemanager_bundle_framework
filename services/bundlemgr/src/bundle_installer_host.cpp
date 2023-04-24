@@ -424,11 +424,11 @@ bool BundleInstallerHost::Uninstall(
 bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &modulePackage,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    AppProvisionInfo newProvisionInfo;
     if (!CheckBundleInstallerManager(statusReceiver)) {
         APP_LOGE("statusReceiver invalid");
         return false;
     }
-    AppProvisionInfo newProvisionInfo;
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(bundleName, newProvisionInfo)) {
         APP_LOGE("bundleName:%{public}s GetAppProvisionInfo failed.", bundleName.c_str());
         return false;
