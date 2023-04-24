@@ -42,7 +42,7 @@ constexpr const char* BUNDLE_PATCH_PROFILE_KEY_MODULE = "module";
 constexpr const char* BUNDLE_PATCH_TYPE_PATCH = "patch";
 constexpr const char* BUNDLE_PATCH_TYPE_HOT_RELOAD = "hotreload";
 
-int32_t parseResult = ERR_OK;
+const int32_t parseResult = ERR_OK;
 std::mutex g_mutex;
 struct App {
     std::string bundleName;

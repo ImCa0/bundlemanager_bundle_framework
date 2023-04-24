@@ -31,7 +31,7 @@ namespace OHOS {
 namespace AppExecFwk {
 
 namespace Profile {
-int32_t parseResult = ERR_OK;
+const int32_t parseResult = ERR_OK;
 std::mutex g_mutex;
 
 const std::set<std::string> MODULE_TYPE_SET = {
