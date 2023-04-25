@@ -130,10 +130,12 @@ const std::string MODULE_VERSION_CODE = "versionCode";
 const std::string MODULE_VERSION_NAME = "versionName";
 const std::string MODULE_PROXY_DATAS = "proxyDatas";
 const std::string MODULE_ISOLATION_MODE = "isolationMode";
-constexpr const char* ISOLATION_MODE_ONLY_SUPPORT_ISOLATION = "onlySupportIsolation";
-constexpr const char* ISOLATION_MODE_ONLY_SUPPORT_NOT_ISOLATION = "onlySupportNotIsolation";
-constexpr const char* ISOLATION_MODE_ISOLATION_FIRST = "isolationFirst";
 const int32_t SINGLE_HSP_VERSION = 1;
+const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
+    {"isolationOnly", IsolationMode::ISOLATION_ONLY},
+    {"nonisolationOnly", IsolationMode::NONISOLATION_ONLY},
+    {"isolationFirst", IsolationMode::ISOLATION_FIRST},
+};
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -3838,14 +3840,11 @@ void InnerBundleInfo::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas) c
 
 IsolationMode InnerBundleInfo::GetIsolationMode(const std::string &isolationMode) const
 {
-    if (isolationMode == ISOLATION_MODE_ONLY_SUPPORT_ISOLATION) {
-        return IsolationMode::ONLY_SUPPORT_ISOLATION;
-    } else if (isolationMode == ISOLATION_MODE_ONLY_SUPPORT_NOT_ISOLATION) {
-        return IsolationMode::ONLY_SUPPORT_NOT_ISOLATION;
-    } else if (isolationMode == ISOLATION_MODE_ISOLATION_FIRST) {
-        return IsolationMode::ISOLATION_FIRST;
+    auto isolationModeRes = ISOLATION_MODE_MAP.find(isolationMode);
+    if (isolationModeRes != ISOLATION_MODE_MAP.end()) {
+        return isolationModeRes->second;
     } else {
-        return IsolationMode::NOT_ISOLATION_FIRST;
+        return IsolationMode::NONISOLATION_FIRST;
     }
 }
 }  // namespace AppExecFwk
