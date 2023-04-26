@@ -18,6 +18,7 @@
 #include <thread>
 
 #include "app_log_wrapper.h"
+#include "bundle_memory_guard.h"
 #include "bundle_mgr_service.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
@@ -74,6 +75,7 @@ bool UserUnlockedEventSubscriber::CreateBundleDataDir(const BundleInfo &bundleIn
 void UserUnlockedEventSubscriber::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
     APP_LOGD("UpdateAppDataDirSelinuxLabel userId:%{public}d", userId);
+    BundleMemoryGuard bundleMemoryGuard;
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("UpdateAppDataDirSelinuxLabel DataMgr is nullptr");

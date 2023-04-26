@@ -20,6 +20,7 @@
 #include "account_helper.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_constants.h"
+#include "bundle_memory_guard.h"
 #include "bundle_permission_mgr.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
@@ -55,6 +56,7 @@ void BundleMgrCommonEventSubscriber::RemoveSandboxDataDir(int32_t userId,
     const std::map<int32_t, std::vector<std::string>> &toDeleteSandboxDir)
 {
     // delete sandbox data dir
+    BundleMemoryGuard bundleMemoryGuard;
     if (toDeleteSandboxDir.empty() || (toDeleteSandboxDir.find(userId) == toDeleteSandboxDir.end())) {
         APP_LOGW("toDeleteSandboxDir is empty or no dir to be deleted");
         return;
@@ -165,6 +167,7 @@ void BundleSandboxExceptionHandler::RemoveDataDir()
     auto execFunc =
         [](const std::map<int32_t, std::vector<std::string>> &sandboxDirs, int32_t waitTimes,
             int32_t eachTime) {
+        BundleMemoryGuard bundleMemoryGuard;
         int32_t currentUserId = Constants::INVALID_USERID;
         while (waitTimes--) {
             std::this_thread::sleep_for(std::chrono::milliseconds(eachTime));
