@@ -75,6 +75,10 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
     result = bundleInstallChecker_->CheckMultiNativeFile(parsedBundles_);
     CHECK_RESULT(result, "native so is incompatible in all haps %{public}d");
 
+    // check isolation mode
+    result = bundleInstallChecker_->CheckIsolationMode(parsedBundles_);
+    CHECK_RESULT(result, "check isolation mode failed %{public}d");
+
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo());
     return result;
 }
