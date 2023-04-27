@@ -45,10 +45,10 @@ enum class AtomicServiceModuleType {
 };
 
 enum class IsolationMode {
-    NONISOLATION_FIRST = 0,
+    NOT_ISOLATION_FIRST = 0,
     ISOLATION_FIRST = 1,
-    ISOLATION_ONLY = 2,
-    NONISOLATION_ONLY = 3,
+    ONLY_SUPPORT_ISOLATION = 2,
+    ONLY_SUPPORT_NOT_ISOLATION = 3,
 };
 
 struct PreloadItem : public Parcelable {
@@ -137,7 +137,7 @@ struct HapModuleInfo : public Parcelable {
     std::string moduleSourceDir;
     AtomicServiceModuleType atomicServiceModuleType = AtomicServiceModuleType::NORMAL;
     std::vector<PreloadItem> preloads;
-    IsolationMode isolationMode = IsolationMode::NONISOLATION_FIRST;
+    IsolationMode isolationMode = IsolationMode::NOT_ISOLATION_FIRST;
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static HapModuleInfo *Unmarshalling(Parcel &parcel);

@@ -55,8 +55,8 @@ const std::string DOUBLE_SLASH = "//";
 const std::string SUPPORT_ISOLATION_MODE = "supportIsolationMode";
 const std::string VALUE_TRUE = "true";
 const std::string VALUE_FALSE = "false";
-const std::string NONISOLATION_ONLY = "nonisolationOnly";
-const std::string ISOLATION_ONLY = "isolationOnly";
+const std::string ONLY_SUPPORT_NOT_ISOLATION = "onlySupportNotIsolation";
+const std::string ONLY_SUPPORT_ISOLATION = "onlySupportIsolation";
 const int32_t SLAH_OFFSET = 2;
 const int32_t THRESHOLD_VAL_LEN = 20;
 
@@ -1180,15 +1180,15 @@ ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundle
 }
 
 bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::string isolationMode)
-{
+{   
     if (((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) == 0) &&
-        (isolationMode == NONISOLATION_ONLY)) ||
+        (isolationMode == ONLY_SUPPORT_NOT_ISOLATION)) ||
         ((std::strcmp(szIsolationModeThresholdMb, VALUE_FALSE.c_str()) == 0) &&
-        (isolationMode == ISOLATION_ONLY))) {
+        (isolationMode == ONLY_SUPPORT_ISOLATION))) {
         APP_LOGE("Parser isolation mode failed.");
-        return false;
+        return true;
     }
-    return true;
+    return false;
 }
 
 ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
@@ -1204,7 +1204,7 @@ ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::s
                 APP_LOGE("GetParameter failed");
                 continue;
             }
-            if (!CheckSupportIsolation(szIsolationModeThresholdMb, isolationMode)) {
+            if (CheckSupportIsolation(szIsolationModeThresholdMb, isolationMode)) {
                 APP_LOGE("Parser isolation mode failed.");
                 return ERR_APPEXECFWK_INSTALL_ISOLATION_MODE_FAILED;
             }
