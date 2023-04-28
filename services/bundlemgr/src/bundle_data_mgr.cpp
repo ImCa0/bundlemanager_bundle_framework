@@ -4827,5 +4827,26 @@ ErrCode BundleDataMgr::GetAdditionalInfo(
     }
     return ERR_OK;
 }
+
+std::string BundleDataMgr::GetBundleNameByBundleId(int32_t bundleId) const
+{
+    APP_LOGD("GetBundleNameByBundleId bundleId: %{public}d", bundleId);
+    std::lock_guard<std::mutex> lock(bundleIdMapMutex_);
+    auto iter = bundleIdMap_.find(bundleId);
+    if (iter == bundleIdMap_.end()) {
+        return Constants::EMPTY_STRING;
+    }
+    std::string bundleName = iter->second;
+    // sandbox bundleName_appIndex
+    auto pos = bundleName.find_last_of(Constants::FILE_UNDERLINE);
+    if (pos != std::string::npos) {
+        std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+        auto iter = bundleInfos_.find(bundleName);
+        if (iter == bundleInfos_.end()) {
+            bundleName = bundleName.substr(0, pos);
+        }
+    }
+    return bundleName;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
