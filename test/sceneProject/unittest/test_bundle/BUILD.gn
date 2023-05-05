@@ -40,6 +40,8 @@ group("test_bundle") {
     "moduleJsonTest:moduleJsonTest",
     "ninth_right:ninth_right",
     "previewTest:previewTest",
+    "proxyDataNormal:proxyDataNormalTest",
+    "proxyDataSystem:proxyDataSystemTest",
     "resourceManagerTest:resourceManagerTest",
     "rightTest:rightTest",
     "rightTest1:rightTest1",

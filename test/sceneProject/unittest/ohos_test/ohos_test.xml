@@ -32,6 +32,14 @@
         src="res" />
     </preparer>
   </target>
+  <target name="BmsBundleProxyDataTest">
+  <preparer>
+      <option name="push" value="test_bundle/proxyDataNormal.hap -> /data/test/resource/bms/proxy_data_bundle/"
+        src="res" />
+      <option name="push" value="test_bundle/proxyDataSystem.hap -> /data/test/resource/bms/proxy_data_bundle/"
+        src="res" />
+    </preparer>
+  </target>
   <target name="BmsBundlePermissionGrantTest">
   <preparer>
       <option name="push" value="permission_bundle/bmsGrantPermission1.hap -> /data/test/resource/bms/permission_bundle/"

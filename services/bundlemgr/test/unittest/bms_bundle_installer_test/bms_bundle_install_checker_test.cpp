@@ -1298,4 +1298,19 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabelInfo_0008, Function | SmallTe
     auto ret = installChecker.CheckAppLabelInfo(infos);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME);
 }
+
+/**
+ * @tc.number: CheckProxyData_0001
+ * @tc.name: test the start function of CheckAppLabelInfo
+ * @tc.desc: 1. CheckProxyData_0001
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyData_0001, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    InnerBundleInfo innerBundleInfo;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
+    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED);
+}
 } // OHOS
