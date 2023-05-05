@@ -3776,6 +3776,8 @@ NativeValue* JsBundleMgr::UnwarpQueryAbilityInfoParams(NativeEngine &engine,
         } else if (info.argv[PARAM2]->TypeOf() == NATIVE_NUMBER) {
             ConvertFromJsValue(engine, info.argv[PARAM2], userId);
             return nullptr;
+        } else if (info.argv[PARAM2]->TypeOf() == NATIVE_UNDEFINED) {
+            return nullptr;
         } else {
             errCode = PARAM_TYPE_ERROR;
             return nullptr;
