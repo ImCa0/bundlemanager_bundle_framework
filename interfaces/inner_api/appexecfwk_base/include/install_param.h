@@ -38,11 +38,8 @@ enum class InstallLocation {
 };
 
 enum class PermissionStatus {
-    // unchecked permission status
     NOT_VERIFIED_PERMISSION_STATUS = 0,
-    // have permission status
     HAVE_PERMISSION_STATUS,
-    // not have permission status
     NON_HAVE_PERMISSION_STATUS
 };
 

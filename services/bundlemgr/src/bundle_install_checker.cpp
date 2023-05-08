@@ -230,7 +230,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 }
 
 bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installParam,
-    std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
 {
     PermissionStatus installBundlestatus = installParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;

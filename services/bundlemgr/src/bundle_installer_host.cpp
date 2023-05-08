@@ -576,7 +576,7 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
         return nullptr;
     }
     InstallParam installParam2 = installParam;
-    if (!VaildPermission(installParam, installParam2)) {
+    if (!IsPermissionVaild(installParam, installParam2)) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return nullptr;
@@ -598,7 +598,7 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
     return streamInstaller;
 }
 
-bool BundleInstallerHost::VaildPermission(const InstallParam &installParam, InstallParam &installParam2)
+bool BundleInstallerHost::IsPermissionVaild(const InstallParam &installParam, InstallParam &installParam2)
 {
     if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
         installParam2.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;

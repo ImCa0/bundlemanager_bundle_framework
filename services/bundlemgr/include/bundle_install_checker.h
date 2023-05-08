@@ -118,7 +118,7 @@ public:
     }
 
     bool VaildInstallPermission(const InstallParam &installParam,
-        std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
 
     ErrCode CheckModuleNameForMulitHaps(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
 
