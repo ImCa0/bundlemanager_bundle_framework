@@ -1803,7 +1803,6 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         ProxyData proxyData(item);
         hapInfo.proxyDatas.emplace_back(proxyData);
     }
-    hapInfo.buildHash = it->second.buildHash;
     hapInfo.isolationMode = GetIsolationMode(it->second.isolationMode);
     return hapInfo;
 }
