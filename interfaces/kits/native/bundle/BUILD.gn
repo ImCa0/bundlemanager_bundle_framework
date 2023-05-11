@@ -43,6 +43,7 @@ ohos_shared_library("bundle_ndk") {
   sources = [
     "${inner_api_path}/appexecfwk_base/src/ability_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/application_info.cpp",
+    "${inner_api_path}/appexecfwk_base/src/bundle_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/compatible_application_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/extension_ability_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/module_info.cpp",

@@ -19,6 +19,7 @@
 #include <string>
 
 #include "application_info.h"
+#include "bundle_info.h"
 #include "iremote_broker.h"
 #include "iremote_object.h"
 
@@ -47,9 +48,20 @@ public:
     bool GetApplicationInfo(
         const std::string &appName, ApplicationFlag flags, int32_t userId, ApplicationInfo &appInfo);
 
+    /**
+     * @brief Obtains the BundleInfo based on calling uid.
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfo Indicates the obtained BundleInfo object.
+     * @param userId Indicates the user ID.
+     * @return Returns true if the BundleInfo is successfully obtained; returns false otherwise.
+     */
+    bool GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo);
+
     enum {
         GET_APPLICATION_INFO = 0,
         GET_BUNDLE_NAME_FOR_UID = 7,
+        GET_BUNDLE_INFO_FOR_SELF_NATIVE = 98
     };
 private:
     sptr<IRemoteObject> GetBmsProxy();
