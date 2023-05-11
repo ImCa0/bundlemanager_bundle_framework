@@ -19,6 +19,8 @@
 #include <string>
 
 #include "application_info.h"
+#include "overlay_bundle_info.h"
+#include "hap_module_info.h"
 #include "bundle_info.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_proxy_native.h"
@@ -26,7 +28,6 @@
 #include "securec.h"
 namespace {
     const size_t CHAR_MAX_LENGTH = 10240;
-    const int32_t DEFAULT_USERID = -2;
 }
 
 OH_NativeBundle_ApplicationInfo OH_NativeBundle_GetCurrentApplicationInfo()
