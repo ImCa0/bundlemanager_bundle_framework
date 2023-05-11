@@ -19,6 +19,7 @@
 #include <string>
 
 #include "application_info.h"
+#include "bundle_info.h"
 #include "iremote_broker.h"
 #include "iremote_object.h"
 

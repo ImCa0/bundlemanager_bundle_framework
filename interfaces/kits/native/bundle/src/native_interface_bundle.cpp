@@ -19,6 +19,7 @@
 #include <string>
 
 #include "application_info.h"
+#include "bundle_info.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_proxy_native.h"
 #include "ipc_skeleton.h"
