@@ -19,8 +19,6 @@
 #include <string>
 
 #include "application_info.h"
-#include "overlay_bundle_info.h"
-#include "hap_module_info.h"
 #include "bundle_info.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_proxy_native.h"
