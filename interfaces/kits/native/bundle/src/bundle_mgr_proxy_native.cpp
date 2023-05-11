@@ -64,6 +64,26 @@ bool BundleMgrProxyNative::GetBundleNameForUid(const int uid, std::string &bundl
     return true;
 }
 
+bool BundleMgrProxyNative::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("begin to get bundle info for self");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundleInfoForSelf due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to GetBundleInfoForSelf due to write flag fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!GetParcelableInfo<BundleInfo>(GET_BUNDLE_INFO_FOR_SELF_NATIVE, data, bundleInfo)) {
+        APP_LOGE("fail to GetBundleInfoForSelf from server");
+        return false;
+    }
+    return true;
+}
+
 bool BundleMgrProxyNative::GetApplicationInfo(
     const std::string &appName, ApplicationFlag flag, int32_t userId, ApplicationInfo &appInfo)
 {
