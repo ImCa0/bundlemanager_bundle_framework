@@ -111,7 +111,7 @@ declare_args() {
   }
 
   if (defined(global_parts_info) &&
-      !defined(global_parts_info.storage_manager_enable)) {
+      !defined(global_parts_info.filemanagement_storage_service)) {
     storage_manager_enable = false
   }
 }
