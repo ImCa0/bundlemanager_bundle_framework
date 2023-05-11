@@ -38,32 +38,6 @@ sptr<IRemoteObject> BundleMgrProxyNative::GetBmsProxy()
     return samgrProxy->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
 }
 
-bool BundleMgrProxyNative::GetBundleNameForUid(const int uid, std::string &bundleName)
-{
-    APP_LOGI("begin to GetBundleNameForUid of %{private}d", uid);
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(BMS_PROXY_INTERFACE_TOKEN)) {
-        APP_LOGE("fail to GetBundleNameForUid due to write InterfaceToken fail");
-        return false;
-    }
-    if (!data.WriteInt32(uid)) {
-        APP_LOGE("fail to GetBundleNameForUid due to write uid fail");
-        return false;
-    }
-
-    MessageParcel reply;
-    if (!SendTransactCmd(GET_BUNDLE_NAME_FOR_UID, data, reply)) {
-        APP_LOGE("fail to GetBundleNameForUid from server");
-        return false;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
-        return false;
-    }
-    bundleName = reply.ReadString();
-    return true;
-}
-
 bool BundleMgrProxyNative::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     APP_LOGI("begin to get bundle info for self");
@@ -78,36 +52,6 @@ bool BundleMgrProxyNative::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
     }
     if (!GetParcelableInfo<BundleInfo>(GET_BUNDLE_INFO_FOR_SELF_NATIVE, data, bundleInfo)) {
         APP_LOGE("fail to GetBundleInfoForSelf from server");
-        return false;
-    }
-    return true;
-}
-
-bool BundleMgrProxyNative::GetApplicationInfo(
-    const std::string &appName, ApplicationFlag flag, int32_t userId, ApplicationInfo &appInfo)
-{
-    APP_LOGI("begin to GetApplicationInfo : %{private}s", appName.c_str());
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(BMS_PROXY_INTERFACE_TOKEN)) {
-        APP_LOGE("fail to GetBundleNameForUid due to write InterfaceToken fail");
-        return false;
-    }
-
-    if (!data.WriteString(appName)) {
-        APP_LOGE("fail to GetApplicationInfo due to write appName fail");
-        return false;
-    }
-    if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetApplicationInfo due to write flag fail");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetApplicationInfo due to write userId fail");
-        return false;
-    }
-
-    if (!GetParcelableInfo<ApplicationInfo>(GET_APPLICATION_INFO, data, appInfo)) {
-        APP_LOGE("fail to GetApplicationInfo from server");
         return false;
     }
     return true;
