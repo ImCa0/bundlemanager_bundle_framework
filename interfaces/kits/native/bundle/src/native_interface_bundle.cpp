@@ -32,7 +32,6 @@ namespace {
 OH_NativeBundle_ApplicationInfo OH_NativeBundle_GetCurrentApplicationInfo()
 {
     OH_NativeBundle_ApplicationInfo nativeApplicationInfo;
-    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
     OHOS::AppExecFwk::BundleMgrProxyNative bundleMgrProxyNative;
     OHOS::AppExecFwk::BundleInfo bundleInfo;
     auto bundleInfoFlag = static_cast<int32_t>(OHOS::AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION);
