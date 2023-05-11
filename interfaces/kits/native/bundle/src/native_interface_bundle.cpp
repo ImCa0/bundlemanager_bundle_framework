@@ -38,7 +38,7 @@ OH_NativeBundle_ApplicationInfo OH_NativeBundle_GetCurrentApplicationInfo()
     auto bundleInfoFlag = static_cast<int32_t>(OHOS::AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION);
 
     if (!bundleMgrProxyNative.GetBundleInfoForSelf(bundleInfoFlag, bundleInfo)) {
-        APP_LOGE("can not get bundleInfo for sel");
+        APP_LOGE("can not get bundleInfo for self");
         return nativeApplicationInfo;
     };
     OHOS::AppExecFwk::ApplicationInfo applicationInfo = bundleInfo.applicationInfo;
