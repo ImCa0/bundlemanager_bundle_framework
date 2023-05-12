@@ -46,11 +46,11 @@ ohos_shared_library("bundle_ndk") {
   deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
+    "bundle_framework:appexecfwk_base",
     "c_utils:utils",
     "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
-    "bundle_framework:appexecfwk_base",
   ]
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
