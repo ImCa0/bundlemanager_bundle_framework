@@ -42,6 +42,8 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
 {
     NativeRdb::RdbStoreConfig rdbStoreConfig(bmsRdbConfig_.dbPath + bmsRdbConfig_.dbName);
     rdbStoreConfig.SetSecurityLevel(NativeRdb::SecurityLevel::S1);
+    rdbStoreConfig.SetEncryptStatus(true);
+    rdbStoreConfig.SetBundleName(Constants::BUNDLE_RDB_NAME);
     int32_t errCode = NativeRdb::E_OK;
     BmsRdbOpenCallback bmsRdbOpenCallback(bmsRdbConfig_);
     return NativeRdb::RdbHelper::GetRdbStore(
