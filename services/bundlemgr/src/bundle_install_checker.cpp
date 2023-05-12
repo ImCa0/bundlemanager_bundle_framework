@@ -55,7 +55,6 @@ const std::string SLASH = "/";
 const std::string DOUBLE_SLASH = "//";
 const std::string SUPPORT_ISOLATION_MODE = "supportIsolationMode";
 const std::string VALUE_TRUE = "true";
-const std::string VALUE_FALSE = "false";
 const std::string NONISOLATION_ONLY = "nonisolationOnly";
 const std::string ISOLATION_ONLY = "isolationOnly";
 const int32_t SLAH_OFFSET = 2;
@@ -400,8 +399,8 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
     const std::string &bundleName,
     uint32_t versionCode)
 {
-    APP_LOGD("FindModuleInInstalledPackage the moduleName is %{public}s, the bundleName is %{public}s, the versionCode is %{public}d.",
-        moduleName.c_str(), bundleName.c_str(), versionCode);
+    APP_LOGD("FindModuleInInstalledPackage the moduleName is %{public}s, the bundleName is %{public}s",
+        moduleName.c_str(), bundleName.c_str());
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("Get dataMgr shared_ptr nullptr");
@@ -420,7 +419,8 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
         return false;
     }
     if (bundleInfo.GetVersionCode() != versionCode) {
-        APP_LOGE("the versionCode %{public}d of dependency is not consistent with the installed module", bundleInfo.GetVersionCode());
+        APP_LOGE("the versionCode %{public}d of dependency is not consistent with the installed module",
+            bundleInfo.GetVersionCode());
         return false;
     }
     return true;
@@ -1190,7 +1190,7 @@ bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::st
 {
     if (((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) == 0) &&
         (isolationMode == NONISOLATION_ONLY)) ||
-        ((std::strcmp(szIsolationModeThresholdMb, VALUE_FALSE.c_str()) == 0) &&
+        ((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) != 0) &&
         (isolationMode == ISOLATION_ONLY))) {
         APP_LOGE("Parser isolation mode failed.");
         return false;
@@ -1209,7 +1209,6 @@ ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::s
                 szIsolationModeThresholdMb, THRESHOLD_VAL_LEN);
             if (ret <= 0) {
                 APP_LOGE("GetParameter failed");
-                continue;
             }
             if (!CheckSupportIsolation(szIsolationModeThresholdMb, isolationMode)) {
                 APP_LOGE("Parser isolation mode failed.");
