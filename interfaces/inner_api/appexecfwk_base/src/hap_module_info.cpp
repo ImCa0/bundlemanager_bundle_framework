@@ -76,7 +76,6 @@ const std::string PROXY_DATA_URI = "uri";
 const std::string PROXY_DATA_REQUIRED_READ_PERMISSION = "requiredReadPermission";
 const std::string PROXY_DATA_REQUIRED_WRITE_PERMISSION = "requiredWritePermission";
 const std::string PROXY_DATA_METADATA = "metadata";
-const std::string HAP_MODULE_INFO_BUILD_HASH = "buildHash";
 const std::string HAP_MODULE_INFO_ISOLATION_MODE = "isolationMode";
 const size_t MODULE_CAPACITY = 10240; // 10K
 }
@@ -434,7 +433,6 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
         }
         proxyDatas.emplace_back(*proxyData);
     }
-    buildHash = Str16ToStr8(parcel.ReadString16());
     isolationMode = static_cast<IsolationMode>(parcel.ReadInt32());
     return true;
 }
@@ -542,7 +540,6 @@ bool HapModuleInfo::Marshalling(Parcel &parcel) const
     for (auto &item : proxyDatas) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
     }
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(buildHash));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(isolationMode));
     return true;
 }
@@ -597,7 +594,6 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
         {HAP_MODULE_INFO_ATOMIC_SERVICE_MODULE_TYPE, hapModuleInfo.atomicServiceModuleType},
         {HAP_MODULE_INFO_PRELOADS, hapModuleInfo.preloads},
         {HAP_MODULE_INFO_PROXY_DATAS, hapModuleInfo.proxyDatas},
-        {HAP_MODULE_INFO_BUILD_HASH, hapModuleInfo.buildHash},
         {HAP_MODULE_INFO_ISOLATION_MODE, hapModuleInfo.isolationMode}
     };
 }
@@ -982,14 +978,6 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         false,
         parseResult,
         ArrayType::OBJECT);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        HAP_MODULE_INFO_BUILD_HASH,
-        hapModuleInfo.buildHash,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<IsolationMode>(jsonObject,
         jsonObjectEnd,
         HAP_MODULE_INFO_ISOLATION_MODE,
