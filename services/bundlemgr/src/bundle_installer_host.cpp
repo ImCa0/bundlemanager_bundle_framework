@@ -100,6 +100,7 @@ int BundleInstallerHost::OnRemoteRequest(
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     return NO_ERROR;
 }
 
