@@ -28,6 +28,7 @@ config("bundlemgr_common_config") {
     "include/shared",
     "include/quick_fix/state/include",
     "../../interfaces/inner_api/appexecfwk_base/include",
+    "${init_path}/interfaces/innerkits/include/syspara/",
   ]
 
   include_dirs += bundle_mgr_impl_include_dirs
@@ -228,6 +229,8 @@ ohos_shared_library("libbms") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "syscap_codec:syscap_interface_shared",
+    "startup_l2:syspara",
+    "startup_l2:syspara_watchagent",
   ]
 
   if (storage_service_enable) {

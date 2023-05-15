@@ -84,6 +84,8 @@
         "build": {
             "sub_component": [
                 "//foundation/bundlemanager/bundle_framework:bms_target"
+                "//foundation/ability/ability_runtime/frameworks/native/appkit:appkit_native",
+                "//foundation/ability/ability_runtime/services/abilitymgr/etc:appfwk_etc"
             ],
             "inner_kits": [
                 {
