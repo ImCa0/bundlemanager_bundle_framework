@@ -23,6 +23,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace Constants {
+constexpr const char* TRUE_STRING = "true";
+constexpr const char* FALSE_STRING = "false";
+constexpr const char* BMS_CACHE_ENABLED = "bms.cache.enabled";
 constexpr const char* TYPE_ONLY_MATCH_WILDCARD = "reserved/wildcard";
 const std::string EMPTY_STRING = "";
 constexpr const char* BUNDLE_PROFILE_NAME = "config.json";

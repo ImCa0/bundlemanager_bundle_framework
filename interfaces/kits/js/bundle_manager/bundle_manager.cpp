@@ -33,6 +33,7 @@
 #include "ipc_skeleton.h"
 #include "napi_arg.h"
 #include "napi_constants.h"
+#include "parameters.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -741,6 +742,7 @@ static void CheckAbilityInfoCache(
 
     napi_ref cacheAbilityInfo = nullptr;
     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheAbilityInfo));
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::TRUE_STRING);
     std::unique_lock<std::shared_mutex> lock(g_cacheMutex);
     cache[query] = cacheAbilityInfo;
 }
@@ -754,12 +756,16 @@ void QueryAbilityInfosExec(napi_env env, void *data)
     }
     {
         std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
-        auto item = cache.find(Query(asyncCallbackInfo->want.ToString(),
-            QUERY_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
-        if (item != cache.end()) {
-            asyncCallbackInfo->isSavedInCache = true;
-            APP_LOGD("has cache, no need to query from host.");
-            return;
+        if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
+            cache.clear();
+        } else {
+            auto item = cache.find(Query(asyncCallbackInfo->want.ToString(),
+                QUERY_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+            if (item != cache.end()) {
+                asyncCallbackInfo->isSavedInCache = true;
+                APP_LOGD("has cache, no need to query from host.");
+                return;
+            }
         }
     }
     asyncCallbackInfo->err = InnerQueryAbilityInfos(asyncCallbackInfo->want, asyncCallbackInfo->flags,
@@ -911,6 +917,7 @@ static void HandleExtensionCache(
 
     napi_ref cacheExtensionInfo = nullptr;
     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheExtensionInfo));
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::TRUE_STRING);
     std::unique_lock<std::shared_mutex> lock(g_cacheMutex);
     cache[query] = cacheExtensionInfo;
 }
@@ -924,13 +931,18 @@ void QueryExtensionInfosExec(napi_env env, void *data)
     }
     {
         std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
-        std::string key = asyncCallbackInfo->want.ToString() + std::to_string(asyncCallbackInfo->extensionAbilityType);
-        auto item = cache.find(
-            Query(key, QUERY_EXTENSION_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
-        if (item != cache.end()) {
-            asyncCallbackInfo->isSavedInCache = true;
-            APP_LOGD("extension has cache, no need to query from host.");
-            return;
+        if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
+            cache.clear();
+        } else {
+            std::string key = asyncCallbackInfo->want.ToString()
+                + std::to_string(asyncCallbackInfo->extensionAbilityType);
+            auto item = cache.find(
+                Query(key, QUERY_EXTENSION_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+            if (item != cache.end()) {
+                asyncCallbackInfo->isSavedInCache = true;
+                APP_LOGD("extension has cache, no need to query from host.");
+                return;
+            }
         }
     }
     asyncCallbackInfo->err = InnerQueryExtensionInfos(asyncCallbackInfo);
@@ -2329,6 +2341,7 @@ static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Qu
     APP_LOGD("put applicationInfo to cache");
     napi_ref cacheApplicationInfo = nullptr;
     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheApplicationInfo));
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::TRUE_STRING);
     std::unique_lock<std::shared_mutex> lock(g_cacheMutex);
     cache[query] = cacheApplicationInfo;
 }
@@ -2384,12 +2397,16 @@ napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
     napi_value nApplicationInfo = nullptr;
     {
         std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
-        auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId, env));
-        if (item != cache.end()) {
-            APP_LOGD("getApplicationInfo param from cache");
-            NAPI_CALL(env,
-                napi_get_reference_value(env, item->second, &nApplicationInfo));
-            return nApplicationInfo;
+        if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
+            cache.clear();
+        } else {
+            auto item = cache.find(Query(bundleName, GET_APPLICATION_INFO, flags, userId, env));
+            if (item != cache.end()) {
+                APP_LOGD("getApplicationInfo param from cache");
+                NAPI_CALL(env,
+                    napi_get_reference_value(env, item->second, &nApplicationInfo));
+                return nApplicationInfo;
+            }
         }
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -2465,12 +2482,16 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
     napi_value nBundleInfo = nullptr;
     {
         std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
-        auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, userId, env));
-        if (item != cache.end()) {
-            APP_LOGD("GetBundleInfo param from cache");
-            NAPI_CALL(env,
-                napi_get_reference_value(env, item->second, &nBundleInfo));
-            return nBundleInfo;
+        if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
+            cache.clear();
+        } else {
+            auto item = cache.find(Query(bundleName, GET_BUNDLE_INFO, flags, userId, env));
+            if (item != cache.end()) {
+                APP_LOGD("GetBundleInfo param from cache");
+                NAPI_CALL(env,
+                    napi_get_reference_value(env, item->second, &nBundleInfo));
+                return nBundleInfo;
+            }
         }
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -2698,12 +2719,16 @@ void GetBundleInfoExec(napi_env env, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         {
             std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
-            auto item = cache.find(Query(
-                asyncCallbackInfo->bundleName, GET_BUNDLE_INFO, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
-            if (item != cache.end()) {
-                asyncCallbackInfo->isSavedInCache = true;
-                APP_LOGD("GetBundleInfo param from cache");
-                return;
+            if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
+                cache.clear();
+            } else {
+                auto item = cache.find(Query(asyncCallbackInfo->bundleName, GET_BUNDLE_INFO,
+                    asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+                if (item != cache.end()) {
+                    asyncCallbackInfo->isSavedInCache = true;
+                    APP_LOGD("GetBundleInfo param from cache");
+                    return;
+                }               
             }
         }
         asyncCallbackInfo->err = InnerGetBundleInfo(asyncCallbackInfo->bundleName,
@@ -2727,13 +2752,17 @@ void GetBundleInfoForSelfExec(napi_env env, void *data)
     asyncCallbackInfo->userId = uid / Constants::BASE_USER_RANGE;
     {
         std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
-        auto item = cache.find(Query(
+        if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
+            cache.clear();
+        } else {
+            auto item = cache.find(Query(
             asyncCallbackInfo->bundleName, GET_BUNDLE_INFO,
             asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
-        if (item != cache.end()) {
-            asyncCallbackInfo->isSavedInCache = true;
-            APP_LOGD("GetBundleInfo param from cache");
-            return;
+            if (item != cache.end()) {
+                asyncCallbackInfo->isSavedInCache = true;
+                APP_LOGD("GetBundleInfo param from cache");
+                return;
+            }
         }
     }
     asyncCallbackInfo->err = InnerGetBundleInfoForSelf(
