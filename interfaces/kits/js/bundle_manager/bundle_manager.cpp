@@ -2728,7 +2728,7 @@ void GetBundleInfoExec(napi_env env, void *data)
                     asyncCallbackInfo->isSavedInCache = true;
                     APP_LOGD("GetBundleInfo param from cache");
                     return;
-                }                
+                }
             }
         }
         asyncCallbackInfo->err = InnerGetBundleInfo(asyncCallbackInfo->bundleName,
@@ -2755,9 +2755,8 @@ void GetBundleInfoForSelfExec(napi_env env, void *data)
         if (system::GetBoolParameter(Constants::BMS_CACHE_ENABLED, false)) {
             cache.clear();
         } else {
-            auto item = cache.find(Query(
-            asyncCallbackInfo->bundleName, GET_BUNDLE_INFO,
-            asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+            auto item = cache.find(Query(asyncCallbackInfo->bundleName, GET_BUNDLE_INFO,
+                asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
             if (item != cache.end()) {
                 asyncCallbackInfo->isSavedInCache = true;
                 APP_LOGD("GetBundleInfo param from cache");

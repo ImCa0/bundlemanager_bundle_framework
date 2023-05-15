@@ -26,6 +26,7 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_util.h"
+#include "parameters.h"
 
 namespace OHOS {
 namespace AppExecFwk {

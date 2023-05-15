@@ -20,6 +20,7 @@
 #include "app_control_constants.h"
 #include "bundle_permission_mgr.h"
 #include "ipc_skeleton.h"
+#include "parameters.h"
 
 namespace OHOS {
 namespace AppExecFwk {
