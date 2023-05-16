@@ -22,6 +22,8 @@ namespace OHOS {
 namespace system {
 bool GetBoolParameter(const std::string& key, bool def);
 
+bool SetParameter(const std::string& key, const std::string& value);
+
 template<typename T>
 T GetIntParameter(const std::string& key, T def)
 {
