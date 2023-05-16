@@ -20,6 +20,7 @@
 #include "app_control_constants.h"
 #include "bundle_permission_mgr.h"
 #include "ipc_skeleton.h"
+#include "parameters.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -57,6 +58,7 @@ ErrCode AppControlManagerHostImpl::AddAppInstallControlRule(const std::vector<st
         APP_LOGE("controlRuleType is invalid");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_RULE_TYPE_INVALID;
     }
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     return appControlManager_->AddAppInstallControlRule(callingName, appIds, ruleType, userId);
 }
 
@@ -74,6 +76,7 @@ ErrCode AppControlManagerHostImpl::DeleteAppInstallControlRule(const AppInstallC
         APP_LOGE("callingName is invalid");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     return appControlManager_->DeleteAppInstallControlRule(callingName, ruleType, appIds, userId);
 }
 
@@ -91,6 +94,7 @@ ErrCode AppControlManagerHostImpl::DeleteAppInstallControlRule(const AppInstallC
         APP_LOGE("controlRuleType is invalid");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_RULE_TYPE_INVALID;
     }
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     return appControlManager_->DeleteAppInstallControlRule(callingName, ruleType, userId);
 }
 

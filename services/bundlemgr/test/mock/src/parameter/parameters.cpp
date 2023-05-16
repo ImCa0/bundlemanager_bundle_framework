@@ -21,5 +21,10 @@ bool GetBoolParameter(const std::string& key, bool def)
 {
     return false;
 }
+
+bool SetParameter(const std::string& key, const std::string& value)
+{
+    return false;
+}
 } // system
 } // OHOS

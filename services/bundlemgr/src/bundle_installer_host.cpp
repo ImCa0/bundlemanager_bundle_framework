@@ -26,6 +26,7 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_util.h"
+#include "parameters.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -100,6 +101,7 @@ int BundleInstallerHost::OnRemoteRequest(
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     return NO_ERROR;
 }
 

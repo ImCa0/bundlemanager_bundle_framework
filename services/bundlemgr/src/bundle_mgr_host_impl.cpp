@@ -38,6 +38,7 @@
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
 #include "json_serializer.h"
+#include "parameters.h"
 #include "system_ability_definition.h"
 
 namespace OHOS {
@@ -1471,14 +1472,13 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
         EventReport::SendComponentStateSysEvent(bundleName, "", userId, isEnable, true);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
-
     auto ret = dataMgr->SetApplicationEnabled(bundleName, isEnable, userId);
     if (ret != ERR_OK) {
         APP_LOGE("Set application(%{public}s) enabled value faile.", bundleName.c_str());
         EventReport::SendComponentStateSysEvent(bundleName, "", userId, isEnable, true);
         return ret;
     }
-
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     EventReport::SendComponentStateSysEvent(bundleName, "", userId, isEnable, false);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
@@ -1545,7 +1545,7 @@ ErrCode BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, boo
             abilityInfo.bundleName, abilityInfo.name, userId, isEnabled, true);
         return ret;
     }
-
+    (void)system::SetParameter(Constants::BMS_CACHE_ENABLED, Constants::FALSE_STRING);
     EventReport::SendComponentStateSysEvent(
         abilityInfo.bundleName, abilityInfo.name, userId, isEnabled, false);
     InnerBundleUserInfo innerBundleUserInfo;
