@@ -21,6 +21,7 @@
 
 #include "app_log_wrapper.h"
 #include "app_privilege_capability.h"
+#include "bms_extension_profile.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
 #include "bundle_profile.h"
@@ -269,6 +270,20 @@ ErrCode BundleParser::ParseDefaultPermission(
 
     DefaultPermissionProfile profile;
     return profile.TransformTo(jsonBuf, defaultPermissions);
+}
+
+ErrCode BundleParser::ParseBmsExtension(
+    const std::string &jsonPath, BmsExtension &bmsExtension) const
+{
+    APP_LOGD("Parse BmsExtension from %{private}s", jsonPath.c_str());
+    nlohmann::json jsonBuf;
+    if (!ReadFileIntoJson(jsonPath, jsonBuf)) {
+        APP_LOGE("Parse bms-extension.json file failed, jsonPath: %{public}s", jsonPath.c_str());
+        return ERR_APPEXECFWK_PARSE_FILE_FAILED;
+    }
+
+    BmsExtensionProfile bmsExtensionProfile;
+    return bmsExtensionProfile.TransformTo(jsonBuf, bmsExtension);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

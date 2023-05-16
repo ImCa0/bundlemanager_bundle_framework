@@ -23,6 +23,7 @@
 #include "nocopyable.h"
 
 #include "access_token.h"
+#include "bms_extension.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_install_checker.h"
@@ -575,6 +576,7 @@ private:
     bool CheckDuplicateProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     bool CheckDuplicateProxyData(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo);
     bool CheckDuplicateProxyData(const std::vector<ProxyData> &proxyDatas);
+    bool CheckApiInfoByCompileSdk(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
     std::string bundleName_;
@@ -606,6 +608,10 @@ private:
     std::string moduleName_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
+
+public:
+    static BmsExtension bmsExtension;
+    static void* handler;
 
 #define CHECK_RESULT(errcode, errmsg)                                              \
     do {                                                                           \

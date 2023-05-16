@@ -41,6 +41,7 @@
 #include "app_provision_info_manager.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
+#include "bundle_mgr_ex_register.h"
 #include "bundle_mgr_service.h"
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_permission_mgr.h"
@@ -48,6 +49,7 @@
 #include "hitrace_meter.h"
 #include "datetime_ex.h"
 #include "installd_client.h"
+#include "ohos_bundle_mgr_ext.h"
 #include "parameter.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
@@ -64,10 +66,13 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+BmsExtension BaseBundleInstaller::bmsExtension;
+void* BaseBundleInstaller::handler = nullptr;
 using namespace OHOS::Security;
 namespace {
 const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
 const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
+const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 const std::string LOG = "log";
 const std::string HSP_VERSION_PREFIX = "v";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
@@ -2607,10 +2612,27 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     if (ret != ERR_OK) {
         return ret;
     }
+    if (!CheckApiInfoByCompileSdk(infos)) {
+        APP_LOGE("CheckApiInfoByCompileSdk failed.");
+        return ERR_APPEXECFWK_INSTALL_SDK_INCOMPATIBLE;
+    }
 
     bundleName_ = (infos.begin()->second).GetBundleName();
     versionCode_ = (infos.begin()->second).GetVersionCode();
     return ERR_OK;
+}
+
+bool BaseBundleInstaller::CheckApiInfoByCompileSdk(const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{/*
+    std::string compileSdkType = infos.begin()->second.GetBaseApplicationInfo().compileSdkType;
+    auto bundleInfo = infos.begin()->second.GetBaseBundleInfo();
+    if (compileSdkType != COMPILE_SDK_TYPE_OPEN_HARMONY && handler) {
+        return BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension.bmsExtensionBundleMgr.extensionName)->CheckApiInfo(bundleInfo);
+    } else {
+        OHOSBundleMgrExt ext;
+        return ext.CheckApiInfo(bundleInfo);
+    }*/
+    return true;
 }
 
 ErrCode BaseBundleInstaller::CheckMultiNativeFile(

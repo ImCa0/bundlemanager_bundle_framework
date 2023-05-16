@@ -20,6 +20,7 @@
 
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
+#include "bundle_parser.h"
 #include "event_handler.h"
 #include "pre_scan_info.h"
 

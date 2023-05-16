@@ -24,9 +24,9 @@
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
 #include "app_privilege_capability.h"
+#include "bms_extension.h"
 #include "bundle_install_checker.h"
 #include "bundle_mgr_service.h"
-#include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_scanner.h"
 #include "bundle_util.h"
@@ -37,6 +37,7 @@
 #ifdef CONFIG_POLOCY_ENABLE
 #include "config_policy_utils.h"
 #endif
+#include <dlfcn.h>
 #include "event_report.h"
 #include "installd_client.h"
 #include "parameter.h"
@@ -588,6 +589,34 @@ bool BMSEventHandler::HasPreInstallProfile()
     return !installList_.empty();
 }
 
+bool OpenHandle(void **handle, const BmsExtension &bmsExtension)
+{
+    APP_LOGI("OpenHandle start");
+    if (handle == nullptr) {
+        APP_LOGE("OpenHandle error handle is nullptr.");
+        return false;
+    }
+    auto libPath = bmsExtension.bmsExtensionBundleMgr.libPath.c_str();
+    auto lib64Path = bmsExtension.bmsExtensionBundleMgr.lib64Path.c_str();
+    *handle = dlopen(lib64Path, RTLD_NOW | RTLD_GLOBAL);
+    if (*handle == nullptr) {
+        APP_LOGW("failed to open %{public}s, err:%{public}s", lib64Path, dlerror());
+        *handle = dlopen(libPath, RTLD_NOW | RTLD_GLOBAL);
+    }
+    if (*handle == nullptr) {
+        APP_LOGE("failed to open %{public}s, err:%{public}s", libPath, dlerror());
+        return false;
+    }
+    APP_LOGI("OpenHandle end");
+    return true;
+}
+
+void ParseAndOpenBmsExtension(const std::string &dir, const BundleParser &bundleParser)
+{
+    bundleParser.ParseBmsExtension(dir + Constants::BMS_EXTENSION_PROFILE, BaseBundleInstaller::bmsExtension);
+    OpenHandle(&BaseBundleInstaller::handler, BaseBundleInstaller::bmsExtension);
+}
+
 void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
 {
     BundleParser bundleParser;
@@ -597,6 +626,7 @@ void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
         dir + Constants::UNINSTALL_LIST_CONFIG, uninstallList_);
     bundleParser.ParsePreInstallAbilityConfig(
         dir + Constants::INSTALL_LIST_CAPABILITY_CONFIG, installListCapabilities_);
+    // ParseAndOpenBmsExtension(dir, bundleParser);
 }
 
 void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs)
