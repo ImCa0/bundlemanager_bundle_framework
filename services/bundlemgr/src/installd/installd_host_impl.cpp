@@ -132,6 +132,18 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
 
 ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
 {
+    APP_LOGD("begin to execute AOT, args %{public}s", aotArgs.ToString().c_str());
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+
+    AOTHelper aotHelper;
+    if (!aotHelper.CheckArgs(aotArgs)) {
+        APP_LOGE("check aot args failed");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    aotHelper.ExecuteAOT(aotArgs);
     return ERR_OK;
 }
 
