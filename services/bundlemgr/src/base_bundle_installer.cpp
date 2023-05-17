@@ -923,7 +923,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(newInfos, sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
-    HandleAOT(infos);
+    HandleAOT(newInfos);
     sync();
     return result;
 }
@@ -941,7 +941,7 @@ void BaseBundleInstaller::HandleAOT(const std::unordered_map<std::string, InnerB
         APP_LOGD("compile mode is none, no need to AOT");
         return;
     }
-    std::for_each(infos.cbegin(), infos.cend(), [compileMode](const auto &item) {
+    std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
         HandleAOT(compileMode, item.second);
     });
     APP_LOGD("handle AOT end");
@@ -950,7 +950,7 @@ void BaseBundleInstaller::HandleAOT(const std::unordered_map<std::string, InnerB
 void BaseBundleInstaller::HandleAOT(const std::string &compileMode, const InnerBundleInfo &info) const
 {
     std::string arkCachePath = ARK_CACHE_PATH + "/" + info.GetBundleName() + "/arm64";
-    std::string hapPath = info.GetModuleHapPath();
+    std::string hapPath = info.GetModuleHapPath("");
     if (compileMode == Constants::COMPILE_PARTIAL) {
         std::string arkProfilePath = GetArkProfilePath(info);
         if (arkProfilePath.empty()) {
@@ -964,7 +964,7 @@ void BaseBundleInstaller::HandleAOT(const std::string &compileMode, const InnerB
     }
 }
 
-std::string GetArkProfilePath(const InnerBundleInfo &info) const
+std::string BaseBundleInstaller::GetArkProfilePath(const InnerBundleInfo &info) const
 {
     std::string bundleName = info.GetBundleName();
     std::vector<std::string> moduleNames;
