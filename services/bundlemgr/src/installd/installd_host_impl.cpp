@@ -130,6 +130,11 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     APP_LOGD("rename %{private}s to %{private}s", oldPath.c_str(), newPath.c_str());

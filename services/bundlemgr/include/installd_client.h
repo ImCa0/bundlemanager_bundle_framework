@@ -148,6 +148,8 @@ public:
 
     ErrCode ExtractFiles(const ExtractParam &extractParam);
 
+    ErrCode ExecuteAOT(const AOTArgs &aotArgs);
+
 private:
     /**
      * @brief Get the installd proxy object.

@@ -184,6 +184,11 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
     return true;
 }
 
+bool InstalldOperator::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    return true;
+}
+
 bool InstalldOperator::IsNativeFile(
     const std::string &entryName, const ExtractParam &extractParam)
 {
