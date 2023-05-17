@@ -49,6 +49,7 @@
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "parameter.h"
+#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "string_ex.h"
@@ -922,8 +923,66 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(newInfos, sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
+    HandleAOT(infos);
     sync();
     return result;
+}
+
+void BaseBundleInstaller::HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+{
+    APP_LOGD("handle AOT begin");
+    if (infos.empty() || !(infos.cbegin()->second.GetIsNewVersion())) {
+        APP_LOGD("not stage model, no need to AOT");
+        return;
+    }
+    std::string compileMode = system::GetParameter("persist.bm.install.arkopt", Constants::COMPILE_NONE);
+    APP_LOGD("AOT compile mode is %{public}s", compileMode.c_str());
+    if (compileMode == Constants::COMPILE_NONE) {
+        APP_LOGD("compile mode is none, no need to AOT");
+        return;
+    }
+    std::for_each(infos.cbegin(), infos.cend(), [compileMode](const auto &item) {
+        HandleAOT(compileMode, item.second);
+    });
+    APP_LOGD("handle AOT end");
+}
+
+void BaseBundleInstaller::HandleAOT(const std::string &compileMode, const InnerBundleInfo &info) const
+{
+    std::string arkCachePath = ARK_CACHE_PATH + "/" + info.GetBundleName() + "/arm64";
+    std::string hapPath = info.GetModuleHapPath();
+    if (compileMode == Constants::COMPILE_PARTIAL) {
+        std::string arkProfilePath = GetArkProfilePath(info);
+        if (arkProfilePath.empty()) {
+            APP_LOGE("compile mode is partial, but ap not exist, no need to AOT");
+            return;
+        }
+        // partial, arkProfilePath, arkCachePath
+    }
+    if (compileMode == Constants::COMPILE_FULL) {
+        // full, arkCachePath
+    }
+}
+
+std::string GetArkProfilePath(const InnerBundleInfo &info) const
+{
+    std::string bundleName = info.GetBundleName();
+    std::vector<std::string> moduleNames;
+    info.GetModuleNames(moduleNames);
+    if (moduleNames.empty()) {
+        APP_LOGE("moduleNames empty");
+        return Constants::EMPTY_STRING;
+    }
+    auto userInfos = info.GetInnerBundleUserInfos();
+    std::string arkProfilePath;
+    for (const auto &item : userInfos) {
+        std::string path = ARK_PROFILE_PATH + "/" + std::to_string(item.second.bundleUserInfo.userId) + "/" + bundleName + "/" + moduleNames[0] + ".ap";
+        if (BundleUtil::IsExistFile(path)) { // to do, installd
+            arkProfilePath = path;
+            return path;
+        }
+    }
+    return Constants::EMPTY_STRING;
 }
 
 void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
