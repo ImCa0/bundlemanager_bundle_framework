@@ -52,7 +52,7 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return CallService(&IInstalld::ExtractFiles, extractParam);
 }
 
-ErrCode ExecuteAOT(const AOTArgs &aotArgs)
+ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
 {
     return CallService(&IInstalld::ExecuteAOT, aotArgs);
 }
