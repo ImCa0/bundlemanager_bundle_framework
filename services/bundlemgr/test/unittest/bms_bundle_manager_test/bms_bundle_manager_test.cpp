@@ -2477,7 +2477,7 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1800, Function | MediumTest | L
     EXPECT_EQ(retBool, false);
 
     retBool = hostImpl->ImplicitQueryInfos(
-        want, flags, USERID, abilityInfos, extensionInfos);
+        want, flags, USERID, false, abilityInfos, extensionInfos);
     EXPECT_EQ(retBool, false);
 
     retBool = hostImpl->GetAllDependentModuleNames(
@@ -2860,21 +2860,6 @@ HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0004, Function | SmallTest | Leve
     EXPECT_EQ(testRet, false);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
-}
-
-/**
- * @tc.number: TestMgrByUserId_0005
- * @tc.name: test StoreSandboxPersistentInfo
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0005, Function | SmallTest | Level1)
-{
-    SandboxAppPersistentInfo info;
-
-    GetBundleDataMgr()->StoreSandboxPersistentInfo("", info);
-    EXPECT_EQ(info.appIndex, 0);
-    GetBundleDataMgr()->DeleteSandboxPersistentInfo("", info);
-    EXPECT_EQ(info.appIndex, 0);
 }
 
 /**

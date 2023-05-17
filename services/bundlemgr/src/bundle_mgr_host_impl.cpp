@@ -727,7 +727,7 @@ std::string BundleMgrHostImpl::GetAbilityLabel(const std::string &bundleName, co
 ErrCode BundleMgrHostImpl::GetAbilityLabel(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, std::string &label)
 {
-    if (!VerifySystemApi(Constants::API_VERSION_NINE)) {
+    if (!VerifySystemApi()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
@@ -756,6 +756,10 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
     if (!VerifySystemApi(Constants::API_VERSION_NINE)) {
         APP_LOGD("non-system app calling system api");
         return true;
+    }
+    if (hapFilePath.find(Constants::RELATIVE_PATH) != std::string::npos) {
+        APP_LOGE("invalid hapFilePath");
+        return false;
     }
     if (hapFilePath.find(Constants::SANDBOX_DATA_PATH) == std::string::npos) {
         std::string realPath;
@@ -1414,7 +1418,7 @@ ErrCode BundleMgrHostImpl::SetModuleUpgradeFlag(const std::string &bundleName,
     const std::string &moduleName, int32_t upgradeFlag)
 {
     // check permission
-    if (!VerifySystemApi(Constants::API_VERSION_NINE)) {
+    if (!VerifySystemApi()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
@@ -2142,7 +2146,7 @@ bool BundleMgrHostImpl::ImplicitQueryInfoByPriority(const Want &want, int32_t fl
     return dataMgr->ImplicitQueryInfoByPriority(want, flags, userId, abilityInfo, extensionInfo);
 }
 
-bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId,
+bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId,  bool withDefault,
     std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     APP_LOGD("begin to ImplicitQueryInfos, flags : %{public}d, userId : %{public}d", flags, userId);
@@ -2159,7 +2163,7 @@ bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int3
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    return dataMgr->ImplicitQueryInfos(want, flags, userId, abilityInfos, extensionInfos);
+    return dataMgr->ImplicitQueryInfos(want, flags, userId, withDefault, abilityInfos, extensionInfos);
 }
 
 int BundleMgrHostImpl::Dump(int fd, const std::vector<std::u16string> &args)
