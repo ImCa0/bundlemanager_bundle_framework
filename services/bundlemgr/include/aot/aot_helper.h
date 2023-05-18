@@ -24,14 +24,13 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 class AOTHelper final {
 public:
     static AOTHelper& GetInstance();
     void ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const;
 private:
-    AOTHelper();
-    ~AOTHelper();
+    AOTHelper() = default;
+    ~AOTHelper() = default;
     DISALLOW_COPY_AND_MOVE(AOTHelper);
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;

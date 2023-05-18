@@ -17,6 +17,7 @@
 
 #include <dirent.h>
 #include <fstream>
+#include <limits>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -147,10 +148,16 @@ bool BaseExtractor::GetFileInfo(const std::string &fileName, uint32_t &offset, u
         APP_LOGE("extractor is not initial");
         return false;
     }
-    if (!zipFile_.GetDataOffsetRelative(fileName, offset, length)) {
+    ZipPos tmpOffset = 0;
+    if (!zipFile_.GetDataOffsetRelative(fileName, tmpOffset, length)) {
         APP_LOGE("GetDataOffsetRelative failed");
         return false;
     }
+    if (tmpOffset > std::numeric_limits<uint32_t>::max) {
+        APP_LOGE("offset too large");
+        return false;
+    }
+    offset = static_cast<uint32_t>(tmpOffset);
     return true;  
 }
 }  // namespace AppExecFwk

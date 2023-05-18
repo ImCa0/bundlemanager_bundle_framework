@@ -138,11 +138,6 @@ ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-
-    if (!AOTHelper::GetInstance().CheckArgs(aotArgs)) {
-        APP_LOGE("check AOT args failed");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
     ErrCode ret = ERR_OK;
     AOTHelper::GetInstance().ExecuteAOT(aotArgs, ret);
     APP_LOGD("execute AOT ret : %{public}d", ret);
