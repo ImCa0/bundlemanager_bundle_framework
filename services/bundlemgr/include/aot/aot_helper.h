@@ -16,19 +16,27 @@
 #ifndef FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HELPER
 #define FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HELPER
 
-#include<mutex>
+#include <mutex>
 
 #include "aot_args.h"
+#include "nocopyable.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 
 class AOTHelper final {
 public:
+    static AOTHelper& GetInstance();
     bool CheckArgs(const AOTArgs &aotArgs) const;
-    void ExecuteAOT(const AOTArgs &aotArgs) const;
+    bool ExecuteAOT(const AOTArgs &aotArgs, bool &ret) const;
 private:
-    std::mutex mutex_;
+    AOTHelper();
+    ~AOTHelper();
+    DISALLOW_COPY_AND_MOVE(AOTHelper);
+    void ExecuteInChildProcess() const;
+    void ExecuteInParentProcess(pid_t childPid, bool &ret) const;
+private:
+    mutable std::mutex mutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

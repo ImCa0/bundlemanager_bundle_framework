@@ -26,40 +26,58 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace {
-const std::string AOT_BIN_PATH = "/system/bin/ark_aot_compiler";
+AOTHelper& AOTHelper::GetInstance()
+{
+    static AOTHelper helper;
+    return helper;
 }
+
 bool AOTHelper::CheckArgs(const AOTArgs &aotArgs) const
 {
     return true;
 }
 
-void AOTHelper::ExecuteAOT(const AOTArgs &aotArgs) const
+void AOTHelper::ExecuteAOT(const AOTArgs &aotArgs, bool &ret) const
 {
     std::lock_guard<std::mutex> lock(mutex_);
+    APP_LOGD("begin to ExecuteAOT");
     pid_t pid = fork();
-    int status;
-
     if (pid == -1) {
         APP_LOGE("fork process failed : %{public}s", strerror(errno));
+        ret = false;
         return;
     } else if (pid == 0) {
-        // child process
-        char* argv[] = {AOT_BIN_PATH, "arg1", "arg2", NULL};
-        execv(AOT_BIN_PATH, argv);
-
-        APP_LOGE("execv failed : %{public}s", strerror(errno));
-        exit(-1);
+        ExecuteInChildProcess(aotArgs);
     } else {
-        // parent process
-        waitpid(pid, &status, 0);
-        if (WIFEXITED(status)) {
-            int exit_status = WEXITSTATUS(status);
-            APP_LOGD("child process exited with status: %d", exit_status);
-        } else if (WIFSIGNALED(status)) {
-            int signal_number = WTERMSIG(status);
-            APP_LOGD("child process terminated by signal: %d", signal_number);
+        return ExecuteInParentProcess(pid, ret);
+    }
+}
+
+void AOTHelper::ExecuteInChildProcess(const AOTArgs &aotArgs) const
+{
+    char path[] = "/system/bin/ark_aot_compiler";
+    char compileMode[] = "arg1";
+    char* const argv[] = {path, compileMode, NULL};
+    execv(path, argv);
+
+    APP_LOGE("execv failed : %{public}s", strerror(errno));
+    exit(-1);
+}
+
+void AOTHelper::ExecuteInParentProcess(pid_t childPid, bool &ret) const
+{
+    int status;
+    waitpid(childPid, &status, 0);
+    // to do : timeout handle
+    if (WIFEXITED(status)) {
+        int exit_status = WEXITSTATUS(status);
+        APP_LOGD("child process exited with status: %d", exit_status);
+        if (exit_status = 0) {
+            ret = true;
         }
+    } else if (WIFSIGNALED(status)) {
+        int signal_number = WTERMSIG(status);
+        APP_LOGD("child process terminated by signal: %d", signal_number);
     }
 }
 }  // namespace AppExecFwk

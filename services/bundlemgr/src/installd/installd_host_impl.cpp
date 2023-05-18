@@ -139,13 +139,18 @@ ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
 
-    AOTHelper aotHelper;
-    if (!aotHelper.CheckArgs(aotArgs)) {
-        APP_LOGE("check aot args failed");
+    if (!AOTHelper::GetInstance().CheckArgs(aotArgs)) {
+        APP_LOGE("check AOT args failed");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    aotHelper.ExecuteAOT(aotArgs);
-    return ERR_OK;
+    bool ret = false;
+    AOTHelper::GetInstance().ExecuteAOT(aotArgs, ret);
+    if (ret) {
+        APP_LOGD("execute AOT success");
+        return ERR_OK;
+    }
+    APP_LOGE("execute AOT failed");
+    return ERR_APPEXECFWK_INSTALLD_EXECUTE_AOT_FAILED;
 }
 
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
