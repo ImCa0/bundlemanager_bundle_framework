@@ -124,7 +124,7 @@
                     "header": {
                       "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_extension/include",
                       "header_files": [
-                        "bundle_mgr_ex_register.h",
+                        "bundle_mgr_ext_register.h",
                         "bundle_mgr_ext.h",
                         "ohos_bundle_mgr_ext.h"
                       ]

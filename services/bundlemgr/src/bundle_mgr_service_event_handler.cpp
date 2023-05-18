@@ -20,6 +20,7 @@
 
 #include "accesstoken_kit.h"
 #include "access_token.h"
+#include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
@@ -27,6 +28,7 @@
 #include "bms_extension.h"
 #include "bundle_install_checker.h"
 #include "bundle_mgr_service.h"
+#include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_scanner.h"
 #include "bundle_util.h"
@@ -38,6 +40,9 @@
 #include "config_policy_utils.h"
 #endif
 #include <dlfcn.h>
+#if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
+#include "dlp_permission_kit.h"
+#endif
 #include "event_report.h"
 #include "installd_client.h"
 #include "parameter.h"
@@ -252,6 +257,7 @@ void BMSEventHandler::AfterBmsStart()
         DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
     }
     ListeningUserUnlocked();
+    RemoveUnreservedSandbox();
 }
 
 void BMSEventHandler::ClearCache()
@@ -613,8 +619,16 @@ bool OpenHandle(void **handle, const BmsExtension &bmsExtension)
 
 void ParseAndOpenBmsExtension(const std::string &dir, const BundleParser &bundleParser)
 {
-    bundleParser.ParseBmsExtension(dir + Constants::BMS_EXTENSION_PROFILE, BaseBundleInstaller::bmsExtension);
-    OpenHandle(&BaseBundleInstaller::handler, BaseBundleInstaller::bmsExtension);
+    auto ret = bundleParser.ParseBmsExtension(
+        dir + Constants::BMS_EXTENSION_PROFILE, BaseBundleInstaller::bmsExtension);
+    if (ret != ERR_OK) {
+        return;
+    }
+    APP_LOGD("parse bms-extension.json success, which is: %{public}s",
+        BaseBundleInstaller::bmsExtension.ToString().c_str());
+    if (OpenHandle(&BaseBundleInstaller::handler, BaseBundleInstaller::bmsExtension)) {
+        APP_LOGD("dlopen bms-extension so success, which is in: %{public}s", dir.c_str());
+    }
 }
 
 void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
@@ -626,7 +640,7 @@ void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
         dir + Constants::UNINSTALL_LIST_CONFIG, uninstallList_);
     bundleParser.ParsePreInstallAbilityConfig(
         dir + Constants::INSTALL_LIST_CAPABILITY_CONFIG, installListCapabilities_);
-    // ParseAndOpenBmsExtension(dir, bundleParser);
+    ParseAndOpenBmsExtension(dir, bundleParser);
 }
 
 void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs)
@@ -1786,6 +1800,7 @@ void BMSEventHandler::ListeningUserUnlocked() const
     APP_LOGI("BMSEventHandler listen the unlock of someone user start.");
     EventFwk::MatchingSkills matchingSkills;
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
+    matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
     EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
@@ -1793,6 +1808,35 @@ void BMSEventHandler::ListeningUserUnlocked() const
         APP_LOGW("BMSEventHandler subscribe common event %{public}s failed",
             EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
     }
+}
+
+void BMSEventHandler::RemoveUnreservedSandbox() const
+{
+#if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
+    APP_LOGD("Start to RemoveUnreservedSandbox");
+    const int32_t WAIT_TIMES = 40;
+    const int32_t EACH_TIME = 1000; // 1000ms
+    auto execFunc = [](int32_t waitTimes, int32_t eachTime) {
+        int32_t currentUserId = Constants::INVALID_USERID;
+        while (waitTimes--) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(eachTime));
+            APP_LOGD("wait for account started");
+            if (currentUserId == Constants::INVALID_USERID) {
+                currentUserId = AccountHelper::GetCurrentActiveUserId();
+                APP_LOGD("current active userId is %{public}d", currentUserId);
+                if (currentUserId == Constants::INVALID_USERID) {
+                    continue;
+                }
+            }
+            APP_LOGI("RemoveUnreservedSandbox call ClearUnreservedSandbox");
+            Security::DlpPermission::DlpPermissionKit::ClearUnreservedSandbox();
+            break;
+        }
+    };
+    std::thread removeThread(execFunc, WAIT_TIMES, EACH_TIME);
+    removeThread.detach();
+#endif
+    APP_LOGD("RemoveUnreservedSandbox finish");
 }
 
 void BMSEventHandler::AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath)

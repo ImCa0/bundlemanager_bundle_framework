@@ -41,7 +41,7 @@
 #include "app_provision_info_manager.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
-#include "bundle_mgr_ex_register.h"
+#include "bundle_mgr_ext_register.h"
 #include "bundle_mgr_service.h"
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_permission_mgr.h"
@@ -1709,10 +1709,6 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
             APP_LOGE("CheckAppLabel failed %{public}d", result);
             return result;
         }
-        if (!CheckDuplicateProxyData(newInfo, oldInfo)) {
-            APP_LOGE("CheckDuplicateProxyData with old info failed");
-            return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED;
-        }
 
         if (!isReplace) {
             if (hasInstalledInUser_) {
@@ -2623,7 +2619,7 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
 }
 
 bool BaseBundleInstaller::CheckApiInfoByCompileSdk(const std::unordered_map<std::string, InnerBundleInfo> &infos)
-{/*
+{
     std::string compileSdkType = infos.begin()->second.GetBaseApplicationInfo().compileSdkType;
     auto bundleInfo = infos.begin()->second.GetBaseBundleInfo();
     if (compileSdkType != COMPILE_SDK_TYPE_OPEN_HARMONY && handler) {
@@ -2631,7 +2627,7 @@ bool BaseBundleInstaller::CheckApiInfoByCompileSdk(const std::unordered_map<std:
     } else {
         OHOSBundleMgrExt ext;
         return ext.CheckApiInfo(bundleInfo);
-    }*/
+    }
     return true;
 }
 
