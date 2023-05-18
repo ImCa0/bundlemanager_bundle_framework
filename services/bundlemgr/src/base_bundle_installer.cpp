@@ -46,6 +46,7 @@
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
+#include <dlfcn.h>
 #include "hitrace_meter.h"
 #include "datetime_ex.h"
 #include "installd_client.h"
@@ -76,6 +77,7 @@ const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 const std::string LOG = "log";
 const std::string HSP_VERSION_PREFIX = "v";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
+const std::string BMS_EXTENSION_PATH = "/system/etc/app/bms-extensions.json";
 
 #ifdef STORAGE_SERVICE_ENABLE
 #ifdef QUOTA_PARAM_SET_ENABLE
@@ -122,6 +124,9 @@ std::string BuildTempNativeLibraryPath(const std::string &nativeLibraryPath)
 BaseBundleInstaller::BaseBundleInstaller()
     : bundleInstallChecker_(std::make_unique<BundleInstallChecker>())
 {
+    auto message = BaseBundleInstaller::bmsExtension.ToString();
+    bool isNullptr = BaseBundleInstaller::handler == nullptr;
+    APP_LOGE("zhaogan bms-extension: %{public}s, handler is nullptr: %{public}d", message.c_str(), isNullptr);
     APP_LOGI("base bundle installer instance is created");
 }
 
@@ -2618,17 +2623,55 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     return ERR_OK;
 }
 
+bool OpenHandle(void **handle, const BmsExtension &bmsExtension)
+{
+    APP_LOGI("OpenHandle start");
+    if (handle == nullptr) {
+        APP_LOGE("OpenHandle error handle is nullptr.");
+        return false;
+    }
+    auto libPath = bmsExtension.bmsExtensionBundleMgr.libPath.c_str();
+    auto lib64Path = bmsExtension.bmsExtensionBundleMgr.lib64Path.c_str();
+    *handle = dlopen(lib64Path, RTLD_NOW | RTLD_GLOBAL);
+    if (*handle == nullptr) {
+        APP_LOGW("failed to open %{public}s, err:%{public}s", lib64Path, dlerror());
+        *handle = dlopen(libPath, RTLD_NOW | RTLD_GLOBAL);
+    }
+    if (*handle == nullptr) {
+        APP_LOGE("failed to open %{public}s, err:%{public}s", libPath, dlerror());
+        return false;
+    }
+    APP_LOGI("OpenHandle end");
+    return true;
+}
+
+void ParseAndOpenBmsExtension(const std::string &path, const BundleParser &bundleParser)
+{
+    auto ret = bundleParser.ParseBmsExtension(path, BaseBundleInstaller::bmsExtension);
+    if (ret != ERR_OK) {
+        APP_LOGE("parse bms-extension.json failed, file path is: %{public}s", path.c_str());
+        return;
+    }
+    APP_LOGD("parse bms-extension.json success, which is: %{public}s",
+        BaseBundleInstaller::bmsExtension.ToString().c_str());
+    if (OpenHandle(&BaseBundleInstaller::handler, BaseBundleInstaller::bmsExtension)) {
+        APP_LOGD("dlopen bms-extension so success, which is in: %{public}s", path.c_str());
+    }
+}
+
 bool BaseBundleInstaller::CheckApiInfoByCompileSdk(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     std::string compileSdkType = infos.begin()->second.GetBaseApplicationInfo().compileSdkType;
     auto bundleInfo = infos.begin()->second.GetBaseBundleInfo();
-    if (compileSdkType != COMPILE_SDK_TYPE_OPEN_HARMONY && handler) {
-        return BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension.bmsExtensionBundleMgr.extensionName)->CheckApiInfo(bundleInfo);
-    } else {
-        OHOSBundleMgrExt ext;
-        return ext.CheckApiInfo(bundleInfo);
+    if (compileSdkType != COMPILE_SDK_TYPE_OPEN_HARMONY) {
+        BundleParser bundleParser;
+        ParseAndOpenBmsExtension(BMS_EXTENSION_PATH, bundleParser);
+        if (handler) {
+            return BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension.bmsExtensionBundleMgr.extensionName)->CheckApiInfo(bundleInfo);
+        }
     }
-    return true;
+    OHOSBundleMgrExt ext;
+    return ext.CheckApiInfo(bundleInfo);
 }
 
 ErrCode BaseBundleInstaller::CheckMultiNativeFile(
