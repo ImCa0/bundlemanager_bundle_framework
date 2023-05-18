@@ -29,6 +29,8 @@ struct AOTArgs : public Parcelable {
     std::string coreLibPath;
     std::string outputPath;
     std::string arkProfilePath;
+    std::string offset;
+    std::string length;
 
     std::string ToString() const;
     bool ReadFromParcel(Parcel &parcel);

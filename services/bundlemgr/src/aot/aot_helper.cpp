@@ -23,48 +23,63 @@
 #include <unistd.h>
 
 #include "app_log_wrapper.h"
+#include "bundle_extractor.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const std::string ABC_PATH = "ets/modules.abc";
+}
 AOTHelper& AOTHelper::GetInstance()
 {
     static AOTHelper helper;
     return helper;
 }
 
-bool AOTHelper::CheckArgs(const AOTArgs &aotArgs) const
+bool AOTHelper::GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const
 {
+    BundleExtractor extractor(hapPath);
+    if (!extractor.Init()) {
+        APP_LOGE("init BundleExtractor failed");
+        return false;
+    }
+    if (!extractor.GetFileInfo(ABC_PATH, offset, length)) {
+        APP_LOGE("GetFileInfo failed");
+        return false;
+    }
+    APP_LOGD("GetFileInfo success, offset : %{public}ud, length : %{public}ud", offset, length);
     return true;
 }
 
-void AOTHelper::ExecuteAOT(const AOTArgs &aotArgs, bool &ret) const
+ErrCode AOTHelper::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    APP_LOGD("begin to ExecuteAOT");
-    pid_t pid = fork();
-    if (pid == -1) {
-        APP_LOGE("fork process failed : %{public}s", strerror(errno));
-        ret = false;
-        return;
-    } else if (pid == 0) {
-        ExecuteInChildProcess(aotArgs);
-    } else {
-        return ExecuteInParentProcess(pid, ret);
+    if (aotArgs.hapPath.empty()) { // to do
+        APP_LOGE("param check failed");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
+    uint32_t offset = 0;
+    uint32_t length = 0;
+    if (!GetAbcFileInfo(aotArgs.hapPath, offset, length)) {
+        APP_LOGE("GetAbcFileInfo failed");
+        return ERR_APPEXECFWK_INSTALLD_AOT_ABC_NOT_EXIST;
+    }
+    completeArgs = aotArgs;
+    completeArgs.offset = std::to_string(offset);
+    completeArgs.length = std::to_string(length);
+    APP_LOGD("PrepareArgs success");
+    return ERR_OK;
 }
 
 void AOTHelper::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
     char path[] = "/system/bin/ark_aot_compiler";
-    char compileMode[] = "arg1";
-    char* const argv[] = {path, compileMode, NULL};
+    char* const argv[] = {path, const_cast<char*>(aotArgs.compileMode.c_str()), NULL};
     execv(path, argv);
-
     APP_LOGE("execv failed : %{public}s", strerror(errno));
     exit(-1);
 }
 
-void AOTHelper::ExecuteInParentProcess(pid_t childPid, bool &ret) const
+void AOTHelper::ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const
 {
     int status;
     waitpid(childPid, &status, 0);
@@ -72,12 +87,31 @@ void AOTHelper::ExecuteInParentProcess(pid_t childPid, bool &ret) const
     if (WIFEXITED(status)) {
         int exit_status = WEXITSTATUS(status);
         APP_LOGD("child process exited with status: %d", exit_status);
-        if (exit_status = 0) {
-            ret = true;
-        }
+        ret = exit_status == 0 ? ERR_OK : ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     } else if (WIFSIGNALED(status)) {
         int signal_number = WTERMSIG(status);
-        APP_LOGD("child process terminated by signal: %d", signal_number);
+        APP_LOGW("child process terminated by signal: %d", signal_number);
+        ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+}
+
+void AOTHelper::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
+{
+    AOTArgs completeArgs;
+    ret = PrepareArgs(aotArgs, completeArgs);
+    if (ret != ERR_OK) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    APP_LOGD("begin to fork");
+    pid_t pid = fork();
+    if (pid == -1) {
+        APP_LOGE("fork process failed : %{public}s", strerror(errno));
+        ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    } else if (pid == 0) {
+        ExecuteInChildProcess(completeArgs);
+    } else {
+        ExecuteInParentProcess(pid, ret);
     }
 }
 }  // namespace AppExecFwk

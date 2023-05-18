@@ -18,6 +18,7 @@
 
 #include <mutex>
 
+#include "appexecfwk_errors.h"
 #include "aot_args.h"
 #include "nocopyable.h"
 
@@ -27,14 +28,15 @@ namespace AppExecFwk {
 class AOTHelper final {
 public:
     static AOTHelper& GetInstance();
-    bool CheckArgs(const AOTArgs &aotArgs) const;
-    bool ExecuteAOT(const AOTArgs &aotArgs, bool &ret) const;
+    void ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const;
 private:
     AOTHelper();
     ~AOTHelper();
     DISALLOW_COPY_AND_MOVE(AOTHelper);
-    void ExecuteInChildProcess() const;
-    void ExecuteInParentProcess(pid_t childPid, bool &ret) const;
+    ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
+    bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
+    void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
+    void ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const;
 private:
     mutable std::mutex mutex_;
 };

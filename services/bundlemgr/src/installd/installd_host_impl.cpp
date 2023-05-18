@@ -143,14 +143,10 @@ ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
         APP_LOGE("check AOT args failed");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    bool ret = false;
+    ErrCode ret = ERR_OK;
     AOTHelper::GetInstance().ExecuteAOT(aotArgs, ret);
-    if (ret) {
-        APP_LOGD("execute AOT success");
-        return ERR_OK;
-    }
-    APP_LOGE("execute AOT failed");
-    return ERR_APPEXECFWK_INSTALLD_EXECUTE_AOT_FAILED;
+    APP_LOGD("execute AOT ret : %{public}d", ret);
+    return ret;
 }
 
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)

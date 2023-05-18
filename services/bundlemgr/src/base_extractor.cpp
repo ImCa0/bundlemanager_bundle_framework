@@ -140,5 +140,18 @@ bool BaseExtractor::IsNewVersion() const
 {
     return isNewVersion_;
 }
+
+bool BaseExtractor::GetFileInfo(const std::string &fileName, uint32_t &offset, uint32_t &length) const
+{
+    if (!initial_) {
+        APP_LOGE("extractor is not initial");
+        return false;
+    }
+    if (!zipFile_.GetDataOffsetRelative(fileName, offset, length)) {
+        APP_LOGE("GetDataOffsetRelative failed");
+        return false;
+    }
+    return true;  
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
