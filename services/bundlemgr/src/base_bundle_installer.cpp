@@ -2245,7 +2245,7 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         modulePath.c_str(), targetSoPath.c_str(), cpuAbi.c_str());
     auto result = ExtractModuleFiles(info, modulePath, targetSoPath, cpuAbi);
     if (result != ERR_OK) {
-        APP_LOGE("fail to extrace module dir, error is %{public}d", result);
+        APP_LOGE("fail to extract module dir, error is %{public}d", result);
         return result;
     }
 
@@ -2506,6 +2506,10 @@ ErrCode BaseBundleInstaller::ExtractModuleFiles(const InnerBundleInfo &info, con
     const std::string &targetSoPath, const std::string &cpuAbi)
 {
     APP_LOGD("extract module to %{private}s", modulePath.c_str());
+    if (targetSoPath.empty()) {
+        APP_LOGD("hap no so files, targetSoPath: %{private}s", targetSoPath.c_str());
+        return ERR_OK;
+    }
     auto result = InstalldClient::GetInstance()->ExtractModuleFiles(modulePath_, modulePath, targetSoPath, cpuAbi);
     if (result != ERR_OK) {
         APP_LOGE("extract module files failed, error is %{public}d", result);
@@ -2517,6 +2521,14 @@ ErrCode BaseBundleInstaller::ExtractModuleFiles(const InnerBundleInfo &info, con
 
 ErrCode BaseBundleInstaller::RenameModuleDir(const InnerBundleInfo &info) const
 {
+    auto hapModuleInfo = FindHapModuleInfo(info.GetCurrentModulePackage());
+    if (hapModuleInfo == std::nullopt) {
+        return ERR_OK;
+    }
+    if (hapModuleInfo->nativeLibraryPath.empty()) {
+        // has no so file
+        return ERR_OK;
+    }
     auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     APP_LOGD("rename module to %{public}s", moduleDir.c_str());
     auto result = InstalldClient::GetInstance()->RenameModuleDir(moduleDir + Constants::TMP_SUFFIX, moduleDir);
