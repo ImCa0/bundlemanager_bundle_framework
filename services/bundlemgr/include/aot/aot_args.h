@@ -26,9 +26,9 @@ struct AOTArgs : public Parcelable {
     std::string moduleName;
     std::string compileMode;
     std::string hapPath;
-    std::string coreLibPath;
+    std::string coreLibPath; // current is empty
     std::string outputPath;
-    std::string arkProfilePath;
+    std::string arkProfilePath; // compileMode is partial then not empty, otherwise empty
     std::string offset;
     std::string length;
 

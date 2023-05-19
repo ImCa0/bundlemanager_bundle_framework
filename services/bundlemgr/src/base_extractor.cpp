@@ -153,7 +153,7 @@ bool BaseExtractor::GetFileInfo(const std::string &fileName, uint32_t &offset, u
         APP_LOGE("GetDataOffsetRelative failed");
         return false;
     }
-    if (tmpOffset > std::numeric_limits<uint32_t>::max) {
+    if (tmpOffset > std::numeric_limits<uint32_t>::max()) {
         APP_LOGE("offset too large");
         return false;
     }

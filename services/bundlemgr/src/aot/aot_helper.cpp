@@ -23,6 +23,7 @@
 #include <unistd.h>
 
 #include "app_log_wrapper.h"
+#include "bundle_constants.h"
 #include "bundle_extractor.h"
 
 namespace OHOS {
@@ -34,6 +35,17 @@ AOTHelper& AOTHelper::GetInstance()
 {
     static AOTHelper helper;
     return helper;
+}
+
+bool AOTHelper::CheckArgs(const AOTArgs &aotArgs) const
+{
+    if (aotArgs.compileMode.empty() || aotArgs.hapPath.empty() || aotArgs.outputPath.empty()) {
+        return false;
+    }
+    if (aotArgs.compileMode == Constants::COMPILE_PARTIAL && aotArgs.arkProfilePath.empty()) {
+        return false;
+    }
+    return true;
 }
 
 bool AOTHelper::GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const
@@ -53,7 +65,7 @@ bool AOTHelper::GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uin
 
 ErrCode AOTHelper::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const
 {
-    if (aotArgs.hapPath.empty()) { // to do
+    if (!CheckArgs(aotArgs)) {
         APP_LOGE("param check failed");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
@@ -72,6 +84,7 @@ ErrCode AOTHelper::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) co
 
 void AOTHelper::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
+    APP_LOGD("begin to execute AOT, args %{public}s", aotArgs.ToString().c_str());
     char path[] = "/system/bin/ark_aot_compiler";
     char* const argv[] = {path, const_cast<char*>(aotArgs.compileMode.c_str()), NULL};
     execv(path, argv);

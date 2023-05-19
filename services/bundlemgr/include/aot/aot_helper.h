@@ -32,6 +32,7 @@ private:
     AOTHelper() = default;
     ~AOTHelper() = default;
     DISALLOW_COPY_AND_MOVE(AOTHelper);
+    bool CheckArgs(const AOTArgs &aotArgs) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
     void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
