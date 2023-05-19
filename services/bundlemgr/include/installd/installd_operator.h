@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "aot_args.h"
 #include "appexecfwk_errors.h"
 #include "bundle_extractor.h"
 #include "installd/installd_constants.h"
@@ -75,6 +76,7 @@ public:
     static bool IsNativeSo(const std::string &entryName, const std::string &targetSoPath, const std::string &cpuAbi);
 
     static bool ExtractFiles(const ExtractParam &extractParam);
+    static bool ExecuteAOT(const AOTArgs &aotArgs);
     static void ExtractTargetFile(
         const BundleExtractor &extractor,
         const std::string &entryName,

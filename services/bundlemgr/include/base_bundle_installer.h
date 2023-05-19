@@ -485,6 +485,9 @@ private:
     ErrCode InstallNormalAppControl(const std::string &installAppId, int32_t userId);
 
 private:
+    void HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    void HandleAOT(const std::string &compileMode, const InnerBundleInfo &info) const;
+    std::string GetArkProfilePath(const InnerBundleInfo &info) const;
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
     ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &modulePackage,
