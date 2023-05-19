@@ -25,6 +25,7 @@
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
 #include "app_privilege_capability.h"
+#include "bms_extension.h"
 #include "bundle_install_checker.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"

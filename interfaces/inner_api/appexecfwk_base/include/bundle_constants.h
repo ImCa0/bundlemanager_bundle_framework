@@ -269,6 +269,7 @@ constexpr const char* INSTALL_LIST_CONFIG = "/install_list.json";
 constexpr const char* UNINSTALL_LIST_CONFIG = "/uninstall_list.json";
 constexpr const char* INSTALL_LIST_CAPABILITY_CONFIG = "/install_list_capability.json";
 constexpr const char* INSTALL_LIST_PERMISSIONS_CONFIG = "/install_list_permissions.json";
+constexpr const char* BMS_EXTENSION_PROFILE = "/bms-extensions.json";
 
 // sandbox application
 constexpr const char* SANDBOX_APP_INDEX = "sandbox_app_index";

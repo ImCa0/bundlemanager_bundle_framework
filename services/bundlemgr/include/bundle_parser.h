@@ -21,6 +21,7 @@
 
 #include "app_privilege_capability.h"
 #include "appexecfwk_errors.h"
+#include "bms_extension.h"
 #include "default_permission.h"
 #include "inner_bundle_info.h"
 #include "pre_scan_info.h"
@@ -82,6 +83,13 @@ public:
      */
     ErrCode ParseDefaultPermission(
         const std::string &permissionFile, std::set<DefaultPermission> &defaultPermissions) const;
+    /**
+     * @brief Parse bms extension file, then save in BmsExtension info.
+     * @param jsonPath Indicates the bms-extension.json File.
+     * @param bmsExtension Indicates the obtained BmsExtension object.
+     * @return Returns ERR_OK if the json file successfully parsed; returns ErrCode otherwise.
+     */
+    ErrCode ParseBmsExtension(const std::string &jsonPath, BmsExtension &bmsExtension) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
