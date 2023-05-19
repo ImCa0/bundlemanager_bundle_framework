@@ -37,6 +37,8 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+using namespace Constants;
+
 namespace {
 const int32_t ASHMEM_LEN = 16;
 inline void ClearAshmem(sptr<Ashmem> &optMem)
@@ -3610,6 +3612,10 @@ ErrCode BundleMgrProxy::InnerGetVectorFromParcelIntelligent(
     }
 
     int32_t infoSize = tempParcel.ReadInt32();
+    if (infoSize > Constants::MAX_LIMIT_SIZE) {
+        APP_LOGE("info size is overflow");
+        return false;
+    }
     for (int32_t i = 0; i < infoSize; i++) {
         std::unique_ptr<T> info(tempParcel.ReadParcelable<T>());
         if (info == nullptr) {
