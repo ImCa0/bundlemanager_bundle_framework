@@ -1930,36 +1930,47 @@ std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
 
 bool BundleMgrHostImpl::VerifyQueryPermission(const std::string &queryBundleName)
 {
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    std::string callingBundleName = dataMgr->GetBundleNameByBundleId(
+        IPCSkeleton::GetCallingUid() % Constants::BASE_USER_RANGE);
+    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
+    if (queryBundleName == callingBundleName) {
+        APP_LOGD("query own info, verify success");
+        return true;
+    }
+
     if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED) ||
         BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO)) {
         APP_LOGD("verify query permission successfully");
         return true;
     }
-    std::string callingBundleName;
-    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
-    if (ret && (queryBundleName == callingBundleName)) {
-        APP_LOGD("query own info, verify success");
-        return true;
-    }
-    APP_LOGD("verify query permission failed");
     return false;
 }
 
 bool BundleMgrHostImpl::VerifyPrivilegedPermission(const std::string &queryBundleName)
 {
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        return true;
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
     }
-    std::string callingBundleName;
-    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
+    std::string callingBundleName = dataMgr->GetBundleNameByBundleId(
+        IPCSkeleton::GetCallingUid() % Constants::BASE_USER_RANGE);
     APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
-    if (ret && (queryBundleName == callingBundleName)) {
+    if (queryBundleName == callingBundleName) {
         APP_LOGD("query own info, verify success");
         return true;
     }
-    APP_LOGE("verify query permission failed");
-    return false;
+
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify query permission failed");
+        return false;
+    }
+    return true;
 }
 
 std::string BundleMgrHostImpl::GetAppPrivilegeLevel(const std::string &bundleName, int32_t userId)

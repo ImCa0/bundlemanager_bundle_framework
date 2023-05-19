@@ -813,6 +813,9 @@ public:
     ErrCode GetAllProxyDataInfos(int32_t userId, std::vector<ProxyData> &proxyDatas) const;
 
     std::string GetBundleNameByAppId(const std::string &appId) const;
+
+    std::string GetBundleNameByBundleId(int32_t bundleId) const;
+
 private:
     /**
      * @brief Init transferStates.
