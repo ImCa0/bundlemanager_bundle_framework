@@ -314,6 +314,10 @@ constexpr const char* PARAM_REPLACE_WANT = "ohos.extra.param.key.replace_want";
 
 constexpr const char* DATA_PROXY_URI_PREFIX = "datashareproxy://";
 constexpr int32_t DATA_PROXY_URI_PREFIX_LEN = 17;
+// ark compile mode
+constexpr const char* COMPILE_NONE = "none";
+constexpr const char* COMPILE_PARTIAL = "partial";
+constexpr const char* COMPILE_FULL = "full";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

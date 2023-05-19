@@ -21,6 +21,7 @@
 
 #include "iremote_broker.h"
 
+#include "aot_args.h"
 #include "appexecfwk_errors.h"
 #include "ipc/create_dir_param.h"
 #include "ipc/extract_param.h"
@@ -54,6 +55,8 @@ public:
      * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
      */
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) = 0;
+
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) = 0;
     /**
      * @brief Rename the module directory from temporaily path to the real path.
      * @param oldPath Indicates the old path name.
@@ -212,7 +215,8 @@ protected:
         OBTAIN_QUICK_FIX_DIR,
         COPY_FILES,
         EXTRACT_FILES,
-        GET_NATIVE_LIBRARY_FILE_NAMES
+        GET_NATIVE_LIBRARY_FILE_NAMES,
+        EXECUTE_AOT,
     };
 };
 

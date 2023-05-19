@@ -22,6 +22,7 @@
 
 #include "nocopyable.h"
 
+#include "aot_args.h"
 #include "access_token.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"
@@ -485,6 +486,10 @@ private:
     ErrCode InstallNormalAppControl(const std::string &installAppId, int32_t userId);
 
 private:
+    void HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    void HandleAOT(const InnerBundleInfo &info, const std::string &compileMode) const;
+    std::optional<AOTArgs> GetAOTArgs(const InnerBundleInfo &info, const std::string &compileMode) const;
+    std::string GetArkProfilePath(const InnerBundleInfo &info, const std::string &moduleName) const;
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
     ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &modulePackage,

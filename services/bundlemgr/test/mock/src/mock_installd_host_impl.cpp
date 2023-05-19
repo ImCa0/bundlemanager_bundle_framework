@@ -161,5 +161,10 @@ ErrCode InstalldHostImpl::GetNativeLibraryFileNames(const std::string &filePath,
 {
     return ERR_OK;
 }
+
+ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
