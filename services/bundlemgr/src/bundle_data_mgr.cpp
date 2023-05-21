@@ -4776,6 +4776,30 @@ std::string BundleDataMgr::GetBundleNameByAppId(const std::string &appId) const
     return it->second.GetBundleName();
 }
 
+bool BundleDataMgr::SetAOTCompileStatus(
+    const std::string &bundleName, const std::string &moduleName, AOTCompileStatus aotCompileStatus)
+{
+    APP_LOGD("SetAOTCompileStatus, bundleName : %{public}s, moduleName : %{public}s, aotCompileStatus : %{public}d",
+        bundleName.c_str(), moduleName.c_str(), aotCompileStatus);
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("bundleName %{public}s not exist", bundleName.c_str());
+        return false;
+    }
+    InnerBundleInfo info = item->second;
+    if (!info.SetAOTCompileStatus(moduleName, aotCompileStatus)) {
+        APP_LOGE("SetAOTCompileStatus failed");
+        return false;
+    }
+    if (!dataStorage_->SaveStorageBundleInfo(info)) {
+        APP_LOGE("SaveStorageBundleInfo failed");
+        return false;
+    }
+    bundleInfos_.at(bundleName) = info;
+    return true;
+}
+
 ErrCode BundleDataMgr::GetSpecifiedDistributionType(
     const std::string &bundleName, std::string &specifiedDistributionType)
 {

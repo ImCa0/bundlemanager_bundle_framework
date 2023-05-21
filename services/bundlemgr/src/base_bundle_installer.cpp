@@ -114,6 +114,19 @@ std::string BuildTempNativeLibraryPath(const std::string &nativeLibraryPath)
     auto suffixPath = nativeLibraryPath.substr(position);
     return prefixPath + Constants::TMP_SUFFIX + suffixPath;
 }
+
+bool IsSupportARM64()
+{
+    std::string abis = GetAbiList();
+    APP_LOGD("abi list : %{public}s", abis.c_str());
+    std::vector<std::string> abiList;
+    SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
+    if (abiList.empty()) {
+        APP_LOGD("Abi is empty");
+        return false;
+    }
+    return std::find(abiList.begin(), abiList.end(), Constants::ARM64_V8A) != abiList.end();
+}
 }
 
 BaseBundleInstaller::BaseBundleInstaller()
@@ -983,6 +996,9 @@ void BaseBundleInstaller::HandleAOT(const InnerBundleInfo &info, const std::stri
     }
     ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
     APP_LOGD("ExecuteAOT ret : %{public}d", ret);
+    AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
+    // save status to database
+    (void)dataMgr_->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
 }
 
 void BaseBundleInstaller::HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
@@ -993,8 +1009,10 @@ void BaseBundleInstaller::HandleAOT(const std::unordered_map<std::string, InnerB
         return;
     }
 
-    // check abi, not arm64, exit
-
+    if (!IsSupportARM64()) {
+        APP_LOGD("current device not support arm64, no need to AOT");
+        return;
+    }
 
     std::string compileMode = system::GetParameter("persist.bm.install.arkopt", Constants::COMPILE_NONE);
     APP_LOGD("AOT compile mode is %{public}s", compileMode.c_str());
