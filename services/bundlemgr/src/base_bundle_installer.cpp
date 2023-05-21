@@ -15,7 +15,6 @@
 
 #include "base_bundle_installer.h"
 
-#include <optional>
 #include <sys/stat.h>
 #include <unordered_set>
 #include "nlohmann/json.hpp"
@@ -26,6 +25,7 @@
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "aging/bundle_aging_mgr.h"
 #endif
+#include "aot/aot_helper.h"
 #include "app_control_constants.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
@@ -50,7 +50,6 @@
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "parameter.h"
-#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "string_ex.h"
@@ -113,19 +112,6 @@ std::string BuildTempNativeLibraryPath(const std::string &nativeLibraryPath)
     auto prefixPath = nativeLibraryPath.substr(0, position);
     auto suffixPath = nativeLibraryPath.substr(position);
     return prefixPath + Constants::TMP_SUFFIX + suffixPath;
-}
-
-bool IsSupportARM64()
-{
-    std::string abis = GetAbiList();
-    APP_LOGD("abi list : %{public}s", abis.c_str());
-    std::vector<std::string> abiList;
-    SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
-    if (abiList.empty()) {
-        APP_LOGD("Abi is empty");
-        return false;
-    }
-    return std::find(abiList.begin(), abiList.end(), Constants::ARM64_V8A) != abiList.end();
 }
 }
 
@@ -938,94 +924,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(newInfos, sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
-    HandleAOT(newInfos);
+    AOTHelper::GetInstance().HandleAOT(newInfos);
     sync();
     return result;
-}
-
-std::string BaseBundleInstaller::GetArkProfilePath(const InnerBundleInfo &info, const std::string &moduleName) const
-{
-    std::string bundleName = info.GetBundleName();
-    auto userInfos = info.GetInnerBundleUserInfos();
-    for (const auto &item : userInfos) {
-        std::string path = ARK_PROFILE_PATH + std::to_string(item.second.bundleUserInfo.userId)
-            + "/" + bundleName + "/" + moduleName + ".ap";
-        if (BundleUtil::IsExistFile(path)) { // to do, installd
-            return path;
-        }
-    }
-    return Constants::EMPTY_STRING;
-}
-
-std::optional<AOTArgs> BaseBundleInstaller::GetAOTArgs(
-    const InnerBundleInfo &info, const std::string &compileMode) const
-{
-    AOTArgs aotArgs;
-    aotArgs.bundleName = info.GetBundleName();
-
-    std::vector<std::string> moduleNames;
-    info.GetModuleNames(moduleNames);
-    if (moduleNames.empty()) {
-        APP_LOGE("moduleNames empty");
-        return std::nullopt;
-    }
-    aotArgs.moduleName = moduleNames[0];
-
-    aotArgs.compileMode = compileMode;
-
-    if (compileMode == Constants::COMPILE_PARTIAL) {
-        aotArgs.arkProfilePath = GetArkProfilePath(info, aotArgs.moduleName);
-        if (aotArgs.arkProfilePath.empty()) {
-            APP_LOGE("compile mode is partial, but ap not exist, no need to AOT");
-            return std::nullopt;
-        }
-    }
-
-    aotArgs.hapPath = info.GetModuleHapPath(aotArgs.moduleName);
-
-    aotArgs.coreLibPath = "";
-
-    aotArgs.outputPath = ARK_CACHE_PATH + info.GetBundleName() + Constants::PATH_SEPARATOR + "arm64";
-
-    return aotArgs;
-}
-
-void BaseBundleInstaller::HandleAOT(const InnerBundleInfo &info, const std::string &compileMode) const
-{
-    std::optional<AOTArgs> aotArgs = GetAOTArgs(info, compileMode);
-    if (!aotArgs) {
-        return;
-    }
-    ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
-    APP_LOGD("ExecuteAOT ret : %{public}d", ret);
-    AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
-    // save status to database
-    (void)dataMgr_->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
-}
-
-void BaseBundleInstaller::HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
-{
-    APP_LOGD("handle AOT begin");
-    if (infos.empty() || !(infos.cbegin()->second.GetIsNewVersion())) {
-        APP_LOGD("not stage model, no need to AOT");
-        return;
-    }
-
-    if (!IsSupportARM64()) {
-        APP_LOGD("current device not support arm64, no need to AOT");
-        return;
-    }
-
-    std::string compileMode = system::GetParameter("persist.bm.install.arkopt", Constants::COMPILE_NONE);
-    APP_LOGD("AOT compile mode is %{public}s", compileMode.c_str());
-    if (compileMode == Constants::COMPILE_NONE) {
-        APP_LOGD("compile mode is none, no need to AOT");
-        return;
-    }
-    std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
-        HandleAOT(item.second, compileMode);
-    });
-    APP_LOGD("handle AOT end");
 }
 
 void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
