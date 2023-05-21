@@ -55,7 +55,7 @@ enum class AOTCompileStatus {
     NOT_COMPILED = 0,
     COMPILE_SUCCESS = 1,
     COMPILE_FAILED = 2,
-}
+};
 
 struct PreloadItem : public Parcelable {
     std::string moduleName;
