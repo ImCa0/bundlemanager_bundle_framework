@@ -17,6 +17,7 @@
 
 #include <vector>
 
+#include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"

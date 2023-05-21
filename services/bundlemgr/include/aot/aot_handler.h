@@ -20,7 +20,6 @@
 #include <string>
 #include <unordered_map>
 
-#include "appexecfwk_errors.h"
 #include "aot/aot_args.h"
 #include "nocopyable.h"
 #include "inner_bundle_info.h"
