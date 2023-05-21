@@ -25,7 +25,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#include "aot/aot_helper.h"
+#include "aot/aot_executor.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "common_profile.h"
@@ -139,7 +139,7 @@ ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     ErrCode ret = ERR_OK;
-    AOTHelper::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
     APP_LOGD("execute AOT ret : %{public}d", ret);
     return ret;
 }

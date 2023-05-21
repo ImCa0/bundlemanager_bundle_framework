@@ -13,40 +13,25 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HELPER
-#define FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HELPER
+#ifndef FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_EXECUTOR
+#define FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_EXECUTOR
 
 #include <mutex>
-#include <optional>
-#include <string>
-#include <unordered_map>
 
 #include "appexecfwk_errors.h"
 #include "aot/aot_args.h"
 #include "nocopyable.h"
-#include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class AOTHelper final {
+class AOTExecutor final {
 public:
-    static AOTHelper& GetInstance();
-
-    void HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
-
-
+    static AOTExecutor& GetInstance();
     void ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const;
 private:
-    AOTHelper() = default;
-    ~AOTHelper() = default;
-    DISALLOW_COPY_AND_MOVE(AOTHelper);
-
-    bool IsSupportARM64() const;
-    std::string GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
-    std::optional<AOTArgs> BuildAOTArgs(const InnerBundleInfo &info, const std::string &compileMode) const;
-    void HandleAOT(const InnerBundleInfo &info, const std::string &compileMode) const;
-
-
+    AOTExecutor() = default;
+    ~AOTExecutor() = default;
+    DISALLOW_COPY_AND_MOVE(AOTExecutor);
     bool CheckArgs(const AOTArgs &aotArgs) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
@@ -57,4 +42,4 @@ private:
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
-#endif  // FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HELPER
+#endif  // FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_EXECUTOR
