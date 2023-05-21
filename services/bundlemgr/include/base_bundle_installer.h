@@ -22,6 +22,7 @@
 
 #include "nocopyable.h"
 
+#include "aot/aot_args.h"
 #include "access_token.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"

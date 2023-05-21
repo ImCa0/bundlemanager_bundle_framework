@@ -108,6 +108,7 @@ constexpr const char* ARM_EABI_V7A = "armeabi-v7a";
 constexpr const char* ARM64_V8A = "arm64-v8a";
 constexpr const char* X86 = "x86";
 constexpr const char* X86_64 = "x86_64";
+constexpr const char* ARM64 = "arm64";
 const std::string LIBS = "libs/";
 const std::string AN = "an/";
 const std::string AP = "ap/";
@@ -314,6 +315,14 @@ constexpr const char* PARAM_REPLACE_WANT = "ohos.extra.param.key.replace_want";
 
 constexpr const char* DATA_PROXY_URI_PREFIX = "datashareproxy://";
 constexpr int32_t DATA_PROXY_URI_PREFIX_LEN = 17;
+// ark compile mode
+constexpr const char* COMPILE_NONE = "none";
+constexpr const char* COMPILE_PARTIAL = "partial";
+constexpr const char* COMPILE_FULL = "full";
+// ark compile option parameter key
+constexpr const char* COMPILE_INSTALL_PARAM_KEY = "persist.bm.install.arkopt";
+constexpr const char* COMPILE_OTA_PARAM_KEY = "persist.bm.ota.arkopt";
+constexpr const char* COMPILE_IDLE_PARA_KEY = "persist.bm.idle.arkopt";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

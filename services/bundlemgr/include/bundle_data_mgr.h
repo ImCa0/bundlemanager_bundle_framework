@@ -813,6 +813,9 @@ public:
     ErrCode GetAllProxyDataInfos(int32_t userId, std::vector<ProxyData> &proxyDatas) const;
 
     std::string GetBundleNameByAppId(const std::string &appId) const;
+
+    bool SetAOTCompileStatus(
+        const std::string &bundleName, const std::string &moduleName, AOTCompileStatus aotCompileStatus);
 private:
     /**
      * @brief Init transferStates.
