@@ -21,7 +21,7 @@
 
 #include "iremote_broker.h"
 
-#include "aot_args.h"
+#include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
 #include "ipc/create_dir_param.h"
 #include "ipc/extract_param.h"

@@ -19,7 +19,7 @@
 #include <mutex>
 
 #include "appexecfwk_errors.h"
-#include "aot_args.h"
+#include "aot/aot_args.h"
 #include "nocopyable.h"
 
 namespace OHOS {
