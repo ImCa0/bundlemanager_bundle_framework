@@ -16,7 +16,7 @@
 #include "aot_helper.h"
 
 #include <cstdlib>
-#include <errno.h>
+#include <cerrno>
 #include <string>
 #include <sys/types.h>
 #include <sys/wait.h>

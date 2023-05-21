@@ -158,7 +158,7 @@ bool BaseExtractor::GetFileInfo(const std::string &fileName, uint32_t &offset, u
         return false;
     }
     offset = static_cast<uint32_t>(tmpOffset);
-    return true;  
+    return true;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

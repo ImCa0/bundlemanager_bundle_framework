@@ -948,7 +948,8 @@ std::string BaseBundleInstaller::GetArkProfilePath(const InnerBundleInfo &info, 
     std::string bundleName = info.GetBundleName();
     auto userInfos = info.GetInnerBundleUserInfos();
     for (const auto &item : userInfos) {
-        std::string path = ARK_PROFILE_PATH + std::to_string(item.second.bundleUserInfo.userId) + "/" + bundleName + "/" + moduleName + ".ap";
+        std::string path = ARK_PROFILE_PATH + std::to_string(item.second.bundleUserInfo.userId)
+            + "/" + bundleName + "/" + moduleName + ".ap";
         if (BundleUtil::IsExistFile(path)) { // to do, installd
             return path;
         }
@@ -956,7 +957,8 @@ std::string BaseBundleInstaller::GetArkProfilePath(const InnerBundleInfo &info, 
     return Constants::EMPTY_STRING;
 }
 
-std::optional<AOTArgs> BaseBundleInstaller::GetAOTArgs(const InnerBundleInfo &info, const std::string &compileMode) const
+std::optional<AOTArgs> BaseBundleInstaller::GetAOTArgs(
+    const InnerBundleInfo &info, const std::string &compileMode) const
 {
     AOTArgs aotArgs;
     aotArgs.bundleName = info.GetBundleName();
