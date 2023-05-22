@@ -27,9 +27,11 @@ group("fuzztest") {
     "bundlefileutil_fuzzer:BundleFileUtilFuzzTest",
     "bundleinfo_fuzzer:BundleInfoFuzzTest",
     "bundleinfofromjson_fuzzer:BundleInfoFromJsonFuzzTest",
+    "bundleinstalldhost_fuzzer:BundleiInstalldHostFuzzTest",
     "bundleinstallerproxy_fuzzer:BundleInstallerProxyFuzzTest",
     "bundlemgrproxy_fuzzer:BundleMgrProxyFuzzTest",
     "bundlestatuscallbackproxy_fuzzer:BundleStatusCallbackProxyFuzzTest",
+    "bundlestreaminstallerhost_fuzzer:BundleStreamInstallerHostFuzzTest",
     "bundlestreaminstallerproxy_fuzzer:BundleStreamInstallerProxyFuzzTest",
     "bundlesyscap_fuzzer:BundleSysCapFuzzTest",
     "bundleuserinfo_fuzzer:BundleUserInfoFuzzTest",
@@ -84,6 +86,7 @@ group("fuzztest") {
     "switchquickfix_fuzzer:SwitchQuickFixFuzzTest",
     "upgradeatomicservice_fuzzer:UpgradeAtomicServiceFuzzTest",
     "verifycallingpermission_fuzzer:VerifyCallingPermissionFuzzTest",
+    "zip_fuzzer:ZipFuzzTest",
   ]
 
   if (bundle_framework_default_app) {
