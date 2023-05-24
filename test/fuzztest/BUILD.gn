@@ -29,6 +29,7 @@ group("fuzztest") {
     "bundleinfo_fuzzer:BundleInfoFuzzTest",
     "bundleinfofromjson_fuzzer:BundleInfoFromJsonFuzzTest",
     "bundleinstallerproxy_fuzzer:BundleInstallerProxyFuzzTest",
+    "bundleinstallhost_fuzzer:BundleInstallHostFuzzTest",
     "bundlemgrhost_fuzzer:BundleMgrHostFuzzTest",
     "bundlemgrproxy_fuzzer:BundleMgrProxyFuzzTest",
     "bundlestatuscallbackproxy_fuzzer:BundleStatusCallbackProxyFuzzTest",
