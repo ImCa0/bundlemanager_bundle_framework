@@ -97,7 +97,7 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, con
     aotArgs.coreLibPath = Constants::EMPTY_STRING;
     aotArgs.outputPath = Constants::ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
     APP_LOGD("args %{public}s", aotArgs.ToString().c_str());
-    return aotArgs
+    return aotArgs;
 }
 
 void AOTHandler::HandleInstall(const InnerBundleInfo &info, const std::string &compileMode) const
