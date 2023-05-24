@@ -21,8 +21,6 @@
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
-#include "app_provision_info.h"
-#include "app_provision_info_manager.h"
 #include "bundle_constants.h"
 #include "bundle_memory_guard.h"
 #include "bundle_permission_mgr.h"
@@ -398,25 +396,11 @@ bool BundleInstallerHost::Uninstall(
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    AppProvisionInfo newProvisionInfo;
-    if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(bundleName, newProvisionInfo)) {
-        APP_LOGE("bundleName:%{public}s GetAppProvisionInfo failed.", bundleName.c_str());
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+        APP_LOGE("uninstall permission denied");
+        statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (newProvisionInfo.appDistributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE) {
-        if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
-            APP_LOGE("uninstall enterprise bundle permission denied");
-            statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
-            return false;
-        }
-    } else {
-        if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
-            APP_LOGE("uninstall permission denied");
-            statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
-            return false;
-        }
-    }
-    
     manager_->CreateUninstallTask(bundleName, CheckInstallParam(installParam), statusReceiver);
     return true;
 }
@@ -424,27 +408,14 @@ bool BundleInstallerHost::Uninstall(
 bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &modulePackage,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
-    AppProvisionInfo newProvisionInfo;
     if (!CheckBundleInstallerManager(statusReceiver)) {
         APP_LOGE("statusReceiver invalid");
         return false;
     }
-    if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(bundleName, newProvisionInfo)) {
-        APP_LOGE("bundleName:%{public}s GetAppProvisionInfo failed.", bundleName.c_str());
+    if (!BundlePermissionMgr::VerifySystemApp(Constants::API_VERSION_NINE)) {
+        APP_LOGE("install permission denied");
+        statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
-    }
-    if (newProvisionInfo.appDistributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE) {
-        if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
-            APP_LOGE("uninstall enterprise bundle permission denied");
-            statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
-            return false;
-        }
-    } else {
-        if (!BundlePermissionMgr::VerifySystemApp(Constants::API_VERSION_NINE)) {
-            APP_LOGE("install permission denied");
-            statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
-            return false;
-        }
     }
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
         APP_LOGE("uninstall permission denied");
