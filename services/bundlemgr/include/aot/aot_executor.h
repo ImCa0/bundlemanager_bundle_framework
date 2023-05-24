@@ -32,6 +32,7 @@ private:
     AOTExecutor() = default;
     ~AOTExecutor() = default;
     DISALLOW_COPY_AND_MOVE(AOTExecutor);
+
     bool CheckArgs(const AOTArgs &aotArgs) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;

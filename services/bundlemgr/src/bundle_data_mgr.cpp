@@ -4800,6 +4800,75 @@ bool BundleDataMgr::SetAOTCompileStatus(
     return true;
 }
 
+void BundleDataMgr::ResetAOTFlags()
+{
+    APP_LOGD("ResetAOTFlags begin");
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    std::for_each(bundleInfos_.begin(), bundleInfos_.end(), [this](auto &item) {
+        item.second.ResetAOTFlags();
+        if (!dataStorage_->SaveStorageBundleInfo(item.second)) {
+            APP_LOGE("SaveStorageBundleInfo failed, bundleName : %{public}s", item.second.GetBundleName());
+        }
+    });
+    APP_LOGD("ResetAOTFlags end");
+}
+
+std::vector<std::string> GetAllBundleName() const
+{
+    APP_LOGD("GetAllBundleName begin");
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    std::vector<std::string> vector(bundleInfos_.size());
+    std::for_each(bundleInfos_.cbegin(), bundleInfos_.cend(), [](const auto &item) {
+        vector.emplace_back(item.first);
+    };
+    return vector;
+}
+
+std::optional<InnerBundleInfo> GetInnerBundleInfo(const std::string &bundleName)
+{
+    APP_LOGD("GetInnerBundleInfo begin");
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    for (const auto &item : bundleInfos_) {
+        if (item.first == bundleName) {
+            return item.second;
+        }
+    }
+    APP_LOGD("GetInnerBundleInfo failed");
+    return std::nullopt;
+}
+
+std::vector<AOTArgs> BundleDataMgr::GetAllAOTArgs(const std::string &compileMode) const
+{
+    APP_LOGD("GetAllAOTArgs begin");
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    std::vector<std::optional<AOTArgs>> vector;
+    std::for_each(bundleInfos_.cbegin(), bundleInfos_.cend(), [compileMode](const auto &item) {
+        const InnerBundleInfo& info = item.second;
+        APP_LOGD("begin to get AOTArgs, bundleName : %{public}s", info.GetBundleName().c_str());
+        if (info.GetIsNewVersion()) {
+            APP_LOGD("not stage model, no need to AOT");
+            return;
+        }
+        std::vector<std::string> moduleNames;
+        info.GetModuleNames(moduleNames);
+        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [compileMode](const auto &moduleName) {
+            APP_LOGD("begin to get AOTArgs, moduleName : %{public}s", moduleName.c_str());
+            if (info.GetAOTCompileStatus() == AOTCompileStatus::COMPILE_SUCCESS) {
+                APP_LOGD("AOT history success, no need to AOT");
+                return;
+            }
+            std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode);
+            if (!aotArgs) {
+                APP_LOGI("invalid aotArgs");
+                return;
+            }
+            vector.emplace_back(aotArgs);
+        });
+    });
+    return vector;
+    APP_LOGD("GetAllAOTArgs end");
+}
+
 ErrCode BundleDataMgr::GetSpecifiedDistributionType(
     const std::string &bundleName, std::string &specifiedDistributionType)
 {

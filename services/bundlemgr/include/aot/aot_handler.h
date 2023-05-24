@@ -29,7 +29,9 @@ namespace AppExecFwk {
 class AOTHandler final {
 public:
     static AOTHandler& GetInstance();
-    void HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    void HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    void HandleOTA() const;
+    void HandleIdle() const;
 private:
     AOTHandler() = default;
     ~AOTHandler() = default;
@@ -37,8 +39,13 @@ private:
 
     bool IsSupportARM64() const;
     std::string GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
-    std::optional<AOTArgs> BuildAOTArgs(const InnerBundleInfo &info, const std::string &compileMode) const;
-    void HandleAOT(const InnerBundleInfo &info, const std::string &compileMode) const;
+    std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
+        const std::string &compileMode) const
+    void HandleInstall(const InnerBundleInfo &info, const std::string &compileMode) const;
+    void ResetAOTFlags() const;
+    bool CheckEnvironment(const std::string &key) const;
+    void HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
+        const std::string &compileMode) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

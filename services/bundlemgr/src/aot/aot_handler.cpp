@@ -33,6 +33,7 @@ namespace {
 const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
 const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
 }
+
 AOTHandler& AOTHandler::GetInstance()
 {
     static AOTHandler handler;
@@ -52,14 +53,28 @@ bool AOTHandler::IsSupportARM64() const
     return std::find(abiList.begin(), abiList.end(), Constants::ARM64_V8A) != abiList.end();
 }
 
+bool CheckEnvironment(const std::string &key) const
+{
+    if (!IsSupportARM64()) {
+        APP_LOGD("current device doesn't support arm64, no need to AOT");
+        return;
+    }
+    std::string compileMode = system::GetParameter(Constants::COMPILE_IDLE_PARA_KEY, Constants::COMPILE_NONE);
+    APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
+    if (compileMode == Constants::COMPILE_NONE) {
+        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY);
+        return;
+    }
+}
+
 std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const
 {
+    APP_LOGD("GetArkProfilePath begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
-        return Constants::EMPTY_STRING;
+        return;
     }
-
     std::vector<InnerBundleUserInfo> userInfos;
     if (!dataMgr->GetInnerBundleUserInfos(bundleName, userInfos)) {
         APP_LOGE("GetInnerBundleUserInfos failed");
@@ -67,7 +82,7 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     }
     for (const auto &item : userInfos) {
         std::string path;
-        path.append(ARK_PROFILE_PATH).append(std::to_string(item.bundleUserInfo.userId))
+        path.append(Constants::ARK_PROFILE_PATH).append(std::to_string(item.bundleUserInfo.userId))
             .append(Constants::PATH_SEPARATOR).append(bundleName)
             .append(Constants::PATH_SEPARATOR).append(moduleName).append(Constants::AP_SUFFIX);
         if (BundleUtil::IsExistFile(path)) { // to do, installd
@@ -78,67 +93,133 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     return Constants::EMPTY_STRING;
 }
 
-std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
-    const InnerBundleInfo &info, const std::string &compileMode) const
+std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
+    const std::string &compileMode) const
 {
     AOTArgs aotArgs;
     aotArgs.bundleName = info.GetBundleName();
-    aotArgs.moduleName = info.GetCurrentModulePackage();
+    aotArgs.moduleName = moduleName;
     if (compileMode == Constants::COMPILE_PARTIAL) {
         aotArgs.arkProfilePath = GetArkProfilePath(aotArgs.bundleName, aotArgs.moduleName);
         if (aotArgs.arkProfilePath.empty()) {
-            APP_LOGE("compile mode is partial, but ap not exist, no need to AOT");
-            return std::nullopt;
+            APP_LOGI("compile mode is partial, but ap not exist, no need to AOT");
+            return;
         }
     }
     aotArgs.compileMode = compileMode;
-    aotArgs.hapPath = info.GetModuleHapPath(aotArgs.moduleName);
+    aotArgs.hapPath = info.GetModuleHapPath();
     aotArgs.coreLibPath = Constants::EMPTY_STRING;
-    aotArgs.outputPath = ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
+    aotArgs.outputPath = Constants::ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
     APP_LOGD("args %{public}s", aotArgs.ToString().c_str());
-    return aotArgs;
 }
 
-void AOTHandler::HandleAOT(const InnerBundleInfo &info, const std::string &compileMode) const
+void AOTHandler::HandleInstall(const InnerBundleInfo &info, const std::string &compileMode) const
 {
-    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, compileMode);
-    if (!aotArgs) {
-        APP_LOGE("invalid aotArgs");
-        return;
-    }
-    ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
-    APP_LOGD("ExecuteAOT ret : %{public}d", ret);
-    AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
-    // save status to database
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
         return;
     }
+    std::optional<AOTArgs> aotArgs =
+        BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode);
+    if (!aotArgs) {
+        APP_LOGI("invalid aotArgs");
+        return;
+    }
+    ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
+    APP_LOGD("ExecuteAOT ret : %{public}d", ret);
+    AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
     (void)dataMgr->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
 }
 
-void AOTHandler::HandleAOT(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
 {
     APP_LOGD("handle AOT begin");
     if (infos.empty() || !(infos.cbegin()->second.GetIsNewVersion())) {
         APP_LOGD("not stage model, no need to AOT");
         return;
     }
-    if (!IsSupportARM64()) {
-        APP_LOGD("current device doesn't support arm64, no need to AOT");
-        return;
-    }
-    std::string compileMode = system::GetParameter(Constants::COMPILE_INSTALL_PARAM_KEY, Constants::COMPILE_NONE);
-    APP_LOGD("AOT compile mode is %{public}s", compileMode.c_str());
-    if (compileMode == Constants::COMPILE_NONE) {
-        APP_LOGD("compile mode is none, no need to AOT");
+    if (!CheckEnvironment(Constants::COMPILE_INSTALL_PARAM_KEY)) {
+        APP_LOGE("CheckEnvironment failed");
         return;
     }
     std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
-        HandleAOT(item.second, compileMode);
+        HandleInstall(item.second, compileMode);
     });
     APP_LOGD("handle AOT end");
+}
+
+void AOTHandler::ResetAOTFlags() const
+{
+    APP_LOGD("ResetAOTFlags begin");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        APP_LOGE("dataMgr is null");
+        return;
+    }
+    dataMgr->ResetAOTFlags();
+    APP_LOGD("ResetAOTFlags end");
+}
+
+void AOTHandler::HandleOTA() const
+{
+    APP_LOGD("HandleOTA begin");
+    ErrCode ret = InstalldClient::GetInstance()->RemoveDir(ARK_CACHE_PATH); // to do : mkdir dir ?
+    ResetAOTFlags();
+    APP_LOGD("HandleOTA end");
+}
+
+void HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
+    const std::string &compileMode) const
+{
+    APP_LOGD("HandleIdleWithSingleHap, moduleName : %{public}s", moduleName.c_str());
+    if (info.GetAOTCompileStatus(moduleName) == AOTCompileStatus::COMPILE_SUCCESS) {
+        APP_LOGD("AOT history success, no need to AOT");
+        return;
+    }
+    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode);
+    if (!aotArgs) {
+        APP_LOGI("invalid aotArgs");
+        return;
+    }
+    ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
+    APP_LOGD("ExecuteAOT ret : %{public}d", ret);
+    AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
+    (void)dataMgr->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
+    APP_LOGD("HandleIdle end");
+}
+
+void AOTHandler::HandleIdle() const
+{
+    APP_LOGD("HandleIdle begin");
+    if (!CheckEnvironment(Constants::COMPILE_IDLE_PARA_KEY)) {
+        APP_LOGE("CheckEnvironment failed");
+        return;
+    }
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        APP_LOGE("dataMgr is null");
+        return;
+    }
+    std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
+    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [](const auto &bundleName) {
+        APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
+        std::optional<InnerBundleInfo> info = dataMgr->GetInnerBundleInfo(bundleName);
+        if (!info) {
+            APP_LOGE("bundleInfo is null");
+            return;
+        }
+        if (info.GetIsNewVersion()) {
+            APP_LOGD("not stage model, no need to AOT");
+            return;
+        }
+        std::vector<std::string> moduleNames;
+        info.GetModuleNames(moduleNames);
+        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [&info, &compileMode](const auto &moduleName) {
+            HandleIdleWithSingleHap(info, moduleName, compileMode);
+        });
+    });
+    APP_LOGD("HandleIdle end");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -3895,5 +3895,25 @@ bool InnerBundleInfo::SetAOTCompileStatus(const std::string &moduleName, AOTComp
     innerModuleInfos_.at(moduleName).aotCompileStatus = aotCompileStatus;
     return true;
 }
+
+AOTCompileStatus InnerBundleInfo::GetAOTCompileStatus(const std::string &moduleName)
+{
+    if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
+        APP_LOGE("moduleName %{public}s not exist", moduleName.c_str());
+        return AOTCompileStatus::NOT_COMPILED;
+    }
+    return innerModuleInfos_.at(moduleName).aotCompileStatus;
+}
+
+void InnerBundleInfo::ResetAOTFlags()
+{
+    APP_LOGD("ResetAOTFlags begin");
+    baseApplicationInfo_->arkNativeFilePath.clear();
+    baseApplicationInfo_->arkNativeFileAbi.clear();
+    std::for_each(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](auto &item) {
+        item.second.aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
+    });
+    APP_LOGD("ResetAOTFlags end");
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

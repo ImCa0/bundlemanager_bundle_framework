@@ -924,7 +924,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(newInfos, sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
-    AOTHandler::GetInstance().HandleAOT(newInfos);
+    AOTHandler::GetInstance().HandleInstall(newInfos);
     sync();
     return result;
 }

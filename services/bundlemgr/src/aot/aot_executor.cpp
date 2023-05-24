@@ -87,6 +87,8 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
     APP_LOGD("begin to execute AOT, args %{public}s", aotArgs.ToString().c_str());
     char path[] = "/system/bin/ark_aot_compiler";
+    // char buffer[] = "abc content";
+    // char addr[] = "--abc=" + std::to_string(reinterpret_cast<uintptr_t>(buffer));
     char* const argv[] = {path, const_cast<char*>(aotArgs.compileMode.c_str()), NULL};
     execv(path, argv);
     APP_LOGE("execv failed : %{public}s", strerror(errno));

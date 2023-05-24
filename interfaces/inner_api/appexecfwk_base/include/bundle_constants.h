@@ -323,6 +323,9 @@ constexpr const char* COMPILE_FULL = "full";
 constexpr const char* COMPILE_INSTALL_PARAM_KEY = "persist.bm.install.arkopt";
 constexpr const char* COMPILE_OTA_PARAM_KEY = "persist.bm.ota.arkopt";
 constexpr const char* COMPILE_IDLE_PARA_KEY = "persist.bm.idle.arkopt";
+
+const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
+const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS
