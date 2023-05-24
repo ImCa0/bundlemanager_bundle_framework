@@ -66,7 +66,7 @@ const std::string APP_SUFFIX = "/app";
 const std::string TEMP_PREFIX = "temp_";
 const std::string MODULE_PREFIX = "module_";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
-const std::string BMS_TEST_UPGRADE = "persist.bms.test-upgrade";
+const std::string BMS_TEST_UPGRADE = "bms.test-upgrade";
 // this metadata used to indicate those system application update by hotpatch upgrade.
 const std::string HOT_PATCH_METADATA = "ohos.app.quickfix";
 const std::string FINGERPRINT = "fingerprint";
