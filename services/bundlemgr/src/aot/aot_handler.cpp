@@ -53,20 +53,6 @@ bool AOTHandler::IsSupportARM64() const
     return std::find(abiList.begin(), abiList.end(), Constants::ARM64_V8A) != abiList.end();
 }
 
-bool CheckEnvironment(const std::string &key) const
-{
-    if (!IsSupportARM64()) {
-        APP_LOGD("current device doesn't support arm64, no need to AOT");
-        return;
-    }
-    std::string compileMode = system::GetParameter(Constants::COMPILE_IDLE_PARA_KEY, Constants::COMPILE_NONE);
-    APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
-    if (compileMode == Constants::COMPILE_NONE) {
-        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY);
-        return;
-    }
-}
-
 std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const
 {
     APP_LOGD("GetArkProfilePath begin");
@@ -103,14 +89,15 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, con
         aotArgs.arkProfilePath = GetArkProfilePath(aotArgs.bundleName, aotArgs.moduleName);
         if (aotArgs.arkProfilePath.empty()) {
             APP_LOGI("compile mode is partial, but ap not exist, no need to AOT");
-            return;
+            return std::nullopt;
         }
     }
     aotArgs.compileMode = compileMode;
-    aotArgs.hapPath = info.GetModuleHapPath();
+    aotArgs.hapPath = info.GetModuleHapPath(aotArgs.moduleName);
     aotArgs.coreLibPath = Constants::EMPTY_STRING;
     aotArgs.outputPath = Constants::ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
     APP_LOGD("args %{public}s", aotArgs.ToString().c_str());
+    return aotArgs
 }
 
 void AOTHandler::HandleInstall(const InnerBundleInfo &info, const std::string &compileMode) const
@@ -139,8 +126,14 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
         APP_LOGD("not stage model, no need to AOT");
         return;
     }
-    if (!CheckEnvironment(Constants::COMPILE_INSTALL_PARAM_KEY)) {
-        APP_LOGE("CheckEnvironment failed");
+    if (!IsSupportARM64()) {
+        APP_LOGD("current device doesn't support arm64, no need to AOT");
+        return;
+    }
+    std::string compileMode = system::GetParameter(Constants::COMPILE_INSTALL_PARAM_KEY, Constants::COMPILE_NONE);
+    APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_INSTALL_PARAM_KEY, compileMode.c_str());
+    if (compileMode == Constants::COMPILE_NONE) {
+        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_INSTALL_PARAM_KEY.c_str());
         return;
     }
     std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
@@ -192,8 +185,14 @@ void HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &mod
 void AOTHandler::HandleIdle() const
 {
     APP_LOGD("HandleIdle begin");
-    if (!CheckEnvironment(Constants::COMPILE_IDLE_PARA_KEY)) {
-        APP_LOGE("CheckEnvironment failed");
+    if (!IsSupportARM64()) {
+        APP_LOGD("current device doesn't support arm64, no need to AOT");
+        return;
+    }
+    std::string compileMode = system::GetParameter(Constants::COMPILE_IDLE_PARA_KEY, Constants::COMPILE_NONE);
+    APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
+    if (compileMode == Constants::COMPILE_NONE) {
+        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY.c_str());
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();

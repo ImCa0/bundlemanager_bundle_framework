@@ -40,10 +40,9 @@ private:
     bool IsSupportARM64() const;
     std::string GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
     std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
-        const std::string &compileMode) const
+        const std::string &compileMode) const;
     void HandleInstall(const InnerBundleInfo &info, const std::string &compileMode) const;
     void ResetAOTFlags() const;
-    bool CheckEnvironment(const std::string &key) const;
     void HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
         const std::string &compileMode) const;
 };
