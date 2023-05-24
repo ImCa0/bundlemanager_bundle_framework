@@ -20,17 +20,32 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const int FD = -1;
+const uint32_t INSTALLERID = -1;
+}
 class IBundleStreamInstaller : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"ohos.appexecfwk.BundleStreamInstaller");
 
-    virtual int CreateStream(const std::string &hapName) = 0;
-    virtual int CreateSharedBundleStream(const std::string &hspName, uint32_t sharedBundleIdx) = 0;
-    virtual bool Install() = 0;
-
-    virtual uint32_t GetInstallerId() const = 0;
-    virtual void SetInstallerId(uint32_t installerId) = 0;
-    virtual void UnInit() = 0;
+    virtual int CreateStream(const std::string &hapName)
+    {
+        return FD;
+    }
+    virtual int CreateSharedBundleStream(const std::string &hspName, uint32_t sharedBundleIdx)
+    {
+        return FD;
+    }
+    virtual bool Install()
+    {
+        return false;
+    }
+    virtual uint32_t GetInstallerId() const
+    {
+        return INSTALLERID;
+    }
+    virtual void SetInstallerId(uint32_t installerId) {};
+    virtual void UnInit() {};
 
     enum StreamMessage : uint32_t {
         CREATE_STREAM = 0,
