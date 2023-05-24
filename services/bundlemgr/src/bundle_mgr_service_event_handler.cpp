@@ -1052,6 +1052,12 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         if (!hasBundleInstalled) {
             APP_LOGW("app(%{public}s) has been uninstalled and do not OTA install.",
                 bundleName.c_str());
+            if (!removable) {
+                std::vector<std::string> filePaths { scanPathIter };
+                if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
+                    APP_LOGE("OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
+                }
+            }
             continue;
         }
 
@@ -1779,7 +1785,7 @@ void BMSEventHandler::RemoveUnreservedSandbox() const
     const int32_t EACH_TIME = 1000; // 1000ms
     auto execFunc = [](int32_t waitTimes, int32_t eachTime) {
         int32_t currentUserId = Constants::INVALID_USERID;
-        while(waitTimes--) {
+        while (waitTimes--) {
             std::this_thread::sleep_for(std::chrono::milliseconds(eachTime));
             APP_LOGD("wait for account started");
             if (currentUserId == Constants::INVALID_USERID) {

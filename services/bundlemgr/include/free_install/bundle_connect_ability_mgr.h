@@ -106,7 +106,7 @@ private:
      * @param userId Designation User ID.
      * @return Returns true if create async task successfully called; returns false otherwise.
      */
-    bool SilentInstall(const TargetAbilityInfo &targetAbilityInfo, const Want &want,
+    bool SilentInstall(TargetAbilityInfo &targetAbilityInfo, const Want &want,
         const FreeInstallParams &freeInstallParams, int32_t userId);
 
     /**
@@ -250,6 +250,7 @@ private:
     void PreloadRequest(int32_t flag, const TargetAbilityInfo &targetAbilityInfo);
     bool ProcessPreloadCheck(const TargetAbilityInfo &targetAbilityInfo);
     void ProcessPreloadRequestToServiceCenter(int32_t flag, const TargetAbilityInfo &targetAbilityInfo);
+    void GetEcologicalCallerInfo(const Want &want, ErmsCallerInfo &callerInfo, int32_t userId);
 
     int32_t GetPreloadFlag();
     bool GetPreloadList(const std::string &bundleName, const std::string &moduleName,
