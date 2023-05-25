@@ -50,6 +50,7 @@
                 "device_info_manager",
                 "device_usage_statistics",
                 "display_manager",
+                "dlp_permission_service",
                 "eventhandler",
                 "hicollie_native",
                 "hilog_native",
