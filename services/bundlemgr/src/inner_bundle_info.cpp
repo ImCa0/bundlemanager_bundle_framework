@@ -3896,7 +3896,7 @@ bool InnerBundleInfo::SetAOTCompileStatus(const std::string &moduleName, AOTComp
     return true;
 }
 
-AOTCompileStatus InnerBundleInfo::GetAOTCompileStatus(const std::string &moduleName)
+AOTCompileStatus InnerBundleInfo::GetAOTCompileStatus(const std::string &moduleName) const
 {
     if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
         APP_LOGE("moduleName %{public}s not exist", moduleName.c_str());

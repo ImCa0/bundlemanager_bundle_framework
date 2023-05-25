@@ -133,7 +133,7 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
     std::string compileMode = system::GetParameter(Constants::COMPILE_INSTALL_PARAM_KEY, Constants::COMPILE_NONE);
     APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_INSTALL_PARAM_KEY, compileMode.c_str());
     if (compileMode == Constants::COMPILE_NONE) {
-        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_INSTALL_PARAM_KEY.c_str());
+        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_INSTALL_PARAM_KEY);
         return;
     }
     std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
@@ -162,7 +162,7 @@ void AOTHandler::HandleOTA() const
     APP_LOGD("HandleOTA end");
 }
 
-void HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
+void AOTHandler::HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
     const std::string &compileMode) const
 {
     APP_LOGD("HandleIdleWithSingleHap, moduleName : %{public}s", moduleName.c_str());
@@ -192,7 +192,7 @@ void AOTHandler::HandleIdle() const
     std::string compileMode = system::GetParameter(Constants::COMPILE_IDLE_PARA_KEY, Constants::COMPILE_NONE);
     APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
     if (compileMode == Constants::COMPILE_NONE) {
-        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY.c_str());
+        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY);
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
@@ -201,21 +201,21 @@ void AOTHandler::HandleIdle() const
         return;
     }
     std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
-    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [](const auto &bundleName) {
+    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [dataMgr, &compileMode](const auto &bundleName) {
         APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
         std::optional<InnerBundleInfo> info = dataMgr->GetInnerBundleInfo(bundleName);
         if (!info) {
             APP_LOGE("bundleInfo is null");
             return;
         }
-        if (info.GetIsNewVersion()) {
+        if (info->GetIsNewVersion()) {
             APP_LOGD("not stage model, no need to AOT");
             return;
         }
         std::vector<std::string> moduleNames;
-        info.GetModuleNames(moduleNames);
+        info->GetModuleNames(moduleNames);
         std::for_each(moduleNames.cbegin(), moduleNames.cend(), [&info, &compileMode](const auto &moduleName) {
-            HandleIdleWithSingleHap(info, moduleName, compileMode);
+            HandleIdleWithSingleHap(*info, moduleName, compileMode);
         });
     });
     APP_LOGD("HandleIdle end");

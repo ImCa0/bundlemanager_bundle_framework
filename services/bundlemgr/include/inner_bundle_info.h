@@ -1970,7 +1970,7 @@ public:
     bool IsCompressNativeLibs(const std::string &moduleName) const;
     void SetNativeLibraryFileNames(const std::string &moduleName, const std::vector<std::string> &fileNames);
     bool SetAOTCompileStatus(const std::string &moduleName, AOTCompileStatus aotCompileStatus);
-    AOTCompileStatus GetAOTCompileStatus(const std::string &moduleName);
+    AOTCompileStatus GetAOTCompileStatus(const std::string &moduleName) const;
     void ResetAOTFlags();
 
 
