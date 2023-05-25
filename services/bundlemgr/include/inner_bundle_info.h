@@ -122,6 +122,7 @@ struct InnerModuleInfo {
     std::string isolationMode;
     bool compressNativeLibs = true;
     std::vector<std::string> nativeLibraryFileNames;
+    AOTCompileStatus aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
 };
 
 struct SkillUri {
@@ -1969,6 +1970,9 @@ public:
     bool IsCompressNativeLibs(const std::string &moduleName) const;
     void SetNativeLibraryFileNames(const std::string &moduleName, const std::vector<std::string> &fileNames);
     void UpdateSharedModuleInfo();
+    bool SetAOTCompileStatus(const std::string &moduleName, AOTCompileStatus aotCompileStatus);
+    AOTCompileStatus GetAOTCompileStatus(const std::string &moduleName) const;
+    void ResetAOTFlags();
 
 private:
     bool IsExistLauncherAbility() const;

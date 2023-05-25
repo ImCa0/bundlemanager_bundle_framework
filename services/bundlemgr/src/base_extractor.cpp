@@ -17,6 +17,7 @@
 
 #include <dirent.h>
 #include <fstream>
+#include <limits>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
