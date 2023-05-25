@@ -16,8 +16,11 @@
 #include "aot/aot_executor.h"
 
 #include <cstdlib>
+#include <cstdint>
 #include <cerrno>
+#include <cstring>
 #include <string>
+#include <iostream>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -49,18 +52,17 @@ bool AOTExecutor::CheckArgs(const AOTArgs &aotArgs) const
     return true;
 }
 
-bool AOTExecutor::GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const
+bool AOTExecutor::IsAbcExist(const std::string &hapPath) const
 {
     BundleExtractor extractor(hapPath);
     if (!extractor.Init()) {
         APP_LOGE("init BundleExtractor failed");
         return false;
     }
-    if (!extractor.GetFileInfo(ABC_PATH, offset, length)) {
-        APP_LOGE("GetFileInfo failed");
+    if (!extractor.HasEntry(ABC_PATH)) {
+        APP_LOGE("%{public}s doesn't exist in hap", ABC_PATH.c_str());
         return false;
     }
-    APP_LOGD("GetFileInfo success, offset : %{public}ud, length : %{public}ud", offset, length);
     return true;
 }
 
@@ -70,15 +72,11 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
         APP_LOGE("param check failed");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    uint32_t offset = 0;
-    uint32_t length = 0;
-    if (!GetAbcFileInfo(aotArgs.hapPath, offset, length)) {
-        APP_LOGE("GetAbcFileInfo failed");
+    if (!IsAbcExist(aotArgs.hapPath)) {
+        APP_LOGE("IsAbcExist failed");
         return ERR_APPEXECFWK_INSTALLD_AOT_ABC_NOT_EXIST;
     }
     completeArgs = aotArgs;
-    completeArgs.offset = std::to_string(offset);
-    completeArgs.length = std::to_string(length);
     APP_LOGD("PrepareArgs success");
     return ERR_OK;
 }
@@ -86,10 +84,31 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
 void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
     APP_LOGD("begin to execute AOT, args %{public}s", aotArgs.ToString().c_str());
+    BundleExtractor extractor(hapPath);
+    if (!extractor.Init()) {
+        APP_LOGE("init BundleExtractor failed");
+        return;
+    }
+    std::ostream content;
+    bool ret = extractor.ExtractByName(ABC_PATH, content);
+    if (!ret) {
+        APP_LOGE("ExtractByName failed");
+        return;
+    }
+    const char* buffer = content.str().c_str();
+    size_t size = std::strlen(buffer);
+
     char path[] = "/system/bin/ark_aot_compiler";
-    // char buffer[] = "abc content";
-    // char addr[] = "--abc=" + std::to_string(reinterpret_cast<uintptr_t>(buffer));
-    char* const argv[] = {path, const_cast<char*>(aotArgs.compileMode.c_str()), NULL};
+    char arg1[] = "--target-compiler-mode=" + aotArgs.compileMode;
+    char arg2[] = "--builtins-dts=";
+    char arg3[] = "--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath;
+    char arg4[] = "--aot-file" + aotArgs.outputPath + "/" + aotArgs.moduleName;
+
+    char arg5[] = "--abc-buffer-addr=" + std::to_string(reinterpret_cast<uintptr_t>(buffer));
+    char arg6[] = "--aot-buffer-size=" + std::to_string(size);
+
+    char arg7[] = aotArgs.hapPath + "/" + ABC_PATH;
+    char* const argv[] = {path, arg1, arg2, arg3, arg4, arg5, arg6, arg7, NULL};
     execv(path, argv);
     APP_LOGE("execv failed : %{public}s", strerror(errno));
     exit(-1);

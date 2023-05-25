@@ -207,7 +207,7 @@ void AOTHandler::HandleIdle() const
         return;
     }
     std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
-    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [dataMgr, &compileMode](const auto &bundleName) {
+    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleName) {
         APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
         std::optional<InnerBundleInfo> info = dataMgr->GetInnerBundleInfo(bundleName);
         if (!info) {
