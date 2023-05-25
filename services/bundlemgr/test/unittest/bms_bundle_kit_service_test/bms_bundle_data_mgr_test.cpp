@@ -99,7 +99,6 @@ const std::string RESOURCE_PATH = "/data/app/el1/bundle/public/com.example.bundl
 const std::string LIB_PATH = "/data/app/el1/bundle/public/com.example.bundlekit.test/lib";
 const bool VISIBLE = true;
 const std::string MAIN_ENTRY = "com.example.bundlekit.test.entry";
-const int INVALID_UID = -1;
 const std::string URI = "dataability://com.example.hiworld.himusic.UserADataAbility";
 const std::string HAP_FILE_PATH = "/data/test/resource/bms/bundle_kit/test.hap";
 const std::string FILES_DIR = "/data/app/el2/100/base/com.example.bundlekit.test/files";
@@ -139,7 +138,6 @@ const int32_t WAIT_TIME = 5; // init mocked bms
 const int32_t ICON_ID = 16777258;
 const int32_t LABEL_ID = 16777257;
 
-const size_t ZERO = 0;
 }  // namespace
 
 class BmsBundleDataMgrTest : public testing::Test {
