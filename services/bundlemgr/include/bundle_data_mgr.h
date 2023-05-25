@@ -818,9 +818,8 @@ public:
     bool SetAOTCompileStatus(
         const std::string &bundleName, const std::string &moduleName, AOTCompileStatus aotCompileStatus);
     void ResetAOTFlags();
-    std::vector<AOTArgs> GetAllAOTArgs(const std::string &compileMode) const;
     std::vector<std::string> GetAllBundleName() const;
-    std::optional<InnerBundleInfo> GetInnerBundleInfo(const std::string &bundleName);
+    std::optional<InnerBundleInfo> GetInnerBundleInfo(const std::string &bundleName) const;
 
 private:
     /**
