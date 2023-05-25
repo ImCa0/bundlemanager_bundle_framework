@@ -178,6 +178,12 @@ void AOTHandler::HandleIdleWithSingleHap(const InnerBundleInfo &info, const std:
     ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
     APP_LOGD("ExecuteAOT ret : %{public}d", ret);
     AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
+
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        APP_LOGE("dataMgr is null");
+        return;
+    }
     (void)dataMgr->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
     APP_LOGD("HandleIdle end");
 }
@@ -214,7 +220,7 @@ void AOTHandler::HandleIdle() const
         }
         std::vector<std::string> moduleNames;
         info->GetModuleNames(moduleNames);
-        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [&info, &compileMode](const auto &moduleName) {
+        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &info, &compileMode](const auto &moduleName) {
             HandleIdleWithSingleHap(*info, moduleName, compileMode);
         });
     });
