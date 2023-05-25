@@ -184,7 +184,7 @@ ErrCode BundleParser::ParseSysCap(const std::string &pathName, std::vector<std::
     }
 
     std::stringstream rpcidStream;
-    if (!bundle(Constants::SYSCAP_NAME, rpcidStream)) {
+    if (!bundleExtractor.ExtractByName(Constants::SYSCAP_NAME, rpcidStream)) {
         APP_LOGE("Extract rpcid file failed");
         return ERR_APPEXECFWK_PARSE_RPCID_FAILED;
     }
