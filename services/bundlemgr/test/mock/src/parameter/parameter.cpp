@@ -23,6 +23,7 @@ const char *DEVICE_TYPE_OF_PHONE = "phone";
 const char *DEVICE_TYPE_OF_DEFAULT = "default";
 const char *EMPTY_STRING = "";
 const int DEFAULT_SDK_API = 9;
+const char *DEFAULT_ABI_LIST = "arm64-v8a";
 } // namespace
 
 char *g_testDeviceType = const_cast<char *>(EMPTY_STRING);
@@ -52,5 +53,10 @@ int GetParameter(const char *key, const char *def, char *value, int len)
 int GetIntParameter(const char *key, int def)
 {
     return def;
+}
+
+const char *GetAbiList(void)
+{
+    return DEFAULT_ABI_LIST;
 }
 } // OHOS
