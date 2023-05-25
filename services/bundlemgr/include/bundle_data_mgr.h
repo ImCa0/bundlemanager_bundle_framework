@@ -820,6 +820,7 @@ public:
     void ResetAOTFlags();
     std::vector<std::string> GetAllBundleName() const;
     std::optional<InnerBundleInfo> GetInnerBundleInfo(const std::string &bundleName) const;
+    std::vector<int32_t> GetUserIds(const std::string &bundleName) const;
 
 private:
     /**

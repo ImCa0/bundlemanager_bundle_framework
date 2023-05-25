@@ -4842,6 +4842,22 @@ std::optional<InnerBundleInfo> BundleDataMgr::GetInnerBundleInfo(const std::stri
     return std::nullopt;
 }
 
+std::vector<int32_t> BundleDataMgr::GetUserIds(const std::string &bundleName) const
+{
+    APP_LOGD("GetUserIds begin, bundleName : %{public}s", bundleName.c_str());
+    std::vector<int32_t> vector;
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        return vector;
+    }
+    auto userInfos = infoItem->second.GetInnerBundleUserInfos();
+    std::transform(userInfos.cbegin(), userInfos.cend(), std::back_inserter(vector), [](const auto &item) {
+        return item.second.bundleUserInfo.userId;
+    });
+    return vector;
+}
+
 ErrCode BundleDataMgr::GetSpecifiedDistributionType(
     const std::string &bundleName, std::string &specifiedDistributionType)
 {

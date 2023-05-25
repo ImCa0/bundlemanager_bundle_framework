@@ -24,6 +24,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <sstream>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -89,7 +90,7 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
         APP_LOGE("init BundleExtractor failed");
         return;
     }
-    std::ostream content;
+    std::ostringstream content;
     bool ret = extractor.ExtractByName(ABC_PATH, content);
     if (!ret) {
         APP_LOGE("ExtractByName failed");
@@ -99,15 +100,33 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
     size_t size = std::strlen(buffer);
 
     char path[] = "/system/bin/ark_aot_compiler";
-    char arg1[] = "--target-compiler-mode=" + aotArgs.compileMode;
+
+    std::string s1 = "--target-compiler-mode=" + aotArgs.compileMode;
+    char arg1[s1.length() + 1];
+    strcpy(arg1, s1.c_str());
+
     char arg2[] = "--builtins-dts=";
-    char arg3[] = "--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath;
-    char arg4[] = "--aot-file" + aotArgs.outputPath + "/" + aotArgs.moduleName;
 
-    char arg5[] = "--abc-buffer-addr=" + std::to_string(reinterpret_cast<uintptr_t>(buffer));
-    char arg6[] = "--aot-buffer-size=" + std::to_string(size);
+    std::string s3 = "--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath;
+    char arg3[s3.length() + 1];
+    strcpy(arg3, s3.c_str());
 
-    char arg7[] = aotArgs.hapPath + "/" + ABC_PATH;
+    std::string s4 = "--aot-file" + aotArgs.outputPath + "/" + aotArgs.moduleName;
+    char arg4[s4.length() + 1];
+    strcpy(arg4, s4.c_str());
+
+    std::string s5 = "--abc-buffer-addr=" + std::to_string(reinterpret_cast<uintptr_t>(buffer));
+    char arg5[s5.length() + 1];
+    strcpy(arg5, s5.c_str());
+
+    std::string s6 = "--aot-buffer-size=" + std::to_string(size);
+    char arg6[s6.length() + 1];
+    strcpy(arg6, s6.c_str());
+
+    std::string s7 = aotArgs.hapPath + "/" + ABC_PATH;
+    char arg7[s7.length() + 1];
+    strcpy(arg7, s7.c_str());
+
     char* const argv[] = {path, arg1, arg2, arg3, arg4, arg5, arg6, arg7, NULL};
     execv(path, argv);
     APP_LOGE("execv failed : %{public}s", strerror(errno));
