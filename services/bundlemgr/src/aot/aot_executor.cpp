@@ -42,6 +42,16 @@ AOTExecutor& AOTExecutor::GetInstance()
     return executor;
 }
 
+std::string AOTExecutor::DecToHex(uint32_t decimal) const
+{
+    APP_LOGD("DecToHex begin, decimal : %{public}u", decimal);
+    std::stringstream ss;
+    ss << std::hex << decimal;
+    std::string hexString = "0x" + ss.str();
+    APP_LOGD("hex : %{public}s", hexString.c_str());
+    return hexString;
+}
+
 bool AOTExecutor::CheckArgs(const AOTArgs &aotArgs) const
 {
     if (aotArgs.compileMode.empty() || aotArgs.hapPath.empty() || aotArgs.outputPath.empty()) {
@@ -53,17 +63,18 @@ bool AOTExecutor::CheckArgs(const AOTArgs &aotArgs) const
     return true;
 }
 
-bool AOTExecutor::IsAbcExist(const std::string &hapPath) const
+bool AOTExecutor::GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const
 {
     BundleExtractor extractor(hapPath);
     if (!extractor.Init()) {
         APP_LOGE("init BundleExtractor failed");
         return false;
     }
-    if (!extractor.HasEntry(ABC_PATH)) {
-        APP_LOGE("%{public}s doesn't exist in hap", ABC_PATH.c_str());
+    if (!extractor.GetFileInfo(ABC_PATH, offset, length)) {
+         APP_LOGE("GetFileInfo failed");
         return false;
     }
+    APP_LOGD("GetFileInfo success, offset : %{public}ud, length : %{public}ud", offset, length);
     return true;
 }
 
@@ -73,11 +84,15 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
         APP_LOGE("param check failed");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    if (!IsAbcExist(aotArgs.hapPath)) {
-        APP_LOGE("IsAbcExist failed");
+    uint32_t offset = 0;
+    uint32_t length = 0;
+    if (!GetAbcFileInfo(aotArgs.hapPath, offset, length)) {
+        APP_LOGE("GetAbcFileInfo failed");
         return ERR_APPEXECFWK_INSTALLD_AOT_ABC_NOT_EXIST;
     }
     completeArgs = aotArgs;
+    completeArgs.offset = std::to_string(offset);
+    completeArgs.length = std::to_string(length);
     APP_LOGD("PrepareArgs success");
     return ERR_OK;
 }
@@ -85,41 +100,31 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
 void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
     APP_LOGD("begin to execute AOT, args %{public}s", aotArgs.ToString().c_str());
-    BundleExtractor extractor(hapPath);
-    if (!extractor.Init()) {
-        APP_LOGE("init BundleExtractor failed");
-        return;
-    }
-    std::ostringstream content;
-    bool ret = extractor.ExtractByName(ABC_PATH, content);
-    if (!ret) {
-        APP_LOGE("ExtractByName failed");
-        return;
-    }
-    const char* buffer = content.str().c_str();
-    size_t size = std::strlen(buffer);
-
     char path[] = "/system/bin/ark_aot_compiler";
 
     std::string s1 = "--target-compiler-mode=" + aotArgs.compileMode;
     char arg1[s1.length() + 1];
     strcpy(arg1, s1.c_str());
 
-    char arg2[] = "--builtins-dts=";
+    // char arg2[] = "--builtins-dts=";
+
+    std::string s2 = "--hap-path=" + aotArgs.hapPath;
+    char arg2[s2.length() + 1];
+    strcpy(arg2, s2.c_str());
 
     std::string s3 = "--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath;
     char arg3[s3.length() + 1];
     strcpy(arg3, s3.c_str());
 
-    std::string s4 = "--aot-file" + aotArgs.outputPath + "/" + aotArgs.moduleName;
+    std::string s4 = "--aot-file=" + aotArgs.outputPath + "/" + aotArgs.moduleName;
     char arg4[s4.length() + 1];
     strcpy(arg4, s4.c_str());
 
-    std::string s5 = "--abc-buffer-addr=" + std::to_string(reinterpret_cast<uintptr_t>(buffer));
+    std::string s5 = "--hap-abc-offset=" + DecToHex(aotArgs.offset);
     char arg5[s5.length() + 1];
     strcpy(arg5, s5.c_str());
 
-    std::string s6 = "--aot-buffer-size=" + std::to_string(size);
+    std::string s6 = "--hap-abc-size=" + DecToHex(aotArgs.length);
     char arg6[s6.length() + 1];
     strcpy(arg6, s6.c_str());
 
@@ -127,6 +132,8 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
     char arg7[s7.length() + 1];
     strcpy(arg7, s7.c_str());
 
+    APP_LOGD("before execv, 1 : %{public}s, 2 : %{public}s, 3 : %{public}s, 4 : %{public}s, 5 : %{public}s, 6 : %{public}s, 7 : %{public}s",
+        arg1, arg2, arg3, arg4, arg5, arg6, arg7);
     char* const argv[] = {path, arg1, arg2, arg3, arg4, arg5, arg6, arg7, NULL};
     execv(path, argv);
     APP_LOGE("execv failed : %{public}s", strerror(errno));
@@ -140,11 +147,11 @@ void AOTExecutor::ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const
     // to do : timeout handle
     if (WIFEXITED(status)) {
         int exit_status = WEXITSTATUS(status);
-        APP_LOGD("child process exited with status: %d", exit_status);
+        APP_LOGD("child process exited with status: %{public}d", exit_status);
         ret = exit_status == 0 ? ERR_OK : ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     } else if (WIFSIGNALED(status)) {
         int signal_number = WTERMSIG(status);
-        APP_LOGW("child process terminated by signal: %d", signal_number);
+        APP_LOGW("child process terminated by signal: %{public}d", signal_number);
         ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
 }

@@ -33,8 +33,10 @@ private:
     ~AOTExecutor() = default;
     DISALLOW_COPY_AND_MOVE(AOTExecutor);
 
+    std::string DecToHex(int32_t decimal) const;
     bool CheckArgs(const AOTArgs &aotArgs) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
+    bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
     bool IsAbcExist(const std::string &hapPath) const;
     void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
     void ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const;
