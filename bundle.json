@@ -122,6 +122,15 @@
                   },
                   {
                     "header": {
+                      "header_base": "//foundation/bundlemanager/bundle_framework/common/log/include",
+                      "header_files": [
+                        "app_log_wrapper.h"
+                      ]
+                    },
+                    "name": "//foundation/bundlemanager/bundle_framework/common:libappexecfwk_common"
+                  },
+                  {
+                    "header": {
                       "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/bundlemgr_extension/include",
                       "header_files": [
                         "bms_extension_data_mgr.h",
