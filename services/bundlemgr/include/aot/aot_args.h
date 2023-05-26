@@ -29,8 +29,8 @@ struct AOTArgs : public Parcelable {
     std::string coreLibPath; // current is empty
     std::string outputPath;
     std::string arkProfilePath; // compileMode is partial then not empty, otherwise empty
-    std::string offset;
-    std::string length;
+    uint32_t offset;
+    uint32_t length;
 
     std::string ToString() const;
     bool ReadFromParcel(Parcel &parcel);

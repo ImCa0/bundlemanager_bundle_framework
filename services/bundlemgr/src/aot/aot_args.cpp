@@ -29,8 +29,8 @@ bool AOTArgs::ReadFromParcel(Parcel &parcel)
     coreLibPath = Str16ToStr8(parcel.ReadString16());
     outputPath = Str16ToStr8(parcel.ReadString16());
     arkProfilePath = Str16ToStr8(parcel.ReadString16());
-    offset = Str16ToStr8(parcel.ReadString16());
-    length = Str16ToStr8(parcel.ReadString16());
+    offset = parcel.ReadUint32();;
+    length = parcel.ReadUint32();;
     return true;
 }
 
@@ -43,8 +43,8 @@ bool AOTArgs::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(coreLibPath));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(outputPath));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(arkProfilePath));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(offset));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(length));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, offset);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, length);
     return true;
 }
 
@@ -66,8 +66,8 @@ std::string AOTArgs::ToString() const
             + ", coreLibPath = " + coreLibPath
             + ", outputPath = " + outputPath
             + ", arkProfilePath = " + arkProfilePath
-            + ", offset = " + offset
-            + ", length = " + length + "]";
+            + ", offset = " + std::to_string(offset)
+            + ", length = " + std::to_string(length) + "]";
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -91,8 +91,8 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
         return ERR_APPEXECFWK_INSTALLD_AOT_ABC_NOT_EXIST;
     }
     completeArgs = aotArgs;
-    completeArgs.offset = std::to_string(offset);
-    completeArgs.length = std::to_string(length);
+    completeArgs.offset = offset;
+    completeArgs.length = length;
     APP_LOGD("PrepareArgs success");
     return ERR_OK;
 }
