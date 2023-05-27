@@ -1167,6 +1167,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(bundleName)) {
         APP_LOGW("bundleName: %{public}s delete appProvisionInfo failed.", bundleName.c_str());
     }
+    //sync();
     APP_LOGD("finish to process %{public}s bundle uninstall", bundleName.c_str());
     return ERR_OK;
 }
@@ -1313,7 +1314,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGE("RemoveModuleInfo failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-
+    //sync();
     APP_LOGD("finish to process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
     return ERR_OK;
 }
