@@ -118,7 +118,7 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
     char arg3[s3.length() + 1];
     strcpy(arg3, s3.c_str());
 
-    std::string s4 = "--aot-file=" + aotArgs.outputPath + "/" + aotArgs.moduleName;
+    std::string s4 = "--aot-file=" + aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName;
     char arg4[s4.length() + 1];
     strcpy(arg4, s4.c_str());
 
@@ -130,19 +130,17 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
     char arg6[s6.length() + 1];
     strcpy(arg6, s6.c_str());
 
-    char arg7[] = "--builtins-dts=";
+    std::string s7 = aotArgs.hapPath + "/" + ABC_PATH;
+    char arg7[s7.length() + 1];
+    strcpy(arg7, s7.c_str());
 
-    std::string s8 = aotArgs.hapPath + "/" + ABC_PATH;
-    char arg8[s8.length() + 1];
-    strcpy(arg8, s8.c_str());
-
-    APP_LOGD("before execv, 1 : %{public}s, 2 : %{public}s, 3 : %{public}s, 4 : %{public}s, 5 : %{public}s, 6 : %{public}s, 7 : %{public}s, 8 : %{public}s",
-        arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
-    if (aotArgs.compileMode == "partial") {
-        char* const argv[] = {path, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, NULL};
+    APP_LOGD("before execv, 1 : %{public}s, 2 : %{public}s, 3 : %{public}s, 4 : %{public}s, 5 : %{public}s, 6 : %{public}s, 7 : %{public}s",
+        arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    if (aotArgs.compileMode == Constants::COMPILE_PARTIAL) {
+        char* const argv[] = {path, arg1, arg2, arg3, arg4, arg5, arg6, arg7, NULL};
         execv(path, argv);
     } else {
-        char* const argv[] = {path, arg1, arg2, arg4, arg5, arg6, arg7, arg8, NULL};
+        char* const argv[] = {path, arg1, arg2, arg4, arg5, arg6, arg7, NULL};
         execv(path, argv);
     }
     APP_LOGE("execv failed : %{public}s", strerror(errno));

@@ -59,7 +59,7 @@ AOTArgs *AOTArgs::Unmarshalling(Parcel &parcel)
 
 std::string AOTArgs::ToString() const
 {
-    return "[ bundleName :" +  bundleName
+    return "[ bundleName = " +  bundleName
             + ", moduleName = " + moduleName
             + ", compileMode = " + compileMode
             + ", hapPath = " + hapPath

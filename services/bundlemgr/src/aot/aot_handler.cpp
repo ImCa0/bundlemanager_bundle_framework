@@ -29,11 +29,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace {
-const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
-const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
-}
-
 AOTHandler& AOTHandler::GetInstance()
 {
     static AOTHandler handler;
@@ -61,16 +56,15 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
         APP_LOGE("dataMgr is null");
         return Constants::EMPTY_STRING;
     }
-    std::vector<int32_t> userIds = {100};
+    std::vector<int32_t> userIds = dataMgr>GetUserIds(bundleName);
     for (int32_t userId : userIds) {
         std::string path;
         path.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
             .append(Constants::PATH_SEPARATOR).append(bundleName)
             .append(Constants::PATH_SEPARATOR).append(moduleName).append(Constants::AP_SUFFIX);
-        return path;
-        // if (BundleUtil::IsExistFile(path)) { // to do, installd
-        //     return path;
-        // }
+        if (BundleUtil::IsExistFile(path)) {
+            return path;
+        }
     }
     APP_LOGE("GetArkProfilePath failed");
     return Constants::EMPTY_STRING;
@@ -153,7 +147,7 @@ void AOTHandler::ResetAOTFlags() const
 void AOTHandler::HandleOTA() const
 {
     APP_LOGD("HandleOTA begin");
-    ErrCode ret = InstalldClient::GetInstance()->RemoveDir(ARK_CACHE_PATH); // to do : mkdir dir ?
+    ErrCode ret = InstalldClient::GetInstance()->RemoveDir(Constants::ARK_CACHE_PATH);
     APP_LOGD("RemoveDir ret : %{public}d", ret);
     ResetAOTFlags();
     APP_LOGD("HandleOTA end");
@@ -181,7 +175,7 @@ void AOTHandler::HandleIdleWithSingleHap(
         APP_LOGE("dataMgr is null");
         return;
     }
-    (void)dataMgr->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
+    (void)dataMgr->SetAOTCompileStatus(aotArgs->bundleName, aotArgs->moduleName, status);
     APP_LOGD("HandleIdle end");
 }
 
