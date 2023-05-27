@@ -23,7 +23,6 @@ const char *DEVICE_TYPE_OF_PHONE = "phone";
 const char *DEVICE_TYPE_OF_DEFAULT = "default";
 const char *EMPTY_STRING = "";
 const int DEFAULT_SDK_API = 9;
-const char *DEFAULT_ABI_LIST = "arm64-v8a";
 } // namespace
 
 char *g_testDeviceType = const_cast<char *>(EMPTY_STRING);
