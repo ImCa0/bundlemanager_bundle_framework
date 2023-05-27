@@ -23,6 +23,8 @@ public:
     void ScheduleLoopTask() const;
 private:
     bool CheckDeviceState() const;
+private:
+    bool running_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

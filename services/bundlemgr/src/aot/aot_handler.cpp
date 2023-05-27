@@ -61,15 +61,16 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
         APP_LOGE("dataMgr is null");
         return;
     }
-    std::vector<int32_t> userIds = dataMgr->GetUserIds(bundleName);
+    std::vector<int32_t> userIds = {100};
     for (int32_t userId : userIds) {
         std::string path;
         path.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
             .append(Constants::PATH_SEPARATOR).append(bundleName)
             .append(Constants::PATH_SEPARATOR).append(moduleName).append(Constants::AP_SUFFIX);
-        if (BundleUtil::IsExistFile(path)) { // to do, installd
-            return path;
-        }
+        return path;
+        // if (BundleUtil::IsExistFile(path)) { // to do, installd
+        //     return path;
+        // }
     }
     APP_LOGE("GetArkProfilePath failed");
     return Constants::EMPTY_STRING;
