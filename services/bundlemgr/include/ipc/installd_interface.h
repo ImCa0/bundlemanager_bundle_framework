@@ -21,6 +21,7 @@
 
 #include "iremote_broker.h"
 
+#include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
 #include "ipc/create_dir_param.h"
 #include "ipc/extract_param.h"
@@ -32,6 +33,10 @@ namespace AppExecFwk {
 class IInstalld : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"ohos.appexecfwk.Installd");
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs)
+    {
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
     /**
      * @brief Create a bundle code directory.
      * @param bundleDir Indicates the bundle code directory path that to be created.
@@ -284,7 +289,8 @@ protected:
         OBTAIN_QUICK_FIX_DIR,
         COPY_FILES,
         EXTRACT_FILES,
-        GET_NATIVE_LIBRARY_FILE_NAMES
+        GET_NATIVE_LIBRARY_FILE_NAMES,
+        EXECUTE_AOT,
     };
 };
 
