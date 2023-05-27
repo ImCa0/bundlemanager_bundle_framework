@@ -24,8 +24,7 @@ using namespace OHOS::AppExecFwk;
 namespace OHOS {
 constexpr size_t FOO_MAX_LEN = 1024;
 constexpr size_t U32_AT_SIZE = 4;
-constexpr size_t MESSAGE_SIZE = 2;
-const std::u16string BUNDLEMGR_INTERFACE_TOKEN = u"ohos.appexecfwk.BundleMgr";
+constexpr size_t MESSAGE_SIZE = 4;
 
 uint32_t GetU32Data(const char* ptr)
 {
@@ -36,7 +35,8 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
 {
     uint32_t code = (GetU32Data(data) % MESSAGE_SIZE);
     MessageParcel datas;
-    datas.WriteInterfaceToken(BUNDLEMGR_INTERFACE_TOKEN);
+    std::u16string descriptor = BundleStreamInstallerHost::GetDescriptor();
+    datas.WriteInterfaceToken(descriptor);
     datas.WriteBuffer(data, size);
     datas.RewindRead(0);
     MessageParcel reply;
