@@ -18,8 +18,8 @@
 
 #include <mutex>
 
-#include "appexecfwk_errors.h"
 #include "aot/aot_args.h"
+#include "appexecfwk_errors.h"
 #include "nocopyable.h"
 
 namespace OHOS {
@@ -35,9 +35,8 @@ private:
 
     std::string DecToHex(uint32_t decimal) const;
     bool CheckArgs(const AOTArgs &aotArgs) const;
-    ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
-    bool IsAbcExist(const std::string &hapPath) const;
+    ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
     void ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const;
 private:

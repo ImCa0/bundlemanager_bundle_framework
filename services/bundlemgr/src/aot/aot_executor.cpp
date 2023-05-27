@@ -34,6 +34,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string ABC_PATH = "ets/modules.abc";
+const std::string HEX_PREFIX = "0x";
 }
 
 AOTExecutor& AOTExecutor::GetInstance()
@@ -47,7 +48,7 @@ std::string AOTExecutor::DecToHex(uint32_t decimal) const
     APP_LOGD("DecToHex begin, decimal : %{public}u", decimal);
     std::stringstream ss;
     ss << std::hex << decimal;
-    std::string hexString = "0x" + ss.str();
+    std::string hexString = HEX_PREFIX + ss.str();
     APP_LOGD("hex : %{public}s", hexString.c_str());
     return hexString;
 }
@@ -55,9 +56,11 @@ std::string AOTExecutor::DecToHex(uint32_t decimal) const
 bool AOTExecutor::CheckArgs(const AOTArgs &aotArgs) const
 {
     if (aotArgs.compileMode.empty() || aotArgs.hapPath.empty() || aotArgs.outputPath.empty()) {
+        APP_LOGE("aotArgs check failed");
         return false;
     }
     if (aotArgs.compileMode == Constants::COMPILE_PARTIAL && aotArgs.arkProfilePath.empty()) {
+        APP_LOGE("partial mode, arkProfilePath can't be empty");
         return false;
     }
     return true;
@@ -70,16 +73,17 @@ bool AOTExecutor::GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, u
         APP_LOGE("init BundleExtractor failed");
         return false;
     }
-    if (!extractor.GetFileInfo(ABC_PATH, offset, length)) {
-         APP_LOGE("GetFileInfo failed");
+    if (!extractor.GetFileInfo(ABC_RELATIVE_PATH, offset, length)) {
+        APP_LOGE("GetFileInfo failed");
         return false;
     }
-    APP_LOGD("GetFileInfo success, offset : %{public}ud, length : %{public}ud", offset, length);
+    APP_LOGD("GetFileInfo success, offset : %{public}u, length : %{public}u", offset, length);
     return true;
 }
 
 ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const
 {
+    APP_LOGD("PrepareArgs begin");
     if (!CheckArgs(aotArgs)) {
         APP_LOGE("param check failed");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
@@ -166,6 +170,7 @@ void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
     AOTArgs completeArgs;
     ret = PrepareArgs(aotArgs, completeArgs);
     if (ret != ERR_OK) {
+        APP_LOGE("PrepareArgs failed");
         return;
     }
     std::lock_guard<std::mutex> lock(mutex_);

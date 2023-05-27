@@ -93,7 +93,7 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, con
     aotArgs.hapPath = info.GetModuleHapPath(aotArgs.moduleName);
     aotArgs.coreLibPath = Constants::EMPTY_STRING;
     aotArgs.outputPath = Constants::ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
-    APP_LOGD("args %{public}s", aotArgs.ToString().c_str());
+    APP_LOGD("args : %{public}s", aotArgs.ToString().c_str());
     return aotArgs;
 }
 
@@ -104,21 +104,20 @@ void AOTHandler::HandleInstall(const InnerBundleInfo &info, const std::string &c
         APP_LOGE("dataMgr is null");
         return;
     }
-    std::optional<AOTArgs> aotArgs =
-        BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode);
+    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode);
     if (!aotArgs) {
-        APP_LOGI("invalid aotArgs");
+        APP_LOGI("aotArgs empty");
         return;
     }
     ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
     APP_LOGD("ExecuteAOT ret : %{public}d", ret);
     AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
-    (void)dataMgr->SetAOTCompileStatus((*aotArgs).bundleName, (*aotArgs).moduleName, status);
+    (void)dataMgr->SetAOTCompileStatus(aotArgs->bundleName, aotArgs->moduleName, status);
 }
 
 void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
 {
-    APP_LOGD("handle AOT begin");
+    APP_LOGD("HandleInstall begin");
     if (infos.empty() || !(infos.cbegin()->second.GetIsNewVersion())) {
         APP_LOGD("not stage model, no need to AOT");
         return;
@@ -136,7 +135,7 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
     std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
         HandleInstall(item.second, compileMode);
     });
-    APP_LOGD("handle AOT end");
+    APP_LOGD("HandleInstall end");
 }
 
 void AOTHandler::ResetAOTFlags() const
@@ -160,8 +159,8 @@ void AOTHandler::HandleOTA() const
     APP_LOGD("HandleOTA end");
 }
 
-void AOTHandler::HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
-    const std::string &compileMode) const
+void AOTHandler::HandleIdleWithSingleHap(
+    const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const
 {
     APP_LOGD("HandleIdleWithSingleHap, moduleName : %{public}s", moduleName.c_str());
     if (info.GetAOTCompileStatus(moduleName) == AOTCompileStatus::COMPILE_SUCCESS) {

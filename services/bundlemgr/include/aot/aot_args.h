@@ -20,17 +20,16 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-
 struct AOTArgs : public Parcelable {
     std::string bundleName;
     std::string moduleName;
     std::string compileMode;
     std::string hapPath;
-    std::string coreLibPath; // current is empty
+    std::string coreLibPath;
     std::string outputPath;
-    std::string arkProfilePath; // compileMode is partial then not empty, otherwise empty
-    uint32_t offset;
-    uint32_t length;
+    std::string arkProfilePath;
+    uint32_t offset = 0;
+    uint32_t length = 0;
 
     std::string ToString() const;
     bool ReadFromParcel(Parcel &parcel);

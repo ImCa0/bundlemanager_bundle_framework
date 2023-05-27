@@ -21,8 +21,8 @@
 #include <unordered_map>
 
 #include "aot/aot_args.h"
-#include "nocopyable.h"
 #include "inner_bundle_info.h"
+#include "nocopyable.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -39,12 +39,12 @@ private:
 
     bool IsSupportARM64() const;
     std::string GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
-    std::optional<AOTArgs> BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
-        const std::string &compileMode) const;
+    std::optional<AOTArgs> BuildAOTArgs(
+        const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
     void HandleInstall(const InnerBundleInfo &info, const std::string &compileMode) const;
     void ResetAOTFlags() const;
-    void HandleIdleWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
-        const std::string &compileMode) const;
+    void HandleIdleWithSingleHap(
+        const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
