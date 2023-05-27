@@ -122,6 +122,7 @@ struct InnerModuleInfo {
     std::string isolationMode;
     bool compressNativeLibs = true;
     std::vector<std::string> nativeLibraryFileNames;
+    AOTCompileStatus aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
 };
 
 struct SkillUri {
@@ -169,6 +170,9 @@ struct InstallMark {
 };
 class InnerBundleInfo {
 public:
+    bool SetAOTCompileStatus(const std::string &moduleName, AOTCompileStatus aotCompileStatus);
+    AOTCompileStatus GetAOTCompileStatus(const std::string &moduleName) const;
+    void ResetAOTFlags();
     enum class BundleStatus {
         ENABLED = 1,
         DISABLED,
