@@ -59,7 +59,7 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
-        return;
+        return Constants::EMPTY_STRING;
     }
     std::vector<int32_t> userIds = {100};
     for (int32_t userId : userIds) {
@@ -155,6 +155,7 @@ void AOTHandler::HandleOTA() const
 {
     APP_LOGD("HandleOTA begin");
     ErrCode ret = InstalldClient::GetInstance()->RemoveDir(ARK_CACHE_PATH); // to do : mkdir dir ?
+    APP_LOGD("RemoveDir ret : %{public}d", ret);
     ResetAOTFlags();
     APP_LOGD("HandleOTA end");
 }
