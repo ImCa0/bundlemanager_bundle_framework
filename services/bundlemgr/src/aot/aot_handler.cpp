@@ -207,16 +207,17 @@ bool AOTHandler::CheckDeviceState() const
     DisplayPowerMgr::DisplayState displayState =
         DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().GetDisplayState();
     if (displayState == DisplayPowerMgr::DisplayState::DISPLAY_OFF) {
-        APP_LOGD("displayState is on, don't AOT");
+        APP_LOGI("displayState is on, don't AOT");
         return false;
     }
-    APP_LOGD("screen is off and in charging state, begin to handle idle AOT");
     PowerMgr::BatteryChargeState batteryChargeState =
         OHOS::PowerMgr::BatterySrvClient::GetInstance().GetChargingStatus();
     if (batteryChargeState == PowerMgr::BatteryChargeState::CHARGE_STATE_ENABLE
         || batteryChargeState == PowerMgr::BatteryChargeState::CHARGE_STATE_FULL) {
+        APP_LOGI("device is in charging state");
         return true;
     }
+    APP_LOGI("device is not in charging state");
     return false;
 }
 
