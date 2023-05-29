@@ -40,7 +40,6 @@ void AOTLoopTask::ScheduleLoopTask()
             if (!str.empty()) {
                 interval = std::stoll(str);
             }
-            APP_LOGE("sleep interval : %lld", interval);
             std::this_thread::sleep_for(std::chrono::milliseconds(interval));
             AOTHandler::GetInstance().HandleIdle();
         }
