@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -12,16 +11,21 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- -->
-<info>
-    <process>foundation</process>
-    <systemability>
-        <name>401</name>
-        <libpath>/system/lib64/libbms.z.so</libpath>
-        <depend-time-out>60000</depend-time-out>
-        <run-on-create>true</run-on-create>
-        <distributed>false</distributed>
-        <dump-level>1</dump-level>
-        <bootphase>CoreStartPhase</bootphase>
-    </systemability>
-</info>
+ */
+
+#ifndef FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_LOOP_TASK
+#define FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_LOOP_TASK
+
+namespace OHOS {
+namespace AppExecFwk {
+class AOTLoopTask final {
+public:
+    void ScheduleLoopTask();
+private:
+    bool CheckDeviceState();
+private:
+    bool running_ = false;
+};
+}  // namespace AppExecFwk
+}  // namespace OHOS
+#endif  // FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_LOOP_TASK

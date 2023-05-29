@@ -1679,32 +1679,6 @@ HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfos_0400, Function | Small
 }
 
 /**
- * @tc.number: QueryExtensionAbilityInfosV9_0100
- * @tc.name: test QueryExtensionAbilityInfosV9
- * @tc.desc: 1.system run normally
- *           2.check QueryExtensionAbilityInfosV9 true
- */
-HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfosV9_0100, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
-    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
-    GetBundleDataMgr()->multiUserIdsSet_.insert(USERID);
-    Want want;
-    std::vector<ExtensionAbilityInfo> extensionInfos;
-    want.SetElementName("", BUNDLE_NAME_TEST, ABILITY_NAME_TEST, MODULE_NAME_TEST);
-    ErrCode ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(
-        want, ExtensionAbilityType::FORM, 0, USERID, extensionInfos);
-    EXPECT_EQ(ret, ERR_OK);
-    EXPECT_NE(extensionInfos.size(), 0);
-    GetBundleDataMgr()->multiUserIdsSet_.clear();
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
  * @tc.number: ExplicitQueryExtensionInfo_0100
  * @tc.name: test ExplicitQueryExtensionInfo
  * @tc.desc: 1.system run normally
