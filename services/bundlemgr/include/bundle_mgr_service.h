@@ -134,6 +134,8 @@ public:
     sptr<IOverlayManager> GetOverlayManagerProxy() const;
 #endif
 
+    std::shared_ptr<AOTLoopTask> GetAOTLoopTask() const;
+
 protected:
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
 
@@ -154,7 +156,6 @@ private:
     bool InitAppControl();
     bool InitQuickFixManager();
     bool InitOverlayManager();
-    void InitAOTLoopTask();
 
 private:
     bool ready_ = false;
@@ -164,7 +165,7 @@ private:
     std::shared_ptr<BMSEventHandler> handler_;
     std::shared_ptr<BundleDataMgr> dataMgr_;
     std::shared_ptr<HidumpHelper> hidumpHelper_;
-    std::shared_ptr<AOTLoopTask> aotLoopTask_;
+    std::shared_ptr<AOTLoopTask> aotLoopTask_ = std::make_shared<AOTLoopTask>();
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     std::shared_ptr<BundleAgingMgr> agingMgr_;
     std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;

@@ -31,6 +31,7 @@ const int64_t EIGHT_HOUR_MS = (int64_t)8 * 60 * 60 * 1000;
 
 void AOTLoopTask::ScheduleLoopTask()
 {
+    APP_LOGI("ScheduleLoopTask begin");
     running_ = true;
     auto task = []() {
         while (true) {

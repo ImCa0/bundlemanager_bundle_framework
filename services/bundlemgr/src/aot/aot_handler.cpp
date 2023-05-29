@@ -68,11 +68,13 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
             .append(Constants::PATH_SEPARATOR).append(bundleName)
             .append(Constants::PATH_SEPARATOR).append(moduleName).append(Constants::AP_SUFFIX);
         APP_LOGD("path : %{public}s", path.c_str());
-        if (BundleUtil::IsExistFile(path)) {
+        bool isExistFile = false;
+        (void)InstalldClient::GetInstance()->IsExistFile(path, isExistFile);
+        if (isExistFile) {
             return path;
         }
     }
-    APP_LOGE("GetArkProfilePath failed");
+    APP_LOGD("GetArkProfilePath failed");
     return Constants::EMPTY_STRING;
 }
 

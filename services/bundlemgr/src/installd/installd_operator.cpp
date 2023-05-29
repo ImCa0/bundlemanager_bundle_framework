@@ -78,6 +78,14 @@ bool InstalldOperator::IsExistDir(const std::string &path)
     return S_ISDIR(buf.st_mode);
 }
 
+bool InstalldOperator::IsExistFile(const std::string &path)
+{
+    if (path.empty()) {
+        return false;
+    }
+    return OHOS::FileExists(path);
+}
+
 bool InstalldOperator::IsDirEmpty(const std::string &dir)
 {
     return OHOS::IsEmptyFolder(dir);
