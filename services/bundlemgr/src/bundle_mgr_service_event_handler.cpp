@@ -467,7 +467,7 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
         MoveTempPath(hapPaths.second, hapPaths.first, tempHaps);
         installer->Install(tempHaps, installParam, innerReceiverImpl);
     }
-
+APP_LOGE("gwg");
     return ResultCode::REINSTALL_OK;
 }
 
@@ -694,6 +694,7 @@ bool BMSEventHandler::CombineBundleInfoAndUserInfo(
     }
 
     for (auto hasInstallInfo : installInfos) {
+        APP_LOGE("gwg");
         auto bundleName = hasInstallInfo.first;
         auto userIter = userInfoMaps.find(bundleName);
         if (userIter == userInfoMaps.end()) {
@@ -812,7 +813,7 @@ void BMSEventHandler::GetBundleDirFromScan(std::list<std::string> &bundleDirs)
     std::vector<std::string> rootDirList;
     GetPreInstallRootDirList(rootDirList);
     if (rootDirList.empty()) {
-        APP_LOGE("rootDirList is empty");
+        APP_LOGE("gwg");
         return;
     }
 
@@ -822,6 +823,7 @@ void BMSEventHandler::GetBundleDirFromScan(std::list<std::string> &bundleDirs)
 
     auto iter = std::find(bundleDirs.begin(), bundleDirs.end(), Constants::SYSTEM_RESOURCES_APP_PATH);
     if (iter != bundleDirs.end()) {
+         APP_LOGE("gwg");
         bundleDirs.erase(iter);
         bundleDirs.insert(bundleDirs.begin(), Constants::SYSTEM_RESOURCES_APP_PATH);
     }
@@ -844,7 +846,7 @@ void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
     std::list<std::string> hspDirs;
     std::list<PreScanInfo> normalSystemApps;
     for (const auto &installInfo : installList_) {
-        APP_LOGD("Inner process boot preBundle proFile install %{public}s", installInfo.ToString().c_str());
+         APP_LOGE("gwg");
         if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
             APP_LOGW("bundle(%{public}s) not allowed installed when boot", installInfo.bundleDir.c_str());
             continue;
@@ -914,7 +916,7 @@ void BMSEventHandler::ProcessSystemSharedBundleInstall(const std::string &shared
     installParam.sharedBundleDirPaths = {sharedBundlePath};
     SystemBundleInstaller installer;
     if (!installer.InstallSystemSharedBundle(installParam, false, appType)) {
-        APP_LOGW("install system shared bundle: %{public}s error", sharedBundlePath.c_str());
+         APP_LOGE("gwg");
     }
 }
 
@@ -945,7 +947,7 @@ void BMSEventHandler::ProcessRebootBundle()
 bool BMSEventHandler::LoadAllPreInstallBundleInfos()
 {
     if (hasLoadAllPreInstallBundleInfosFromDb_) {
-        APP_LOGD("Has load all preInstall bundleInfos from db");
+         APP_LOGE("gwg");
         return true;
     }
 
@@ -983,7 +985,7 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
     std::list<std::string> bundleDirs;
     std::list<std::string> sharedBundleDirs;
     for (const auto &installInfo : installList_) {
-        APP_LOGD("Process reboot preBundle proFile install %{public}s", installInfo.ToString().c_str());
+         APP_LOGE("gwg");
         if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
             APP_LOGW("bundle(%{public}s) not allowed installed when reboot", installInfo.bundleDir.c_str());
             continue;
@@ -1021,11 +1023,11 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
     }
 
     for (auto &scanPathIter : scanPathList) {
-        APP_LOGD("reboot scan bundle path: %{public}s ", scanPathIter.c_str());
+         APP_LOGE("gwg");
         bool removable = IsPreInstallRemovable(scanPathIter);
         std::unordered_map<std::string, InnerBundleInfo> infos;
         if (!ParseHapFiles(scanPathIter, infos) || infos.empty()) {
-            APP_LOGE("obtain bundleinfo failed : %{public}s ", scanPathIter.c_str());
+             APP_LOGE("gwg");
             continue;
         }
 
@@ -1159,7 +1161,7 @@ bool BMSEventHandler::UpdateModuleByHash(const BundleInfo &oldBundleInfo, const 
     }
     std::string curModuleHash;
     if (!newInfo.GetModuleBuildHash(moduleName, curModuleHash)) {
-        APP_LOGD("module(%{public}s) is not existed.", moduleName.c_str());
+         APP_LOGE("gwg");
         return false;
     }
     if (existModuleHash != curModuleHash) {
@@ -1179,10 +1181,11 @@ void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
         return;
     }
     for (const auto &scanPath : scanPathList) {
+         APP_LOGE("gwg");
         bool removable = IsPreInstallRemovable(scanPath);
         std::unordered_map<std::string, InnerBundleInfo> infos;
         if (!ParseHapFiles(scanPath, infos) || infos.empty()) {
-            APP_LOGE("obtain bundleinfo failed : %{public}s ", scanPath.c_str());
+             APP_LOGE("gwg");
             continue;
         }
 
@@ -1250,19 +1253,19 @@ bool BMSEventHandler::IsHotPatchApp(const std::string &bundleName)
         APP_LOGE("can not get InnerBundleInfo, bundleName=%{public}s", bundleName.c_str());
         return false;
     }
-
+ APP_LOGE("gwg");
     return innerBundleInfo.CheckSpecialMetaData(HOT_PATCH_METADATA);
 }
 
 bool BMSEventHandler::HotPatchAppProcessing(const std::string &bundleName)
 {
     if (bundleName.empty()) {
-        APP_LOGW("bundleName:%{public}s empty", bundleName.c_str());
+         APP_LOGE("gwg");
         return false;
     }
 
     if (IsHotPatchApp(bundleName)) {
-        APP_LOGI("get hotpatch meta-data success, bundleName=%{public}s", bundleName.c_str());
+         APP_LOGE("gwg");
         SystemBundleInstaller installer;
         if (!installer.UninstallSystemBundle(bundleName, true)) {
             APP_LOGE("keep data to uninstall app(%{public}s) error", bundleName.c_str());
@@ -1376,7 +1379,7 @@ void BMSEventHandler::AddParseInfosToMap(
     for (auto infoIter : infos) {
         iterMap.emplace(infoIter.first, infoIter.second);
     }
-
+ APP_LOGE("gwg");
     hapParseInfoMap_.at(bundleName) = iterMap;
 }
 
@@ -1390,10 +1393,11 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
     }
 
     for (auto &loadIter : loadExistData_) {
+         APP_LOGE("gwg");
         std::string bundleName = loadIter.first;
         auto listIter = hapParseInfoMap_.find(bundleName);
         if (listIter == hapParseInfoMap_.end()) {
-            APP_LOGD("OTA uninstall app(%{public}s).", bundleName.c_str());
+             APP_LOGE("gwg");
             SystemBundleInstaller installer;
             if (!installer.UninstallSystemBundle(bundleName)) {
                 APP_LOGE("OTA uninstall app(%{public}s) error", bundleName.c_str());
@@ -1469,7 +1473,7 @@ void BMSEventHandler::DeletePreInfoInDb(
     PreInstallBundleInfo preInstallBundleInfo;
     preInstallBundleInfo.SetBundleName(bundleName);
     if (bundleLevel) {
-        APP_LOGD("DeletePreInfoInDb bundle bundleLevel");
+         APP_LOGE("gwg");
         dataMgr->DeletePreInstallBundleInfo(bundleName, preInstallBundleInfo);
         return;
     }
@@ -1603,12 +1607,13 @@ bool BMSEventHandler::ParseHapFiles(
     std::vector<std::string> realPaths;
     auto ret = BundleUtil::CheckFilePath(hapFilePathVec, realPaths);
     if (ret != ERR_OK) {
-        APP_LOGE("File path %{public}s invalid", hapFilePath.c_str());
+         APP_LOGE("gwg");
         return false;
     }
 
     BundleParser bundleParser;
     for (auto realPath : realPaths) {
+         APP_LOGE("gwg");
         InnerBundleInfo innerBundleInfo;
         ret = bundleParser.Parse(realPath, innerBundleInfo);
         if (ret != ERR_OK) {
@@ -1623,7 +1628,7 @@ bool BMSEventHandler::ParseHapFiles(
         APP_LOGE("Parse hap(%{public}s) empty ", hapFilePath.c_str());
         return false;
     }
-
+ APP_LOGE("gwg");
     return true;
 }
 
@@ -1836,6 +1841,7 @@ void BMSEventHandler::UpdateAppDataSelinuxLabel(const std::string &bundleName, c
         APP_LOGE("DataMgr is nullptr");
         return;
     }
+     APP_LOGE("gwg");
     std::set<int32_t> userIds = dataMgr->GetAllUser();
     for (const auto &userId : userIds) {
         for (const auto &el : Constants::BUNDLE_EL) {
