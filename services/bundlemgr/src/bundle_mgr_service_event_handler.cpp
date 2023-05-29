@@ -21,6 +21,7 @@
 #include "accesstoken_kit.h"
 #include "access_token.h"
 #include "account_helper.h"
+#include "aot/aot_handler.h"
 #include "app_log_wrapper.h"
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
@@ -294,6 +295,7 @@ void BMSEventHandler::BundleRebootStartEvent()
     if (IsSystemUpgrade()) {
         OnBundleRebootStart();
         SaveSystemFingerprint();
+        AOTHandler::GetInstance().HandleOTA();
     }
 
     needNotifyBundleScanStatus_ = true;

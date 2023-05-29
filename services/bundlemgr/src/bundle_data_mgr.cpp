@@ -4798,7 +4798,7 @@ void BundleDataMgr::SetAOTCompileStatus(
 
 void BundleDataMgr::ResetAOTFlags()
 {
-    APP_LOGD("ResetAOTFlags begin");
+    APP_LOGI("ResetAOTFlags begin");
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
     std::for_each(bundleInfos_.begin(), bundleInfos_.end(), [this](auto &item) {
         item.second.ResetAOTFlags();
@@ -4806,7 +4806,7 @@ void BundleDataMgr::ResetAOTFlags()
             APP_LOGE("SaveStorageBundleInfo failed, bundleName : %{public}s", item.second.GetBundleName().c_str());
         }
     });
-    APP_LOGD("ResetAOTFlags end");
+    APP_LOGI("ResetAOTFlags end");
 }
 
 std::vector<std::string> BundleDataMgr::GetAllBundleName() const

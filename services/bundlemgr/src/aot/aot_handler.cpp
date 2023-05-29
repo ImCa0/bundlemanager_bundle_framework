@@ -15,6 +15,7 @@
 
 #include "aot/aot_handler.h"
 
+#include <sys/stat.h>
 #include <thread>
 #include <vector>
 
@@ -139,28 +140,37 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
     t.detach();
 }
 
+void AOTHandler::ClearArkCacheDir() const
+{
+    ErrCode ret = InstalldClient::GetInstance()->RemoveDir(Constants::ARK_CACHE_PATH);
+    if (ret != ERR_OK) {
+        ret = InstalldClient::GetInstance()->RemoveDir(Constants::ARK_CACHE_PATH);
+    }
+    APP_LOGI("RemoveDir ret : %{public}d", ret);
+    mode_t mode = S_IRWXU | S_IXGRP | S_IXOTH;
+    ret = InstalldClient::GetInstance()->Mkdir(Constants::ARK_CACHE_PATH, mode, 0, 0);
+    if (ret != ERR_OK) {
+        ret = InstalldClient::GetInstance()->Mkdir(Constants::ARK_CACHE_PATH, mode, 0, 0);
+    }
+    APP_LOGI("Mkdir ret : %{public}d", ret);
+}
+
 void AOTHandler::ResetAOTFlags() const
 {
-    APP_LOGD("ResetAOTFlags begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
         return;
     }
     dataMgr->ResetAOTFlags();
-    APP_LOGD("ResetAOTFlags end");
 }
 
 void AOTHandler::HandleOTA() const
 {
-    APP_LOGD("HandleOTA begin");
-    ErrCode ret = InstalldClient::GetInstance()->RemoveDir(Constants::ARK_CACHE_PATH);
-    if (ret != ERR_OK) {
-        ret = InstalldClient::GetInstance()->RemoveDir(Constants::ARK_CACHE_PATH);
-    }
-    APP_LOGD("RemoveDir ret : %{public}d", ret);
+    APP_LOGI("HandleOTA begin");
+    ClearArkCacheDir();
     ResetAOTFlags();
-    APP_LOGD("HandleOTA end");
+    APP_LOGI("HandleOTA end");
 }
 
 void AOTHandler::HandleIdleWithSingleHap(
@@ -177,7 +187,7 @@ void AOTHandler::HandleIdleWithSingleHap(
         return;
     }
     ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
-    APP_LOGD("ExecuteAOT ret : %{public}d", ret);
+    APP_LOGI("ExecuteAOT ret : %{public}d", ret);
     AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
@@ -190,15 +200,15 @@ void AOTHandler::HandleIdleWithSingleHap(
 
 void AOTHandler::HandleIdle() const
 {
-    APP_LOGD("HandleIdle begin");
+    APP_LOGI("HandleIdle begin");
     if (!IsSupportARM64()) {
-        APP_LOGD("current device doesn't support arm64, no need to AOT");
+        APP_LOGI("current device doesn't support arm64, no need to AOT");
         return;
     }
     std::string compileMode = system::GetParameter(Constants::COMPILE_IDLE_PARA_KEY, Constants::COMPILE_NONE);
-    APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
+    APP_LOGI("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
     if (compileMode == Constants::COMPILE_NONE) {
-        APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY);
+        APP_LOGI("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY);
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
@@ -214,7 +224,7 @@ void AOTHandler::HandleIdle() const
             APP_LOGE("bundleInfo is null");
             return;
         }
-        if (info->GetIsNewVersion()) {
+        if (!info->GetIsNewVersion()) {
             APP_LOGD("not stage model, no need to AOT");
             return;
         }
@@ -224,7 +234,7 @@ void AOTHandler::HandleIdle() const
             HandleIdleWithSingleHap(*info, moduleName, compileMode);
         });
     });
-    APP_LOGD("HandleIdle end");
+    APP_LOGI("HandleIdle end");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
