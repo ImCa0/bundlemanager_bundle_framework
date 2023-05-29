@@ -37,7 +37,7 @@ void AOTLoopTask::ScheduleLoopTask()
         while (true) {
             std::string str = system::GetParameter(INTERVAL, std::to_string(EIGHT_HOUR_MS));
             int64_t interval = std::stoll(str);
-            APP_LOGE("sleep interval : %ld", interval);
+            APP_LOGE("sleep interval : %lld", interval);
             std::this_thread::sleep_for(std::chrono::milliseconds(interval));
             AOTHandler::GetInstance().HandleIdle();
         }

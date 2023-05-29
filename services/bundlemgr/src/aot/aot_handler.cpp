@@ -110,7 +110,11 @@ void AOTHandler::HandleInstallInternal(const InnerBundleInfo &info, const std::s
         APP_LOGI("aotArgs empty");
         return;
     }
-    ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
+    ErrCode ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
+    }
     APP_LOGI("ExecuteAOT ret : %{public}d", ret);
     AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
     dataMgr->SetAOTCompileStatus(aotArgs->bundleName, aotArgs->moduleName, status);

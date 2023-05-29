@@ -16,6 +16,7 @@
 #ifndef FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HANDLER
 #define FOUNDATION_BUNDLE_FRAMEWORK_AOT_AOT_HANDLER
 
+#include <mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -47,6 +48,8 @@ private:
     void HandleIdleWithSingleHap(
         const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
     bool CheckDeviceState() const;
+private:
+    mutable std::mutex mutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

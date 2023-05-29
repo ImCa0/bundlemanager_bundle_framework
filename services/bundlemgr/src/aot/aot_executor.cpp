@@ -101,48 +101,39 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
     return ERR_OK;
 }
 
+std::vector<const char*> AOTExecutor::GetArgv(const AOTArgs &aotArgs) const
+{
+    std::vector<std::string> tmpVector = {
+        "/system/bin/ark_aot_compiler",
+        "--target-compiler-mode=" + aotArgs.compileMode,
+        "--hap-path=" + aotArgs.hapPath,
+        "--aot-file=" + aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName,
+        "--hap-abc-offset=" + DecToHex(aotArgs.offset),
+        "--hap-abc-size=" + DecToHex(aotArgs.length),
+    };
+    if (aotArgs.compileMode == Constants::COMPILE_PARTIAL) {
+        tmpVector.emplace_back("--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath);
+    }
+    tmpVector.emplace_back(aotArgs.hapPath + "/" + ABC_RELATIVE_PATH);
+
+    std::vector<const char*> argv;
+    argv.reserve(tmpVector.size() + 1);
+    for (const auto &arg : tmpVector) {
+        argv.emplace_back(arg.c_str());
+    }
+    argv.emplace_back(nullptr);
+    APP_LOGI("argv size : %{public}zu", argv.size());
+    for (const auto &arg : argv) {
+        APP_LOGI("%{public}s", arg);
+    }
+    return argv;
+}
+
 void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
-    APP_LOGD("begin to execute AOT, args %{public}s", aotArgs.ToString().c_str());
-    char path[] = "/system/bin/ark_aot_compiler";
-
-    std::string s1 = "--target-compiler-mode=" + aotArgs.compileMode;
-    char arg1[s1.length() + 1];
-    strcpy(arg1, s1.c_str());
-
-    std::string s2 = "--hap-path=" + aotArgs.hapPath;
-    char arg2[s2.length() + 1];
-    strcpy(arg2, s2.c_str());
-
-    std::string s3 = "--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath;
-    char arg3[s3.length() + 1];
-    strcpy(arg3, s3.c_str());
-
-    std::string s4 = "--aot-file=" + aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName;
-    char arg4[s4.length() + 1];
-    strcpy(arg4, s4.c_str());
-
-    std::string s5 = "--hap-abc-offset=" + DecToHex(aotArgs.offset);
-    char arg5[s5.length() + 1];
-    strcpy(arg5, s5.c_str());
-
-    std::string s6 = "--hap-abc-size=" + DecToHex(aotArgs.length);
-    char arg6[s6.length() + 1];
-    strcpy(arg6, s6.c_str());
-
-    std::string s7 = aotArgs.hapPath + "/" + ABC_RELATIVE_PATH;
-    char arg7[s7.length() + 1];
-    strcpy(arg7, s7.c_str());
-
-    APP_LOGD("before execv, 1 : %{public}s, 2 : %{public}s, 3 : %{public}s, 4 : %{public}s, 5 : %{public}s, 6 : %{public}s, 7 : %{public}s",
-        arg1, arg2, arg3, arg4, arg5, arg6, arg7);
-    if (aotArgs.compileMode == Constants::COMPILE_PARTIAL) {
-        char* const argv[] = {path, arg1, arg2, arg3, arg4, arg5, arg6, arg7, NULL};
-        execv(path, argv);
-    } else {
-        char* const argv[] = {path, arg1, arg2, arg4, arg5, arg6, arg7, NULL};
-        execv(path, argv);
-    }
+    APP_LOGD("ExecuteInChildProcess begin");
+    std::vector<const char*> argv = GetArgv(aotArgs);
+    execv(argv[0], const_cast<char* const*>(argv.data()));
     APP_LOGE("execv failed : %{public}s", strerror(errno));
     exit(-1);
 }
