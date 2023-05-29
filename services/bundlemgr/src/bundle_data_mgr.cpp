@@ -4813,7 +4813,7 @@ std::vector<std::string> BundleDataMgr::GetAllBundleName() const
 {
     APP_LOGD("GetAllBundleName begin");
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    std::vector<std::string> vector();
+    std::vector<std::string> vector;
     vector.reserve(bundleInfos_.size());
     std::transform(bundleInfos_.cbegin(), bundleInfos_.cend(), std::back_inserter(vector), [](const auto &item) {
         return item.first;

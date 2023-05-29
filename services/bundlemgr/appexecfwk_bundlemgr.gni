@@ -138,8 +138,8 @@ bundle_install_deps = [
 ]
 
 aot_external_deps = [
+  "battery_manager:batterysrv_client",
   "display_manager:displaymgr",
-  "power_manager:powermgr_client",
 ]
 
 bundle_mgr_source = [
