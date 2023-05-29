@@ -21,9 +21,11 @@
 
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
+#include "battery_srv_client.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
 #include "bundle_util.h"
+#include "display_power_mgr_client.h"
 #include "installd_client.h"
 #include "parameter.h"
 #include "parameters.h"
@@ -198,6 +200,24 @@ void AOTHandler::HandleIdleWithSingleHap(
     APP_LOGD("HandleIdle end");
 }
 
+bool AOTHandler::CheckDeviceState() const
+{
+    DisplayPowerMgr::DisplayState displayState =
+        DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().GetDisplayState();
+    if (displayState == DisplayPowerMgr::DisplayState::DISPLAY_OFF) {
+        APP_LOGD("displayState is on, don't AOT");
+        return false;
+    }
+    APP_LOGD("screen is off and in charging state, begin to handle idle AOT");
+    PowerMgr::BatteryChargeState batteryChargeState =
+        OHOS::PowerMgr::BatterySrvClient::GetInstance().GetChargingStatus();
+    if (batteryChargeState == PowerMgr::BatteryChargeState::CHARGE_STATE_ENABLE
+        || batteryChargeState == PowerMgr::BatteryChargeState::CHARGE_STATE_FULL) {
+        return true;
+    }
+    return false;
+}
+
 void AOTHandler::HandleIdle() const
 {
     APP_LOGI("HandleIdle begin");
@@ -209,6 +229,10 @@ void AOTHandler::HandleIdle() const
     APP_LOGI("%{public}s = %{public}s", Constants::COMPILE_IDLE_PARA_KEY, compileMode.c_str());
     if (compileMode == Constants::COMPILE_NONE) {
         APP_LOGI("%{public}s = none, no need to AOT", Constants::COMPILE_IDLE_PARA_KEY);
+        return;
+    }
+    if (!CheckDeviceState()) {
+        APP_LOGI("device state is not suitable");
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();

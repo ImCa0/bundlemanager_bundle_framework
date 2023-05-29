@@ -22,8 +22,6 @@ class AOTLoopTask final {
 public:
     void ScheduleLoopTask();
 private:
-    bool CheckDeviceState();
-private:
     bool running_ = false;
 };
 }  // namespace AppExecFwk

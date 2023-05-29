@@ -46,6 +46,7 @@ private:
     void ResetAOTFlags() const;
     void HandleIdleWithSingleHap(
         const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
+    bool CheckDeviceState() const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
