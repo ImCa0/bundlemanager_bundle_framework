@@ -114,7 +114,7 @@ std::vector<const char*> AOTExecutor::GetArgv(const AOTArgs &aotArgs) const
     if (aotArgs.compileMode == Constants::COMPILE_PARTIAL) {
         tmpVector.emplace_back("--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath);
     }
-    tmpVector.emplace_back(aotArgs.hapPath + "/" + ABC_RELATIVE_PATH);
+    tmpVector.emplace_back(aotArgs.hapPath + Constants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
 
     std::vector<const char*> argv;
     argv.reserve(tmpVector.size() + 1);
@@ -144,7 +144,7 @@ void AOTExecutor::ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const
     waitpid(childPid, &status, 0);
     if (WIFEXITED(status)) {
         int exit_status = WEXITSTATUS(status);
-        APP_LOGD("child process exited with status: %{public}d", exit_status);
+        APP_LOGI("child process exited with status: %{public}d", exit_status);
         ret = exit_status == 0 ? ERR_OK : ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     } else if (WIFSIGNALED(status)) {
         int signal_number = WTERMSIG(status);

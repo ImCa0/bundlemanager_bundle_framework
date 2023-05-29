@@ -26,7 +26,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string INTERVAL = "aot.loop.interval";
-const int64_t EIGHT_HOUR_MS = (int64_t)8 * 60 * 60 * 1000;
+constexpr uint32_t EIGHT_HOUR_MS = 8 * 60 * 60 * 1000;
 }
 
 void AOTLoopTask::ScheduleLoopTask()
@@ -35,8 +35,11 @@ void AOTLoopTask::ScheduleLoopTask()
     running_ = true;
     auto task = []() {
         while (true) {
-            std::string str = system::GetParameter(INTERVAL, std::to_string(EIGHT_HOUR_MS));
-            int64_t interval = std::stoll(str);
+            std::string str = system::GetParameter(INTERVAL, "");
+            int64_t interval = EIGHT_HOUR_MS;
+            if (!str.empty()) {
+                interval = std::stoll(str);
+            }
             APP_LOGE("sleep interval : %lld", interval);
             std::this_thread::sleep_for(std::chrono::milliseconds(interval));
             AOTHandler::GetInstance().HandleIdle();
