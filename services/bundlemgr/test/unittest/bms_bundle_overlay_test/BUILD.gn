@@ -467,6 +467,9 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+
+  external_deps += aot_external_deps
+
   if (bundle_framework_graphics) {
     external_deps += [ "multimedia_image_framework:image_native" ]
   }
