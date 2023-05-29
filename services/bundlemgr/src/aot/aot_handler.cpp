@@ -62,7 +62,6 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     }
     std::vector<int32_t> userIds = dataMgr->GetUserIds(bundleName);
     for (int32_t userId : userIds) {
-        APP_LOGD("userId : %{public}d", userId);
         std::string path;
         path.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
             .append(Constants::PATH_SEPARATOR).append(bundleName)
