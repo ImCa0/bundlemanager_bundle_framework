@@ -43,8 +43,6 @@ public:
      * @return Returns true if the directory exist; returns false otherwise.
      */
     static bool IsExistDir(const std::string &path);
-
-    static bool IsExistFile(const std::string &path);
     /**
      * @brief Check whether a directory is empty.
      * @param dir Indicates the directory path to be checked.
