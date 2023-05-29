@@ -1108,11 +1108,16 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessSharedBundleProvisionInfo_0004, F
 }
 
 /**
+<<<<<<< HEAD
  * @tc.number: ProcessSharedBundleProvisionInfo_0004
+=======
+ * @tc.number: ProcessSharedBundleProvisionInfo_0005
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
  * @tc.name: test the start function of HotPatchAppProcessing
  * @tc.desc: 1. install hap
  *           2. call HotPatchAppProcessing
  */
+<<<<<<< HEAD
 HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessSharedBundleProvisionInfo_0004, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner;
@@ -1136,6 +1141,28 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessSharedBundleProvisionInfo_0004, F
         ErrCode unInstallResult = UninstallSharedBundle(HSP_BUNDLE_NAME);
         EXPECT_EQ(unInstallResult, ERR_OK);
     }
+=======
+HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessSharedBundleProvisionInfo_0005, Function | SmallTest | Level0)
+{
+    std::shared_ptr<EventRunner> runner;
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
+    ASSERT_NE(handler, nullptr);
+    std::vector<std::string> bundlePath;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.sharedBundleDirPaths = std::vector<std::string>{HSP_FILE_PATH1};
+    ErrCode installResult = InstallBundle(bundlePath, installParam);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::list<std::string> scanPathList {HSP_FILE_PATH1};
+    handler->InnerProcessRebootBundleInstall(scanPathList, Constants::AppType::THIRD_PARTY_APP);
+    auto iter = handler->HotPatchAppProcessing(HSP_BUNDLE_NAME);
+    EXPECT_EQ(iter, false);
+
+    ErrCode unInstallResult = UninstallSharedBundle(HSP_BUNDLE_NAME);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
 }
 
 /**
@@ -1148,6 +1175,7 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ParseHapFiles_0001, Function | SmallTest
 {
     std::shared_ptr<EventRunner> runner;
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
+<<<<<<< HEAD
     if (!handler) {
         EXPECT_NE(handler, nullptr);
     } else {
@@ -1166,5 +1194,22 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ParseHapFiles_0001, Function | SmallTest
         ErrCode unInstallResult = UninstallSharedBundle(HSP_BUNDLE_NAME);
         EXPECT_EQ(unInstallResult, ERR_OK);
     }
+=======
+    ASSERT_NE(handler, nullptr);
+    std::vector<std::string> bundlePath;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.sharedBundleDirPaths = std::vector<std::string>{HSP_FILE_PATH1};
+    ErrCode installResult = InstallBundle(bundlePath, installParam);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    auto iter = handler->ParseHapFiles(HSP_FILE_PATH1, infos);
+    EXPECT_EQ(iter, true);
+
+    ErrCode unInstallResult = UninstallSharedBundle(HSP_BUNDLE_NAME);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
 }
 } // OHOS
