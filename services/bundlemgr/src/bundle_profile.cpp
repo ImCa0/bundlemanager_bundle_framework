@@ -2009,6 +2009,16 @@ void UpdateNativeSoAttrs(
     APP_LOGD("cpuAbi %{public}s, soRelativePath : %{public}s, isLibIsolated : %{public}d",
         cpuAbi.c_str(), soRelativePath.c_str(), isLibIsolated);
     innerBundleInfo.SetCpuAbi(cpuAbi);
+    if (!innerBundleInfo.IsCompressNativeLibs(innerBundleInfo.GetCurModuleName())) {
+        APP_LOGD("UpdateNativeSoAttrs compressNativeLibs is false, no need to decompress so");
+        if (!isLibIsolated) {
+            innerBundleInfo.SetNativeLibraryPath(soRelativePath);
+        }
+        innerBundleInfo.SetModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+        innerBundleInfo.SetSharedModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+        innerBundleInfo.SetModuleCpuAbi(cpuAbi);
+        return;
+    }
     if (!isLibIsolated) {
         innerBundleInfo.SetNativeLibraryPath(soRelativePath);
         return;
@@ -2277,6 +2287,7 @@ bool ToInnerModuleInfo(const ProfileReader::ConfigJson &configJson, InnerModuleI
     innerModuleInfo.isLibIsolated = configJson.module.isLibIsolated;
     innerModuleInfo.deviceTypes = configJson.module.deviceType;
     innerModuleInfo.buildHash = configJson.module.buildHash;
+    innerModuleInfo.compressNativeLibs = configJson.deveicConfig.defaultDevice.compressNativeLibs;
     return true;
 }
 

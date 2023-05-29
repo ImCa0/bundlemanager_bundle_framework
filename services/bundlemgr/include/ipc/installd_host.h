@@ -54,6 +54,8 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleExtractFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleExecuteAOT(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the RenameModuleDir function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
@@ -145,6 +147,8 @@ private:
     bool HandObtainQuickFixFileDir(MessageParcel &data, MessageParcel &reply);
 
     bool HandCopyFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandGetNativeLibraryFileNames(MessageParcel &data, MessageParcel &reply);
 
     using InstalldFunc = bool (InstalldHost::*)(MessageParcel &, MessageParcel &);
     std::unordered_map<uint32_t, InstalldFunc> funcMap_;

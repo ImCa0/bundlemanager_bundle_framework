@@ -52,6 +52,11 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return CallService(&IInstalld::ExtractFiles, extractParam);
 }
 
+ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    return CallService(&IInstalld::ExecuteAOT, aotArgs);
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     if (oldPath.empty() || newPath.empty()) {
@@ -266,6 +271,12 @@ ErrCode InstalldClient::ObtainQuickFixFileDir(const std::string &dir, std::vecto
 ErrCode InstalldClient::CopyFiles(const std::string &sourceDir, const std::string &destinationDir)
 {
     return CallService(&IInstalld::CopyFiles, sourceDir, destinationDir);
+}
+
+ErrCode InstalldClient::GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+    std::vector<std::string> &fileNames)
+{
+    return CallService(&IInstalld::GetNativeLibraryFileNames, filePath, cpuAbi, fileNames);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

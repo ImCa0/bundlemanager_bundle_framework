@@ -33,6 +33,11 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return 0;
 }
 
+ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    return 0;
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     return 0;
@@ -154,5 +159,10 @@ ErrCode InstalldClient::CopyFiles(const std::string &sourceDir, const std::strin
     return 0;
 }
 
+ErrCode InstalldClient::GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+    std::vector<std::string> &fileNames)
+{
+    return 0;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

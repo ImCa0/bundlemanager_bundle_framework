@@ -53,14 +53,14 @@ const std::string BUNDLE_NAME_XTS_TEST = "com.acts.";
 const std::string APL_NORMAL = "normal";
 const std::string SLASH = "/";
 const std::string DOUBLE_SLASH = "//";
-const std::string SUPPORT_ISOLATION_MODE = "persist.bms.a";
+const std::string SUPPORT_ISOLATION_MODE = "persist.bms.supportIsolationMode";
 const std::string VALUE_TRUE = "true";
 const std::string VALUE_TRUE_BOOL = "1";
 const std::string VALUE_FALSE = "false";
 const std::string NONISOLATION_ONLY = "nonisolationOnly";
 const std::string ISOLATION_ONLY = "isolationOnly";
 const int32_t SLAH_OFFSET = 2;
-const int32_t THRESHOLD_VAL_LEN = 32;
+const int32_t THRESHOLD_VAL_LEN = 40;
 
 const std::unordered_map<Security::Verify::AppDistType, std::string> APP_DISTRIBUTION_TYPE_MAPS = {
     { Security::Verify::AppDistType::NONE_TYPE, Constants::APP_DISTRIBUTION_TYPE_NONE },
@@ -733,10 +733,6 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
         }
     }
-    // check api sdk version
-    if ((infos.begin()->second).GetCompatibleVersion() > static_cast<uint32_t>(GetSdkApiVersion())) {
-        return ERR_APPEXECFWK_INSTALL_SDK_INCOMPATIBLE;
-    }
     APP_LOGD("finish check APP label");
     return ret;
 }
@@ -1188,7 +1184,7 @@ ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundle
     return ERR_OK;
 }
 
-bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::string isolationMode)
+bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::string &isolationMode)
 {
     if ((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) == 0) ||
         (std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE_BOOL.c_str()) == 0)) {

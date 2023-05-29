@@ -74,7 +74,7 @@ const std::string BUNDLE_THUMBNAIL_NAME = "com.example.thumbnailtest";
 const std::string MODULE_NAME = "entry";
 const std::string EXTENSION_ABILITY_NAME = "extensionAbility_A";
 const std::string TEST_STRING = "test.string";
-const std::string TEST_PACK_AGE = "modulePackage";
+const std::string TEST_PACK_AGE = "entry";
 const std::string NOEXIST = "noExist";
 const size_t NUMBER_ONE = 1;
 const int32_t INVAILD_CODE = -1;
@@ -89,6 +89,7 @@ const std::string APPID = "com.third.hiworld.example1_BNtg4JBClbl92Rgc3jm/"
 const std::string NORMAL_BUNDLE_NAME = "bundleName";
 const std::string FIRST_RIGHT_HAP = "first_right.hap";
 #endif
+const std::string BUNDLE_LIBRARY_PATH_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo/libs/arm";
 }  // namespace
 
 class BmsBundleInstallerTest : public testing::Test {
@@ -240,6 +241,7 @@ void BmsBundleInstallerTest::TearDown()
 {
     OHOS::ForceRemoveDirectory(BUNDLE_DATA_DIR);
     OHOS::ForceRemoveDirectory(BUNDLE_CODE_DIR);
+    OHOS::ForceRemoveDirectory(BUNDLE_LIBRARY_PATH_DIR);
 }
 
 void BmsBundleInstallerTest::CheckFileExist() const
@@ -1734,9 +1736,10 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1500, Function | SmallTest 
     hqfInfos.emplace_back(info);
     AppqfInfo appQfInfo;
     appQfInfo.hqfInfos = hqfInfos;
-    std::string nativeLibraryPath = "/an/x86/x86.so";
+    std::string nativeLibraryPath = "libs/armeabi-v7a/";
+    std::string cpuAbi = "arm";
     ErrCode ret = installer.ProcessDiffFiles(
-        appQfInfo, nativeLibraryPath);
+        appQfInfo, nativeLibraryPath, cpuAbi);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
 }
 
@@ -3396,6 +3399,109 @@ HWTEST_F(BmsBundleInstallerTest, appControlManagerHostImpl_0200, Function | Smal
     EXPECT_EQ(ret, EMPTY_STRING);
 }
 #endif
+
+/**
+ * @tc.number: baseBundleInstaller_5200
+ * @tc.name: test checkAsanEnabled when asanEnabled is set to be ture
+ * @tc.desc: 1.Test checkAsanEnabled
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5200, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    int32_t uid = USERID;
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    bool ret = GetBundleDataMgr()->UpdateBundleInstallState(BUNDLE_BACKUP_NAME, InstallState::UNINSTALL_START);
+    EXPECT_EQ(ret, true);
+
+    auto res = installer.ProcessBundleUninstall(BUNDLE_BACKUP_NAME, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+
+    ret = GetBundleDataMgr()->UpdateBundleInstallState(BUNDLE_BACKUP_NAME, InstallState::UNINSTALL_SUCCESS);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_5300
+ * @tc.name: test ProcessBundleUninstall
+ * @tc.desc: 1.Test ProcessBundleUninstall
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5300, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.userId = 999;
+    installParam.installFlag = InstallFlag::NORMAL;
+    int32_t uid = USERID;
+
+    auto res = installer.ProcessBundleUninstall(BUNDLE_BACKUP_NAME, TEST_PACK_AGE, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_USER_NOT_EXIST);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_5400
+ * @tc.name: test ProcessBundleUninstall
+ * @tc.desc: 1.Test ProcessBundleUninstall
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5400, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    int32_t uid = USERID;
+
+    auto res = installer.ProcessBundleUninstall(BUNDLE_BACKUP_NAME, WRONG_BUNDLE_NAME, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_MODULE);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_5500
+ * @tc.name: test ProcessBundleUninstall
+ * @tc.desc: 1.Test ProcessBundleUninstall
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5500, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    int32_t uid = USERID;
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    bool ret = GetBundleDataMgr()->UpdateBundleInstallState(BUNDLE_BACKUP_NAME, InstallState::UNINSTALL_START);
+    EXPECT_EQ(ret, true);
+
+    auto res = installer.ProcessBundleUninstall(BUNDLE_BACKUP_NAME, TEST_PACK_AGE, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+
+    ret = GetBundleDataMgr()->UpdateBundleInstallState(BUNDLE_BACKUP_NAME, InstallState::UNINSTALL_SUCCESS);
+    EXPECT_EQ(ret, true);
+}
+
 /**
  * @tc.number: ParseFiles_0100
  * @tc.name: test the start function of ParseFiles
@@ -3473,5 +3579,178 @@ HWTEST_F(BmsBundleInstallerTest, CheckDependency_0200, Function | SmallTest | Le
         std::shared_ptr<InnerSharedBundleInstaller>>(WRONG_BUNDLE_NAME, innerSharedBundleInstaller));
     auto res = installer.CheckDependency(innerBundleInfo);
     EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: GetNativeLibraryFileNames_0001
+ * @tc.name: test GetNativeLibraryFileNames
+ * @tc.desc: 1.Test the GetNativeLibraryFileNames of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, GetNativeLibraryFileNames_0001, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::vector<std::string> fileNames;
+    auto ret = impl.GetNativeLibraryFileNames("", "", fileNames);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    ret = impl.GetNativeLibraryFileNames("/data/test/xxx.hap", "libs/arm", fileNames);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(fileNames.empty());
+}
+
+/**
+ * @tc.number: BmsBundleInstallerTest_0010
+ * @tc.name: InnerProcessNativeLibs
+ * @tc.desc: test InnerProcessNativeLibs isLibIsolated false
+ */
+HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0010, TestSize.Level1)
+{
+    InnerBundleInfo info;
+    info.currentPackage_ = MODULE_NAME_TEST;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.name = MODULE_NAME_TEST;
+    moduleInfo.moduleName = MODULE_NAME_TEST;
+    moduleInfo.modulePackage = MODULE_NAME_TEST;
+    moduleInfo.isLibIsolated = false;
+    moduleInfo.compressNativeLibs = true;
+    info.innerModuleInfos_[MODULE_NAME_TEST] = moduleInfo;
+    info.baseApplicationInfo_->cpuAbi = "";
+    info.baseApplicationInfo_->nativeLibraryPath = "";
+
+    BaseBundleInstaller installer;
+    installer.modulePackage_ = MODULE_NAME_TEST;
+    installer.modulePath_ = "";
+    std::string modulePath = "";
+    // nativeLibraryPath empty, compressNativeLibs true
+    ErrCode ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    info.innerModuleInfos_[MODULE_NAME_TEST].compressNativeLibs = false;
+    // nativeLibraryPath empty, compressNativeLibs false
+    ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    // nativeLibraryPath not empty, compressNativeLibs true
+    info.baseApplicationInfo_->cpuAbi = "libs/arm";
+    info.baseApplicationInfo_->nativeLibraryPath = "libs/arm";
+    modulePath = "package_tmp";
+    info.innerModuleInfos_[MODULE_NAME_TEST].compressNativeLibs = true;
+    ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    // nativeLibraryPath not empty, compressNativeLibs false
+    info.innerModuleInfos_[MODULE_NAME_TEST].compressNativeLibs = false;
+    ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    modulePath = "/data/test/bms_bundle_installer";
+    installer.modulePath_ = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: BmsBundleInstallerTest_0020
+ * @tc.name: InnerProcessNativeLibs
+ * @tc.desc: test InnerProcessNativeLibs isLibIsolated true
+ */
+HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0020, TestSize.Level1)
+{
+    InnerBundleInfo info;
+    info.currentPackage_ = MODULE_NAME_TEST;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.name = MODULE_NAME_TEST;
+    moduleInfo.moduleName = MODULE_NAME_TEST;
+    moduleInfo.modulePackage = MODULE_NAME_TEST;
+    moduleInfo.cpuAbi = "libs/arm";
+    moduleInfo.nativeLibraryPath = "libs/arm";
+    moduleInfo.isLibIsolated = true;
+    moduleInfo.compressNativeLibs = true;
+    info.innerModuleInfos_[MODULE_NAME_TEST] = moduleInfo;
+    info.baseApplicationInfo_->cpuAbi = "";
+    info.baseApplicationInfo_->nativeLibraryPath = "";
+
+    BaseBundleInstaller installer;
+    installer.modulePackage_ = MODULE_NAME_TEST;
+    installer.modulePath_ = "";
+    std::string modulePath = "";
+    // nativeLibraryPath empty, compressNativeLibs true
+    ErrCode ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+
+    modulePath = "package_tmp";
+    ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+    modulePath = "/data/test/bms_bundle_installer";
+    installer.modulePath_ = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: BmsBundleInstallerTest_0030
+ * @tc.name: ExtractSoFiles
+ * @tc.desc: test ExtractSoFiles
+ */
+HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0030, TestSize.Level1)
+{
+    BaseBundleInstaller installer;
+    auto ret = installer.ExtractSoFiles("/data/test", "libs/arm");
+    EXPECT_FALSE(ret);
+
+    installer.modulePath_ = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    ret = installer.ExtractSoFiles("/data/test", "libs/arm");
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: ProcessOldNativeLibraryPath_0010
+ * @tc.name: ExtractSoFiles
+ * @tc.desc: test ProcessOldNativeLibraryPath
+ */
+HWTEST_F(BmsBundleInstallerTest, ProcessOldNativeLibraryPath_0010, TestSize.Level1)
+{
+    bool ret = OHOS::ForceCreateDirectory(BUNDLE_LIBRARY_PATH_DIR);
+    EXPECT_TRUE(ret);
+
+    BaseBundleInstaller installer;
+    installer.bundleName_ = BUNDLE_NAME;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    int32_t oldVersionCode = 1000;
+    std::string nativeLibraryPath = "";
+    installer.ProcessOldNativeLibraryPath(newInfos, oldVersionCode, nativeLibraryPath);
+    auto exist = access(BUNDLE_LIBRARY_PATH_DIR.c_str(), F_OK);
+    EXPECT_EQ(exist, 0);
+
+    nativeLibraryPath = "libs/arm";
+    installer.ProcessOldNativeLibraryPath(newInfos, oldVersionCode, nativeLibraryPath);
+    exist = access(BUNDLE_LIBRARY_PATH_DIR.c_str(), F_OK);
+    EXPECT_EQ(exist, 0);
+
+    installer.versionCode_ = 2000;
+    nativeLibraryPath = "";
+    installer.ProcessOldNativeLibraryPath(newInfos, oldVersionCode, nativeLibraryPath);
+    exist = access(BUNDLE_LIBRARY_PATH_DIR.c_str(), F_OK);
+    EXPECT_EQ(exist, 0);
+
+    nativeLibraryPath = "libs/arm";
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.compressNativeLibs = true;
+    innerBundleInfo.innerModuleInfos_["aaa"] = moduleInfo;
+    moduleInfo.compressNativeLibs = false;
+    innerBundleInfo.innerModuleInfos_["bbb"] = moduleInfo;
+    newInfos["a"] = innerBundleInfo;
+    installer.ProcessOldNativeLibraryPath(newInfos, oldVersionCode, nativeLibraryPath);
+    exist = access(BUNDLE_LIBRARY_PATH_DIR.c_str(), F_OK);
+    EXPECT_EQ(exist, 0);
+
+    moduleInfo.compressNativeLibs = false;
+    innerBundleInfo.innerModuleInfos_["aaa"] = moduleInfo;
+    newInfos["a"] = innerBundleInfo;
+
+    installer.ProcessOldNativeLibraryPath(newInfos, oldVersionCode, nativeLibraryPath);
+    exist = access(BUNDLE_LIBRARY_PATH_DIR.c_str(), F_OK);
+    EXPECT_NE(exist, 0);
 }
 } // OHOS

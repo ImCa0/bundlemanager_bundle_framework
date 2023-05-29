@@ -25,6 +25,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "aot/aot_executor.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "common_profile.h"
@@ -127,6 +128,16 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
 
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    APP_LOGD("begin to execute AOT, args : %{public}s", aotArgs.ToString().c_str());
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
     return ERR_OK;
 }
 
@@ -248,6 +259,34 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     return ERR_OK;
 }
 
+static ErrCode RemoveBackupExtHomeDir(const std::string &bundleName, const int userid)
+{
+    std::string bundleBackupDir = Constants::BUNDLE_BACKUP_HOME_PATH + bundleName;
+    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteDir(bundleBackupDir)) {
+        APP_LOGE("remove dir %{public}s failed, errno is %{public}d", bundleBackupDir.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    return ERR_OK;
+}
+
+static ErrCode RemoveDistributedDir(const std::string &bundleName, const int userid)
+{
+    std::string distributedFile = Constants::DISTRIBUTED_FILE + bundleName;
+    distributedFile = distributedFile.replace(distributedFile.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteDir(distributedFile)) {
+        APP_LOGE("remove dir %{public}s failed, errno is %{public}d", distributedFile.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    std::string fileNonAccount = Constants::DISTRIBUTED_FILE_NON_ACCOUNT + bundleName;
+    fileNonAccount = fileNonAccount.replace(fileNonAccount.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteDir(fileNonAccount)) {
+        APP_LOGE("remove dir %{public}s failed, errno is %{public}d", fileNonAccount.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    return ERR_OK;
+}
+
 static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
 {
     std::string shareFileDir = Constants::SHARE_FILE_PATH + bundleName;
@@ -284,6 +323,14 @@ ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, con
     }
     if (RemoveShareDir(bundleName, userid) != ERR_OK) {
         APP_LOGE("failed to remove share dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveBackupExtHomeDir(bundleName, userid) != ERR_OK) {
+        APP_LOGE("failed to remove backup ext home dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveDistributedDir(bundleName, userid) != ERR_OK) {
+        APP_LOGE("failed to remove distributed file dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     return ERR_OK;
@@ -635,6 +682,21 @@ ErrCode InstalldHostImpl::CopyFiles(const std::string &sourceDir, const std::str
     }
 
     InstalldOperator::CopyFiles(sourceDir, destinationDir);
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+    std::vector<std::string> &fileNames)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (filePath.empty()) {
+        APP_LOGE("Calling the function ExtractDiffFiles with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    InstalldOperator::GetNativeLibraryFileNames(filePath, cpuAbi, fileNames);
     return ERR_OK;
 }
 }  // namespace AppExecFwk

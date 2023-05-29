@@ -363,6 +363,7 @@ constexpr const char* MODULE_ATOMIC_SERVICE = "atomicService";
 constexpr const char* MODULE_PROXY_DATAS = "proxyDatas";
 constexpr const char* MODULE_BUILD_HASH = "buildHash";
 constexpr const char* MODULE_ISOLATION_MODE = "isolationMode";
+constexpr const char* MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
 // module type
 constexpr const char* MODULE_TYPE_ENTRY = "entry";
 constexpr const char* MODULE_TYPE_FEATURE = "feature";
@@ -460,6 +461,11 @@ constexpr const char* PRELOADS_MODULE_NAME = "moduleName";
 constexpr const char* BUNDLE_TYPE_APP = "app";
 constexpr const char* BUNDLE_TYPE_ATOMIC_SERVICE = "atomicService";
 constexpr const char* BUNDLE_TYPE_SHARED = "shared";
+
+// compileSdkType
+constexpr const char* COMPILE_SDK_VERSION = "compileSdkVersion";
+constexpr const char* COMPILE_SDK_TYPE = "compileSdkType";
+constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS

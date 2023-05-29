@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
 #include "bundle_extractor.h"
 #include "installd/installd_constants.h"
@@ -189,6 +190,9 @@ public:
     static bool ObtainQuickFixFileDir(const std::string &dir, std::vector<std::string> &fileVec);
 
     static bool CopyFiles(const std::string &sourceDir, const std::string &destinationDir);
+
+    static bool GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+        std::vector<std::string> &fileNames);
 
 private:
     static bool OpenHandle(void **handle);

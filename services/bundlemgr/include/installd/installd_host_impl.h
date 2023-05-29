@@ -47,6 +47,8 @@ public:
      * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
      */
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
+
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) override;
     /**
      * @brief Rename the module directory from temporaily path to the real path.
      * @param oldPath Indicates the old path name.
@@ -141,6 +143,9 @@ public:
     virtual ErrCode ObtainQuickFixFileDir(const std::string &dir, std::vector<std::string> &dirVec) override;
 
     virtual ErrCode CopyFiles(const std::string &sourceDir, const std::string &destinationDir) override;
+
+    virtual ErrCode GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+        std::vector<std::string> &fileNames) override;
 
 private:
     std::string GetBundleDataDir(const std::string &el, const int userid) const;

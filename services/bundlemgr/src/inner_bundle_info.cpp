@@ -131,12 +131,16 @@ const std::string MODULE_VERSION_NAME = "versionName";
 const std::string MODULE_PROXY_DATAS = "proxyDatas";
 const std::string MODULE_BUILD_HASH = "buildHash";
 const std::string MODULE_ISOLATION_MODE = "isolationMode";
+const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
+const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
+const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const int32_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
     {"nonisolationOnly", IsolationMode::NONISOLATION_ONLY},
     {"isolationFirst", IsolationMode::ISOLATION_FIRST},
 };
+const std::string NATIVE_LIBRARY_PATH_SYMBOL = "!/";
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -152,6 +156,35 @@ const std::string NameAndUserIdToKey(const std::string &bundleName, int32_t user
     return bundleName + Constants::FILE_UNDERLINE + std::to_string(userId);
 }
 }  // namespace
+
+void InnerBundleInfo::SetAOTCompileStatus(const std::string &moduleName, AOTCompileStatus aotCompileStatus)
+{
+    auto item = innerModuleInfos_.find(moduleName);
+    if (item == innerModuleInfos_.end()) {
+        APP_LOGE("moduleName %{public}s not exist", moduleName.c_str());
+        return;
+    }
+    item->second.aotCompileStatus = aotCompileStatus;
+}
+
+AOTCompileStatus InnerBundleInfo::GetAOTCompileStatus(const std::string &moduleName) const
+{
+    auto item = innerModuleInfos_.find(moduleName);
+    if (item == innerModuleInfos_.end()) {
+        APP_LOGE("moduleName %{public}s not exist", moduleName.c_str());
+        return AOTCompileStatus::NOT_COMPILED;
+    }
+    return item->second.aotCompileStatus;
+}
+
+void InnerBundleInfo::ResetAOTFlags()
+{
+    baseApplicationInfo_->arkNativeFilePath.clear();
+    baseApplicationInfo_->arkNativeFileAbi.clear();
+    std::for_each(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](auto &item) {
+        item.second.aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
+    });
+}
 
 bool Skill::Match(const OHOS::AAFwk::Want &want) const
 {
@@ -564,7 +597,10 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_VERSION_NAME, info.versionName},
         {MODULE_PROXY_DATAS, info.proxyDatas},
         {MODULE_BUILD_HASH, info.buildHash},
-        {MODULE_ISOLATION_MODE, info.isolationMode}
+        {MODULE_ISOLATION_MODE, info.isolationMode},
+        {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
+        {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
+        {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
     };
 }
 
@@ -1081,6 +1117,30 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         MODULE_ISOLATION_MODE,
         info.isolationMode,
         JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_COMPRESS_NATIVE_LIBS,
+        info.compressNativeLibs,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_NATIVE_LIBRARY_FILE_NAMES,
+        info.nativeLibraryFileNames,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<AOTCompileStatus>(jsonObject,
+        jsonObjectEnd,
+        MODULE_AOT_COMPILE_STATUS,
+        info.aotCompileStatus,
+        JsonType::NUMBER,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1753,6 +1813,9 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     }
     hapInfo.buildHash = it->second.buildHash;
     hapInfo.isolationMode = GetIsolationMode(it->second.isolationMode);
+    hapInfo.compressNativeLibs = it->second.compressNativeLibs;
+    hapInfo.nativeLibraryFileNames = it->second.nativeLibraryFileNames;
+    hapInfo.aotCompileStatus = it->second.aotCompileStatus;
     return hapInfo;
 }
 
@@ -2083,6 +2146,9 @@ bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleNam
     baseSharedBundleInfo.moduleName = innerModuleInfo.moduleName;
     baseSharedBundleInfo.versionCode = innerModuleInfo.versionCode;
     baseSharedBundleInfo.nativeLibraryPath = innerModuleInfo.nativeLibraryPath;
+    baseSharedBundleInfo.hapPath = innerModuleInfo.hapPath;
+    baseSharedBundleInfo.compressNativeLibs = innerModuleInfo.compressNativeLibs;
+    baseSharedBundleInfo.nativeLibraryFileNames = innerModuleInfo.nativeLibraryFileNames;
     return true;
 }
 
@@ -2109,6 +2175,9 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
             baseSharedBundleInfo.moduleName = item.moduleName;
             baseSharedBundleInfo.versionCode = item.versionCode;
             baseSharedBundleInfo.nativeLibraryPath = item.nativeLibraryPath;
+            baseSharedBundleInfo.hapPath = item.hapPath;
+            baseSharedBundleInfo.compressNativeLibs = item.compressNativeLibs;
+            baseSharedBundleInfo.nativeLibraryFileNames = item.nativeLibraryFileNames;
             return true;
         }
     }
@@ -2153,19 +2222,20 @@ void InnerBundleInfo::InsertInnerSharedModuleInfo(const std::string &moduleName,
 
 void InnerBundleInfo::SetSharedModuleNativeLibraryPath(const std::string &nativeLibraryPath)
 {
-    auto iterator = innerSharedModuleInfos_.find(currentPackage_);
-    if (iterator == innerSharedModuleInfos_.end()) {
+    auto sharedModuleInfoIterator = innerSharedModuleInfos_.find(currentPackage_);
+    auto moduleInfoIterator = innerModuleInfos_.find(currentPackage_);
+    if ((sharedModuleInfoIterator == innerSharedModuleInfos_.end()) ||
+        (moduleInfoIterator == innerModuleInfos_.end())) {
         APP_LOGE("The shared module(%{public}s) infomation does not exist", currentPackage_.c_str());
         return;
     }
-    auto innerModuleInfoVector = iterator->second;
-    for (auto iter = innerModuleInfoVector.begin(); iter != innerModuleInfoVector.end();) {
-        if (iter->versionCode == innerModuleInfos_.at(currentPackage_).versionCode) {
+    auto &innerModuleInfoVector = sharedModuleInfoIterator->second;
+    for (auto iter = innerModuleInfoVector.begin(); iter != innerModuleInfoVector.end(); ++iter) {
+        if (iter->versionCode == moduleInfoIterator->second.versionCode) {
             iter->nativeLibraryPath = nativeLibraryPath;
-            break;
+            return;
         }
     }
-    innerSharedModuleInfos_[currentPackage_] = innerModuleInfoVector;
 }
 
 bool InnerBundleInfo::GetSharedBundleInfo(SharedBundleInfo &sharedBundleInfo) const
@@ -2181,6 +2251,11 @@ bool InnerBundleInfo::GetSharedBundleInfo(SharedBundleInfo &sharedBundleInfo) co
             sharedModuleInfo.versionName = info.versionName;
             sharedModuleInfo.description = info.description;
             sharedModuleInfo.descriptionId = info.descriptionId;
+            sharedModuleInfo.compressNativeLibs = info.compressNativeLibs;
+            sharedModuleInfo.hapPath = info.hapPath;
+            sharedModuleInfo.cpuAbi = info.cpuAbi;
+            sharedModuleInfo.nativeLibraryPath = info.nativeLibraryPath;
+            sharedModuleInfo.nativeLibraryFileNames = info.nativeLibraryFileNames;
             sharedModuleInfos.emplace_back(sharedModuleInfo);
         }
     }
@@ -2320,7 +2395,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
     }
 
     appInfo = *baseApplicationInfo_;
-    if (!CheckAppInstallControl(GetAppId(), userId)) {
+    if (appInfo.removable && !CheckAppInstallControl(GetAppId(), userId)) {
         appInfo.removable = false;
     }
     if (!GetHasAtomicServiceConfig()) {
@@ -2381,7 +2456,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
     }
 
     appInfo = *baseApplicationInfo_;
-    if (!CheckAppInstallControl(GetAppId(), userId)) {
+    if (appInfo.removable && !CheckAppInstallControl(GetAppId(), userId)) {
         appInfo.removable = false;
     }
 
@@ -3689,6 +3764,12 @@ bool InnerBundleInfo::FetchNativeSoAttrs(
     }
 
     auto &moduleInfo = moduleIter->second;
+    if (!moduleInfo.compressNativeLibs) {
+        cpuAbi = moduleInfo.cpuAbi;
+        nativeLibraryPath = moduleInfo.nativeLibraryPath;
+        return !nativeLibraryPath.empty();
+    }
+
     if (moduleInfo.isLibIsolated) {
         cpuAbi = moduleInfo.cpuAbi;
         nativeLibraryPath = moduleInfo.nativeLibraryPath;
@@ -3804,6 +3885,74 @@ IsolationMode InnerBundleInfo::GetIsolationMode(const std::string &isolationMode
         return isolationModeRes->second;
     } else {
         return IsolationMode::NONISOLATION_FIRST;
+    }
+}
+
+void InnerBundleInfo::SetModuleHapPath(const std::string &hapPath)
+{
+    if (innerModuleInfos_.count(currentPackage_) == 1) {
+        innerModuleInfos_.at(currentPackage_).hapPath = hapPath;
+        for (auto &abilityInfo : baseAbilityInfos_) {
+            abilityInfo.second.hapPath = hapPath;
+        }
+        for (auto &extensionInfo : baseExtensionInfos_) {
+            extensionInfo.second.hapPath = hapPath;
+        }
+        if (!innerModuleInfos_.at(currentPackage_).compressNativeLibs &&
+            !innerModuleInfos_.at(currentPackage_).nativeLibraryPath.empty()) {
+            auto pos = hapPath.rfind(Constants::PATH_SEPARATOR);
+            if (pos != std::string::npos) {
+                innerModuleInfos_.at(currentPackage_).nativeLibraryPath =
+                    hapPath.substr(pos + 1, hapPath.length() - pos - 1) + NATIVE_LIBRARY_PATH_SYMBOL +
+                    innerModuleInfos_.at(currentPackage_).nativeLibraryPath;
+                return;
+            }
+            innerModuleInfos_.at(currentPackage_).nativeLibraryPath =
+                hapPath + NATIVE_LIBRARY_PATH_SYMBOL + innerModuleInfos_.at(currentPackage_).nativeLibraryPath;
+        }
+    }
+}
+
+bool InnerBundleInfo::IsCompressNativeLibs(const std::string &moduleName) const
+{
+    auto moduleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    if (!moduleInfo) {
+        APP_LOGE("Get moduleInfo(%{public}s) failed.", moduleName.c_str());
+        return true; // compressNativeLibs default true
+    }
+
+    return moduleInfo->compressNativeLibs;
+}
+
+void InnerBundleInfo::SetNativeLibraryFileNames(const std::string &moduleName,
+    const std::vector<std::string> &fileNames)
+{
+    if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
+        APP_LOGE("innerBundleInfo does not contain the module: %{public}s.", moduleName.c_str());
+        return;
+    }
+    innerModuleInfos_.at(moduleName).nativeLibraryFileNames = fileNames;
+}
+
+void InnerBundleInfo::UpdateSharedModuleInfo()
+{
+    auto sharedModuleInfoIter = innerSharedModuleInfos_.find(currentPackage_);
+    auto moduleInfoIter = innerModuleInfos_.find(currentPackage_);
+    if ((sharedModuleInfoIter == innerSharedModuleInfos_.end()) ||
+        (moduleInfoIter == innerModuleInfos_.end())) {
+        APP_LOGE("The shared module(%{public}s) infomation does not exist", currentPackage_.c_str());
+        return;
+    }
+    auto &innerModuleInfoVector = sharedModuleInfoIter->second;
+    for (auto iter = innerModuleInfoVector.begin(); iter != innerModuleInfoVector.end(); ++iter) {
+        if (iter->versionCode == moduleInfoIter->second.versionCode) {
+            iter->hapPath = moduleInfoIter->second.hapPath;
+            iter->compressNativeLibs = moduleInfoIter->second.compressNativeLibs;
+            iter->cpuAbi = moduleInfoIter->second.cpuAbi;
+            iter->nativeLibraryPath = moduleInfoIter->second.nativeLibraryPath;
+            iter->nativeLibraryFileNames = moduleInfoIter->second.nativeLibraryFileNames;
+            return;
+        }
     }
 }
 }  // namespace AppExecFwk
