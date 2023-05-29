@@ -95,6 +95,7 @@ private:
 
     std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
+    std::shared_ptr<BundleMgrHostImpl> bundleMgrHostImpl_ = std::make_unique<BundleMgrHostImpl>();
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     std::shared_ptr<BundleSandboxDataMgr> sandboxDataMgr_ = nullptr;
     std::shared_ptr<BundleSandboxAppHelper> bundleSandboxAppHelper_ =
@@ -2040,3 +2041,32 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0200, Function | SmallTest | Level
     bool ret = DeleteSandboxAppIndex(bundleName, appIndex);
     EXPECT_EQ(ret, false);
 }
+
+/**
+ * @tc.number: GetSandboxAppInfo_0100
+ * @tc.name: test original bundle has been installed at other userId
+ * @tc.desc: 1. the original bundle has been installed at current userId
+ *           2.the sandbox app install successfully
+ */
+HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    int32_t appIndex = 0;
+    int32_t RightUserId = 100;
+    auto ret = InstallSandboxApp(BUNDLE_NAME, DLP_TYPE_2, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+
+    BundleInfo bundleInfo;
+    ErrCode retCode = hostImpl->GetBundleArchiveInfoBySandBoxPath(bundleFile, 0, bundleInfo, true);
+    EXPECT_EQ(retCode, ERR_OK);
+
+    DeleteSandboxAppInfo(BUNDLE_NAME, 0);
+    UninstallBundle(BUNDLE_NAME);
+    CheckPathAreNonExisted(BUNDLE_NAME, APP_INDEX_1);
+}
+

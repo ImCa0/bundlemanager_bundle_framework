@@ -148,7 +148,11 @@ HWTEST_F(BmsEventHandlerTest, AfterBmsStart_0200, Function | SmallTest | Level0)
 HWTEST_F(BmsEventHandlerTest, AfterBmsStart_0300, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->hasLoadAllPreInstallBundleInfosFromDb_ = true;
     bool res = handler->LoadAllPreInstallBundleInfos();
@@ -243,7 +247,11 @@ HWTEST_F(BmsEventHandlerTest, CombineBundleInfoAndUserInfo_0100, Function | Smal
 HWTEST_F(BmsEventHandlerTest, CombineBundleInfoAndUserInfo_0200, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     DelayedSingleton<BundleMgrService>::GetInstance()->InitBundleDataMgr();
     std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
@@ -388,7 +396,11 @@ HWTEST_F(BmsEventHandlerTest, AddParseInfosToMap_0200, Function | SmallTest | Le
 HWTEST_F(BmsEventHandlerTest, AddParseInfosToMap_0300, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::string bundleName = BUNDLE_NAME_ONE;
     std::string testBundleName = TEST_BUNDLE_NAME;
@@ -430,7 +442,11 @@ HWTEST_F(BmsEventHandlerTest, ProcessRebootBundleUninstall_0100, Function | Smal
 HWTEST_F(BmsEventHandlerTest, ProcessRebootBundleUninstall_0200, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     DelayedSingleton<BundleMgrService>::GetInstance()->InitBundleDataMgr();
     PreInstallBundleInfo preInstallBundleInfo;
@@ -444,7 +460,11 @@ HWTEST_F(BmsEventHandlerTest, ProcessRebootBundleUninstall_0200, Function | Smal
     infos.insert(make_pair(BUNDLE_NAME, innerBundleInfo));
     handler->hapParseInfoMap_.insert(make_pair(BUNDLE_NAME, infos));
     handler->ProcessRebootBundleUninstall();
+<<<<<<< HEAD
+    EXPECT_TRUE(handler->hapParseInfoMap_.empty());
+=======
     EXPECT_FALSE(handler->hapParseInfoMap_.empty());
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     handler->DeletePreInfoInDb("", "", true);
     handler->ClearCache();
 }
@@ -624,7 +644,11 @@ HWTEST_F(BmsEventHandlerTest, IsNeedToUpdateSharedAppByHash_0300, Function | Sma
 HWTEST_F(BmsEventHandlerTest, ReInstallAllInstallDirApps_0100, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->InnerProcessBootPreBundleProFileInstall(Constants::ALL_USERID);
     handler->UpdateAppDataSelinuxLabel("", "", false, false);
@@ -641,7 +665,11 @@ HWTEST_F(BmsEventHandlerTest, ReInstallAllInstallDirApps_0100, Function | SmallT
 HWTEST_F(BmsEventHandlerTest, GetBundleDirFromScan_0100, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::list<std::string> bundleDirs;
     handler->GetBundleDirFromScan(bundleDirs);
@@ -657,7 +685,11 @@ HWTEST_F(BmsEventHandlerTest, GetBundleDirFromScan_0100, Function | SmallTest | 
 HWTEST_F(BmsEventHandlerTest, HotPatchAppProcessing_0100, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     auto iter = handler->HotPatchAppProcessing("");
     EXPECT_EQ(iter, false);
@@ -671,7 +703,11 @@ HWTEST_F(BmsEventHandlerTest, HotPatchAppProcessing_0100, Function | SmallTest |
 HWTEST_F(BmsEventHandlerTest, HotPatchAppProcessing_0200, Function | SmallTest | Level0)
 {
     std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+<<<<<<< HEAD
+    EXPECT_NE(nullptr, runner);
+=======
     ASSERT_NE(nullptr, runner);
+>>>>>>> 383df4ea3de95462d06cf0e3a07180d6bdfc086a
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     auto iter = handler->HotPatchAppProcessing(BUNDLE_NAME);
     EXPECT_EQ(iter, false);
