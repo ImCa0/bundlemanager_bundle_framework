@@ -15,20 +15,38 @@
 
 #include "aot/aot_loop_task.h"
 
+#include <chrono>
+#include <string>
+#include <thread>
+
 #include "aot/aot_handler.h"
 #include "battery_srv_client.h"
 #include "display_power_mgr_client.h"
+#include "parameters.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const std::string INTERVAL = "aot.loop.interval";
+const int64_t EIGHT_HOUR_MS = (int64_t)8 * 60 * 60 * 1000;
+}
+
 void AOTLoopTask::ScheduleLoopTask()
 {
     running_ = true;
-    // while (true) {
-    //     if (CheckDeviceState()) {
-    //         AgingHandler::GetInstance().HandleIdle();
-    //     }
-    // }
+    auto task = [this]() {
+        while (true) {
+            std::string str = system::GetParameter(INTERVAL, std::to_string(EIGHT_HOUR_MS));
+            int64_t interval = std::stoll(str);
+            APP_LOGE("sleep interval : %ld", interval);
+            std::this_thread::sleep_for(std::chrono::milliseconds(interval));
+            if (CheckDeviceState()) {
+                AgingHandler::GetInstance().HandleIdle();
+            }
+        }
+    };
+    std::thread t(task);
+    t.detach();
 }
 
 bool AOTLoopTask::CheckDeviceState()
@@ -46,6 +64,7 @@ bool AOTLoopTask::CheckDeviceState()
         || batteryChargeState == PowerMgr::BatteryChargeState::CHARGE_STATE_FULL) {
         return true;
     }
+    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
