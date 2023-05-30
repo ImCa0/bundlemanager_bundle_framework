@@ -4831,7 +4831,7 @@ bool BundleDataMgr::QueryInnerBundleInfo(const std::string &bundleName, InnerBun
         return false;
     }
     info = item->second;
-    return false;
+    return true;
 }
 
 std::vector<int32_t> BundleDataMgr::GetUserIds(const std::string &bundleName) const
