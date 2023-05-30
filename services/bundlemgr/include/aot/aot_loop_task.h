@@ -20,9 +20,7 @@ namespace OHOS {
 namespace AppExecFwk {
 class AOTLoopTask final {
 public:
-    void ScheduleLoopTask();
-private:
-    bool running_ = false;
+    void ScheduleLoopTask() const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
