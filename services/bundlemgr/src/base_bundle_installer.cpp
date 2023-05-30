@@ -927,7 +927,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     GetInstallEventInfo(newInfos, sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
     ProcessOldNativeLibraryPath(newInfos, oldInfo.GetVersionCode(), oldInfo.GetNativeLibraryPath());
-    AOTHandler::GetInstance().HandleInstall(newInfos);
+    ProcessAOT(installParam.isOTA, newInfos);
     sync();
     return result;
 }
@@ -3539,6 +3539,15 @@ void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<s
     if (InstalldClient::GetInstance()->RemoveDir(oldLibPath) != ERR_OK) {
         APP_LOGW("bundleNmae: %{public}s remove old libs dir failed.", bundleName_.c_str());
     }
+}
+
+void BaseBundleInstaller::ProcessAOT(bool isOTA, const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+{
+    if (isOTA) {
+        APP_LOGD("is OTA, no need to AOT");
+        return;
+    }
+    AOTHandler::GetInstance().HandleInstall(infos);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
