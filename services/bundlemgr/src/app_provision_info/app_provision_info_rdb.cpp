@@ -67,12 +67,17 @@ AppProvisionInfoManagerRdb::AppProvisionInfoManagerRdb()
         + "(BUNDLE_NAME TEXT PRIMARY KEY NOT NULL, "
         + "VERSION_CODE INTEGER, VERSION_NAME TEXT, UUID TEXT, "
         + "TYPE TEXT, APP_DISTRIBUTION_TYPE TEXT, DEVELOPER_ID TEXT, CERTIFICATE TEXT, "
+<<<<<<< HEAD
         + "APL TEXT, ISSUER TEXT, VALIDITY_NOT_BEFORE INTEGER, VALIDITY_NOT_AFTER INTEGER);");
     // SPECIFIED_DISTRIBUTED_TYPE and ADDITIONAL_INFO insert to old database
     bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
         " ADD SPECIFIED_DISTRIBUTED_TYPE TEXT;"));
     bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
         " ADD ADDITIONAL_INFO TEXT;"));
+=======
+        + "APL TEXT, ISSUER TEXT, VALIDITY_NOT_BEFORE INTEGER, VALIDITY_NOT_AFTER INTEGER, "
+        + "SPECIFIED_DISTRIBUTED_TYPE TEXT, ADDITIONAL_INFO TEXT);");
+>>>>>>> f3f9f7f25 (回退 'Pull Request !3968 : 数据库新增两列，需要考虑OTA场景下，对应列不存在问题')
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
 }
