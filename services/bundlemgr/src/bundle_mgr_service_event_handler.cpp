@@ -1518,6 +1518,7 @@ bool BMSEventHandler::OTAInstallSystemBundle(
     installParam.removable = removable;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
+    installParam.isOTA = true;
     SystemBundleInstaller installer;
     return installer.OTAInstallSystemBundle(filePaths, installParam, appType);
 }
@@ -1539,6 +1540,7 @@ bool BMSEventHandler::OTAInstallSystemSharedBundle(
     installParam.removable = removable;
     installParam.needSavePreInstallInfo = true;
     installParam.sharedBundleDirPaths = filePaths;
+    installParam.isOTA = true;
     SystemBundleInstaller installer;
     return installer.InstallSystemSharedBundle(installParam, true, appType);
 }

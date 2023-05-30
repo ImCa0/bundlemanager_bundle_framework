@@ -131,7 +131,7 @@ std::vector<const char*> AOTExecutor::GetArgv(const AOTArgs &aotArgs) const
 
 void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
-    APP_LOGD("ExecuteInChildProcess begin");
+    APP_LOGD("ExecuteInChildProcess, args : %{public}s", aotArgs.ToString().c_str());
     std::vector<const char*> argv = GetArgv(aotArgs);
     execv(argv[0], const_cast<char* const*>(argv.data()));
     APP_LOGE("execv failed : %{public}s", strerror(errno));
