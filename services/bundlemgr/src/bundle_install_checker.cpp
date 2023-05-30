@@ -419,11 +419,14 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
         APP_LOGE("the module: %{public}s is not install", moduleName.c_str());
         return false;
     }
-    if (bundleInfo.GetVersionCode() != versionCode) {
-        APP_LOGE("the versionCode %{public}d of dependency is not consistent with the installed module",
-            bundleInfo.GetVersionCode());
-        return false;
+    if (bundleInfo.GetApplicationBundleType() != BundleType::SHARED) {
+        if (bundleInfo.GetVersionCode() != versionCode) {
+            APP_LOGE("the versionCode %{public}d of dependency is not consistent with the installed module",
+                bundleInfo.GetVersionCode());
+            return false;
+        }
     }
+
     return true;
 }
 
