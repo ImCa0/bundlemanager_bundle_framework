@@ -42,12 +42,13 @@ private:
     std::string GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
     std::optional<AOTArgs> BuildAOTArgs(
         const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
-    void HandleInstallInternal(const InnerBundleInfo &info, const std::string &compileMode) const;
+    void HandleInstallWithSingleHap(const InnerBundleInfo &info, const std::string &compileMode) const;
     void ClearArkCacheDir() const;
     void ResetAOTFlags() const;
     void HandleIdleWithSingleHap(
         const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
     bool CheckDeviceState() const;
+    void AOTInternal(std::optional<AOTArgs> aotArgs) const;
 private:
     mutable std::mutex mutex_;
 };

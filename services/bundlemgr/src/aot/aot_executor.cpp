@@ -122,9 +122,9 @@ std::vector<const char*> AOTExecutor::GetArgv(const AOTArgs &aotArgs) const
         argv.emplace_back(arg.c_str());
     }
     argv.emplace_back(nullptr);
-    APP_LOGI("argv size : %{public}zu", argv.size());
+    APP_LOGD("argv size : %{public}zu", argv.size());
     for (const auto &arg : argv) {
-        APP_LOGI("%{public}s", arg);
+        APP_LOGD("%{public}s", arg);
     }
     return argv;
 }

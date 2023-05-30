@@ -98,26 +98,32 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
     return aotArgs;
 }
 
-void AOTHandler::HandleInstallInternal(const InnerBundleInfo &info, const std::string &compileMode) const
+void AOTHandler::AOTInternal(std::optional<AOTArgs> aotArgs) const
 {
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (!dataMgr) {
-        APP_LOGE("dataMgr is null");
-        return;
-    }
-    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode);
     if (!aotArgs) {
         APP_LOGI("aotArgs empty");
         return;
     }
-    ErrCode ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    ErrCode ret = ERR_OK;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
     }
     APP_LOGI("ExecuteAOT ret : %{public}d", ret);
+
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        APP_LOGE("dataMgr is null");
+        return;
+    }
     AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
     dataMgr->SetAOTCompileStatus(aotArgs->bundleName, aotArgs->moduleName, status);
+}
+
+void AOTHandler::HandleInstallWithSingleHap(const InnerBundleInfo &info, const std::string &compileMode) const
+{
+    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode);
+    AOTInternal(aotArgs);
 }
 
 void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
@@ -139,7 +145,7 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
             return;
         }
         std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
-            HandleInstallInternal(item.second, compileMode);
+            HandleInstallWithSingleHap(item.second, compileMode);
         });
         APP_LOGI("HandleInstall end");
     };
@@ -189,20 +195,7 @@ void AOTHandler::HandleIdleWithSingleHap(
         return;
     }
     std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode);
-    if (!aotArgs) {
-        APP_LOGI("invalid aotArgs");
-        return;
-    }
-    ErrCode ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
-    APP_LOGI("ExecuteAOT ret : %{public}d", ret);
-    AOTCompileStatus status = ret == ERR_OK ? AOTCompileStatus::COMPILE_SUCCESS : AOTCompileStatus::COMPILE_FAILED;
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (!dataMgr) {
-        APP_LOGE("dataMgr is null");
-        return;
-    }
-    dataMgr->SetAOTCompileStatus(aotArgs->bundleName, aotArgs->moduleName, status);
-    APP_LOGD("HandleIdle end");
+    AOTInternal(aotArgs);
 }
 
 bool AOTHandler::CheckDeviceState() const
