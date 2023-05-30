@@ -129,25 +129,25 @@ void AOTHandler::HandleInstallWithSingleHap(const InnerBundleInfo &info, const s
 void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
 {
     auto task = [this, infos]() {
-        APP_LOGI("HandleInstall begin");
+        APP_LOGD("HandleInstall begin");
         if (infos.empty() || !(infos.cbegin()->second.GetIsNewVersion())) {
-            APP_LOGI("not stage model, no need to AOT");
+            APP_LOGD("not stage model, no need to AOT");
             return;
         }
         if (!IsSupportARM64()) {
-            APP_LOGI("current device doesn't support arm64, no need to AOT");
+            APP_LOGD("current device doesn't support arm64, no need to AOT");
             return;
         }
         std::string compileMode = system::GetParameter(Constants::COMPILE_INSTALL_PARAM_KEY, Constants::COMPILE_NONE);
-        APP_LOGI("%{public}s = %{public}s", Constants::COMPILE_INSTALL_PARAM_KEY, compileMode.c_str());
+        APP_LOGD("%{public}s = %{public}s", Constants::COMPILE_INSTALL_PARAM_KEY, compileMode.c_str());
         if (compileMode == Constants::COMPILE_NONE) {
-            APP_LOGI("%{public}s = none, no need to AOT", Constants::COMPILE_INSTALL_PARAM_KEY);
+            APP_LOGD("%{public}s = none, no need to AOT", Constants::COMPILE_INSTALL_PARAM_KEY);
             return;
         }
         std::for_each(infos.cbegin(), infos.cend(), [this, compileMode](const auto &item) {
             HandleInstallWithSingleHap(item.second, compileMode);
         });
-        APP_LOGI("HandleInstall end");
+        APP_LOGD("HandleInstall end");
     };
     std::thread t(task);
     t.detach();
