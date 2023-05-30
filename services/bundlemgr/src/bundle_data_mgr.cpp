@@ -4821,17 +4821,17 @@ std::vector<std::string> BundleDataMgr::GetAllBundleName() const
     return vector;
 }
 
-std::optional<InnerBundleInfo> BundleDataMgr::GetInnerBundleInfo(const std::string &bundleName) const
+bool BundleDataMgr::QueryInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info) const
 {
-    APP_LOGD("GetInnerBundleInfo begin, bundleName : %{public}s", bundleName.c_str());
+    APP_LOGD("QueryInnerBundleInfo begin, bundleName : %{public}s", bundleName.c_str());
     std::lock_guard<std::mutex> lock(bundleInfoMutex_);
-    for (const auto &item : bundleInfos_) {
-        if (item.first == bundleName) {
-            return item.second;
-        }
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGD("QueryInnerBundleInfo failed");
+        return false;
     }
-    APP_LOGD("GetInnerBundleInfo failed");
-    return std::nullopt;
+    info = item->second;
+    return false;
 }
 
 std::vector<int32_t> BundleDataMgr::GetUserIds(const std::string &bundleName) const

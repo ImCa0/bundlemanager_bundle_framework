@@ -46,7 +46,7 @@ bool AOTHandler::IsSupportARM64() const
     std::vector<std::string> abiList;
     SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
     if (abiList.empty()) {
-        APP_LOGD("Abi is empty");
+        APP_LOGD("abiList empty");
         return false;
     }
     return std::find(abiList.begin(), abiList.end(), Constants::ARM64_V8A) != abiList.end();
@@ -202,8 +202,8 @@ bool AOTHandler::CheckDeviceState() const
 {
     DisplayPowerMgr::DisplayState displayState =
         DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().GetDisplayState();
-    if (displayState == DisplayPowerMgr::DisplayState::DISPLAY_OFF) {
-        APP_LOGI("displayState is on, don't AOT");
+    if (displayState != DisplayPowerMgr::DisplayState::DISPLAY_OFF) {
+        APP_LOGI("displayState is not DISPLAY_OFF");
         return false;
     }
     PowerMgr::BatteryChargeState batteryChargeState =
@@ -242,19 +242,19 @@ void AOTHandler::HandleIdle() const
     std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
     std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleName) {
         APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
-        std::optional<InnerBundleInfo> info = dataMgr->GetInnerBundleInfo(bundleName);
-        if (!info) {
-            APP_LOGE("bundleInfo is null");
+        InnerBundleInfo info;
+        if (!dataMgr->QueryInnerBundleInfo(bundleName, info)) {
+            APP_LOGE("QueryInnerBundleInfo failed");
             return;
         }
-        if (!info->GetIsNewVersion()) {
+        if (!info.GetIsNewVersion()) {
             APP_LOGD("not stage model, no need to AOT");
             return;
         }
         std::vector<std::string> moduleNames;
-        info->GetModuleNames(moduleNames);
+        info.GetModuleNames(moduleNames);
         std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &info, &compileMode](const auto &moduleName) {
-            HandleIdleWithSingleHap(*info, moduleName, compileMode);
+            HandleIdleWithSingleHap(info, moduleName, compileMode);
         });
     });
     APP_LOGI("HandleIdle end");
