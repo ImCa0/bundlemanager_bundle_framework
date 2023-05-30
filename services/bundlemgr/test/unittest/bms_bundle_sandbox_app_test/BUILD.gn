@@ -79,6 +79,7 @@ ohos_unittest("BmsSandboxAppTest") {
     defines += [ "DLP_PERMISSION_ENABLE" ]
   }
 
+<<<<<<< HEAD
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
@@ -193,6 +194,8 @@ ohos_unittest("BmsSandboxRdbTest") {
     defines += [ "DLP_PERMISSION_ENABLE" ]
   }
 
+=======
+>>>>>>> cf639593d (重启之后保留沙箱)
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
