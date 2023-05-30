@@ -214,6 +214,8 @@ ohos_shared_library("libbms") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${extension_path}:bundlemgr_extension",
+    "//foundation/bundlemanager/bundle_framework/services/bundlemgr:bms.para",
+    "//foundation/bundlemanager/bundle_framework/services/bundlemgr:bms.para.dac",
     "//third_party/zlib:shared_libz",
   ]
 
@@ -397,4 +399,16 @@ ohos_prebuilt_etc("installs.cfg") {
   relative_install_dir = "init"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
+}
+
+ohos_prebuilt_etc("bms.para") {
+  source = "//foundation/bundlemanager/bundle_framework/services/bundlemgr/etc/bms.para"
+  part_name = "bundle_framework"
+  module_install_dir = "etc/param"
+}
+
+ohos_prebuilt_etc("bms.para.dac") {
+  source = "//foundation/bundlemanager/bundle_framework/services/bundlemgr/etc/bms.para.dac"
+  part_name = "bundle_framework"
+  module_install_dir = "etc/param"
 }
