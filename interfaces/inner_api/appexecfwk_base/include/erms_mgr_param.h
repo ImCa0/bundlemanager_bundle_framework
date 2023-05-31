@@ -45,9 +45,6 @@ struct CallerInfo : public Parcelable {
     int64_t uid = 0L;
     int64_t pid = 0L;
 
-    int32_t callerAppType = 0;
-    int32_t targetAppType = 0;
-
     bool ReadFromParcel(Parcel &parcel);
 
     bool Marshalling(Parcel &parcel) const override;
