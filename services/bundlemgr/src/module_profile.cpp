@@ -1377,7 +1377,7 @@ void from_json(const nlohmann::json &jsonObject, ModuleJson &moduleJson)
 } // namespace Profile
 
 namespace {
-constexpr int32_t NET_MANAGER_GROUPID = 1099;
+// constexpr int32_t NET_MANAGER_GROUPID = 1099;
 constexpr const char *PERMISSION_INTERNET = "ohos.permission.INTERNET";
 
 struct TransformParam {
@@ -2113,11 +2113,11 @@ bool ToInnerBundleInfo(
 
     BundleInfo bundleInfo;
     ToBundleInfo(applicationInfo, innerModuleInfo, transformParam, bundleInfo);
-    if (HasInternetPermission(innerModuleInfo)) {
-        APP_LOGE("Set BundleInfo gids %{public}d", NET_MANAGER_GROUPID);
-        bundleInfo.gids.emplace_back(NET_MANAGER_GROUPID);
-    }
-    APP_LOGE("BundleInfo notset gids %{public}d", NET_MANAGER_GROUPID);
+    // if (HasInternetPermission(innerModuleInfo)) {
+    //     APP_LOGE("Set BundleInfo gids %{public}d", NET_MANAGER_GROUPID);
+    //     bundleInfo.gids.emplace_back(NET_MANAGER_GROUPID);
+    // }
+    // APP_LOGE("BundleInfo notset gids %{public}d", NET_MANAGER_GROUPID);
 
     // handle abilities
     auto entryActionMatcher = [] (const std::string &action) {

@@ -2517,10 +2517,6 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
     }
 
     bundleInfo = *baseBundleInfo_;
-    if (!bundleInfo.gids.empty()) {
-        APP_LOGE("GetBundleInfo gids 0 item is %{public}d", bundleInfo.gids[0]);
-    }
-    APP_LOGE("GetBundleInfo no gids");
 
     bundleInfo.uid = innerBundleUserInfo.uid;
     if (!innerBundleUserInfo.gids.empty()) {
@@ -2584,10 +2580,6 @@ ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, 
     }
 
     bundleInfo = *baseBundleInfo_;
-    if (!bundleInfo.gids.empty()) {
-        APP_LOGE("GetBundleInfoV9 gids 0 item is %{public}d", bundleInfo.gids[0]);
-    }
-    APP_LOGE("GetBundleInfoV9 no gids");
 
     bundleInfo.uid = innerBundleUserInfo.uid;
     if (!innerBundleUserInfo.gids.empty()) {
