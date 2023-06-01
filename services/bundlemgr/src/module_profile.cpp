@@ -2117,6 +2117,7 @@ bool ToInnerBundleInfo(
         APP_LOGE("Set BundleInfo gids %{public}d", NET_MANAGER_GROUPID);
         bundleInfo.gids.emplace_back(NET_MANAGER_GROUPID);
     }
+    APP_LOGE("BundleInfo notset gids %{public}d", NET_MANAGER_GROUPID);
 
     // handle abilities
     auto entryActionMatcher = [] (const std::string &action) {
