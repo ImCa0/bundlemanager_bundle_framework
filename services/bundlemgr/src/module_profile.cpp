@@ -1378,7 +1378,7 @@ void from_json(const nlohmann::json &jsonObject, ModuleJson &moduleJson)
 
 namespace {
 // constexpr int32_t NET_MANAGER_GROUPID = 1099;
-constexpr const char *PERMISSION_INTERNET = "ohos.permission.INTERNET";
+//constexpr const char *PERMISSION_INTERNET = "ohos.permission.INTERNET";
 
 struct TransformParam {
     bool isSystemApp = false;
@@ -2063,17 +2063,17 @@ void SetInstallationFree(InnerModuleInfo &innerModuleInfo, BundleType bundleType
     }
 }
 
-bool HasInternetPermission(const InnerModuleInfo &innerModuleInfo)
-{
-    APP_LOGE("Check Internet permission");
-    auto hasInternet = [](const RequestPermission &requestPermission) {
-        return requestPermission.name.empty() ? false :
-               requestPermission.name.compare(PERMISSION_INTERNET) == 0;
-    };
-    auto find = std::find_if(innerModuleInfo.requestPermissions.begin(),
-                        innerModuleInfo.requestPermissions.end(), hasInternet);
-    return find != innerModuleInfo.requestPermissions.end();
-}
+// bool HasInternetPermission(const InnerModuleInfo &innerModuleInfo)
+// {
+//     APP_LOGE("Check Internet permission");
+//     auto hasInternet = [](const RequestPermission &requestPermission) {
+//         return requestPermission.name.empty() ? false :
+//                requestPermission.name.compare(PERMISSION_INTERNET) == 0;
+//     };
+//     auto find = std::find_if(innerModuleInfo.requestPermissions.begin(),
+//                         innerModuleInfo.requestPermissions.end(), hasInternet);
+//     return find != innerModuleInfo.requestPermissions.end();
+// }
 
 bool ToInnerBundleInfo(
     const Profile::ModuleJson &moduleJson,
