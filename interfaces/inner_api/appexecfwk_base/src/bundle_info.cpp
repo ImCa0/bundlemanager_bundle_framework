@@ -236,12 +236,12 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     appId = Str16ToStr8(parcel.ReadString16());
     uid = parcel.ReadInt32();
     gid = parcel.ReadInt32();
-    int32_t gidsSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gidsSize);
-    CONTAINER_SECURITY_VERIFY(parcel, gidsSize, &gids);
-    for (auto i = 0; i < gidsSize; i++) {
-        gids.emplace_back(parcel.ReadInt32());
-    }
+    // int32_t gidsSize;
+    // READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gidsSize);
+    // CONTAINER_SECURITY_VERIFY(parcel, gidsSize, &gids);
+    // for (auto i = 0; i < gidsSize; i++) {
+    //     gids.emplace_back(parcel.ReadInt32());
+    // }
     installTime = parcel.ReadInt64();
     updateTime = parcel.ReadInt64();
 
@@ -388,10 +388,10 @@ bool BundleInfo::Marshalling(Parcel &parcel) const
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gid);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gids.size());
-    for (auto &gid : gids) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gid);
-    }
+    // WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gids.size());
+    // for (auto &gid : gids) {
+    //     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gid);
+    // }
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int64, parcel, installTime);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int64, parcel, updateTime);
