@@ -3192,6 +3192,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0340, Function | SmallTest
         ret = deployer->SaveAppQuickFix(innerAppQuickFix);
         EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SAVE_APP_QUICK_FIX_FAILED);
     }
+    quickFixMgr->quickFixManagerDb_ = std::make_shared<QuickFixManagerRdb>();
 }
 
 /**
