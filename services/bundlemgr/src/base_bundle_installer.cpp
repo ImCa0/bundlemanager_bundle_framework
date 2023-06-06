@@ -3522,12 +3522,13 @@ void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<s
     }
     for (const auto &item : newInfos) {
         const auto &moduleInfos = item.second.GetInnerModuleInfos();
-        for (const auto &moduleItem: moduleInfos) {
+        std::any_of(moduleInfos.begin(), moduleInfos.end(), [](const auto &moduleItem) {
             if (moduleItem.second.compressNativeLibs) {
                 // no need to delete library path
-                return;
+                return true;
             }
-        }
+            return false;
+        });
     }
     std::string oldLibPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName_ +
         Constants::PATH_SEPARATOR + Constants::LIBS;
