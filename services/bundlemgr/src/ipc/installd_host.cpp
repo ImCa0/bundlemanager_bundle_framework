@@ -63,6 +63,7 @@ void InstalldHost::init()
     funcMap_.emplace(IInstalld::Message::GET_NATIVE_LIBRARY_FILE_NAMES, &InstalldHost::HandGetNativeLibraryFileNames);
     funcMap_.emplace(IInstalld::Message::EXECUTE_AOT, &InstalldHost::HandleExecuteAOT);
     funcMap_.emplace(IInstalld::Message::IS_EXIST_FILE, &InstalldHost::HandleIsExistFile);
+    funcMap_.emplace(IInstalld::Message::VERIFY_CODE_SIGNATURE, &InstalldHost::HandVerifyCodeSignature);
 }
 
 int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -382,6 +383,18 @@ bool InstalldHost::HandGetNativeLibraryFileNames(MessageParcel &data, MessagePar
         APP_LOGE("fail to obtain fileNames from reply");
         return false;
     }
+    return true;
+}
+
+bool InstalldHost::HandVerifyCodeSignature(MessageParcel &data, MessageParcel &reply)
+{
+    std::string modulePath = Str16ToStr8(data.ReadString16());
+    std::string cpuAbi = Str16ToStr8(data.ReadString16());
+    std::string targetSoPath = Str16ToStr8(data.ReadString16());
+    std::string signatureFileDir = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = VerifyCodeSignature(modulePath, cpuAbi, targetSoPath, signatureFileDir);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
 }  // namespace AppExecFwk
