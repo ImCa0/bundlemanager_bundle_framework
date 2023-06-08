@@ -270,6 +270,12 @@ public:
         return ERR_OK;
     }
 
+    virtual ErrCode VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
+        const std::string &targetSoPath, const std::string &signatureFileDir)
+    {
+        return ERR_OK;
+    }
+
 protected:
     enum Message : uint32_t {
         CREATE_BUNDLE_DIR = 1,
@@ -298,6 +304,7 @@ protected:
         GET_NATIVE_LIBRARY_FILE_NAMES,
         EXECUTE_AOT,
         IS_EXIST_FILE,
+        VERIFY_CODE_SIGNATURE
     };
 };
 
