@@ -1,0 +1,40 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "material": {
+          "certpath": "signature/auto_ohos_default_bmsgrantpermission_com.example.bmsgrantpermission.cer",
+          "storePassword": "0000001BCE5F20D747A2F75D8C84C3CEAC257191D28C68A582454A6663C224836FA35269D855DFAEA4FDF3",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B4F6EA7494A7123DD9DFDFF3DF6B6B0EF124449AF9FD5EC9AEB4042131290ADBB34E848C8F20748",
+          "profile": "signature/auto_ohos_default_bmsgrantpermission_com.example.bmsgrantpermission.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "signature/auto_ohos_default_bmsgrantpermission_com.example.bmsgrantpermission.p12"
+        }
+      }
+    ],
+    "compileSdkVersion": 9,
+    "compatibleSdkVersion": 9,
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
