@@ -1,0 +1,60 @@
+{
+    "app": {
+        "vendor": "example",
+        "bundleName": "com.example.l3jsdemo",
+        "version": {
+            "code": 1000001,
+            "name": "1.0.0"
+        }
+    },
+    "deviceConfig": {},
+    "module": {
+        "abilities": [
+            {
+                "skills": [
+                    {
+                        "entities": [
+                            "entity.system.home"
+                        ],
+                        "actions": [
+                            "action.system.home"
+                        ]
+                    }
+                ],
+                "icon": "$media:icon",
+                "name": ".MainAbility",
+                "srcLanguage": "js",
+                "srcPath": "MainAbility",
+                "description": "$string:MainAbility_desc",
+                "label": "$string:MainAbility_label",
+                "type": "page",
+                "launchType": "standard"
+            }
+        ],
+        "deviceType": [
+            "tablet",
+            "default"
+        ],
+        "mainAbility": ".MainAbility",
+        "distro": {
+            "moduleType": "entry",
+            "installationFree": false,
+            "deliveryWithInstall": true,
+            "moduleName": "entry"
+        },
+        "package": "com.example.l3jsdemo",
+        "name": ".MyApplication",
+        "js": [
+            {
+                "pages": [
+                    "pages/index/index"
+                ],
+                "name": ".MainAbility",
+                "window": {
+                    "designWidth": 720,
+                    "autoDesignWidth": true
+                }
+            }
+        ]
+    }
+}
