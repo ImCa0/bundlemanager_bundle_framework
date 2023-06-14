@@ -1,0 +1,40 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "material": {
+          "certpath": "signature/auto_ohos_default_bmsThirdBundle1_com.third.hiworld.example1.cer",
+          "storePassword": "0000001B67BA5BF136471BDEDA3CF23916D9C316D8CBF6D963942855F2E9CEA46F671708D1C704BC5E7FBD",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B462D1D94C3F6AB833F2C7231C86404FB2788BDD19548F7C2418DC38387003D0D5494876B9AA438",
+          "profile": "signature/auto_ohos_default_bmsThirdBundle1_com.third.hiworld.example1.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "signature/auto_ohos_default_bmsThirdBundle1_com.third.hiworld.example1.p12"
+        }
+      }
+    ],
+    "compileSdkVersion": 9,
+    "compatibleSdkVersion": 9,
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
