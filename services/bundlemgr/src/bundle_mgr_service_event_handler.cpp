@@ -826,6 +826,12 @@ void BMSEventHandler::GetBundleDirFromScan(std::list<std::string> &bundleDirs)
     if (iter != bundleDirs.end()) {
         bundleDirs.erase(iter);
         bundleDirs.insert(bundleDirs.begin(), Constants::SYSTEM_RESOURCES_APP_PATH);
+    } else {
+        auto iterNew = std::find(bundleDirs.begin(), bundleDirs.end(), Constants::SYSTEM_RESOURCES_APP_PATH_NEW);
+        if (iterNew != bundleDirs.end()) {
+            bundleDirs.erase(iterNew);
+            bundleDirs.insert(bundleDirs.begin(), Constants::SYSTEM_RESOURCES_APP_PATH_NEW);
+        }
     }
 }
 
