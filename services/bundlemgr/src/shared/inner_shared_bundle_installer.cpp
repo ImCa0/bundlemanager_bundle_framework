@@ -294,17 +294,11 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
             result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(bundlePath, cpuAbi, fileNames);
             CHECK_RESULT(result, "fail to GetNativeLibraryFileNames, error is %{public}d");
             newInfo.SetNativeLibraryFileNames(moduleName, fileNames);
-
-            // verify hap or hsp code signature for uncompressed so files
-            if (!bundleInstallChecker_->VerifyCodeSignature(bundlePath, signatureFileDir_)) {
-                APP_LOGE("fail to VerifyCodeSignature of modulePath %{public}s and signatureFileDir %{public}s",
-                    bundlePath.c_str(), signatureFileDir_.c_str());
-                return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
-            }
         }
     }
 
     std::string hspPath = moduleDir + Constants::PATH_SEPARATOR + moduleName + Constants::INSTALL_SHARED_FILE_SUFFIX;
+    // copy hsp to installation dir, and then to verify code signature of hsp
     result = InstalldClient::GetInstance()->CopyFile(bundlePath, hspPath, signatureFileDir_);
     CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
 

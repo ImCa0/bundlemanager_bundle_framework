@@ -169,7 +169,7 @@ protected:
      * @brief Save hap to install path when install.
      * @return Returns true if copy success; returns false otherwise.
      */
-    bool SaveHapToInstallPath();
+    ErrCode SaveHapToInstallPath();
 
 private:
     /**

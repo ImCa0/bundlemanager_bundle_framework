@@ -882,28 +882,28 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT_WITH_ROLLBACK(result, "internal processing failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_INFO_SAVED);                      // ---- 80%
 
-    // rename for all temp dirs
+    // copy hap or hsp to real install dir
+    SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
+    if (installParam.copyHapToInstallPath) {
+        APP_LOGD("begin to copy hap to install path");
+        result = SaveHapToInstallPath();
+        CHECK_RESULT_WITH_ROLLBACK(result, "copy hap to install path failed %{public}d", newInfos, oldInfo);
+    }
+
+    // attention pls, rename operation shoule be almost the last operation to guarantee the rollback operation
+    // when someone failure occurs in the installation flow
     result = RenameAllTempDir(newInfos);
     CHECK_RESULT_WITH_ROLLBACK(result, "rename temp dirs failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_RENAMED);                         // ---- 90%
 
+    // delete low-version hap or hsp when higher-version hap or hsp installed
     if (!uninstallModuleVec_.empty()) {
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
 
+    // install cross-app hsp which has rollback operation in sharedBundleInstaller when some one failure occurs
     result = sharedBundleInstaller.Install(sysEventInfo_);
     CHECK_RESULT_WITH_ROLLBACK(result, "install cross-app shared bundles failed %{public}d", newInfos, oldInfo);
-
-    SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
-    RemoveEmptyDirs(newInfos);
-    if (installParam.copyHapToInstallPath) {
-        APP_LOGD("begin to copy hap to install path");
-        if (!SaveHapToInstallPath()) {
-            APP_LOGE("copy hap to install path failed.");
-            return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
-        }
-        APP_LOGD("copy hap to install path success");
-    }
 
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
@@ -3165,28 +3165,29 @@ void BaseBundleInstaller::SaveHapPathToRecords(
     }
 }
 
-bool BaseBundleInstaller::SaveHapToInstallPath()
+ErrCode BaseBundleInstaller::SaveHapToInstallPath()
 {
+    ErrCode result = ERR_OK;
     for (const auto &hapPathRecord : hapPathRecords_) {
-        APP_LOGD("Save from(%{public}s) to(%{public}s)",
-            hapPathRecord.first.c_str(), hapPathRecord.second.c_str());
-
+        APP_LOGD("Save from(%{public}s) to(%{public}s)", hapPathRecord.first.c_str(), hapPathRecord.second.c_str());
         if ((signatureFileMap_.find(hapPathRecord.first) != signatureFileMap_.end()) &&
             (!signatureFileMap_.at(hapPathRecord.first).empty())) {
-            if (InstalldClient::GetInstance()->CopyFile(hapPathRecord.first, hapPathRecord.second,
-                signatureFileMap_.at(hapPathRecord.first))!= ERR_OK) {
+            result = InstalldClient::GetInstance()->CopyFile(hapPathRecord.first, hapPathRecord.second,
+                signatureFileMap_.at(hapPathRecord.first));
+            if (result != ERR_OK) {
                 APP_LOGE("Copy hap to install path failed or code signature hap failed");
-                return false;
             }
+            return result;
         } else {
             if (InstalldClient::GetInstance()->CopyFile(
                 hapPathRecord.first, hapPathRecord.second) != ERR_OK) {
                 APP_LOGE("Copy hap to install path failed");
-                return false;
+                return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
             }
         }
     }
-    return true;
+    APP_LOGD("copy hap to install path success");
+    return ERR_OK;
 }
 
 void BaseBundleInstaller::ResetInstallProperties()
@@ -3550,13 +3551,6 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
             return result;
         }
         info.SetNativeLibraryFileNames(modulePackage_, fileNames);
-
-        // verify hap or hsp code signature for uncompressed so files
-        if (!bundleInstallChecker_->VerifyCodeSignature(modulePath_, signatureFileDir)) {
-            APP_LOGE("fail to VerifyCodeSignature of modulePath %{public}s and signatureFileDir %{public}s",
-                modulePath_.c_str(), signatureFileDir.c_str());
-            return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
-        }
     }
     return ERR_OK;
 }
@@ -3625,7 +3619,7 @@ ErrCode BaseBundleInstaller::RenameAllTempDir(const std::unordered_map<std::stri
             break;
         }
     }
-
+    RemoveEmptyDirs(newInfos);
     return ret;
 }
 
