@@ -297,12 +297,28 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
         }
     }
 
-    std::string hspPath = moduleDir + Constants::PATH_SEPARATOR + moduleName + Constants::INSTALL_SHARED_FILE_SUFFIX;
+    // create temp dir
+    std::string tempHspDir = moduleDir.append(Constants::PATH_SEPARATOR).append(moduleName);
+    result = MkdirIfNotExist(tempHspDir);
+    CHECK_RESULT(result, "create tempHspDir dir failed %{public}d");
+
     // copy hsp to installation dir, and then to verify code signature of hsp
-    result = InstalldClient::GetInstance()->CopyFile(bundlePath, hspPath, signatureFileDir_);
+    std::string tempHspPath = tempHspDir.append(Constants::PATH_SEPARATOR).append(moduleName)
+        .append(Constants::INSTALL_SHARED_FILE_SUFFIX);
+    result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath, signatureFileDir_);
     CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
 
-    newInfo.SetModuleHapPath(hspPath);
+    // move hsp to real installation dir
+    std::string realHspPath = moduleDir + Constants::PATH_SEPARATOR + moduleName + Constants::INSTALL_SHARED_FILE_SUFFIX;
+    result = InstalldClient::GetInstance()->MoveFile(tempHspPath, realHspPath);
+    CHECK_RESULT(result, "move hsp to install dir failed %{public}d");
+
+    // remove temp dir
+    result = InstalldClient::GetInstance()->RemoveDir(tempHspDir);
+    if (result != ERR_OK) {
+        APP_LOGW("remove temp hsp dir %{public}s failed, error is %{public}d", tempHspDir.c_str(), result);
+    }
+    newInfo.SetModuleHapPath(realHspPath);
     newInfo.AddModuleSrcDir(moduleDir);
     newInfo.AddModuleResPath(moduleDir);
     newInfo.UpdateSharedModuleInfo();
