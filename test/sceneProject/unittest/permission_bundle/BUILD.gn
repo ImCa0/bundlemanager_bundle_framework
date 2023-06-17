@@ -17,6 +17,7 @@ group("permission_bundle") {
 
   deps += [
     # deps file
+    "MyApplication:MyApplication",
     "bmsGrantPermission1:bmsGrantPermission1",
     "bmsGrantPermission3:bmsGrantPermission3",
     "bmsGrantPermission4:bmsGrantPermission4",
