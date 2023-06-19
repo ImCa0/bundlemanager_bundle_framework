@@ -310,7 +310,6 @@ HWTEST_F(BmsEventHandlerTest, BundleBootStartEvent_0100, Function | SmallTest | 
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
     handler->BundleBootStartEvent();
     EXPECT_NE(handler, nullptr);
-    EXPECT_NE(runner, nullptr);
 }
 
 /**

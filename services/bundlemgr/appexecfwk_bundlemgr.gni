@@ -137,9 +137,7 @@ bundle_install_deps = [
   "${services_path}/bundlemgr:parser_common",
 ]
 
-bundle_install_external_deps = [
-  "ffrt:libffrt",
-]
+bundle_install_external_deps = [ "ffrt:libffrt" ]
 
 if (bundle_framework_power_mgr_enable) {
   aot_external_deps = [
