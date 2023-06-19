@@ -545,9 +545,7 @@ HWTEST_F(BmsEventHandlerTest, InnerProcessRebootTest_0100, Function | SmallTest 
  */
 HWTEST_F(BmsEventHandlerTest, InnerProcessRebootTest_0200, Function | SmallTest | Level0)
 {
-    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
-    ASSERT_NE(nullptr, runner);
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
     std::list<std::string> scanPathList {BUNDLE_PATH};
     auto appType = Constants::AppType::SYSTEM_APP;
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
