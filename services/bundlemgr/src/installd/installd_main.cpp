@@ -20,19 +20,12 @@
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char **argv)
 {
-    using namespace OHOS::AppExecFwk;
-    std::unique_ptr<InstalldService> service = std::make_unique<InstalldService>();
-    service->Start();
-    if (!service->IsServiceReady()) {
-        APP_LOGW("can't start the installd service, try again");
-        service->Start();
-        if (!service->IsServiceReady()) {
-            APP_LOGE("fail to start the installd service");
-            std::exit(EXIT_FAILURE);
-        }
-    }
-    OHOS::IPCSkeleton::JoinWorkThread();
-    service->Stop();
-    APP_LOGE("installd service stopped");
+    // using namespace OHOS::AppExecFwk;
+    // std::unique_ptr<InstalldService> service = std::make_unique<InstalldService>(511, true);
+    // if (!service->IsServiceReady()) {
+    //     APP_LOGW("can't start the installd service, try again");
+    // }
+    // OHOS::IPCSkeleton::JoinWorkThread();
+    // APP_LOGE("installd service stopped");
     return EXIT_SUCCESS;
 }

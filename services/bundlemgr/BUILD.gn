@@ -162,6 +162,7 @@ ohos_source_set("bundle_parser") {
 
 group("bms_target") {
   deps = [
+    ":installdaemon",
     ":installs",
     ":installs.cfg",
     ":libbms",
@@ -362,6 +363,50 @@ ohos_shared_library("libbms") {
   part_name = "bundle_framework"
 }
 
+ohos_shared_library("installdaemon") {
+  use_exceptions = true
+  visibility = [
+    "//base/*",
+    "//foundation/*",
+  ]
+
+  sources = [
+    "src/bundle_extractor.cpp",
+    "src/system_ability_helper.cpp",
+  ]
+
+  sources += install_daemon_sources
+
+  defines = [ "APP_LOG_TAG = \"BundleMgrService\"" ]
+
+  configs = [ ":bundlemgr_common_config" ]
+  cflags = []
+  if (target_cpu == "arm") {
+    cflags += [ "-DBINDER_IPC_32BIT" ]
+  }
+  deps = [
+    ":parser_common",
+    "${common_path}:libappexecfwk_common",
+  ]
+
+  external_deps = [
+    "hiviewdfx_hilog_native:libhilog",
+    "init:libbegetutil",
+    "ipc:ipc_single",
+    "safwk:system_ability_fwk",
+    "samgr:samgr_proxy",
+  ]
+
+  if (build_selinux) {
+    external_deps += [ "selinux:libhap_restorecon" ]
+    cflags += [ "-DWITH_SELINUX" ]
+  }
+
+  install_enable = true
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
+
 ohos_executable("installs") {
   sources = [
     "src/bundle_extractor.cpp",
@@ -387,6 +432,7 @@ ohos_executable("installs") {
     "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_single",
+    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
 
