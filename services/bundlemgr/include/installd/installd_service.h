@@ -20,32 +20,143 @@
 
 #include "installd/installd_host_impl.h"
 #include "ipc/installd_host.h"
+#include "system_ability.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-class InstalldService {
+class InstalldService : public SystemAbility, public InstalldHost {
+
+DECLARE_SYSTEM_ABILITY(InstalldService);
+
 public:
-    InstalldService();
+    InstalldService(int32_t saId, bool runOnCreate);
     virtual ~InstalldService();
     /**
      * @brief Start the installd service.
      * @return
      */
-    void Start();
+    void OnStart() override;
     /**
      * @brief Stop the installd service.
      * @return
      */
-    void Stop();
+    void OnStop() override;
     /**
-     * @brief Check whether if the installd service is ready.
-     * @return Returns true if the installd service is ready; returns false otherwise.
+     * @brief Create a bundle code directory through a proxy object.
+     * @param bundleDir Indicates the bundle code directory path that to be created.
+     * @return Returns ERR_OK if the bundle directory created successfully; returns error code otherwise.
      */
-    bool IsServiceReady() const
-    {
-        return isReady_;
-    }
+    virtual ErrCode CreateBundleDir(const std::string &bundlePath) override;
+    /**
+     * @brief Extract the files of a HAP module to the code directory through a proxy object.
+     * @param srcModulePath Indicates the HAP file path.
+     * @param targetPath normal files decompression path.
+     * @param targetSoPath so files decompression path.
+     * @param cpuAbi cpuAbi.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractModuleFiles(const std::string &srcModulePath, const std::string &targetPath,
+        const std::string &targetSoPath, const std::string &cpuAbi) override;
+    /**
+     * @brief Extract the files.
+     * @param extractParam Indicates the extractParam.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
+    /**
+     * @brief Rename the module directory from temporaily path to the real path through a proxy object.
+     * @param oldPath Indicates the old path name.
+     * @param newPath Indicates the new path name.
+     * @return Returns ERR_OK if the module directory renamed successfully; returns error code otherwise.
+     */
+    virtual ErrCode RenameModuleDir(const std::string &oldPath, const std::string &newPath) override;
+    /**
+     * @brief Create a bundle data directory through a proxy object.
+     * @param bundleName Indicates bundleName to be set to the directory.
+     * @param userid Indicates userid to be set to the directory.
+     * @param uid Indicates uid to be set to the directory.
+     * @param gid Indicates gid to be set to the directory.
+     * @param apl Indicates apl to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
+     */
+    virtual ErrCode CreateBundleDataDir(const std::string &bundleName, const int userid,
+        const int uid, const int gid, const std::string &apl) override;
+    /**
+     * @brief Remove a bundle data directory through a proxy object.
+     * @param bundleDir Indicates the bundle data directory path that to be created.
+     * @param userid Indicates userid to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
+     */
+    virtual ErrCode RemoveBundleDataDir(const std::string &bundleDir, const int userid) override;
+    /**
+     * @brief Remove a module data directory through a proxy object.
+     * @param ModuleDir Indicates the module data directory path that to be created.
+     * @param userid Indicates userid to be set to the directory.
+     * @return Returns ERR_OK if the data directories created successfully; returns error code otherwise.
+     */
+    virtual ErrCode RemoveModuleDataDir(const std::string &ModuleDir, const int userid) override;
+    /**
+     * @brief Remove a directory through a proxy object.
+     * @param dir Indicates the directory path that to be removed.
+     * @return Returns ERR_OK if the  directory removed successfully; returns error code otherwise.
+     */
+    virtual ErrCode RemoveDir(const std::string &dir) override;
+    /**
+     * @brief Clean all files in a bundle data directory through a proxy object.
+     * @param bundleDir Indicates the data directory path that to be cleaned.
+     * @return Returns ERR_OK if the data directory cleaned successfully; returns error code otherwise.
+     */
+    virtual ErrCode CleanBundleDataDir(const std::string &bundlePath) override;
+    /**
+     * @brief Get bundle Stats.
+     * @param bundleName Indicates the bundle name.
+     * @param userId Indicates the user Id.
+     * @param bundleStats Indicates the bundle Stats.
+     * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
+     */
+    virtual ErrCode GetBundleStats(
+        const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats) override;
+    /**
+     * @brief Set dir apl.
+     * @param dir Indicates the data dir.
+     * @param bundleName Indicates the bundle name.
+     * @param apl Indicates the apl type.
+     * @return Returns ERR_OK if set apl successfully; returns error code otherwise.
+     */
+    virtual ErrCode SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl) override;
+    /**
+     * @brief Get all cache file path.
+     * @param dir Indicates the data dir.
+     * @param cachesPath Indicates the cache file path.
+     * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
+     */
+    virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) override;
 
+    virtual ErrCode ScanDir(
+        const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths) override;
+
+    virtual ErrCode MoveFile(const std::string &oldPath, const std::string &newPath) override;
+
+    virtual ErrCode CopyFile(const std::string &oldPath, const std::string &newPath) override;
+
+    virtual ErrCode Mkdir(
+        const std::string &dir, const int32_t mode, const int32_t uid, const int32_t gid) override;
+
+    virtual ErrCode GetFileStat(const std::string &file, FileStat &fileStat) override;
+
+    virtual ErrCode ExtractDiffFiles(const std::string &filePath, const std::string &targetPath,
+        const std::string &cpuAbi) override;
+
+    virtual ErrCode ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
+        const std::string &newSoPath) override;
+
+    virtual ErrCode IsExistDir(const std::string &dir, bool &isExist) override;
+
+    virtual ErrCode IsDirEmpty(const std::string &dir, bool &isDirEmpty) override;
+
+    virtual ErrCode ObtainQuickFixFileDir(const std::string &dir, std::vector<std::string> &dirVec) override;
+
+    virtual ErrCode CopyFiles(const std::string &sourceDir, const std::string &destinationDir) override;
 private:
     /**
      * @brief Initialize the installd service context.
@@ -60,8 +171,7 @@ private:
     bool InitDir(const std::string &path);
 
 private:
-    bool isReady_ = false;
-    sptr<InstalldHostImpl> hostImpl_;
+    std::string GetBundleDataDir(const std::string &el, const int userid) const;
 
     DISALLOW_COPY_AND_MOVE(InstalldService);
 };

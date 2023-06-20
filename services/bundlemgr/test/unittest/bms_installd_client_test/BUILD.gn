@@ -25,7 +25,6 @@ ohos_unittest("BmsInstalldClientTest") {
     "${services_path}/bundlemgr/include",
   ]
   sources = [
-    "${services_path}/bundlemgr/src/installd_death_recipient.cpp",
     "${services_path}/bundlemgr/src/system_ability_helper.cpp",
   ]
 

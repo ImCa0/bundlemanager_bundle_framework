@@ -1,0 +1,79 @@
+# Copyright (c) 2023 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+install_daemon_sources = [
+  "${services_path}/bundlemgr/src/aot/aot_args.cpp",
+  "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
+  "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
+  "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
+  "${services_path}/bundlemgr/src/installd/installd_permission_mgr.cpp",
+  "${services_path}/bundlemgr/src/installd/installd_service.cpp",
+  "${services_path}/bundlemgr/src/installd_client.cpp",
+  "${services_path}/bundlemgr/src/installd_death_recipient.cpp",
+  "${services_path}/bundlemgr/src/ipc/create_dir_param.cpp",
+  "${services_path}/bundlemgr/src/ipc/extract_param.cpp",
+  "${services_path}/bundlemgr/src/ipc/file_stat.cpp",
+  "${services_path}/bundlemgr/src/ipc/installd_host.cpp",
+  "${services_path}/bundlemgr/src/ipc/installd_proxy.cpp",
+]
+
+ohos_shared_library("installdaemon") {
+  use_exceptions = true
+  visibility = [
+    "//base/*",
+    "//foundation/*",
+  ]
+
+  sources = [
+    "src/bundle_extractor.cpp",
+    "src/system_ability_helper.cpp",
+  ]
+
+  sources += install_daemon_sources
+
+  defines = [ "APP_LOG_TAG = \"BundleMgrService\"" ]
+
+  configs = [ ":bundlemgr_common_config" ]
+  cflags = []
+  if (target_cpu == "arm") {
+    cflags += [ "-DBINDER_IPC_32BIT" ]
+  }
+  deps = [
+    ":parser_common",
+    "${common_path}:libappexecfwk_common",
+  ]
+
+  external_deps = [
+    "hiviewdfx_hilog_native:libhilog",
+    "init:libbegetutil",
+    "ipc:ipc_single",
+    "safwk:system_ability_fwk",
+    "samgr:samgr_proxy",
+  ]
+
+  if (build_selinux) {
+    external_deps += [ "selinux:libhap_restorecon" ]
+    cflags += [ "-DWITH_SELINUX" ]
+  }
+
+  install_enable = true
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
+
+ohos_prebuilt_etc("installs.cfg") {
+  source = "installs.cfg"
+  relative_install_dir = "init"
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
