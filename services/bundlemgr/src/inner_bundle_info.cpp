@@ -1954,6 +1954,7 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
     AddModuleFormInfo(newInfo.formInfos_);
     AddModuleShortcutInfo(newInfo.shortcutInfos_);
     AddModuleCommonEvent(newInfo.commonEvents_);
+    UpdateIsCompressNativeLibs();
     return true;
 }
 
@@ -2134,6 +2135,7 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
     AddModuleFormInfo(newInfo.formInfos_);
     AddModuleShortcutInfo(newInfo.shortcutInfos_);
     AddModuleCommonEvent(newInfo.commonEvents_);
+    UpdateIsCompressNativeLibs();
 }
 
 bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleName,
@@ -3989,7 +3991,7 @@ ErrCode InnerBundleInfo::SetExtName(
             return extName == name;
     });
     if (duplicated) {
-        APP_LOGI("extName %{public}s already exist in the ability", extName.c_str());
+        APP_LOGW("extName %{public}s already exist in ability %{public}s", extName.c_str(), abilityName.c_str());
         return ERR_BUNDLE_MANAGER_DUPLICATED_EXT_OR_TYPE;
     }
     supportExtNames.emplace_back(extName);
@@ -4013,7 +4015,7 @@ ErrCode InnerBundleInfo::SetMimeType(
             return mimeType == type;
     });
     if (duplicated) {
-        APP_LOGI("MIME type %{public}s already exist in the ability", mimeType.c_str());
+        APP_LOGW("MIME type %{public}s already exist in ability %{public}s", mimeType.c_str(), abilityName.c_str());
         return ERR_BUNDLE_MANAGER_DUPLICATED_EXT_OR_TYPE;
     }
     abilityInfoPair->second.supportMimeTypes.emplace_back(mimeType);
@@ -4053,6 +4055,14 @@ ErrCode InnerBundleInfo::DelMimeType(
     supportMimeTypes.erase(
         std::remove(supportMimeTypes.begin(), supportMimeTypes.end(), mimeType), supportMimeTypes.end());
     return ERR_OK;
+}
+
+void InnerBundleInfo::UpdateIsCompressNativeLibs()
+{
+    for (const auto &info : innerModuleInfos_) {
+        baseApplicationInfo_->isCompressNativeLibs =
+            (baseApplicationInfo_->isCompressNativeLibs || info.second.compressNativeLibs) ? true : false;
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
