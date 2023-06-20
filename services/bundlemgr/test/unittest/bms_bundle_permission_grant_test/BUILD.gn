@@ -859,6 +859,7 @@ ohos_unittest("BmsBundlePermissionGetRequestTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+  external_deps += bundle_install_external_deps
   defines = [
     "BUNDLE_PERMISSION_START_FULL_FALSE",
     "BUNDLE_PERMISSION_DEF_LIST",
