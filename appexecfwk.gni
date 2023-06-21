@@ -35,6 +35,7 @@ base_path = "${bundle_framework_path}/interfaces/inner_api/appexecfwk_base"
 core_path = "${bundle_framework_path}/interfaces/inner_api/appexecfwk_core"
 extension_path =
     "${bundle_framework_path}/interfaces/inner_api/bundlemgr_extension"
+installs_path = "${services_path}/installs"
 
 declare_args() {
   bundle_framework_power_mgr_enable = true

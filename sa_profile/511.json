@@ -1,0 +1,16 @@
+{
+    "process": "installs",
+    "systemability": [
+        {
+            "name": 511,
+            "libpath": "libinstalls.so",
+            "run-on-create": false,
+            "dump_level": 1,
+            "start_on-demand": {
+            },
+            "stop_on-demand": {
+                
+            }
+        }
+    ]
+}
