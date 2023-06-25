@@ -932,6 +932,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessOldNativeLibraryPath(newInfos, oldInfo.GetVersionCode(), oldInfo.GetNativeLibraryPath());
     sync();
     ProcessAOT(installParam.isOTA, newInfos);
+    UpdateAppInstallControlled(newInfos);
     return result;
 }
 
@@ -3743,6 +3744,42 @@ ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
         }
     }
     return ERR_OK;
+}
+
+void BaseBundleInstaller::UpdateAppInstallControlled(std::unordered_map<std::string, InnerBundleInfo> &newInfos) const
+{
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
+    if (newInfos.empty() || dataMgr_ == nullptr) {
+        APP_LOGW("invalid newInfos or dataMgr is nullptr");
+        return;
+    }
+    if (DelayedSingleton<AppControlManager>::GetInstance()->GetIsAppInstallControlDbEmpty()) {
+        APP_LOGD("no app install control rule in datebase");
+        return;
+    }
+    std::string currentAppId = (newInfos.begin()->second).GetAppId();
+    std::vector<std::string> appIds;
+    ErrCode ret = DelayedSingleton<AppControlManager>::GetInstance()->GetAppInstallControlRule(
+        AppControlConstants::EDM_CALLING, AppControlConstants::APP_DISALLOWED_UNINSTALL, userId_, appIds);
+    if ((ret == ERR_OK) && (std::find(appIds.begin(), appIds.end(), currentAppId) != appIds.end())) {
+        APP_LOGW("appId is not removable");
+        InnerBundleInfo info;
+        if (!dataMgr_->QueryInnerBundleInfo((newInfos.begin()->second).GetBundleName(), info)) {
+            APP_LOGW("query innerbundleInfo failed");
+            return;
+        }
+        InnerBundleUserInfo userInfo;
+        if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
+            APP_LOGW("current bundle (%{public}s) is not installed at current userId (%{public}d)",
+                info.GetBundleName().c_str(), userId_);
+            return;
+        }
+        userInfo.isNotAppControlled = false;
+        dataMgr_->AddInnerBundleUserInfo(info.GetBundleName(), userInfo);
+    }
+#else
+    APP_LOGW("app control is disable");
+#endif
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

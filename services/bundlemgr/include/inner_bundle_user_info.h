@@ -37,6 +37,9 @@ struct InnerBundleUserInfo {
     // if the application is uninstalled after being installed.
     int64_t updateTime = 0;
 
+    // app control
+    bool isNotAppControlled = true;
+
     bool operator() (const InnerBundleUserInfo& info) const
     {
         if (bundleName == info.bundleName) {
