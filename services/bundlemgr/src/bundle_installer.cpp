@@ -17,6 +17,7 @@
 
 #include <cinttypes>
 
+#include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 
