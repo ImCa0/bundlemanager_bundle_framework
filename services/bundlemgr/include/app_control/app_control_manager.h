@@ -67,6 +67,7 @@ public:
     ErrCode DeleteDisposedStatus(const std::string &appId, int32_t userId);
 
     ErrCode GetDisposedStatus(const std::string &appId, Want& want, int32_t userId);
+
 private:
     void KillRunningApp(const std::vector<AppRunningControlRule> &rules, int32_t userId) const;
 
