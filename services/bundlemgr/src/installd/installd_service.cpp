@@ -66,11 +66,17 @@ const std::vector<std::string> BUNDLE_DATA_DIR = {
     "/preferences",
     "/haps"
 };
+const int32_t INSTALLD_ID = 511;
 }
 
 REGISTER_SYSTEM_ABILITY_BY_ID(InstalldService, 511, true);
 
 InstalldService::InstalldService(int32_t saId, bool runOnCreate) : SystemAbility(saId, runOnCreate)
+{
+    APP_LOGI("installd service instance is created");
+}
+
+InstalldService::InstalldService() : SystemAbility(INSTALLD_ID, true)
 {
     APP_LOGI("installd service instance is created");
 }

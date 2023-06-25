@@ -30,6 +30,7 @@ DECLARE_SYSTEM_ABILITY(InstalldService);
 
 public:
     InstalldService(int32_t saId, bool runOnCreate);
+    InstalldService();
     virtual ~InstalldService();
     /**
      * @brief Start the installd service.
