@@ -57,7 +57,11 @@ ErrCode AppControlManager::AddAppInstallControlRule(const std::string &callingNa
     const std::vector<std::string> &appIds, const std::string &controlRuleType, int32_t userId)
 {
     APP_LOGD("AddAppInstallControlRule");
-    return appControlManagerDb_->AddAppInstallControlRule(callingName, appIds, controlRuleType, userId);
+    auto ret = appControlManagerDb_->AddAppInstallControlRule(callingName, appIds, controlRuleType, userId);
+    if ((ret == ERR_OK) && isAppInstallControlDbEmpty_) {
+        isAppInstallControlDbEmpty_ = false;
+    }
+    return ret;
 }
 
 ErrCode AppControlManager::DeleteAppInstallControlRule(const std::string &callingName,
@@ -225,6 +229,11 @@ void AppControlManager::KillRunningApp(const std::vector<AppRunningControlRule> 
         }
         AbilityManagerHelper::UninstallApplicationProcesses(bundleName, bundleInfo.uid);
     });
+}
+
+bool AppControlManager::GetIsAppInstallControlDbEmpty() const
+{
+    return isAppInstallControlDbEmpty_;
 }
 }
 }
