@@ -18,7 +18,6 @@
 
 #include <memory>
 
-#include "installd/installd_host_impl.h"
 #include "ipc/installd_host.h"
 #include "system_ability.h"
 
@@ -170,6 +169,10 @@ public:
 
     virtual ErrCode MoveFiles(const std::string &srcDir, const std::string &desDir) override;
 
+    bool IsServiceReady() const
+    {
+        return isReady_;
+    }
 private:
     /**
      * @brief Initialize the installd service context.
@@ -184,6 +187,7 @@ private:
     bool InitDir(const std::string &path);
 
 private:
+    bool isReady_ = false;
     std::string GetBundleDataDir(const std::string &el, const int userid) const;
 
     DISALLOW_COPY_AND_MOVE(InstalldService);

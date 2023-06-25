@@ -17,7 +17,6 @@
 #include <vector>
 
 #include "ipc/file_stat.h"
-#include "installd/installd_host_impl.h"
 #include "installd/installd_operator.h"
 #include "ipc/installd_proxy.h"
 
@@ -39,12 +38,12 @@ public:
     ~BmsInstallDaemonHostImplTest();
     static void SetUpTestCase();
     static void TearDownTestCase();
-    sptr<InstalldHostImpl> GetInstalldHostImpl();
+    sptr<InstalldService> GetInstalldHostImpl();
     void SetUp();
     void TearDown();
 
 private:
-    sptr<InstalldHostImpl> hostImpl_ = nullptr;
+    sptr<InstalldService> hostImpl_ = nullptr;
 };
 
 BmsInstallDaemonHostImplTest::BmsInstallDaemonHostImplTest()
@@ -66,12 +65,12 @@ void BmsInstallDaemonHostImplTest::SetUp()
 void BmsInstallDaemonHostImplTest::TearDown()
 {}
 
-sptr<InstalldHostImpl> BmsInstallDaemonHostImplTest::GetInstalldHostImpl()
+sptr<InstalldService> BmsInstallDaemonHostImplTest::GetInstalldHostImpl()
 {
     if (hostImpl_ != nullptr) {
         return hostImpl_;
     }
-    hostImpl_ = new (std::nothrow) InstalldHostImpl();
+    hostImpl_ = new (std::nothrow) InstalldService();
     if (hostImpl_ == nullptr || hostImpl_->AsObject() == nullptr) {
         return nullptr;
     }
@@ -787,7 +786,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_4300, Function | Sma
  */
 HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_4400, Function | SmallTest | Level1)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     ExtractParam extractParam;
     auto ret = impl.ExtractFiles(extractParam);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
@@ -801,7 +800,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_4400, Function | Sma
  */
 HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_4500, Function | SmallTest | Level1)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     AOTArgs aotArgs;
     auto ret = impl.ExecuteAOT(aotArgs);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
@@ -815,7 +814,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_4500, Function | Sma
  */
 HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_4600, Function | SmallTest | Level1)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     bool isExist = false;
     auto ret = impl.IsExistFile(TEST_STRING, isExist);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);

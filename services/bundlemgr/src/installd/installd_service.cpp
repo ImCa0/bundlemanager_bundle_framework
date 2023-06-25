@@ -97,10 +97,13 @@ void InstalldService::OnStart()
     if (!Publish(this)) {
         APP_LOGI("Publish failed");
     }
+    isReady_ = true;
+    APP_LOGI("installd service start successfully");
 }
 
 void InstalldService::OnStop()
 {
+    isReady_ = false;
     APP_LOGI("installd OnStop");
 }
 

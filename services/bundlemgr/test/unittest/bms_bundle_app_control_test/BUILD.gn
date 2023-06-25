@@ -31,7 +31,6 @@ ohos_unittest("BmsBundleAppControlTest") {
     "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
@@ -157,7 +156,6 @@ ohos_unittest("BmsBundleMockAppControlTest") {
     "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]

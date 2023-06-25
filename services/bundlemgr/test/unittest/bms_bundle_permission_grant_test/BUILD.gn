@@ -28,7 +28,6 @@ ohos_unittest("BmsBundlePermissionDefListTest") {
     "${inner_api_path}/appexecfwk_base/src/bundle_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/bundle_user_info.cpp",
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
@@ -153,7 +152,6 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
     "${inner_api_path}/appexecfwk_base/src/bundle_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/bundle_user_info.cpp",
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
@@ -284,7 +282,6 @@ ohos_unittest("BmsBundlePermissionFalseTest") {
     "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
@@ -421,7 +418,6 @@ ohos_unittest("BmsBundlePermissionStartFullTest") {
     "${inner_api_path}/appexecfwk_base/src/bundle_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/bundle_user_info.cpp",
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
@@ -550,7 +546,6 @@ ohos_unittest("BmsBundlePermissionSyetemAppFalseTest") {
     "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
     "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
@@ -688,7 +683,6 @@ ohos_unittest("BmsBundlePermissionTokenTest") {
     "${inner_api_path}/appexecfwk_base/src/bundle_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/bundle_user_info.cpp",
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]

@@ -547,7 +547,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0900, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_1000, Function | SmallTest | Level0)
 {
-    InstalldHostImpl hostImpl;
+    InstalldService hostImpl;
     CreateDirParam createDirParam;
     createDirParam.createDirFlag = CreateDirFlag::CREATE_DIR_UNLOCKED;
     createDirParam.bundleName = BUNDLE_NAME13;

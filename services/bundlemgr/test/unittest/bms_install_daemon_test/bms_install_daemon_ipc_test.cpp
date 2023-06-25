@@ -18,7 +18,6 @@
 
 #include "ipc/file_stat.h"
 #include "parcel_macro.h"
-#include "installd/installd_host_impl.h"
 #include "ipc/installd_proxy.h"
 
 using namespace testing::ext;
@@ -42,7 +41,7 @@ public:
     void TearDown();
 
 private:
-    sptr<InstalldHostImpl> hostImpl_ = nullptr;
+    sptr<InstalldService> installdService = nullptr;
     sptr<InstalldProxy> installdProxy_ = nullptr;
 };
 
@@ -67,14 +66,14 @@ void BmsInstallDaemonIpcTest::TearDown()
 
 sptr<InstalldProxy> BmsInstallDaemonIpcTest::GetInstallProxy()
 {
-    if ((hostImpl_ != nullptr) && (installdProxy_ != nullptr)) {
+    if ((installdService != nullptr) && (installdProxy_ != nullptr)) {
         return installdProxy_;
     }
-    hostImpl_ = new (std::nothrow) InstalldHostImpl();
-    if (hostImpl_ == nullptr || hostImpl_->AsObject() == nullptr) {
+    installdService = new (std::nothrow) InstalldService();
+    if (installdService == nullptr || installdService->AsObject() == nullptr) {
         return nullptr;
     }
-    installdProxy_ = new (std::nothrow) InstalldProxy(hostImpl_->AsObject());
+    installdProxy_ = new (std::nothrow) InstalldProxy(installdService->AsObject());
     if (installdProxy_ == nullptr) {
         return nullptr;
     }

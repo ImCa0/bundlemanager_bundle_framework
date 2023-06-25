@@ -2277,11 +2277,11 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_4300, Function | SmallTest 
 /**
  * @tc.number: InstalldHostImpl_0100
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the CreateBundleDir of InstalldHostImpl
+ * @tc.desc: 1.Test the CreateBundleDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0100, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     auto ret = impl.CreateBundleDir("");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 }
@@ -2289,11 +2289,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0100, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0200
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the ExtractModuleFiles of InstalldHostImpl
+ * @tc.desc: 1.Test the ExtractModuleFiles of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0200, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     auto ret = impl.ExtractModuleFiles("", "", TEST_STRING, TEST_STRING);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 
@@ -2310,11 +2310,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0200, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0300
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the RenameModuleDir of InstalldHostImpl
+ * @tc.desc: 1.Test the RenameModuleDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0300, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     auto ret = impl.RenameModuleDir("", "");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 
@@ -2334,11 +2334,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0300, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0400
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the CreateBundleDataDir of InstalldHostImpl
+ * @tc.desc: 1.Test the CreateBundleDataDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0400, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     CreateDirParam createDirParam;
     createDirParam.bundleName = "";
     createDirParam.userId = INVAILD_CODE;
@@ -2362,11 +2362,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0400, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0500
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the RemoveBundleDataDir of InstalldHostImpl
+ * @tc.desc: 1.Test the RemoveBundleDataDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0500, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
 
     auto ret = impl.RemoveBundleDataDir("", USERID);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -2384,11 +2384,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0500, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0600
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the RemoveModuleDataDir of InstalldHostImpl
+ * @tc.desc: 1.Test the RemoveModuleDataDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0600, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     auto ret = impl.RemoveModuleDataDir(TEST_STRING, INVAILD_CODE);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 
@@ -2405,11 +2405,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0600, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0700
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the GetBundleCachePath of InstalldHostImpl
+ * @tc.desc: 1.Test the GetBundleCachePath of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0700, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     std::vector<std::string> vec;
     auto ret = impl.GetBundleCachePath(TEST_STRING, vec);
     EXPECT_EQ(ret, ERR_OK);
@@ -2421,11 +2421,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0700, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0800
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the Mkdir of InstalldHostImpl
+ * @tc.desc: 1.Test the Mkdir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0800, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     auto ret = impl.Mkdir("", ZERO_CODE, ZERO_CODE, ZERO_CODE);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 }
@@ -2433,11 +2433,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0800, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_0900
  * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the ExtractFiles of InstalldHostImpl
+ * @tc.desc: 1.Test the ExtractFiles of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_0900, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
 
     ExtractParam extractParam;
     auto ret = impl.ExtractFiles(extractParam);
@@ -2500,11 +2500,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1200, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_1300
  * @tc.name: test Install
- * @tc.desc: 1.Test the RemoveDir of InstalldHostImpl
+ * @tc.desc: 1.Test the RemoveDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1300, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     ErrCode ret = impl.RemoveDir("");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 }
@@ -2512,11 +2512,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1300, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_1400
  * @tc.name: test Install
- * @tc.desc: 1.Test the CleanBundleDataDir of InstalldHostImpl
+ * @tc.desc: 1.Test the CleanBundleDataDir of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1400, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     ErrCode ret = impl.CleanBundleDataDir("");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 }
@@ -2524,11 +2524,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1400, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_1500
  * @tc.name: test Install
- * @tc.desc: 1.Test the GetBundleStats of InstalldHostImpl
+ * @tc.desc: 1.Test the GetBundleStats of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1500, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     std::vector<int64_t> bundleStats;
     ErrCode ret = impl.GetBundleStats("", USERID, bundleStats);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -2537,11 +2537,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1500, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_1600
  * @tc.name: test Install
- * @tc.desc: 1.Test the GetBundleStats of InstalldHostImpl
+ * @tc.desc: 1.Test the GetBundleStats of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1600, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     std::vector<std::string> paths;
     ErrCode ret = impl.ScanDir(
         "", ScanMode::SUB_FILE_ALL, ResultMode::ABSOLUTE_PATH, paths);
@@ -2555,11 +2555,11 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1600, Function | SmallTest | L
 /**
  * @tc.number: InstalldHostImpl_1700
  * @tc.name: test Install
- * @tc.desc: 1.Test the CopyFile of InstalldHostImpl
+ * @tc.desc: 1.Test the CopyFile of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1700, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     std::vector<std::string> paths;
     ErrCode ret = impl.CopyFile("", "");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_COPY_FILE_FAILED);
@@ -3824,11 +3824,11 @@ HWTEST_F(BmsBundleInstallerTest, CheckDependency_0200, Function | SmallTest | Le
 /**
  * @tc.number: GetNativeLibraryFileNames_0001
  * @tc.name: test GetNativeLibraryFileNames
- * @tc.desc: 1.Test the GetNativeLibraryFileNames of InstalldHostImpl
+ * @tc.desc: 1.Test the GetNativeLibraryFileNames of InstalldService
 */
 HWTEST_F(BmsBundleInstallerTest, GetNativeLibraryFileNames_0001, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     std::vector<std::string> fileNames;
     auto ret = impl.GetNativeLibraryFileNames("", "", fileNames);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -4501,7 +4501,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckAppLabel_0050, Function | SmallTest | Leve
 */
 HWTEST_F(BmsBundleInstallerTest, ExecuteAOT_0100, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     AOTArgs aotArgs;
     auto ret = impl.ExecuteAOT(aotArgs);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -4514,7 +4514,7 @@ HWTEST_F(BmsBundleInstallerTest, ExecuteAOT_0100, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsBundleInstallerTest, SetDirApl_0100, Function | SmallTest | Level0)
 {
-    InstalldHostImpl impl;
+    InstalldService impl;
     bool isPreInstallApp = false;
     bool debug = false;
     auto ret = impl.SetDirApl("", BUNDLE_NAME, "", isPreInstallApp, debug);
