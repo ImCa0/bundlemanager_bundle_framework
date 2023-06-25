@@ -96,6 +96,8 @@ public:
      */
     virtual void UpdateInstallerState(const InstallerState state) override;
 
+    virtual void UpdateAppInstallControlled(int32_t userId) override;
+
 private:
     /**
      * @brief Get all exist common userId.

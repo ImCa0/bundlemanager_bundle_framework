@@ -17,6 +17,7 @@
 
 #include <cinttypes>
 
+#include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 
@@ -52,6 +53,8 @@ void BundleInstaller::Install(const std::string &bundleFilePath, const InstallPa
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, "");
     }
+    // app install control feature which will not influence the installation flow
+    UpdateAppInstallControlled(installParam.userId);
 }
 
 void BundleInstaller::Recover(const std::string &bundleName, const InstallParam &installParam)
@@ -92,6 +95,8 @@ void BundleInstaller::Install(const std::vector<std::string> &bundleFilePaths, c
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, "");
     }
+    // app install control feature which will not influence the installation flow
+    UpdateAppInstallControlled(installParam.userId);
 }
 
 void BundleInstaller::InstallByBundleName(const std::string &bundleName, const InstallParam &installParam)
@@ -202,6 +207,23 @@ std::set<int32_t> BundleInstaller::GetExistsCommonUserIds()
         }
     }
     return userIds;
+}
+
+void BundleInstaller::UpdateAppInstallControlled(int32_t userId)
+{
+    if (userId == Constants::ALL_USERID) {
+        for (const auto &innerUserId : GetExistsCommonUserIds()) {
+            BaseBundleInstaller::UpdateAppInstallControlled(innerUserId);
+        }
+    } else if (userId == Constants::UNSPECIFIED_USERID) {
+        int32_t innerUserId = AccountHelper::GetCurrentActiveUserId();
+        if (innerUserId == Constants::INVALID_USERID) {
+            innerUserId = Constants::START_USERID;
+        }
+        BaseBundleInstaller::UpdateAppInstallControlled(innerUserId);
+    } else {
+        BaseBundleInstaller::UpdateAppInstallControlled(userId);
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
