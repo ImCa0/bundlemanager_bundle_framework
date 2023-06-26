@@ -206,7 +206,7 @@ void BmsBundleManagerTest::TearDownTestCase()
 void BmsBundleManagerTest::SetUp()
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -276,7 +276,7 @@ void BmsBundleManagerTest::ResetConnectAbilityMgr()
 void BmsBundleManagerTest::StopInstalldService() const
 {
     if (installdService_->IsServiceReady()) {
-        installdService_->Stop();
+        installdService_->OnStop();;
         InstalldClient::GetInstance()->ResetInstalldProxy();
     }
 }

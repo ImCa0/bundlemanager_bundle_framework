@@ -148,7 +148,7 @@ const std::shared_ptr<BundleDataMgr> BmsBundleResourceManagerTest::GetBundleData
 void BmsBundleResourceManagerTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

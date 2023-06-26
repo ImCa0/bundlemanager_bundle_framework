@@ -69,7 +69,7 @@ const std::vector<std::string> BUNDLE_DATA_DIR = {
 const int32_t INSTALLD_ID = 511;
 }
 
-REGISTER_SYSTEM_ABILITY_BY_ID(InstalldService, 511, true);
+REGISTER_SYSTEM_ABILITY_BY_ID(InstalldService, INSTALLD_ID, true);
 
 InstalldService::InstalldService(int32_t saId, bool runOnCreate) : SystemAbility(saId, runOnCreate)
 {

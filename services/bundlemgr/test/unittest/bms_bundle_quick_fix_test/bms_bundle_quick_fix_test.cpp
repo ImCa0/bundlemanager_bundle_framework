@@ -293,7 +293,7 @@ void BmsBundleQuickFixTest::UninstallBundleInfo(const std::string bundleName)
 void BmsBundleQuickFixTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

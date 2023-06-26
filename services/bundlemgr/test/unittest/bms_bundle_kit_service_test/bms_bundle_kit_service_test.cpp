@@ -326,7 +326,7 @@ void BmsBundleKitServiceTest::SetUp()
         .uid = Constants::INVALID_UID,
     };
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -986,7 +986,7 @@ void BmsBundleKitServiceTest::CheckInstalledApplicationInfos(
 void BmsBundleKitServiceTest::CreateFileDir() const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
 
     if (access(TEST_FILE_DIR.c_str(), F_OK) != 0) {
@@ -1002,7 +1002,7 @@ void BmsBundleKitServiceTest::CreateFileDir() const
 
 void BmsBundleKitServiceTest::CleanFileDir() const
 {
-    service_->Stop();
+    service_->OnStop();;
     InstalldClient::GetInstance()->ResetInstalldProxy();
 
     OHOS::ForceRemoveDirectory(BUNDLE_DATA_DIR);

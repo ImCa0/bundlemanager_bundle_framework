@@ -166,7 +166,7 @@ ErrCode BmsBundleDependenciesTest::UnInstallBundle(const std::string &bundleName
 void BmsBundleDependenciesTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

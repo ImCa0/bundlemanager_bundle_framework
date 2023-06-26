@@ -19,6 +19,7 @@
 #include "ipc/file_stat.h"
 #include "parcel_macro.h"
 #include "ipc/installd_proxy.h"
+#include "installd/installd_service.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;

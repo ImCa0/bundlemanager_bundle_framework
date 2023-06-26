@@ -107,7 +107,7 @@ void BmsBundleGetWindowPropertiesTest::TearDownTestCase()
 void BmsBundleGetWindowPropertiesTest::SetUp()
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();

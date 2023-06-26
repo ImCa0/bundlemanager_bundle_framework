@@ -171,7 +171,7 @@ ErrCode BmsBundleCrowdtestingTest::UnInstallBundle(const std::string &bundleName
 void BmsBundleCrowdtestingTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

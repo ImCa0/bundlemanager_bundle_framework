@@ -130,7 +130,7 @@ ErrCode BmsBundlePermissionDefListTest::UnInstallBundle(const std::string &bundl
 void BmsBundlePermissionDefListTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

@@ -188,7 +188,7 @@ ErrCode BmsBundleAppProvisionInfoTest::UninstallSharedBundle(const std::string &
 void BmsBundleAppProvisionInfoTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

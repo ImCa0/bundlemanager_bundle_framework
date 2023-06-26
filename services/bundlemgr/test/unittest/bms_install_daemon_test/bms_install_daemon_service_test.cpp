@@ -18,6 +18,7 @@
 
 #include "ipc/file_stat.h"
 #include "installd/installd_operator.h"
+#include "installd/installd_service.h"
 #include "ipc/installd_proxy.h"
 
 using namespace testing::ext;
@@ -296,7 +297,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_1400, Function | Sma
     auto hostImpl = GetInstalldHostImpl();
     EXPECT_NE(hostImpl, nullptr);
 
-    auto ret = hostImpl->CopyFile(TEST_STRING, TEST_STRING);
+    auto ret = hostImpl->CopyFile(TEST_STRING, TEST_STRING, "");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 

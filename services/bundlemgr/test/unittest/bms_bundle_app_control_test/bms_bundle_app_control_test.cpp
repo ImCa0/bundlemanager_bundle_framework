@@ -196,7 +196,7 @@ ErrCode BmsBundleAppControlTest::UnInstallBundle(const std::string &bundleName) 
 void BmsBundleAppControlTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 
@@ -1157,7 +1157,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_2900, Function | Sma
     appControlManager->appJumpInterceptorManagerDb_ = nullptr;
     ErrCode res = appControlManager->AddAppJumpControlRule(controlRules, USERID);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
-    
+
     appControlManager->appJumpInterceptorManagerDb_ = std::make_shared<AppJumpInterceptorManagerRdb>();
     res = appControlManager->AddAppJumpControlRule(controlRules, USERID);
     EXPECT_EQ(res, ERR_OK);
@@ -1176,7 +1176,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_3000, Function | Sma
     appControlManager->appJumpInterceptorManagerDb_ = nullptr;
     ErrCode res = appControlManager->DeleteAppJumpControlRule(controlRules, USERID);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
-        
+
     appControlManager->appJumpInterceptorManagerDb_ = std::make_shared<AppJumpInterceptorManagerRdb>();
     res = appControlManager->DeleteAppJumpControlRule(controlRules, USERID);
     EXPECT_EQ(res, ERR_OK);
@@ -1194,7 +1194,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_3100, Function | Sma
     appControlManager->appJumpInterceptorManagerDb_ = nullptr;
     ErrCode res = appControlManager->DeleteRuleByCallerBundleName(CALLER_BUNDLE_NAME, USERID);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
-        
+
     appControlManager->appJumpInterceptorManagerDb_ = std::make_shared<AppJumpInterceptorManagerRdb>();
     res = appControlManager->DeleteRuleByCallerBundleName(CALLER_BUNDLE_NAME, USERID);
     EXPECT_EQ(res, ERR_OK);
@@ -1214,7 +1214,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_3200, Function | Sma
     ErrCode res = appControlManager->GetAppJumpControlRule(
         CALLER_BUNDLE_NAME, TARGET_BUNDLE_NAME, USERID, controlRule);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
-        
+
     appControlManager->appJumpInterceptorManagerDb_ = std::make_shared<AppJumpInterceptorManagerRdb>();
     res = appControlManager->GetAppJumpControlRule(CALLER_BUNDLE_NAME, TARGET_BUNDLE_NAME, USERID, controlRule);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_SET_JUMP_INTERCPTOR);

@@ -171,7 +171,7 @@ ErrCode BmsBundleAccessTokenIdTest::UnInstallBundle(const std::string &bundleNam
 void BmsBundleAccessTokenIdTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

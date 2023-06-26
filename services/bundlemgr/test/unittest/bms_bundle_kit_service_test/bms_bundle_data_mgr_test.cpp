@@ -278,7 +278,7 @@ void BmsBundleDataMgrTest::SetUp()
         .uid = Constants::INVALID_UID,
     };
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -796,7 +796,7 @@ HWTEST_F(BmsBundleDataMgrTest, ExplicitQueryAbilityInfoV9_0200, Function | Small
         want, GET_ABILITY_INFO_DEFAULT, USERID, abilityInfo, appIndex);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
     GetBundleDataMgr()->multiUserIdsSet_.clear();
-    
+
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -1014,7 +1014,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetApplicationInfos_0100, Function | SmallTest | 
 HWTEST_F(BmsBundleDataMgrTest, GetApplicationInfos_0200, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    
+
     std::vector<ApplicationInfo> abilityInfo;
     InnerBundleInfo innerBundleInfo;
     ApplicationInfo applicationInfo;

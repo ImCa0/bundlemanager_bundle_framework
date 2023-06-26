@@ -30,6 +30,7 @@
 #include "app_control_manager_host_impl.h"
 #include "app_control_constants.h"
 #endif
+#include "base_extractor.h"
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
@@ -43,6 +44,7 @@
 #include "system_bundle_installer.h"
 #include "want.h"
 #include "file_ex.h"
+#include "zip_file.h"
 
 using namespace testing::ext;
 using namespace std::chrono_literals;
@@ -238,7 +240,7 @@ void BmsBundleInstallerTest::TearDownTestCase()
 void BmsBundleInstallerTest::SetUp()
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -296,7 +298,7 @@ void BmsBundleInstallerTest::ResetDataMgr()
 void BmsBundleInstallerTest::StopInstalldService() const
 {
     if (installdService_->IsServiceReady()) {
-        installdService_->Stop();
+        installdService_->OnStop();;
         InstalldClient::GetInstance()->ResetInstalldProxy();
     }
 }
@@ -2561,7 +2563,7 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1700, Function | SmallTest | L
 {
     InstalldService impl;
     std::vector<std::string> paths;
-    ErrCode ret = impl.CopyFile("", "");
+    ErrCode ret = impl.CopyFile("", "", "");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_COPY_FILE_FAILED);
 }
 
