@@ -139,7 +139,7 @@ struct HapModuleInfo : public Parcelable {
     ModuleType moduleType = ModuleType::UNKNOWN;
     std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<Metadata> metadata;
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyData> proxyData;
     int32_t upgradeFlag = 0;
     CompileMode compileMode = CompileMode::JS_BUNDLE;
     std::string moduleSourceDir;

@@ -4914,8 +4914,8 @@ HWTEST_F(BmsBundleManagerTest, GetUidByDebugBundleName_0100, Function | SmallTes
 HWTEST_F(BmsBundleManagerTest, GetProxyDataInfos_0100, Function | SmallTest | Level1)
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = hostImpl->GetProxyDataInfos(INVALID_BUNDLE, MODULE_NAME, proxyDatas, Constants::INVALID_USERID);
+    std::vector<ProxyData> proxyData;
+    ErrCode ret = hostImpl->GetProxyDataInfos(INVALID_BUNDLE, MODULE_NAME, proxyData, Constants::INVALID_USERID);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 }
 
@@ -4927,12 +4927,12 @@ HWTEST_F(BmsBundleManagerTest, GetProxyDataInfos_0100, Function | SmallTest | Le
 HWTEST_F(BmsBundleManagerTest, GetProxyDataInfos_0200, Function | SmallTest | Level1)
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyData> proxyData;
 
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
 
-    ErrCode ret = hostImpl->GetProxyDataInfos(BUNDLE_NAME, MODULE_NAME, proxyDatas, USERID);
+    ErrCode ret = hostImpl->GetProxyDataInfos(BUNDLE_NAME, MODULE_NAME, proxyData, USERID);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
 
@@ -4948,8 +4948,8 @@ HWTEST_F(BmsBundleManagerTest, GetProxyDataInfos_0300, Function | SmallTest | Le
     EXPECT_EQ(installResult, ERR_OK);
 
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = hostImpl->GetProxyDataInfos(BUNDLE_BACKUP_NAME, MODULE_NAME, proxyDatas, USERID);
+    std::vector<ProxyData> proxyData;
+    ErrCode ret = hostImpl->GetProxyDataInfos(BUNDLE_BACKUP_NAME, MODULE_NAME, proxyData, USERID);
     EXPECT_EQ(ret, ERR_OK);
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
@@ -4962,8 +4962,8 @@ HWTEST_F(BmsBundleManagerTest, GetProxyDataInfos_0300, Function | SmallTest | Le
 HWTEST_F(BmsBundleManagerTest, GetAllProxyDataInfos_0100, Function | SmallTest | Level1)
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = hostImpl->GetAllProxyDataInfos(proxyDatas, Constants::INVALID_USERID);
+    std::vector<ProxyData> proxyData;
+    ErrCode ret = hostImpl->GetAllProxyDataInfos(proxyData, Constants::INVALID_USERID);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 }
 
@@ -4975,12 +4975,12 @@ HWTEST_F(BmsBundleManagerTest, GetAllProxyDataInfos_0100, Function | SmallTest |
 HWTEST_F(BmsBundleManagerTest, GetAllProxyDataInfos_0200, Function | SmallTest | Level1)
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyData> proxyData;
 
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
 
-    ErrCode ret = hostImpl->GetAllProxyDataInfos(proxyDatas, USERID);
+    ErrCode ret = hostImpl->GetAllProxyDataInfos(proxyData, USERID);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
 
@@ -4996,8 +4996,8 @@ HWTEST_F(BmsBundleManagerTest, GetAllProxyDataInfos_0300, Function | SmallTest |
     EXPECT_EQ(installResult, ERR_OK);
 
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = hostImpl->GetAllProxyDataInfos(proxyDatas, USERID);
+    std::vector<ProxyData> proxyData;
+    ErrCode ret = hostImpl->GetAllProxyDataInfos(proxyData, USERID);
     EXPECT_EQ(ret, ERR_OK);
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }

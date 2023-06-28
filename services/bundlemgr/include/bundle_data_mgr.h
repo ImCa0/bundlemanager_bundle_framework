@@ -809,9 +809,9 @@ public:
     ErrCode GetAdditionalInfo(const std::string &bundleName, std::string &additionalInfo);
 
     ErrCode GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName, int32_t userId,
-        std::vector<ProxyData> &proxyDatas) const;
+        std::vector<ProxyData> &proxyData) const;
 
-    ErrCode GetAllProxyDataInfos(int32_t userId, std::vector<ProxyData> &proxyDatas) const;
+    ErrCode GetAllProxyDataInfos(int32_t userId, std::vector<ProxyData> &proxyData) const;
 
     std::string GetBundleNameByAppId(const std::string &appId) const;
 

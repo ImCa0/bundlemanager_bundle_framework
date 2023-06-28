@@ -3359,7 +3359,7 @@ ErrCode BundleMgrProxy::GetSharedDependencies(const std::string &bundleName, con
 }
 
 ErrCode BundleMgrProxy::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
-    std::vector<ProxyData> &proxyDatas, int32_t userId)
+    std::vector<ProxyData> &proxyData, int32_t userId)
 {
     APP_LOGD("begin to GetProxyDataInfos");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -3385,16 +3385,16 @@ ErrCode BundleMgrProxy::GetProxyDataInfos(const std::string &bundleName, const s
         APP_LOGE("fail to GetProxyDataInfos due to write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    return GetParcelableInfosWithErrCode<ProxyData>(BundleMgrInterfaceCode::GET_PROXY_DATA_INFOS, data, proxyDatas);
+    return GetParcelableInfosWithErrCode<ProxyData>(BundleMgrInterfaceCode::GET_PROXY_DATA_INFOS, data, proxyData);
 }
 
-ErrCode BundleMgrProxy::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas, int32_t userId)
+ErrCode BundleMgrProxy::GetAllProxyDataInfos(std::vector<ProxyData> &proxyData, int32_t userId)
 {
-    APP_LOGD("begin to GetAllProxyDatas");
+    APP_LOGD("begin to GetAllproxyData");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetAllProxyDatas due to write InterfaceToken fail");
+        APP_LOGE("fail to GetAllproxyData due to write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -3402,7 +3402,7 @@ ErrCode BundleMgrProxy::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas,
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return GetParcelableInfosWithErrCode<ProxyData>(
-        BundleMgrInterfaceCode::GET_ALL_PROXY_DATA_INFOS, data, proxyDatas);
+        BundleMgrInterfaceCode::GET_ALL_PROXY_DATA_INFOS, data, proxyData);
 }
 
 ErrCode BundleMgrProxy::GetSpecifiedDistributionType(const std::string &bundleName,
