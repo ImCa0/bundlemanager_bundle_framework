@@ -2644,14 +2644,14 @@ ErrCode BundleMgrHost::HandleGetProxyDataInfos(MessageParcel &data, MessageParce
     std::string bundleName = data.ReadString();
     std::string moduleName = data.ReadString();
     int32_t userId = data.ReadInt32();
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = GetProxyDataInfos(bundleName, moduleName, proxyDatas, userId);
+    std::vector<ProxyData> proxyData;
+    ErrCode ret = GetProxyDataInfos(bundleName, moduleName, proxyData, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleGetProxyDataInfos write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if ((ret == ERR_OK) && !WriteParcelableVector(proxyDatas, reply)) {
-        APP_LOGE("write proxyDatas failed");
+    if ((ret == ERR_OK) && !WriteParcelableVector(proxyData, reply)) {
+        APP_LOGE("write proxyData failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -2660,15 +2660,15 @@ ErrCode BundleMgrHost::HandleGetProxyDataInfos(MessageParcel &data, MessageParce
 ErrCode BundleMgrHost::HandleGetAllProxyDataInfos(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyData> proxyData;
     int32_t userId = data.ReadInt32();
-    ErrCode ret = GetAllProxyDataInfos(proxyDatas, userId);
+    ErrCode ret = GetAllProxyDataInfos(proxyData, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleGetProxyDataInfos write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if ((ret == ERR_OK) && !WriteParcelableVector(proxyDatas, reply)) {
-        APP_LOGE("write proxyDatas failed");
+    if ((ret == ERR_OK) && !WriteParcelableVector(proxyData, reply)) {
+        APP_LOGE("write proxyData failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

@@ -4740,7 +4740,7 @@ bool BundleDataMgr::IsPreInstallApp(const std::string &bundleName)
 }
 
 ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
-    int userId, std::vector<ProxyData> &proxyDatas) const
+    int userId, std::vector<ProxyData> &proxyData) const
 {
     InnerBundleInfo info;
     auto ret = GetInnerBundleInfoWithBundleFlagsV9(
@@ -4749,10 +4749,10 @@ ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const st
         APP_LOGE("GetProxyData failed for GetInnerBundleInfo failed");
         return ret;
     }
-    return info.GetProxyDataInfos(moduleName, proxyDatas);
+    return info.GetProxyDataInfos(moduleName, proxyData);
 }
 
-ErrCode BundleDataMgr::GetAllProxyDataInfos(int userId, std::vector<ProxyData> &proxyDatas) const
+ErrCode BundleDataMgr::GetAllProxyDataInfos(int userId, std::vector<ProxyData> &proxyData) const
 {
     std::vector<BundleInfo> bundleInfos;
     auto ret = GetBundleInfosV9(
@@ -4763,8 +4763,8 @@ ErrCode BundleDataMgr::GetAllProxyDataInfos(int userId, std::vector<ProxyData> &
     }
     for (const auto &bundleInfo : bundleInfos) {
         for (const auto &hapModuleInfo : bundleInfo.hapModuleInfos) {
-            proxyDatas.insert(
-                proxyDatas.end(), hapModuleInfo.proxyDatas.begin(), hapModuleInfo.proxyDatas.end());
+            proxyData.insert(
+                proxyData.end(), hapModuleInfo.proxyData.begin(), hapModuleInfo.proxyData.end());
         }
     }
     return ERR_OK;

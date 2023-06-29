@@ -1236,7 +1236,7 @@ bool CheckPermissionLevel(const std::string &permissionName)
     return true;
 }
 
-ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundleInfo) const
+ErrCode BundleInstallChecker::CheckproxyData(const InnerBundleInfo &innerBundleInfo) const
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     auto moduleInfos = innerBundleInfo.GetInnerModuleInfos();
@@ -1244,7 +1244,7 @@ ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundle
         return ERR_OK;
     }
     for (const auto &moduleInfo : moduleInfos) {
-        for (const auto &proxyData : moduleInfo.second.proxyDatas) {
+        for (const auto &proxyData : moduleInfo.second.proxyData) {
             auto name = GetBundleNameFromUri(proxyData.uri);
             if (bundleName != name) {
                 APP_LOGE("bundleName from uri %{public}s different from origin bundleName %{public}s",

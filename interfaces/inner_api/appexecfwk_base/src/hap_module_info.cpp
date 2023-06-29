@@ -71,7 +71,7 @@ const std::string HAP_MODULE_INFO_ATOMIC_SERVICE_MODULE_TYPE = "atomicServiceMod
 const std::string HAP_MODULE_INFO_PRELOADS = "preloads";
 const std::string PRELOAD_ITEM_MODULE_NAME = "moduleName";
 const std::string HAP_MODULE_INFO_VERSION_CODE = "versionCode";
-const std::string HAP_MODULE_INFO_PROXY_DATAS = "proxyDatas";
+const std::string HAP_MODULE_INFO_PROXY_DATA = "proxyData";
 const std::string PROXY_DATA_URI = "uri";
 const std::string PROXY_DATA_REQUIRED_READ_PERMISSION = "requiredReadPermission";
 const std::string PROXY_DATA_REQUIRED_WRITE_PERMISSION = "requiredWritePermission";
@@ -426,16 +426,16 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
         }
         preloads.emplace_back(*preload);
     }
-    int32_t proxyDatasSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyDatasSize);
-    CONTAINER_SECURITY_VERIFY(parcel, proxyDatasSize, &proxyDatas);
-    for (int32_t i = 0; i < proxyDatasSize; ++i) {
+    int32_t proxyDataSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyDataSize);
+    CONTAINER_SECURITY_VERIFY(parcel, proxyDataSize, &proxyData);
+    for (int32_t i = 0; i < proxyDataSize; ++i) {
         std::unique_ptr<ProxyData> proxyData(parcel.ReadParcelable<ProxyData>());
         if (!proxyData) {
             APP_LOGE("ReadParcelable<ProxyData> failed");
             return false;
         }
-        proxyDatas.emplace_back(*proxyData);
+        proxyData.emplace_back(*proxyData);
     }
     buildHash = Str16ToStr8(parcel.ReadString16());
     isolationMode = static_cast<IsolationMode>(parcel.ReadInt32());
@@ -548,8 +548,8 @@ bool HapModuleInfo::Marshalling(Parcel &parcel) const
     for (auto &item : preloads) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
     }
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyDatas.size());
-    for (auto &item : proxyDatas) {
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyData.size());
+    for (auto &item : proxyData) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(buildHash));
@@ -612,7 +612,7 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
         {HAP_OVERLAY_MODULE_INFO, hapModuleInfo.overlayModuleInfos},
         {HAP_MODULE_INFO_ATOMIC_SERVICE_MODULE_TYPE, hapModuleInfo.atomicServiceModuleType},
         {HAP_MODULE_INFO_PRELOADS, hapModuleInfo.preloads},
-        {HAP_MODULE_INFO_PROXY_DATAS, hapModuleInfo.proxyDatas},
+        {HAP_MODULE_INFO_PROXY_DATA, hapModuleInfo.proxyData},
         {HAP_MODULE_INFO_BUILD_HASH, hapModuleInfo.buildHash},
         {HAP_MODULE_INFO_ISOLATION_MODE, hapModuleInfo.isolationMode},
         {HAP_MODULE_INFO_AOT_COMPILE_STATUS, hapModuleInfo.aotCompileStatus},
@@ -995,8 +995,8 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         ArrayType::OBJECT);
     GetValueIfFindKey<std::vector<ProxyData>>(jsonObject,
         jsonObjectEnd,
-        HAP_MODULE_INFO_PROXY_DATAS,
-        hapModuleInfo.proxyDatas,
+        HAP_MODULE_INFO_PROXY_DATA,
+        hapModuleInfo.proxyData,
         JsonType::ARRAY,
         false,
         parseResult,

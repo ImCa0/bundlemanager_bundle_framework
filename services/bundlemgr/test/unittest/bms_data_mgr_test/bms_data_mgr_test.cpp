@@ -1679,9 +1679,9 @@ HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0001, Function | SmallTest | Level0)
     InnerModuleInfo innerModuleInfo;
     innerModuleInfo.moduleName = MODULE_NAME;
     innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyData> proxyData;
 
-    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
+    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyData);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -1693,8 +1693,8 @@ HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0001, Function | SmallTest | Level0)
 HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0002, Function | SmallTest | Level0)
 {
     InnerBundleInfo innerBundleInfo;
-    std::vector<ProxyData> proxyDatas;
-    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
+    std::vector<ProxyData> proxyData;
+    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyData);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -1710,9 +1710,9 @@ HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0003, Function | SmallTest | Level0)
     InnerModuleInfo innerModuleInfo;
     innerModuleInfo.moduleName = MODULE_NAME;
     innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyData> proxyData;
 
-    auto res = innerBundleInfo.GetProxyDataInfos(BUNDLE_NAME, proxyDatas);
+    auto res = innerBundleInfo.GetProxyDataInfos(BUNDLE_NAME, proxyData);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
 }
 

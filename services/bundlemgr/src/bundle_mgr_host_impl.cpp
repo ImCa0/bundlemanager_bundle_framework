@@ -2662,7 +2662,7 @@ bool BundleMgrHostImpl::IsPreInstallApp(const std::string &bundleName)
 }
 
 ErrCode BundleMgrHostImpl::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
-    std::vector<ProxyData> &proxyDatas, int32_t userId)
+    std::vector<ProxyData> &proxyData, int32_t userId)
 {
     if (!BundlePermissionMgr::IsNativeTokenType()) {
         APP_LOGE("verify token type failed");
@@ -2673,10 +2673,10 @@ ErrCode BundleMgrHostImpl::GetProxyDataInfos(const std::string &bundleName, cons
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    return dataMgr->GetProxyDataInfos(bundleName, moduleName, userId, proxyDatas);
+    return dataMgr->GetProxyDataInfos(bundleName, moduleName, userId, proxyData);
 }
 
-ErrCode BundleMgrHostImpl::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas, int32_t userId)
+ErrCode BundleMgrHostImpl::GetAllProxyDataInfos(std::vector<ProxyData> &proxyData, int32_t userId)
 {
     if (!BundlePermissionMgr::IsNativeTokenType()) {
         APP_LOGE("verify token type failed");
@@ -2687,7 +2687,7 @@ ErrCode BundleMgrHostImpl::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDat
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    return dataMgr->GetAllProxyDataInfos(userId, proxyDatas);
+    return dataMgr->GetAllProxyDataInfos(userId, proxyData);
 }
 
 ErrCode BundleMgrHostImpl::GetSpecifiedDistributionType(const std::string &bundleName,

@@ -268,8 +268,8 @@ HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1200, Functi
  */
 HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1300, Function | SmallTest | Level0)
 {
-    std::vector<ProxyData> proxyDatas;
-    auto ret = bundleMgrHostImpl_->GetProxyDataInfos("", "", proxyDatas);
+    std::vector<ProxyData> proxyData;
+    auto ret = bundleMgrHostImpl_->GetProxyDataInfos("", "", proxyData);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 
@@ -281,8 +281,8 @@ HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1300, Functi
  */
 HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1400, Function | SmallTest | Level0)
 {
-    std::vector<ProxyData> proxyDatas;
-    auto ret = bundleMgrHostImpl_->GetAllProxyDataInfos(proxyDatas);
+    std::vector<ProxyData> proxyData;
+    auto ret = bundleMgrHostImpl_->GetAllProxyDataInfos(proxyData);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 

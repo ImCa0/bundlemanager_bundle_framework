@@ -48,7 +48,7 @@ const std::string TEST_PATH = "//com.example.test/";
 const std::string MODULE_PACKAGE = "com.example.test";
 const std::string MODULE_PATH = "test_tmp";
 const std::string ENTRY = "entry";
-const std::string PROXY_DATAS = "2";
+const std::string PROXY_DATA = "2";
 const int32_t PRIORITY_ONE = 1;
 const int32_t PRIORITY_TWO = 2;
 }  // namespace
@@ -1444,16 +1444,16 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabelInfo_0011, Function | SmallTe
 }
 
 /**
- * @tc.number: CheckProxyDatas_0001
- * @tc.name: test the start function of CheckProxyDatas
- * @tc.desc: 1. test CheckProxyDatas
+ * @tc.number: CheckproxyData_0001
+ * @tc.name: test the start function of CheckproxyData
+ * @tc.desc: 1. test CheckproxyData
 */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0001, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckproxyData_0001, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     InnerBundleInfo innerBundleInfo;
     ApplicationInfo applicationInfo;
-    applicationInfo.bundleName = PROXY_DATAS;
+    applicationInfo.bundleName = PROXY_DATA;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
 
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
@@ -1461,19 +1461,19 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0001, Function | SmallTest
     innerModuleInfo.moduleName = ENTRY;
     ProxyData data;
     data.uri = "//";
-    innerModuleInfo.proxyDatas.push_back(data);
+    innerModuleInfo.proxyData.push_back(data);
     innerModuleInfos.try_emplace(ENTRY, innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
-    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    auto ret = installChecker.CheckproxyData(innerBundleInfo);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED);
 }
 
 /**
- * @tc.number: CheckProxyDatas_0001
- * @tc.name: test the start function of CheckProxyDatas
- * @tc.desc: 1. test CheckProxyDatas
+ * @tc.number: CheckproxyData_0001
+ * @tc.name: test the start function of CheckproxyData
+ * @tc.desc: 1. test CheckproxyData
 */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0002, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckproxyData_0002, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     InnerBundleInfo innerBundleInfo;
@@ -1482,21 +1482,21 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0002, Function | SmallTest
     innerModuleInfo.moduleName = "";
     innerModuleInfos.try_emplace("", innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
-    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    auto ret = installChecker.CheckproxyData(innerBundleInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
- * @tc.number: CheckProxyDatas_0001
- * @tc.name: test the start function of CheckProxyDatas
- * @tc.desc: 1. test CheckProxyDatas
+ * @tc.number: CheckproxyData_0001
+ * @tc.name: test the start function of CheckproxyData
+ * @tc.desc: 1. test CheckproxyData
 */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0003, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckproxyData_0003, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     InnerBundleInfo innerBundleInfo;
     ApplicationInfo applicationInfo;
-    applicationInfo.bundleName = PROXY_DATAS;
+    applicationInfo.bundleName = PROXY_DATA;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
 
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
@@ -1504,19 +1504,19 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0003, Function | SmallTest
     innerModuleInfo.moduleName = ENTRY;
     ProxyData data;
     data.uri = "//2/";
-    innerModuleInfo.proxyDatas.push_back(data);
+    innerModuleInfo.proxyData.push_back(data);
     innerModuleInfos.try_emplace(ENTRY, innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
-    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    auto ret = installChecker.CheckproxyData(innerBundleInfo);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_PERMISSION_FAILED);
 }
 
 /**
- * @tc.number: CheckProxyDatas_0004
- * @tc.name: test the start function of CheckProxyDatas
- * @tc.desc: 1. test CheckProxyDatas
+ * @tc.number: CheckproxyData_0004
+ * @tc.name: test the start function of CheckproxyData
+ * @tc.desc: 1. test CheckproxyData
 */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0004, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckproxyData_0004, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     InnerBundleInfo innerBundleInfo;
@@ -1524,22 +1524,22 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0004, Function | SmallTest
     InnerModuleInfo innerModuleInfo;
     ProxyData data;
     data.uri = MODULE_PATH;
-    innerModuleInfo.proxyDatas.emplace_back(data);
+    innerModuleInfo.proxyData.emplace_back(data);
     innerModuleInfos.try_emplace(HAP, innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
     ApplicationInfo applicationInfo;
     applicationInfo.bundleName = BUNDLE_NAME;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    auto ret = installChecker.CheckproxyData(innerBundleInfo);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED);
 }
 
 /**
- * @tc.number: CheckProxyDatas_0005
- * @tc.name: test the start function of CheckProxyDatas
- * @tc.desc: 1. test CheckProxyDatas
+ * @tc.number: CheckproxyData_0005
+ * @tc.name: test the start function of CheckproxyData
+ * @tc.desc: 1. test CheckproxyData
 */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0005, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckproxyData_0005, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     InnerBundleInfo innerBundleInfo;
@@ -1547,27 +1547,27 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0005, Function | SmallTest
     InnerModuleInfo innerModuleInfo;
     ProxyData data;
     data.uri = TEST_PATH;
-    innerModuleInfo.proxyDatas.emplace_back(data);
+    innerModuleInfo.proxyData.emplace_back(data);
     innerModuleInfos.try_emplace(HAP, innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
     ApplicationInfo applicationInfo;
     applicationInfo.isSystemApp = false;
     applicationInfo.bundleName = BUNDLE_NAME;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    auto ret = installChecker.CheckproxyData(innerBundleInfo);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_PERMISSION_FAILED);
 }
 
 /**
- * @tc.number: CheckProxyDatas_0006
- * @tc.name: test the start function of CheckProxyDatas
- * @tc.desc: 1. test CheckProxyDatas
+ * @tc.number: CheckproxyData_0006
+ * @tc.name: test the start function of CheckproxyData
+ * @tc.desc: 1. test CheckproxyData
 */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0006, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckproxyData_0006, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     InnerBundleInfo innerBundleInfo;
-    auto ret = installChecker.CheckProxyDatas(innerBundleInfo);
+    auto ret = installChecker.CheckproxyData(innerBundleInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -1598,7 +1598,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckDuplicateProxyData_0001, Function | S
     innerModuleInfo.moduleName = ENTRY;
     ProxyData data;
     data.uri = "//2/";
-    innerModuleInfo.proxyDatas.push_back(data);
+    innerModuleInfo.proxyData.push_back(data);
     innerModuleInfos.try_emplace(ENTRY, innerModuleInfo);
     newInfo.innerModuleInfos_ = innerModuleInfos;
     oldInfo.innerModuleInfos_ = innerModuleInfos;
