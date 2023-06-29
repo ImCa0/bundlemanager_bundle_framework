@@ -639,9 +639,9 @@ private:
 
     ErrCode HandleGetSharedDependencies(MessageParcel &data, MessageParcel &reply);
 
-    ErrCode HandleGetProxyDataInfos(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetProxyDataItemInfos(MessageParcel &data, MessageParcel &reply);
 
-    ErrCode HandleGetAllProxyDataInfos(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetAllProxyDataItemInfos(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetSpecifiedDistributionType(MessageParcel &data, MessageParcel &reply);
 

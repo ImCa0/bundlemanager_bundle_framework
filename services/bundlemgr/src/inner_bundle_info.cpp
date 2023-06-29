@@ -129,7 +129,7 @@ const std::string INNER_SHARED_MODULE_INFO = "innerSharedModuleInfos";
 const std::string MODULE_BUNDLE_TYPE = "bundleType";
 const std::string MODULE_VERSION_CODE = "versionCode";
 const std::string MODULE_VERSION_NAME = "versionName";
-const std::string MODULE_PROXY_DATAS = "proxyDatas";
+const std::string MODULE_PROXY_DATA = "proxyData";
 const std::string MODULE_BUILD_HASH = "buildHash";
 const std::string MODULE_ISOLATION_MODE = "isolationMode";
 const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
@@ -608,7 +608,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_BUNDLE_TYPE, info.bundleType},
         {MODULE_VERSION_CODE, info.versionCode},
         {MODULE_VERSION_NAME, info.versionName},
-        {MODULE_PROXY_DATAS, info.proxyDatas},
+        {MODULE_PROXY_DATA, info.proxyData},
         {MODULE_BUILD_HASH, info.buildHash},
         {MODULE_ISOLATION_MODE, info.isolationMode},
         {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
@@ -1109,10 +1109,10 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<ProxyData>>(jsonObject,
+    GetValueIfFindKey<std::vector<ProxyDataItem>>(jsonObject,
         jsonObjectEnd,
-        MODULE_PROXY_DATAS,
-        info.proxyDatas,
+        MODULE_PROXY_DATA,
+        info.proxyData,
         JsonType::ARRAY,
         false,
         parseResult,
@@ -1820,9 +1820,9 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
         PreloadItem preload(item);
         hapInfo.preloads.emplace_back(preload);
     }
-    for (const auto &item : it->second.proxyDatas) {
-        ProxyData proxyData(item);
-        hapInfo.proxyDatas.emplace_back(proxyData);
+    for (const auto &item : it->second.proxyData) {
+        ProxyDataItem proxyDataItem(item);
+        hapInfo.proxyData.emplace_back(proxyDataItem);
     }
     hapInfo.buildHash = it->second.buildHash;
     hapInfo.isolationMode = GetIsolationMode(it->second.isolationMode);
@@ -3845,34 +3845,34 @@ void InnerBundleInfo::DeleteHspModuleByVersion(int32_t versionCode)
     }
 }
 
-ErrCode InnerBundleInfo::GetProxyDataInfos(
-    const std::string &moduleName, std::vector<ProxyData> &proxyDatas) const
+ErrCode InnerBundleInfo::GetProxyDataItemInfos(
+    const std::string &moduleName, std::vector<ProxyDataItem> &proxyData) const
 {
     if (moduleName == Constants::EMPTY_STRING) {
-        GetAllProxyDataInfos(proxyDatas);
+        GetAllProxyDataItemInfos(proxyData);
         return ERR_OK;
     }
     auto moduleIt = std::find_if(innerModuleInfos_.begin(), innerModuleInfos_.end(), [&moduleName](const auto &info) {
         return info.second.moduleName == moduleName;
     });
     if (moduleIt != innerModuleInfos_.end()) {
-        proxyDatas.insert(
-            proxyDatas.end(), moduleIt->second.proxyDatas.begin(), moduleIt->second.proxyDatas.end());
+        proxyData.insert(
+            proxyData.end(), moduleIt->second.proxyData.begin(), moduleIt->second.proxyData.end());
     } else {
         APP_LOGE("moduleName %{public}s not found", moduleName.c_str());
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
-    if (proxyDatas.empty()) {
-        APP_LOGW("proxyDatas is empty");
+    if (proxyData.empty()) {
+        APP_LOGW("proxyData is empty");
     }
     return ERR_OK;
 }
 
-void InnerBundleInfo::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas) const
+void InnerBundleInfo::GetAllProxyDataItemInfos(std::vector<ProxyDataItem> &proxyData) const
 {
     for (const auto &innerModuleInfo : innerModuleInfos_) {
-        proxyDatas.insert(
-            proxyDatas.end(), innerModuleInfo.second.proxyDatas.begin(), innerModuleInfo.second.proxyDatas.end());
+        proxyData.insert(
+            proxyData.end(), innerModuleInfo.second.proxyData.begin(), innerModuleInfo.second.proxyData.end());
     }
 }
 

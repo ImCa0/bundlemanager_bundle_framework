@@ -87,9 +87,9 @@ constexpr const char* ERR_MSG_UNINSTALL_SHARED_LIBRARY =
     "The specified bundle is shared library";
 constexpr const char* ERR_MSG_DISALLOW_INSTALL =
     "Failed to install because enterprise device management disallow install";
-constexpr const char* ERR_MSG_WRONG_PROXY_DATA_URI =
+constexpr const char* ERR_MSG_WRONG_PROXY_DATA_ITEM_URI =
     "The uri in data proxy is wrong";
-constexpr const char* ERR_MSG_WRONG_PROXY_DATA_PERMISSION =
+constexpr const char* ERR_MSG_WRONG_PROXY_DATA_ITEM_PERMISSION =
     "The apl of required permission in non-system data proxy should be system_basic or system_core";
 constexpr const char* ERR_MSG_WRONG_MODE_ISOLATION =
     "Failed to install the HAP because the isolationMode configured is not supported";
@@ -145,8 +145,8 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_UNINSTALL_SHARE_APP_LIBRARY_IS_NOT_EXIST, ERROR_MSG_SHARE_APP_LIBRARY_IS_NOT_EXIST },
     { ERROR_UNINSTALL_BUNDLE_IS_SHARED_BUNDLE, ERR_MSG_UNINSTALL_SHARED_LIBRARY },
     { ERROR_DISALLOW_INSTALL, ERR_MSG_DISALLOW_INSTALL },
-    { ERROR_INSTALL_WRONG_DATA_PROXY_URI, ERR_MSG_WRONG_PROXY_DATA_URI },
-    { ERROR_INSTALL_WRONG_DATA_PROXY_PERMISSION, ERR_MSG_WRONG_PROXY_DATA_PERMISSION },
+    { ERROR_INSTALL_WRONG_DATA_PROXY_URI, ERR_MSG_WRONG_PROXY_DATA_ITEM_URI },
+    { ERROR_INSTALL_WRONG_DATA_PROXY_PERMISSION, ERR_MSG_WRONG_PROXY_DATA_ITEM_PERMISSION },
     { ERROR_INSTALL_WRONG_MODE_ISOLATION, ERR_MSG_WRONG_MODE_ISOLATION },
     { ERROR_DISALLOW_UNINSTALL, ERR_MSG_DISALLOW_UNINSTALL },
     { ERROR_INSTALL_ALREADY_EXIST, ERR_MSG_ALREADY_EXIST },

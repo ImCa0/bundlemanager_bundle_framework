@@ -77,7 +77,7 @@ struct Dependency : public Parcelable {
     static Dependency *Unmarshalling(Parcel &parcel);
 };
 
-struct ProxyData : public Parcelable {
+struct ProxyDataItem : public Parcelable {
     std::string uri;
     std::string requiredReadPermission;
     std::string requiredWritePermission;
@@ -85,7 +85,7 @@ struct ProxyData : public Parcelable {
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
-    static ProxyData *Unmarshalling(Parcel &parcel);
+    static ProxyDataItem *Unmarshalling(Parcel &parcel);
 };
 
 // configuration information about an module
@@ -139,7 +139,7 @@ struct HapModuleInfo : public Parcelable {
     ModuleType moduleType = ModuleType::UNKNOWN;
     std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<Metadata> metadata;
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyDataItem> proxyData;
     int32_t upgradeFlag = 0;
     CompileMode compileMode = CompileMode::JS_BUNDLE;
     std::string moduleSourceDir;

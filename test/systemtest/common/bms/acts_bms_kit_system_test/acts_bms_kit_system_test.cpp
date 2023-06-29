@@ -7919,46 +7919,46 @@ HWTEST_F(ActsBmsKitSystemTest, GetAdditionalInfo_0001, Function | SmallTest | Le
 }
 
 /**
- * @tc.number: GetAllProxyDataInfos_0100
- * @tc.name: test GetAllProxyDataInfos proxy
+ * @tc.number: GetAllProxyDataItemInfos_0100
+ * @tc.name: test GetAllProxyDataItemInfos proxy
  * @tc.desc: 1.system run normally
  */
-HWTEST_F(ActsBmsKitSystemTest, GetAllProxyDataInfos_0100, Function | SmallTest | Level1)
+HWTEST_F(ActsBmsKitSystemTest, GetAllProxyDataItemInfos_0100, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = bundleMgrProxy->GetAllProxyDataInfos(proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    ErrCode ret = bundleMgrProxy->GetAllProxyDataItemInfos(proxyData);
     EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
- * @tc.number: GetProxyDataInfos_0100
- * @tc.name: test GetProxyDataInfos proxy
+ * @tc.number: GetProxyDataItemInfos_0100
+ * @tc.name: test GetProxyDataItemInfos proxy
  * @tc.desc: 1.system run normally
  */
-HWTEST_F(ActsBmsKitSystemTest, GetProxyDataInfos_0100, Function | SmallTest | Level1)
+HWTEST_F(ActsBmsKitSystemTest, GetProxyDataItemInfos_0100, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = bundleMgrProxy->GetProxyDataInfos(
-        BASE_BUNDLE_NAME, BASE_MODULE_NAME, proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    ErrCode ret = bundleMgrProxy->GetProxyDataItemInfos(
+        BASE_BUNDLE_NAME, BASE_MODULE_NAME, proxyData);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 
 /**
- * @tc.number: GetProxyDataInfos_0200
- * @tc.name: test GetProxyDataInfos proxy
+ * @tc.number: GetProxyDataItemInfos_0200
+ * @tc.name: test GetProxyDataItemInfos proxy
  * @tc.desc: 1.system run normally
  */
-HWTEST_F(ActsBmsKitSystemTest, GetProxyDataInfos_0200, Function | SmallTest | Level1)
+HWTEST_F(ActsBmsKitSystemTest, GetProxyDataItemInfos_0200, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-    std::vector<ProxyData> proxyDatas;
-    ErrCode ret = bundleMgrProxy->GetProxyDataInfos(
-        "", BASE_MODULE_NAME, proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    ErrCode ret = bundleMgrProxy->GetProxyDataItemInfos(
+        "", BASE_MODULE_NAME, proxyData);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
 }
 

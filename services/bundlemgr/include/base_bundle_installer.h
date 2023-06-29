@@ -51,7 +51,7 @@ protected:
         INSTALL_OVERLAY_CHECKED = 30,
         INSTALL_VERSION_AND_BUNDLENAME_CHECKED = 35,
         INSTALL_NATIVE_SO_CHECKED = 40,
-        INSTALL_PROXY_DATA_CHECKED = 45,
+        INSTALL_PROXY_DATA_ITEM_CHECKED = 45,
         INSTALL_REMOVE_SANDBOX_APP = 50,
         INSTALL_EXTRACTED = 60,
         INSTALL_INFO_SAVED = 80,
@@ -568,10 +568,10 @@ private:
         const Security::Verify::ProvisionInfo &provisionInfo, const InstallParam &installParam) const;
     ErrCode UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName);
     ErrCode UninstallHspVersion(std::string &uninstallDir, int32_t versionCode, InnerBundleInfo &info);
-    ErrCode CheckProxyDatas(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
-    bool CheckDuplicateProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
-    bool CheckDuplicateProxyData(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo);
-    bool CheckDuplicateProxyData(const std::vector<ProxyData> &proxyDatas);
+    ErrCode CheckProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    bool CheckDuplicateProxyDataItem(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    bool CheckDuplicateProxyDataItem(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo);
+    bool CheckDuplicateProxyDataItem(const std::vector<ProxyDataItem> &proxyData);
     bool CheckApiInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     ErrCode InnerProcessNativeLibs(InnerBundleInfo &info, const std::string &modulePath);
     bool ExtractSoFiles(const std::string &soPath, const std::string &cpuAbi) const;
