@@ -140,8 +140,6 @@ const std::string COMMON_EVENT_EVENT = "usual.event.PACKAGE_ADDED";
 const std::string EXT_NAME = "extName";
 const std::string MIME_TYPE = "application/x-maker";
 const std::string EMPTY_STRING = "";
-const std::string TEST_DATA_GROUP_ID = "1";
-const int32_t TEST_USERID = 100;
 const nlohmann::json INSTALL_LIST = R"(
 {
     "install_list": [
