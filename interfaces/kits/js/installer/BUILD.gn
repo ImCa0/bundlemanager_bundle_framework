@@ -54,6 +54,11 @@ ohos_shared_library("installer") {
     "ipc:ipc_single",
   ]
 
+  if (code_signature_enable) {
+    external_deps += [ "code_signature:libcode_sign_utils" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
+  }
+
   relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"

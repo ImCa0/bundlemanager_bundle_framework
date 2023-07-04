@@ -498,6 +498,14 @@ ErrCode InnerSharedBundleInstaller::ObtainHspFileAndSignatureFilePath(const std:
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
     }
+
+#ifndef CODE_SIGNATURE_ENABLE
+    if (!signatureFilePath.empty()) {
+        APP_LOGW("code signature is not supported");
+        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FEATURE_IS_NOT_SUPPORTED;
+    }
+#endif
+
     APP_LOGD("signatureFilePath is %{public}s", signatureFilePath.c_str());
     return ERR_OK;
 }

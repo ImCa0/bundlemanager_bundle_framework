@@ -64,7 +64,9 @@ const std::string ADDITIONAL_INFO = "additionalInfo";
 const std::string VERIFY_CODE_PARAM = "verifyCodeParams";
 const std::string SIGNATURE_FILE_PATH = "signatureFilePath";
 const std::string HAPS_FILE_NEEDED =
-    "BusinessError 401: Parameter error. parameter hapFiles is needed for code signature";
+    "BusinessError 401: Parameter error. parameter hapFiles is needed for code signature.";
+const std::string CODE_SIGNATURE_IS_NOT_SUPPORTED =
+    "BusinessError 801: code signature feature is not supported currently.";
 constexpr int32_t FIRST_PARAM = 0;
 constexpr int32_t SECOND_PARAM = 1;
 
@@ -347,7 +349,8 @@ static void CreateErrCodeMap(std::unordered_map<int32_t, int32_t> &errCodeMap)
         { IStatusReceiver::ERR_INSTALL_ISOLATION_MODE_FAILED, ERROR_INSTALL_WRONG_MODE_ISOLATION },
         { IStatusReceiver::ERR_UNINSTALL_DISALLOWED, ERROR_DISALLOW_UNINSTALL },
         { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FAILED, ERROR_INSTALL_CODE_SIGNATURE_FAILED },
-        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID, ERROR_INSTALL_CODE_SIGNATURE_FAILED}
+        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID, ERROR_INSTALL_CODE_SIGNATURE_FAILED},
+        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FEATURE_IS_NOT_SUPPORTED, ERROR_SYSTEM_ABILITY_NOT_FOUND}
     };
 }
 
@@ -835,8 +838,13 @@ void OperationCompleted(napi_env env, napi_status status, void *data)
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[SECOND_PARAM]));
     ConvertInstallResult(callbackPtr->installResult);
     if (callbackPtr->installResult.resultCode != SUCCESS) {
-        result[FIRST_PARAM] = BusinessError::CreateCommonError(env, callbackPtr->installResult.resultCode,
-            GetFunctionName(callbackPtr->option), INSTALL_PERMISSION);
+        if (callbackPtr->installResult.resultCode == ERROR_SYSTEM_ABILITY_NOT_FOUND) {
+            result[FIRST_PARAM] = BusinessError::CreateError(env, callbackPtr->installResult.resultCode,
+                CODE_SIGNATURE_IS_NOT_SUPPORTED);
+        } else {
+            result[FIRST_PARAM] = BusinessError::CreateCommonError(env, callbackPtr->installResult.resultCode,
+                GetFunctionName(callbackPtr->option), INSTALL_PERMISSION);
+        }
     }
 
     if (callbackPtr->deferred) {
@@ -913,10 +921,19 @@ napi_value Install(napi_env env, napi_callback_info info)
     if (!CheckInstallParam(env, callbackPtr->installParam)) {
         return nullptr;
     }
-    if (callbackPtr->hapFiles.empty() && !callbackPtr->installParam.verifyCodeParams.empty()) {
-        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
+
+    if (!callbackPtr->installParam.verifyCodeParams.empty()) {
+#ifdef CODE_SIGNATURE_ENABLE
+        if (callbackPtr->hapFiles.empty()) {
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
+            return nullptr;
+        }
+#else
+        BusinessError::ThrowError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND, CODE_SIGNATURE_IS_NOT_SUPPORTED);
         return nullptr;
+#endif
     }
+
     auto promise = CommonFunc::AsyncCallNativeMethod(env, callbackPtr.get(), RESOURCE_NAME_OF_INSTALL, InstallExecuter,
         OperationCompleted);
     callbackPtr.release();
