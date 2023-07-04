@@ -91,7 +91,7 @@ void BmsBundleUpdaterTest::TearDownTestCase()
 
 void BmsBundleUpdaterTest::SetUp()
 {
-    installdService_->Start();
+    installdService_->OnStart();
     if (!DelayedSingleton<BundleMgrService>::GetInstance()->IsServiceReady()) {
         DelayedSingleton<BundleMgrService>::GetInstance()->OnStart();
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
@@ -213,13 +213,13 @@ ErrCode BmsBundleUpdaterTest::UpdateBundle(const std::string &bundlePath, const 
 
 void BmsBundleUpdaterTest::StopInstalldService() const
 {
-    installdService_->Stop();
+    installdService_->OnStop();;
     InstalldClient::GetInstance()->ResetInstalldProxy();
 }
 
 void BmsBundleUpdaterTest::StartInstalldService() const
 {
-    installdService_->Start();
+    installdService_->OnStart();
 }
 
 void BmsBundleUpdaterTest::StopBundleService() const

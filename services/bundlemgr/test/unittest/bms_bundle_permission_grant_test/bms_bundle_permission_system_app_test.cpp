@@ -96,7 +96,7 @@ void BmsBundlePermissionSyetemAppFalseTest::TearDown()
 void BmsBundlePermissionSyetemAppFalseTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

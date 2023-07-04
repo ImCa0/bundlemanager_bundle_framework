@@ -165,7 +165,7 @@ ohos_source_set("bundle_parser") {
 
 group("bms_target") {
   deps = [
-    ":installs",
+    ":installdaemon",
     ":installs.cfg",
     ":libbms",
   ]
@@ -367,10 +367,15 @@ ohos_shared_library("libbms") {
   part_name = "bundle_framework"
 }
 
-ohos_executable("installs") {
+ohos_shared_library("installdaemon") {
+  use_exceptions = true
+  visibility = [
+    "//base/*",
+    "//foundation/*",
+  ]
+
   sources = [
     "src/bundle_extractor.cpp",
-    "src/installd/installd_main.cpp",
     "src/system_ability_helper.cpp",
   ]
 
@@ -392,6 +397,7 @@ ohos_executable("installs") {
     "hilog:libhilog",
     "init:libbegetutil",
     "ipc:ipc_single",
+    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
 

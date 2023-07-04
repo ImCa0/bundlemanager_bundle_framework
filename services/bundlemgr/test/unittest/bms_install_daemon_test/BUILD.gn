@@ -22,7 +22,6 @@ ohos_unittest("BmsInstallDaemonTest") {
   module_out_path = module_output_path
   include_dirs = [ "//third_party/jsoncpp/include" ]
   sources = [
-    "${services_path}/bundlemgr/src/installd_death_recipient.cpp",
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
     "${services_path}/bundlemgr/test/mock/src/installd_permission_mgr.cpp",
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
@@ -55,6 +54,7 @@ ohos_unittest("BmsInstallDaemonTest") {
     "hilog:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
   defines = []
@@ -84,7 +84,7 @@ ohos_unittest("BmsInstallDaemonIpcTest") {
     "${services_path}/bundlemgr/src/ipc/file_stat.cpp",
     "${services_path}/bundlemgr/src/ipc/installd_host.cpp",
     "${services_path}/bundlemgr/src/ipc/installd_proxy.cpp",
-    "${services_path}/bundlemgr/test/mock/src/mock_installd_host_impl.cpp",
+    "${services_path}/bundlemgr/test/mock/src/mock_installd_service.cpp",
   ]
 
   sources += [ "bms_install_daemon_ipc_test.cpp" ]
@@ -105,6 +105,7 @@ ohos_unittest("BmsInstallDaemonIpcTest") {
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_core",
+    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
   defines = []
@@ -129,8 +130,8 @@ ohos_unittest("BmsInstallDaemonHostImplTest") {
   sources = [
     "${services_path}/bundlemgr/src/aot/aot_args.cpp",
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
-    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_service.cpp",
     "${services_path}/bundlemgr/src/ipc/create_dir_param.cpp",
     "${services_path}/bundlemgr/src/ipc/extract_param.cpp",
     "${services_path}/bundlemgr/src/ipc/file_stat.cpp",
@@ -139,7 +140,7 @@ ohos_unittest("BmsInstallDaemonHostImplTest") {
     "${services_path}/bundlemgr/test/mock/src/installd_permission_mgr.cpp",
   ]
 
-  sources += [ "bms_install_daemon_host_impl_test.cpp" ]
+  sources += [ "bms_install_daemon_service_test.cpp" ]
 
   configs = [ "${services_path}/bundlemgr/test:bundlemgr_test_config" ]
   cflags = []
@@ -158,6 +159,7 @@ ohos_unittest("BmsInstallDaemonHostImplTest") {
     "hilog:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
   defines = [ "BUNDLE_FRAMEWORK_RETURN_FALSE" ]

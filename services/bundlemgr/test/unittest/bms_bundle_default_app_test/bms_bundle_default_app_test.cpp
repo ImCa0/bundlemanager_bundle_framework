@@ -211,7 +211,7 @@ ErrCode BmsBundleDefaultAppTest::UnInstallBundle(const std::string &bundleName) 
 void BmsBundleDefaultAppTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

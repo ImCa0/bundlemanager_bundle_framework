@@ -188,7 +188,7 @@ ErrCode BmsBundleHspTest::UnInstallBundle(const std::string &bundleName) const
 void BmsBundleHspTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

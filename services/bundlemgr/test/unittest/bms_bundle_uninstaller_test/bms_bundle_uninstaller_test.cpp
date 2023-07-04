@@ -202,7 +202,7 @@ void BmsBundleUninstallerTest::CheckModuleFileNonExist(const std::string&codePat
 void BmsBundleUninstallerTest::StopInstalldService() const
 {
     if (installdService_->IsServiceReady()) {
-        installdService_->Stop();
+        installdService_->OnStop();;
         InstalldClient::GetInstance()->ResetInstalldProxy();
     }
 }
@@ -210,7 +210,7 @@ void BmsBundleUninstallerTest::StopInstalldService() const
 void BmsBundleUninstallerTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

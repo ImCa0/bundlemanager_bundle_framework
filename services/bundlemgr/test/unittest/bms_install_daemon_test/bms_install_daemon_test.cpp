@@ -101,7 +101,7 @@ void BmsInstallDaemonTest::TearDown()
     OHOS::ForceRemoveDirectory(BUNDLE_DATA_DIR_DATA_BASE);
 
     if (service_->IsServiceReady()) {
-        service_->Stop();
+        service_->OnStop();;
         InstalldClient::GetInstance()->ResetInstalldProxy();
     }
 }
@@ -109,7 +109,7 @@ void BmsInstallDaemonTest::TearDown()
 int BmsInstallDaemonTest::CreateBundleDir(const std::string &bundleDir) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->CreateBundleDir(bundleDir);
 }
@@ -118,7 +118,7 @@ int BmsInstallDaemonTest::CreateBundleDataDir(const std::string &bundleDataDir,
     const int32_t userid, const int32_t uid, const int32_t gid, const std::string &apl) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     CreateDirParam createDirParam;
     createDirParam.bundleName = bundleDataDir;
@@ -133,7 +133,7 @@ int BmsInstallDaemonTest::CreateBundleDataDir(const std::string &bundleDataDir,
 int BmsInstallDaemonTest::RemoveBundleDir(const std::string &bundleDir) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->RemoveDir(bundleDir);
 }
@@ -141,7 +141,7 @@ int BmsInstallDaemonTest::RemoveBundleDir(const std::string &bundleDir) const
 int BmsInstallDaemonTest::RemoveBundleDataDir(const std::string &bundleDataDir) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->RemoveDir(bundleDataDir);
 }
@@ -149,7 +149,7 @@ int BmsInstallDaemonTest::RemoveBundleDataDir(const std::string &bundleDataDir) 
 int BmsInstallDaemonTest::CleanBundleDataDir(const std::string &bundleDataDir) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->CleanBundleDataDir(bundleDataDir);
 }
@@ -158,7 +158,7 @@ int BmsInstallDaemonTest::ExtractModuleFiles(const std::string &srcModulePath, c
     const std::string &targetSoPath, const std::string &cpuAbi) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->ExtractModuleFiles(srcModulePath, targetPath, targetSoPath, cpuAbi);
 }
@@ -166,7 +166,7 @@ int BmsInstallDaemonTest::ExtractModuleFiles(const std::string &srcModulePath, c
 int BmsInstallDaemonTest::ExtractFiles(const ExtractParam &extractParam) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->ExtractFiles(extractParam);
 }
@@ -174,7 +174,7 @@ int BmsInstallDaemonTest::ExtractFiles(const ExtractParam &extractParam) const
 int BmsInstallDaemonTest::RenameModuleDir(const std::string &oldPath, const std::string &newPath) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->RenameModuleDir(oldPath, newPath);
 }
@@ -201,7 +201,7 @@ bool BmsInstallDaemonTest::GetBundleStats(const std::string &bundleName, const i
     std::vector<int64_t> &bundleStats) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     if (InstalldClient::GetInstance()->GetBundleStats(bundleName, userId, bundleStats) == ERR_OK) {
         return true;
@@ -213,7 +213,7 @@ int32_t BmsInstallDaemonTest::GetNativeLibraryFileNames(const std::string &fileP
     std::vector<std::string> &fileNames) const
 {
     if (!service_->IsServiceReady()) {
-        service_->Start();
+        service_->OnStart();
     }
     return InstalldClient::GetInstance()->GetNativeLibraryFileNames(filePath, cpuAbi, fileNames);
 }
@@ -230,7 +230,7 @@ HWTEST_F(BmsInstallDaemonTest, Startup_0100, Function | SmallTest | Level0)
     EXPECT_NE(installdService, nullptr);
     bool ready = installdService->IsServiceReady();
     EXPECT_EQ(false, ready);
-    installdService->Start();
+    installdService->OnStart();
     ready = installdService->IsServiceReady();
     EXPECT_EQ(true, ready);
 }
@@ -245,10 +245,10 @@ HWTEST_F(BmsInstallDaemonTest, Startup_0200, Function | SmallTest | Level0)
 {
     std::shared_ptr<InstalldService> installdService = std::make_shared<InstalldService>();
     EXPECT_NE(installdService, nullptr);
-    installdService->Start();
+    installdService->OnStart();
     bool ready = installdService->IsServiceReady();
     EXPECT_EQ(true, ready);
-    installdService->Stop();
+    installdService->OnStop();;
     ready = installdService->IsServiceReady();
     EXPECT_EQ(false, ready);
 }
@@ -263,13 +263,13 @@ HWTEST_F(BmsInstallDaemonTest, Startup_0300, Function | SmallTest | Level0)
 {
     std::shared_ptr<InstalldService> installdService = std::make_shared<InstalldService>();
     EXPECT_NE(installdService, nullptr);
-    installdService->Start();
+    installdService->OnStart();
     bool ready = installdService->IsServiceReady();
     EXPECT_EQ(true, ready);
-    installdService->Stop();
+    installdService->OnStop();;
     ready = installdService->IsServiceReady();
     EXPECT_EQ(false, ready);
-    installdService->Start();
+    installdService->OnStart();
     ready = installdService->IsServiceReady();
     EXPECT_EQ(true, ready);
 }
@@ -284,10 +284,10 @@ HWTEST_F(BmsInstallDaemonTest, Startup_0400, Function | SmallTest | Level0)
 {
     std::shared_ptr<InstalldService> installdService = std::make_shared<InstalldService>();
     EXPECT_NE(installdService, nullptr);
-    installdService->Start();
+    installdService->OnStart();
     bool ready = installdService->IsServiceReady();
     EXPECT_EQ(true, ready);
-    installdService->Start();
+    installdService->OnStart();
     ready = installdService->IsServiceReady();
     EXPECT_EQ(true, ready);
 }
@@ -500,7 +500,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0700, Function | SmallTest | Level0
     EXPECT_EQ(result, 0);
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     ErrCode ret = InstalldClient::GetInstance()->RemoveBundleDataDir("", USERID);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -517,7 +517,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0800, Function | SmallTest | Level0
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     ErrCode ret = InstalldClient::GetInstance()->RemoveModuleDataDir("", USERID);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -534,7 +534,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0900, Function | SmallTest | Level0
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir("");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -547,7 +547,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0900, Function | SmallTest | Level0
 */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_1000, Function | SmallTest | Level0)
 {
-    InstalldHostImpl hostImpl;
+    InstalldService hostImpl;
     CreateDirParam createDirParam;
     createDirParam.createDirFlag = CreateDirFlag::CREATE_DIR_UNLOCKED;
     createDirParam.bundleName = BUNDLE_NAME13;
@@ -568,7 +568,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0100, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     std::string TEST_STRING = "test.string";
     ErrCode ret = InstalldClient::GetInstance()->SetDirApl("", BUNDLE_NAME, TEST_STRING, false, false);
@@ -588,7 +588,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0200, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     std::vector<std::string> cachePath;
     ErrCode ret = InstalldClient::GetInstance()->GetBundleCachePath("", cachePath);
@@ -604,7 +604,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0300, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     std::vector<std::string> paths;
     ErrCode ret = InstalldClient::GetInstance()->ScanDir(
@@ -621,7 +621,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0400, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     ErrCode ret = InstalldClient::GetInstance()->MoveFile("", BUNDLE_DATA_DIR);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -641,7 +641,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0500, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     ErrCode ret = InstalldClient::GetInstance()->CopyFile("", BUNDLE_DATA_DIR);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -658,7 +658,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0600, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     ErrCode ret = InstalldClient::GetInstance()->Mkdir("", 0, 0, 0);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
@@ -675,7 +675,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0700, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     FileStat fileStat;
     ErrCode ret = InstalldClient::GetInstance()->GetFileStat("", fileStat);
@@ -693,7 +693,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0800, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     std::string TEST_STRING = "test.string";
     ErrCode ret = InstalldClient::GetInstance()->ExtractDiffFiles("", TEST_STRING, TEST_STRING);
@@ -716,7 +716,7 @@ HWTEST_F(BmsInstallDaemonTest, InstalldClient_0900, Function | SmallTest | Level
 {
     std::shared_ptr<InstalldService> service = std::make_shared<InstalldService>();
     if (!service->IsServiceReady()) {
-        service->Start();
+        service->OnStart();
     }
     std::string TEST_STRING = "test.string";
     ErrCode ret = InstalldClient::GetInstance()->ApplyDiffPatch("", TEST_STRING, TEST_STRING);

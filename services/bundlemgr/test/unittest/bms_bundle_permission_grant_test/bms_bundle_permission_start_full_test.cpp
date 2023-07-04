@@ -130,7 +130,7 @@ ErrCode BmsBundlePermissionStartFullTest::UnInstallBundle(const std::string &bun
 void BmsBundlePermissionStartFullTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

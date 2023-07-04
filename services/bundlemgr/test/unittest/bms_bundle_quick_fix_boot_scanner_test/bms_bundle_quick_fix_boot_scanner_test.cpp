@@ -97,7 +97,7 @@ void BmsBundleQuickFixBootScannerTest::TearDownTestCase()
 void BmsBundleQuickFixBootScannerTest::SetUp()
 {
     if (installdService_ != nullptr && !installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
     StartService();
     auto dataMgr = GetBundleDataMgr();

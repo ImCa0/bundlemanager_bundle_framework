@@ -198,7 +198,7 @@ void BmsMultipleInstallerTest::TearDownTestCase()
 void BmsMultipleInstallerTest::SetUp()
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -269,7 +269,7 @@ const std::shared_ptr<BundleDataMgr> BmsMultipleInstallerTest::GetBundleDataMgr(
 void BmsMultipleInstallerTest::StopInstalldService() const
 {
     if (installdService_->IsServiceReady()) {
-        installdService_->Stop();
+        installdService_->OnStop();;
         InstalldClient::GetInstance()->ResetInstalldProxy();
     }
 }

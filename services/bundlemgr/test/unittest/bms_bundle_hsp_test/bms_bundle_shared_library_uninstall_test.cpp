@@ -92,7 +92,7 @@ void BmsBundleSharedLibraryUninstallTest::TearDown()
 void BmsBundleSharedLibraryUninstallTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

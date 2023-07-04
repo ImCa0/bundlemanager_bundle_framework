@@ -131,7 +131,7 @@ ErrCode BmsBundlePermissionGrantTest::UnInstallBundle(const std::string &bundleN
 void BmsBundlePermissionGrantTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 

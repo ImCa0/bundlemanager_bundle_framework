@@ -123,7 +123,7 @@ void BmsSandboxAppTest::TearDownTestCase()
 void BmsSandboxAppTest::SetUp()
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();

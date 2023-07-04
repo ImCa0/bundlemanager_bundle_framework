@@ -105,7 +105,7 @@ void BmsBundleSharedLibraryInstallTest::TearDown()
 void BmsBundleSharedLibraryInstallTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
-        installdService_->Start();
+        installdService_->OnStart();
     }
 }
 
