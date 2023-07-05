@@ -1,0 +1,40 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "material": {
+          "certpath": "C:\\Users\\Administrator\\.ohos\\config\\openharmony\\auto_ohos_default_bundleClient1_com.example.ohosproject.hmservice.cer",
+          "storePassword": "0000001BFEABB77FEF8CE0C01A46B0467D6BD2C0B2E2EAE0B5BA55B00ED868E1E08D8DA1F295DDFBBCF1C4",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B6F6EF3EAC58F8E8F30A4A13F63F7D51596831AAE3F3E7D6A00436DFBDC250AEF88E4463D92BB57",
+          "profile": "C:\\Users\\Administrator\\.ohos\\config\\openharmony\\auto_ohos_default_bundleClient1_com.example.ohosproject.hmservice.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\openharmony\\auto_ohos_default_bundleClient1_com.example.ohosproject.hmservice.p12"
+        }
+      }
+    ],
+    "compileSdkVersion": 9,
+    "compatibleSdkVersion": 9,
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry_phone",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
