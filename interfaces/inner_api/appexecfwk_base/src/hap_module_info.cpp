@@ -71,11 +71,11 @@ const std::string HAP_MODULE_INFO_ATOMIC_SERVICE_MODULE_TYPE = "atomicServiceMod
 const std::string HAP_MODULE_INFO_PRELOADS = "preloads";
 const std::string PRELOAD_ITEM_MODULE_NAME = "moduleName";
 const std::string HAP_MODULE_INFO_VERSION_CODE = "versionCode";
-const std::string HAP_MODULE_INFO_PROXY_DATAS = "proxyDatas";
-const std::string PROXY_DATA_URI = "uri";
-const std::string PROXY_DATA_REQUIRED_READ_PERMISSION = "requiredReadPermission";
-const std::string PROXY_DATA_REQUIRED_WRITE_PERMISSION = "requiredWritePermission";
-const std::string PROXY_DATA_METADATA = "metadata";
+const std::string HAP_MODULE_INFO_PROXY_DATA = "proxyData";
+const std::string PROXY_DATA_ITEM_URI = "uri";
+const std::string PROXY_DATA_ITEM_REQUIRED_READ_PERMISSION = "requiredReadPermission";
+const std::string PROXY_DATA_ITEM_REQUIRED_WRITE_PERMISSION = "requiredWritePermission";
+const std::string PROXY_DATA_ITEM_METADATA = "metadata";
 const std::string HAP_MODULE_INFO_BUILD_HASH = "buildHash";
 const std::string HAP_MODULE_INFO_ISOLATION_MODE = "isolationMode";
 const std::string HAP_MODULE_INFO_AOT_COMPILE_STATUS = "aotCompileStatus";
@@ -200,7 +200,7 @@ void from_json(const nlohmann::json &jsonObject, Dependency &dependency)
     }
 }
 
-bool ProxyData::ReadFromParcel(Parcel &parcel)
+bool ProxyDataItem::ReadFromParcel(Parcel &parcel)
 {
     uri = Str16ToStr8(parcel.ReadString16());
     requiredReadPermission = Str16ToStr8(parcel.ReadString16());
@@ -214,7 +214,7 @@ bool ProxyData::ReadFromParcel(Parcel &parcel)
     return true;
 }
 
-bool ProxyData::Marshalling(Parcel &parcel) const
+bool ProxyDataItem::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(requiredReadPermission));
@@ -223,9 +223,9 @@ bool ProxyData::Marshalling(Parcel &parcel) const
     return true;
 }
 
-ProxyData *ProxyData::Unmarshalling(Parcel &parcel)
+ProxyDataItem *ProxyDataItem::Unmarshalling(Parcel &parcel)
 {
-    ProxyData *info = new (std::nothrow) ProxyData();
+    ProxyDataItem *info = new (std::nothrow) ProxyDataItem();
     if (info && !info->ReadFromParcel(parcel)) {
         APP_LOGW("read from parcel failed");
         delete info;
@@ -234,54 +234,54 @@ ProxyData *ProxyData::Unmarshalling(Parcel &parcel)
     return info;
 }
 
-void to_json(nlohmann::json &jsonObject, const ProxyData &proxyData)
+void to_json(nlohmann::json &jsonObject, const ProxyDataItem &proxyDataItem)
 {
     jsonObject = nlohmann::json {
-        {PROXY_DATA_URI, proxyData.uri},
-        {PROXY_DATA_REQUIRED_READ_PERMISSION, proxyData.requiredReadPermission},
-        {PROXY_DATA_REQUIRED_WRITE_PERMISSION, proxyData.requiredWritePermission},
-        {PROXY_DATA_METADATA, proxyData.metadata}
+        {PROXY_DATA_ITEM_URI, proxyDataItem.uri},
+        {PROXY_DATA_ITEM_REQUIRED_READ_PERMISSION, proxyDataItem.requiredReadPermission},
+        {PROXY_DATA_ITEM_REQUIRED_WRITE_PERMISSION, proxyDataItem.requiredWritePermission},
+        {PROXY_DATA_ITEM_METADATA, proxyDataItem.metadata}
     };
 }
 
-void from_json(const nlohmann::json &jsonObject, ProxyData &proxyData)
+void from_json(const nlohmann::json &jsonObject, ProxyDataItem &proxyDataItem)
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        PROXY_DATA_URI,
-        proxyData.uri,
+        PROXY_DATA_ITEM_URI,
+        proxyDataItem.uri,
         JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        PROXY_DATA_REQUIRED_READ_PERMISSION,
-        proxyData.requiredReadPermission,
+        PROXY_DATA_ITEM_REQUIRED_READ_PERMISSION,
+        proxyDataItem.requiredReadPermission,
         JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        PROXY_DATA_REQUIRED_WRITE_PERMISSION,
-        proxyData.requiredWritePermission,
+        PROXY_DATA_ITEM_REQUIRED_WRITE_PERMISSION,
+        proxyDataItem.requiredWritePermission,
         JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<Metadata>(jsonObject,
         jsonObjectEnd,
-        PROXY_DATA_METADATA,
-        proxyData.metadata,
+        PROXY_DATA_ITEM_METADATA,
+        proxyDataItem.metadata,
         JsonType::OBJECT,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read ProxyData from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read ProxyDataItem from database error, error code : %{public}d", parseResult);
     }
 }
 
@@ -426,16 +426,16 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
         }
         preloads.emplace_back(*preload);
     }
-    int32_t proxyDatasSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyDatasSize);
-    CONTAINER_SECURITY_VERIFY(parcel, proxyDatasSize, &proxyDatas);
-    for (int32_t i = 0; i < proxyDatasSize; ++i) {
-        std::unique_ptr<ProxyData> proxyData(parcel.ReadParcelable<ProxyData>());
-        if (!proxyData) {
-            APP_LOGE("ReadParcelable<ProxyData> failed");
+    int32_t proxyDataSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyDataSize);
+    CONTAINER_SECURITY_VERIFY(parcel, proxyDataSize, &proxyData);
+    for (int32_t i = 0; i < proxyDataSize; ++i) {
+        std::unique_ptr<ProxyDataItem> proxyDataItem(parcel.ReadParcelable<ProxyDataItem>());
+        if (!proxyDataItem) {
+            APP_LOGE("ReadParcelable<ProxyDataItem> failed");
             return false;
         }
-        proxyDatas.emplace_back(*proxyData);
+        proxyData.emplace_back(*proxyDataItem);
     }
     buildHash = Str16ToStr8(parcel.ReadString16());
     isolationMode = static_cast<IsolationMode>(parcel.ReadInt32());
@@ -548,8 +548,8 @@ bool HapModuleInfo::Marshalling(Parcel &parcel) const
     for (auto &item : preloads) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
     }
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyDatas.size());
-    for (auto &item : proxyDatas) {
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, proxyData.size());
+    for (auto &item : proxyData) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(buildHash));
@@ -612,7 +612,7 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
         {HAP_OVERLAY_MODULE_INFO, hapModuleInfo.overlayModuleInfos},
         {HAP_MODULE_INFO_ATOMIC_SERVICE_MODULE_TYPE, hapModuleInfo.atomicServiceModuleType},
         {HAP_MODULE_INFO_PRELOADS, hapModuleInfo.preloads},
-        {HAP_MODULE_INFO_PROXY_DATAS, hapModuleInfo.proxyDatas},
+        {HAP_MODULE_INFO_PROXY_DATA, hapModuleInfo.proxyData},
         {HAP_MODULE_INFO_BUILD_HASH, hapModuleInfo.buildHash},
         {HAP_MODULE_INFO_ISOLATION_MODE, hapModuleInfo.isolationMode},
         {HAP_MODULE_INFO_AOT_COMPILE_STATUS, hapModuleInfo.aotCompileStatus},
@@ -993,10 +993,10 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         false,
         parseResult,
         ArrayType::OBJECT);
-    GetValueIfFindKey<std::vector<ProxyData>>(jsonObject,
+    GetValueIfFindKey<std::vector<ProxyDataItem>>(jsonObject,
         jsonObjectEnd,
-        HAP_MODULE_INFO_PROXY_DATAS,
-        hapModuleInfo.proxyDatas,
+        HAP_MODULE_INFO_PROXY_DATA,
+        hapModuleInfo.proxyData,
         JsonType::ARRAY,
         false,
         parseResult,

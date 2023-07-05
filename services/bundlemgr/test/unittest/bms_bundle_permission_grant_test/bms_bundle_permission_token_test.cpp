@@ -262,27 +262,27 @@ HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1200, Functi
 
 /**
  * @tc.number: BmsBundlePermissionTokenTest_1300
- * @tc.name: test GetProxyDataInfos of BundleMgrHostImpl
+ * @tc.name: test GetProxyDataItemInfos of BundleMgrHostImpl
  * @tc.desc: 1. system running normally
- *           2. GetProxyDataInfos false by no permission
+ *           2. GetProxyDataItemInfos false by no permission
  */
 HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1300, Function | SmallTest | Level0)
 {
-    std::vector<ProxyData> proxyDatas;
-    auto ret = bundleMgrHostImpl_->GetProxyDataInfos("", "", proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    auto ret = bundleMgrHostImpl_->GetProxyDataItemInfos("", "", proxyData);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 
 /**
  * @tc.number: BmsBundlePermissionTokenTest_1400
- * @tc.name: test GetAllProxyDataInfos of BundleMgrHostImpl
+ * @tc.name: test GetAllProxyDataItemInfos of BundleMgrHostImpl
  * @tc.desc: 1. system running normally
- *           2. GetAllProxyDataInfos false by no permission
+ *           2. GetAllProxyDataItemInfos false by no permission
  */
 HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1400, Function | SmallTest | Level0)
 {
-    std::vector<ProxyData> proxyDatas;
-    auto ret = bundleMgrHostImpl_->GetAllProxyDataInfos(proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    auto ret = bundleMgrHostImpl_->GetAllProxyDataItemInfos(proxyData);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 

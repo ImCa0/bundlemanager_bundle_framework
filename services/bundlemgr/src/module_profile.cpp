@@ -228,7 +228,7 @@ struct Module {
     bool isLibIsolated = false;
     std::string targetModule;
     int32_t targetPriority = 0;
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyDataItem> proxyData;
     std::string buildHash;
     std::string isolationMode;
     bool compressNativeLibs = true;
@@ -1307,10 +1307,10 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<ProxyData>>(jsonObject,
+    GetValueIfFindKey<std::vector<ProxyDataItem>>(jsonObject,
         jsonObjectEnd,
-        MODULE_PROXY_DATAS,
-        module.proxyDatas,
+        MODULE_PROXY_DATA,
+        module.proxyData,
         JsonType::ARRAY,
         false,
         g_parseResult,
@@ -2009,7 +2009,7 @@ bool ToInnerModuleInfo(
     } else {
         innerModuleInfo.targetPriority = moduleJson.module.targetPriority;
     }
-    innerModuleInfo.proxyDatas = moduleJson.module.proxyDatas;
+    innerModuleInfo.proxyData = moduleJson.module.proxyData;
     innerModuleInfo.buildHash = moduleJson.module.buildHash;
     innerModuleInfo.isolationMode = moduleJson.module.isolationMode;
     innerModuleInfo.compressNativeLibs = moduleJson.module.compressNativeLibs;

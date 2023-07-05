@@ -1235,7 +1235,7 @@ bool CheckPermissionLevel(const std::string &permissionName)
     return true;
 }
 
-ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundleInfo) const
+ErrCode BundleInstallChecker::CheckProxyData(const InnerBundleInfo &innerBundleInfo) const
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     auto moduleInfos = innerBundleInfo.GetInnerModuleInfos();
@@ -1243,19 +1243,19 @@ ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundle
         return ERR_OK;
     }
     for (const auto &moduleInfo : moduleInfos) {
-        for (const auto &proxyData : moduleInfo.second.proxyDatas) {
-            auto name = GetBundleNameFromUri(proxyData.uri);
+        for (const auto &proxyDataItem : moduleInfo.second.proxyData) {
+            auto name = GetBundleNameFromUri(proxyDataItem.uri);
             if (bundleName != name) {
                 APP_LOGE("bundleName from uri %{public}s different from origin bundleName %{public}s",
                     name.c_str(), bundleName.c_str());
-                return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED;
+                return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_ITEM_URI_FAILED;
             }
             if (innerBundleInfo.IsSystemApp()) {
                 continue;
             }
-            if (!CheckPermissionLevel(proxyData.requiredReadPermission)
-                    || !CheckPermissionLevel(proxyData.requiredWritePermission)) {
-                return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_PERMISSION_FAILED;
+            if (!CheckPermissionLevel(proxyDataItem.requiredReadPermission)
+                    || !CheckPermissionLevel(proxyDataItem.requiredWritePermission)) {
+                return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_ITEM_PERMISSION_FAILED;
             }
         }
     }

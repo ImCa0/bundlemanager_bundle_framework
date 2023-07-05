@@ -140,8 +140,8 @@ void to_json(nlohmann::json &jsonObject, const SharedBundleInfo &sharedBundleInf
 void from_json(const nlohmann::json &jsonObject, SharedBundleInfo &sharedBundleInfo);
 void to_json(nlohmann::json &jsonObject, const SharedModuleInfo &sharedModuleInfo);
 void from_json(const nlohmann::json &jsonObject, SharedModuleInfo &sharedModuleInfo);
-void to_json(nlohmann::json &jsonObject, const ProxyData &proxyData);
-void from_json(const nlohmann::json &jsonObject, ProxyData &proxyData);
+void to_json(nlohmann::json &jsonObject, const ProxyDataItem &proxyDataItem);
+void from_json(const nlohmann::json &jsonObject, ProxyDataItem &proxyDataItem);
 void to_json(nlohmann::json &jsonObject, const DataGroupInfo &dataGroupInfo);
 void from_json(const nlohmann::json &jsonObject, DataGroupInfo &dataGroupInfo);
 }  // namespace AppExecFwk

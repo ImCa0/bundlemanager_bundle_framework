@@ -582,30 +582,30 @@ void BaseBundleInstaller::CheckEnableRemovable(std::unordered_map<std::string, I
     }
 }
 
-bool BaseBundleInstaller::CheckDuplicateProxyData(const InnerBundleInfo &newInfo,
+bool BaseBundleInstaller::CheckDuplicateProxyDataItem(const InnerBundleInfo &newInfo,
     const InnerBundleInfo &oldInfo)
 {
-    std::vector<ProxyData> proxyDatas;
-    oldInfo.GetAllProxyDataInfos(proxyDatas);
-    newInfo.GetAllProxyDataInfos(proxyDatas);
-    return CheckDuplicateProxyData(proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    oldInfo.GetAllProxyDataItemInfos(proxyData);
+    newInfo.GetAllProxyDataItemInfos(proxyData);
+    return CheckDuplicateProxyDataItem(proxyData);
 }
 
-bool BaseBundleInstaller::CheckDuplicateProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+bool BaseBundleInstaller::CheckDuplicateProxyDataItem(const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyDataItem> proxyData;
     for (const auto &innerBundleInfo : newInfos) {
-        innerBundleInfo.second.GetAllProxyDataInfos(proxyDatas);
+        innerBundleInfo.second.GetAllProxyDataItemInfos(proxyData);
     }
-    return CheckDuplicateProxyData(proxyDatas);
+    return CheckDuplicateProxyDataItem(proxyData);
 }
 
-bool BaseBundleInstaller::CheckDuplicateProxyData(const std::vector<ProxyData> &proxyDatas)
+bool BaseBundleInstaller::CheckDuplicateProxyDataItem(const std::vector<ProxyDataItem> &proxyData)
 {
     std::set<std::string> uriSet;
-    for (const auto &proxyData : proxyDatas) {
-        if (!uriSet.insert(proxyData.uri).second) {
-            APP_LOGE("uri %{public}s in proxyData is duplicated", proxyData.uri.c_str());
+    for (const auto &proxyDataItem : proxyData) {
+        if (!uriSet.insert(proxyDataItem.uri).second) {
+            APP_LOGE("uri %{public}s in proxyDataItem is duplicated", proxyDataItem.uri.c_str());
             return false;
         }
     }
@@ -857,9 +857,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     UpdateInstallerState(InstallerState::INSTALL_NATIVE_SO_CHECKED);               // ---- 40%
 
     // check proxy data
-    result = CheckProxyDatas(newInfos);
+    result = CheckProxyData(newInfos);
     CHECK_RESULT(result, "proxy data check failed %{public}d");
-    UpdateInstallerState(InstallerState::INSTALL_PROXY_DATA_CHECKED);              // ---- 45%
+    UpdateInstallerState(InstallerState::INSTALL_PROXY_DATA_ITEM_CHECKED);              // ---- 45%
 
     // check hap is allow install by app control
     result = InstallNormalAppControl((newInfos.begin()->second).GetAppId(), userId_, installParam.isPreInstallApp);
@@ -1632,9 +1632,9 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
             APP_LOGE("CheckAppLabel failed %{public}d", result);
             return result;
         }
-        if (!CheckDuplicateProxyData(newInfo, oldInfo)) {
-            APP_LOGE("CheckDuplicateProxyData with old info failed");
-            return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED;
+        if (!CheckDuplicateProxyDataItem(newInfo, oldInfo)) {
+            APP_LOGE("CheckDuplicateProxyDataItem with old info failed");
+            return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_ITEM_URI_FAILED;
         }
     }
 
@@ -2808,15 +2808,15 @@ ErrCode BaseBundleInstaller::CheckMultiNativeFile(
     return bundleInstallChecker_->CheckMultiNativeFile(infos);
 }
 
-ErrCode BaseBundleInstaller::CheckProxyDatas(
+ErrCode BaseBundleInstaller::CheckProxyData(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    if (!CheckDuplicateProxyData(infos)) {
-        APP_LOGE("duplicated uri in proxyDatas");
-        return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED;
+    if (!CheckDuplicateProxyDataItem(infos)) {
+        APP_LOGE("duplicated uri in proxyData");
+        return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_ITEM_URI_FAILED;
     }
     for (const auto &info : infos) {
-        ErrCode ret = bundleInstallChecker_->CheckProxyDatas(info.second);
+        ErrCode ret = bundleInstallChecker_->CheckProxyData(info.second);
         if (ret != ERR_OK) {
             return ret;
         }

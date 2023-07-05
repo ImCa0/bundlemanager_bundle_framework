@@ -1668,51 +1668,51 @@ HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0008, Function | SmallTest | 
 }
 
 /**
- * @tc.number: GetProxyDataInfos_0001
- * @tc.name: GetProxyDataInfos
- * @tc.desc: GetProxyDataInfos, return is true
+ * @tc.number: GetProxyDataItemInfos_0001
+ * @tc.name: GetProxyDataItemInfos
+ * @tc.desc: GetProxyDataItemInfos, return is true
  */
-HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0001, Function | SmallTest | Level0)
+HWTEST_F(BmsDataMgrTest, GetProxyDataItemInfos_0001, Function | SmallTest | Level0)
 {
     InnerBundleInfo innerBundleInfo;
 
     InnerModuleInfo innerModuleInfo;
     innerModuleInfo.moduleName = MODULE_NAME;
     innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyDataItem> proxyData;
 
-    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
+    auto res = innerBundleInfo.GetProxyDataItemInfos(EMPTY_STRING, proxyData);
     EXPECT_EQ(res, ERR_OK);
 }
 
 /**
- * @tc.number: GetProxyDataInfos_0002
- * @tc.name: GetProxyDataInfos
- * @tc.desc: GetProxyDataInfos, return is ERR_OK
+ * @tc.number: GetProxyDataItemInfos_0002
+ * @tc.name: GetProxyDataItemInfos
+ * @tc.desc: GetProxyDataItemInfos, return is ERR_OK
  */
-HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0002, Function | SmallTest | Level0)
+HWTEST_F(BmsDataMgrTest, GetProxyDataItemInfos_0002, Function | SmallTest | Level0)
 {
     InnerBundleInfo innerBundleInfo;
-    std::vector<ProxyData> proxyDatas;
-    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
+    std::vector<ProxyDataItem> proxyData;
+    auto res = innerBundleInfo.GetProxyDataItemInfos(EMPTY_STRING, proxyData);
     EXPECT_EQ(res, ERR_OK);
 }
 
 /**
- * @tc.number: GetProxyDataInfos_0003
- * @tc.name: GetProxyDataInfos
- * @tc.desc: GetProxyDataInfos, return is ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST
+ * @tc.number: GetProxyDataItemInfos_0003
+ * @tc.name: GetProxyDataItemInfos
+ * @tc.desc: GetProxyDataItemInfos, return is ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST
  */
-HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0003, Function | SmallTest | Level0)
+HWTEST_F(BmsDataMgrTest, GetProxyDataItemInfos_0003, Function | SmallTest | Level0)
 {
     InnerBundleInfo innerBundleInfo;
 
     InnerModuleInfo innerModuleInfo;
     innerModuleInfo.moduleName = MODULE_NAME;
     innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyDataItem> proxyData;
 
-    auto res = innerBundleInfo.GetProxyDataInfos(BUNDLE_NAME, proxyDatas);
+    auto res = innerBundleInfo.GetProxyDataItemInfos(BUNDLE_NAME, proxyData);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
 }
 

@@ -118,7 +118,7 @@ struct InnerModuleInfo {
     BundleType bundleType = BundleType::SHARED;
     uint32_t versionCode = 0;
     std::string versionName;
-    std::vector<ProxyData> proxyDatas;
+    std::vector<ProxyDataItem> proxyData;
     std::string buildHash;
     std::string isolationMode;
     bool compressNativeLibs = true;
@@ -2036,8 +2036,8 @@ public:
     std::vector<uint32_t> GetAllHspVersion() const;
     void DeleteHspModuleByVersion(int32_t versionCode);
     bool GetSharedBundleInfo(int32_t flags, BundleInfo &bundleInfo) const;
-    ErrCode GetProxyDataInfos(const std::string &moduleName, std::vector<ProxyData> &proxyDatas) const;
-    void GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas) const;
+    ErrCode GetProxyDataItemInfos(const std::string &moduleName, std::vector<ProxyDataItem> &proxyData) const;
+    void GetAllProxyDataItemInfos(std::vector<ProxyDataItem> &proxyData) const;
     bool IsCompressNativeLibs(const std::string &moduleName) const;
     void SetNativeLibraryFileNames(const std::string &moduleName, const std::vector<std::string> &fileNames);
     void UpdateSharedModuleInfo();

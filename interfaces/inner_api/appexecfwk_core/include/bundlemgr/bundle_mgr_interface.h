@@ -1157,14 +1157,14 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode GetAllProxyDataInfos(
-        std::vector<ProxyData> &proxyDatas, int32_t userId = Constants::UNSPECIFIED_USERID)
+    virtual ErrCode GetAllProxyDataItemInfos(
+        std::vector<ProxyDataItem> &proxyData, int32_t userId = Constants::UNSPECIFIED_USERID)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
-        std::vector<ProxyData> &proxyDatas, int32_t userId = Constants::UNSPECIFIED_USERID)
+    virtual ErrCode GetProxyDataItemInfos(const std::string &bundleName, const std::string &moduleName,
+        std::vector<ProxyDataItem> &proxyData, int32_t userId = Constants::UNSPECIFIED_USERID)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
