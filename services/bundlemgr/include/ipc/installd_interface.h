@@ -276,11 +276,6 @@ public:
     {
         return ERR_OK;
     }
-
-    virtual ErrCode MoveFiles(const std::string &srcDir, const std::string &desDir)
-    {
-        return ERR_OK;
-    }
 };
 
 #define INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                        \

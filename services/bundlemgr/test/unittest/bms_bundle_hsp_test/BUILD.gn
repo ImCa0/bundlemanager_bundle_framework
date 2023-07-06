@@ -29,7 +29,7 @@ ohos_unittest("BmsBundleHspTest") {
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
-    "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
 
   sources += [
@@ -42,8 +42,6 @@ ohos_unittest("BmsBundleHspTest") {
   ]
 
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
-  sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources += [ "bms_bundle_hsp_test.cpp" ]
 
@@ -70,20 +68,19 @@ ohos_unittest("BmsBundleHspTest") {
     "appverify:libhapverify",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
-    "hilog:libhilog",
-    "hitrace:hitrace_meter",
+    "hitrace_native:hitrace_meter",
+    "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
-  external_deps += bundle_install_external_deps
   defines = []
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
   }
   if (build_selinux) {
-    external_deps += [ "selinux_adapter:libhap_restorecon" ]
+    external_deps += [ "selinux:libhap_restorecon" ]
     cflags += [ "-DWITH_SELINUX" ]
   }
   if (account_enable) {
@@ -111,7 +108,7 @@ ohos_unittest("BmsBundleHspTest") {
     external_deps += [ "resource_management:global_resmgr" ]
   }
   if (hicollie_enable) {
-    external_deps += [ "hicollie:libhicollie" ]
+    external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
   }
 
@@ -128,18 +125,6 @@ ohos_unittest("BmsBundleHspTest") {
     "${services_path}/bundlemgr/src/rdb/bms_rdb_open_callback.cpp",
     "${services_path}/bundlemgr/src/rdb/rdb_data_manager.cpp",
   ]
-  if (bundle_framework_app_control) {
-    defines += [ "BUNDLE_FRAMEWORK_APP_CONTROL" ]
-    sources += [
-      "${services_path}/bundlemgr/src/app_control/app_control_manager.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_control_manager_host_impl.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    ]
-    include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
-    external_deps += [ "c_utils:utils" ]
-  }
 }
 
 ohos_unittest("BmsBundleSharedLibraryInstallTest") {
@@ -155,7 +140,7 @@ ohos_unittest("BmsBundleSharedLibraryInstallTest") {
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
-    "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
 
   sources += [
@@ -168,8 +153,6 @@ ohos_unittest("BmsBundleSharedLibraryInstallTest") {
   ]
 
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
-  sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources += [ "bms_bundle_shared_library_install_test.cpp" ]
 
@@ -198,20 +181,19 @@ ohos_unittest("BmsBundleSharedLibraryInstallTest") {
     "appverify:libhapverify",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
-    "hilog:libhilog",
-    "hitrace:hitrace_meter",
+    "hitrace_native:hitrace_meter",
+    "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
-  external_deps += bundle_install_external_deps
   defines = []
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
   }
   if (build_selinux) {
-    external_deps += [ "selinux_adapter:libhap_restorecon" ]
+    external_deps += [ "selinux:libhap_restorecon" ]
     cflags += [ "-DWITH_SELINUX" ]
   }
   if (account_enable) {
@@ -239,7 +221,7 @@ ohos_unittest("BmsBundleSharedLibraryInstallTest") {
     external_deps += [ "resource_management:global_resmgr" ]
   }
   if (hicollie_enable) {
-    external_deps += [ "hicollie:libhicollie" ]
+    external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
   }
 
@@ -256,18 +238,6 @@ ohos_unittest("BmsBundleSharedLibraryInstallTest") {
     "${services_path}/bundlemgr/src/rdb/bms_rdb_open_callback.cpp",
     "${services_path}/bundlemgr/src/rdb/rdb_data_manager.cpp",
   ]
-  if (bundle_framework_app_control) {
-    defines += [ "BUNDLE_FRAMEWORK_APP_CONTROL" ]
-    sources += [
-      "${services_path}/bundlemgr/src/app_control/app_control_manager.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_control_manager_host_impl.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    ]
-    include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
-    external_deps += [ "c_utils:utils" ]
-  }
 }
 
 ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
@@ -283,7 +253,7 @@ ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
-    "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_service.cpp",
   ]
 
   sources += [
@@ -296,8 +266,6 @@ ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
   ]
 
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
-  sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources += [ "bms_bundle_shared_library_uninstall_test.cpp" ]
 
@@ -321,20 +289,19 @@ ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
     "appverify:libhapverify",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
-    "hilog:libhilog",
-    "hitrace:hitrace_meter",
+    "hitrace_native:hitrace_meter",
+    "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
-  external_deps += bundle_install_external_deps
   defines = []
   if (configpolicy_enable) {
     external_deps += [ "config_policy:configpolicy_util" ]
     defines += [ "CONFIG_POLOCY_ENABLE" ]
   }
   if (build_selinux) {
-    external_deps += [ "selinux_adapter:libhap_restorecon" ]
+    external_deps += [ "selinux:libhap_restorecon" ]
     cflags += [ "-DWITH_SELINUX" ]
   }
   if (account_enable) {
@@ -362,7 +329,7 @@ ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
     external_deps += [ "resource_management:global_resmgr" ]
   }
   if (hicollie_enable) {
-    external_deps += [ "hicollie:libhicollie" ]
+    external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
   }
 
@@ -379,18 +346,6 @@ ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
     "${services_path}/bundlemgr/src/rdb/bms_rdb_open_callback.cpp",
     "${services_path}/bundlemgr/src/rdb/rdb_data_manager.cpp",
   ]
-  if (bundle_framework_app_control) {
-    defines += [ "BUNDLE_FRAMEWORK_APP_CONTROL" ]
-    sources += [
-      "${services_path}/bundlemgr/src/app_control/app_control_manager.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_control_manager_host_impl.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_control_manager_rdb.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
-      "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
-    ]
-    include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
-    external_deps += [ "c_utils:utils" ]
-  }
 }
 
 group("unittest") {

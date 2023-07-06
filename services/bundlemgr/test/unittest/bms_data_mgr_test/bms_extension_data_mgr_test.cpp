@@ -37,7 +37,6 @@ using OHOS::AAFwk::Want;
 
 namespace OHOS {
 namespace {
-const uint32_t SDK_VERSION = 10;
 const std::string BMS_EXTENSION_PATH = "/system/etc/app/bms-extensions.json";
 const std::string BMS_DATA_PATH = "data/data";
 const std::string BUNDLE_EXT_NAME = "bundleExtName";
@@ -127,9 +126,12 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0001, Function | SmallTest
 {
     BmsExtensionDataMgr bmsExtensionDataMgr;
     BundleInfo bundleInfo;
-    bundleInfo.compatibleVersion = 40000 * 1000 + 100;
-    bool res = bmsExtensionDataMgr.CheckApiInfo(bundleInfo, SDK_VERSION);
+    bool res = bmsExtensionDataMgr.CheckApiInfo(bundleInfo);
+    #ifdef USE_BUNDLE_EXTENSION
+    EXPECT_EQ(res, true);
+    #else
     EXPECT_EQ(res, false);
+    #endif
 }
 
 /**
@@ -141,21 +143,11 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0002, Function | SmallTest
 {
     BmsExtensionDataMgr bmsExtensionDataMgr;
     bool res = bmsExtensionDataMgr.OpenHandler();
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.number: BmsExtensionDataMgr_0003
- * @tc.name: CheckApiInfo
- * @tc.desc: CheckApiInfo
- */
-HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0003, Function | SmallTest | Level0)
-{
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    BundleInfo bundleInfo;
-    bundleInfo.compatibleVersion = 40000 * 1000 + 10;
-    bool res = bmsExtensionDataMgr.CheckApiInfo(bundleInfo, SDK_VERSION);
+    #ifdef USE_BUNDLE_EXTENSION
     EXPECT_EQ(res, true);
+    #else
+    EXPECT_EQ(res, false);
+    #endif
 }
 
 /**
@@ -220,7 +212,11 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionProfile_0006, Function | SmallTest
     BmsExtensionProfile bmsExtensionProfile;
     BmsExtension bmsExtension;
     ErrCode res = bmsExtensionProfile.ParseBmsExtension(BMS_EXTENSION_PATH, bmsExtension);
+    #ifdef USE_BUNDLE_EXTENSION
+    EXPECT_EQ(res, ERR_OK);
+    #else
     EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_FILE_FAILED);
+    #endif
 }
 
 /**

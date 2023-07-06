@@ -43,6 +43,7 @@
                 "access_token",
                 "appverify",
                 "battery_manager",
+                "common",
                 "common_event_service",
                 "config_policy",
                 "c_utils",
@@ -50,11 +51,11 @@
                 "device_usage_statistics",
                 "display_manager",
                 "eventhandler",
-                "ffrt",
-                "hisysevent",
-                "hitrace",
-                "hilog",
-                "hicollie",
+                "hicollie_native",
+                "hilog_native",
+                "hisysevent_native",
+                "hitrace_native",
+                "hiviewdfx_hilog_native",
                 "i18n",
                 "init",
                 "ipc",
@@ -65,7 +66,7 @@
                 "safwk",
                 "resource_management",
                 "samgr",
-                "selinux_adapter",
+                "selinux",
                 "syscap_codec",
                 "storage_service",
                 "window_manager",
@@ -77,8 +78,7 @@
                 "libuv",
                 "node",
                 "zlib",
-                "jsoncpp",
-                "e2fsprogs"
+                "jsoncpp"
             ]
         },
         "build": {

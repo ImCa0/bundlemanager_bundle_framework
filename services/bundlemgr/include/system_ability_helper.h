@@ -52,8 +52,6 @@ public:
      * @return Returns ERR_OK on success, others on failure.
      */
     static int UninstallApp(const std::string &bundleName, int32_t uid);
-
-    static bool UnloadSystemAbility(const int32_t systemAbilityId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

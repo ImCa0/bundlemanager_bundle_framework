@@ -67,7 +67,7 @@ const std::string BUNDLE_BACKUP_TEST = "backup.hap";
 const std::string BUNDLE_PREVIEW_TEST = "preview.hap";
 const std::string BUNDLE_THUMBNAIL_TEST = "thumbnail.hap";
 const std::string BUNDLE_BACKUP_NAME = "com.example.backuptest";
-const std::string ABILITY_BACKUP_NAME = "com.example.backuptest.entry.MainAbility";
+const std::string ABILITY_BACKUP_NAME = "MainAbility";
 const std::string BUNDLE_PREVIEW_NAME = "com.example.previewtest";
 const std::string BUNDLE_THUMBNAIL_NAME = "com.example.thumbnailtest";
 const std::string MODULE_NAME = "entry";
@@ -76,8 +76,6 @@ const std::string TYPE_001 = "type001";
 const std::string TYPE_002 = "VIDEO";
 const std::string TEST_BUNDLE_NAME = "bundleName";
 const std::string OVER_MAX_SIZE(300, 'x');
-const std::string ABILITY_NAME = "com.example.l3jsdemo.entry.EntryAbility";
-const std::string EMPTY_STRING = "";
 const size_t NUMBER_ONE = 1;
 }  // namespace
 
@@ -323,144 +321,6 @@ void BmsBundleManagerTest::ClearBundleInfo()
     // clear innerBundleInfo from data storage
     bool result = dataStorage->DeleteStorageBundleInfo(innerBundleInfo);
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0100
- * @tc.name: test Init
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0100, Function | SmallTest | Level1)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    InstallParam installParam;
-    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
-    EXPECT_NE(statusReceiver, nullptr);
-    bool ret = impl.Init(installParam, statusReceiver);
-    EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0200
- * @tc.name: test UnInit
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0200, Function | SmallTest | Level1)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    impl.installParam_.sharedBundleDirPaths = {"pata1", "path2"};
-    InstallParam installParam;
-    impl.UnInit();
-    EXPECT_EQ(impl.installParam_.sharedBundleDirPaths.empty(), false);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0300
- * @tc.name: test UnInit
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0300, Function | SmallTest | Level1)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    impl.installParam_.sharedBundleDirPaths = {"pata1", "path2"};
-    impl.UnInit();
-    EXPECT_EQ(impl.installParam_.sharedBundleDirPaths.empty(), false);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0400
- * @tc.name: test Install
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0400, Function | SmallTest | Level1)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
-    EXPECT_NE(statusReceiver, nullptr);
-    impl.receiver_ = statusReceiver;
-    bool ret = impl.Install();
-    EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0500
- * @tc.name: test CreateStream
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0500, Function | SmallTest | Level0)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    int ret = impl.CreateStream(BUNDLE_NAME);
-    EXPECT_NE(ret, ERR_OK);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0600
- * @tc.name: test CreateSharedBundleStream
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0600, Function | SmallTest | Level0)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    impl.installParam_.sharedBundleDirPaths.push_back(OVER_MAX_SIZE);
-    auto ret = impl.CreateSharedBundleStream(BUNDLE_NAME, USERID);
-    EXPECT_NE(ret, ERR_OK);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0700
- * @tc.name: test CreateSharedBundleStream
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0700, Function | SmallTest | Level0)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    bool ret = impl.Install();
-    EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0800
- * @tc.name: test CreateStream
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0800, Function | SmallTest | Level0)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    std::string hapName = BUNDLE_NAME;
-    auto ret = impl.CreateStream(hapName);
-    EXPECT_NE(ret, ERR_OK);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0900
- * @tc.name: test CreateStream
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0900, Function | SmallTest | Level0)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    impl.isInstallSharedBundlesOnly_ = false;
-    auto ret = impl.Install();
-    EXPECT_EQ(ret, false);
 }
 
 /**
@@ -2228,7 +2088,7 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0500, Function | MediumTest | L
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     std::vector<std::u16string> args;
-    int fd = 2;
+    int fd = 8;
     int res = hostImpl->Dump(fd, args);
     EXPECT_EQ(res, ERR_OK);
 }
@@ -4161,40 +4021,19 @@ HWTEST_F(BmsBundleManagerTest, BundleFreeInstall_0100, Function | MediumTest | L
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
 
-    int32_t missionId = 0;
     AAFwk::Want want;
-    ElementName name;
-    name.SetBundleName(BUNDLE_BACKUP_NAME);
-    name.SetAbilityName(ABILITY_BACKUP_NAME);
-    name.SetDeviceID("100");
-    want.SetElement(name);
-
-    auto bundleDistributedManager = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleDistributedManager();
-    DelayedSingleton<BundleMgrService>::GetInstance()->bundleDistributedManager_ =
-        std::make_shared<BundleDistributedManager>();
-    bool ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
+    int32_t missionId = 0;
+    int32_t userId = 100;
+    bool ret = hostImpl->CheckAbilityEnableInstall(want, missionId, userId, nullptr);
     EXPECT_EQ(ret, false);
 
-    DelayedSingleton<BundleMgrService>::GetInstance()->bundleDistributedManager_ = nullptr;
-    ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
+    want.SetElementName("", BUNDLE_BACKUP_NAME, "", MODULE_NAME);
+    ret = hostImpl->CheckAbilityEnableInstall(want, missionId, userId, nullptr);
     EXPECT_EQ(ret, false);
 
-    name.SetBundleName("");
-    want.SetElement(name);
-    ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
+    want.SetElementName("", "", "", MODULE_NAME);
+    ret = hostImpl->CheckAbilityEnableInstall(want, missionId, userId, nullptr);
     EXPECT_EQ(ret, false);
-
-    name.SetAbilityName("");
-    want.SetElement(name);
-    ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
-    EXPECT_EQ(ret, false);
-
-    name.SetDeviceID("");
-    want.SetElement(name);
-    ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
-    EXPECT_EQ(ret, false);
-
-    DelayedSingleton<BundleMgrService>::GetInstance()->bundleDistributedManager_ = bundleDistributedManager;
 }
 
 /**
@@ -4206,19 +4045,14 @@ HWTEST_F(BmsBundleManagerTest, BundleFreeInstall_0200, Function | MediumTest | L
 {
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
 
-    int32_t missionId = 0;
     AAFwk::Want want;
-    ElementName name;
-    name.SetBundleName(BUNDLE_BACKUP_NAME);
-    name.SetDeviceID("100");
-    want.SetElement(name);
-
+    AAFwk::Want want1;
+    want1.ClearWant(&want);
+    int32_t missionId = 0;
     bool ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
     EXPECT_EQ(ret, false);
 
-    name.SetAbilityName(ABILITY_BACKUP_NAME);
-    name.SetDeviceID("");
-    want.SetElement(name);
+    want.SetElementName("", BUNDLE_BACKUP_NAME, BUNDLE_BACKUP_NAME, MODULE_NAME);
     ret = hostImpl->CheckAbilityEnableInstall(want, missionId, USERID, nullptr);
     EXPECT_EQ(ret, false);
 }
@@ -4320,7 +4154,7 @@ HWTEST_F(BmsBundleManagerTest, DataMgrFailedScene_0100, Function | SmallTest | L
     ret = dataMgr->GetProvisionId(BUNDLE_NAME, provisionId);
     EXPECT_EQ(ret, false);
 
-    std::string appFeature = "hos_system_app";
+    std::string appFeature = "ohos_system_app";
     ret = dataMgr->GetAppFeature(BUNDLE_NAME, appFeature);
     EXPECT_EQ(ret, false);
 
@@ -4501,7 +4335,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleGids_0100, Function | SmallTest | Level0
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 /**
  * @tc.number: GetBundleSpaceSize_0100
- * @tc.name: test GetBundleSpaceSize
+ * @tc.name: test CheckAbilityEnableInstall
  * @tc.desc: 1.check ability infos
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0100, Function | MediumTest | Level1)
@@ -4514,7 +4348,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0100, Function | MediumTest | 
 
 /**
  * @tc.number: GetBundleSpaceSize_0200
- * @tc.name: test GetAllFreeInstallBundleSpaceSize
+ * @tc.name: test CheckAbilityEnableInstall
  * @tc.desc: 1.check ability infos
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0200, Function | MediumTest | Level1)
@@ -4527,7 +4361,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0200, Function | MediumTest | 
 
 /**
  * @tc.number: GetBundleSpaceSize_0300
- * @tc.name: test GetFreeInstallModules
+ * @tc.name: test CheckAbilityEnableInstall
  * @tc.desc: 1.check ability infos
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0300, Function | MediumTest | Level1)
@@ -4540,7 +4374,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0300, Function | MediumTest | 
 
 /**
  * @tc.number: GetBundleSpaceSize_0400
- * @tc.name: test GetBundleSpaceSize
+ * @tc.name: test CheckAbilityEnableInstall
  * @tc.desc: 1.check ability infos
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleSpaceSize_0400, Function | MediumTest | Level1)
@@ -5175,203 +5009,5 @@ HWTEST_F(BmsBundleManagerTest, GetMimeTypeByUri_0300, Function | SmallTest | Lev
     std::vector<std::string> types;
     bool ret = MimeTypeMgr::GetMimeTypeByUri(rightUri, types);
     EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: SetExtName_0100
- * @tc.name: test SetExtName
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(BmsBundleManagerTest, SetExtName_0100, Function | SmallTest | Level1)
-{
-    InnerBundleInfo innerBundleInfo;
-    AbilityInfo abilityInfo;
-    abilityInfo.moduleName = MODULE_NAME;
-    abilityInfo.name = ABILITY_NAME;
-    std::map<std::string, AbilityInfo> abilityInfoMap;
-    abilityInfoMap.emplace(ABILITY_NAME, abilityInfo);
-    innerBundleInfo.AddModuleAbilityInfo(abilityInfoMap);
-    std::string extName = "jpg";
-    auto ret = innerBundleInfo.SetExtName(MODULE_NAME, ABILITY_NAME, extName);
-    EXPECT_EQ(ret, ERR_OK);
-    ret = innerBundleInfo.DelExtName(MODULE_NAME, ABILITY_NAME, extName);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: SetExtName_0200
- * @tc.name: test SetMimeType
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(BmsBundleManagerTest, SetExtName_0200, Function | SmallTest | Level1)
-{
-    InnerBundleInfo innerBundleInfo;
-    AbilityInfo abilityInfo;
-    abilityInfo.moduleName = MODULE_NAME;
-    abilityInfo.name = ABILITY_NAME;
-    std::map<std::string, AbilityInfo> abilityInfoMap;
-    abilityInfoMap.emplace(ABILITY_NAME, abilityInfo);
-    innerBundleInfo.AddModuleAbilityInfo(abilityInfoMap);
-    std::string mimeType = "image/jpeg";
-    auto ret = innerBundleInfo.SetMimeType(MODULE_NAME, ABILITY_NAME, mimeType);
-    EXPECT_EQ(ret, ERR_OK);
-    ret = innerBundleInfo.DelMimeType(MODULE_NAME, ABILITY_NAME, mimeType);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: SetExtName_0300
- * @tc.name: test SetExtName
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(BmsBundleManagerTest, SetExtName_0300, Function | SmallTest | Level1)
-{
-    InnerBundleInfo innerBundleInfo;
-    std::string extName = "jpg";
-    auto ret = innerBundleInfo.SetExtName(MODULE_NAME, ABILITY_NAME, extName);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
-    ret = innerBundleInfo.DelExtName(MODULE_NAME, ABILITY_NAME, extName);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
-
-    AbilityInfo abilityInfo;
-    abilityInfo.moduleName = MODULE_NAME;
-    abilityInfo.name = ABILITY_NAME;
-    std::map<std::string, AbilityInfo> abilityInfoMap;
-    abilityInfoMap.emplace(ABILITY_NAME, abilityInfo);
-    innerBundleInfo.AddModuleAbilityInfo(abilityInfoMap);
-    std::string wrongModuleName = "wrong";
-    ret = innerBundleInfo.SetExtName(wrongModuleName, ABILITY_NAME, extName);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
-    ret = innerBundleInfo.DelExtName(wrongModuleName, ABILITY_NAME, extName);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
-}
-
-/**
- * @tc.number: SetExtName_0400
- * @tc.name: test SetMimeType
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(BmsBundleManagerTest, SetExtName_0400, Function | SmallTest | Level1)
-{
-    InnerBundleInfo innerBundleInfo;
-    std::string mimeType = "image/jpeg";
-    auto ret = innerBundleInfo.SetMimeType(MODULE_NAME, ABILITY_NAME, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
-    ret = innerBundleInfo.DelMimeType(MODULE_NAME, ABILITY_NAME, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
-
-    AbilityInfo abilityInfo;
-    abilityInfo.moduleName = MODULE_NAME;
-    abilityInfo.name = ABILITY_NAME;
-    std::map<std::string, AbilityInfo> abilityInfoMap;
-    abilityInfoMap.emplace(ABILITY_NAME, abilityInfo);
-    innerBundleInfo.AddModuleAbilityInfo(abilityInfoMap);
-    std::string wrongModuleName = "wrong";
-    ret = innerBundleInfo.SetMimeType(wrongModuleName, ABILITY_NAME, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
-    ret = innerBundleInfo.DelMimeType(wrongModuleName, ABILITY_NAME, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
-}
-
-/**
- * @tc.number: SetExtNameOrMIMEToApp_0001
- * @tc.name: SetExtNameOrMIMEToApp
- * @tc.desc: 1. SetExtNameToApp
- */
-HWTEST_F(BmsBundleManagerTest, SetExtNameOrMIMEToApp_0001, Function | SmallTest | Level0)
-{
-    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
-    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
-    EXPECT_EQ(installResult, ERR_OK);
-
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::string extName = "ext";
-    auto ret = dataMgr->SetExtNameOrMIMEToApp(
-        BUNDLE_BACKUP_NAME, MODULE_NAME, ABILITY_BACKUP_NAME, extName, EMPTY_STRING);
-    EXPECT_EQ(ret, ERR_OK);
-    Want want;
-    want.SetUri("/test/test.ext");
-    std::vector<AbilityInfo> abilityInfos;
-    ret = dataMgr->QueryAbilityInfosV9(want, 1, USERID, abilityInfos);
-    EXPECT_EQ(ret, ERR_OK);
-    ret = dataMgr->DelExtNameOrMIMEToApp(BUNDLE_BACKUP_NAME, MODULE_NAME, ABILITY_BACKUP_NAME, extName, EMPTY_STRING);
-    EXPECT_EQ(ret, ERR_OK);
-    UnInstallBundle(BUNDLE_BACKUP_NAME);
-}
-
-/**
- * @tc.number: SetExtNameOrMIMEToApp_0002
- * @tc.name: SetExtNameOrMIMEToApp
- * @tc.desc: 1. SetMimeTypeToApp
- */
-HWTEST_F(BmsBundleManagerTest, SetExtNameOrMIMEToApp_0002, Function | SmallTest | Level0)
-{
-    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
-    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
-    EXPECT_EQ(installResult, ERR_OK);
-
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::string mimeType = "application/x-maker";
-    auto ret = dataMgr->SetExtNameOrMIMEToApp(
-        BUNDLE_BACKUP_NAME, MODULE_NAME, ABILITY_BACKUP_NAME, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_OK);
-    Want want;
-    want.SetUri("/test/test.book");
-    std::vector<AbilityInfo> abilityInfos;
-    ret = dataMgr->QueryAbilityInfosV9(want, 1, USERID, abilityInfos);
-    EXPECT_EQ(ret, ERR_OK);
-    ret = dataMgr->DelExtNameOrMIMEToApp(BUNDLE_BACKUP_NAME, MODULE_NAME, ABILITY_BACKUP_NAME, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_OK);
-    UnInstallBundle(BUNDLE_BACKUP_NAME);
-}
-
-/**
- * @tc.number: SetExtNameOrMIMEToApp_0003
- * @tc.name: SetExtNameOrMIMEToApp
- * @tc.desc: 1. SetMimeTypeToApp
- */
-HWTEST_F(BmsBundleManagerTest, SetExtNameOrMIMEToApp_0003, Function | SmallTest | Level0)
-{
-    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
-    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
-    EXPECT_EQ(installResult, ERR_OK);
-
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::string wrongName = "wrong";
-    std::string mimeType = "application/x-maker";
-    auto ret = dataMgr->SetExtNameOrMIMEToApp(wrongName, MODULE_NAME, ABILITY_BACKUP_NAME, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
-    ret = dataMgr->SetExtNameOrMIMEToApp(BUNDLE_BACKUP_NAME, wrongName, ABILITY_BACKUP_NAME, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
-    ret = dataMgr->SetExtNameOrMIMEToApp(BUNDLE_BACKUP_NAME, MODULE_NAME, wrongName, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
-    UnInstallBundle(BUNDLE_BACKUP_NAME);
-}
-
-/**
- * @tc.number: SetExtNameOrMIMEToApp_0003
- * @tc.name: SetExtNameOrMIMEToApp
- * @tc.desc: 1. SetMimeTypeToApp
- */
-HWTEST_F(BmsBundleManagerTest, SetExtNameOrMIMEToApp_0004, Function | SmallTest | Level0)
-{
-    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
-    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
-    EXPECT_EQ(installResult, ERR_OK);
-
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::string wrongName = "wrong";
-    std::string mimeType = "application/x-maker";
-    auto ret = dataMgr->DelExtNameOrMIMEToApp(wrongName, MODULE_NAME, ABILITY_BACKUP_NAME, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
-    ret = dataMgr->DelExtNameOrMIMEToApp(BUNDLE_BACKUP_NAME, wrongName, ABILITY_BACKUP_NAME, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
-    ret = dataMgr->DelExtNameOrMIMEToApp(BUNDLE_BACKUP_NAME, MODULE_NAME, wrongName, EMPTY_STRING, mimeType);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
-    UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
 } // OHOS

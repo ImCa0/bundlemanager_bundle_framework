@@ -48,7 +48,6 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
 #include "hitrace_meter.h"
-#include "data_group_info.h"
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "parameter.h"
@@ -75,7 +74,6 @@ const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 const std::string LOG = "log";
 const std::string HSP_VERSION_PREFIX = "v";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
-constexpr int32_t DATA_GROUP_DIR_MODE = 02770;
 
 #ifdef STORAGE_SERVICE_ENABLE
 #ifdef QUOTA_PARAM_SET_ENABLE
@@ -884,37 +882,28 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT_WITH_ROLLBACK(result, "internal processing failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_INFO_SAVED);                      // ---- 80%
 
-    // copy hap or hsp to real install dir
-    SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
-    if (installParam.copyHapToInstallPath) {
-        APP_LOGD("begin to copy hap to install path");
-        result = SaveHapToInstallPath(newInfos);
-        CHECK_RESULT_WITH_ROLLBACK(result, "copy hap to install path failed %{public}d", newInfos, oldInfo);
-    }
-
-    // move so file to real installation dir
-    result = MoveSoFileToRealInstallationDir(newInfos);
-    CHECK_RESULT_WITH_ROLLBACK(result, "move so file to install path failed %{public}d", newInfos, oldInfo);
-
-    // attention pls, rename operation shoule be almost the last operation to guarantee the rollback operation
-    // when someone failure occurs in the installation flow
+    // rename for all temp dirs
     result = RenameAllTempDir(newInfos);
     CHECK_RESULT_WITH_ROLLBACK(result, "rename temp dirs failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_RENAMED);                         // ---- 90%
 
-    // delete low-version hap or hsp when higher-version hap or hsp installed
     if (!uninstallModuleVec_.empty()) {
         UninstallLowerVersionFeature(uninstallModuleVec_);
     }
 
-    // create data group dir
-    ScopeGuard groupDirGuard([&] { DeleteGroupDirsForException(); });
-    result = CreateDataGroupDirs(newInfos, oldInfo);
-    CHECK_RESULT_WITH_ROLLBACK(result, "create data group dirs failed with result %{public}d", newInfos, oldInfo);
-
-    // install cross-app hsp which has rollback operation in sharedBundleInstaller when some one failure occurs
     result = sharedBundleInstaller.Install(sysEventInfo_);
     CHECK_RESULT_WITH_ROLLBACK(result, "install cross-app shared bundles failed %{public}d", newInfos, oldInfo);
+
+    SaveHapPathToRecords(installParam.isPreInstallApp, newInfos);
+    RemoveEmptyDirs(newInfos);
+    if (installParam.copyHapToInstallPath) {
+        APP_LOGD("begin to copy hap to install path");
+        if (!SaveHapToInstallPath()) {
+            APP_LOGE("copy hap to install path failed.");
+            return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
+        }
+        APP_LOGD("copy hap to install path success");
+    }
 
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
@@ -943,9 +932,6 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessOldNativeLibraryPath(newInfos, oldInfo.GetVersionCode(), oldInfo.GetNativeLibraryPath());
     sync();
     ProcessAOT(installParam.isOTA, newInfos);
-    UpdateAppInstallControlled(userId_);
-    groupDirGuard.Dismiss();
-    RemoveOldGroupDirs();
     return result;
 }
 
@@ -1135,9 +1121,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         }
     }
 
-    auto res = RemoveDataGroupDirs(oldInfo.GetBundleName(), userId_);
-    CHECK_RESULT(res, "RemoveDataGroupDirs failed %{public}d");
-
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         APP_LOGD("only delete userinfo %{public}d", userId_);
         return RemoveBundleUserData(oldInfo, installParam.isKeepData);
@@ -1305,7 +1288,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
                 APP_LOGE("fail to removeArkProfile, error is %{public}d", result);
                 return result;
             }
-
             if ((result = CleanAsanDirectory(oldInfo)) != ERR_OK) {
                 APP_LOGE("fail to remove asan log path, error is %{public}d", result);
                 return result;
@@ -1788,7 +1770,10 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 
     moduleTmpDir_ = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_ + Constants::TMP_SUFFIX;
     result = ExtractModule(newInfo, moduleTmpDir_);
-    CHECK_RESULT(result, "extract module and rename failed %{public}d");
+    if (result != ERR_OK) {
+        APP_LOGE("extract module and rename failed");
+        return result;
+    }
 
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_SUCCESS)) {
         APP_LOGE("old module update state failed");
@@ -2206,7 +2191,7 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         APP_LOGE("fail to create bundle data dir, error is %{public}d", result);
         return result;
     }
-    if (info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE) {
+    if (info.GetEntryInstallationFree()) {
         std::string bundleDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
             Constants::PATH_SEPARATOR + std::to_string(userId_) + Constants::BASE + info.GetBundleName();
         PrepareBundleDirQuota(info.GetBundleName(), newInnerBundleUserInfo.uid, bundleDataDir);
@@ -2233,134 +2218,6 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         Constants::DATABASE + info.GetBundleName();
     info.SetAppDataBaseDir(dataBaseDir);
     info.AddInnerBundleUserInfo(newInnerBundleUserInfo);
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::CreateDataGroupDirs(
-    const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo)
-{
-    for (auto iter = newInfos.begin(); iter != newInfos.end(); iter++) {
-        auto result = GetGroupDirsChange(iter->second, oldInfo, isAppExist_);
-        CHECK_RESULT(result, "GetGroupDirsChange failed %{public}d");
-    }
-    auto result = CreateGroupDirs();
-    CHECK_RESULT(result, "GetGroupDirsChange failed %{public}d");
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::GetGroupDirsChange(const InnerBundleInfo &info,
-    const InnerBundleInfo &oldInfo, bool oldInfoExisted)
-{
-    if (oldInfoExisted) {
-        auto result = GetRemoveDataGroupDirs(oldInfo, info);
-        CHECK_RESULT(result, "GetRemoveDataGroupDirs failed %{public}d");
-    }
-    auto result = GetDataGroupCreateInfos(info);
-    CHECK_RESULT(result, "GetDataGroupCreateInfos failed %{public}d");
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::GetRemoveDataGroupDirs(
-    const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo)
-{
-    auto oldDataGroupInfos = oldInfo.GetDataGroupInfos();
-    auto newDataGroupInfos = newInfo.GetDataGroupInfos();
-    if (dataMgr_ == nullptr) {
-        APP_LOGE("dataMgr_ is nullptr");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    }
-
-    for (auto &item : oldDataGroupInfos) {
-        if (newDataGroupInfos.find(item.first) == newDataGroupInfos.end() &&
-            !(dataMgr_->IsShareDataGroupId(item.first, userId_)) && !item.second.empty()) {
-            std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-                + Constants::DATA_GROUP_PATH + item.second[0].uuid;
-            APP_LOGD("remove dir: %{public}s", dir.c_str());
-            removeGroupDirs_.emplace_back(dir);
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::RemoveOldGroupDirs() const
-{
-    for (const std::string &dir : removeGroupDirs_) {
-        APP_LOGD("RemoveOldGroupDirs %{public}s", dir.c_str());
-        auto result = InstalldClient::GetInstance()->RemoveDir(dir);
-        CHECK_RESULT(result, "RemoveDir failed %{public}d");
-    }
-    APP_LOGD("RemoveOldGroupDirs success");
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::CreateGroupDirs() const
-{
-    for (const DataGroupInfo &dataGroupInfo : createGroupDirs_) {
-        std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-            + Constants::DATA_GROUP_PATH + dataGroupInfo.uuid;
-        APP_LOGD("create group dir: %{public}s", dir.c_str());
-        auto result = InstalldClient::GetInstance()->Mkdir(dir,
-            DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid);
-        CHECK_RESULT(result, "make groupDir failed %{public}d");
-    }
-    APP_LOGD("CreateGroupDirs success");
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::GetDataGroupCreateInfos(const InnerBundleInfo &newInfo)
-{
-    auto newDataGroupInfos = newInfo.GetDataGroupInfos();
-    for (auto &item : newDataGroupInfos) {
-        const std::string &dataGroupId = item.first;
-        if (item.second.empty()) {
-            APP_LOGE("dataGroupInfos in bundle: %{public}s is empty", newInfo.GetBundleName().c_str());
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
-        std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-            + Constants::DATA_GROUP_PATH + item.second[0].uuid;
-        bool dirExist = false;
-        auto result = InstalldClient::GetInstance()->IsExistDir(dir, dirExist);
-        CHECK_RESULT(result, "check IsExistDir failed %{public}d");
-        if (!dirExist) {
-            APP_LOGD("dir: %{public}s need to be created.", dir.c_str());
-            createGroupDirs_.emplace_back(item.second[0]);
-        }
-    }
-    return ERR_OK;
-}
-
-void BaseBundleInstaller::DeleteGroupDirsForException() const
-{
-    for (const DataGroupInfo &info : createGroupDirs_) {
-        std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-            + Constants::DATA_GROUP_PATH + info.uuid;
-        InstalldClient::GetInstance()->RemoveDir(dir);
-    }
-}
-
-ErrCode BaseBundleInstaller::RemoveDataGroupDirs(const std::string &bundleName, int32_t userId) const
-{
-    std::vector<DataGroupInfo> infos;
-    if (dataMgr_ == nullptr) {
-        APP_LOGE("dataMgr_ is nullptr");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    }
-    if (!(dataMgr_->QueryDataGroupInfos(bundleName, userId, infos))) {
-        return ERR_OK;
-    }
-    std::vector<std::string> removeDirs;
-    for (auto iter = infos.begin(); iter != infos.end(); iter++) {
-        std::string dir;
-        if (!(dataMgr_->IsShareDataGroupId(iter->dataGroupId, userId)) &&
-            dataMgr_->GetGroupDir(iter->dataGroupId, dir, userId)) {
-            APP_LOGD("dir: %{public}s need to be deleted.", dir.c_str());
-            removeDirs.emplace_back(dir);
-        }
-    }
-    for (const std::string &dir : removeDirs) {
-        auto result = InstalldClient::GetInstance()->RemoveDir(dir);
-        CHECK_RESULT(result, "RemoveDir failed %{public}d");
-    }
     return ERR_OK;
 }
 
@@ -2548,7 +2405,10 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info) co
 {
     ErrCode result =
         InstalldClient::GetInstance()->RemoveBundleDataDir(info.GetBundleName(), userId_);
-    CHECK_RESULT(result, "RemoveBundleDataDir failed %{public}d");
+    if (result != ERR_OK) {
+        APP_LOGE("fail to remove bundleName: %{public}s, error is %{public}d",
+            info.GetBundleName().c_str(), result);
+    }
     return result;
 }
 
@@ -2700,7 +2560,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         APP_LOGE("parse hap file failed due to errorCode : %{public}d", ret);
         return ret;
     }
-    ProcessDataGroupInfo(bundlePaths, infos, installParam.userId, hapVerifyRes);
     isContainEntry_ = bundleInstallChecker_->IsContainEntry();
     ret = bundleInstallChecker_->CheckDeviceType(infos);
     if (ret != ERR_OK) {
@@ -2720,30 +2579,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         ret = ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
     }
     return ret;
-}
-
-void BaseBundleInstaller::ProcessDataGroupInfo(const std::vector<std::string> &bundlePaths,
-    std::unordered_map<std::string, InnerBundleInfo> &infos,
-    int32_t userId, const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
-{
-    if (hapVerifyRes.size() < bundlePaths.size()) {
-        APP_LOGE("hapVerifyRes size less than bundlePaths size");
-        return;
-    }
-    for (uint32_t i = 0; i < bundlePaths.size(); ++i) {
-        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        auto dataGroupGids = provisionInfo.bundleInfo.dataGroupIds;
-        if (dataGroupGids.empty()) {
-            APP_LOGD("has no data-group-id in provisionInfo");
-            return;
-        }
-        std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-        if (dataMgr == nullptr) {
-            APP_LOGE("Get dataMgr shared_ptr nullptr");
-            return;
-        }
-        dataMgr->GenerateDataGroupInfos(infos[bundlePaths[i]], dataGroupGids, userId);
-    }
 }
 
 ErrCode BaseBundleInstaller::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
@@ -2798,8 +2633,7 @@ bool BaseBundleInstaller::CheckApiInfo(const std::unordered_map<std::string, Inn
         return bundleInfo.compatibleVersion <= static_cast<uint32_t>(GetSdkApiVersion());
     }
     BmsExtensionDataMgr bmsExtensionDataMgr;
-    return bmsExtensionDataMgr.CheckApiInfo(infos.begin()->second.GetBaseBundleInfo(),
-        static_cast<uint32_t>(GetSdkApiVersion()));
+    return bmsExtensionDataMgr.CheckApiInfo(infos.begin()->second.GetBaseBundleInfo());
 }
 
 ErrCode BaseBundleInstaller::CheckMultiNativeFile(
@@ -3320,15 +3154,8 @@ void BaseBundleInstaller::SaveHapPathToRecords(
     for (const auto &item : infos) {
         auto hapPathIter = hapPathRecords_.find(item.first);
         if (hapPathIter == hapPathRecords_.end()) {
-            std::string tempDir = GetTempHapPath(item.second);
-            if (tempDir.empty()) {
-                APP_LOGW("get temp hap path failed");
-                continue;
-            }
-            APP_LOGD("tempDir is %{public}s", tempDir.c_str());
-            hapPathRecords_.emplace(item.first, tempDir);
+            hapPathRecords_.emplace(item.first, GetHapPath(item.second));
         }
-
         std::string signatureFileDir = "";
         FindSignatureFileDir(item.second.GetCurModuleName(), signatureFileDir);
         auto signatureFileIter = signatureFileMap_.find(item.first);
@@ -3338,38 +3165,28 @@ void BaseBundleInstaller::SaveHapPathToRecords(
     }
 }
 
-ErrCode BaseBundleInstaller::SaveHapToInstallPath(const std::unordered_map<std::string, InnerBundleInfo> &infos)
+bool BaseBundleInstaller::SaveHapToInstallPath()
 {
-    // size of code signature files should be same with the size of hap and hsp
-    if (!signatureFileMap_.empty() && (signatureFileMap_.size() != hapPathRecords_.size())) {
-        APP_LOGE("each hap or hsp needs to be verified code signature");
-        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
-    }
-    // 1. copy hsp or hap file to temp installation dir
-    ErrCode result = ERR_OK;
     for (const auto &hapPathRecord : hapPathRecords_) {
-        APP_LOGD("Save from(%{public}s) to(%{public}s)", hapPathRecord.first.c_str(), hapPathRecord.second.c_str());
+        APP_LOGD("Save from(%{public}s) to(%{public}s)",
+            hapPathRecord.first.c_str(), hapPathRecord.second.c_str());
+
         if ((signatureFileMap_.find(hapPathRecord.first) != signatureFileMap_.end()) &&
             (!signatureFileMap_.at(hapPathRecord.first).empty())) {
-            result = InstalldClient::GetInstance()->CopyFile(hapPathRecord.first, hapPathRecord.second,
-                signatureFileMap_.at(hapPathRecord.first));
-            CHECK_RESULT(result, "Copy hap to install path failed or code signature hap failed %{public}d");
+            if (InstalldClient::GetInstance()->CopyFile(hapPathRecord.first, hapPathRecord.second,
+                signatureFileMap_.at(hapPathRecord.first))!= ERR_OK) {
+                APP_LOGE("Copy hap to install path failed or code signature hap failed");
+                return false;
+            }
         } else {
             if (InstalldClient::GetInstance()->CopyFile(
                 hapPathRecord.first, hapPathRecord.second) != ERR_OK) {
                 APP_LOGE("Copy hap to install path failed");
-                return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
+                return false;
             }
         }
     }
-    APP_LOGD("copy hap to install path success");
-
-    // 2. move file from temp dir to real installation dir
-    if ((result = MoveFileToRealInstallationDir(infos)) != ERR_OK) {
-        APP_LOGE("move file to real installation path failed %{public}d", result);
-        return result;
-    }
-    return ERR_OK;
+    return true;
 }
 
 void BaseBundleInstaller::ResetInstallProperties()
@@ -3391,7 +3208,6 @@ void BaseBundleInstaller::ResetInstallProperties()
     verifyCodeParams_.clear();
     otaInstall_ = false;
     signatureFileMap_.clear();
-    hapPathRecords_.clear();
 }
 
 void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
@@ -3694,21 +3510,15 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
     std::string nativeLibraryPath;
     bool isCompressNativeLibrary = info.IsCompressNativeLibs(info.GetCurModuleName());
     if (info.FetchNativeSoAttrs(modulePackage_, cpuAbi, nativeLibraryPath)) {
-        nativeLibraryPath_ = nativeLibraryPath;
         if (isCompressNativeLibrary) {
             bool isLibIsolated = info.IsLibIsolated(info.GetCurModuleName());
-            if (BundleUtil::EndWith(modulePath, Constants::TMP_SUFFIX)) {
-                if (isLibIsolated) {
-                    nativeLibraryPath = BuildTempNativeLibraryPath(nativeLibraryPath);
-                } else {
-                    nativeLibraryPath = info.GetCurrentModulePackage() + Constants::TMP_SUFFIX +
-                        Constants::PATH_SEPARATOR + nativeLibraryPath;
-                }
+            if (isLibIsolated && BundleUtil::EndWith(modulePath, Constants::TMP_SUFFIX)) {
+                nativeLibraryPath = BuildTempNativeLibraryPath(nativeLibraryPath);
                 APP_LOGD("Need extract to temp dir: %{public}s", nativeLibraryPath.c_str());
             }
             targetSoPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-                .append(info.GetBundleName()).append(Constants::PATH_SEPARATOR).append(nativeLibraryPath)
-                .append(Constants::PATH_SEPARATOR);
+                .append(info.GetBundleName()).append(Constants::PATH_SEPARATOR)
+                .append(nativeLibraryPath).append(Constants::PATH_SEPARATOR);
         }
     }
 
@@ -3721,18 +3531,32 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
     }
     if (isCompressNativeLibrary) {
         auto result = ExtractModuleFiles(info, modulePath, targetSoPath, cpuAbi);
-        CHECK_RESULT(result, "fail to extract module dir, error is %{public}d");
+        if (result != ERR_OK) {
+            APP_LOGE("fail to extract module dir, error is %{public}d", result);
+            return result;
+        }
         // verify hap or hsp code signature for compressed so files
         result = InstalldClient::GetInstance()->VerifyCodeSignature(modulePath_, cpuAbi, targetSoPath,
             signatureFileDir);
-        CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
+        if (result != ERR_OK) {
+            APP_LOGE("fail to VerifyCodeSignature, error is %{public}d", result);
+            return result;
+        }
     } else {
-        auto result = InstalldClient::GetInstance()->CreateBundleDir(modulePath);
-        CHECK_RESULT(result, "fail to create temp bundle dir, error is %{public}d");
         std::vector<std::string> fileNames;
-        result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(modulePath_, cpuAbi, fileNames);
-        CHECK_RESULT(result, "fail to GetNativeLibraryFileNames, error is %{public}d");
+        auto result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(modulePath_, cpuAbi, fileNames);
+        if (result != ERR_OK) {
+            APP_LOGE("fail to GetNativeLibraryFileNames, error is %{public}d", result);
+            return result;
+        }
         info.SetNativeLibraryFileNames(modulePackage_, fileNames);
+
+        // verify hap or hsp code signature for uncompressed so files
+        if (!bundleInstallChecker_->VerifyCodeSignature(modulePath_, signatureFileDir)) {
+            APP_LOGE("fail to VerifyCodeSignature of modulePath %{public}s and signatureFileDir %{public}s",
+                modulePath_.c_str(), signatureFileDir.c_str());
+            return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+        }
     }
     return ERR_OK;
 }
@@ -3740,7 +3564,7 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
 void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const
 {
-    if (((oldVersionCode >= versionCode_) && !otaInstall_) || oldNativeLibraryPath.empty()) {
+    if ((oldVersionCode >= versionCode_) || oldNativeLibraryPath.empty()) {
         return;
     }
     for (const auto &item : newInfos) {
@@ -3801,7 +3625,7 @@ ErrCode BaseBundleInstaller::RenameAllTempDir(const std::unordered_map<std::stri
             break;
         }
     }
-    RemoveEmptyDirs(newInfos);
+
     return ret;
 }
 
@@ -3839,131 +3663,6 @@ ErrCode BaseBundleInstaller::FindSignatureFileDir(const std::string &moduleName,
     signatureFileDir = destinationStr;
     APP_LOGD("signatureFileDir is %{public}s", signatureFileDir.c_str());
     return ERR_OK;
-}
-
-std::string BaseBundleInstaller::GetTempHapPath(const InnerBundleInfo &info)
-{
-    std::string hapPath = GetHapPath(info);
-    if (hapPath.empty() || (!BundleUtil::EndWith(hapPath, Constants::INSTALL_FILE_SUFFIX) &&
-        !BundleUtil::EndWith(hapPath, Constants::INSTALL_SHARED_FILE_SUFFIX))) {
-        APP_LOGE("invalid hapPath %{public}s", hapPath.c_str());
-        return "";
-    }
-    auto posOfPathSep = hapPath.rfind(Constants::PATH_SEPARATOR);
-    if (posOfPathSep == std::string::npos) {
-        return "";
-    }
-
-    std::string tempDir = hapPath.substr(0, posOfPathSep + 1) + info.GetCurrentModulePackage();
-    if (installedModules_[info.GetCurrentModulePackage()]) {
-        tempDir += Constants::TMP_SUFFIX;
-    }
-
-    return tempDir.append(hapPath.substr(posOfPathSep));
-}
-
-ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
-    const std::unordered_map<std::string, InnerBundleInfo> &infos)
-{
-    APP_LOGD("start to move file to real installation dir");
-    for (const auto &info : infos) {
-        if (hapPathRecords_.find(info.first) == hapPathRecords_.end()) {
-            APP_LOGE("path %{public}s cannot be found in hapPathRecord", info.first.c_str());
-            return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
-        }
-
-        std::string realInstallationPath = GetHapPath(info.second);
-        APP_LOGD("move hsp or hsp file from path %{public}s to path %{public}s",
-            hapPathRecords_.at(info.first).c_str(), realInstallationPath.c_str());
-        // 1. move hap or hsp to real installation dir
-        auto result = InstalldClient::GetInstance()->MoveFile(hapPathRecords_.at(info.first), realInstallationPath);
-        if (result != ERR_OK) {
-            APP_LOGE("move file to real path failed %{public}d", result);
-            return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
-    const std::unordered_map<std::string, InnerBundleInfo> &infos)
-{
-    APP_LOGD("start to move so file to real installation dir");
-    for (const auto &info : infos) {
-        if (info.second.IsLibIsolated(info.second.GetCurModuleName()) ||
-            !info.second.IsCompressNativeLibs(info.second.GetCurModuleName())) {
-            APP_LOGI("so files are isolated or decompressed and no necessary to move so files");
-            continue;
-        }
-        if (installedModules_[info.second.GetCurrentModulePackage()] && !nativeLibraryPath_.empty()) {
-            std::string tempSoDir;
-            tempSoDir.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-                .append(info.second.GetBundleName()).append(Constants::PATH_SEPARATOR)
-                .append(info.second.GetCurrentModulePackage())
-                .append(Constants::TMP_SUFFIX).append(Constants::PATH_SEPARATOR)
-                .append(nativeLibraryPath_);
-            std::string realSoDir;
-            realSoDir.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-                .append(info.second.GetBundleName()).append(Constants::PATH_SEPARATOR)
-                .append(nativeLibraryPath_);
-            APP_LOGD("move so file from path %{public}s to path %{public}s", tempSoDir.c_str(), realSoDir.c_str());
-            bool isDirExisted = false;
-            auto result = InstalldClient::GetInstance()->IsExistDir(realSoDir, isDirExisted);
-            if (result != ERR_OK) {
-                APP_LOGE("check if dir existed failed %{public}d", result);
-                return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
-            }
-            if (!isDirExisted) {
-                InstalldClient::GetInstance()->CreateBundleDir(realSoDir);
-            }
-            result = InstalldClient::GetInstance()->MoveFiles(tempSoDir, realSoDir);
-            if (result != ERR_OK) {
-                APP_LOGE("move file to real path failed %{public}d", result);
-                return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
-            }
-        }
-    }
-    return ERR_OK;
-}
-
-void BaseBundleInstaller::UpdateAppInstallControlled(int32_t userId)
-{
-#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
-    if (!DelayedSingleton<AppControlManager>::GetInstance()->IsAppInstallControlEnabled()) {
-        APP_LOGD("app control feature is disabled");
-        return;
-    }
-
-    if (bundleName_.empty() || dataMgr_ == nullptr) {
-        APP_LOGW("invalid bundleName_ or dataMgr is nullptr");
-        return;
-    }
-    InnerBundleInfo info;
-    bool isAppExisted = dataMgr_->QueryInnerBundleInfo(bundleName_, info);
-    if (!isAppExisted) {
-        APP_LOGW("bundle %{public}s is not existed", bundleName_.c_str());
-        return;
-    }
-
-    InnerBundleUserInfo userInfo;
-    if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("current bundle (%{public}s) is not installed at current userId (%{public}d)",
-            bundleName_.c_str(), userId);
-        return;
-    }
-
-    std::string currentAppId = info.GetAppId();
-    std::vector<std::string> appIds;
-    ErrCode ret = DelayedSingleton<AppControlManager>::GetInstance()->GetAppInstallControlRule(
-        AppControlConstants::EDM_CALLING, AppControlConstants::APP_DISALLOWED_UNINSTALL, userId, appIds);
-    if ((ret == ERR_OK) && (std::find(appIds.begin(), appIds.end(), currentAppId) != appIds.end())) {
-        APP_LOGW("bundle %{public}s cannot be removed", bundleName_.c_str());
-        userInfo.isRemovable = false;
-        dataMgr_->AddInnerBundleUserInfo(bundleName_, userInfo);
-    }
-#else
-    APP_LOGW("app control is disable");
-#endif
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

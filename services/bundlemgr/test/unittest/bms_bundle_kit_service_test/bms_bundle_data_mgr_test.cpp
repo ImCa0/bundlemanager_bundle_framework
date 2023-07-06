@@ -34,7 +34,6 @@
 #include "bundle_mgr_proxy.h"
 #include "bundle_status_callback_proxy.h"
 #include "bundle_stream_installer_host_impl.h"
-#include "bundle_exception_handler.h"
 #include "clean_cache_callback_proxy.h"
 #include "directory_ex.h"
 #include "hidump_helper.h"
@@ -48,12 +47,9 @@
 #include "mock_bundle_status.h"
 #include "nlohmann/json.hpp"
 #include "perf_profile.h"
-#include "pre_bundle_profile.h"
-#include "scope_guard.h"
 #include "service_control.h"
 #include "system_ability_helper.h"
 #include "want.h"
-#include "user_unlocked_event_subscriber.h"
 
 using namespace testing::ext;
 using namespace OHOS;
@@ -137,6 +133,8 @@ const std::string COMMON_EVENT_PERMISSION = "permission";
 const std::string COMMON_EVENT_DATA = "data";
 const std::string COMMON_EVENT_TYPE = "type";
 const std::string COMMON_EVENT_EVENT = "usual.event.PACKAGE_ADDED";
+<<<<<<< HEAD
+=======
 const std::string EXT_NAME = "extName";
 const std::string MIME_TYPE = "application/x-maker";
 const std::string EMPTY_STRING = "";
@@ -194,6 +192,7 @@ const nlohmann::json INSTALL_LIST3 = R"(
         }]
 }
 )"_json;
+>>>>>>> 70fdc1e74fc48d320a1b9b42e5a2c9b4b3207bc2
 const int FORMINFO_DESCRIPTIONID = 123;
 const int32_t USERID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
@@ -249,7 +248,6 @@ public:
         bool userDataClearable, bool isSystemApp) const;
     void ClearDataMgr();
     void ResetDataMgr();
-    void RemoveBundleinfo(const std::string &bundleName);
 
 public:
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -303,13 +301,6 @@ void BmsBundleDataMgrTest::ResetDataMgr()
     EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
-void BmsBundleDataMgrTest::RemoveBundleinfo(const std::string &bundleName)
-{
-    auto iterator = bundleMgrService_->GetDataMgr()->bundleInfos_.find(bundleName);
-    if (iterator != bundleMgrService_->GetDataMgr()->bundleInfos_.end()) {
-        bundleMgrService_->GetDataMgr()->bundleInfos_.erase(iterator);
-    }
-}
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 const std::shared_ptr<BundleDistributedManager> BmsBundleDataMgrTest::GetBundleDistributedManager() const
 {
@@ -1212,66 +1203,6 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfos_0200, Function | SmallTest | Le
 }
 
 /**
- * @tc.number: GetAllBundleInfos_0300
- * @tc.name: test GetAllBundleInfos
- * @tc.desc: 1.system run normally
- *           2.check GetAllBundleInfos failed
- */
-HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfos_0300, Function | SmallTest | Level1)
-{
-    std::vector<BundleInfo> bundleInfos;
-
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.SetApplicationBundleType(BundleType::SHARED);
-    BundleInfo bundleInfo;
-    bundleInfo.singleton = true;
-    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
-    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
-
-    OHOS::EventFwk::MatchingSkills matchingSkills;
-    matchingSkills.AddEvent(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
-    OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-
-    auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
-    subscriberPtr->UpdateAppDataDirSelinuxLabel(Constants::ALL_USERID);
-
-    bool res = GetBundleDataMgr()->GetAllBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
-    EXPECT_EQ(res, true);
-
-    RemoveBundleinfo(BUNDLE_TEST1);
-}
-
-/**
- * @tc.number: GetAllBundleInfos_0400
- * @tc.name: test GetAllBundleInfos
- * @tc.desc: 1.system run normally
- *           2.check GetAllBundleInfos failed
- */
-HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfos_0400, Function | SmallTest | Level1)
-{
-    std::vector<BundleInfo> bundleInfos;
-
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.SetApplicationBundleType(BundleType::SHARED);
-    BundleInfo bundleInfo;
-    bundleInfo.singleton = false;
-    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
-    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
-
-    OHOS::EventFwk::MatchingSkills matchingSkills;
-    matchingSkills.AddEvent(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
-    OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-
-    auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
-    subscriberPtr->UpdateAppDataDirSelinuxLabel(Constants::ALL_USERID);
-
-    bool res = GetBundleDataMgr()->GetAllBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
-    EXPECT_EQ(res, true);
-
-    RemoveBundleinfo(BUNDLE_TEST1);
-}
-
-/**
  * @tc.number: GetBundleInfosV9_0100
  * @tc.name: test GetBundleInfosV9
  * @tc.desc: 1.system run normally
@@ -1792,20 +1723,6 @@ HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfos_0300, Function | Small
 }
 
 /**
- * @tc.number: QueryExtensionAbilityInfos_0400
- * @tc.name: test QueryExtensionAbilityInfos
- * @tc.desc: 1.system run normally
- *           2.check QueryExtensionAbilityInfos false
- */
-HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfos_0400, Function | SmallTest | Level1)
-{
-    Want want;
-    std::vector<ExtensionAbilityInfo> extensionInfo;
-    bool ret = bundleMgrHostImpl_->QueryExtensionAbilityInfos(want, 0, Constants::INVALID_USERID, extensionInfo);
-    EXPECT_EQ(ret, false);
-}
-
-/**
  * @tc.number: ExplicitQueryExtensionInfo_0100
  * @tc.name: test ExplicitQueryExtensionInfo
  * @tc.desc: 1.system run normally
@@ -2101,18 +2018,6 @@ HWTEST_F(BmsBundleDataMgrTest, GetSharedBundleInfo_0400, Function | SmallTest | 
 {
     BundleInfo bundleInfo;
     ErrCode ret = GetBundleDataMgr()->GetSharedBundleInfo("", GET_ABILITY_INFO_DEFAULT, bundleInfo);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
-}
-
-/**
- * @tc.number: GetSharedBundleInfo_0500
- * @tc.name: Test GetSharedBundleInfo
- * @tc.desc: Test GetSharedBundleInfo
- */
-HWTEST_F(BmsBundleDataMgrTest, GetSharedBundleInfo_0500, Function | SmallTest | Level1)
-{
-    std::vector<SharedBundleInfo> sharedBundles;
-    ErrCode ret = bundleMgrHostImpl_->GetSharedBundleInfo("", "", sharedBundles);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
 }
 
@@ -2642,6 +2547,8 @@ HWTEST_F(BmsBundleDataMgrTest, TestIsAbilityEnabledV9_0100, Function | MediumTes
     ErrCode ret = info.IsAbilityEnabledV9(abilityInfo, Constants::NOT_EXIST_USERID, isEnable);
     EXPECT_EQ(ret, ERR_OK);
 }
+<<<<<<< HEAD
+=======
 
 /**
  * @tc.number: PreloadItem_0001
@@ -3430,4 +3337,5 @@ HWTEST_F(BmsBundleDataMgrTest, GetGroupDir_0002, Function | SmallTest | Level0)
     EXPECT_EQ(dir, EMPTY_STRING);
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
+>>>>>>> 70fdc1e74fc48d320a1b9b42e5a2c9b4b3207bc2
 }

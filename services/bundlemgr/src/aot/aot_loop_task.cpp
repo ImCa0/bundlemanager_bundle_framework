@@ -20,7 +20,6 @@
 #include <thread>
 
 #include "aot/aot_handler.h"
-#include "ffrt.h"
 #include "parameters.h"
 
 namespace OHOS {
@@ -28,7 +27,6 @@ namespace AppExecFwk {
 namespace {
 const std::string AOT_INTERVAL = "bms.aot.idle.interval";
 constexpr uint32_t EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
-const std::string AOT_TASK = "AOTTask";
 }
 
 uint32_t AOTLoopTask::GetAOTIdleInterval()
@@ -37,7 +35,7 @@ uint32_t AOTLoopTask::GetAOTIdleInterval()
     std::string str = system::GetParameter(AOT_INTERVAL, "");
     if (!str.empty()) {
         try {
-            interval = static_cast<uint32_t>(std::stoi(str));
+            interval = std::stoi(str);
         } catch (...) {
             APP_LOGE("convert AOT_INTERVAL failed");
         }
@@ -46,23 +44,17 @@ uint32_t AOTLoopTask::GetAOTIdleInterval()
     return interval;
 }
 
-void AOTLoopTask::ScheduleLoopTask()
+void AOTLoopTask::ScheduleLoopTask() const
 {
     APP_LOGI("ScheduleLoopTask begin");
-    std::weak_ptr<AOTLoopTask> weakPtr = shared_from_this();
-    auto task = [weakPtr]() {
+    auto task = []() {
         while (true) {
-            auto sharedPtr = weakPtr.lock();
-            if (sharedPtr == nullptr) {
-                APP_LOGD("stop AOT task");
-                break;
-            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(AOTLoopTask::GetAOTIdleInterval()));
             AOTHandler::GetInstance().HandleIdle();
-            ffrt::this_task::sleep_for(std::chrono::milliseconds(AOTLoopTask::GetAOTIdleInterval()));
         }
-        APP_LOGD("AOT task done");
     };
-    serialQueue_->ScheduleDelayTask(AOT_TASK, AOTLoopTask::GetAOTIdleInterval(), task);
+    std::thread t(task);
+    t.detach();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

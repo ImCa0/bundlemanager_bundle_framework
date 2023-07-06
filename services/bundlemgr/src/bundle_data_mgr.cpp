@@ -18,7 +18,6 @@
 #include <algorithm>
 #include <chrono>
 #include <cinttypes>
-#include <uuid.h>
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #ifdef ACCOUNT_ENABLE
@@ -33,7 +32,6 @@
 #include "preinstall_data_storage_rdb.h"
 #include "bundle_event_callback_death_recipient.h"
 #include "bundle_mgr_service.h"
-#include "bundle_permission_mgr.h"
 #include "bundle_status_callback_death_recipient.h"
 #include "bundle_util.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
@@ -58,8 +56,6 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr int MAX_EVENT_CALL_BACK_SIZE = 100;
-constexpr int32_t DATA_GROUP_INDEX_START = 1;
-constexpr int32_t UUID_LENGTH = 36;
 constexpr const char* GLOBAL_RESOURCE_BUNDLE_NAME = "ohos.global.systemres";
 }
 BundleDataMgr::BundleDataMgr()
@@ -276,7 +272,7 @@ bool BundleDataMgr::AddNewModuleInfo(
     }
     if (statusItem->second == InstallState::UPDATING_SUCCESS) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        if (!oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree() || newInfo.HasEntry()) {
+        if (!oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree()) {
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
             oldInfo.UpdateRemovable(
@@ -461,7 +457,6 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
         oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
         oldInfo.UpdateAppDetailAbilityAttrs();
-        oldInfo.UpdateDataGroupInfos(newInfo.GetDataGroupInfos());
         if (!needAppDetail && oldInfo.GetBaseApplicationInfo().needAppDetail) {
             AddAppDetailAbilityInfo(oldInfo);
         }
@@ -1040,7 +1035,6 @@ void BundleDataMgr::GetMatchAbilityInfos(const Want &want, int32_t flags,
         for (const Skill &skill : skillsPair->second) {
             if (isPrivateType || skill.Match(want)) {
                 AbilityInfo abilityinfo = abilityInfoPair.second;
-                AddAbilitySkillUrisInfo(flags, skill, abilityinfo);
                 if (abilityinfo.name == Constants::APP_DETAIL_ABILITY) {
                     continue;
                 }
@@ -1068,25 +1062,6 @@ void BundleDataMgr::GetMatchAbilityInfos(const Want &want, int32_t flags,
                 break;
             }
         }
-    }
-}
-
-void BundleDataMgr::AddAbilitySkillUrisInfo(int32_t flags, const Skill &skill, AbilityInfo &abilityInfo) const
-{
-    if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_SKILL_URI) == GET_ABILITY_INFO_WITH_SKILL_URI) {
-        std::vector<SkillUriForAbilityAndExtension> skillUriTmp;
-        for (const SkillUri &uri : skill.uris) {
-            SkillUriForAbilityAndExtension skillinfo;
-            skillinfo.scheme = uri.scheme;
-            skillinfo.host = uri.host;
-            skillinfo.port = uri.port;
-            skillinfo.path = uri.path;
-            skillinfo.pathStartWith = uri.pathStartWith;
-            skillinfo.pathRegex = uri.pathRegex;
-            skillinfo.type = uri.type;
-            skillUriTmp.emplace_back(skillinfo);
-        }
-        abilityInfo.skillUri = skillUriTmp;
     }
 }
 
@@ -2352,7 +2327,6 @@ void BundleDataMgr::InitStateTransferMap()
     transferStates_.emplace(InstallState::UPDATING_START, InstallState::UPDATING_SUCCESS);
     transferStates_.emplace(InstallState::ROLL_BACK, InstallState::UPDATING_START);
     transferStates_.emplace(InstallState::ROLL_BACK, InstallState::UPDATING_SUCCESS);
-    transferStates_.emplace(InstallState::UPDATING_FAIL, InstallState::UPDATING_SUCCESS);
     transferStates_.emplace(InstallState::INSTALL_SUCCESS, InstallState::ROLL_BACK);
     transferStates_.emplace(InstallState::UNINSTALL_START, InstallState::USER_CHANGE);
     transferStates_.emplace(InstallState::UPDATING_START, InstallState::USER_CHANGE);
@@ -3883,7 +3857,6 @@ void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, cons
                 break;
             }
             ExtensionAbilityInfo extensionInfo = extensionInfos[skillInfos.first];
-            AddExtensionSkillUrisInfo(flags, skill, extensionInfo);
             if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_APPLICATION) ==
                 GET_ABILITY_INFO_WITH_APPLICATION) {
                 info.GetApplicationInfo(
@@ -3901,26 +3874,6 @@ void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, cons
             infos.emplace_back(extensionInfo);
             break;
         }
-    }
-}
-
-void BundleDataMgr::AddExtensionSkillUrisInfo(int32_t flags, const Skill &skill,
-    ExtensionAbilityInfo &extensionAbilityInfo) const
-{
-    if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_SKILL_URI) == GET_ABILITY_INFO_WITH_SKILL_URI) {
-        std::vector<SkillUriForAbilityAndExtension> skillUriTmp;
-        for (const SkillUri &uri : skill.uris) {
-            SkillUriForAbilityAndExtension skillinfo;
-            skillinfo.scheme = uri.scheme;
-            skillinfo.host = uri.host;
-            skillinfo.port = uri.port;
-            skillinfo.path = uri.path;
-            skillinfo.pathStartWith = uri.pathStartWith;
-            skillinfo.pathRegex = uri.pathRegex;
-            skillinfo.type = uri.type;
-            skillUriTmp.emplace_back(skillinfo);
-        }
-        extensionAbilityInfo.skillUri = skillUriTmp;
     }
 }
 
@@ -4977,20 +4930,11 @@ ErrCode BundleDataMgr::SetExtNameOrMIMEToApp(const std::string &bundleName, cons
         APP_LOGE("bundleName %{public}s not exist", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-    ErrCode ret;
     if (!extName.empty()) {
-        ret = item->second.SetExtName(moduleName, abilityName, extName);
-        if (ret != ERR_OK) {
-            APP_LOGE("set ext name to app failed");
-            return ret;
-        }
+        item->second.SetExtName(moduleName, abilityName, extName);
     }
     if (!mimeType.empty()) {
-        ret = item->second.SetMimeType(moduleName, abilityName, mimeType);
-        if (ret != ERR_OK) {
-            APP_LOGE("set mime type to app failed");
-            return ret;
-        }
+        item->second.SetMimeType(moduleName, abilityName, mimeType);
     }
     if (!dataStorage_->SaveStorageBundleInfo(item->second)) {
         APP_LOGE("SaveStorageBundleInfo failed");
@@ -5060,6 +5004,8 @@ bool BundleDataMgr::MatchPrivateType(const Want &want,
     }
     return false;
 }
+<<<<<<< HEAD
+=======
 
 bool BundleDataMgr::QueryHagAbilityName(std::string &bundleName, std::string &abilityName)
 {
@@ -5279,5 +5225,6 @@ bool BundleDataMgr::IsShareDataGroupId(const std::string &dataGroupId, int32_t u
     }
     return false;
 }
+>>>>>>> 70fdc1e74fc48d320a1b9b42e5a2c9b4b3207bc2
 }  // namespace AppExecFwk
 }  // namespace OHOS

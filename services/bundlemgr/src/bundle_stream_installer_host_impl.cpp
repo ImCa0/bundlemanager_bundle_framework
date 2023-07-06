@@ -115,8 +115,7 @@ int32_t BundleStreamInstallerHostImpl::CreateStream(const std::string &fileName)
 int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::string &moduleName,
     const std::string &fileName)
 {
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
         APP_LOGE("CreateStream permission denied");
         return -1;
     }
@@ -159,8 +158,7 @@ int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::stri
 
 int32_t BundleStreamInstallerHostImpl::CreateSharedBundleStream(const std::string &hspName, uint32_t index)
 {
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
         APP_LOGE("CreateSharedBundleStream permission denied");
         return -1;
     }

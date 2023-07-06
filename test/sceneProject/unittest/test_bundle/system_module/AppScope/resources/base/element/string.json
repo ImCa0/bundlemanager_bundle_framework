@@ -1,12 +1,8 @@
 {
- "string":[
+  "string": [
     {
-      "name":"app_name",
-      "value":"16777216"
-    },
-    {
-      "name":"description_application",
-      "value":"1010"
+      "name": "app_name",
+      "value": "system_module"
     }
   ]
-}      
+}
