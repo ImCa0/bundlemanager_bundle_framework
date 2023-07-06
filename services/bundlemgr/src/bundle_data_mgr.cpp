@@ -5004,5 +5004,227 @@ bool BundleDataMgr::MatchPrivateType(const Want &want,
     }
     return false;
 }
+<<<<<<< HEAD
+=======
+
+bool BundleDataMgr::QueryHagAbilityName(std::string &bundleName, std::string &abilityName)
+{
+    APP_LOGD("QueryHagAbilityName called");
+    AbilityInfo abilityInfo;
+    ExtensionAbilityInfo extensionInfo;
+    Want want;
+    want.SetAction(Constants::FREE_INSTALL_ACTION);
+    if (!ImplicitQueryInfoByPriority(
+        want, 0, Constants::ANY_USERID, abilityInfo, extensionInfo)) {
+        APP_LOGE("ImplicitQueryInfoByPriority for action %{public}s failed", Constants::FREE_INSTALL_ACTION);
+        return false;
+    }
+    if (!abilityInfo.name.empty()) {
+        bundleName = abilityInfo.bundleName;
+        abilityName = abilityInfo.name;
+    } else {
+        bundleName = extensionInfo.bundleName;
+        abilityName = extensionInfo.name;
+    }
+
+    if (bundleName.empty() || abilityName.empty()) {
+        APP_LOGE("bundleName: %{public}s or abilityName: %{public}s is empty()",
+            bundleName.c_str(), abilityName.c_str());
+        return false;
+    }
+    APP_LOGD("QueryHagAbilityName bundleName: %{public}s, abilityName: %{public}s",
+        bundleName.c_str(), abilityName.c_str());
+    return true;
+}
+
+bool BundleDataMgr::QueryDataGroupInfos(const std::string &bundleName, int32_t userId,
+    std::vector<DataGroupInfo> &infos) const
+{
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("bundleName: %{public}s is not existed", bundleName.c_str());
+        return false;
+    }
+    auto dataGroupInfos = infoItem->second.GetDataGroupInfos();
+    for (const auto &item : dataGroupInfos) {
+        auto dataGroupIter = std::find_if(std::begin(item.second), std::end(item.second),
+            [userId](const DataGroupInfo &info) {
+            return info.userId == userId;
+        });
+        if (dataGroupIter != std::end(item.second)) {
+            infos.push_back(*dataGroupIter);
+        }
+    }
+    return true;
+}
+
+bool BundleDataMgr::GetGroupDir(const std::string &dataGroupId, std::string &dir, int32_t userId) const
+{
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = AccountHelper::GetCurrentActiveUserId();
+    }
+    std::string uuid;
+    if (BundlePermissionMgr::VerifyCallingUid()) {
+        std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+        for (const auto &item : bundleInfos_) {
+            const auto &dataGroupInfos = item.second.GetDataGroupInfos();
+            auto dataGroupInfosIter = dataGroupInfos.find(dataGroupId);
+            if (dataGroupInfosIter == dataGroupInfos.end()) {
+                continue;
+            }
+            auto dataInUserIter = std::find_if(std::begin(dataGroupInfosIter->second),
+                std::end(dataGroupInfosIter->second),
+                [userId](const DataGroupInfo &info) { return info.userId == userId; });
+            if (dataInUserIter != std::end(dataGroupInfosIter->second)) {
+                uuid = dataInUserIter->uuid;
+                break;
+            }
+        }
+    } else {
+        int32_t callingUid = IPCSkeleton::GetCallingUid();
+        InnerBundleInfo innerBundleInfo;
+        if (GetInnerBundleInfoByUid(callingUid, innerBundleInfo) != ERR_OK) {
+            APP_LOGE("verify uid failed, callingUid is %{public}d", callingUid);
+            return false;
+        }
+        const auto &dataGroupInfos = innerBundleInfo.GetDataGroupInfos();
+        auto dataGroupInfosIter = dataGroupInfos.find(dataGroupId);
+        if (dataGroupInfosIter == dataGroupInfos.end()) {
+            APP_LOGE("calling bundle do not have dataGroupId: %{public}s", dataGroupId.c_str());
+            return false;
+        }
+        auto dataGroupIter = std::find_if(std::begin(dataGroupInfosIter->second), std::end(dataGroupInfosIter->second),
+            [userId](const DataGroupInfo &info) {
+            return info.userId == userId;
+        });
+        if (dataGroupIter != std::end(dataGroupInfosIter->second)) {
+            uuid = dataGroupIter->uuid;
+        }
+    }
+    if (uuid.empty()) {
+        APP_LOGE("get uuid by data group id failed");
+        return false;
+    }
+    dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId)
+        + Constants::DATA_GROUP_PATH + uuid;
+    APP_LOGD("groupDir: %{public}s", dir.c_str());
+    return true;
+}
+
+void BundleDataMgr::GenerateDataGroupUuidAndUid(DataGroupInfo &dataGroupInfo, int32_t userId,
+    std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap) const
+{
+    std::set<int32_t> indexList;
+    for (auto iter = dataGroupIndexMap.begin(); iter != dataGroupIndexMap.end(); iter++) {
+        indexList.emplace(iter->second.first);
+    }
+    int32_t index = DATA_GROUP_INDEX_START;
+    for (int32_t i = DATA_GROUP_INDEX_START; i < Constants::DATA_GROUP_UID_OFFSET; i++) {
+        if (indexList.find(i) == indexList.end()) {
+            index = i;
+            break;
+        }
+    }
+
+    int32_t uid = userId * Constants::BASE_USER_RANGE + index + Constants::DATA_GROUP_UID_OFFSET;
+    dataGroupInfo.uid = uid;
+    dataGroupInfo.gid = uid;
+
+    uuid_t uuidGenerate;
+    uuid_generate(uuidGenerate);
+    char str[UUID_LENGTH];
+    uuid_unparse(uuidGenerate, str);
+    dataGroupInfo.uuid = str;
+    dataGroupIndexMap[dataGroupInfo.dataGroupId] = std::pair<int32_t, std::string>(index, str);
+}
+
+void BundleDataMgr::GenerateDataGroupInfos(InnerBundleInfo &innerBundleInfo,
+    const std::vector<std::string> &dataGroupIdList, int32_t userId) const
+{
+    APP_LOGD("GenerateDataGroupInfos called for user: %{public}d", userId);
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    if (dataGroupIdList.empty() || bundleInfos_.empty()) {
+        APP_LOGE("dataGroupIdList or bundleInfos_ data is empty");
+        return;
+    }
+    std::map<std::string, std::pair<int32_t, std::string>> dataGroupIndexMap;
+    GetDataGroupIndexMap(dataGroupIndexMap);
+    for (const std::string &groupId : dataGroupIdList) {
+        DataGroupInfo dataGroupInfo;
+        dataGroupInfo.dataGroupId = groupId;
+        dataGroupInfo.userId = userId;
+        auto iter = dataGroupIndexMap.find(groupId);
+        if (iter != dataGroupIndexMap.end()) {
+            dataGroupInfo.uuid = iter->second.second;
+            int32_t uid = iter->second.first + userId * Constants::BASE_USER_RANGE + Constants::DATA_GROUP_UID_OFFSET;
+            dataGroupInfo.uid = uid;
+            dataGroupInfo.gid = uid;
+            innerBundleInfo.AddDataGroupInfo(groupId, dataGroupInfo);
+            continue;
+        }
+        GenerateDataGroupUuidAndUid(dataGroupInfo, userId, dataGroupIndexMap);
+        innerBundleInfo.AddDataGroupInfo(groupId, dataGroupInfo);
+    }
+}
+
+void BundleDataMgr::GetDataGroupIndexMap(
+    std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap) const
+{
+    for (const auto &bundleInfo : bundleInfos_) {
+        for (const auto &infoItem : bundleInfo.second.GetDataGroupInfos()) {
+            for_each(std::begin(infoItem.second), std::end(infoItem.second), [&](const DataGroupInfo &dataGroupInfo) {
+                int32_t index = dataGroupInfo.uid - dataGroupInfo.userId * Constants::BASE_USER_RANGE
+                    - Constants::DATA_GROUP_UID_OFFSET;
+                dataGroupIndexMap[dataGroupInfo.dataGroupId] =
+                    std::pair<int32_t, std::string>(index, dataGroupInfo.uuid);
+            });
+        }
+    }
+}
+
+bool BundleDataMgr::IsExistDataGroupId(const std::string &dataGroupId, int32_t userId) const
+{
+    APP_LOGD("IsExistDataGroupId, dataGroupId: %{public}s", dataGroupId.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    for (const auto &info : bundleInfos_) {
+        auto dataGroupInfos = info.second.GetDataGroupInfos();
+        auto iter = dataGroupInfos.find(dataGroupId);
+        if (iter == dataGroupInfos.end()) {
+            continue;
+        }
+        auto dataGroupIter = std::find_if(std::begin(iter->second), std::end(iter->second),
+            [userId](DataGroupInfo info) {return info.userId == userId; });
+        if (dataGroupIter != std::end(iter->second)) {
+            APP_LOGD("dataGroupId: %{public}s is existed in bundle: %{public}s.",
+                dataGroupId.c_str(), info.second.GetBundleName().c_str());
+            return true;
+        }
+    }
+    APP_LOGD("dataGroupId: %{public}s is not existed.", dataGroupId.c_str());
+    return false;
+}
+
+bool BundleDataMgr::IsShareDataGroupId(const std::string &dataGroupId, int32_t userId) const
+{
+    APP_LOGD("IsShareDataGroupId, dataGroupId is %{public}s", dataGroupId.c_str());
+    std::lock_guard<std::mutex> lock(bundleInfoMutex_);
+    int32_t count = 0;
+    for (const auto &info : bundleInfos_) {
+        auto dataGroupInfos = info.second.GetDataGroupInfos();
+        auto iter = dataGroupInfos.find(dataGroupId);
+        if (iter == dataGroupInfos.end()) {
+            continue;
+        }
+        for (auto dataGroupInfo : iter->second) {
+            if (dataGroupInfo.userId == userId && ++count > 1) {
+                APP_LOGD("dataGroupId: %{public}s is shared", dataGroupId.c_str());
+                return true;
+            }
+        }
+    }
+    return false;
+}
+>>>>>>> 70fdc1e74fc48d320a1b9b42e5a2c9b4b3207bc2
 }  // namespace AppExecFwk
 }  // namespace OHOS

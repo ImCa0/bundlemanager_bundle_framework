@@ -133,6 +133,66 @@ const std::string COMMON_EVENT_PERMISSION = "permission";
 const std::string COMMON_EVENT_DATA = "data";
 const std::string COMMON_EVENT_TYPE = "type";
 const std::string COMMON_EVENT_EVENT = "usual.event.PACKAGE_ADDED";
+<<<<<<< HEAD
+=======
+const std::string EXT_NAME = "extName";
+const std::string MIME_TYPE = "application/x-maker";
+const std::string EMPTY_STRING = "";
+const std::string TEST_DATA_GROUP_ID = "1";
+const nlohmann::json INSTALL_LIST = R"(
+{
+    "install_list": [
+        {
+            "app_dir":"app_dir",
+            "removable":true
+        }
+    ]
+}
+)"_json;
+const nlohmann::json INSTALL_LIST1 = R"(
+{
+    "install_list1": [
+        {
+            "app_dir":"app_dir",
+            "removable":true
+        }
+    ]
+}
+)"_json;
+const nlohmann::json INSTALL_LIST2 = R"(
+{
+    "install_list":
+        {
+            "app_dir":"app_dir",
+            "removable":true
+        }
+}
+)"_json;
+const nlohmann::json INSTALL_LIST3 = R"(
+{
+    "install_list":
+        [{
+            "bundleName":"bundleName",
+            "keepAlive":true,
+            "singleton":true,
+            "allowCommonEvent":[],
+            "app_signature":[],
+            "runningResourcesApply":true,
+            "associatedWakeUp":true,
+            "allowAppDataNotCleared":true,
+            "allowAppMultiProcess":true,
+            "allowAppDesktopIconHide":true,
+            "allowAbilityPriorityQueried":true,
+            "allowAbilityExcludeFromMissions":true,
+            "allowMissionNotCleared":true,
+            "allowAppUsePrivilegeExtension":true,
+            "allowFormVisibleNotify":true,
+            "allowAppShareLibrary":true,
+            "resourceApply":[0, 1]
+        }]
+}
+)"_json;
+>>>>>>> 70fdc1e74fc48d320a1b9b42e5a2c9b4b3207bc2
 const int FORMINFO_DESCRIPTIONID = 123;
 const int32_t USERID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
@@ -2487,4 +2547,795 @@ HWTEST_F(BmsBundleDataMgrTest, TestIsAbilityEnabledV9_0100, Function | MediumTes
     ErrCode ret = info.IsAbilityEnabledV9(abilityInfo, Constants::NOT_EXIST_USERID, isEnable);
     EXPECT_EQ(ret, ERR_OK);
 }
+<<<<<<< HEAD
+=======
+
+/**
+ * @tc.number: PreloadItem_0001
+ * Function: test PreloadItem
+ * @tc.desc: 1. system running normally
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreloadItem_0001, Function | SmallTest | Level0)
+{
+    PreloadItem info;
+    info.moduleName = MODULE_NAME1;
+    Parcel parcel;
+    auto result = info.Unmarshalling(parcel);
+    EXPECT_NE(result->moduleName, MODULE_NAME1);
+    info.Marshalling(parcel);
+    result = info.Unmarshalling(parcel);
+    EXPECT_EQ(result->moduleName, MODULE_NAME1);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0100
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_OK
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0100, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformTo(INSTALL_LIST, scanInfos);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0200
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0200, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformTo(INSTALL_LIST1, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0300
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0300, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    nlohmann::json errorTypeJson = INSTALL_LIST;
+    errorTypeJson["install_list"][100] = {0};
+    ErrCode res = preBundleProfile.TransformTo(errorTypeJson, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0400
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0400, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformTo(INSTALL_LIST2, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0500
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_OK
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0500, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreBundleConfigInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformTo(INSTALL_LIST3, scanInfos);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0600
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0600, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreBundleConfigInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformTo(INSTALL_LIST1, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0700
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0700, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreBundleConfigInfo> scanInfos;
+    nlohmann::json errorTypeJson = INSTALL_LIST;
+    errorTypeJson["install_list"][100] = {0};
+    ErrCode res = preBundleProfile.TransformTo(errorTypeJson, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_0800
+ * @tc.name: test TransformTo
+ * @tc.desc: 1. call TransformTo, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_0800, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreBundleConfigInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformTo(INSTALL_LIST2, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0001
+ * @tc.name: SetExtNameOrMIMEToApp
+ * @tc.desc: 1. SetMimeTypeToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0001, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        EMPTY_STRING, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, EMPTY_STRING, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0002
+ * @tc.name: SetExtNameOrMIMEToApp
+ * @tc.desc: 1. SetMimeTypeToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0002, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        EMPTY_STRING, EMPTY_STRING, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        EMPTY_STRING, MODULE_NAME_TEST, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0003
+ * @tc.name: SetExtNameOrMIMEToApp
+ * @tc.desc: 1. SetMimeTypeToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0003, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, EMPTY_STRING, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, EMPTY_STRING);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0004
+ * @tc.name: SetExtNameOrMIMEToApp
+ * @tc.desc: 1. SetMimeTypeToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0004, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EMPTY_STRING, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EMPTY_STRING, EMPTY_STRING);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    res = bundleMgrProxy->SetExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0001
+ * @tc.name: DelExtNameOrMIMEToApp
+ * @tc.desc: 1. DelExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0001, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        EMPTY_STRING, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, EMPTY_STRING, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0002
+ * @tc.name: DelExtNameOrMIMEToApp
+ * @tc.desc: 1. DelExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0002, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        EMPTY_STRING, EMPTY_STRING, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        EMPTY_STRING, MODULE_NAME_TEST, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0003
+ * @tc.name: DelExtNameOrMIMEToApp
+ * @tc.desc: 1. DelExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0003, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, EMPTY_STRING, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, EMPTY_STRING);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0004
+ * @tc.name: DelExtNameOrMIMEToApp
+ * @tc.desc: 1. DelExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0004, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    auto res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EMPTY_STRING, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EMPTY_STRING, EMPTY_STRING);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    res = bundleMgrProxy->DelExtNameOrMIMEToApp(
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, EXT_NAME, MIME_TYPE);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetAbilityLabel_0100
+ * @tc.name: test GetAbilityLabel
+ * @tc.desc: 1.check ability infos
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAbilityLabel_0100, Function | MediumTest | Level1)
+{
+    std::string ret = bundleMgrHostImpl_->GetAbilityLabel("", "");
+    EXPECT_EQ(ret, Constants::EMPTY_STRING);
+}
+
+/**
+ * @tc.number: GetLaunchWantForBundle_0100
+ * @tc.name: test GetLaunchWantForBundle
+ * @tc.desc: 1.get launch want infos
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetLaunchWantForBundle_0100, Function | MediumTest | Level1)
+{
+    Want want;
+    ErrCode ret = bundleMgrHostImpl_->GetLaunchWantForBundle("", want, USERID);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: GetBundleUserMgr_0100
+ * @tc.name: test GetBundleUserMgr
+ * @tc.desc: 1.get bundle user mgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBundleUserMgr_0100, Function | MediumTest | Level1)
+{
+    setuid(Constants::FOUNDATION_UID);
+    sptr<IBundleUserMgr> ret = bundleMgrHostImpl_->GetBundleUserMgr();
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: GetBundleUserMgr_0200
+ * @tc.name: test GetBundleUserMgr
+ * @tc.desc: 1.get bundle user mgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBundleUserMgr_0200, Function | MediumTest | Level1)
+{
+    setuid(Constants::ACCOUNT_UID);
+    sptr<IBundleUserMgr> ret = bundleMgrHostImpl_->GetBundleUserMgr();
+    EXPECT_NE(ret, nullptr);
+}
+
+/**
+ * @tc.number: GetAllSharedBundleInfo_0100
+ * @tc.name: test GetAllSharedBundleInfo
+ * @tc.desc: 1.get bundle user mgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllSharedBundleInfo_0100, Function | MediumTest | Level1)
+{
+    std::vector<SharedBundleInfo> sharedBundles;
+    ErrCode ret = bundleMgrHostImpl_->GetAllSharedBundleInfo(sharedBundles);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: VerifyDependency_0100
+ * @tc.name: test VerifyDependency
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleDataMgrTest, VerifyDependency_0100, Function | MediumTest | Level1)
+{
+    setuid(Constants::ACCOUNT_UID);
+    ClearDataMgr();
+    ScopeGuard stateGuard([&] { ResetDataMgr(); });
+    bool ret = bundleMgrHostImpl_->VerifyDependency("");
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0100
+ * @tc.name: test SetExtNameOrMIMEToApp
+ * @tc.desc: 1.SetExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0100, Function | MediumTest | Level1)
+{
+    ErrCode ret = bundleMgrHostImpl_->SetExtNameOrMIMEToApp("", "", "", "", "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0200
+ * @tc.name: test SetExtNameOrMIMEToApp
+ * @tc.desc: 1.SetExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0200, Function | MediumTest | Level1)
+{
+    ClearDataMgr();
+    ScopeGuard stateGuard([&] { ResetDataMgr(); });
+    ErrCode ret = bundleMgrHostImpl_->SetExtNameOrMIMEToApp("", "", "", "", "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0100
+ * @tc.name: test DelExtNameOrMIMEToApp
+ * @tc.desc: 1.DelExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0100, Function | MediumTest | Level1)
+{
+    ErrCode ret = bundleMgrHostImpl_->DelExtNameOrMIMEToApp("", "", "", "", "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0200
+ * @tc.name: test DelExtNameOrMIMEToApp
+ * @tc.desc: 1.DelExtNameOrMIMEToApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0200, Function | MediumTest | Level1)
+{
+    ClearDataMgr();
+    ScopeGuard stateGuard([&] { ResetDataMgr(); });
+    ErrCode ret = bundleMgrHostImpl_->DelExtNameOrMIMEToApp("", "", "", "", "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: GetBigParcelableInfo_0001
+ * @tc.name: GetBigParcelableInfo
+ * @tc.desc: 1. GetBigParcelableInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBigParcelableInfo_0001, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    MessageParcel reply;
+    size_t len = 10;
+    sptr<Ashmem> ashMem = Ashmem::CreateAshmem((__func__ + std::to_string(TEST_UID)).c_str(), len);
+    reply.WriteAshmem(ashMem);
+    BundleInfo bundleInfo;
+    auto res = bundleMgrProxy->GetParcelableFromAshmem<BundleInfo>(reply, bundleInfo);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: GetBigParcelableInfo_0002
+ * @tc.name: GetBigParcelableInfo
+ * @tc.desc: 1. GetBigParcelableInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBigParcelableInfo_0002, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    MessageParcel reply;
+    BundleInfo bundleInfo;
+    auto res = bundleMgrProxy->GetParcelableFromAshmem<BundleInfo>(reply, bundleInfo);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: RemoveModuleInfo_0100
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call RemoveModuleInfo, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+
+    ShortcutInfo shortcutInfo;
+    std::string key = "." + PACKAGE_NAME + ".";
+    info.shortcutInfos_.try_emplace(key, shortcutInfo);
+    info.RemoveModuleInfo(PACKAGE_NAME);
+    EXPECT_EQ(info.shortcutInfos_.size(), 0);
+}
+
+/**
+ * @tc.number: RemoveModuleInfo_0200
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call RemoveModuleInfo, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0200, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+
+    CommonEventInfo commonEventInfo;
+    std::string key = "." + PACKAGE_NAME + ".";
+    info.commonEvents_.try_emplace(key, commonEventInfo);
+    info.RemoveModuleInfo(PACKAGE_NAME);
+    EXPECT_EQ(info.commonEvents_.size(), 0);
+}
+
+/**
+ * @tc.number: RemoveModuleInfo_0300
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call RemoveModuleInfo, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0300, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    moduleInfo.abilityKeys.push_back("keys");;
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+
+    AbilityInfo abilityInfo;
+    std::string key = "key";
+    info.baseAbilityInfos_.try_emplace(key, abilityInfo);
+    info.RemoveModuleInfo(PACKAGE_NAME);
+
+    auto abilityItem = info.baseAbilityInfos_.find("keys");
+    EXPECT_EQ(abilityItem, info.baseAbilityInfos_.end());
+}
+
+/**
+ * @tc.number: RemoveModuleInfo_0400
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call RemoveModuleInfo, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0400, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    moduleInfo.skillKeys.push_back("keys");;
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+
+    std::vector<Skill> skills;
+    std::string key = "key";
+    info.skillInfos_.try_emplace(key, skills);
+    info.RemoveModuleInfo(PACKAGE_NAME);
+
+    auto skillItem = info.skillInfos_.find("keys");
+    EXPECT_EQ(skillItem, info.skillInfos_.end());
+}
+
+/**
+ * @tc.number: RemoveModuleInfo_0500
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call RemoveModuleInfo, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0500, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    moduleInfo.extensionKeys.push_back("keys");;
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+
+    ExtensionAbilityInfo extensionAbilityInfo;
+    std::string key = "key";
+    info.baseExtensionInfos_.try_emplace(key, extensionAbilityInfo);
+    info.RemoveModuleInfo(PACKAGE_NAME);
+
+    auto extensionItem = info.baseExtensionInfos_.find("keys");
+    EXPECT_EQ(extensionItem, info.baseExtensionInfos_.end());
+}
+
+/**
+ * @tc.number: RemoveModuleInfo_0600
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call RemoveModuleInfo, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0600, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    moduleInfo.extensionSkillKeys.push_back("keys");;
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+
+    std::vector<Skill> skills;
+    std::string key = "key";
+    info.extensionSkillInfos_.try_emplace(key, skills);
+    info.RemoveModuleInfo(PACKAGE_NAME);
+
+    auto extensionSkillItem = info.extensionSkillInfos_.find("keys");
+    EXPECT_EQ(extensionSkillItem, info.extensionSkillInfos_.end());
+}
+
+/**
+ * @tc.number: GetBundleWithReqPermissionsV9_0100
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call GetBundleWithReqPermissionsV9, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBundleWithReqPermissionsV9_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    info.innerModuleInfos_.clear();
+
+    BundleInfo bundleInfo;
+    bundleInfo.defPermissions.push_back("oho.permissions.test");
+    info.GetBundleWithReqPermissionsV9(
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION),
+            Constants::ALL_USERID, bundleInfo);
+    EXPECT_EQ(bundleInfo.defPermissions.size(), 1);
+}
+
+/**
+ * @tc.number: ProcessBundleWithHapModuleInfoFlag_0100
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call ProcessBundleWithHapModuleInfoFlag, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, ProcessBundleWithHapModuleInfoFlag_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.modulePackage = PACKAGE_NAME;
+    moduleInfo.name = MODULE_NAME1;
+    moduleInfo.hapPath = "";
+    info.innerModuleInfos_.try_emplace(PACKAGE_NAME, moduleInfo);
+    BundleInfo bundleInfo;
+    bundleInfo.defPermissions.push_back("oho.permissions.test");
+
+    info.ProcessBundleWithHapModuleInfoFlag(
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE), bundleInfo, USERID);
+    auto it = info.FindHapModuleInfo(PACKAGE_NAME, USERID);
+    EXPECT_EQ(it->hqfInfo.moduleName, "");
+}
+
+/**
+ * @tc.number: ClearOverlayModuleStates_0100
+ * @tc.name: test InnerBundleInfo
+ * @tc.desc: 1. call ClearOverlayModuleStates, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, ClearOverlayModuleStates_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleName = MODULE_NAME1;
+    userInfo.bundleUserInfo.overlayModulesState.emplace_back(MODULE_NAME1);
+    info.innerBundleUserInfos_.try_emplace(MODULE_NAME1, userInfo);
+
+    info.ClearOverlayModuleStates(MODULE_NAME1);
+    EXPECT_EQ(info.innerBundleUserInfos_.empty(), false);
+}
+
+/**
+ * @tc.number: GetUriPrefixList_0100
+ * @tc.name: test GetUriPrefixList
+ * @tc.desc: 1. call GetUriPrefixList, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetUriPrefixList_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    AbilityInfo abilityInfo;
+    abilityInfo.name = Constants::APP_DETAIL_ABILITY;
+    abilityInfo.uri = "data/test";
+    info.baseAbilityInfos_.clear();
+    info.baseAbilityInfos_.try_emplace(MODULE_NAME1, abilityInfo);
+
+    std::vector<std::string> uriPrefixList;
+    info.GetUriPrefixList(uriPrefixList, MODULE_NAME1);
+    EXPECT_EQ(uriPrefixList.size(), 0);
+}
+
+/**
+ * @tc.number: GetUriPrefixList_0200
+ * @tc.name: test GetUriPrefixList
+ * @tc.desc: 1. call GetUriPrefixList, return false
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetUriPrefixList_0200, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.uri = "data/test";
+    info.baseExtensionInfos_.clear();
+    info.baseExtensionInfos_.try_emplace(MODULE_NAME1, extensionAbilityInfo);
+
+    std::vector<std::string> uriPrefixList;
+    info.GetUriPrefixList(uriPrefixList, MODULE_NAME1);
+    EXPECT_EQ(uriPrefixList.size(), 0);
+}
+
+/**
+ * @tc.number: BundleUserMgrHostImpl_0001
+ * Function: BundleUserMgrHostImpl
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser and RemoveUser
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleUserMgrHostImpl_0001, Function | SmallTest | Level0)
+{
+    auto bundleInstaller = DelayedSingleton<BundleMgrService>::GetInstance()->installer_;
+    DelayedSingleton<BundleMgrService>::GetInstance()->installer_ = nullptr;
+    bundleUserMgrHostImpl_->OnCreateNewUser(USERID);
+    bundleUserMgrHostImpl_->RemoveUser(USERID);
+    ASSERT_NE(bundleInstaller, nullptr);
+    DelayedSingleton<BundleMgrService>::GetInstance()->installer_ = bundleInstaller;
+}
+
+/**
+ * @tc.number: BundleExceptionHandler_0100
+ * Function: BundleExceptionHandler
+ * @tc.name: test HandleInvalidBundle
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleExceptionHandler_0100, TestSize.Level1)
+{
+    std::string moduleDir = Constants::BUNDLE_CODE_DIR + BUNDLE_TEST1 +
+        Constants::PATH_SEPARATOR + PACKAGE_NAME + Constants::TMP_SUFFIX;
+    bool ret = BundleUtil::CreateDir(moduleDir);
+    EXPECT_TRUE(ret);
+
+    InnerBundleInfo info;
+    info.SetInstallMark(BUNDLE_TEST1, PACKAGE_NAME, InstallExceptionStatus::UPDATING_EXISTED_START);
+    bool isBundleValid = false;
+
+    std::shared_ptr<IBundleDataStorage> dataStorageSptr = nullptr;
+    BundleExceptionHandler BundleExceptionHandler(dataStorageSptr);
+    BundleExceptionHandler.HandleInvalidBundle(info, isBundleValid);
+    auto mark = info.GetInstallMark();
+    EXPECT_EQ(mark.status, InstallExceptionStatus::INSTALL_FINISH);
+
+    ret = BundleUtil::DeleteDir(moduleDir);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: BundleExceptionHandler_0200
+ * Function: BundleExceptionHandler
+ * @tc.name: test HandleInvalidBundle
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleExceptionHandler_0200, TestSize.Level1)
+{
+    std::string moduleDir = "data/test/bundleDir";
+    bool ret = BundleUtil::CreateDir(moduleDir);
+    EXPECT_TRUE(ret);
+
+    std::shared_ptr<IBundleDataStorage> dataStorageSptr = nullptr;
+    BundleExceptionHandler BundleExceptionHandler(dataStorageSptr);
+    BundleExceptionHandler.RemoveBundleAndDataDir(moduleDir, moduleDir + Constants::HAPS, USERID);
+    EXPECT_TRUE(ret);
+
+    ret = BundleUtil::DeleteDir(moduleDir);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: QueryDataGroupInfos_0001
+ * @tc.name: QueryDataGroupInfos
+ * @tc.desc: 1. QueryDataGroupInfos
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryDataGroupInfos_0001, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<DataGroupInfo> infos;
+    auto res = bundleMgrProxy->QueryDataGroupInfos(
+        EMPTY_STRING, USERID, infos);
+    EXPECT_EQ(res, false);
+    EXPECT_EQ(infos.size(), 0);
+}
+
+/**
+ * @tc.number: QueryDataGroupInfos_0002
+ * @tc.name: QueryDataGroupInfos
+ * @tc.desc: 1. QueryDataGroupInfos
+ * @tc.require: issueI7HXM5
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryDataGroupInfos_0002, Function | SmallTest | Level0)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<DataGroupInfo> infos;
+    auto res = bundleMgrProxy->QueryDataGroupInfos(
+        BUNDLE_NAME_TEST, USERID, infos);
+    EXPECT_EQ(res, false);
+    EXPECT_EQ(infos.size(), 0);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetGroupDir_0001
+ * @tc.name: GetGroupDir
+ * @tc.desc: 1. GetGroupDir
+ * @tc.require: issueI7HXM5
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetGroupDir_0001, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::string dir;
+    auto res = bundleMgrProxy->GetGroupDir(
+        EMPTY_STRING, dir);
+    EXPECT_EQ(res, false);
+    EXPECT_EQ(dir, EMPTY_STRING);
+}
+
+/**
+ * @tc.number: GetGroupDir_0002
+ * @tc.name: GetGroupDir
+ * @tc.desc: 1. GetGroupDir
+ * @tc.require: issueI7HXM5
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetGroupDir_0002, Function | SmallTest | Level0)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::string dir;
+    auto res = bundleMgrProxy->GetGroupDir(
+        TEST_DATA_GROUP_ID, dir);
+    EXPECT_EQ(res, false);
+    EXPECT_EQ(dir, EMPTY_STRING);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+>>>>>>> 70fdc1e74fc48d320a1b9b42e5a2c9b4b3207bc2
 }
