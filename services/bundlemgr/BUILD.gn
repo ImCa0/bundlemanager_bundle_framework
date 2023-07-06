@@ -20,7 +20,6 @@ config("bundlemgr_common_config") {
     "include",
     "include/aot",
     "include/app_provision_info",
-    "include/common",
     "include/default_app",
     "include/free_install",
     "include/distributed_manager",
@@ -58,7 +57,6 @@ config("bundlemgr_parse_config") {
     "//third_party/json/include",
     "//third_party/zlib/contrib/minizip",
     "//third_party/zlib",
-    "//third_party/e2fsprogs/e2fsprogs/lib/uuid",
   ]
 }
 
@@ -79,13 +77,12 @@ ohos_source_set("parser_common") {
     "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${extension_path}:bundlemgr_extension",
-    "//third_party/e2fsprogs:libext2_uuid",
     "//third_party/zlib:shared_libz",
   ]
 
   external_deps = [
     "c_utils:utils",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
   ]
 
   part_name = "bundle_framework"
@@ -98,7 +95,7 @@ ohos_source_set("rpcid_decode") {
 
   external_deps = [
     "c_utils:utils",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
   ]
 
   part_name = "bundle_framework"
@@ -147,7 +144,7 @@ ohos_source_set("bundle_parser") {
     "ability_base:want",
     "access_token:libaccesstoken_sdk",
     "c_utils:utils",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_single",
   ]
@@ -217,7 +214,6 @@ ohos_shared_library("libbms") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${extension_path}:bundlemgr_extension",
-    "//third_party/e2fsprogs:libext2_uuid",
     "//third_party/zlib:shared_libz",
   ]
 
@@ -230,9 +226,8 @@ ohos_shared_library("libbms") {
     "common_event_service:cesfwk_innerkits",
     "device_info_manager:distributed_device_profile_client",
     "eventhandler:libeventhandler",
-    "ffrt:libffrt",
-    "hilog:libhilog",
-    "hitrace:hitrace_meter",
+    "hitrace_native:hitrace_meter",
+    "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
     "safwk:system_ability_fwk",
@@ -324,13 +319,13 @@ ohos_shared_library("libbms") {
   }
 
   if (hicollie_enable) {
-    external_deps += [ "hicollie:libhicollie" ]
+    external_deps += [ "hicollie_native:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
   }
 
   if (hisysevent_enable) {
     sources += [ "src/inner_event_report.cpp" ]
-    external_deps += [ "hisysevent:libhisysevent" ]
+    external_deps += [ "hisysevent_native:libhisysevent" ]
     defines += [ "HISYSEVENT_ENABLE" ]
   }
 
@@ -367,16 +362,11 @@ ohos_shared_library("libbms") {
   part_name = "bundle_framework"
 }
 
-ohos_shared_library("installs") {
+ohos_executable("installs") {
   sources = [
     "src/bundle_extractor.cpp",
+    "src/installd/installd_main.cpp",
     "src/system_ability_helper.cpp",
-  ]
-
-  use_exceptions = true
-  visibility = [
-    "//base/*",
-    "//foundation/*",
   ]
 
   sources += install_daemon_sources
@@ -394,11 +384,9 @@ ohos_shared_library("installs") {
   ]
 
   external_deps = [
-    "ffrt:libffrt",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
     "init:libbegetutil",
     "ipc:ipc_single",
-    "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
 
@@ -408,7 +396,7 @@ ohos_shared_library("installs") {
   }
 
   if (build_selinux) {
-    external_deps += [ "selinux_adapter:libhap_restorecon" ]
+    external_deps += [ "selinux:libhap_restorecon" ]
     cflags += [ "-DWITH_SELINUX" ]
   }
 

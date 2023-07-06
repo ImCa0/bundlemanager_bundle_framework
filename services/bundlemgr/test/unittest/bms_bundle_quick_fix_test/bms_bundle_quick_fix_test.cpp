@@ -1104,7 +1104,14 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0028, Function | SmallTest
     EXPECT_NE(callback, nullptr) << "the callback is nullptr";
     std::vector<std::string> path {HAP_FILE_PATH1};
     ErrCode ret = quickFixProxy->DeployQuickFix(path, callback);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH);
+    EXPECT_EQ(ret, ERR_OK);
+    auto callbackRes = callback->GetResCode();
+    EXPECT_TRUE(callbackRes != nullptr);
+    if (callbackRes != nullptr) {
+        auto jsonObject = nlohmann::json::parse(callbackRes->ToString());
+        const int32_t resultCode = jsonObject[RESULT_CODE];
+        EXPECT_EQ(resultCode, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+    }
 }
 
 /**
@@ -1122,7 +1129,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0029, Function | SmallTest
     EXPECT_NE(callback, nullptr) << "the callback is nullptr";
     std::vector<std::string> path {HQF_FILE_PATH1};
     ErrCode ret = quickFixProxy->DeployQuickFix(path, callback);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH);
+    EXPECT_EQ(ret, ERR_OK);
+    auto callbackRes = callback->GetResCode();
+    if (callbackRes != nullptr) {
+        auto jsonObject = nlohmann::json::parse(callbackRes->ToString());
+        const int32_t resultCode = jsonObject[RESULT_CODE];
+        EXPECT_EQ(resultCode, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+    }
 }
 
 /**
@@ -1575,14 +1588,10 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0049, Function | SmallTest
         auto res = quickFixManagerHostImpl.CreateFd(fileName, fd, path);
         EXPECT_EQ(res, ERR_OK);
         const std::vector<std::string> sourceFiles {path};
-        std::vector<std::string> secureDirs;
-        res = quickFixManagerHostImpl.CopyHqfToSecurityDir(sourceFiles, secureDirs);
-        EXPECT_EQ(res, ERR_OK);
         std::vector<std::string> realFilePaths;
-        auto ret = deployer->ProcessBundleFilePaths(secureDirs, realFilePaths);
+        auto ret = deployer->ProcessBundleFilePaths(sourceFiles, realFilePaths);
         EXPECT_EQ(ret, ERR_OK);
         DeleteFiles(sourceFiles);
-        DeleteFiles(secureDirs);
     }
 }
 
@@ -4234,147 +4243,5 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0420, Function | SmallTest
         EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
     }
     UninstallBundleInfo(BUNDLE_NAME_DEMO);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0430
- * Function: ProcessBundleFilePaths
- * @tc.name: test ProcessBundleFilePaths
- * @tc.desc: ProcessBundleFilePaths
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0430, Function | SmallTest | Level0)
-{
-    auto deployer = GetQuickFixDeployer();
-    ASSERT_FALSE(deployer == nullptr);
-    QuickFixManagerHostImpl quickFixManagerHostImpl;
-    std::string fileName = "test.hqf";
-    int32_t fd = -1;
-    std::string path = "";
-    auto res = quickFixManagerHostImpl.CreateFd(fileName, fd, path);
-    EXPECT_EQ(res, ERR_OK);
-    const std::vector<std::string> sourceFiles {path};
-    std::vector<std::string> realFilePaths;
-    auto ret = deployer->ProcessBundleFilePaths(sourceFiles, realFilePaths);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
-    deployer->DeployQuickFix();
-    DeleteFiles(sourceFiles);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0440
- * Function: MoveHqfFiles
- * @tc.name: test MoveHqfFiles
- * @tc.desc: MoveHqfFiles
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0440, Function | SmallTest | Level0)
-{
-    auto deployer = GetQuickFixDeployer();
-    ASSERT_FALSE(deployer == nullptr);
-    InnerAppQuickFix innerAppQuickFix;
-    AppQuickFix appQuickFix;
-    HqfInfo hqfInfo;
-    hqfInfo.moduleName = "entry";
-    hqfInfo.hqfFilePath = "data/test";
-    appQuickFix.deployingAppqfInfo.hqfInfos.push_back(hqfInfo);
-    innerAppQuickFix.SetAppQuickFix(appQuickFix);
-    std::string targetPath = "data/test";
-    auto ret = deployer->MoveHqfFiles(innerAppQuickFix, targetPath);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_MOVE_PATCH_FILE_FAILED);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0460
- * Function: ToDeletePatchDir
- * @tc.name: test ToDeletePatchDir
- * @tc.desc: ToDeletePatchDir
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0460, Function | SmallTest | Level0)
-{
-    auto deleter = GetQuickFixDeleter();
-    ASSERT_FALSE(deleter == nullptr);
-    InnerAppQuickFix innerAppQuickFix;
-    AppQuickFix appQuickFix;
-    HqfInfo hqfInfo;
-    hqfInfo.moduleName = "entry";
-    appQuickFix.deployingAppqfInfo.hqfInfos.push_back(hqfInfo);
-    appQuickFix.deployedAppqfInfo.type = QuickFixType::UNKNOWN;
-    innerAppQuickFix.SetAppQuickFix(appQuickFix);
-    ErrCode ret = deleter->ToDeletePatchDir(innerAppQuickFix);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_UNKNOWN_QUICK_FIX_TYPE);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0470
- * Function: ToDeletePatchDir
- * @tc.name: test ToDeletePatchDir
- * @tc.desc: ToDeletePatchDir
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0470, Function | SmallTest | Level0)
-{
-    auto deleter = GetQuickFixDeleter();
-    ASSERT_FALSE(deleter == nullptr);
-    InnerAppQuickFix innerAppQuickFix;
-    AppQuickFix appQuickFix;
-    HqfInfo hqfInfo;
-    hqfInfo.moduleName = "entry";
-    appQuickFix.deployingAppqfInfo.hqfInfos.push_back(hqfInfo);
-    appQuickFix.deployingAppqfInfo.type = QuickFixType::UNKNOWN;
-    innerAppQuickFix.SetAppQuickFix(appQuickFix);
-    ErrCode ret = deleter->ToDeletePatchDir(innerAppQuickFix);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_UNKNOWN_QUICK_FIX_TYPE);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0480
- * Function: RemoveDeployingInfo
- * @tc.name: test RemoveDeployingInfo
- * @tc.desc: RemoveDeployingInfo with dataMgr_ is nullptr
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0480, Function | SmallTest | Level0)
-{
-    auto deleter = GetQuickFixDeleter();
-    ASSERT_FALSE(deleter == nullptr);
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = nullptr;
-    ErrCode ret = deleter->RemoveDeployingInfo("");
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR);
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = dataMgr;
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0490
- * Function: InnerSwitchQuickFix
- * @tc.name: test InnerSwitchQuickFix
- * @tc.desc: InnerSwitchQuickFix, dataMgr_ is nullptr
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0490, Function | SmallTest | Level0)
-{
-    auto switcher = GetQuickFixSwitcher();
-    ASSERT_FALSE(switcher == nullptr);
-    InnerAppQuickFix innerAppQuickFix;
-
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = nullptr;
-    ErrCode ret = switcher->InnerSwitchQuickFix(BUNDLE_NAME, innerAppQuickFix, true);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR);
-
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = dataMgr;
-}
-
-/**
- * @tc.number: DeployQuickFix_0001
- * Function: DeployQuickFix
- * @tc.name: test DeployQuickFix
- * @tc.require: issueI5N7AD
- * @tc.desc: DeployQuickFix
- */
-HWTEST_F(BmsBundleQuickFixTest, DeployQuickFix_0001, Function | SmallTest | Level0)
-{
-    auto deployer = GetQuickFixDeployer();
-    EXPECT_FALSE(deployer == nullptr);
-    std::string path = VALID_FILE_PATH_3;
-    deployer->patchPaths_.push_back(path);
-    ErrCode ret = deployer->DeployQuickFix();
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
 }
 } // OHOS

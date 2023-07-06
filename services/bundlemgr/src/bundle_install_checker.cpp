@@ -240,10 +240,10 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installParam,
     const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
 {
-    PermissionStatus installBundleStatus = installParam.installBundlePermissionStatus;
+    PermissionStatus installBundlestatus = installParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
     bool isCallByShell = installParam.isCallByShell;
-    if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+    if (!isCallByShell && installBundlestatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
         installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return true;
     }
@@ -251,14 +251,14 @@ bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installPar
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
             if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                APP_LOGE("bm install enterprise bundle permission denied");
+                APP_LOGE("install enterprise bundle permission denied");
                 return false;
             }
             if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
                 APP_LOGE("install enterprise bundle permission denied");
                 return false;
             }
-        } else if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+        } else if (installBundlestatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
             APP_LOGE("install permission denied");
             return false;
         }
@@ -279,7 +279,8 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         BundlePackInfo packInfo;
         newInfo.SetAppType(checkParam.appType);
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP) ||
+        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
+            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) ||
             (bundlePaths[i].find(Constants::SYSTEM_APP_SCAN_PATH) == 0);
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
@@ -342,44 +343,8 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         APP_LOGE("install failed due to duplicated moduleName");
         return result;
     }
-    if ((checkParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        checkParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
-        !VaildInstallPermissionForShare(checkParam, hapVerifyRes)) {
-        // need vaild permission
-        APP_LOGE("install permission denied");
-        return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
-    }
     APP_LOGD("finish parse hap file");
     return result;
-}
-
-bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckParam &checkParam,
-    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
-{
-    PermissionStatus installBundleStatus = checkParam.installBundlePermissionStatus;
-    PermissionStatus installEnterpriseBundleStatus = checkParam.installEnterpriseBundlePermissionStatus;
-    bool isCallByShell = checkParam.isCallByShell;
-    if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
-        return true;
-    }
-    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
-        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
-            if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                APP_LOGE("bm install enterprise bundle permission denied");
-                return false;
-            }
-            if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-                APP_LOGE("install enterprise bundle permission denied");
-                return false;
-            }
-        } else if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-            APP_LOGE("install permission denied");
-            return false;
-        }
-    }
-    return true;
 }
 
 ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos)
@@ -581,14 +546,13 @@ void BundleInstallChecker::GetPrivilegeCapability(
     newInfo.SetRunningResourcesApply(preBundleConfigInfo.runningResourcesApply);
     newInfo.SetAssociatedWakeUp(preBundleConfigInfo.associatedWakeUp);
     newInfo.SetAllowCommonEvent(preBundleConfigInfo.allowCommonEvent);
-    newInfo.SetResourcesApply(preBundleConfigInfo.resourcesApply);
 }
 
 void BundleInstallChecker::SetPackInstallationFree(BundlePackInfo &bundlePackInfo,
     const InnerBundleInfo &innerBundleInfo) const
 {
     if (innerBundleInfo.GetIsNewVersion()) {
-        if (innerBundleInfo.GetApplicationBundleType() != BundleType::ATOMIC_SERVICE) {
+        if (innerBundleInfo.GetApplicationBundleType() == BundleType::APP) {
             for (auto &item : bundlePackInfo.summary.modules) {
                 item.distro.installationFree = false;
             }
@@ -1311,6 +1275,28 @@ ErrCode BundleInstallChecker::CheckSignatureFileDir(const std::string &signature
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     return ERR_OK;
+}
+
+bool BundleInstallChecker::VerifyCodeSignature(const std::string &modulePath, const std::string &signatureFileDir)
+{
+    APP_LOGD("begin to verify code signature");
+    if (modulePath.empty()) {
+        return false;
+    }
+    if (signatureFileDir.empty()) {
+        APP_LOGD("signature file dir is empty");
+        return true;
+    }
+#if defined(CODE_SIGNATURE_ENABLE)
+    Security::CodeSign::EntryMap entryMap = {{ Constants::CODE_SIGNATURE_HAP, modulePath }};
+    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFileDir);
+    if (ret != ERR_OK) {
+        APP_LOGE("VerifyCode failed due to %{public}d", ret);
+        return false;
+    }
+#endif
+    APP_LOGD("VerifyCodeSignature finished");
+    return true;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

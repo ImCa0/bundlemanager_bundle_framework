@@ -47,7 +47,7 @@ ohos_systemtest("BmsUninstallSystemTest") {
 
   external_deps = [
     "ability_base:want",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
   ]

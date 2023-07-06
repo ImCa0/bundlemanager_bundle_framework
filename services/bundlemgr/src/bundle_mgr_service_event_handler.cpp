@@ -143,7 +143,7 @@ private:
 };
 }
 
-BMSEventHandler::BMSEventHandler()
+BMSEventHandler::BMSEventHandler(const std::shared_ptr<EventRunner> &runner) : EventHandler(runner)
 {
     APP_LOGD("instance is created");
 }
@@ -151,6 +151,19 @@ BMSEventHandler::BMSEventHandler()
 BMSEventHandler::~BMSEventHandler()
 {
     APP_LOGD("instance is destroyed");
+}
+
+void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
+{
+    switch (event->GetInnerEventId()) {
+        case BMS_START: {
+            BmsStartEvent();
+            break;
+        }
+        default:
+            APP_LOGE("the eventId is not supported");
+            break;
+    }
 }
 
 void BMSEventHandler::BmsStartEvent()
@@ -1734,8 +1747,10 @@ void BMSEventHandler::UpdateTrustedPrivilegeCapability(
     appInfo.singleton = preBundleConfigInfo.singleton;
     appInfo.runningResourcesApply = preBundleConfigInfo.runningResourcesApply;
     appInfo.associatedWakeUp = preBundleConfigInfo.associatedWakeUp;
-    appInfo.allowCommonEvent = preBundleConfigInfo.allowCommonEvent;
-    appInfo.resourcesApply = preBundleConfigInfo.resourcesApply;
+    for (const auto &event : preBundleConfigInfo.allowCommonEvent) {
+        appInfo.allowCommonEvent.emplace_back(event);
+    }
+
     dataMgr->UpdatePrivilegeCapability(preBundleConfigInfo.bundleName, appInfo);
 }
 #endif
@@ -1759,7 +1774,6 @@ void BMSEventHandler::ListeningUserUnlocked() const
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
     EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-    subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::COMMON);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
     if (!EventFwk::CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
