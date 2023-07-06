@@ -39,7 +39,7 @@ ohos_fuzztest("LauncherServiceFuzzTest") {
   external_deps = [
     "ability_base:want",
     "c_utils:utils",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
   ]
 }

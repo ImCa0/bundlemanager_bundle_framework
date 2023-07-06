@@ -1,0 +1,101 @@
+{
+  "app": {
+    "apiVersion": {
+      "compatible": 5,
+      "releaseType": "Beta1",
+      "target": 5
+    },
+    "bundleName": "com.example.bmsaccesstoken1",
+    "vendor": "example",
+    "version": {
+      "code": 1,
+      "name": "1.0"
+    }
+  },
+  "deviceConfig": {},
+  "module": {
+    "abilities": [
+      {
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "orientation": "unspecified",
+        "formsEnabled": false,
+        "name": ".MainAbility",
+        "srcLanguage": "js",
+        "srcPath": "MainAbility",
+        "icon": "$media:icon",
+        "description": "$string:MainAbility_desc",
+        "label": "$string:MainAbility_label",
+        "type": "page",
+        "visible": true,
+        "launchType": "standard"
+      }
+    ],
+    "definePermissions": [
+      {
+        "availableLevel": "normal",
+        "description": "ALPHA description",
+        "distributedSceneEnable": true,
+        "grantMode": "user_grant",
+        "label": "ALPHA label",
+        "name": "ohos.permission.ALPHA",
+        "provisionEnable": true
+      },
+      {
+        "availableLevel": "normal",
+        "description": "BETA description",
+        "distributedSceneEnable": true,
+        "grantMode": "system_grant",
+        "label": "BETA label",
+        "name": "ohos.permission.BETA",
+        "provisionEnable": true
+      }
+    ],
+    "deviceType": [
+      "tablet",
+      "default"
+    ],
+    "distro": {
+      "deliveryWithInstall": true,
+      "moduleName": "entry",
+      "moduleType": "entry",
+      "installationFree": false
+    },
+    "js": [
+      {
+        "name": ".MainAbility",
+        "pages": [
+          "pages/index/index"
+        ],
+        "window": {
+          "autoDesignWidth": false,
+          "designWidth": 720
+        }
+      }
+    ],
+    "name": ".MyApplication1",
+    "package": "com.example.bmsaccesstoken1",
+    "reqPermissions": [
+      {
+        "name": "ohos.permission.ALPHA",
+        "reason": "use ohos.permission.ALPHA"
+      },
+      {
+        "name": "ohos.permission.BETA",
+        "reason": "use ohos.permission.BETA"
+      },
+      {
+        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
+        "reason": "use ohos.permission.KEEP_BACKGROUND_RUNNING"
+      }
+    ]
+  }
+}

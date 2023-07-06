@@ -31,7 +31,6 @@ using OHOS::DelayedSingleton;
 
 namespace {
 const int32_t WAIT_TIME = 5; // init mocked bms
-const int32_t TOKENID = 100;
 const std::string BUNDLE_TEMP_NAME = "temp_bundle_name";
 } // namespace
 
@@ -191,7 +190,9 @@ HWTEST_F(BmsServiceStartupTest, GuardAgainst_001, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, GuardAgainst_002, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::map<std::string, std::vector<InnerBundleUserInfo>> innerBundleUserInfoMaps;
     handler->ScanAndAnalyzeUserDatas(innerBundleUserInfoMaps);
     EXPECT_EQ(true, innerBundleUserInfoMaps.empty());
@@ -205,7 +206,9 @@ HWTEST_F(BmsServiceStartupTest, GuardAgainst_002, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, GuardAgainst_003, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
     handler->ScanAndAnalyzeInstallInfos(installInfos);
     EXPECT_EQ(false, installInfos.empty());
@@ -219,7 +222,9 @@ HWTEST_F(BmsServiceStartupTest, GuardAgainst_003, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::list<std::string> bundleDirs;
     handler->GetBundleDirFromScan(bundleDirs);
     EXPECT_EQ(false, bundleDirs.empty());
@@ -233,7 +238,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_001, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_002, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     bool ret = handler->LoadPreInstallProFile();
     EXPECT_EQ(true, ret);
@@ -248,7 +255,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_002, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, ReInstallAllInstallDirApps_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     auto res = handler->ReInstallAllInstallDirApps();
     EXPECT_EQ(res, ResultCode::SYSTEM_ERROR);
 }
@@ -260,7 +269,9 @@ HWTEST_F(BmsServiceStartupTest, ReInstallAllInstallDirApps_001, Function | Small
 */
 HWTEST_F(BmsServiceStartupTest, GuardAgainstInstallInfosLossedStrategy_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     auto res = handler->GuardAgainstInstallInfosLossedStrategy();
     EXPECT_EQ(res, ResultCode::NO_INSTALLED_DATA);
 }
@@ -272,7 +283,9 @@ HWTEST_F(BmsServiceStartupTest, GuardAgainstInstallInfosLossedStrategy_001, Func
 */
 HWTEST_F(BmsServiceStartupTest, AnalyzeUserData_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     int32_t userId = 0;
     const std::string userDataDir = "/data/test";
     const std::string userDataBundleName = "com.user.test";
@@ -303,7 +316,9 @@ HWTEST_F(BmsServiceStartupTest, AnalyzeUserData_001, Function | SmallTest | Leve
 */
 HWTEST_F(BmsServiceStartupTest, CheckHapPaths_0001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::vector<std::string> hapPaths;
     hapPaths.emplace_back("test1.hap");
     hapPaths.emplace_back("test2.ha");
@@ -318,7 +333,9 @@ HWTEST_F(BmsServiceStartupTest, CheckHapPaths_0001, Function | SmallTest | Level
 */
 HWTEST_F(BmsServiceStartupTest, CombineBundleInfoAndUserInfo_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     InnerBundleInfo innerBundleInfo;
     std::vector<InnerBundleInfo> innerBundleInfos;
     innerBundleInfos.push_back(innerBundleInfo);
@@ -351,7 +368,9 @@ HWTEST_F(BmsServiceStartupTest, CombineBundleInfoAndUserInfo_001, Function | Sma
 */
 HWTEST_F(BmsServiceStartupTest, CombineBundleInfoAndUserInfo_002, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
     std::map<std::string, std::vector<InnerBundleUserInfo>> userInfoMaps;
     bool res = handler->CombineBundleInfoAndUserInfo(installInfos, userInfoMaps);
@@ -365,7 +384,9 @@ HWTEST_F(BmsServiceStartupTest, CombineBundleInfoAndUserInfo_002, Function | Sma
 */
 HWTEST_F(BmsServiceStartupTest, InnerProcessBootPreBundleProFileInstall_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::string bundleName = "com.ohos.tes1";
     bool ret = handler->IsHotPatchApp(bundleName);
     EXPECT_EQ(ret, false);
@@ -378,7 +399,9 @@ HWTEST_F(BmsServiceStartupTest, InnerProcessBootPreBundleProFileInstall_001, Fun
 */
 HWTEST_F(BmsServiceStartupTest, OTAInstallSystemBundle_001, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::string filePath = "/data/test";
     std::vector<std::string> filePaths;
     filePaths.push_back(filePath);
@@ -399,7 +422,9 @@ HWTEST_F(BmsServiceStartupTest, OTAInstallSystemBundle_001, Function | SmallTest
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_003, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     ResultCode ret = handler->GuardAgainstInstallInfosLossedStrategy();
     EXPECT_EQ(ret, ResultCode::NO_INSTALLED_DATA);
@@ -413,7 +438,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_003, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_004, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     std::map<std::string, std::vector<InnerBundleUserInfo>> userMaps;
     ScanResultCode ret = handler->ScanAndAnalyzeUserDatas(userMaps);
@@ -428,7 +455,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_004, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_005, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     ResultCode ret = handler->ReInstallAllInstallDirApps();
     EXPECT_EQ(ret, ResultCode::SYSTEM_ERROR);
@@ -442,7 +471,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_005, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_006, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     std::vector<std::string> bundleDirs;
     handler->GetPreInstallDirFromLoadProFile(bundleDirs);
@@ -457,7 +488,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_006, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_007, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
     std::map<std::string, std::vector<InnerBundleUserInfo>> userInfoMaps;
@@ -477,7 +510,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_007, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_008, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     std::vector<std::string> filePaths;
     bool removabl = false;
@@ -494,7 +529,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_008, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_009, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     bool res = handler->IsPreInstallRemovable("");
     EXPECT_EQ(res, false);
@@ -508,7 +545,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_009, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_0010, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     PreBundleConfigInfo preBundleConfigInfo;
     bool res = handler->GetPreInstallCapability(preBundleConfigInfo);
@@ -526,7 +565,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_0010, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_0011, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     std::string filePath = "/data/test";
     bool res = handler->IsPreInstallRemovable("");
@@ -543,7 +584,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_0011, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_0012, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     handler->ClearPreInstallCache();
     std::string filePath = "/data/test";
     std::unordered_map<std::string, InnerBundleInfo> infos;
@@ -561,7 +604,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_0012, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_0013, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     InnerBundleInfo info;
     std::list<std::string> scanPathList;
     handler->LoadAllPreInstallBundleInfos();
@@ -582,7 +627,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_0013, Function | SmallTest | Level0)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstall_0014, Function | SmallTest | Level0)
 {
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    std::shared_ptr<EventRunner> runner = EventRunner::Create(Constants::BMS_SERVICE_NAME);
+    EXPECT_NE(nullptr, runner);
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>(runner);
     std::vector<std::string> hapPaths;
     std::vector<std::string> res = handler->CheckHapPaths(hapPaths);
     EXPECT_EQ(res.size(), 0);
@@ -817,71 +864,4 @@ HWTEST_F(BmsServiceStartupTest, BmsParam_0200, Function | SmallTest | Level0)
     param.rdbDataManager_.reset();
     ret = param.SaveBmsParam("bms_param", "bms_value");
     EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: ConvertPermissionDef_0100
- * @tc.name: test ConvertPermissionDef
- * @tc.desc: 1.test ConvertPermissionDef of BundlePermissionMgr
- */
-HWTEST_F(BmsServiceStartupTest, ConvertPermissionDef_0100, Function | SmallTest | Level0)
-{
-    bool res = BundlePermissionMgr::Init();
-    EXPECT_EQ(res, true);
-    AccessToken::PermissionDef permDef;
-    OHOS::AppExecFwk::DefinePermission definePermission;
-    definePermission.grantMode = Profile::DEFINEPERMISSION_GRANT_MODE_SYSTEM_GRANT;
-    BundlePermissionMgr::ConvertPermissionDef(permDef, definePermission, BUNDLE_TEMP_NAME);
-    EXPECT_EQ(permDef.grantMode, AccessToken::GrantMode::SYSTEM_GRANT);
-}
-
-/**
- * @tc.number: ConvertPermissionDef_0200
- * @tc.name: test ConvertPermissionDef
- * @tc.desc: 1.test ConvertPermissionDef of BundlePermissionMgr
- */
-HWTEST_F(BmsServiceStartupTest, ConvertPermissionDef_0200, Function | SmallTest | Level0)
-{
-    bool res = BundlePermissionMgr::Init();
-    EXPECT_EQ(res, true);
-    AccessToken::PermissionDef permDef;
-    OHOS::AppExecFwk::DefinePermission definePermission;
-    definePermission.grantMode = Profile::DEFINEPERMISSION_PROVISION_ENABLE;
-    BundlePermissionMgr::ConvertPermissionDef(permDef, definePermission, BUNDLE_TEMP_NAME);
-    EXPECT_EQ(permDef.grantMode, AccessToken::GrantMode::USER_GRANT);
-}
-
-/**
- * @tc.number: GetNeedDeleteDefinePermissionName_0100
- * @tc.name: test GetNeedDeleteDefinePermissionName
- * @tc.desc: 1.test GetNeedDeleteDefinePermissionName of BundlePermissionMgr
- */
-HWTEST_F(BmsServiceStartupTest, GetNeedDeleteDefinePermissionName_0100, Function | SmallTest | Level0)
-{
-    bool res = BundlePermissionMgr::Init();
-    EXPECT_EQ(res, true);
-    InnerBundleInfo oldInfo;
-    InnerBundleInfo newInfo;
-    InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.name = BUNDLE_TEMP_NAME;
-    newInfo.innerModuleInfos_.insert(std::pair<std::string, InnerModuleInfo>("1", innerModuleInfo));
-    oldInfo.innerModuleInfos_.insert(std::pair<std::string, InnerModuleInfo>("1", innerModuleInfo));
-    auto ret = BundlePermissionMgr::GetNeedDeleteDefinePermissionName(oldInfo, newInfo);
-    EXPECT_EQ(ret.size(), 0);
-}
-
-/**
- * @tc.number: GetNewPermissionDefList_0100
- * @tc.name: test GetNewPermissionDefList
- * @tc.desc: 1.test GetNewPermissionDefList of BundlePermissionMgr
- */
-HWTEST_F(BmsServiceStartupTest, GetNewPermissionDefList_0100, Function | SmallTest | Level0)
-{
-    bool res = BundlePermissionMgr::Init();
-    EXPECT_EQ(res, true);
-    AccessToken::AccessTokenID tokenId = TOKENID;
-    std::vector<AccessToken::PermissionDef> permissionDef;
-    std::vector<AccessToken::PermissionDef> newPermissionDef;
-    auto ret = BundlePermissionMgr::GetNewPermissionDefList(tokenId, permissionDef, newPermissionDef);
-    EXPECT_NE(ret, 0);
 }

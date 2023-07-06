@@ -58,8 +58,7 @@ ohos_unittest("BmsBundleDataStorageDatabaseTest") {
   external_deps = [
     "ability_base:want",
     "access_token:libtokenid_sdk",
-    "hilog:libhilog",
-    "init:libbegetutil",
+    "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
   ]
   defines = []

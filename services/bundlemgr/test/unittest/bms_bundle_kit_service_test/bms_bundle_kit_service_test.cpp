@@ -59,9 +59,7 @@ using OHOS::AAFwk::Want;
 namespace OHOS {
 namespace {
 const std::string BUNDLE_NAME_TEST = "com.example.bundlekit.test";
-const std::string BUNDLE_NAME_TEST_CLEAR = "com.example.bundlekit.test.clear";
 const std::string MODULE_NAME_TEST = "com.example.bundlekit.test.entry";
-const std::string MODULE_NAME_TEST_CLEAR = "com.example.bundlekit.test.entry.clear";
 const std::string MODULE_NAME_TEST_1 = "com.example.bundlekit.test.entry_A";
 const std::string MODULE_NAME_TEST_2 = "com.example.bundlekit.test.entry_B";
 const std::string MODULE_NAME_TEST_3 = "com.example.bundlekit.test.entry_C";
@@ -129,7 +127,6 @@ const uint32_t MODULE_NAMES_SIZE_THREE = 3;
 const std::string EMPTY_STRING = "";
 const int INVALID_UID = -1;
 const std::string ABILITY_URI = "dataability:///com.example.hiworld.himusic.UserADataAbility/person/10";
-const std::string ABILITY_TEST_URI = "dataability:///com.example.hiworld.himusic.UserADataAbility";
 const std::string URI = "dataability://com.example.hiworld.himusic.UserADataAbility";
 const std::string ERROR_URI = "dataability://";
 const std::string HAP_FILE_PATH = "/data/test/resource/bms/bundle_kit/test.hap";
@@ -300,7 +297,6 @@ public:
     void ShortcutWantToJson(nlohmann::json &jsonObject, const ShortcutWant &shortcutWant);
     void ClearDataMgr();
     void ResetDataMgr();
-    void ClearBundleInfo(const std::string &bundleName);
 
 public:
     std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
@@ -1169,14 +1165,6 @@ void BmsBundleKitServiceTest::ShortcutWantToJson(nlohmann::json &jsonObject, con
     };
 }
 
-void BmsBundleKitServiceTest::ClearBundleInfo(const std::string &bundleName)
-{
-    auto iterator = GetBundleDataMgr()->bundleInfos_.find(bundleName);
-    if (iterator != GetBundleDataMgr()->bundleInfos_.end()) {
-        GetBundleDataMgr()->bundleInfos_.erase(iterator);
-    }
-}
-
 /**
  * @tc.number: CheckModuleRemovable_0100
  * @tc.name: test can check module removable is enable by no setting
@@ -1458,40 +1446,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_0700, Function | SmallTest | Lev
     bool testRet = hostImpl->GetBundleInfo("", GET_BUNDLE_WITH_ABILITIES |
         GET_BUNDLE_WITH_REQUESTED_PERMISSION, testResult, DEFAULT_USERID);
     EXPECT_FALSE(testRet);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: GetBundleInfo_0800
- * @tc.name: test can get AppId info
- * @tc.desc: 1.system run normal
- *           2.get AppId info is empty
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_0800, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    BundleInfo testResult;
-    std::string testRet = hostImpl->GetAppIdByBundleName(BUNDLE_NAME_TEST, DEFAULT_USERID);
-    EXPECT_EQ(testRet, Constants::EMPTY_STRING);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: GetBundleInfo_0900
- * @tc.name: test can get the AppType info
- * @tc.desc: 1.system run normal
- *           2.get AppType info successfully
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_0900, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    BundleInfo testResult;
-    std::string testRet = hostImpl->GetAppType(BUNDLE_NAME_TEST);
-    EXPECT_EQ(testRet, "third-party");
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -3086,35 +3040,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0400, Function | SmallTes
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     BundleInfo bundleInfo;
     bool ret = hostImpl->GetBundleArchiveInfo(RELATIVE_HAP_FILE_PATH, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
-    EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: GetBundleArchiveInfo_0500
- * @tc.name: hapPath with /data/storage/el2/base expect return false
- * @tc.desc: 1.system run normally
- *           2.get the bundle archive info failed
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0500, Function | SmallTest | Level1)
-{
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    BundleInfo bundleInfo;
-    bool ret = hostImpl->GetBundleArchiveInfo("data/test", BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
-    EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: GetBundleArchiveInfo_0600
- * @tc.name: hapPath with /data/storage/el2/base expect return false
- * @tc.desc: 1.system run normally
- *           2.get the bundle archive info failed
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleArchiveInfo_0600, Function | SmallTest | Level1)
-{
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    BundleInfo bundleInfo;
-    bool ret = hostImpl->GetBundleArchiveInfo(
-        Constants::SANDBOX_DATA_PATH, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
     EXPECT_FALSE(ret);
 }
 
@@ -6632,20 +6557,6 @@ HWTEST_F(BmsBundleKitServiceTest, SetDebugMode_0200, Function | SmallTest | Leve
 }
 
 /**
- * @tc.number: SetDebugMode_0300
- * @tc.name: test SetDebugMode
- * @tc.desc: SetDebugMode
- */
-HWTEST_F(BmsBundleKitServiceTest, SetDebugMode_0300, Function | SmallTest | Level1)
-{
-    bool isDebug = true;
-    setuid(Constants::SHELL_UID);
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    int32_t result = hostImpl->SetDebugMode(isDebug);
-    EXPECT_EQ(result, ERR_BUNDLEMANAGER_SET_DEBUG_MODE_UID_CHECK_FAILED);
-}
-
-/**
  * @tc.name: DynamicSystemProcess_0100
  * @tc.desc: Test start and stop d-bms process
  * @tc.type: FUNC
@@ -6986,31 +6897,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfosV9_0800, Function | 
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     ErrCode ret = hostImpl->QueryExtensionAbilityInfosV9(want, flags, userId, extensionInfos);
     EXPECT_NE(ret, ERR_OK);
-}
-
-/**
- * @tc.number: QueryExtensionAbilityInfosV9_1000
- * @tc.name: test QueryExtensionAbilityInfosV9
- * @tc.desc: 1.explicit query extension info success, get more than one extension
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfosV9_1000, Function | SmallTest | Level1)
-{
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::string moduleName = "m1";
-    std::string extension = "test-extension";
-    MockInstallExtension(BUNDLE_NAME_TEST, moduleName, extension);
-    Want want;
-    want.SetAction("action.system.home");
-    want.AddEntity("entity.system.home");
-    want.SetElementName("", BUNDLE_NAME_TEST, "", "");
-    std::vector<ExtensionAbilityInfo> extensionInfos;
-
-    int32_t flags = static_cast<int32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_DEFAULT);
-    ErrCode ret = hostImpl->QueryExtensionAbilityInfosV9(want, flags, 0, extensionInfos);
-    EXPECT_EQ(ret, ERR_OK);
-    EXPECT_EQ(extensionInfos.size(), 2);
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-    APP_LOGI("QueryExtensionAbilityInfosV9_0600 finish");
 }
 
 /**
@@ -7368,6 +7254,20 @@ HWTEST_F(BmsBundleKitServiceTest, GetMediaData_0300, Function | SmallTest | Leve
 }
 
 /**
+ * @tc.number: CheckAppInstallControl_0100
+ * @tc.name: test CheckAppInstallControl
+ * @tc.desc: 1.explicit check app install control success
+ */
+HWTEST_F(BmsBundleKitServiceTest, CheckAppInstallControl_0100, Function | SmallTest | Level1)
+{
+    APP_LOGI("begin of CheckAppInstallControl_0100");
+    InnerBundleInfo info;
+    bool ret = info.CheckAppInstallControl("", 0);
+    EXPECT_TRUE(ret);
+    APP_LOGI("CheckAppInstallControl_0100 finish");
+}
+
+/**
  * @tc.number: Hidump_001
  * @tc.name: Hidump
  * @tc.desc: 1.Returns whether the interface is called successfully
@@ -7441,15 +7341,54 @@ HWTEST_F(BmsBundleKitServiceTest, CreateNewUser_0300, Function | SmallTest | Lev
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 /**
+ * @tc.number: AgingTest_0001
+ * @tc.name: test Aging Start
+ * @tc.desc: running is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, AgingTest_0001, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    bundleAgingMgr.Start(
+        OHOS::AppExecFwk::BundleAgingMgr::AgingTriggertype::PREIOD);
+    EXPECT_FALSE(bundleAgingMgr.running_);
+}
+
+/**
+ * @tc.number: AgingTest_0002
+ * @tc.name: test Aging Start
+ * @tc.desc: running is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, AgingTest_0002, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    bundleAgingMgr.Start(
+        OHOS::AppExecFwk::BundleAgingMgr::AgingTriggertype::FREE_INSTALL);
+    EXPECT_FALSE(bundleAgingMgr.running_);
+}
+
+/**
+ * @tc.number: AgingTest_0003
+ * @tc.name: test Aging Start
+ * @tc.desc: running is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, AgingTest_0003, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    bundleAgingMgr.Start(
+        OHOS::AppExecFwk::BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
+    EXPECT_FALSE(bundleAgingMgr.running_);
+}
+
+/**
  * @tc.number: AginTest_0004
  * @tc.name: test InitAgingtTimer
  * @tc.desc: agingTimerInterval is false
  */
 HWTEST_F(BmsBundleKitServiceTest, AginTest_0004, Function | SmallTest | Level0)
 {
-    auto bundleAgingMgr = std::make_shared<BundleAgingMgr>();
-    bundleAgingMgr->InitAgingtTimer();
-    EXPECT_FALSE(bundleAgingMgr->running_);
+    BundleAgingMgr bundleAgingMgr;
+    bundleAgingMgr.InitAgingtTimer();
+    EXPECT_FALSE(bundleAgingMgr.running_);
 }
 
 /**
@@ -7724,46 +7663,20 @@ HWTEST_F(BmsBundleKitServiceTest, DumpShortcutInfo_0100, Function | MediumTest |
  * @tc.number: SetModuleRemovable_0100
  * @tc.name: Test SetModuleRemovable
  * @tc.desc: 1.Test the SetModuleRemovable by BundleMgrHostImpl
- * @tc.require: issueI7FMPK
  */
 HWTEST_F(BmsBundleKitServiceTest, SetModuleRemovable_0100, Function | MediumTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
 
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    bool isRemovable;
+    bool isRemovable = true;
     auto ret1 = hostImpl->SetModuleRemovable(
-        BUNDLE_NAME_TEST, MODULE_NAME_TEST, true);
+        BUNDLE_NAME_TEST, MODULE_NAME_TEST, isRemovable);
     EXPECT_EQ(ret1, true);
 
     ErrCode ret2 = hostImpl->IsModuleRemovable(
         BUNDLE_NAME_TEST, MODULE_NAME_TEST, isRemovable);
     EXPECT_EQ(ret2, ERR_OK);
-    EXPECT_TRUE(isRemovable);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: SetModuleRemovable_0200
- * @tc.name: Test SetModuleRemovable
- * @tc.desc: 1.Test the SetModuleRemovable by BundleMgrHostImpl
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, SetModuleRemovable_0200, Function | MediumTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    bool isRemovable;
-    auto ret1 = hostImpl->SetModuleRemovable(
-        BUNDLE_NAME_TEST, MODULE_NAME_TEST, false);
-    EXPECT_EQ(ret1, true);
-
-    ErrCode ret2 = hostImpl->IsModuleRemovable(
-        BUNDLE_NAME_TEST, MODULE_NAME_TEST, isRemovable);
-    EXPECT_EQ(ret2, ERR_OK);
-    EXPECT_FALSE(isRemovable);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -7831,7 +7744,7 @@ HWTEST_F(BmsBundleKitServiceTest, CreateStream_0100, Function | SmallTest | Leve
     BundleStreamInstallerHostImpl impl(installerId, installedUid);
     std::string hapName = HAP_NAME;
     auto res = impl.CreateStream(hapName);
-    EXPECT_EQ(res, -1);
+    EXPECT_GE(res, 0);
 }
 
 /**
@@ -8207,7 +8120,8 @@ HWTEST_F(BmsBundleKitServiceTest, Hidump_0009, Function | SmallTest | Level0)
  */
 HWTEST_F(BmsBundleKitServiceTest, LoadInstallInfosFromDb_0001, Function | SmallTest | Level0)
 {
-    BMSEventHandler handler;
+    std::shared_ptr<EventRunner> runner;
+    BMSEventHandler handler(runner);
     bool res = handler.LoadInstallInfosFromDb();
     EXPECT_TRUE(res);
 }
@@ -8219,7 +8133,8 @@ HWTEST_F(BmsBundleKitServiceTest, LoadInstallInfosFromDb_0001, Function | SmallT
  */
 HWTEST_F(BmsBundleKitServiceTest, LoadInstallInfosFromDb_0002, Function | SmallTest | Level0)
 {
-    BMSEventHandler handler;
+    std::shared_ptr<EventRunner> runner;
+    BMSEventHandler handler(runner);
     InnerBundleInfo info;
     ClearDataMgr();
     handler.LoadInstallInfosFromDb();
@@ -8265,7 +8180,8 @@ HWTEST_F(BmsBundleKitServiceTest, LoadInstallInfosFromDb_0002, Function | SmallT
  */
 HWTEST_F(BmsBundleKitServiceTest, AnalyzeUserData_0001, Function | SmallTest | Level0)
 {
-    BMSEventHandler handler;
+    std::shared_ptr<EventRunner> runner;
+    BMSEventHandler handler(runner);
     int32_t userId = 0;
     std::string userDataDir = "";
     std::string userDataBundleName = "";
@@ -8281,7 +8197,8 @@ HWTEST_F(BmsBundleKitServiceTest, AnalyzeUserData_0001, Function | SmallTest | L
  */
 HWTEST_F(BmsBundleKitServiceTest, AnalyzeUserData_0002, Function | SmallTest | Level0)
 {
-    BMSEventHandler handler;
+    std::shared_ptr<EventRunner> runner;
+    BMSEventHandler handler(runner);
     int32_t userId = 0;
     std::string userDataDir = "/data/app/el2/100/base/";
     std::string userDataBundleName = BUNDLE_NAME_TEST;
@@ -10590,218 +10507,5 @@ HWTEST_F(BmsBundleKitServiceTest, UpdateSharedModuleInfo_001, Function | SmallTe
     innerBundleInfo.UpdateSharedModuleInfo();
     EXPECT_TRUE(innerBundleInfo.innerSharedModuleInfos_[MODULE_NAME_TEST_1][0].cpuAbi.empty());
     EXPECT_FALSE(innerBundleInfo.innerSharedModuleInfos_[MODULE_NAME_TEST_1][1].cpuAbi.empty());
-}
-
-/**
- * @tc.number: GetLauncherAbilityByBundleName_0006
- * @tc.name: test get launcherAbility
- * @tc.desc: 1.system run normally
- *           2.get GetLauncherAbilityByBundleName return ERR_BUNDLE_MANAGER_APPLICATION_DISABLED
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, GetLauncherAbilityByBundleName_0006, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    Want want;
-    want.SetElementName(LAUNCHER_BUNDLE_NAME, ABILITY_NAME_TEST);
-    ApplicationInfo applicationInfo;
-    applicationInfo.name = LAUNCHER_BUNDLE_NAME;
-    applicationInfo.bundleName = LAUNCHER_BUNDLE_NAME;
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    innerBundleInfo.bundleStatus_ = InnerBundleInfo::BundleStatus::DISABLED;
-    ClearBundleInfo(LAUNCHER_BUNDLE_NAME);
-    dataMgr->bundleInfos_.insert(pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    std::vector<AbilityInfo> abilityInfos;
-    ErrCode res = dataMgr->GetLauncherAbilityByBundleName(
-        want, abilityInfos, DEFAULT_USER_ID_TEST, DEFAULT_USER_ID_TEST);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APPLICATION_DISABLED);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: GetLauncherAbilityByBundleName_0007
- * @tc.name: test get launcherAbility
- * @tc.desc: 1.system run normally
- *           2.get GetLauncherAbilityByBundleName hideDesktopIcon return ERR_OK
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, GetLauncherAbilityByBundleName_0007, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    Want want;
-    want.SetElementName(LAUNCHER_BUNDLE_NAME, ABILITY_NAME_TEST);
-    ApplicationInfo applicationInfo;
-    applicationInfo.name = LAUNCHER_BUNDLE_NAME;
-    applicationInfo.bundleName = LAUNCHER_BUNDLE_NAME;
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    innerBundleInfo.bundleStatus_ = InnerBundleInfo::BundleStatus::ENABLED;
-    innerBundleInfo.SetHideDesktopIcon(false);
-    ClearBundleInfo(LAUNCHER_BUNDLE_NAME);
-    dataMgr->bundleInfos_.insert(pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    std::vector<AbilityInfo> abilityInfos;
-    ErrCode res = dataMgr->GetLauncherAbilityByBundleName(
-        want, abilityInfos, DEFAULT_USER_ID_TEST, DEFAULT_USER_ID_TEST);
-    EXPECT_EQ(res, ERR_OK);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: QueryInnerBundleInfo_0001
- * @tc.name: test QueryInnerBundleInfo
- * @tc.desc: 1.test QueryInnerBundleInfo failed
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryInnerBundleInfo_0001, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    InnerBundleInfo innerBundleInfo;
-    InnerBundleInfo queryInnerBundleInfo;
-    dataMgr->bundleInfos_.insert(pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    bool res = dataMgr->QueryInnerBundleInfo(LAUNCHER_BUNDLE_NAME, queryInnerBundleInfo);
-    EXPECT_EQ(res, true);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: QueryInnerBundleInfo_0002
- * @tc.name: test QueryInnerBundleInfo
- * @tc.desc: 1.test QueryInnerBundleInfo failed
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryInnerBundleInfo_0002, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    InnerBundleInfo innerBundleInfo;
-    InnerBundleInfo queryInnerBundleInfo;
-    ClearBundleInfo(LAUNCHER_BUNDLE_NAME);
-    bool res = dataMgr->QueryInnerBundleInfo(LAUNCHER_BUNDLE_NAME, queryInnerBundleInfo);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.number: QueryAbilityInfoByUri_1000
- * @tc.name: test can not get the ability info by bundleStatus_ = BundleStatus::DISABLED
- * @tc.desc: 1.system run normally
- *           2.get ability info failed
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfoByUri_1000, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    AbilityInfo result;
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.bundleStatus_ = InnerBundleInfo::BundleStatus::DISABLED;
-    dataMgr->bundleInfos_.insert(pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    bool ret = dataMgr->QueryAbilityInfoByUri(
-        ABILITY_TEST_URI, DEFAULT_USERID, result);
-    EXPECT_EQ(ret, false);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: QueryAbilityInfosByUri_0300
- * @tc.name: test can not get the ability infos by bundleStatus_ = BundleStatus::DISABLED
- * @tc.desc: 1.system run normally
- *           2.get ability infos failed
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosByUri_0300, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::vector<AbilityInfo> abilityInfos;
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.bundleStatus_ = InnerBundleInfo::BundleStatus::DISABLED;
-    dataMgr->bundleInfos_.insert(
-        pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    bool ret = dataMgr->QueryAbilityInfosByUri(ABILITY_TEST_URI, abilityInfos);
-    EXPECT_EQ(ret, false);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: QueryAbilityInfosByUri_0400
- * @tc.name: test can not get the ability infos
- * @tc.desc: 1.system run normally
- *           2.get ability infos failed
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosByUri_0400, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::vector<AbilityInfo> abilityInfos;
-    bool ret = dataMgr->QueryAbilityInfosByUri(ABILITY_URI, abilityInfos);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: GetApplicationInfos_0500
- * @tc.name: test can get the installed bundles's application info with basic info flag
- * @tc.desc: 1.system run normally
- *           2.get all installed application info successfully
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0500, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.bundleStatus_ = InnerBundleInfo::BundleStatus::DISABLED;
-    dataMgr->bundleInfos_.insert(
-        pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    std::vector<ApplicationInfo> appInfos;
-    bool ret = dataMgr->GetApplicationInfos(
-        ApplicationFlag::GET_BASIC_APPLICATION_INFO, DEFAULT_USER_ID_TEST, appInfos);
-    EXPECT_EQ(ret, true);
-    EXPECT_GT(appInfos.size(), 0);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: GetApplicationInfos_0600
- * @tc.name: test can get the installed bundles's application info with basic info flag
- * @tc.desc: 1.system run normally
- *           2.get all installed application info successfully
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0600, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.bundleStatus_ = InnerBundleInfo::BundleStatus::DISABLED;
-    dataMgr->bundleInfos_.insert(
-        pair<std::string, InnerBundleInfo>(LAUNCHER_BUNDLE_NAME, innerBundleInfo));
-    std::vector<ApplicationInfo> appInfos;
-    bool ret = dataMgr->GetApplicationInfosV9(0, DEFAULT_USER_ID_TEST, appInfos);
-    EXPECT_EQ(ret, ERR_OK);
-    EXPECT_GT(appInfos.size(), 0);
-    dataMgr->bundleInfos_.erase(LAUNCHER_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: SetModuleRemovable_0300
- * @tc.name: test can check module removable is able by not find bundleName in bundleInfos_
- * @tc.desc: 1.system run normally
- *           2.check the module removable failed
- * @tc.require: issueI7FMPK
- */
-HWTEST_F(BmsBundleKitServiceTest, SetModuleRemovable_0300, Function | SmallTest | Level1)
-{
-    ClearBundleInfo(BUNDLE_NAME_TEST_CLEAR);
-    bool testRet = GetBundleDataMgr()->SetModuleRemovable(BUNDLE_NAME_TEST_CLEAR, MODULE_NAME_TEST_CLEAR, true);
-    EXPECT_FALSE(testRet);
-    bool isRemovable = false;
-    auto testRet1 = GetBundleDataMgr()->IsModuleRemovable(BUNDLE_NAME_TEST_CLEAR, MODULE_NAME_TEST_CLEAR, isRemovable);
-    EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
-    EXPECT_FALSE(isRemovable);
 }
 }

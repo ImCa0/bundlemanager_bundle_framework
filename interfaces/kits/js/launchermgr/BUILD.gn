@@ -37,7 +37,7 @@ ohos_shared_library("innerbundlemanager") {
 
   external_deps = [
     "c_utils:utils",
-    "hilog:libhilog",
+    "hiviewdfx_hilog_native:libhilog",
     "napi:ace_napi",
   ]
 

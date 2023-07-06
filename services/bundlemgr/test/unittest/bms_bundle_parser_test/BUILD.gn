@@ -54,9 +54,8 @@ ohos_unittest("BmsBundleParserTest") {
   external_deps = [
     "ability_base:want",
     "access_token:libtokenid_sdk",
-    "hilog:libhilog",
-    "hitrace:hitrace_meter",
-    "init:libbegetutil",
+    "hitrace_native:hitrace_meter",
+    "hiviewdfx_hilog_native:libhilog",
     "ipc:ipc_core",
   ]
   defines = []
