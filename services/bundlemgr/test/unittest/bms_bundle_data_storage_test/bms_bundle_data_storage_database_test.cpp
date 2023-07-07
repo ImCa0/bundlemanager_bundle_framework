@@ -1856,12 +1856,12 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0300, Function | Smal
     vecActions.emplace_back("ohos.nfc.tag.action.TAG_FOUND");
     skillForNFC.actions = vecActions;
     std::vector<SkillUri> vecUrisForNFC;
-    SkillUri urisForNFC1;
-    urisForNFC1.type = "tag-tech/NFcA";
-    vecUrisForNFC.emplace_back(urisForNFC1);
-    SkillUri urisForNFC2;
-    urisForNFC2.type = "tag-tech/IsoDep";
-    vecUrisForNFC.emplace_back(urisForNFC2);
+    SkillUri urisForNFCFirst;
+    urisForNFCFirst.type = "tag-tech/NFcA";
+    vecUrisForNFC.emplace_back(urisForNFCFirst);
+    SkillUri urisForNFCSecond;
+    urisForNFCSecond.type = "tag-tech/IsoDep";
+    vecUrisForNFC.emplace_back(urisForNFCSecond);
     skillForNFC.uris = vecUrisForNFC;
     bool ret = skillForNFC.Match(wantForNFC);
     EXPECT_EQ(ret, true);
