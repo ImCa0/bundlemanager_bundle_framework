@@ -3576,7 +3576,7 @@ HWTEST_F(BmsBundleDataMgrTest, TestAddAbilitySkillUrisInfo_0100, Function | Medi
     skill.uris = vecUris;
     AbilityInfo abilityInfo;
     dataMgr->AddAbilitySkillUrisInfo(flags, skill, abilityInfo);
-    if (abilityInfo.skillUri.size() = 0) {
+    if (abilityInfo.skillUri.size() == 0) {
         EXPECT_TRUE(false);
         return;
     }
@@ -3670,7 +3670,7 @@ HWTEST_F(BmsBundleDataMgrTest, TestAddExtensionSkillUrisInfo_0100, Function | Me
     skill.uris = vecUris;
     ExtensionAbilityInfo extensionAbilityInfo;
     dataMgr->AddExtensionSkillUrisInfo(flags, skill, extensionAbilityInfo);
-    if (extensionAbilityInfo.skillUri.size() > 0) {
+    if (extensionAbilityInfo.skillUri.size() == 0) {
         EXPECT_TRUE(false);
         return;
     }
