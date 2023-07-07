@@ -21,5 +21,6 @@ group("bundle_dependencies") {
     "dependencies_entry_A:dependencies_entry_A",
     "dependencies_entry_B:dependencies_entry_B",
     "dependencies_entry_C:dependencies_entry_C",
+    "hilogjstest:ActsHilogJsTest",
   ]
 }
