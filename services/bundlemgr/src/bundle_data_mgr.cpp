@@ -2795,7 +2795,7 @@ bool BundleDataMgr::RegisterBundleEventCallback(const sptr<IBundleEventCallback>
         APP_LOGE("bundleEventCallback is null");
         return false;
     }
-    std::lock_guard<std::mutex> lock(eventCallbackMutex_);
+    std::lock_guard lock(eventCallbackMutex_);
     if (eventCallbackList_.size() >= MAX_EVENT_CALL_BACK_SIZE) {
         APP_LOGE("eventCallbackList_ reach max size %{public}d", MAX_EVENT_CALL_BACK_SIZE);
         return false;
@@ -2820,7 +2820,7 @@ bool BundleDataMgr::UnregisterBundleEventCallback(const sptr<IBundleEventCallbac
         APP_LOGE("bundleEventCallback is null");
         return false;
     }
-    std::lock_guard<std::mutex> lock(eventCallbackMutex_);
+    std::lock_guard lock(eventCallbackMutex_);
     eventCallbackList_.erase(std::remove_if(eventCallbackList_.begin(), eventCallbackList_.end(),
         [&bundleEventCallback](const sptr<IBundleEventCallback> &callback) {
             return callback->AsObject() == bundleEventCallback->AsObject();
@@ -2830,12 +2830,14 @@ bool BundleDataMgr::UnregisterBundleEventCallback(const sptr<IBundleEventCallbac
 
 void BundleDataMgr::NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const
 {
-    APP_LOGD("begin to NotifyBundleEventCallback");
-    std::lock_guard<std::mutex> lock(eventCallbackMutex_);
+    APP_LOGE("begin to NotifyBundleEventCallback");
+    std::lock_guard lock(eventCallbackMutex_);
     for (const auto &callback : eventCallbackList_) {
+        APP_LOGE("in NotifyBundleEventCallback");
         callback->OnReceiveEvent(eventData);
+        APP_LOGE("in NotifyBundleEventCallback 2");
     }
-    APP_LOGD("finish to NotifyBundleEventCallback");
+    APP_LOGE("finish to NotifyBundleEventCallback");
 }
 
 bool BundleDataMgr::ClearBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
