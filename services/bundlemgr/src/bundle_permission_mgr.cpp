@@ -597,18 +597,21 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     return true;
 }
 
-bool BundlePermissionMgr::VerifyCallingPermissionOnlyForHap(const std::string &permissionName)
+bool BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(const std::string &permissionName)
 {
-    APP_LOGD("VerifyCallingPermissionOnlyForHap permission %{public}s", permissionName.c_str());
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (callingUid == Constants::FOUNDATION_UID || callingUid == Constants::ROOT_UID) {
+        APP_LOGD("caller is self or root, verify success");
+        return true;
+    }
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
-    APP_LOGD("callerToken : %{private}u", callerToken);
-    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+    APP_LOGD("VerifyCallingPermissionForAllExceptRoot permission %{public}s, callerToken : %{private}u",
+        permissionName.c_str(), callerToken);
     int32_t ret = AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
     if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
         APP_LOGE("permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
         return false;
     }
-    APP_LOGD("verify AccessToken success");
     return true;
 }
 

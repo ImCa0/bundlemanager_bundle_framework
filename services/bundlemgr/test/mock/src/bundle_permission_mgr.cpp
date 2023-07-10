@@ -25,6 +25,11 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     return false;
 }
 
+bool BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(const std::string &permissionName)
+{
+    return false;
+}
+
 bool BundlePermissionMgr::GrantRequestPermissions(const InnerBundleInfo &innerBundleInfo,
     const AccessTokenID tokenId)
 {
@@ -49,6 +54,11 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
 }
 #else
 bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionName)
+{
+    return true;
+}
+
+bool BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(const std::string &permissionName)
 {
     return true;
 }

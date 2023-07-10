@@ -25,6 +25,7 @@
 #include "installd_client.h"
 #include "rdb_data_manager.h"
 #include "status_receiver_host.h"
+#include "ipc_skeleton.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
@@ -111,6 +112,8 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
     int32_t totalHapNum = static_cast<int32_t>(preInstallBundleInfos.size());
 
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+
     // Read apps installed by other users that are visible to all users
     for (const auto &info : preInstallBundleInfos) {
         InstallParam installParam;
@@ -122,6 +125,8 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
         userReceiverImpl->SetTotalHapNum(totalHapNum);
         installer->InstallByBundleName(info.GetBundleName(), installParam, userReceiverImpl);
     }
+
+    IPCSkeleton::SetCallingIdentity(identity);
 
     if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
         bundlePromise->WaitForAllTasksExecute();
