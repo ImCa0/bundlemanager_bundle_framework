@@ -597,6 +597,21 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     return true;
 }
 
+bool BundlePermissionMgr::VerifyCallingPermissionOnlyForHap(const std::string &permissionName)
+{
+    APP_LOGD("VerifyCallingPermissionOnlyForHap permission %{public}s", permissionName.c_str());
+    AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    APP_LOGD("callerToken : %{private}u", callerToken);
+    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+    int32_t ret = AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
+    if (ret == AccessToken::PermissionState::PERMISSION_DENIED) {
+        APP_LOGE("permission %{public}s: PERMISSION_DENIED", permissionName.c_str());
+        return false;
+    }
+    APP_LOGD("verify AccessToken success");
+    return true;
+}
+
 int32_t BundlePermissionMgr::VerifyPermission(
     const std::string &bundleName, const std::string &permissionName, const int32_t userId)
 {
