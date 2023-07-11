@@ -1,0 +1,55 @@
+{
+  "library/src/main/ets/Index.ets": {
+    "version": 3,
+    "names": [
+      "add"
+    ],
+    "sources": [
+      "library/src/main/ets/Index.ets"
+    ],
+    "mappings": "SAeSA,WAAW"
+  },
+  "library/src/main/ets/pages/Index.ets": {
+    "version": 3,
+    "names": [
+      "Index",
+      "ViewPU",
+      "constructor",
+      "parent",
+      "params",
+      "__localStorage",
+      "elmtId",
+      "this",
+      "message",
+      "newValue",
+      "initialRender",
+      "Row",
+      "create",
+      "height",
+      "pop",
+      "Column",
+      "width",
+      "Text",
+      "fontSize",
+      "fontWeight",
+      "FontWeight",
+      "Bold"
+    ],
+    "sources": [
+      "library/src/main/ets/pages/Index.ets"
+    ],
+    "mappings": ";;MAiBOA,cAAKC;EAFZC,YAAAC,GAAAC,GAAAC,GAAAC,KAAA;;kDAG2B,eAAaC,MAAA;;;;;;;;;;;;;;;EAA/BC;;;EAAAA,YAAOC;;;EAEdC;;;MACEC,IAAGC;MAAHD,IAQCE,OAAO;WARRF,IAAGG;;;;;MACDC,OAAMH;MAANG,OAKCC,MAAM;WALPD,OAAMD;;;;;MACJG,KAAIL,OAACL,KAAKC;MAAVS,KACGC,SAAS;MADZD,KAEGE,WAAWC,WAAWC;WAFzBJ,KAAIH;;;IAAJG,KAAIH;IADNC,OAAMD;IADRH,IAAGG"
+  },
+  "library/src/main/ets/utils/Calc.ts": {
+    "version": 3,
+    "names": [
+      "add",
+      "a",
+      "b"
+    ],
+    "sources": [
+      "library/src/main/ets/utils/Calc.ts"
+    ],
+    "mappings": "OAAgB,SAAAA,IAAIC,GAAUC;EAC1B,OAAOD,IAAIC"
+  }
+}

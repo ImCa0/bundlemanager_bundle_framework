@@ -1,0 +1,563 @@
+{
+  "version": "1.0",
+  "workerIdList": [
+    -1,
+    2,
+    0
+  ],
+  "metrics": [
+    {
+      "type": "build_line",
+      "endTime": 1689151508751,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "init",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151508750
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151508754,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "init",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151508753
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511565,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "PreBuildApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151511565
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511683,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@PreBuild",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511565
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511691,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@GenerateMetadata",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511685
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511702,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@MergeProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511699
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511722,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithCmake",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511722
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511728,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@GenerateLoaderJson",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511726
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511734,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@MakePackInfo",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511728
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511834,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511736
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511835,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithNinja",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511834
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511842,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511835
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511846,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessLibs",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511843
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511919,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@CompileResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511847
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151511931,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@CompileJS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511928
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151514883,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@CompileArkTS",
+      "taskPath": "entry",
+      "workerId": 2,
+      "startTime": 1689151511928
+    },
+    {
+      "type": "default",
+      "endTime": 1689151514884,
+      "status": "closed",
+      "children": [
+        {
+          "type": "build_line",
+          "endTime": 1689151514883,
+          "status": "closed",
+          "children": [],
+          "name": "overallTime",
+          "taskName": "default@CompileArkTS",
+          "taskPath": "entry",
+          "workerId": 2,
+          "startTime": 1689151511928
+        }
+      ],
+      "name": "overallTime",
+      "taskName": "default@CompileArkTS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151511919
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151515720,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@PackageHap",
+      "taskPath": "entry",
+      "workerId": 0,
+      "startTime": 1689151514891
+    },
+    {
+      "type": "default",
+      "endTime": 1689151515721,
+      "status": "closed",
+      "children": [
+        {
+          "type": "build_line",
+          "endTime": 1689151515720,
+          "status": "closed",
+          "children": [],
+          "name": "overallTime",
+          "taskName": "default@PackageHap",
+          "taskPath": "entry",
+          "workerId": 0,
+          "startTime": 1689151514891
+        }
+      ],
+      "name": "overallTime",
+      "taskName": "default@PackageHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151514886
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151515722,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@SignHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151515721
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151515722,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "assembleHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151515722
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151515727,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "MakeProjectPackInfo",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151515725
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151515728,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "GeneratePackRes",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151515728
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151516021,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "PackageApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151515729
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151516022,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "SignApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151516021
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151516022,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "assembleApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151516022
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526029,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "PreBuildApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151526029
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526031,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@PreBuild",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526030
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526037,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@GenerateMetadata",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526035
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526055,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@MergeProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526054
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526057,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithCmake",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526057
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526058,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@GenerateLoaderJson",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526057
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526061,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@MakePackInfo",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526058
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526062,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526062
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526063,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithNinja",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526063
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526077,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526075
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526091,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessLibs",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526090
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526096,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@CompileResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526091
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526100,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@CompileArkTS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526096
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526103,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@CompileJS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526101
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526107,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@PackageHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526104
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526107,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@SignHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526107
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526108,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "assembleHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1689151526108
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526121,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "MakeProjectPackInfo",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151526120
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526121,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "GeneratePackRes",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151526121
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526136,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "PackageApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151526135
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526137,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "SignApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151526137
+    },
+    {
+      "type": "build_line",
+      "endTime": 1689151526137,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "assembleApp",
+      "taskPath": "moduleJsonTest",
+      "workerId": -1,
+      "startTime": 1689151526137
+    }
+  ],
+  "workLog": []
+}

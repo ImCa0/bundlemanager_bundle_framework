@@ -1,0 +1,137 @@
+{
+	"app": {
+		"bundleName": "com.example.backuptest",
+		"vendor": "example",
+		"versionCode": 1000000,
+		"versionName": "1.0.0",
+		"icon": "$media:app_icon",
+		"label": "$string:app_name",
+		"targetAPIVersion": 9,
+		"minAPIVersion": 9,
+		"apiReleaseType": "Release"
+	},
+	"module": {
+		"abilities": [
+			{
+				"name": "EntryAbility",
+				"srcEntry": "./ets/entryability/EntryAbility.ts",
+				"description": "$string:EntryAbility_desc",
+				"icon": "$media:icon",
+				"label": "$string:EntryAbility_label",
+				"startWindowIcon": "$media:icon",
+				"startWindowBackground": "$color:start_window_background",
+				"exported": true,
+				"skills": [
+					{
+						"entities": [
+							"entity.system.home"
+						],
+						"actions": [
+							"action.system.home"
+						]
+					}
+				]
+			},
+			{
+				"name": "EntryAbility1",
+				"srcEntry": "./ets/entryability/EntryAbility.ts",
+				"description": "$string:EntryAbility_desc",
+				"icon": "$media:icon",
+				"label": "$string:EntryAbility_label",
+				"startWindowIcon": "$media:icon",
+				"startWindowBackground": "$color:start_window_background",
+				"exported": true,
+				"skills": [
+					{
+						"entities": [
+							"entity.system.home"
+						],
+						"actions": [
+							"action.system.home"
+						]
+					}
+				]
+			},
+			{
+				"name": "EntryAbility2",
+				"srcEntry": "./ets/entryability/EntryAbility.ts",
+				"description": "$string:EntryAbility_desc",
+				"icon": "$media:icon",
+				"label": "$string:EntryAbility_label",
+				"startWindowIcon": "$media:icon",
+				"startWindowBackground": "$color:start_window_background",
+				"exported": true,
+				"skills": [
+					{
+						"entities": [
+							"entity.system.home"
+						],
+						"actions": [
+							"action.system.home"
+						]
+					}
+				]
+			}
+		],
+		"deliveryWithInstall": true,
+		"deviceTypes": [
+			"default",
+			"tablet"
+		],
+		"extensionAbilities": [
+			{
+				"name": "extensionAbility_A",
+				"skills": [
+					{
+						"actions": [
+							"action.system.home"
+						],
+						"entities": [
+							"entity.system.home"
+						]
+					}
+				],
+				"srcEntry": "",
+				"type": "backup"
+			},
+			{
+				"name": "extensionAbility_B",
+				"skills": [
+					{
+						"actions": [
+							"action.hello"
+						],
+						"entities": [
+							"entity.hello"
+						]
+					}
+				],
+				"srcEntry": "",
+				"type": "backup"
+			},
+			{
+				"name": "extensionAbility_C",
+				"skills": [
+					{
+						"actions": [
+							"action.hello"
+						],
+						"entities": [
+							"entity.hello"
+						]
+					}
+				],
+				"srcEntry": "",
+				"type": "backup"
+			}
+		],
+		"installationFree": false,
+		"mainElement": "MainAbility",
+		"name": "entry",
+		"pages": "$profile:main_pages",
+		"type": "entry",
+		"virtualMachine": "ark9.0.0.0",
+		"compileMode": "esmodule",
+		"dependencies": []
+	}
+}

@@ -1,0 +1,143 @@
+var _2cdfebd06b147aab6ab9bb2c54eb192d;
+
+(() => {
+  var e = {
+    609: e => {
+      e.exports = {
+        ".container": {
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          left: "0px",
+          top: "0px",
+          width: "100%",
+          height: "100%"
+        },
+        ".title": {
+          fontSize: "60px",
+          textAlign: "center",
+          width: "100%",
+          height: "40%",
+          marginTop: "10px",
+          marginRight: "10px",
+          marginBottom: "10px",
+          marginLeft: "10px"
+        },
+        "@MEDIA": [ {
+          condition: "screen and (orientation: landscape)",
+          ".title": {
+            fontSize: "60px"
+          }
+        }, {
+          condition: "screen and (device-type: tablet) and (orientation: landscape)",
+          ".title": {
+            fontSize: "100px"
+          }
+        } ]
+      };
+    },
+    304: e => {
+      e.exports = {
+        attr: {},
+        type: "div",
+        classList: [ "container" ],
+        children: [ {
+          attr: {
+            value: function() {
+              return this.$t("strings.hello") + decodeURI("") + decodeURI("%20") + decodeURI("") + this.title;
+            }
+          },
+          type: "text",
+          classList: [ "title" ]
+        } ]
+      };
+    },
+    863: e => {
+      e.exports = function(e, t, a) {
+        "use strict";
+        Object.defineProperty(t, "__esModule", {
+          value: true
+        });
+        t.default = void 0;
+        var b = {
+          data: {
+            title: ""
+          },
+          onInit() {
+            this.title = this.$t("strings.world");
+          }
+        };
+        t.default = b;
+        var o = t.default || e.exports;
+        var i = [ "public", "protected", "private" ];
+        if (o.data && i.some((function(e) {
+          return o[e];
+        }))) {
+          throw new Error("For VM objects, attribute data must not coexist with public, protected, or private. Please replace data with public.");
+        } else if (!o.data) {
+          o.data = {};
+          o._descriptor = {};
+          i.forEach((function(e) {
+            var t = typeof o[e];
+            if ("object" === t) {
+              o.data = Object.assign(o.data, o[e]);
+              for (var a in o[e]) {
+                o._descriptor[a] = {
+                  access: e
+                };
+              }
+            } else if ("function" === t) {
+              console.warn("For VM objects, attribute " + e + " value must not be a function. Change the value to an object.");
+            }
+          }));
+        }
+      };
+    }
+  };
+  var t = {};
+  function a(b) {
+    var o = globalThis["__common_module_cache___2cdfebd06b147aab6ab9bb2c54eb192d"] ? globalThis["__common_module_cache___2cdfebd06b147aab6ab9bb2c54eb192d"][b] : null;
+    if (o) {
+      return o.exports;
+    }
+    var i = t[b];
+    if (void 0 !== i) {
+      return i.exports;
+    }
+    var n = t[b] = {
+      exports: {}
+    };
+    if (globalThis["__common_module_cache___2cdfebd06b147aab6ab9bb2c54eb192d"] && String(b).indexOf("?name=") < 0 && function(e) {
+      if (globalThis["webpackChunk_2cdfebd06b147aab6ab9bb2c54eb192d"]) {
+        switch (globalThis["webpackChunk_2cdfebd06b147aab6ab9bb2c54eb192d"].length) {
+         case 1:
+          return globalThis["webpackChunk_2cdfebd06b147aab6ab9bb2c54eb192d"][0][1][e];
+
+         case 2:
+          return globalThis["webpackChunk_2cdfebd06b147aab6ab9bb2c54eb192d"][0][1][e] || globalThis["webpackChunk_2cdfebd06b147aab6ab9bb2c54eb192d"][1][1][e];
+        }
+      }
+    }(b)) {
+      globalThis["__common_module_cache___2cdfebd06b147aab6ab9bb2c54eb192d"][b] = n;
+    }
+    e[b](n, n.exports, a);
+    return n.exports;
+  }
+  (() => {
+    var e = a(304);
+    var t = a(609);
+    var b = a(863);
+    $app_define$("@app-component/index", [], (function(a, o, i) {
+      b(i, o, a);
+      if (o.__esModule && o.default) {
+        i.exports = o.default;
+      }
+      i.exports.template = e;
+      i.exports.style = t;
+    }));
+    $app_bootstrap$("@app-component/index", void 0, void 0);
+  })();
+  _2cdfebd06b147aab6ab9bb2c54eb192d = {};
+})();
+//# sourceMappingURL=../../_releaseMap/pages/index/index.js.map

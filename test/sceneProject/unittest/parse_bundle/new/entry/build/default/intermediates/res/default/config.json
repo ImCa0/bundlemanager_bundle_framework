@@ -1,0 +1,122 @@
+{
+    "app" : 
+    {
+        "apiVersion" : 
+        {
+            "compatible" : 9,
+            "releaseType" : "Release",
+            "target" : 9
+        },
+        "bundleName" : "com.example.hiworld.himusic",
+        "vendor" : "example",
+        "version" : 
+        {
+            "code" : 2,
+            "name" : "2.0"
+        }
+    },
+    "deviceConfig" : 
+    {
+        "default" : {}
+    },
+    "module" : 
+    {
+        "abilities" : 
+        [
+            {
+                "description" : "$string:MainAbility_desc",
+                "descriptionId" : 16777216,
+                "formsEnabled" : false,
+                "icon" : "$media:icon",
+                "iconId" : 16777220,
+                "label" : "$string:MainAbility_label",
+                "labelId" : 16777217,
+                "launchType" : "standard",
+                "name" : ".MainAbility",
+                "orientation" : "unspecified",
+                "srcLanguage" : "js",
+                "srcPath" : "MainAbility",
+                "type" : "page",
+                "visible" : true
+            },
+            {
+                "description" : "$string:MainAbility_desc",
+                "descriptionId" : 16777216,
+                "formsEnabled" : false,
+                "icon" : "$media:icon",
+                "iconId" : 16777220,
+                "label" : "$string:MainAbility_label",
+                "labelId" : 16777217,
+                "launchType" : "standard",
+                "name" : ".MainAbility1",
+                "orientation" : "unspecified",
+                "srcLanguage" : "js",
+                "srcPath" : "MainAbility",
+                "type" : "page",
+                "visible" : true
+            }
+        ],
+        "deviceType" : 
+        [
+            "tablet",
+            "default"
+        ],
+        "distro" : 
+        {
+            "deliveryWithInstall" : true,
+            "installationFree" : false,
+            "moduleName" : "entry",
+            "moduleType" : "entry",
+            "virtualMachine" : "ark9.0.0.0"
+        },
+        "js" : 
+        [
+            {
+                "name" : ".MainAbility",
+                "pages" : 
+                [
+                    "pages/index/index"
+                ],
+                "window" : 
+                {
+                    "autoDesignWidth" : false,
+                    "designWidth" : 720
+                }
+            },
+            {
+                "name" : ".MainAbility1",
+                "pages" : 
+                [
+                    "pages/index/index"
+                ],
+                "window" : 
+                {
+                    "autoDesignWidth" : false,
+                    "designWidth" : 720
+                }
+            }
+        ],
+        "name" : ".MainApplication",
+        "package" : "com.example.hiworld.himusic.entry",
+        "reqPermissions" : 
+        [
+            {
+                "name" : "ohos.permission.DISTRIBUTED_DATASYNC",
+                "reason" : "",
+                "usedScene" : 
+                {
+                    "ability" : 
+                    [
+                        "com.example.hiworld.himusic.entry.MainAbility",
+                        "com.example.hiworld.himusic.entry.PlayService"
+                    ],
+                    "when" : "inuse"
+                }
+            }
+        ],
+        "supportedModes" : 
+        [
+            "drive"
+        ]
+    }
+}

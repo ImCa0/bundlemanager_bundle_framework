@@ -1,0 +1,1 @@
+{"app":{"bundleName":"com.example.hsp_c2","versionCode":1000000,"versionName":"1.0.0","minAPIVersion":9,"targetAPIVersion":9,"apiReleaseType":"Release"},"module":{"name":"hsp_C","type":"shared","deliveryWithInstall":true,"deviceTypes":["tablet","default"],"dependencies":[]}}

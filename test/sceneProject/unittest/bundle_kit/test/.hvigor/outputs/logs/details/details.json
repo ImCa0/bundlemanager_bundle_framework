@@ -1,0 +1,14 @@
+{
+  "totalTime": 10622282100,
+  "moduleNum": 1,
+  "taskTime": {
+    "compileArkTS": 2109500,
+    "compileJS": 9829676800,
+    "compileResource": 23300,
+    "packageHap": 283683000,
+    "signHap": 1036600
+  },
+  "isIncremental": true,
+  "hasIncremental": true,
+  "isParallel": true
+}

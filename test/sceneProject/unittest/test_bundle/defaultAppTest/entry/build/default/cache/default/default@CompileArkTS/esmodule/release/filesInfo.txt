@@ -1,0 +1,2 @@
+C:/Users/admin/Desktop/unittest/test_bundle/defaultAppTest/entry/build/default/cache/default/default@CompileArkTS/esmodule/release/entry/src/main/ets/pages/index.js;com.example.defaultapptest/entry/ets/pages/index;esm;entry/src/main/ets/pages/index.ets;entry
+C:/Users/admin/Desktop/unittest/test_bundle/defaultAppTest/entry/build/default/cache/default/default@CompileArkTS/esmodule/release/entry/src/main/ets/entryability/EntryAbility.js;com.example.defaultapptest/entry/ets/entryability/EntryAbility;esm;entry/src/main/ets/entryability/EntryAbility.ts;entry

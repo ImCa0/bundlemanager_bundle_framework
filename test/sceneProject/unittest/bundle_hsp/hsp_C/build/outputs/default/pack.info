@@ -1,0 +1,72 @@
+{
+	"summary": {
+		"app": {
+			"bundleName": "com.example.hsp_c",
+			"version": {
+				"code": 1000000,
+				"name": "1.0.0"
+			}
+		},
+		"modules": [
+			{
+				"mainAbility": "EntryAbility",
+				"deviceType": [
+					"default"
+				],
+				"abilities": [
+					{
+						"name": "EntryAbility",
+						"label": "$string:EntryAbility_label"
+					}
+				],
+				"distro": {
+					"moduleType": "entry",
+					"installationFree": false,
+					"deliveryWithInstall": true,
+					"moduleName": "entry"
+				},
+				"apiVersion": {
+					"compatible": 9,
+					"releaseType": "Release",
+					"target": 9
+				}
+			},
+			{
+				"deviceType": [
+					"tablet",
+					"default"
+				],
+				"distro": {
+					"moduleType": "shared",
+					"installationFree": false,
+					"deliveryWithInstall": true,
+					"moduleName": "hsp_C"
+				},
+				"apiVersion": {
+					"compatible": 9,
+					"releaseType": "Release",
+					"target": 9
+				}
+			}
+		]
+	},
+	"packages": [
+		{
+			"deviceType": [
+				"default"
+			],
+			"moduleType": "entry",
+			"deliveryWithInstall": true,
+			"name": "entry-default"
+		},
+		{
+			"deviceType": [
+				"tablet",
+				"default"
+			],
+			"moduleType": "shared",
+			"deliveryWithInstall": true,
+			"name": "hsp_C-default"
+		}
+	]
+}

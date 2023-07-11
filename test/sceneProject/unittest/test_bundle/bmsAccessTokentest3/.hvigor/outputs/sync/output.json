@@ -1,0 +1,99 @@
+{
+  "ohos-module-entry": {
+    "SELECT_TARGET": "default",
+    "MODULE_BUILD_DIR": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build",
+    "TARGETS": {
+      "default": {
+        "SOURCE_ROOT": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\src\\main",
+        "RESOURCES_PATH": [
+          "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\src\\main\\resources"
+        ],
+        "BUILD_PATH": {
+          "OUTPUT_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\outputs\\default",
+          "INTERMEDIA_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates",
+          "JS_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\loader_out\\default",
+          "JS_LITE_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\loader_out_lite\\default",
+          "RES_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\res\\default",
+          "RES_PROFILE_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\res\\default\\resources\\base\\profile",
+          "ETS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\cache\\default\\default@LegacyCompileArkTS\\jsbundle",
+          "JS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\cache\\default\\default@LegacyCompileJS\\jsbundle",
+          "WORKER_LOADER": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\loader\\default\\loader.json",
+          "MANIFEST_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\manifest\\default",
+          "OUTPUT_METADATA_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\hap_metadata\\default\\output_metadata.json"
+        }
+      },
+      "ohosTest": {
+        "SOURCE_ROOT": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\src\\ohosTest",
+        "RESOURCES_PATH": [
+          "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\src\\ohosTest\\resources"
+        ],
+        "BUILD_PATH": {
+          "OUTPUT_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\outputs\\ohosTest",
+          "INTERMEDIA_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates",
+          "JS_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\loader_out\\ohosTest",
+          "JS_LITE_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\loader_out_lite\\ohosTest",
+          "RES_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\res\\ohosTest",
+          "RES_PROFILE_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\res\\ohosTest\\resources\\base\\profile",
+          "ETS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\cache\\ohosTest\\ohosTest@LegacyCompileArkTS\\jsbundle",
+          "JS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\cache\\ohosTest\\ohosTest@LegacyCompileJS\\jsbundle",
+          "WORKER_LOADER": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\loader\\ohosTest\\loader.json",
+          "MANIFEST_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\manifest\\ohosTest",
+          "OUTPUT_METADATA_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\entry\\build\\default\\intermediates\\hap_metadata\\ohosTest\\output_metadata.json"
+        }
+      }
+    }
+  },
+  "ohos-module-application": {
+    "SELECT_TARGET": "default",
+    "MODULE_BUILD_DIR": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build",
+    "TARGETS": {
+      "default": {
+        "SOURCE_ROOT": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\src\\main",
+        "RESOURCES_PATH": [
+          "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\src\\main\\resources"
+        ],
+        "BUILD_PATH": {
+          "OUTPUT_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\outputs\\default",
+          "INTERMEDIA_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates",
+          "JS_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\loader_out\\default",
+          "JS_LITE_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\loader_out_lite\\default",
+          "RES_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\res\\default\\entry",
+          "RES_PROFILE_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\res\\default\\resources\\base\\profile",
+          "ETS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\cache\\default\\default@LegacyCompileArkTS\\jsbundle",
+          "JS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\cache\\default\\default@LegacyCompileJS\\jsbundle",
+          "WORKER_LOADER": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\loader\\default\\loader.json",
+          "MANIFEST_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\manifest\\default",
+          "OUTPUT_METADATA_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\hap_metadata\\default\\output_metadata.json"
+        }
+      },
+      "ohosTest": {
+        "SOURCE_ROOT": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\src\\ohosTest",
+        "RESOURCES_PATH": [
+          "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\src\\ohosTest\\resources"
+        ],
+        "BUILD_PATH": {
+          "OUTPUT_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\outputs\\ohosTest",
+          "INTERMEDIA_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates",
+          "JS_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\loader_out\\ohosTest",
+          "JS_LITE_ASSETS_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\loader_out_lite\\ohosTest",
+          "RES_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\res\\ohosTest\\entry",
+          "RES_PROFILE_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\res\\ohosTest\\resources\\base\\profile",
+          "ETS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\cache\\ohosTest\\ohosTest@LegacyCompileArkTS\\jsbundle",
+          "JS_SUPER_VISUAL_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\cache\\ohosTest\\ohosTest@LegacyCompileJS\\jsbundle",
+          "WORKER_LOADER": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\loader\\ohosTest\\loader.json",
+          "MANIFEST_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\manifest\\ohosTest",
+          "OUTPUT_METADATA_JSON": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\application\\build\\default\\intermediates\\hap_metadata\\ohosTest\\output_metadata.json"
+        }
+      }
+    }
+  },
+  "ohos-project": {
+    "SELECT_PRODUCT_NAME": "default",
+    "MODULE_BUILD_DIR": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\build",
+    "BUNDLE_NAME": "com.example.bmsaccesstoken1",
+    "BUILD_PATH": {
+      "OUTPUT_PATH": "C:\\Users\\admin\\Desktop\\unittest\\test_bundle\\bmsAccessTokentest3\\build\\outputs\\default"
+    }
+  },
+  "version": 1
+}

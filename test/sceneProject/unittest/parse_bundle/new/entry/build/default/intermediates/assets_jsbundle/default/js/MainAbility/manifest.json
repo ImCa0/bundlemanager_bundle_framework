@@ -1,0 +1,1 @@
+{"appID":"com.example.hiworld.himusic","versionName":"2.0","versionCode":2,"minPlatformVersion":9,"appName":"$string:MainAbility_label","deviceType":["tablet","default"],"window":{"autoDesignWidth":false,"designWidth":720},"pages":["pages/index/index"]}
