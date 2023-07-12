@@ -102,6 +102,7 @@ bool BundleMgrService::Init()
     }
 
     APP_LOGI("Init begin");
+    InitAOT();
     CreateBmsServiceDir();
     InitBmsParam();
     CHECK_INIT_RESULT(InitBundleMgrHost(), "Init bundleMgr fail");
@@ -118,6 +119,11 @@ bool BundleMgrService::Init()
     ready_ = true;
     APP_LOGI("Init success");
     return true;
+}
+
+void BundleMgrService::InitAOT()
+{
+    aotLoopTask_ = std::make_shared<AOTLoopTask>();
 }
 
 void BundleMgrService::InitBmsParam()
@@ -313,6 +319,12 @@ void BundleMgrService::SelfClean()
             registerToService_ = false;
         }
     }
+    aotLoopTask_.reset();
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+    agingMgr_.reset();
+    connectAbilityMgr_.reset();
+    bundleDistributedManager_.reset();
+#endif
 }
 
 sptr<BundleUserMgrHostImpl> BundleMgrService::GetBundleUserMgr() const

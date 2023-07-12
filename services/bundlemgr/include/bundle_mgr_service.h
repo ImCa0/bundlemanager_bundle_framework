@@ -153,6 +153,7 @@ private:
     bool InitQuickFixManager();
     bool InitOverlayManager();
     void CreateBmsServiceDir();
+    void InitAOT();
 
 private:
     bool ready_ = false;
@@ -161,7 +162,7 @@ private:
     std::shared_ptr<BMSEventHandler> handler_;
     std::shared_ptr<BundleDataMgr> dataMgr_;
     std::shared_ptr<HidumpHelper> hidumpHelper_;
-    std::shared_ptr<AOTLoopTask> aotLoopTask_ = std::make_shared<AOTLoopTask>();
+    std::shared_ptr<AOTLoopTask> aotLoopTask_;
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     std::shared_ptr<BundleAgingMgr> agingMgr_;
     std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;

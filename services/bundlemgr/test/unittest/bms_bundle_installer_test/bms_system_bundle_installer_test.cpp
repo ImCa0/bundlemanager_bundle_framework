@@ -86,7 +86,9 @@ void BmsSystemBundleInstallerTest::SetUp()
 {}
 
 void BmsSystemBundleInstallerTest::TearDown()
-{}
+{
+    bundleMgrService_.OnStop();
+}
 
 /**
  * @tc.number: UninstallSystemBundle_0100
