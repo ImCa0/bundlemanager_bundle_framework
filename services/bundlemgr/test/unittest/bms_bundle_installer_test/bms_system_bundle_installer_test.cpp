@@ -87,7 +87,7 @@ void BmsSystemBundleInstallerTest::SetUp()
 
 void BmsSystemBundleInstallerTest::TearDown()
 {
-    bundleMgrService_.OnStop();
+    bundleMgrService_->OnStop();
 }
 
 /**
