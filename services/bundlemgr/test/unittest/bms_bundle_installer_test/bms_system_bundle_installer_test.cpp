@@ -80,14 +80,15 @@ void BmsSystemBundleInstallerTest::SetUpTestCase()
 {}
 
 void BmsSystemBundleInstallerTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsSystemBundleInstallerTest::SetUp()
 {}
 
 void BmsSystemBundleInstallerTest::TearDown()
 {
-    bundleMgrService_->OnStop();
 }
 
 /**

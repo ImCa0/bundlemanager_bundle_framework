@@ -164,7 +164,6 @@ private:
     using InstalldFunc = bool (InstalldHost::*)(MessageParcel &, MessageParcel &);
     std::unordered_map<uint32_t, InstalldFunc> funcMap_;
     std::mutex unloadTaskMutex_;
-    std::shared_ptr<SerialQueue> serialQueue_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

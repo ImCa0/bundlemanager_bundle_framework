@@ -102,7 +102,6 @@ bool BundleMgrService::Init()
     }
 
     APP_LOGI("Init begin");
-    InitAOT();
     CreateBmsServiceDir();
     InitBmsParam();
     CHECK_INIT_RESULT(InitBundleMgrHost(), "Init bundleMgr fail");
@@ -119,11 +118,6 @@ bool BundleMgrService::Init()
     ready_ = true;
     APP_LOGI("Init success");
     return true;
-}
-
-void BundleMgrService::InitAOT()
-{
-    aotLoopTask_ = std::make_shared<AOTLoopTask>();
 }
 
 void BundleMgrService::InitBmsParam()

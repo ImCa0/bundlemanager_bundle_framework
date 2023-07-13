@@ -37,7 +37,6 @@ const std::string UNLOAD_QUEUE_NAME = "UnloadInstalldQueue";
 InstalldHost::InstalldHost()
 {
     init();
-    serialQueue_ = std::make_shared<SerialQueue>(UNLOAD_QUEUE_NAME);
     APP_LOGI("installd host instance is created");
 }
 
@@ -440,22 +439,10 @@ bool InstalldHost::HandMoveFiles(MessageParcel &data, MessageParcel &reply)
 
 void InstalldHost::RemoveCloseInstalldTask()
 {
-    std::lock_guard<std::mutex> lock(unloadTaskMutex_);
-    serialQueue_->CancelDelayTask(UNLOAD_TASK_NAME);
 }
 
 void InstalldHost::AddCloseInstalldTask()
 {
-    std::lock_guard<std::mutex> lock(unloadTaskMutex_);
-    auto task = [] {
-        if (!SystemAbilityHelper::UnloadSystemAbility(INSTALLD_SERVICE_ID)) {
-            APP_LOGE("fail to unload to system ability manager");
-            return;
-        }
-        APP_LOGI("unload Installd successfully");
-    };
-    serialQueue_->ScheduleDelayTask(UNLOAD_TASK_NAME, UNLOAD_TIME, task);
-    APP_LOGD("send unload task successfully");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
