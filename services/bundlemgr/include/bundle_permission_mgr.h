@@ -88,6 +88,8 @@ public:
 
     static bool VerifyCallingPermission(const std::string &permissionName);
 
+    static bool VerifyCallingPermissionForAllExceptRoot(const std::string &permissionName);
+
     static Security::AccessToken::HapPolicyParams CreateHapPolicyParam(const InnerBundleInfo &innerBundleInfo,
         const std::vector<Security::AccessToken::PermissionStateFull> &permissions);
 

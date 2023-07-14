@@ -331,8 +331,8 @@ bool BundleInstallerHost::Install(
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
@@ -354,8 +354,8 @@ bool BundleInstallerHost::Install(const std::vector<std::string> &bundleFilePath
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
@@ -377,8 +377,8 @@ bool BundleInstallerHost::Recover(
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
@@ -399,7 +399,7 @@ bool BundleInstallerHost::Uninstall(
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE)) {
         APP_LOGE("uninstall permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
         return false;
@@ -420,7 +420,7 @@ bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::st
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE)) {
         APP_LOGE("uninstall permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
         return false;
@@ -442,7 +442,7 @@ bool BundleInstallerHost::Uninstall(const UninstallParam &uninstallParam,
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE)) {
         APP_LOGE("uninstall permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
         return false;
@@ -463,8 +463,8 @@ bool BundleInstallerHost::InstallByBundleName(const std::string &bundleName,
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
         APP_LOGE("install permission denied");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
@@ -574,7 +574,7 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
 
 bool BundleInstallerHost::IsPermissionVaild(const InstallParam &installParam, InstallParam &installParam2)
 {
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+    if (BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE)) {
         installParam2.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
     } else {
         installParam2.installBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
@@ -582,7 +582,7 @@ bool BundleInstallerHost::IsPermissionVaild(const InstallParam &installParam, In
     if (BundlePermissionMgr::IsNativeTokenType()) {
         installParam2.isCallByShell = true;
     }
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
         installParam2.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
     } else {
         installParam2.installEnterpriseBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
@@ -600,8 +600,8 @@ bool BundleInstallerHost::DestoryBundleStreamInstaller(uint32_t streamInstallerI
         APP_LOGE("Uninstall permission denied");
         return false;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAllExceptRoot(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
         APP_LOGE("install permission denied");
         return false;
     }
