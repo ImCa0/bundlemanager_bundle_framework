@@ -1,0 +1,8 @@
+string EntryAbility_desc 0x02000002
+string EntryAbility_label 0x02000003
+string app_name 0x02000000
+string module_desc 0x02000004
+color start_window_background 0x02000005
+media app_icon 0x02000001
+media icon 0x02000006
+profile main_pages 0x02000007

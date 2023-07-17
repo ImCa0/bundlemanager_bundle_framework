@@ -1,0 +1,81 @@
+{
+	"summary": {
+		"app": {
+			"bundleName": "com.example.l3jsdemo",
+			"version": {
+				"code": 1000000,
+				"name": "1.0.0",
+				"minCompatibleVersionCode": 1000002
+			}
+		},
+		"modules": [
+			{
+				"mainAbility": ".MainAbility",
+				"deviceType": [
+					"default"
+				],
+				"abilities": [
+					{
+						"name": ".MainAbility",
+						"label": "$string:MainAbility_label",
+						"visible": true
+					}
+				],
+				"distro": {
+					"deliveryWithInstall": true,
+					"moduleName": "entry",
+					"moduleType": "entry",
+					"installationFree": true
+				},
+				"apiVersion": {
+					"target": 9,
+					"compatible": 9,
+					"releaseType": "Release"
+				}
+			},
+			{
+				"mainAbility": "com.example.l2jsdemo.MainAbility",
+				"deviceType": [
+					"tablet",
+					"default"
+				],
+				"abilities": [
+					{
+						"name": ".MainAbility",
+						"label": "$string:MainAbility_label",
+						"visible": true
+					}
+				],
+				"distro": {
+					"moduleType": "feature",
+					"installationFree": true,
+					"deliveryWithInstall": true,
+					"moduleName": "application"
+				},
+				"apiVersion": {
+					"target": 9,
+					"compatible": 9,
+					"releaseType": "Release"
+				}
+			}
+		]
+	},
+	"packages": [
+		{
+			"deviceType": [
+				"default"
+			],
+			"moduleType": "entry",
+			"deliveryWithInstall": true,
+			"name": "entry-default"
+		},
+		{
+			"deviceType": [
+				"default"
+			],
+			"moduleType": "feature",
+			"deliveryWithInstall": true,
+			"name": "application-entry-default"
+		}
+	]
+}

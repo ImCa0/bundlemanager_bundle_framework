@@ -1,0 +1,29 @@
+{
+	"app": {
+		"bundleName": "com.example.hsptest",
+		"vendor": "example",
+		"versionCode": 1000000,
+		"versionName": "1.0.0",
+		"icon": "$media:app_icon",
+		"label": "$string:app_name",
+		"targetAPIVersion": 9,
+		"minAPIVersion": 9,
+		"apiReleaseType": "Release"
+	},
+	"module": {
+		"deliveryWithInstall": true,
+		"dependencies": [
+			{
+				"moduleName": "hsp_C"
+			}
+		],
+		"deviceTypes": [
+			"tablet",
+			"default"
+		],
+		"installationFree": false,
+		"name": "hsp_A",
+		"pages": "$profile:main_pages",
+		"type": "shared"
+	}
+}

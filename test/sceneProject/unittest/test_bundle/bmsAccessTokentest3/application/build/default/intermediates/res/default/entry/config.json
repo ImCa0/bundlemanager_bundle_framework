@@ -1,0 +1,118 @@
+{
+    "app" : 
+    {
+        "apiVersion" : 
+        {
+            "compatible" : 9,
+            "releaseType" : "Release",
+            "target" : 9
+        },
+        "bundleName" : "com.example.bmsaccesstoken1",
+        "icon" : "$media:icon_entry",
+        "iconId" : 16777222,
+        "label" : "$string:MainAbility_label_entry",
+        "labelId" : 16777221,
+        "vendor" : "example",
+        "version" : 
+        {
+            "code" : 1000000,
+            "name" : "1.0.0"
+        }
+    },
+    "deviceConfig" : {},
+    "module" : 
+    {
+        "abilities" : 
+        [
+            {
+                "description" : "$string:MainAbility_desc",
+                "descriptionId" : 16777216,
+                "formsEnabled" : false,
+                "icon" : "$media:icon",
+                "iconId" : 16777220,
+                "label" : "$string:MainAbility_label",
+                "labelId" : 16777217,
+                "launchType" : "standard",
+                "name" : ".MainAbility",
+                "orientation" : "unspecified",
+                "srcLanguage" : "js",
+                "srcPath" : "MainAbility",
+                "type" : "page",
+                "visible" : true
+            }
+        ],
+        "definePermissions" : 
+        [
+            {
+                "availableLevel" : "normal",
+                "description" : "ALPHA description",
+                "distributedSceneEnable" : true,
+                "grantMode" : "user_grant",
+                "label" : "ALPHA label",
+                "name" : "ohos.permission.ALPHA",
+                "provisionEnable" : true
+            },
+            {
+                "availableLevel" : "normal",
+                "description" : "BETA description",
+                "distributedSceneEnable" : true,
+                "grantMode" : "system_grant",
+                "label" : "BETA label",
+                "name" : "ohos.permission.BETA",
+                "provisionEnable" : true
+            }
+        ],
+        "deviceType" : 
+        [
+            "default"
+        ],
+        "distro" : 
+        {
+            "deliveryWithInstall" : true,
+            "installationFree" : false,
+            "moduleName" : "application",
+            "moduleType" : "feature",
+            "virtualMachine" : "ark9.0.0.0"
+        },
+        "js" : 
+        [
+            {
+                "name" : ".MainAbility",
+                "pages" : 
+                [
+                    "pages/index/index"
+                ],
+                "window" : 
+                {
+                    "autoDesignWidth" : false,
+                    "designWidth" : 720
+                }
+            }
+        ],
+        "name" : ".MyApplication2",
+        "package" : "com.example.bmsaccesstoken2",
+        "reqPermissions" : 
+        [
+            {
+                "name" : "ohos.permission.ALPHA",
+                "reason" : "use ohos.permission.ALPHA"
+            },
+            {
+                "name" : "ohos.permission.KEEP_BACKGROUND_RUNNING",
+                "reason" : "use ohos.permission.KEEP_BACKGROUND_RUNNING"
+            },
+            {
+                "name" : "ohos.permission.LOCATION_IN_BACKGROUND",
+                "reason" : "use ohos.permission.LOCATION_IN_BACKGROUND"
+            },
+            {
+                "name" : "ohos.permission.USE_BLUETOOTH",
+                "reason" : "use ohos.permission.USE_BLUETOOTH"
+            },
+            {
+                "name" : "ohos.permission.SYSTEM_FLOAT_WINDOW",
+                "reason" : "use ohos.permission.SYSTEM_FLOAT_WINDOW"
+            }
+        ]
+    }
+}

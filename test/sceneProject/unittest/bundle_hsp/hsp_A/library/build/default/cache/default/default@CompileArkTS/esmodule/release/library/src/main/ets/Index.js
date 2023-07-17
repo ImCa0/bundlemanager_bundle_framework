@@ -1,0 +1,1 @@
+export { add } from "@bundle:com.example.hsptest/hsp_A/ets/utils/Calc";

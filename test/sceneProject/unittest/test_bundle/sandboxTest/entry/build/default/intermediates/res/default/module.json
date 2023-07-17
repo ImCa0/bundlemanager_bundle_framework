@@ -1,0 +1,401 @@
+{
+    "app" : 
+    {
+        "apiReleaseType" : "Release",
+        "bundleName" : "com.example.sandboxtest",
+        "icon" : "$media:app_icon",
+        "iconId" : 16777217,
+        "label" : "$string:app_name",
+        "labelId" : 16777216,
+        "minAPIVersion" : 9,
+        "targetAPIVersion" : 9,
+        "vendor" : "example",
+        "versionCode" : 1000000,
+        "versionName" : "1.0.0"
+    },
+    "module" : 
+    {
+        "abilities" : 
+        [
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility1",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility2",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility3",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility4",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility5",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility6",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility7",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility8",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility9",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility10",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility11",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            },
+            {
+                "description" : "$string:EntryAbility_desc",
+                "descriptionId" : 16777218,
+                "exported" : true,
+                "icon" : "$media:icon",
+                "iconId" : 16777222,
+                "label" : "$string:EntryAbility_label",
+                "labelId" : 16777219,
+                "name" : "EntryAbility12",
+                "skills" : 
+                [
+                    {
+                        "actions" : 
+                        [
+                            "action.system.home"
+                        ],
+                        "entities" : 
+                        [
+                            "entity.system.home"
+                        ]
+                    }
+                ],
+                "srcEntry" : "./ets/entryability/EntryAbility.ts",
+                "startWindowBackground" : "$color:start_window_background",
+                "startWindowBackgroundId" : 16777221,
+                "startWindowIcon" : "$media:icon",
+                "startWindowIconId" : 16777222
+            }
+        ],
+        "compileMode" : "esmodule",
+        "deliveryWithInstall" : true,
+        "dependencies" : [],
+        "description" : "$string:module_desc",
+        "descriptionId" : 16777220,
+        "deviceTypes" : 
+        [
+            "default"
+        ],
+        "installationFree" : false,
+        "mainElement" : "MainAbility",
+        "name" : "entry",
+        "pages" : "$profile:main_pages",
+        "type" : "entry",
+        "virtualMachine" : "ark9.0.0.0"
+    }
+}

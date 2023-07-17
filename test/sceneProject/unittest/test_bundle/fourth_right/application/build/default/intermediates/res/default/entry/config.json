@@ -1,0 +1,81 @@
+{
+    "app" : 
+    {
+        "apiVersion" : 
+        {
+            "compatible" : 9,
+            "releaseType" : "Release",
+            "target" : 9
+        },
+        "bundleName" : "com.example.l3jsdemo",
+        "icon" : "$media:icon_entry",
+        "iconId" : 16777222,
+        "label" : "$string:MainAbility_label_entry",
+        "labelId" : 16777221,
+        "vendor" : "example",
+        "version" : 
+        {
+            "code" : 1000000,
+            "name" : "1.0.0"
+        }
+    },
+    "deviceConfig" : {},
+    "module" : 
+    {
+        "abilities" : 
+        [
+            {
+                "description" : "$string:MainAbility_desc",
+                "descriptionId" : 16777216,
+                "formsEnabled" : false,
+                "icon" : "$media:icon",
+                "iconId" : 16777220,
+                "label" : "$string:MainAbility_label",
+                "labelId" : 16777217,
+                "launchType" : "standard",
+                "name" : ".MainAbility",
+                "orientation" : "unspecified",
+                "srcLanguage" : "ets",
+                "srcPath" : "MainAbility",
+                "type" : "page",
+                "visible" : true
+            }
+        ],
+        "deviceType" : 
+        [
+            "default",
+            "tablet"
+        ],
+        "distro" : 
+        {
+            "deliveryWithInstall" : true,
+            "installationFree" : false,
+            "moduleName" : "application",
+            "moduleType" : "feature",
+            "virtualMachine" : "ark9.0.0.0"
+        },
+        "js" : 
+        [
+            {
+                "mode" : 
+                {
+                    "syntax" : "ets",
+                    "type" : "pageAbility"
+                },
+                "name" : ".MainAbility",
+                "pages" : 
+                [
+                    "pages/index"
+                ],
+                "window" : 
+                {
+                    "autoDesignWidth" : false,
+                    "designWidth" : 720
+                }
+            }
+        ],
+        "mainAbility" : "com.example.l2jsdemo.MainAbility",
+        "name" : ".MyApplication",
+        "package" : "com.example.l2jsdemo"
+    }
+}

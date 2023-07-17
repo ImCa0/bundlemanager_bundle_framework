@@ -1,0 +1,48 @@
+{
+	"summary": {
+		"app": {
+			"bundleName": "com.example.l3jsdemo",
+			"version": {
+				"code": 1,
+				"name": "1.0"
+			}
+		},
+		"modules": [
+			{
+				"deviceType": [
+					"tablet",
+					"default"
+				],
+				"abilities": [
+					{
+						"name": ".MainAbility",
+						"label": "$string:MainAbility_label",
+						"visible": true
+					}
+				],
+				"distro": {
+					"deliveryWithInstall": true,
+					"moduleName": "entry",
+					"moduleType": "entry",
+					"installationFree": false
+				},
+				"apiVersion": {
+					"target": 9,
+					"compatible": 9,
+					"releaseType": "Release"
+				}
+			}
+		]
+	},
+	"packages": [
+		{
+			"deviceType": [
+				"tablet",
+				"default"
+			],
+			"moduleType": "entry",
+			"deliveryWithInstall": true,
+			"name": "entry-default"
+		}
+	]
+}

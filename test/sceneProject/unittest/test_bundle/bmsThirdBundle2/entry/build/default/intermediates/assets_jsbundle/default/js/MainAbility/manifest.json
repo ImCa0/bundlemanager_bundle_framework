@@ -1,0 +1,1 @@
+{"appID":"com.third.hiworld.example1","versionName":"1.0","versionCode":1,"minPlatformVersion":9,"appName":".MainAbility","deviceType":["tablet","default","tv","car"],"window":{"designWidth":720,"autoDesignWidth":true},"pages":["pages/index/index"]}
