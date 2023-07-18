@@ -173,9 +173,7 @@ bool BundleMgrHostImpl::GetBundleInfo(
     }
     bool res = dataMgr->GetBundleInfo(bundleName, flags, bundleInfo, userId);
     if (!res) {
-        if (isBrokerServiceExisted_) {
-            return dataMgr->GetBundleInfoFromBmsExtension(bundleName, flags, bundleInfo, userId) == ERR_OK;
-        }
+        return dataMgr->GetBundleInfoFromBmsExtension(bundleName, flags, bundleInfo, userId) == ERR_OK;
     }
     return res;
 }
@@ -552,9 +550,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_
     }
     bool res = dataMgr->QueryAbilityInfo(want, flags, userId, abilityInfo);
     if (!res) {
-        if (isBrokerServiceExisted_) {
-            return (dataMgr->QueryAbilityInfoFromBmsExtension(want, flags, userId, abilityInfo) == ERR_OK);
-        }
+        return (dataMgr->QueryAbilityInfoFromBmsExtension(want, flags, userId, abilityInfo) == ERR_OK);
     }
     return res;
 }
@@ -2805,12 +2801,6 @@ bool BundleMgrHostImpl::GetGroupDir(const std::string &dataGroupId, std::string 
         return false;
     }
     return dataMgr->GetGroupDir(dataGroupId, dir);
-}
-
-void BundleMgrHostImpl::SetBrokerServiceStatus(bool isServiceExisted)
-{
-    APP_LOGD("broker service status is %{public}d", isServiceExisted);
-    isBrokerServiceExisted_ = isServiceExisted;
 }
 
 bool BundleMgrHostImpl::QueryAppGalleryBundleName(std::string &bundleName)
