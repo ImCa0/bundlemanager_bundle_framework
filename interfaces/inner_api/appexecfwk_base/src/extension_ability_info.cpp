@@ -75,7 +75,7 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "sysPicker/mediaControl", ExtensionAbilityType::SYSPICKER_MEDIACONTROL },
     { "sysDialog/userAuth", ExtensionAbilityType::SYSDIALOG_USERAUTH },
     { "sysDialog/common", ExtensionAbilityType::SYSDIALOG_COMMON },
-	{ "sysDialog/atomicServicePanel", ExtensionAbilityType::SYSDIALOG_ATOMICSERVICEPANEL }
+    { "sysDialog/atomicServicePanel", ExtensionAbilityType::SYSDIALOG_ATOMICSERVICEPANEL }
 };
 }; // namespace
 
