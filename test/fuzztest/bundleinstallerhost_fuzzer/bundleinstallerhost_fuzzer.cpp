@@ -42,10 +42,8 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     datas.RewindRead(0);
     MessageParcel reply;
     MessageOption option;
-    BundleInstallerHost installerHost;
-#ifdef ON_64BIT_SYSTEM
-    installerHost.OnRemoteRequest(code, datas, reply, option);
-#endif
+    BundleInstallerHost installdHost;
+    installdHost.OnRemoteRequest(code, datas, reply, option);
     return true;
 }
 }
