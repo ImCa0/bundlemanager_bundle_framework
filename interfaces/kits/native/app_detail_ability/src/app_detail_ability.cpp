@@ -14,6 +14,7 @@
  */
 #include "app_detail_ability.h"
 
+#include "ability_connect_callback_interface.h"
 #include "ability_loader.h"
 #include "ability_manager_client.h"
 #include "app_log_wrapper.h"
