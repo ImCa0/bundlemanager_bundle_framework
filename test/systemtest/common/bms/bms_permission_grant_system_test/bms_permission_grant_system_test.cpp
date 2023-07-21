@@ -32,8 +32,8 @@ using namespace std::chrono_literals;
 namespace {
 const std::string BUNDLE_PATH_1 = "/data/test/bms_bundle/permissionGrantBundle1.hap";
 const std::string BUNDLE_PATH_2 = "/data/test/bms_bundle/permissionGrantBundle2.hap";
-const std::string BUNDLE_PATH_3 = "/data/test/bms_bundle/permissionGrantBundle3.hap";
-const std::string BUNDLE_PATH_4 = "/data/test/bms_bundle/permissionGrantBundle4.hap";
+const std::string BUNDLE_PATH_3 = "/data/test/bms_bundle/permissionGrantBundle3-application-entry-default-signed.hap";
+const std::string BUNDLE_PATH_4 = "/data/test/bms_bundle/permissionGrantBundle4-application-entry-default-signed.hap";
 const std::string BUNDLE_PATH_5 = "/data/test/bms_bundle/permissionGrantBundle5.hap";
 const std::string BUNDLE_NAME = "com.example.permissiongrant";
 const std::string MSG_SUCCESS = "[SUCCESS]";

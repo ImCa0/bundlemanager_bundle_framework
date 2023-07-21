@@ -1,0 +1,78 @@
+{
+  "app": {
+    "apiVersion": {
+      "compatible": 8,
+      "releaseType": "Beta1",
+      "target": 7
+    },
+    "vendor": "example",
+    "bundleName": "com.example.permissiongrant",
+    "version": {
+      "code": 2000000,
+      "name": "2.0.0"
+    }
+  },
+  "deviceConfig": {
+    "default": {
+
+    }
+  },
+  "module": {
+    "abilities": [
+      {
+        "orientation": "unspecified",
+        "visible": true,
+        "srcPath": "MainAbility",
+        "icon": "$media:icon",
+        "srcLanguage": "js",
+        "description": "$string:MainAbility_desc",
+        "formsEnabled": false,
+        "label": "$string:MainAbility_label",
+        "type": "page",
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ],
+        "name": ".MainAbility",
+        "launchType": "standard"
+      }
+    ],
+    "deviceType": [
+      "tablet",
+      "default"
+    ],
+    "mainAbility": ".MainAbility",
+    "distro": {
+      "moduleType": "feature",
+      "installationFree": false,
+      "deliveryWithInstall": true,
+      "moduleName": "application"
+    },
+    "package": "com.example.permissiongrant2",
+    "name": ".MyApplication",
+    "js": [
+      {
+        "pages": [
+          "pages/index/index"
+        ],
+        "name": ".MainAbility",
+        "window": {
+          "designWidth": 720,
+          "autoDesignWidth": false
+        }
+      }
+    ],
+    "reqPermissions": [
+      {
+        "reason": "use ohos.permission.INSTALL_BUNDLE",
+        "name": "ohos.permission.INSTALL_BUNDLE"
+      }
+    ]
+  }
+}
