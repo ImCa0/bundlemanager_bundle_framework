@@ -45,6 +45,8 @@ const std::string NO_SO_BUNDLE_NAME3 = "com.example.hapNotIncludeso3";
 const std::string NO_SO_BUNDLE_NAME4 = "com.example.hapNotIncludeso4";
 const std::string NO_SO_BUNDLE_NAME5 = "com.example.hapNotIncludeso5";
 const std::string NO_SO_BUNDLE_NAME6 = "com.example.hapNotIncludeso6";
+const std::string SECTION_SO_BUNDLE_NAME1 = "com.example.hapSectionContainso1";
+const std::string SECTION_SO_BUNDLE_NAME2 = "com.example.hapSectionContainso2";
 const std::string HAP_INCLUDE_SO1 = "hapIncludeso1.hap";
 const std::string HAP_INCLUDE_SO2 = "hapIncludeso2.hap";
 const std::string HAP_INCLUDE_SO3 = "hapIncludeso3.hap";
@@ -57,10 +59,19 @@ const std::string HAP_INCLUDE_SO_FEATURE5 = "hapIncludesoFeature5.hap";
 const std::string HAP_INCLUDE_SO_FEATURE6 = "hapIncludesoFeature6.hap";
 const std::string HAP_INCLUDE_SO_FEATURE7 = "hapIncludesoFeature7.hap";
 const std::string HAP_INCLUDE_SO_FEATURE8 = "hapIncludesoFeature8.hap";
+
 const std::string HAP_NOT_INCLUDE_SO1 = "hapNotIncludeso1.hap";
 const std::string HAP_NOT_INCLUDE_SO2 = "hapNotIncludeso2.hap";
 const std::string HAP_NOT_INCLUDE_SO3 = "hapNotIncludeso3.hap";
 const std::string HAP_NOT_INCLUDE_SO4 = "hapNotIncludeso4.hap";
+const std::string HAP_NOT_INCLUDE_SO5 = "hapNotIncludeso5.hap";
+const std::string HAP_NOT_INCLUDE_SO6 = "hapNotIncludeso6.hap";
+const std::string HAP_SECTION_INCLUDE_SO1 = "hapSectionContainso1.hap";
+const std::string HAP_SECTION_INCLUDE_SO2 = "hapSectionContainso2.hap";
+const std::string HAP_SECTION_INCLUDE_SO_FEATURE51 = "hapSectionContainsoFeature1.hap";
+const std::string HAP_SECTION_INCLUDE_SO_FEATURE52 = "hapSectionContainsoFeature2.hap";
+const std::string HAP_NOT_INCLUDE_SO_FEATURE5 = "hapNotIncludesoFeature5.hap";
+const std::string HAP_NOT_INCLUDE_SO_FEATURE6 = "hapNotIncludesoFeature6.hap";
 const std::string MSG_SUCCESS = "[SUCCESS]";
 const std::string OPERATION_FAILURE = "Failure";
 const std::string OPERATION_SUCCESS = "Success";
@@ -131,8 +142,12 @@ public:
     void SetUp();
     void TearDown();
     static std::string InstallBundle(const std::string &hapFile);
-    static std::string InstallBundles(const std::vector<std::string> &hapPaths);
     static std::string UninstallBundle(const std::string &bundleName);
+    static std::string InstallBundles(const std::vector<std::string> &hapPaths);
+    static std::string InstallPathBundle(const std::string &path);
+    static std::string UpdateInstall(const std::string &hapFile);
+    static std::string UpdateInstalls(const std::vector<std::string> &hapPaths);
+    static std::string UpdateInstallPath(const std::string &path);
     bool CheckFilePath(const std::string &checkFilePath) const;
     static sptr<IBundleMgr> GetBundleMgrProxy();
     static sptr<IBundleInstaller> GetInstallerProxy();
@@ -190,21 +205,6 @@ std::string BmsInstallHapSoTest::InstallBundle(
     return statusReceiver->GetResultMsg();
 }
 
-std::string BmsInstallHapSoTest::InstallBundles(
-    const std::vector<std::string> &hapPaths)
-{
-    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
-
-    InstallParam installParam;
-    installParam.userId = USERID;
-    installParam.installFlag = InstallFlag::NORMAL;
-    sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
-    EXPECT_NE(statusReceiver, nullptr);
-    bool installResult = installerProxy->Install(hapPaths, installParam, statusReceiver);
-    EXPECT_TRUE(installResult);
-    return statusReceiver->GetResultMsg();
-}
-
 std::string BmsInstallHapSoTest::UninstallBundle(
     const std::string &bundleName)
 {
@@ -220,6 +220,36 @@ std::string BmsInstallHapSoTest::UninstallBundle(
     return statusReceiver->GetResultMsg();
 }
 
+std::string BmsInstallHapSoTest::InstallBundles(
+    const std::vector<std::string> &hapPaths)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
+    EXPECT_NE(statusReceiver, nullptr);
+    bool installResult = installerProxy->Install(hapPaths, installParam, statusReceiver);
+    EXPECT_TRUE(installResult);
+    return statusReceiver->GetResultMsg();
+}
+
+std::string BmsInstallHapSoTest::InstallPathBundle(
+    const std::string &path)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
+    EXPECT_NE(statusReceiver, nullptr);
+    bool installResult = installerProxy->Install(path, installParam, statusReceiver);
+    EXPECT_TRUE(installResult);
+    return statusReceiver->GetResultMsg();
+}
+
 bool BmsInstallHapSoTest::CheckFilePath(const std::string &checkFilePath) const
 {
     CommonTool commonTool;
@@ -231,6 +261,50 @@ bool BmsInstallHapSoTest::CheckFilePath(const std::string &checkFilePath) const
     return true;
 }
 
+std::string BmsInstallHapSoTest::UpdateInstall(
+    const std::string &hapFile)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
+    EXPECT_NE(statusReceiver, nullptr);
+    bool installResult = installerProxy->Install(THIRD_BUNDLE_PATH + hapFile, installParam, statusReceiver);
+    EXPECT_TRUE(installResult);
+    return statusReceiver->GetResultMsg();
+}
+
+std::string BmsInstallHapSoTest::UpdateInstalls(
+    const std::vector<std::string> &hapPaths)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
+    EXPECT_NE(statusReceiver, nullptr);
+    bool installResult = installerProxy->Install(hapPaths, installParam, statusReceiver);
+    EXPECT_TRUE(installResult);
+    return statusReceiver->GetResultMsg();
+}
+
+std::string BmsInstallHapSoTest::UpdateInstallPath(
+    const std::string &path)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    sptr<StatusReceiverImpl> statusReceiver(new (std::nothrow) StatusReceiverImpl());
+    EXPECT_NE(statusReceiver, nullptr);
+    bool installResult = installerProxy->Install(path, installParam, statusReceiver);
+    EXPECT_TRUE(installResult);
+    return statusReceiver->GetResultMsg();
+}
 void BmsInstallHapSoTest::SetUpTestCase()
 {}
 
@@ -243,6 +317,7 @@ void BmsInstallHapSoTest::SetUp()
 void BmsInstallHapSoTest::TearDown()
 {}
 
+//Full installation
 /**
  * @tc.number: BMS_Install_Hap_With_SO_0100
  * @tc.name:  test the installation of a hap contains so
@@ -254,7 +329,7 @@ void BmsInstallHapSoTest::TearDown()
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0100, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_0100" << std::endl;
-    auto res = InstallBundle(HAP_INCLUDE_SO1);
+    auto res = InstallBundle("hapIncludeso1/" + HAP_INCLUDE_SO1);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME1 + LIBS);
@@ -275,7 +350,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0100, Function | MediumTes
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0200, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_With_SO_0200" << std::endl;
-    auto res = InstallBundle(HAP_INCLUDE_SO2);
+    auto res = InstallBundle("hapIncludeso2/" + HAP_INCLUDE_SO2);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME2 + LIBS);
@@ -296,7 +371,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0200, Function | MediumTes
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0300, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_With_SO_0300" << std::endl;
-    auto res = InstallBundle(HAP_INCLUDE_SO3);
+    auto res = InstallBundle("hapIncludeso3/" + HAP_INCLUDE_SO3);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME3 + LIBS);
@@ -317,7 +392,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0300, Function | MediumTes
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0400, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_With_SO_0400" << std::endl;
-    auto res = InstallBundle(HAP_INCLUDE_SO4);
+    auto res = InstallBundle("hapIncludeso4/" + HAP_INCLUDE_SO4);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME4 + LIBS);
@@ -338,7 +413,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_With_SO_0400, Function | MediumTes
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0100, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_NO_SO_0100" << std::endl;
-    auto res = InstallBundle(HAP_NOT_INCLUDE_SO1);
+    auto res = InstallBundle("hapNotIncludeso1/" + HAP_NOT_INCLUDE_SO1);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME1 + LIBS);
@@ -359,7 +434,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0100, Function | MediumTest 
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0200, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_NO_SO_0200" << std::endl;
-    auto res = InstallBundle(HAP_NOT_INCLUDE_SO2);
+    auto res = InstallBundle("hapNotIncludeso2/" + HAP_NOT_INCLUDE_SO2);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME2 + LIBS);
@@ -380,7 +455,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0200, Function | MediumTest 
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0300, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_NO_SO_0300" << std::endl;
-    auto res = InstallBundle(HAP_NOT_INCLUDE_SO3);
+    auto res = InstallBundle("hapNotIncludeso3/" + HAP_NOT_INCLUDE_SO3);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME3 + LIBS);
@@ -401,7 +476,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0300, Function | MediumTest 
 HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0400, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_Hap_NO_SO_0400" << std::endl;
-    auto res = InstallBundle(HAP_NOT_INCLUDE_SO4);
+    auto res = InstallBundle("hapNotIncludeso4/" + HAP_NOT_INCLUDE_SO4);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
     bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME4 + LIBS);
@@ -412,103 +487,978 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0400, Function | MediumTest 
 }
 
 /**
- * @tc.number: BMS_Install_Multi_Hap_With_SO_0100
- * @tc.name:  test the installation of haps contains so
- * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
- *           2.install the bundle
- *           3.the compressNativeLibs of hap1 is true and the libIsolation of hap1 is true
- *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is true
- *           4.check the libs path is not exist and the installation is successful
+ * @tc.number: BMS_Installs_Multi_Haps_Without_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Hap_With_SO_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Multi_Haps_Without_SO_0100, Function | MediumTest | Level1)
 {
-    std::cout << "START BMS_Install_Multi_Hap_With_SO_0100" << std::endl;
+    std::cout << "START BMS_Installs_Multi_Haps_Without_SO_0100" << std::endl;
     std::vector<std::string> hapPaths;
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO5);
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO_FEATURE5);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludeso5/" + HAP_NOT_INCLUDE_SO5);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature5/" + HAP_NOT_INCLUDE_SO_FEATURE5);
     auto res = InstallBundles(hapPaths);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
-    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME5 + LIBS);
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME5 + LIBS);
     EXPECT_EQ(ret, false);
-    res = UninstallBundle(BUNDLE_NAME5);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME5);
     EXPECT_EQ(res, OPERATION_SUCCESS);
-    std::cout << "END BMS_Install_Multi_Hap_With_SO_0100" << std::endl;
+    std::cout << "END BMS_Installs_Multi_Haps_Without_SO_0100" << std::endl;
 }
 
 /**
- * @tc.number: BMS_Install_Multi_Hap_With_SO_0200
- * @tc.name:  test the installation of haps contains so
- * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
- *           2.install the bundle
- *           3.the compressNativeLibs of hap1 is true and the libIsolation of hap1 is false
- *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is true
- *           4.check the libs path is exist and the installation is successful
+ * @tc.number: BMS_Installs_Multi_Haps_Without_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Hap_With_SO_0200, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Multi_Haps_Without_SO_0200, Function | MediumTest | Level1)
 {
-    std::cout << "START BMS_Install_Multi_Hap_With_SO_0200" << std::endl;
+    std::cout << "START BMS_Installs_Multi_Haps_Without_SO_0200" << std::endl;
     std::vector<std::string> hapPaths;
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO6);
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO_FEATURE6);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludeso6/" + HAP_NOT_INCLUDE_SO6);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature6/" + HAP_NOT_INCLUDE_SO_FEATURE6);
     auto res = InstallBundles(hapPaths);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
-    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME6 + LIBS);
-    EXPECT_EQ(ret, true);
-    res = UninstallBundle(BUNDLE_NAME6);
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME6 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME6);
     EXPECT_EQ(res, OPERATION_SUCCESS);
-    std::cout << "END BMS_Install_Multi_Hap_With_SO_0600" << std::endl;
+    std::cout << "END BMS_Installs_Multi_Haps_Without_SO_0200" << std::endl;
 }
 
 /**
- * @tc.number: BMS_Install_Multi_Hap_With_SO_0300
- * @tc.name:  test the installation of haps contains so
- * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
- *           2.install the bundle
- *           3.the compressNativeLibs of hap1 is true and the libIsolation of hap1 is true
- *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is false
- *           4.check the libs path is exist and the installation is successful
+ * @tc.number: BMS_Installs_Multi_Haps_Section_With_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Hap_With_SO_0300, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Multi_Haps_Section_With_SO_0100, Function | MediumTest | Level1)
 {
-    std::cout << "START BMS_Install_Multi_Hap_With_SO_0300" << std::endl;
+    std::cout << "START BMS_Installs_Multi_Haps_Section_With_SO_0100" << std::endl;
     std::vector<std::string> hapPaths;
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO7);
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO_FEATURE7);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainso1/" + HAP_SECTION_INCLUDE_SO1);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature1/" + HAP_SECTION_INCLUDE_SO_FEATURE51);
     auto res = InstallBundles(hapPaths);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
-    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME7 + LIBS);
-    EXPECT_EQ(ret, true);
-    res = UninstallBundle(BUNDLE_NAME7);
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME1);
     EXPECT_EQ(res, OPERATION_SUCCESS);
-    std::cout << "END BMS_Install_Multi_Hap_With_SO_0300" << std::endl;
+    std::cout << "END BMS_Installs_Multi_Haps_Section_With_SO_0100" << std::endl;
 }
 
 /**
- * @tc.number: BMS_Install_Multi_Hap_With_SO_0400
- * @tc.name:  test the installation of haps contains so
- * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
- *           2.install the bundle
- *           3.the compressNativeLibs of hap1 is true and the libIsolation of hap1 is false
- *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is false
- *           4.check the libs path is exist and the installation is successful
+ * @tc.number: BMS_Installs_Multi_Haps_Section_With_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Hap_With_SO_0400, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Multi_Haps_Section_With_SO_0200, Function | MediumTest | Level1)
 {
-    std::cout << "START BMS_Install_Multi_Hap_With_SO_0400" << std::endl;
+    std::cout << "START BMS_Installs_Multi_Haps_Section_With_SO_0200" << std::endl;
     std::vector<std::string> hapPaths;
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO8);
-    hapPaths.emplace_back(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO_FEATURE8);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainso2/" + HAP_SECTION_INCLUDE_SO2);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature2/" + HAP_SECTION_INCLUDE_SO_FEATURE52);
     auto res = InstallBundles(hapPaths);
     EXPECT_EQ(res, OPERATION_SUCCESS);
 
-    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME8 + LIBS);
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME2 + LIBS);
     EXPECT_EQ(ret, true);
-    res = UninstallBundle(BUNDLE_NAME8);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME2);
     EXPECT_EQ(res, OPERATION_SUCCESS);
-    std::cout << "END BMS_Install_Multi_Hap_With_SO_0400" << std::endl;
+    std::cout << "END BMS_Installs_Multi_Haps_Section_With_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_With_SO_0100
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_With_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_With_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_With_SO_0200
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is false
+ *           4.check the libs path is exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_With_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_With_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, true);
+    res = UninstallBundle(BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_With_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_With_SO_0300
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_With_SO_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_With_SO_0300" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso3");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME3 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(BUNDLE_NAME3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_With_SO_0300" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_With_SO_0100
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is false
+ *           4.check the libs path is not existed
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_With_SO_0400, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_With_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso4");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME4 + LIBS);
+    EXPECT_EQ(ret, true);
+    res = UninstallBundle(BUNDLE_NAME4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_NO_SO_0100
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is false
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_NO_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_NO_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_NO_SO_0200
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is false
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_NO_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_NO_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_NO_SO_0300
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_NO_SO_0300" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso3");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME3 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_NO_SO_0300" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Install_Path_Hap_NO_SO_0400
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0400, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Install_Path_Hap_NO_SO_0400" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso4");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME4 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Install_Path_Hap_NO_SO_0400" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Installs_Path_Multi_Haps_Without_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Path_Multi_Haps_Without_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Installs_Path_Multi_Haps_Without_SO_0100" << std::endl;
+
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso5");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature5");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME5 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME5);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Installs_Path_Multi_Haps_Without_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Installs_Path_Multi_Haps_Without_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Path_Multi_Haps_Without_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Installs_Path_Multi_Haps_Without_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso6");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature6");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME6 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME6);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Installs_Path_Multi_Haps_Without_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Installs_Path_Multi_Haps_Section_With_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Path_Multi_Haps_Section_With_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Installs_Path_Multi_Haps_Section_With_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Installs_Path_Multi_Haps_Section_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Installs_Path_Multi_Haps_Section_With_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Installs_Path_Multi_Haps_Section_With_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Installs_Path_Multi_Haps_Section_With_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, true);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Installs_Path_Multi_Haps_Section_With_SO_0200" << std::endl;
+}
+
+//Update installation
+/**
+ * @tc.number: BMS_Update_Install_Hap_With_SO_0100
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_With_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_With_SO_0100" << std::endl;
+    auto res = InstallBundle("hapIncludeso1/" + HAP_INCLUDE_SO1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstall("hapIncludeso1/" + HAP_INCLUDE_SO1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_With_SO_0200
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is false
+ *           4.check the libs path is exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_With_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_With_SO_0200" << std::endl;
+    auto res = InstallBundle("hapIncludeso2/" + HAP_INCLUDE_SO2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstall("hapIncludeso2/" + HAP_INCLUDE_SO2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, true);
+    res = UninstallBundle(BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_With_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_With_SO_0300
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_With_SO_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_With_SO_0300" << std::endl;
+    auto res = InstallBundle("hapIncludeso3/" + HAP_INCLUDE_SO3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstall("hapIncludeso3/" + HAP_INCLUDE_SO3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME3 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(BUNDLE_NAME3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_With_SO_0300" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_With_SO_0400
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is false
+ *           4.check the libs path is not existed
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_With_SO_0400, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_With_SO_0400" << std::endl;
+    auto res = InstallBundle("hapIncludeso4/" + HAP_INCLUDE_SO4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    UpdateInstall("hapIncludeso4/" + HAP_INCLUDE_SO4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME4 + LIBS);
+    EXPECT_EQ(ret, true);
+    res = UninstallBundle(BUNDLE_NAME4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_With_SO_0400" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_NO_SO_0100
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is false
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_NO_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_NO_SO_0100" << std::endl;
+    auto res = InstallBundle("hapNotIncludeso1/" + HAP_NOT_INCLUDE_SO1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    UpdateInstall("hapNotIncludeso1/" + HAP_NOT_INCLUDE_SO1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_NO_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_NO_SO_0200
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is false
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_NO_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_NO_SO_0200" << std::endl;
+    auto res = InstallBundle("hapNotIncludeso2/" + HAP_NOT_INCLUDE_SO2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    UpdateInstall("hapNotIncludeso2/" + HAP_NOT_INCLUDE_SO2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_NO_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_NO_SO_0300
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_NO_SO_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_NO_SO_0300" << std::endl;
+    auto res = InstallBundle("hapNotIncludeso3/" + HAP_NOT_INCLUDE_SO3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    UpdateInstall("hapNotIncludeso3/" + HAP_NOT_INCLUDE_SO3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME3 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_NO_SO_0300" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Hap_NO_SO_0400
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_NO_SO_0400, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Hap_NO_SO_0400" << std::endl;
+    auto res = InstallBundle("hapNotIncludeso4/" + HAP_NOT_INCLUDE_SO4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    UpdateInstall("hapNotIncludeso4/" + HAP_NOT_INCLUDE_SO4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME4 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Hap_NO_SO_0400" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Multi_Haps_Without_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Multi_Haps_Without_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Multi_Haps_Without_SO_0100" << std::endl;
+    std::vector<std::string> hapPaths;
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludeso5/" + HAP_NOT_INCLUDE_SO5);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature5/" + HAP_NOT_INCLUDE_SO_FEATURE5);
+    auto res = InstallBundles(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstalls(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME5 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME5);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Multi_Haps_Without_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Multi_Haps_Without_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Multi_Haps_Without_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Multi_Haps_Without_SO_0200" << std::endl;
+    std::vector<std::string> hapPaths;
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludeso6/" + HAP_NOT_INCLUDE_SO6);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature6/" + HAP_NOT_INCLUDE_SO_FEATURE6);
+    auto res = InstallBundles(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstalls(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME6 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME6);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Multi_Haps_Without_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Multi_Haps_Section_With_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Multi_Haps_Section_With_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Multi_Haps_Section_With_SO_0100" << std::endl;
+    std::vector<std::string> hapPaths;
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainso1/" + HAP_SECTION_INCLUDE_SO1);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature1/" + HAP_SECTION_INCLUDE_SO_FEATURE51);
+    auto res = InstallBundles(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstalls(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Multi_Haps_Section_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Multi_Haps_Section_With_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Multi_Haps_Section_With_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Multi_Haps_Section_With_SO_0200" << std::endl;
+    std::vector<std::string> hapPaths;
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainso2/" + HAP_SECTION_INCLUDE_SO2);
+    hapPaths.emplace_back(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature2/" + HAP_SECTION_INCLUDE_SO_FEATURE52);
+    auto res = InstallBundles(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstalls(hapPaths);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, true);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Multi_Haps_Section_With_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_With_SO_0100
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_With_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_With_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapIncludeso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_With_SO_0200
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is false
+ *           4.check the libs path is exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_With_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_With_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapIncludeso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, true);
+    res = UninstallBundle(BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_With_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_With_SO_0300
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_With_SO_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_With_SO_0300" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso3");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapIncludeso3");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME3 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(BUNDLE_NAME3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_With_SO_0300" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_With_SO_0100
+ * @tc.name:  test the installation of a hap contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is false
+ *           4.check the libs path is not existed
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_With_SO_0400, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_With_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapIncludeso4");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapIncludeso4");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + BUNDLE_NAME4 + LIBS);
+    EXPECT_EQ(ret, true);
+    res = UninstallBundle(BUNDLE_NAME4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_NO_SO_0100
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is false
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_NO_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_NO_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludeso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_NO_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_NO_SO_0200
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is false
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_NO_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_NO_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludeso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_NO_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_NO_SO_0300
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is false and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_NO_SO_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_NO_SO_0300" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso3");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludeso3");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME3 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME3);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_NO_SO_0300" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Install_Path_Hap_NO_SO_0400
+ * @tc.name:  test the installation of a hap not contains so
+ * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
+ *           2.install the bundle
+ *           3.the compressNativeLibs is true and the libIsolation is true
+ *           4.check the libs path is not exist
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Path_Hap_NO_SO_0400, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Install_Path_Hap_NO_SO_0400" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso4");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludeso4");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME4 + LIBS);
+    EXPECT_EQ(ret, false);
+    res = UninstallBundle(NO_SO_BUNDLE_NAME4);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Install_Path_Hap_NO_SO_0400" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Path_Multi_Haps_Without_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Path_Multi_Haps_Without_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Path_Multi_Haps_Without_SO_0100" << std::endl;
+
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso5");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature5");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludeso5");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature5");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME5 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME5);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Path_Multi_Haps_Without_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Path_Multi_Haps_Without_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Path_Multi_Haps_Without_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Path_Multi_Haps_Without_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso6");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature6");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludeso6");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapNotIncludesoFeature6");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + NO_SO_BUNDLE_NAME6 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(NO_SO_BUNDLE_NAME6);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Path_Multi_Haps_Without_SO_0200" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0100
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is true and true
+ *             the compressNativeLibs and libIsolation of hap2 is true and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0100" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapSectionContainso1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature1");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME1 + LIBS);
+    EXPECT_EQ(ret, false);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME1);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0100" << std::endl;
+}
+
+/**
+ * @tc.number: BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0200
+ * @tc.name:  test the installation of multiple haps without so
+ * @tc.desc: 1.under '/data/test/testHapSo',there are two haps without so
+ *           2.install bundles
+ *           3.the compressNativeLibs and libIsolation of hap1 is false and true
+ *             the compressNativeLibs and libIsolation of hap1 is false and false
+ *           4.check installation is successful
+ */
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0200" << std::endl;
+    auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapSectionContainso2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    res = UpdateInstallPath(THIRD_BUNDLE_PATH + "hapSectionContainsoFeature2");
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+
+    bool ret = CheckFilePath(CODE_ROOT_PATH + SECTION_SO_BUNDLE_NAME2 + LIBS);
+    EXPECT_EQ(ret, true);
+    
+    res = UninstallBundle(SECTION_SO_BUNDLE_NAME2);
+    EXPECT_EQ(res, OPERATION_SUCCESS);
+    std::cout << "END BMS_Update_Installs_Path_Multi_Haps_Section_With_SO_0200" << std::endl;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOScd
