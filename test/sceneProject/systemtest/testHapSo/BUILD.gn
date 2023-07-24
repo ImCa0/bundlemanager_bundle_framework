@@ -18,6 +18,10 @@ group("testHapSo") {
   deps += [
     # deps file
     "hapIncludeso1:hapIncludeso1",
+    "hapIncludeso10:hapIncludeso10",
+    "hapIncludeso10/feature:hapIncludesoFeature10",
+    "hapIncludeso11:hapIncludeso11",
+    "hapIncludeso11/feature:hapIncludesoFeature11",
     "hapIncludeso2:hapIncludeso2",
     "hapIncludeso3:hapIncludeso3",
     "hapIncludeso4:hapIncludeso4",
@@ -29,5 +33,7 @@ group("testHapSo") {
     "hapIncludeso7/feature:hapIncludesoFeature7",
     "hapIncludeso8:hapIncludeso8",
     "hapIncludeso8/feature:hapIncludesoFeature8",
+    "hapIncludeso9:hapIncludeso9",
+    "hapIncludeso9/feature:hapIncludesoFeature9",
   ]
 }
