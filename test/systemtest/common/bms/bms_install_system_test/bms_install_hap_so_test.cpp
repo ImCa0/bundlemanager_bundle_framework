@@ -421,7 +421,11 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Hap_NO_SO_0400, Function | MediumTest 
 }
 
 /**
+<<<<<<< HEAD
  * @tc.number: BMS_Install_Multi_Haps_With_SO_0100
+=======
+ * @tc.number: BMS_Install_Multi_Hap_With_SO_0100
+>>>>>>> df3858611997883495fc794954fb3ab34b594c6d
  * @tc.name:  test the installation of haps contains so
  * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
  *           2.install the bundle
@@ -446,7 +450,11 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0100, Function | Me
 }
 
 /**
+<<<<<<< HEAD
  * @tc.number: BMS_Install_Multi_Haps_With_SO_0200
+=======
+ * @tc.number: BMS_Install_Multi_Hap_With_SO_0200
+>>>>>>> df3858611997883495fc794954fb3ab34b594c6d
  * @tc.name:  test the installation of haps contains so
  * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
  *           2.install the bundle
@@ -471,7 +479,11 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0200, Function | Me
 }
 
 /**
+<<<<<<< HEAD
  * @tc.number: BMS_Install_Multi_Haps_With_SO_0300
+=======
+ * @tc.number: BMS_Install_Multi_Hap_With_SO_0300
+>>>>>>> df3858611997883495fc794954fb3ab34b594c6d
  * @tc.name:  test the installation of haps contains so
  * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
  *           2.install the bundle
@@ -496,7 +508,11 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0300, Function | Me
 }
 
 /**
+<<<<<<< HEAD
  * @tc.number: BMS_Install_Multi_Haps_With_SO_0400
+=======
+ * @tc.number: BMS_Install_Multi_Hap_With_SO_0400
+>>>>>>> df3858611997883495fc794954fb3ab34b594c6d
  * @tc.name:  test the installation of haps contains so
  * @tc.desc: 1.under '/data/test/testHapSo',there is a hap not contains so
  *           2.install the bundle
