@@ -9,7 +9,6 @@
             "isDefault": true,
             "name": "Form_Js",
             "scheduledUpdateTime": "10:30",
-            "src": "pages/card/index",
             "supportDimensions": [
                 "2*2"
             ],
