@@ -1680,4 +1680,52 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckSignatureFileDir_0003, Function | Sma
     auto ret = installChecker.CheckSignatureFileDir("test.sig");
     EXPECT_EQ(ret, ERR_OK);
 }
+
+/**
+ * @tc.number: CheckCheckProxyPermissionLevel_0001
+ * @tc.name: test the start function of CheckProxyPermissionLevel
+ * @tc.desc: 1. test CheckProxyPermissionLevel
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0001, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    auto ret = installChecker.CheckProxyPermissionLevel("");
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: CheckCheckProxyPermissionLevel_0002
+ * @tc.name: test the start function of CheckProxyPermissionLevel
+ * @tc.desc: 1. test CheckProxyPermissionLevel
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0002, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    auto ret = installChecker.CheckProxyPermissionLevel("ohos.permission.GET_BUNDLE_INFO");
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: CheckCheckProxyPermissionLevel_0003
+ * @tc.name: test the start function of CheckProxyPermissionLevel
+ * @tc.desc: 1. test CheckProxyPermissionLevel
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0003, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    auto ret = installChecker.CheckProxyPermissionLevel("ohos.permission.GET_BUNDLE_INFO_PRIVILEGED");
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: CheckCheckProxyPermissionLevel_0004
+ * @tc.name: test the start function of CheckProxyPermissionLevel
+ * @tc.desc: 1. test CheckProxyPermissionLevel
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0004, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    auto ret = installChecker.CheckProxyPermissionLevel("wrong_permission_name");
+    EXPECT_EQ(ret, false);
+}
 } // OHOS
