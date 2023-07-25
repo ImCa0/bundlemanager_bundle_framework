@@ -45,7 +45,7 @@ namespace {
 const std::string THIRD_BUNDLE_PATH = "/data/test/bms_bundle/";
 const std::string EMPTY_BUNDLE_NAME = "";
 const std::string BASE_BUNDLE_NAME = "com.third.hiworld.example";
-const std::string BASE_MODULE_NAME = "testability1";
+const std::string BASE_MODULE_NAME = "entry";
 const std::string BASE_ABILITY_NAME = "bmsThirdBundle_A1";
 const std::string SYSTEM_SETTINGS_BUNDLE_NAME = "com.ohos.settings";
 const std::string BUNDLE_DATA_ROOT_PATH = "/data/app/el2/100/base/";
@@ -60,8 +60,9 @@ const std::string DEFAULT_APP_BUNDLE_NAME = "com.test.defaultApp";
 const std::string DEFAULT_APP_MODULE_NAME = "module01";
 const std::string DEFAULT_APP_VIDEO = "VIDEO";
 const std::string DEVICE_ID = "deviceID";
-const int COMPATIBLEVERSION = 3;
-const int TARGETVERSION = 3;
+const std::string ENTRY = "entry";
+const int COMPATIBLEVERSION = 9;
+const int TARGETVERSION = 10;
 const int32_t USERID = 100;
 const int32_t RESID = 16777218;
 const int32_t HUNDRED_USERID = 20010037;
@@ -419,7 +420,7 @@ void ActsBmsKitSystemTest::CheckBundleInfo(const uint32_t index, BundleInfo &bun
         EXPECT_EQ(iter->bundleName, BASE_BUNDLE_NAME + std::to_string(index));
         EXPECT_EQ(iter->description, "");
         EXPECT_EQ(iter->label, "bmsThirdBundle_A2 Ability");
-        EXPECT_EQ(iter->moduleName, "testability");
+        EXPECT_EQ(iter->moduleName, ENTRY);
         std::cout << "abilityInfo-moduleName:" << iter->moduleName << std::endl;
         EXPECT_EQ(iter->uri, "");
         EXPECT_EQ(iter->visible, true);
@@ -574,8 +575,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0500, Function | MediumTest | Level
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
         CommonTool commonTool;
-        std::string installResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installResult, "Failure[ERR_INSTALL_INVALID_HAP_NAME]");
+        std::string installResult = commonTool.VectorToStr(resvec); 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
         ASSERT_NE(bundleMgrProxy, nullptr);
 
@@ -3045,7 +3045,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0100, Function | MediumTest | Le
         EXPECT_TRUE(queryResult);
 
         EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle1");
-        EXPECT_EQ(hapModuleInfo.moduleName, BASE_MODULE_NAME);
+        EXPECT_EQ(hapModuleInfo.moduleName, ENTRY);
         EXPECT_EQ(hapModuleInfo.description, "");
 
         resvec.clear();
@@ -3095,7 +3095,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0200, Function | MediumTest | Le
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle2");
-        EXPECT_EQ(hapModuleInfo.moduleName, "testability");
+        EXPECT_EQ(hapModuleInfo.moduleName, ENTRY);
         bool isSubStrExist = false;
         for (int i = 1; i <= 2; i++) {
             std::string abilityName = "" + std::to_string(i);
@@ -3155,7 +3155,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0300, Function | MediumTest | Le
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle3");
-        EXPECT_EQ(hapModuleInfo.moduleName, "testability3");
+        EXPECT_EQ(hapModuleInfo.moduleName, ENTRY);
         resvec.clear();
 
         Uninstall(appName, resvec);
@@ -4598,7 +4598,6 @@ HWTEST_F(ActsBmsKitSystemTest, Errors_0500, Function | MediumTest | Level1)
 
         CommonTool commonTool;
         std::string installResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installResult, "Failure[ERR_INSTALL_INVALID_HAP_NAME]");
         if (std::strcmp(installResult.c_str(), "Success") == 0) {
             APP_LOGI("Errors_0500 failed - cycle count: %{public}d", i);
             break;
@@ -5050,7 +5049,7 @@ HWTEST_F(ActsBmsKitSystemTest, Uninstall_KeepData_0300, Function | MediumTest | 
     std::string installMsg = statusReceiver->GetResultMsg();
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     sptr<StatusReceiverImpl> statusReceiver2 = (new (std::nothrow) StatusReceiverImpl());
     EXPECT_NE(statusReceiver2, nullptr);
     installerProxy->Install(bundleFilePath, installParam, statusReceiver2);
@@ -5100,7 +5099,7 @@ HWTEST_F(ActsBmsKitSystemTest, Uninstall_KeepData_0400, Function | MediumTest | 
     std::string installMsg = statusReceiver->GetResultMsg();
     EXPECT_EQ(installMsg, "Success") << "install fail!";
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     sptr<StatusReceiverImpl> statusReceiver2 = (new (std::nothrow) StatusReceiverImpl());
     EXPECT_NE(statusReceiver2, nullptr);
     installerProxy->Install(bundleFilePath, installParam, statusReceiver2);

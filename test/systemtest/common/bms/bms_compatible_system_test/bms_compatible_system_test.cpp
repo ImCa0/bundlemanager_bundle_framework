@@ -298,7 +298,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ConvertToCompatible_0200, Function | Mediu
 {
     GTEST_LOG_(INFO) << "START BMS_ConvertToCompatible_0200";
     std::string bundleFilePath1 = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
     std::string abilityName = "com.example.third1.AMainAbility";
     std::string message;
@@ -559,7 +559,7 @@ HWTEST_F(BmsCompatibleSystemTest, BMS_ConvertToCompatible_0900, Function | Mediu
     GTEST_LOG_(INFO) << "START BMS_ConvertToCompatible_0900";
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
     std::string bundleFilePath1 = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     std::string message;
 
     Install(bundleFilePath1, InstallFlag::NORMAL, message);

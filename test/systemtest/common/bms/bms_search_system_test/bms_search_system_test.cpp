@@ -1031,7 +1031,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2800, Function | MediumTest | Level1)
     EXPECT_TRUE(getInfoResult);
     EXPECT_EQ(bundleInfo.name, appName);
     EXPECT_EQ(commonTool.VectorToStr(bundleInfo.hapModuleNames), "com.third.hiworld.example.h1");
-    EXPECT_EQ(commonTool.VectorToStr(bundleInfo.moduleNames), "testability1");
+    EXPECT_EQ(commonTool.VectorToStr(bundleInfo.moduleNames), "entry");
     TearDownTestCase();
     std::cout << "END BMS_Search_2800" << std::endl;
 }
@@ -1060,7 +1060,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2900, Function | MediumTest | Level1)
         bundleMgrProxy->GetApplicationInfo(appName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, appInfo);
     EXPECT_TRUE(getInfoResult);
     EXPECT_EQ(appInfo.name, appName);
-    EXPECT_EQ(appInfo.iconPath, "$media:ic_launcher");
+    EXPECT_EQ(appInfo.iconPath, "$media:icon");
     EXPECT_EQ(appInfo.supportedModes, 0);
     TearDownTestCase();
     std::cout << "END BMS_Search_2900" << std::endl;
@@ -1089,7 +1089,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3000, Function | MediumTest | Level1)
 
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
     EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle1");
-    EXPECT_EQ(hapModuleInfo.moduleName, "testability1");
+    EXPECT_EQ(hapModuleInfo.moduleName, "entry");
     EXPECT_TRUE(queryResult);
     TearDownTestCase();
     std::cout << "END BMS_Search_3000" << std::endl;

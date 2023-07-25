@@ -740,7 +740,7 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1000, Function | MediumTest | Lev
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     resvec.clear();
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
@@ -874,7 +874,7 @@ HWTEST_F(BmsUninstallSystemTest, BMS_Uninstall_1300, Function | MediumTest | Lev
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     resvec.clear();
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
@@ -1317,7 +1317,7 @@ HWTEST_F(BmsUninstallSystemTest, BMS_DFX_0500, Function | MediumTest | Level2)
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath1;
     resvec.clear();
 
-    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    std::string bundleFilePath2 = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
     Install(bundleFilePath2, InstallFlag::NORMAL, resvec);
     installMsg = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath2;

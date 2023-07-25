@@ -589,7 +589,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_0800, Function | MediumTest | Level2)
 HWTEST_F(BmsInstallSystemTest, BMS_Install_1000, Function | MediumTest | Level1)
 {
     std::cout << "START BMS_Install_1000" << std::endl;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5.hap";
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5-application-entry-default-signed.hap";
     std::string bundleName = THIRD_BASE_BUNDLE_NAME + "1";
     std::string installMsg;
 
@@ -713,7 +713,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1400, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle42.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle42-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success");
@@ -746,7 +746,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1500, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
@@ -781,7 +781,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1600, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
@@ -816,7 +816,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1700, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle42.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle42-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success");
@@ -845,7 +845,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1800, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
@@ -880,7 +880,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_1900, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
@@ -949,7 +949,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2100, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle4-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
@@ -983,7 +983,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2200, Function | MediumTest | Level1)
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
-    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5.hap";
+    bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle5-application-entry-default-signed.hap";
 
     InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
@@ -1095,7 +1095,7 @@ HWTEST_F(BmsInstallSystemTest, BMS_Install_2500, Function | MediumTest | Level1)
                 EXPECT_EQ(abilityInfo.name, "bmsThirdBundle_A2");
                 break;
             case (AbilityType::PAGE):
-                EXPECT_EQ(abilityInfo.name, "bmsThirdBundle_A3");
+                EXPECT_EQ(abilityInfo.name, "com.third.hiworld.example.h1.MainAbility");
                 break;
             default:
                 std::cout << "no this ability" << std::endl;
