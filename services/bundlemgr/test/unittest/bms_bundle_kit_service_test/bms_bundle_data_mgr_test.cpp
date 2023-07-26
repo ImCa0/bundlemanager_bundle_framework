@@ -764,8 +764,8 @@ public:
     sptr<IRemoteObject> AsObject();
 };
 
-void IBundleStatusCallbackTest::OnBundleStateChanged(const uint8_t installType, const int32_t resultCode, const std::string &resultMsg,
-        const std::string &bundleName)
+void IBundleStatusCallbackTest::OnBundleStateChanged(const uint8_t installType,
+    const int32_t resultCode, const std::string &resultMsg, const std::string &bundleName)
 {}
 
 void IBundleStatusCallbackTest::OnBundleAdded(const std::string &bundleName, const int userId)
