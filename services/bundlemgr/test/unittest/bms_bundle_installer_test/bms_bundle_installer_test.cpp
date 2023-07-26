@@ -81,6 +81,8 @@ const std::string TEST_STRING = "test.string";
 const std::string TEST_PACK_AGE = "entry";
 const std::string NOEXIST = "noExist";
 const std::string CURRENT_PATH = "/data/service/el2/100/hmdfs/account/data/test_max";
+const std::string MAP_FIRST_KEY = "1";
+const std::string MAP_SECOND_KEY = "2";
 const size_t NUMBER_ONE = 1;
 const int32_t INVAILD_CODE = -1;
 const int32_t ZERO_CODE = 0;
@@ -3821,6 +3823,149 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6000, Function | SmallTest 
 }
 
 #endif
+
+/**
+ * @tc.number: baseBundleInstaller_6100
+ * @tc.name: test MoveFileToRealInstallationDir
+ * @tc.desc: 1.Test MoveFileToRealInstallationDir
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.hapPathRecords_[MAP_FIRST_KEY] = INVALID_PATH;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    infos[MAP_SECOND_KEY] = innerBundleInfo;
+    auto res = installer.MoveFileToRealInstallationDir(infos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6200
+ * @tc.name: test MoveFileToRealInstallationDir
+ * @tc.desc: 1.Test MoveFileToRealInstallationDir
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.hapPathRecords_[MAP_FIRST_KEY] = RESOURCE_ROOT_PATH;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    infos[MAP_FIRST_KEY] = innerBundleInfo;
+    auto res = installer.MoveFileToRealInstallationDir(infos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6300
+ * @tc.name: test RenameAllTempDir
+ * @tc.desc: 1.Test RenameAllTempDir
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6300, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    InnerBundleInfo info;
+    newInfos[MAP_FIRST_KEY] = info;
+    info.SetOnlyCreateBundleUser(true);
+    newInfos[MAP_SECOND_KEY] = info;
+    auto res = installer.RenameAllTempDir(newInfos);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6400
+ * @tc.name: test SaveHapToInstallPath
+ * @tc.desc: 1.Test SaveHapToInstallPath
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6400, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    auto res = installer.SaveHapToInstallPath(infos);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6500
+ * @tc.name: test SaveHapToInstallPath
+ * @tc.desc: 1.Test SaveHapToInstallPath
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6500, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.signatureFileMap_[MAP_FIRST_KEY] = INVALID_PATH;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    auto res = installer.SaveHapToInstallPath(infos);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6600
+ * @tc.name: test SaveHapToInstallPath
+ * @tc.desc: 1.Test SaveHapToInstallPath
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6600, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.hapPathRecords_[MAP_FIRST_KEY] = RESOURCE_ROOT_PATH;
+    installer.signatureFileMap_[MAP_FIRST_KEY] = INVALID_PATH;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    auto res = installer.SaveHapToInstallPath(infos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_COPY_FILE_FAILED);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6700
+ * @tc.name: test SaveHapToInstallPath
+ * @tc.desc: 1.Test SaveHapToInstallPath
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6700, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.hapPathRecords_[MAP_FIRST_KEY] = RESOURCE_ROOT_PATH;
+    installer.signatureFileMap_[MAP_SECOND_KEY] = INVALID_PATH;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    auto res = installer.SaveHapToInstallPath(infos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6800
+ * @tc.name: test SaveHapToInstallPath
+ * @tc.desc: 1.Test SaveHapToInstallPath
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6800, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo newInfo;
+    std::unordered_map<std::string, std::vector<DataGroupInfo>> dataGroupInfos;
+    std::vector<DataGroupInfo> dataGroupInfo;
+    dataGroupInfos[MAP_FIRST_KEY] = dataGroupInfo;
+    newInfo.dataGroupInfos_ = dataGroupInfos;
+    auto res = installer.GetDataGroupCreateInfos(newInfo);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6900
+ * @tc.name: test SaveHapToInstallPath
+ * @tc.desc: 1.Test SaveHapToInstallPath
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6900, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo newInfo;
+    std::unordered_map<std::string, std::vector<DataGroupInfo>> dataGroupInfos;
+    std::vector<DataGroupInfo> dataGroupInfo;
+    DataGroupInfo info;
+    info.dataGroupId = INVAILD_CODE;
+    dataGroupInfo.emplace_back(info);
+    dataGroupInfos[MAP_FIRST_KEY] = dataGroupInfo;
+    newInfo.dataGroupInfos_ = dataGroupInfos;
+    auto res = installer.GetDataGroupCreateInfos(newInfo);
+    EXPECT_EQ(res, ERR_OK);
+}
 
 /**
  * @tc.number: ParseFiles_0100
