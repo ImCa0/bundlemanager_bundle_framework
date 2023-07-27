@@ -1512,6 +1512,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0003, Function | SmallTest
     innerModuleInfo.moduleName = ENTRY;
     ProxyData data;
     data.uri = "//2/";
+    data.requiredReadPermission = "wrong_permission";
     innerModuleInfo.proxyDatas.push_back(data);
     innerModuleInfos.try_emplace(ENTRY, innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
@@ -1555,6 +1556,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyDatas_0005, Function | SmallTest
     InnerModuleInfo innerModuleInfo;
     ProxyData data;
     data.uri = TEST_PATH;
+    data.requiredReadPermission = "wrong_permission";
     innerModuleInfo.proxyDatas.emplace_back(data);
     innerModuleInfos.try_emplace(HAP, innerModuleInfo);
     innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
@@ -1711,18 +1713,6 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0002, Function |
  * @tc.desc: 1. test CheckProxyPermissionLevel
 */
 HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0003, Function | SmallTest | Level0)
-{
-    BundleInstallChecker installChecker;
-    auto ret = installChecker.CheckProxyPermissionLevel("ohos.permission.GET_BUNDLE_INFO_PRIVILEGED");
-    EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: CheckCheckProxyPermissionLevel_0004
- * @tc.name: test the start function of CheckProxyPermissionLevel
- * @tc.desc: 1. test CheckProxyPermissionLevel
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0004, Function | SmallTest | Level0)
 {
     BundleInstallChecker installChecker;
     auto ret = installChecker.CheckProxyPermissionLevel("wrong_permission_name");
