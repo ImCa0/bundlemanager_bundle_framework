@@ -3120,9 +3120,9 @@ HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0200, Function | MediumTest
  */
 HWTEST_F(BmsBundleDataMgrTest, CleanBundleCacheFiles_0001, Function | MediumTest | Level1)
 {
-    std::string bundleName = "BundleNameTest";
+    std::string bundleName = BUNDLE_NAME_DEMO;
     sptr<ICleanCacheCallback> cleanCacheCallback =  new ICleanCacheCallbackTest();
-    int32_t userId = 1;
+    int32_t userId = USERID;
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
     ErrCode ret = bundleMgrHostImpl_->CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
@@ -3138,7 +3138,7 @@ HWTEST_F(BmsBundleDataMgrTest, CleanBundleCacheFiles_0001, Function | MediumTest
 HWTEST_F(BmsBundleDataMgrTest, RegisterBundleStatusCallback_0001, Function | MediumTest | Level1)
 {
     sptr<IBundleStatusCallback> bundleStatusCallback = new IBundleStatusCallbackTest();
-    bundleStatusCallback->SetBundleName("BundleNameTest");
+    bundleStatusCallback->SetBundleName(BUNDLE_NAME_DEMO);
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
     bool ret = bundleMgrHostImpl_->RegisterBundleStatusCallback(bundleStatusCallback);
@@ -3214,9 +3214,8 @@ HWTEST_F(BmsBundleDataMgrTest, VerifyDependency_0002, Function | MediumTest | Le
 HWTEST_F(BmsBundleDataMgrTest, QueryDataGroupInfos_0003, Function | MediumTest | Level1)
 {
     std::string bundleName;
-    int32_t userId = 1;
+    int32_t userId = USERID;
     std::vector<DataGroupInfo> infos;
-    ScopeGuard stateGuard([&] { ResetDataMgr(); });
     bool ret = bundleMgrHostImpl_->QueryDataGroupInfos(bundleName, userId, infos);
     EXPECT_FALSE(ret);
 }
@@ -3230,7 +3229,7 @@ HWTEST_F(BmsBundleDataMgrTest, QueryDataGroupInfos_0003, Function | MediumTest |
 HWTEST_F(BmsBundleDataMgrTest, QueryDataGroupInfos_0004, Function | MediumTest | Level1)
 {
     std::string bundleName;
-    int32_t userId = 1;
+    int32_t userId = USERID;
     std::vector<DataGroupInfo> infos;
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
@@ -3278,7 +3277,6 @@ HWTEST_F(BmsBundleDataMgrTest, QueryAppGalleryBundleName_0001, Function | Medium
 HWTEST_F(BmsBundleDataMgrTest, QueryAppGalleryBundleName_0002, Function | MediumTest | Level1)
 {
     std::string bundleName;
-    ScopeGuard stateGuard([&] { ResetDataMgr(); });
     bool ret = bundleMgrHostImpl_->QueryAppGalleryBundleName(bundleName);
     EXPECT_FALSE(ret);
 }
@@ -3293,7 +3291,7 @@ HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfosFromBmsExtension_0001, Function 
 {
     Want want;
     int32_t flags = 0;
-    int32_t userId = 1;
+    int32_t userId = USERID;
     std::vector<AbilityInfo> abilityInfos;
     ErrCode ret = GetBundleDataMgr()->QueryAbilityInfosFromBmsExtension(want, flags, userId, abilityInfos);
     EXPECT_NE(ret, ERR_OK);
@@ -3309,7 +3307,7 @@ HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfoFromBmsExtension_0001, Function |
 {
     Want want;
     int32_t flags = 0;
-    int32_t userId = 1;
+    int32_t userId = USERID;
     AbilityInfo abilityInfo;
     ErrCode ret = GetBundleDataMgr()->QueryAbilityInfoFromBmsExtension(want, flags, userId, abilityInfo);
     EXPECT_NE(ret, ERR_OK);
@@ -3324,7 +3322,7 @@ HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfoFromBmsExtension_0001, Function |
 HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosFromBmsExtension_0001, Function | MediumTest | Level1)
 {
     int32_t flags = 0;
-    int32_t userId = 1;
+    int32_t userId = USERID;
     std::vector<BundleInfo> bundleInfos;
     ErrCode ret = GetBundleDataMgr()->GetBundleInfosFromBmsExtension(flags, bundleInfos, userId);
     EXPECT_NE(ret, ERR_OK);
