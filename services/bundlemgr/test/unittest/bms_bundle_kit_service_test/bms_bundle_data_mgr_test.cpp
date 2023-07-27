@@ -3258,7 +3258,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetGroupDir_0003, Function | MediumTest | Level1)
  * @tc.number: QueryAppGalleryBundleName_0001
  * @tc.name: test BundleMgrHostImpl::QueryAppGalleryBundleName
  * @tc.desc: 1. system run normally
- *           2. enter if (dataMgr == nullptr)
+ *           2. enter if (dataMgr == nullptr)if (!ret)
  */
 HWTEST_F(BmsBundleDataMgrTest, QueryAppGalleryBundleName_0001, Function | MediumTest | Level1)
 {
