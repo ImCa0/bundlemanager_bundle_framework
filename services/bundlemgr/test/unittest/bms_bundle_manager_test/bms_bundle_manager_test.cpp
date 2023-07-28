@@ -2964,6 +2964,47 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_3300, Function | MediumTest | L
 }
 
 /**
+ * @tc.number: BundleMgrHostImpl_3400
+ * @tc.name: test QueryDataGroupInfos
+ * @tc.desc: 1.test QueryDataGroupInfos
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_3400, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<DataGroupInfo> infos;
+    bool res = hostImpl->QueryDataGroupInfos("", USERID, infos);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_3500
+ * @tc.name: test GetGroupDir
+ * @tc.desc: 1.test GetGroupDir
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_3500, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<DataGroupInfo> infos;
+    std::string dir = "/failed_dir/";
+    bool res = hostImpl->GetGroupDir("", dir);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: BundleMgrHostImpl_3600
+ * @tc.name: test QueryAppGalleryBundleName
+ * @tc.desc: 1.test QueryAppGalleryBundleName
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_3600, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<DataGroupInfo> infos;
+    std::string bundleName = "failed";
+    bool res = hostImpl->QueryAppGalleryBundleName(bundleName);
+    EXPECT_EQ(res, false);
+}
+
+/**
  * @tc.number: TestMgrByUserId_0001
  * @tc.name: test ImplicitQueryAbilityInfos
  * @tc.desc: 1.system run normally
