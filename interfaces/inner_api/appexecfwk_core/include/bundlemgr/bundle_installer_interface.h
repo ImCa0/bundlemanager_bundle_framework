@@ -69,7 +69,7 @@ public:
      */
     virtual bool Uninstall(const std::string &bundleName, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
-    
+
     virtual bool Uninstall(const UninstallParam &uninstallParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
     /**
@@ -120,6 +120,18 @@ public:
     virtual bool DestoryBundleStreamInstaller(uint32_t streamInstallerId) = 0;
     virtual ErrCode StreamInstall(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
+    /**
+     * @brief Update MDM app, the final result will be notified from the statusReceiver object.
+     * @attention Notice that the bundleFilePath should be an string vector of absolute paths.
+     * @param bundleFilePaths Indicates the paths for storing the ohos Ability Packages (HAP) of the application
+     *                       to install or update.
+     * @param installParam Indicates the install parameters.
+     * @param statusReceiver Indicates the callback object that using for notifing the install result.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    virtual bool UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
+        const sptr<IStatusReceiver> &statusReceiver) = 0;
+
 };
 
 #define PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                                 \

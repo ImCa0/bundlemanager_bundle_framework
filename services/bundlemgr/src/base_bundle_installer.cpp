@@ -2828,6 +2828,16 @@ ErrCode BaseBundleInstaller::CheckProxyDatas(
     return ERR_OK;
 }
 
+ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
+    const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo)
+{
+    if (!installParam.isSelfUpdate) {
+        return ERR_OK;
+    }
+    
+    return ERR_OK
+}
+
 bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)
 {
     if (dataMgr_ == nullptr) {

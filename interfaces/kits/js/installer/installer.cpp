@@ -39,6 +39,7 @@ const std::string RESOURCE_NAME_OF_GET_BUNDLE_INSTALLER = "GetBundleInstaller";
 const std::string RESOURCE_NAME_OF_INSTALL = "Install";
 const std::string RESOURCE_NAME_OF_UNINSTALL = "Uninstall";
 const std::string RESOURCE_NAME_OF_RECOVER = "Recover";
+const std::string RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF = "UpdateBundleForSelf";
 const std::string EMPTY_STRING = "";
 // install message
 constexpr const char* INSTALL_PERMISSION = "ohos.permission.INSTALL_BUNDLE";
@@ -822,6 +823,8 @@ static std::string GetFunctionName(const InstallOption &option)
         return RESOURCE_NAME_OF_RECOVER;
     } else if (option == InstallOption::UNINSTALL) {
         return RESOURCE_NAME_OF_UNINSTALL;
+    } else if (option == InstallOption::UPDATE_BUNDLE_FOR_SELF) {
+        return RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF;
     }
     return EMPTY_STRING;
 }
@@ -1114,6 +1117,59 @@ napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info)
     napi_value jsthis = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, nullptr, nullptr, &jsthis, nullptr));
     return jsthis;
+}
+
+/**
+ * Promise and async callback
+ */
+napi_value Install(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("Install called");
+    // obtain arguments of install interface
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
+        APP_LOGE("init param failed");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    auto argc = args.GetMaxArgc();
+    APP_LOGD("the number of argc is  %{public}zu", argc);
+    if (argc < ARGS_SIZE_ONE) {
+        APP_LOGE("the params number is incorrect");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr = std::make_unique<AsyncInstallCallbackInfo>(env);
+    callbackPtr->option = InstallOption::UPDATE_BUNDLE_FOR_SELF;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseStringArray(env, callbackPtr->hapFiles, args[i])) {
+                APP_LOGE("Flags %{public}s invalid!", callbackPtr->bundleName.c_str());
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+                break;
+            }
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+            return nullptr;
+        }
+    }
+    callbackPtr->installParam.isSelfUpdate = true;
+    if (callbackPtr->hapFiles.empty()) {
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod(env, callbackPtr.get(), RESOURCE_NAME_OF_INSTALL, InstallExecuter,
+        OperationCompleted);
+    callbackPtr.release();
+    return promise;
 }
 } // AppExecFwk
 } // OHOS

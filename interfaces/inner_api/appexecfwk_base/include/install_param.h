@@ -79,6 +79,8 @@ struct InstallParam : public Parcelable {
     std::string additionalInfo = "";
     // for AOT
     bool isOTA = false;
+    // for MDM self update
+    bool isSelfUpdate = false;
     // utilizing for code-signature
     std::map<std::string, std::string> verifyCodeParams;
     // the parcel object function is not const.

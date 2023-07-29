@@ -95,6 +95,7 @@ public:
      * @return
      */
     virtual void UpdateInstallerState(const InstallerState state) override;
+    void HandleUpdateBundleForSelf(Parcel &data, Parcel &reply);
 
 private:
     /**

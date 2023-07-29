@@ -188,6 +188,7 @@ private:
 
     void HandleCreateStreamInstaller(Parcel &data, Parcel &reply);
     void HandleDestoryBundleStreamInstaller(Parcel &data, Parcel &reply);
+    void HandleUpdateBundleForSelf(Parcel &data, Parcel &reply);
 
 private:
     InstallParam CheckInstallParam(const InstallParam &installParam);
