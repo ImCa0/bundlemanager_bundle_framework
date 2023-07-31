@@ -297,6 +297,7 @@ bool BundleConnectAbilityMgr::SilentInstall(TargetAbilityInfo &targetAbilityInfo
                 rule.replaceWant->ToUri());
         } else {
             APP_LOGW("ecological rule is not allowed, return.");
+            CallAbilityManager(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId, freeInstallParams.callback);
             return false;
         }
     }
@@ -344,12 +345,14 @@ bool BundleConnectAbilityMgr::SendRequestToServiceCenter(int32_t flag, const Tar
     std::shared_ptr<BundleDataMgr> bundleDataMgr_ = bms->GetDataMgr();
     if (bundleDataMgr_ == nullptr) {
         APP_LOGE("GetDataMgr failed, bundleDataMgr_ is nullptr");
+        CallAbilityManager(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId, freeInstallParams.callback);
         return false;
     }
     std::string bundleName;
     std::string abilityName;
     if (!(bundleDataMgr_->QueryAppGalleryAbilityName(bundleName, abilityName))) {
         APP_LOGE("Fail to query ServiceCenter ability and bundle name");
+        CallAbilityManager(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId, freeInstallParams.callback);
         return false;
     }
     Want serviceCenterWant;
@@ -761,6 +764,9 @@ void BundleConnectAbilityMgr::GetTargetAbilityInfo(const Want &want, int32_t use
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     std::string moduleName = element.GetModuleName();
+    if (!GetModuleName(innerBundleInfo, want, moduleName)) {
+        APP_LOGW("GetModuleName failed");
+    }
     std::string abilityName = element.GetAbilityName();
     std::string deviceId = element.GetDeviceID();
     std::vector<std::string> callingBundleNames;
@@ -836,15 +842,8 @@ bool BundleConnectAbilityMgr::CheckIsModuleNeedUpdate(
 {
     APP_LOGI("CheckIsModuleNeedUpdate called");
     std::string moduleName = want.GetModuleName();
-    if (moduleName.empty()) {
-        auto baseAbilitiesInfo = innerBundleInfo.GetInnerAbilityInfos();
-        ElementName element = want.GetElement();
-        std::string abilityName = element.GetAbilityName();
-        for (const auto& info : baseAbilitiesInfo) {
-            if (info.second.name == abilityName) {
-                moduleName = info.second.moduleName;
-            }
-        }
+    if (!GetModuleName(innerBundleInfo, want, moduleName)) {
+        APP_LOGW("GetModuleName failed");
     }
     if (innerBundleInfo.GetModuleUpgradeFlag(moduleName) != 0) {
         sptr<TargetAbilityInfo> targetAbilityInfo = new(std::nothrow) TargetAbilityInfo();
@@ -1066,14 +1065,10 @@ void BundleConnectAbilityMgr::UpgradeAtomicService(const Want &want, int32_t use
     targetAbilityInfo->targetExtSetting = *targetExtSetting;
     targetAbilityInfo->version = DEFAULT_VERSION;
     this->GetTargetAbilityInfo(want, userId, innerBundleInfo, targetAbilityInfo);
-    if (targetAbilityInfo->targetInfo.moduleName.empty()) {
-        auto baseAbilitiesInfo = innerBundleInfo.GetInnerAbilityInfos();
-        for (const auto& info : baseAbilitiesInfo) {
-            if (info.second.name == targetAbilityInfo->targetInfo.abilityName) {
-                targetAbilityInfo->targetInfo.moduleName = info.second.moduleName;
-            }
-        }
+    if (!GetModuleName(innerBundleInfo, want, targetAbilityInfo->targetInfo.moduleName)) {
+        APP_LOGW("GetModuleName failed");
     }
+
     sptr<FreeInstallParams> freeInstallParams = new(std::nothrow) FreeInstallParams();
     if (freeInstallParams == nullptr) {
         APP_LOGE("freeInstallParams is nullptr");
@@ -1204,6 +1199,26 @@ bool BundleConnectAbilityMgr::CheckIsOnDemandLoad(const TargetAbilityInfo &targe
         targetAbilityInfo.targetInfo.bundleName, GET_BUNDLE_DEFAULT, bundleInfo, Constants::ANY_USERID)) {
         return bundleInfo.applicationInfo.bundleType == BundleType::ATOMIC_SERVICE;
     }
+    return false;
+}
+
+bool BundleConnectAbilityMgr::GetModuleName(const InnerBundleInfo &innerBundleInfo,
+    const Want &want, std::string &moduleName) const
+{
+    if (!moduleName.empty()) {
+        return true;
+    }
+    auto baseAbilitiesInfo = innerBundleInfo.GetInnerAbilityInfos();
+    ElementName element = want.GetElement();
+    std::string abilityName = element.GetAbilityName();
+    for (const auto& info : baseAbilitiesInfo) {
+        if (info.second.name == abilityName) {
+            moduleName = info.second.moduleName;
+            return true;
+        }
+    }
+    APP_LOGE("GetModuleName failed, ability(%{public}s) is not existed in bundle(%{public}s)",
+        abilityName.c_str(), innerBundleInfo.GetBundleName().c_str());
     return false;
 }
 }  // namespace AppExecFwk
