@@ -109,18 +109,7 @@ public:
 
     virtual ErrCode StreamInstall(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) override;
-    /**
-     * @brief Update MDM app, the final result will be notified from the statusReceiver object.
-     * @attention Notice that the bundleFilePath should be an string vector of absolute paths.
-     * @param bundleFilePaths Indicates the paths for storing the ohos Ability Packages (HAP) of the application
-     *                       to install or update.
-     * @param installParam Indicates the install parameters.
-     * @param statusReceiver Indicates the callback object that using for notifing the install result.
-     * @return Returns true if this function is successfully called; returns false otherwise.
-     */
-    virtual bool UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
-        const sptr<IStatusReceiver> &statusReceiver) = 0;
-
+        
 private:
     bool SendInstallRequest(BundleInstallerInterfaceCode code, MessageParcel& data, MessageParcel& reply,
         MessageOption& option);
