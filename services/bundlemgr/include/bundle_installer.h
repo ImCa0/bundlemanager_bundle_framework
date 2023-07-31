@@ -95,7 +95,7 @@ public:
      * @return
      */
     virtual void UpdateInstallerState(const InstallerState state) override;
-    void HandleUpdateBundleForSelf(Parcel &data, Parcel &reply);
+    void UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam);
 
 private:
     /**

@@ -567,34 +567,5 @@ bool BundleInstallerProxy::SendInstallRequest(
     }
     return true;
 }
-
-bool BundleInstallerProxy::UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
-    const sptr<IStatusReceiver> &statusReceiver)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option(MessageOption::TF_SYNC);
-
-    PARCEL_WRITE_INTERFACE_TOKEN(data, GetDescriptor());
-    auto size = bundleFilePaths.size();
-    PARCEL_WRITE(data, Int32, size);
-    for (uint32_t i = 0; i < size; ++i) {
-        PARCEL_WRITE(data, String16, Str8ToStr16(bundleFilePaths[i]));
-    }
-    PARCEL_WRITE(data, Parcelable, &installParam);
-
-    if (statusReceiver == nullptr) {
-        APP_LOGE("fail to install, for statusReceiver is nullptr");
-        return false;
-    }
-    if (!data.WriteObject<IRemoteObject>(statusReceiver->AsObject())) {
-        APP_LOGE("write parcel failed");
-        return false;
-    }
-
-    return SendInstallRequest(BundleInstallerInterfaceCode::UPDATE_BUNDLE_FOR_SELF, data, reply,
-        option);
-}
 }  // namespace AppExecFwk
 }  // namespace OHOS

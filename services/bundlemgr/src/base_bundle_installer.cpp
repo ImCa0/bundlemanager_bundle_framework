@@ -52,6 +52,7 @@
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "parameter.h"
+#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "string_ex.h"
@@ -870,6 +871,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = InstallNormalAppControl((newInfos.begin()->second).GetAppId(), userId_, installParam.isPreInstallApp);
     CHECK_RESULT(result, "install app control failed %{public}d");
 
+    // check MDM self update
+    result = CheckMDMUpdateBundleForSelf(installParam, newInfos);
     auto &mtx = dataMgr_->GetBundleMutex(bundleName_);
     std::lock_guard lock {mtx};
 
@@ -2830,13 +2833,33 @@ ErrCode BaseBundleInstaller::CheckProxyDatas(
 }
 
 ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
-    const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo)
+    const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
     if (!installParam.isSelfUpdate) {
         return ERR_OK;
     }
-    
-    return ERR_OK
+    if (!OHOS::system::GetBoolParameter("const.bms.allowenterprisebundle", false)) {
+        APP_LOGE("not enterprise device");
+        return ERR_OK;
+    }
+    std::string bundleName;
+    auto uid = IPCSkeleton::GetCallingUid();
+    if (dataMgr_ == nullptr) {
+        APP_LOGE("dataMgr is nullptr");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    bool ret = dataMgr_->GetNameForUid(uid, bundleName);
+    if (!ret) {
+        APP_LOGE("GetNameForUid failed");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    for (const auto &info : newInfos) {
+        if (bundleName != info.second.GetBundleName()) {
+            APP_LOGE("bundleName not same");
+            return ERR_APPEXECFWK_INSTALL_BUNDLENAME_NOT_SAME;
+        }
+    }
+    return ERR_OK;
 }
 
 bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)

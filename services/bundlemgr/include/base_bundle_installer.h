@@ -601,7 +601,7 @@ private:
     ErrCode UninstallBundleFromBmsExtension(const std::string &bundleName);
     ErrCode CheckBundleInBmsExtension(const std::string &bundleName, int32_t userId);
     ErrCode CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
-        const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo);
+        const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called

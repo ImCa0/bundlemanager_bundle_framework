@@ -1122,12 +1122,12 @@ napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info)
 /**
  * Promise and async callback
  */
-napi_value Install(napi_env env, napi_callback_info info)
+napi_value UpdateBundleForSelf(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("Install called");
+    APP_LOGD("UpdateBundleForSelf called");
     // obtain arguments of install interface
     NapiArg args(env, info);
-    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
         APP_LOGE("init param failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;

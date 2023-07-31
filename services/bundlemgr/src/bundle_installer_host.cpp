@@ -650,8 +650,8 @@ InstallParam BundleInstallerHost::CheckInstallParam(const InstallParam &installP
     return installParam;
 }
 
-bool BundleInstallerHost::UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
-    const sptr<IStatusReceiver> &statusReceiver)
+bool BundleInstallerHost::UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths,
+    const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     if (!CheckBundleInstallerManager(statusReceiver)) {
         APP_LOGE("statusReceiver invalid");
