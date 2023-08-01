@@ -1,0 +1,37 @@
+{
+	"module":{
+		"abilities":[
+			{
+				"description":"$string:MainAbility_desc",
+				"exported":false,
+				"icon":"$media:icon",
+				"label":"$string:MainAbility_label",
+				"name":"MainAbility",
+				"skills":[
+					{
+						"actions":[
+							"action.system.home"
+						],
+						"entities":[
+							"entity.system.home"
+						]
+					}
+				],
+				"startWindowBackground":"$color:start_window_background",
+				"startWindowIcon":"$media:icon",
+				"visible":false
+			}
+		],
+		"deliveryWithInstall":true,
+		"deviceTypes":[
+			"2in1",
+			"tablet",
+			"default"
+		],
+		"installationFree":false,
+		"mainElement":"MainAbility",
+		"name":"entry",
+		"pages":"$profile:main_pages",
+		"type":"entry"
+	}
+}
