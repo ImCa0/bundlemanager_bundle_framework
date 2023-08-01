@@ -1,0 +1,104 @@
+diff --git a/interfaces/kits/js/app_control/js_app_control.cpp b/interfaces/kits/js/app_control/js_app_control.cpp
+index 78b673436..7f0be67d8 100644
+--- a/interfaces/kits/js/app_control/js_app_control.cpp
++++ b/interfaces/kits/js/app_control/js_app_control.cpp
+@@ -119,6 +119,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+@@ -212,6 +213,7 @@ void DeleteDisposedStatusComplete(napi_env env, napi_status, void *data)
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+diff --git a/interfaces/kits/js/bundle_manager/bundle_manager.cpp b/interfaces/kits/js/bundle_manager/bundle_manager.cpp
+index 988c56650..148a9c1b7 100644
+--- a/interfaces/kits/js/bundle_manager/bundle_manager.cpp
++++ b/interfaces/kits/js/bundle_manager/bundle_manager.cpp
+@@ -1334,6 +1334,7 @@ void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+@@ -1418,6 +1419,7 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+@@ -1690,6 +1692,7 @@ void CleanBundleCacheFilesComplete(napi_env env, napi_status status, void *data)
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+diff --git a/interfaces/kits/js/default_app/js_default_app.cpp b/interfaces/kits/js/default_app/js_default_app.cpp
+index e9504ab03..9cd82b81e 100644
+--- a/interfaces/kits/js/default_app/js_default_app.cpp
++++ b/interfaces/kits/js/default_app/js_default_app.cpp
+@@ -474,6 +474,7 @@ void SetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[ARGS_POS_ZERO]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[ARGS_POS_ZERO]));
+@@ -588,6 +589,7 @@ void ResetDefaultApplicationComplete(napi_env env, napi_status status, void *dat
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[ARGS_POS_ZERO]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[ARGS_POS_ZERO]));
+diff --git a/interfaces/kits/js/free_install/free_install.cpp b/interfaces/kits/js/free_install/free_install.cpp
+index 09fbc9b09..a6b589ee0 100644
+--- a/interfaces/kits/js/free_install/free_install.cpp
++++ b/interfaces/kits/js/free_install/free_install.cpp
+@@ -198,6 +198,7 @@ void SetHapModuleUpgradeFlagComplete(napi_env env, napi_status status, void *dat
+     }
+     if (asyncCallbackInfo->deferred) {
+         if (asyncCallbackInfo->err == SUCCESS) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+diff --git a/interfaces/kits/js/installer/installer.cpp b/interfaces/kits/js/installer/installer.cpp
+index 01d693f45..9890d9f06 100644
+--- a/interfaces/kits/js/installer/installer.cpp
++++ b/interfaces/kits/js/installer/installer.cpp
+@@ -840,6 +840,7 @@ void OperationCompleted(napi_env env, napi_status status, void *data)
+ 
+     if (callbackPtr->deferred) {
+         if (callbackPtr->installResult.resultCode == SUCCESS) {
++            napi_get_undefined(env, &result[FIRST_PARAM]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, callbackPtr->deferred, result[FIRST_PARAM]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, callbackPtr->deferred, result[FIRST_PARAM]));
+diff --git a/interfaces/kits/js/overlay/js_app_overlay.cpp b/interfaces/kits/js/overlay/js_app_overlay.cpp
+index 85b163aa6..0feabaeb9 100644
+--- a/interfaces/kits/js/overlay/js_app_overlay.cpp
++++ b/interfaces/kits/js/overlay/js_app_overlay.cpp
+@@ -107,6 +107,7 @@ void SetOverlayEnabledComplete(napi_env env, napi_status status, void *data)
+     }
+     if (overlayCallbackInfo->deferred) {
+         if (overlayCallbackInfo->err == NO_ERROR) {
++            napi_get_undefined(env, &result[0]);
+             NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, overlayCallbackInfo->deferred, result[0]));
+         } else {
+             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, overlayCallbackInfo->deferred, result[0]));
