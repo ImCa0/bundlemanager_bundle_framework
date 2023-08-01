@@ -124,7 +124,7 @@ public:
     virtual ErrCode StreamInstall(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) override;
     bool UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
-        const sptr<IStatusReceiver> &statusReceiver);
+        const sptr<IStatusReceiver> &statusReceiver) override;
 
 private:
     /**
