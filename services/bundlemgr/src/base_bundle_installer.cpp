@@ -873,6 +873,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 
     // check MDM self update
     result = CheckMDMUpdateBundleForSelf(installParam, newInfos);
+    CHECK_RESULT(result, "update MDM app failed %{public}d");
+
     auto &mtx = dataMgr_->GetBundleMutex(bundleName_);
     std::lock_guard lock {mtx};
 
@@ -2840,7 +2842,8 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
     }
     if (!OHOS::system::GetBoolParameter("const.bms.allowenterprisebundle", false)) {
         APP_LOGE("not enterprise device");
-        return ERR_OK;
+        //TODO: new error code
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     std::string bundleName;
     auto uid = IPCSkeleton::GetCallingUid();
@@ -2853,9 +2856,10 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
         APP_LOGE("GetNameForUid failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
+    APP_LOGI("bundleName is %{public}s", bundleName.c_str());
     for (const auto &info : newInfos) {
         if (bundleName != info.second.GetBundleName()) {
-            APP_LOGE("bundleName not same");
+            APP_LOGE("bundleName %{public}s not same", info.second.GetBundleName().c_str());
             return ERR_APPEXECFWK_INSTALL_BUNDLENAME_NOT_SAME;
         }
     }
