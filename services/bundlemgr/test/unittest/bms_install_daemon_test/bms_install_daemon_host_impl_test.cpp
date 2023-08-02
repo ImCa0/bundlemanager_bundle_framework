@@ -16,10 +16,10 @@
 #include <gtest/gtest.h>
 #include <vector>
 
-#include "ipc/file_stat.h"
+#include "file_stat.h"
 #include "installd/installd_host_impl.h"
 #include "installd/installd_operator.h"
-#include "ipc/installd_proxy.h"
+#include "installd_proxy.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;

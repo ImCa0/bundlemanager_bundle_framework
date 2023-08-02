@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ipc/create_dir_param.h"
+#include "create_dir_param.h"
 
 #include "parcel_macro.h"
 #include "string_ex.h"

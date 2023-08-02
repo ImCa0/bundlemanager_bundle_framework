@@ -17,7 +17,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include "ipc/installd_host.h"
+#include "installd_host.h"
 #include "bundle_mgr_service.h"
 #include "message_parcel.h"
 #include "securec.h"

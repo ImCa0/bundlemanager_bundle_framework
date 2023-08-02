@@ -22,7 +22,7 @@
 #include "event_handler.h"
 #include "event_runner.h"
 #include "iremote_stub.h"
-#include "ipc/installd_interface.h"
+#include "installd_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {

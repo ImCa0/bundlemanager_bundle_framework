@@ -14,25 +14,15 @@
 import("../../appexecfwk.gni")
 
 install_daemon_sources = [
-  "${services_path}/bundlemgr/src/aot/aot_args.cpp",
   "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
   "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
-  "${services_path}/bundlemgr/src/installd/installd_load_callback.cpp",
   "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
   "${services_path}/bundlemgr/src/installd/installd_permission_mgr.cpp",
   "${services_path}/bundlemgr/src/installd/installd_service.cpp",
-  "${services_path}/bundlemgr/src/installd_client.cpp",
-  "${services_path}/bundlemgr/src/installd_death_recipient.cpp",
-  "${services_path}/bundlemgr/src/ipc/create_dir_param.cpp",
-  "${services_path}/bundlemgr/src/ipc/extract_param.cpp",
-  "${services_path}/bundlemgr/src/ipc/file_stat.cpp",
-  "${services_path}/bundlemgr/src/ipc/installd_host.cpp",
-  "${services_path}/bundlemgr/src/ipc/installd_proxy.cpp",
 ]
 
 bundle_install_sources = [
   "${services_path}/bundlemgr/src/ability_manager_helper.cpp",
-  "${services_path}/bundlemgr/src/aot/aot_args.cpp",
   "${services_path}/bundlemgr/src/aot/aot_handler.cpp",
   "${services_path}/bundlemgr/src/base_bundle_installer.cpp",
   "${services_path}/bundlemgr/src/bundle_exception_handler.cpp",
@@ -47,14 +37,6 @@ bundle_install_sources = [
   "${services_path}/bundlemgr/src/event_report.cpp",
   "${services_path}/bundlemgr/src/inner_bundle_info.cpp",
   "${services_path}/bundlemgr/src/inner_bundle_user_info.cpp",
-  "${services_path}/bundlemgr/src/installd/installd_load_callback.cpp",
-  "${services_path}/bundlemgr/src/installd_client.cpp",
-  "${services_path}/bundlemgr/src/installd_death_recipient.cpp",
-  "${services_path}/bundlemgr/src/ipc/create_dir_param.cpp",
-  "${services_path}/bundlemgr/src/ipc/extract_param.cpp",
-  "${services_path}/bundlemgr/src/ipc/file_stat.cpp",
-  "${services_path}/bundlemgr/src/ipc/installd_host.cpp",
-  "${services_path}/bundlemgr/src/ipc/installd_proxy.cpp",
   "${services_path}/bundlemgr/src/pre_install_bundle_info.cpp",
   "${services_path}/bundlemgr/src/sandbox_app/bundle_sandbox_app_helper.cpp",
   "${services_path}/bundlemgr/src/shared/inner_shared_bundle_installer.cpp",
@@ -136,6 +118,7 @@ quick_fix +=
     [ "${services_path}/bundlemgr/src/quick_fix/quick_fix_manager_rdb.cpp" ]
 
 bundle_install_deps = [
+  "${installd_client_path}:installd_client",
   "${services_path}/bundlemgr:bundle_parser",
   "${services_path}/bundlemgr:parser_common",
 ]

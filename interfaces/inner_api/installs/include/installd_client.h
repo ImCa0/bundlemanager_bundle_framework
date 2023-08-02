@@ -25,7 +25,7 @@
 #include "singleton.h"
 
 #include "appexecfwk_errors.h"
-#include "ipc/installd_interface.h"
+#include "installd_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {

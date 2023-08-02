@@ -16,7 +16,7 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_INSTALLD_HOST_IMPL_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_INSTALLD_HOST_IMPL_H
 
-#include "ipc/installd_host.h"
+#include "installd_host.h"
 #include "installd/installd_operator.h"
 
 namespace OHOS {

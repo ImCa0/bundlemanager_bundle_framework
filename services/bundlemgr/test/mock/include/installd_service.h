@@ -19,7 +19,7 @@
 #include <memory>
 
 #include "installd/installd_host_impl.h"
-#include "ipc/installd_host.h"
+#include "installd_host.h"
 #include "system_ability.h"
 
 namespace OHOS {

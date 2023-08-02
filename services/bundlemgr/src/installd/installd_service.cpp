@@ -25,7 +25,6 @@
 #include "bundle_constants.h"
 #include "installd/installd_operator.h"
 #include "system_ability_definition.h"
-#include "system_ability_helper.h"
 
 using namespace std::chrono_literals;
 
@@ -114,7 +113,6 @@ void InstalldService::Stop()
     }
     // remove installd service from system ability manager.
     // since we can't handle the fail case, just ignore the result.
-    SystemAbilityHelper::UnloadSystemAbility(INSTALLD_SERVICE_ID);
     isReady_ = false;
     APP_LOGI("installd service stop successfully");
 }

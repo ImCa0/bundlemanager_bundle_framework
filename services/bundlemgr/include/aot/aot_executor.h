@@ -18,7 +18,7 @@
 
 #include <mutex>
 
-#include "aot/aot_args.h"
+#include "aot_args.h"
 #include "appexecfwk_errors.h"
 #include "nocopyable.h"
 

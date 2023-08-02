@@ -33,7 +33,6 @@ config("appexecfwk_core_config") {
 }
 
 ohos_shared_library("appexecfwk_core") {
-  include_dirs = [ "${services_path}/bundlemgr/include" ]
   sources = [
     "src/bundlemgr/bundle_event_callback_host.cpp",
     "src/bundlemgr/bundle_event_callback_proxy.cpp",
@@ -72,7 +71,7 @@ ohos_shared_library("appexecfwk_core") {
   deps = [
     "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
-    "${services_path}/bundlemgr:installs",
+    "${installd_client_path}:installd_client",
   ]
 
   external_deps = [
