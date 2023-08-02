@@ -1,0 +1,91 @@
+{
+	"app":{
+		"bundleName":"com.example.bmsgrantpermission",
+		"vendor":"example",
+		"version":{
+			"code":1000000,
+			"name":"1.0.0"
+		}
+	},
+	"deviceConfig":{
+		
+	},
+	"module":{
+		"package":"com.example.bmsgrantpermission_test",
+		"name":".entry_test",
+		"mainAbility":".TestAbility",
+		"deviceType":[
+			"tablet",
+			"default"
+		],
+		"reqPermissions":[
+			{
+				"name":"ohos.permission.READ_CALENDAR",
+				"reason":"use ohos.permission.READ_CALENDAR"
+			},
+			{
+				"name":"ohos.permission.USE_BLUETOOTH",
+				"reason":"use ohos.permission.USE_BLUETOOTH"
+			},
+			{
+				"name":"ohos.permission.ANSWER_CALL",
+				"reason":"use ohos.permission.ANSWER_CALL"
+			},
+			{
+				"name":"ohos.permission.GET_TELEPHONY_STATE",
+				"reason":"use ohos.permission.GET_TELEPHONY_STATE"
+			},
+			{
+				"name":"ohos.permission.POWER_MANAGER",
+				"reason":"use ohos.permission.POWER_MANAGER"
+			}
+		],
+		"testRunner":{
+			"name":"OpenHarmonyTestRunner",
+			"srcPath":"TestRunner"
+		},
+		"distro":{
+			"deliveryWithInstall":true,
+			"installationFree":false,
+			"moduleName":"entry_test",
+			"moduleType":"feature"
+		},
+		"abilities":[
+			{
+				"description":"description",
+				"formsEnabled":false,
+				"icon":"$media:icon",
+				"label":"Test_label",
+				"launchType":"standard",
+				"name":".TestAbility",
+				"orientation":"unspecified",
+				"skills":[
+					{
+						"actions":[
+							"action.system.home"
+						],
+						"entities":[
+							"entity.system.home"
+						]
+					}
+				],
+				"srcLanguage":"js",
+				"srcPath":"TestAbility",
+				"type":"page",
+				"visible":true
+			}
+		],
+		"js":[
+			{
+				"name":".TestAbility",
+				"pages":[
+					"pages/index/index"
+				],
+				"window":{
+					"autoDesignWidth":false,
+					"designWidth":720
+				}
+			}
+		]
+	}
+}
