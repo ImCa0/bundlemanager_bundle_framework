@@ -254,9 +254,10 @@ bool BundlePermissionMgr::GetNewPermissionDefList(Security::AccessToken::AccessT
         return false;
     }
     for (const auto &perm : permissionDef) {
-        if (std::find_if(newPermissionDef.begin(), newPermissionDef.end(), [&perm](const auto &newPerm) {
+        auto iter = std::find_if(newPermissionDef.begin(), newPermissionDef.end(), [&perm](const auto &newPerm) {
             return newPerm.permissionName == perm.permissionName;
-            }) == newPermissionDef.end()) {
+        }
+        if (iter == newPermissionDef.end()) {
             APP_LOGD("BundlePermissionMgr::GetNewPermissionDefList add define permission %{public}s",
                      perm.permissionName.c_str());
             newPermissionDef.emplace_back(perm);
@@ -285,9 +286,10 @@ bool BundlePermissionMgr::GetNewPermissionStateFull(Security::AccessToken::Acces
     }
 
     for (const auto &perm : permissionState) {
-        if (std::find_if(newPermissionState.begin(), newPermissionState.end(), [&perm](const auto &newPerm) {
+        auto iter = std::find_if(newPermissionState.begin(), newPermissionState.end(), [&perm](const auto &newPerm) {
             return newPerm.permissionName == perm.permissionName;
-            }) == newPermissionState.end()) {
+        }
+        if (iter == newPermissionState.end()) {
             APP_LOGD("BundlePermissionMgr::GetNewPermissionStateFull add request permission %{public}s",
                      perm.permissionName.c_str());
             newPermissionState.emplace_back(perm);
