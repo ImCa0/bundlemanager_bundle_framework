@@ -198,7 +198,7 @@ void BundleMgrService::InitFreeInstall()
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     if (agingMgr_ == nullptr) {
         APP_LOGI("Create aging manager");
-        agingMgr_ = std::make_shared<BundleAgingMgr>();
+        agingMgr_ = std::make_shared<BundleAgingMgrHelper>();
         agingMgr_->InitAgingtTimer();
     }
     if (connectAbilityMgr_ == nullptr) {
@@ -297,7 +297,7 @@ const std::shared_ptr<BundleDataMgr> BundleMgrService::GetDataMgr() const
 }
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-const std::shared_ptr<BundleAgingMgr> BundleMgrService::GetAgingMgr() const
+const std::shared_ptr<BundleAgingMgrHelper> BundleMgrService::GetAgingMgr() const
 {
     return agingMgr_;
 }
