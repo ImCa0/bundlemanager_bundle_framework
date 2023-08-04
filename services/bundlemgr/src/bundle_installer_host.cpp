@@ -668,7 +668,7 @@ bool BundleInstallerHost::UpdateBundleForSelf(const std::vector<std::string> &bu
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, "");
         return false;
     }
-
+    installParam.callinguid = IPCSkeleton::GetCallingUid();
     manager_->CreateInstallTask(bundleFilePaths, installParam, statusReceiver);
     return true;
 }

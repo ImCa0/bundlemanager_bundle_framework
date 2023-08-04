@@ -2846,12 +2846,11 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     std::string bundleName;
-    auto uid = IPCSkeleton::GetCallingUid();
     if (dataMgr_ == nullptr) {
         APP_LOGE("dataMgr is nullptr");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
-    bool ret = dataMgr_->GetNameForUid(uid, bundleName);
+    bool ret = dataMgr_->GetNameForUid(installParam.callinguid, bundleName);
     if (!ret) {
         APP_LOGE("GetNameForUid failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;

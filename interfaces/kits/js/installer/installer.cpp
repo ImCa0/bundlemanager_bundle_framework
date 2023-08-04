@@ -1127,7 +1127,7 @@ napi_value UpdateBundleForSelf(napi_env env, napi_callback_info info)
     APP_LOGD("UpdateBundleForSelf called");
     // obtain arguments of install interface
     NapiArg args(env, info);
-    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
         APP_LOGE("init param failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
@@ -1140,7 +1140,7 @@ napi_value UpdateBundleForSelf(napi_env env, napi_callback_info info)
         return nullptr;
     }
     std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr = std::make_unique<AsyncInstallCallbackInfo>(env);
-    callbackPtr->option = InstallOption::UPDATE_BUNDLE_FOR_SELF;
+    callbackPtr->option = InstallOption::INSTALL;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, args[i], &valueType);
@@ -1155,17 +1155,30 @@ napi_value UpdateBundleForSelf(napi_env env, napi_callback_info info)
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
                 break;
             }
+            if (valueType == napi_object && !ParseInstallParam(env, args[i], callbackPtr->installParam)) {
+                APP_LOGE("Parse installParam failed");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_TWO) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+                break;
+            }
         } else {
             APP_LOGE("param check error");
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
             return nullptr;
         }
     }
-    callbackPtr->installParam.isSelfUpdate = true;
-    if (callbackPtr->hapFiles.empty()) {
+    if (!CheckInstallParam(env, callbackPtr->installParam)) {
+        return nullptr;
+    }
+    if (callbackPtr->hapFiles.empty() && !callbackPtr->installParam.verifyCodeParams.empty()) {
         BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
         return nullptr;
     }
+    callbackPtr->installParam.isSelfUpdate = true;
     auto promise = CommonFunc::AsyncCallNativeMethod(env, callbackPtr.get(), RESOURCE_NAME_OF_INSTALL, InstallExecuter,
         OperationCompleted);
     callbackPtr.release();
