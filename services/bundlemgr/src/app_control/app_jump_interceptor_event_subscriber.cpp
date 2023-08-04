@@ -16,15 +16,14 @@
 #include "app_jump_interceptor_event_subscriber.h"
 #include "app_jump_interceptor_manager_rdb.h"
 #include "app_log_wrapper.h"
+#include "bundle_memory_guard.h"
+#include "ffrt.h"
 #include "want.h"
-
 namespace OHOS {
 namespace AppExecFwk {
 const std::string WANT_PARAM_USER_ID = "userId";
 AppJumpInterceptorEventSubscriber::AppJumpInterceptorEventSubscriber(
-    const EventFwk::CommonEventSubscribeInfo &subscribeInfo,
     const std::shared_ptr<IAppJumpInterceptorlManagerDb> &appJumpDb)
-    : EventFwk::CommonEventSubscriber(subscribeInfo)
 {
     appJumpDb_ = appJumpDb;
 }
@@ -33,15 +32,15 @@ AppJumpInterceptorEventSubscriber::~AppJumpInterceptorEventSubscriber()
 {
 }
 
-void AppJumpInterceptorEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData &eventData)
+void AppJumpInterceptorEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData eventData)
 {
     const AAFwk::Want& want = eventData.GetWant();
     std::string action = want.GetAction();
     std::string bundleName = want.GetElement().GetBundleName();
     int32_t userId = want.GetIntParam(WANT_PARAM_USER_ID, -1);
     std::shared_ptr<IAppJumpInterceptorlManagerDb> db = appJumpDb_;
-    if (action.empty() || eventHandler_ == nullptr || userId < 0 || db == nullptr) {
-        APP_LOGE("%{public}s failed, empty action: %{public}s, or invalid event handler, userId:%d",
+    if (action.empty() || userId < 0 || db == nullptr) {
+        APP_LOGE("%{public}s failed, empty action: %{public}s, userId:%d",
             __func__, action.c_str(), userId);
         return;
     }
@@ -53,8 +52,13 @@ void AppJumpInterceptorEventSubscriber::OnReceiveEvent(const EventFwk::CommonEve
     APP_LOGI("%{public}s, action:%{public}s.", __func__, action.c_str());
     std::weak_ptr<AppJumpInterceptorEventSubscriber> weakThis = shared_from_this();
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED) {
+        APP_LOGI("bundle remove, bundleName: %{public}s", bundleName.c_str());
         auto task = [weakThis, bundleName, db, userId]() {
-            APP_LOGI("bundle remove, bundleName: %{public}s", bundleName.c_str());
+            BundleMemoryGuard memoryGuard;
+            if (db == nullptr) {
+                APP_LOGE("Get invalid db");
+                return;
+            }
             std::shared_ptr<AppJumpInterceptorEventSubscriber> sharedThis = weakThis.lock();
             if (sharedThis) {
                 APP_LOGI("start delete rule bundleName: %{public}s, userId:%d", bundleName.c_str(), userId);
@@ -62,7 +66,7 @@ void AppJumpInterceptorEventSubscriber::OnReceiveEvent(const EventFwk::CommonEve
                 db->DeleteRuleByTargetBundleName(bundleName, userId);
             }
         };
-        eventHandler_->PostTask(task);
+        ffrt::submit(task);
     } else {
         APP_LOGW("%{public}s warnning, invalid action.", __func__);
     }

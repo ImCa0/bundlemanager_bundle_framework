@@ -26,6 +26,7 @@ if (vendor_config_exist) {
 }
 
 bundle_framework_path = "//foundation/bundlemanager/bundle_framework"
+ecological_rule_mgr_path = "//foundation/bundlemanager/ecological_rule_mgr/interfaces/innerkits/include"
 common_path = "${bundle_framework_path}/common"
 services_path = "${bundle_framework_path}/services"
 kits_path = "${bundle_framework_path}/interfaces/kits"
@@ -33,8 +34,11 @@ inner_api_path = "${bundle_framework_path}/interfaces/inner_api"
 tools_path = "${bundle_framework_path}/tools"
 base_path = "${bundle_framework_path}/interfaces/inner_api/appexecfwk_base"
 core_path = "${bundle_framework_path}/interfaces/inner_api/appexecfwk_core"
+extension_path =
+    "${bundle_framework_path}/interfaces/inner_api/bundlemgr_extension"
 
 declare_args() {
+  bundle_framework_power_mgr_enable = true
   bundle_framework_graphics = true
   bundle_framework_free_install = true
   bundle_framework_default_app = true
@@ -52,7 +56,12 @@ declare_args() {
   global_i18n_enable = true
   hicollie_enable = true
   hisysevent_enable = true
+  storage_service_enable = true
   use_pre_bundle_profile = true
+  window_enable = true
+  dlp_permission_enable = true
+  code_signature_enable = true
+  ecologic_rule_mgr_enabled = true
 
   if (defined(global_parts_info) &&
       !defined(global_parts_info.ability_ability_runtime)) {
@@ -86,7 +95,7 @@ declare_args() {
   }
 
   if (defined(global_parts_info) &&
-      !defined(global_parts_info.hiviewdfx_hicollie_native)) {
+      !defined(global_parts_info.hiviewdfx_hicollie)) {
     hicollie_enable = false
   }
 
@@ -99,11 +108,45 @@ declare_args() {
   }
 
   if (defined(global_parts_info) &&
+      (!defined(global_parts_info.powermgr_power_manager) ||
+       !defined(global_parts_info.powermgr_battery_manager) ||
+       !defined(global_parts_info.powermgr_display_manager))) {
+    bundle_framework_power_mgr_enable = false
+  }
+
+  if (defined(global_parts_info) &&
       !defined(global_parts_info.hiviewdfx_hisysevent_native)) {
     hisysevent_enable = false
   }
+
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.window_window_manager)) {
+    window_enable = false
+  }
+
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.filemanagement_storage_service)) {
+    storage_service_enable = false
+  }
+
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.security_dlp_permission_service)) {
+    dlp_permission_enable = false
+  }
+
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.security_code_signature)) {
+    code_signature_enable = false
+  }
+
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.bundlemanager_ecological_rule_mgr)) {
+    ecologic_rule_mgr_enabled = false
+  }
 }
 
+print("bundle_framework_power_mgr_enable = " +
+      "$bundle_framework_power_mgr_enable")
 print("bundle_framework_graphics = " + "$bundle_framework_graphics")
 print("bundle_framework_free_install = " + "$bundle_framework_free_install")
 print("bundle_framework_default_app = " + "$bundle_framework_default_app")

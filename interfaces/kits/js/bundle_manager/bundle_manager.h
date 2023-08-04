@@ -23,6 +23,9 @@
 #include "bundle_info.h"
 #include "bundle_mgr_interface.h"
 #include "clean_cache_callback.h"
+#include "common_event_manager.h"
+#include "common_event_subscriber.h"
+#include "common_event_support.h"
 #include "napi/native_api.h"
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
@@ -34,6 +37,12 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+class ClearCacheListener final : public EventFwk::CommonEventSubscriber {
+public:
+    explicit ClearCacheListener(const EventFwk::CommonEventSubscribeInfo &subscribeInfo);
+    virtual ~ClearCacheListener() = default;
+    void OnReceiveEvent(const EventFwk::CommonEventData &data) override;
+};
 struct GetBundleArchiveInfoCallbackInfo : public BaseCallbackInfo {
     explicit GetBundleArchiveInfoCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
 
@@ -64,6 +73,7 @@ struct ExtensionCallbackInfo : public BaseCallbackInfo {
     int32_t extensionAbilityType = static_cast<int32_t>(ExtensionAbilityType::UNSPECIFIED);
     int32_t flags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
+    bool isSavedInCache = false;
     std::vector<ExtensionAbilityInfo> extensionInfos;
 };
 
@@ -231,6 +241,9 @@ napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info);
 napi_value GetAllSharedBundleInfo(napi_env env, napi_callback_info info);
 napi_value GetSharedBundleInfo(napi_env env, napi_callback_info info);
 napi_value GetAppProvisionInfo(napi_env env, napi_callback_info info);
+napi_value GetSpecifiedDistributionType(napi_env env, napi_callback_info info);
+napi_value GetAdditionalInfo(napi_env env, napi_callback_info info);
+napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);
@@ -244,6 +257,7 @@ void CreateSupportWindowModesObject(napi_env env, napi_value value);
 void CreateModuleTypeObject(napi_env env, napi_value value);
 void CreateBundleTypeObject(napi_env env, napi_value value);
 void CreateCompatiblePolicyObject(napi_env env, napi_value value);
+void RegisterClearCacheListener();
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // BUNDLE_FRAMEWORK_INTERFACES_KITS_JS_BUNDLE_MANAGER_BUNDLE_MANAGER_H

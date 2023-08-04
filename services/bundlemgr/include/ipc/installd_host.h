@@ -16,10 +16,12 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_IPC_INSTALLD_HOST_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_IPC_INSTALLD_HOST_H
 
+#include <mutex>
 #include <string>
 
+#include "event_handler.h"
+#include "event_runner.h"
 #include "iremote_stub.h"
-
 #include "ipc/installd_interface.h"
 
 namespace OHOS {
@@ -54,6 +56,8 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleExtractFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleExecuteAOT(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the RenameModuleDir function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
@@ -107,7 +111,7 @@ private:
     /**
      * @brief Init private hash map funcMap_.
      */
-    void init();
+    void Init();
     /**
      * @brief Handles the set dir apl function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
@@ -140,14 +144,31 @@ private:
 
     bool HandleIsExistDir(MessageParcel &data, MessageParcel &reply);
 
+    bool HandleIsExistFile(MessageParcel &data, MessageParcel &reply);
+
     bool HandleIsDirEmpty(MessageParcel &data, MessageParcel &reply);
 
     bool HandObtainQuickFixFileDir(MessageParcel &data, MessageParcel &reply);
 
     bool HandCopyFiles(MessageParcel &data, MessageParcel &reply);
 
+    bool HandGetNativeLibraryFileNames(MessageParcel &data, MessageParcel &reply);
+
+    bool HandVerifyCodeSignature(MessageParcel &data, MessageParcel &reply);
+
+    bool HandMoveFiles(MessageParcel &data, MessageParcel &reply);
+
+    void AddCloseInstalldTask();
+
+    void RemoveCloseInstalldTask();
+
+    void InitEventHandler();
+
     using InstalldFunc = bool (InstalldHost::*)(MessageParcel &, MessageParcel &);
     std::unordered_map<uint32_t, InstalldFunc> funcMap_;
+    std::mutex unloadTaskMutex_;
+    std::shared_ptr<EventHandler> handler_ = nullptr;
+    std::shared_ptr<EventRunner> runner_ = nullptr;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

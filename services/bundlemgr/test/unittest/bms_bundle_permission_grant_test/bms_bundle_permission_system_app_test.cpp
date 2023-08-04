@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,6 +20,7 @@
 #include <sstream>
 #include <string>
 
+#include "app_control_manager_host_impl.h"
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
@@ -46,6 +47,7 @@ const std::string ABILITY_NAME = "abilityName";
 const std::string MOUDLE_NAME = "moduleName";
 const std::string APPID = "appId";
 const std::string HAP_FILE_PATH = "/data/test/resource/bms/permission_bundle/";
+const std::string DEFAULT_APP_VIDEO = "VIDEO";
 const int32_t USERID = 100;
 const int32_t FLAGS = 0;
 const int32_t UID = 0;
@@ -66,9 +68,15 @@ public:
 private:
     std::shared_ptr<BundleMgrHostImpl> bundleMgrHostImpl_ = std::make_unique<BundleMgrHostImpl>();
     std::shared_ptr<BundleInstallerHost> bundleInstallerHost_ = std::make_unique<BundleInstallerHost>();
-    std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
-    std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
+    static std::shared_ptr<InstalldService> installdService_;
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
+
+std::shared_ptr<BundleMgrService> BmsBundlePermissionSyetemAppFalseTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
+
+std::shared_ptr<InstalldService> BmsBundlePermissionSyetemAppFalseTest::installdService_ =
+    std::make_shared<InstalldService>();
 
 BmsBundlePermissionSyetemAppFalseTest::BmsBundlePermissionSyetemAppFalseTest()
 {}
@@ -80,7 +88,9 @@ void BmsBundlePermissionSyetemAppFalseTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionSyetemAppFalseTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundlePermissionSyetemAppFalseTest::SetUp()
 {
@@ -505,6 +515,10 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_3100
     std::vector<ExtensionAbilityInfo> extensionInfos;
     ErrCode ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(want, FLAGS, USERID, extensionInfos);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+
+    ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(
+        want, ExtensionAbilityType::FORM, FLAGS, USERID, extensionInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 
 /**
@@ -625,7 +639,7 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_4000
     Want want;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, FLAGS, USERID, abilityInfos, extensionInfos);
+    bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, FLAGS, USERID, true, abilityInfos, extensionInfos);
     EXPECT_EQ(ret, true);
 }
 
@@ -864,5 +878,374 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_5700
     std::vector<AbilityInfo> abilityInfos;
     ErrCode testRet = bundleMgrHostImpl_->QueryLauncherAbilityInfos(want, USERID, abilityInfos);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_5800
+ * @tc.name: test AppControlManagerHostImpl
+ * @tc.desc: 1.SetDisposedStatus test
+ *           2.GetDisposedStatus test
+ *           3.DeleteDisposedStatus test
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_5800, Function | SmallTest | Level1)
+{
+    AppControlManagerHostImpl impl;
+    Want want;
+    ErrCode res = impl.SetDisposedStatus(APPID, want);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+
+    res = impl.GetDisposedStatus(APPID, want);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+
+    res = impl.DeleteDisposedStatus(APPID);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_5900
+ * @tc.name: test GetSpecifiedDistributionType
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_5900, Function | SmallTest | Level1)
+{
+    std::string specifiedDistributionType;
+    ErrCode ret = bundleMgrHostImpl_->GetSpecifiedDistributionType("", specifiedDistributionType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6000
+ * @tc.name: test GetAdditionalInfo
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6000, Function | SmallTest | Level1)
+{
+    std::string additionalInfo;
+    ErrCode ret = bundleMgrHostImpl_->GetAdditionalInfo("", additionalInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6100
+ * @tc.name: test Install of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Install false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6100, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Install(HAP_FILE_PATH, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6200
+ * @tc.name: test Install of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Install false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6200, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    std::vector<std::string> bundleFilePaths;
+    bundleFilePaths.push_back(HAP_FILE_PATH);
+    bool ret = bundleInstallerHost_->Install(bundleFilePaths, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6300
+ * @tc.name: test Recover of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Recover false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6300, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Recover(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6400
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6400, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6500
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6500, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(BUNDLE_NAME, "", installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6600
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6600, Function | SmallTest | Level0)
+{
+    UninstallParam uninstallParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(uninstallParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6700
+ * @tc.name: test InstallByBundleName of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. InstallByBundleName false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6700, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->InstallByBundleName(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6800
+ * @tc.name: test CreateStreamInstaller of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. CreateStreamInstaller false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6800, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    sptr<IBundleStreamInstaller> ret = bundleInstallerHost_->CreateStreamInstaller(installParam, statusReceiver);
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_6900
+ * @tc.name: test InstallSandboxApp of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. InstallSandboxApp false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_6900, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    int32_t dplType = 0;
+    int32_t appIndex = 1;
+    ErrCode ret = bundleInstallerHost_->InstallSandboxApp(BUNDLE_NAME, dplType, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    dplType = 1;
+    ret = bundleInstallerHost_->InstallSandboxApp("", dplType, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    dplType = 3;
+    ret = bundleInstallerHost_->InstallSandboxApp(BUNDLE_NAME, dplType, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+
+    ret = bundleInstallerHost_->InstallSandboxApp("", dplType, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7000
+ * @tc.name: test QueryAbilityInfosByUri
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7000, Function | SmallTest | Level1)
+{
+    std::vector<AbilityInfo> abilityInfos;
+    bool testRet = bundleMgrHostImpl_->QueryAbilityInfosByUri("", abilityInfos);
+    EXPECT_EQ(testRet, true);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7100
+ * @tc.name: test GetBundleArchiveInfo
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7100, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    bool ret = bundleMgrHostImpl_->GetBundleArchiveInfo(HAP_FILE_PATH, FLAGS, bundleInfo);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7200
+ * @tc.name: test GetBundleArchiveInfoBySandBoxPath
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7200, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    ErrCode ret = bundleMgrHostImpl_->GetBundleArchiveInfoBySandBoxPath(HAP_FILE_PATH, FLAGS, bundleInfo, false);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7300
+ * @tc.name: test CleanBundleDataFiles of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. CleanBundleDataFiles false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7300, Function | SmallTest | Level0)
+{
+    bool ret = bundleMgrHostImpl_->CleanBundleDataFiles(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7300
+ * @tc.name: test IsApplicationEnabled of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. IsApplicationEnabled false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7400, Function | SmallTest | Level0)
+{
+    bool isEnable = false;
+    ErrCode ret = bundleMgrHostImpl_->IsApplicationEnabled(BUNDLE_NAME, isEnable);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7500
+ * @tc.name: test IsAbilityEnabled of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. IsAbilityEnabled false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7500, Function | SmallTest | Level0)
+{
+    AbilityInfo abilityInfo;
+    bool isEnable = false;
+    ErrCode ret = bundleMgrHostImpl_->IsAbilityEnabled(abilityInfo, isEnable);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7600
+ * @tc.name: test GetBundleInstaller of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. GetBundleInstaller false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7600, Function | SmallTest | Level0)
+{
+    sptr<IBundleInstaller> ret = bundleMgrHostImpl_->GetBundleInstaller();
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7700
+ * @tc.name: test GetAbilityInfo of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. GetAbilityInfo false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7700, Function | SmallTest | Level0)
+{
+    AbilityInfo abilityInfo;
+    bool ret = bundleMgrHostImpl_->GetAbilityInfo(
+        BUNDLE_NAME, MOUDLE_NAME, ABILITY_NAME, abilityInfo);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7800
+ * @tc.name: test GetSharedBundleInfoBySelf of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. GetSharedBundleInfoBySelf false by no permission
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7800, Function | SmallTest | Level0)
+{
+    SharedBundleInfo sharedBundleInfo;
+    ErrCode ret = bundleMgrHostImpl_->GetSharedBundleInfoBySelf(BUNDLE_NAME, sharedBundleInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_7900
+ * @tc.name: test GetDefaultApplication
+ * @tc.desc: 1. GetDefaultApplication failed
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_7900, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    dataMgr->multiUserIdsSet_.insert(USERID);
+    ErrCode ret = DefaultAppMgr::GetInstance().GetDefaultApplication(
+        USERID, DEFAULT_APP_VIDEO, bundleInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_8000
+ * @tc.name: test SetDefaultApplication
+ * @tc.desc: 1. SetDefaultApplication failed
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_8000, Function | SmallTest | Level1)
+{
+    Element element;
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    dataMgr->multiUserIdsSet_.insert(USERID);
+    ErrCode ret = DefaultAppMgr::GetInstance().SetDefaultApplication(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundleSyetemAppFalseTest_8100
+ * @tc.name: test ResetDefaultApplication
+ * @tc.desc: 1. ResetDefaultApplication failed
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_8100, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    dataMgr->multiUserIdsSet_.insert(USERID);
+    ErrCode ret = DefaultAppMgr::GetInstance().ResetDefaultApplication(
+        USERID, DEFAULT_APP_VIDEO);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 } // OHOS

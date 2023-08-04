@@ -18,8 +18,9 @@
 
 #include <string>
 
-#include "iremote_proxy.h"
 #include "appexecfwk_errors.h"
+#include "bundle_framework_services_ipc_interface_code.h"
+#include "iremote_proxy.h"
 #include "ipc/installd_interface.h"
 
 namespace OHOS {
@@ -50,6 +51,8 @@ public:
      * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
      */
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
+
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) override;
     /**
      * @brief Rename the module directory from temporaily path to the real path through a proxy object.
      * @param oldPath Indicates the old path name.
@@ -122,7 +125,8 @@ public:
 
     virtual ErrCode MoveFile(const std::string &oldPath, const std::string &newPath) override;
 
-    virtual ErrCode CopyFile(const std::string &oldPath, const std::string &newPath) override;
+    virtual ErrCode CopyFile(const std::string &oldPath, const std::string &newPath,
+        const std::string &signatureFilePath = "") override;
 
     virtual ErrCode Mkdir(
         const std::string &dir, const int32_t mode, const int32_t uid, const int32_t gid) override;
@@ -137,14 +141,24 @@ public:
 
     virtual ErrCode IsExistDir(const std::string &dir, bool &isExist) override;
 
+    virtual ErrCode IsExistFile(const std::string &path, bool &isExist) override;
+
     virtual ErrCode IsDirEmpty(const std::string &dir, bool &isDirEmpty) override;
 
     virtual ErrCode ObtainQuickFixFileDir(const std::string &dir, std::vector<std::string> &dirVec) override;
 
     virtual ErrCode CopyFiles(const std::string &sourceDir, const std::string &destinationDir) override;
 
+    virtual ErrCode GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+        std::vector<std::string> &fileNames) override;
+
+    virtual ErrCode VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
+        const std::string &targetSoPath, const std::string &signatureFileDir) override;
+
+    virtual ErrCode MoveFiles(const std::string &srcDir, const std::string &desDir) override;
+
 private:
-    ErrCode TransactInstalldCmd(uint32_t code, MessageParcel &data, MessageParcel &reply,
+    ErrCode TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,
         MessageOption &option);
     static inline BrokerDelegator<InstalldProxy> delegator_;
 };

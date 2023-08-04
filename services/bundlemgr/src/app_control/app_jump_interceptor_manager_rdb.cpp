@@ -15,6 +15,7 @@
 
 #include "app_jump_interceptor_manager_rdb.h"
 #include "app_log_wrapper.h"
+#include "bundle_mgr_service.h"
 #include "bundle_util.h"
 #include "common_event_manager.h"
 #include "scope_guard.h"
@@ -23,7 +24,6 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
     const std::string APP_JUMP_INTERCEPTOR_RDB_TABLE_NAME = "app_jump_interceptor";
-    const std::string NAME_APP_JUMP_INTERCEPTOR_MANAGER_RDB = "AppJumpInterceptorManagerRdb";
 
     const int32_t CALLER_PKG_INDEX = 1;
     const int32_t TARGET_PKG_INDEX = 2;
@@ -49,27 +49,10 @@ AppJumpInterceptorManagerRdb::AppJumpInterceptorManagerRdb()
         + "USER_ID INTEGER, MODIFIED_TIME INTEGER);");
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
-    InitEventRunnerAndHandler();
 }
 
 AppJumpInterceptorManagerRdb::~AppJumpInterceptorManagerRdb()
 {
-}
-
-bool AppJumpInterceptorManagerRdb::InitEventRunnerAndHandler()
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    runner_ = EventRunner::Create(NAME_APP_JUMP_INTERCEPTOR_MANAGER_RDB);
-    if (runner_ == nullptr) {
-        APP_LOGE("%{public}s fail, Failed to init due to create runner error", __func__);
-        return false;
-    }
-    handler_ = std::make_shared<EventHandler>(runner_);
-    if (handler_ == nullptr) {
-        APP_LOGE("%{public}s fail, Failed to init due to create handler error", __func__);
-        return false;
-    }
-    return true;
 }
 
 bool AppJumpInterceptorManagerRdb::SubscribeCommonEvent()
@@ -78,13 +61,9 @@ bool AppJumpInterceptorManagerRdb::SubscribeCommonEvent()
         APP_LOGI("subscribeCommonEvent already subscribed.");
         return true;
     }
-    EventFwk::MatchingSkills matchingSkills;
-    matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED);
-    EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-
-    eventSubscriber_ = std::make_shared<AppJumpInterceptorEventSubscriber>(subscribeInfo, shared_from_this());
-    eventSubscriber_->SetEventHandler(handler_);
-    if (!EventFwk::CommonEventManager::SubscribeCommonEvent(eventSubscriber_)) {
+    eventSubscriber_ = new (std::nothrow) AppJumpInterceptorEventSubscriber(shared_from_this());
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr->RegisterBundleEventCallback(eventSubscriber_)) {
         APP_LOGE("subscribeCommonEvent subscribed failure.");
         return false;
     };
@@ -192,7 +171,7 @@ ErrCode AppJumpInterceptorManagerRdb::GetAppJumpControlRule(const std::string &c
         APP_LOGE("QueryData failed");
         return ERR_BUNDLE_MANAGER_APP_JUMP_INTERCEPTOR_INTERNAL_ERROR;
     }
-    ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
     int32_t count;
     int ret = absSharedResultSet->GetRowCount(count);
     if (ret != NativeRdb::E_OK) {

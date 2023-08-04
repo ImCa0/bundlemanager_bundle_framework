@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 #ifndef OHOS_FORM_FWK_MOCK_ECOLOGICAL_RULE_MANAGER_H
 #define OHOS_FORM_FWK_MOCK_ECOLOGICAL_RULE_MANAGER_H
 
@@ -26,6 +25,7 @@
 #include "iremote_stub.h"
 #include "want.h"
 
+#ifndef SUPPORT_ERMS
 namespace OHOS {
 namespace AppExecFwk {
 using Want = OHOS::AAFwk::Want;
@@ -116,17 +116,6 @@ class EcologicalRuleMgrService : public EcologicalRuleMgrStub {
 public:
     EcologicalRuleMgrService() {};
     virtual ~EcologicalRuleMgrService() override = default;
-
-    MOCK_METHOD3(QueryFreeInstallExperience, int32_t(const Want &want,
-        const ErmsParams::CallerInfo &callerInfo, ErmsParams::ExperienceRule &rule));
-    MOCK_METHOD5(EvaluateResolveInfos, int32_t(const Want &want, const ErmsParams::CallerInfo &callerInfo,
-        int32_t type, std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> extensionInfos));
-    MOCK_METHOD3(QueryStartExperience, int32_t(const Want &want,
-        const ErmsParams::CallerInfo &callerInfo, ErmsParams::ExperienceRule &rule));
-    MOCK_METHOD2(QueryPublishFormExperience, int32_t(const Want &want, ErmsParams::ExperienceRule &rule));
-    MOCK_METHOD3(IsSupportPublishForm, int32_t(const Want &want,
-        const ErmsParams::CallerInfo &callerInfo, ErmsParams::ExperienceRule &rule));
-    MOCK_METHOD0(QueryLastSyncTime, long());
 };
 
 class MockEcologicalRuleMgrService : public EcologicalRuleMgrService {
@@ -137,4 +126,6 @@ public:
 } // namespace AppExecFwk
 } // namespace OHOS
 
+#endif // SUPPORT_ERMS
 #endif // OHOS_FORM_FWK_MOCK_ECOLOGICAL_RULE_MANAGER_H
+

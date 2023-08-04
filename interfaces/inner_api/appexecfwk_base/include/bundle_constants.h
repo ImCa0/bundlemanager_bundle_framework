@@ -42,6 +42,7 @@ constexpr const char* CURRENT_DEVICE_ID = "PHONE-001";
 constexpr const char* BUNDLE_DATA_BASE_FILE = "/data/bundlemgr/bmsdb.json";
 constexpr const char* SYSTEM_APP_SCAN_PATH = "/system/app";
 constexpr const char* SYSTEM_RESOURCES_APP_PATH = "/system/app/ohos.global.systemres";
+constexpr const char* SYSTEM_RESOURCES_CAMERA_PATH = "/system/app/Camera";
 constexpr const char* SYSTEM_APP_INSTALL_PATH = "/data/app/el1/bundle";
 constexpr const char* THIRD_SYSTEM_APP_SCAN_PATH = "/system/vendor";
 constexpr const char* THIRD_SYSTEM_APP_INSTALL_PATH = "/data/app/el1/bundle";
@@ -66,8 +67,11 @@ constexpr const char* SHARE_FILE_PATH = "/data/service/el2/%/share/";
 constexpr const char* DISTRIBUTED_FILE_NON_ACCOUNT = "/data/service/el2/%/hmdfs/non_account/data/";
 constexpr const char* SANDBOX_DATA_PATH = "/data/storage/el2/base";
 constexpr const char* REAL_DATA_PATH = "/data/app/el2";
+constexpr const char* DATA_GROUP_PATH = "/group/";
 constexpr const char* STREAM_INSTALL_PATH = "stream_install";
+constexpr const char* SECURITY_STREAM_INSTALL_PATH = "security_stream_install";
 constexpr const char* QUICK_FIX_PATH = "quick_fix";
+constexpr const char* SECURITY_QUICK_FIX_PATH = "security_quick_fix";
 constexpr const char* DEVICE_TYPE_OF_DEFAULT = "default";
 constexpr const char* DEVICE_TYPE_OF_PHONE = "phone";
 constexpr const char* BUNDLE_ASAN_LOG_DIR = "/data/local/app-logs";
@@ -91,6 +95,7 @@ constexpr int SIGNATURE_NOT_MATCHED = 1;
 constexpr int SIGNATURE_UNKNOWN_BUNDLE = 2;
 constexpr int PERMISSION_GRANTED = 0;
 constexpr int PERMISSION_NOT_GRANTED = -1;
+constexpr int DEFAULT_STREAM_FD = -1;
 constexpr int DUMP_INDENT = 4;
 constexpr unsigned int INSTALLD_UMASK = 0000;
 constexpr int32_t INVALID_API_VERSION = -1;
@@ -98,6 +103,7 @@ constexpr int32_t API_VERSION_EIGHT = 8;
 constexpr int32_t API_VERSION_NINE = 9;
 constexpr int32_t ALL_VERSIONCODE = -1;
 constexpr int32_t INVALID_UDID = -1;
+constexpr int32_t DEFAULT_INSTALLERID = -1;
 
 // native so
 constexpr const char* ABI_DEFAULT = "default";
@@ -108,6 +114,7 @@ constexpr const char* ARM_EABI_V7A = "armeabi-v7a";
 constexpr const char* ARM64_V8A = "arm64-v8a";
 constexpr const char* X86 = "x86";
 constexpr const char* X86_64 = "x86_64";
+constexpr const char* ARM64 = "arm64";
 const std::string LIBS = "libs/";
 const std::string AN = "an/";
 const std::string AP = "ap/";
@@ -147,6 +154,7 @@ constexpr int32_t BASE_SYS_VEN_UID = 5000;
 constexpr int32_t MAX_SYS_VEN_UID = 5999;
 constexpr int32_t BASE_APP_UID = 10000;
 constexpr int32_t BASE_USER_RANGE = 200000;
+constexpr int32_t DATA_GROUP_UID_OFFSET = 100000;
 constexpr int32_t MAX_APP_UID = 65535;
 constexpr int32_t U_VALUE = 100000;
 constexpr int32_t DATABASE_DIR_GID = 3012;
@@ -154,9 +162,13 @@ constexpr int32_t DFS_GID = 1009;
 constexpr const char* PROFILE_KEY_UID_SIZE = "size";
 constexpr const char* PROFILE_KEY_UID_AND_GID = "uid_and_gid";
 constexpr const char* FOUNDATION_PROCESS_NAME = "foundation";
+// for render process
+constexpr int32_t START_UID_FOR_RENDER_PROCESS = 1000000;
+constexpr int32_t END_UID_FOR_RENDER_PROCESS = 1099999;
 
 // permissions
 constexpr const char* PERMISSION_INSTALL_BUNDLE = "ohos.permission.INSTALL_BUNDLE";
+constexpr const char* PERMISSION_INSTALL_ENTERPRISE_BUNDLE = "ohos.permission.INSTALL_ENTERPRISE_BUNDLE";
 constexpr const char* PERMISSION_GET_BUNDLE_INFO = "ohos.permission.GET_BUNDLE_INFO";
 constexpr const char* PERMISSION_GET_BUNDLE_INFO_PRIVILEGED = "ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
 constexpr const char* PERMISSION_CHANGE_ABILITY_ENABLED_STATE = "ohos.permission.CHANGE_ABILITY_ENABLED_STATE";
@@ -164,6 +176,8 @@ constexpr const char* PERMISSION_REMOVECACHEFILE = "ohos.permission.REMOVE_CACHE
 constexpr const char* PERMISSION_MANAGE_DISPOSED_APP_STATUS = "ohos.permission.MANAGE_DISPOSED_APP_STATUS";
 constexpr const char* PERMISSION_GET_DEFAULT_APPLICATION = "ohos.permission.GET_DEFAULT_APPLICATION";
 constexpr const char* PERMISSION_SET_DEFAULT_APPLICATION = "ohos.permission.SET_DEFAULT_APPLICATION";
+constexpr const char* PERMISSION_GET_INSTALLED_BUNDLE_LIST = "ohos.permission.GET_INSTALLED_BUNDLE_LIST";
+constexpr const char* PERMISSION_INSTALL_SELF_BUNDLE = "ohos.permission.INSTALL_SELF_BUNDLE";
 // install list permissions file
 constexpr const char* INSTALL_LIST_PERMISSIONS_FILE_PATH = "/system/etc/app/install_list_permissions.json";
 
@@ -195,7 +209,7 @@ constexpr uint8_t MAX_MODULE_ABILITIES_WRITEPERMISSION = 255;
 constexpr uint8_t MAX_MODULE_SHORTCUTID = 63;
 constexpr uint8_t MAX_MODULE_LABEL = 63;
 constexpr uint8_t MAX_JSON_ELEMENT_LENGTH = 255;
-constexpr uint16_t MAX_JSON_ARRAY_LENGTH = 512;
+constexpr uint16_t MAX_JSON_ARRAY_LENGTH = 5120;
 // max number of haps under one direction
 constexpr uint8_t MAX_HAP_NUMBER = 128;
 
@@ -234,7 +248,6 @@ constexpr int MAX_DEVICETYPE_SIZE = 50;
 // appFeature
 constexpr const char* HOS_NORMAL_APP = "hos_normal_app";
 constexpr const char* HOS_SYSTEM_APP = "hos_system_app";
-constexpr const char* OHOS_SYSTEM_APP = "ohos_system_app";
 
 // rdb
 constexpr const char* BUNDLE_RDB_NAME = "/bmsdb.db";
@@ -242,9 +255,11 @@ constexpr const char* BUNDLE_RDB_TABLE_NAME = "installed_bundle";
 constexpr const char* PRE_BUNDLE_RDB_TABLE_NAME = "preinstalled_bundle";
 constexpr const char* DEFAULT_APP_RDB_TABLE_NAME = "default_app";
 constexpr const char* QUICK_FIX_RDB_TABLE_NAME = "quick_fix";
+constexpr const char* SAND_BOX_RDB_TABLE_NAME = "sandbox";
 const int32_t BUNDLE_RDB_VERSION = 1;
 
 // ipc
+constexpr int32_t ASHMEM_THRESHOLD  = 200 * 1024; // 200K
 constexpr int32_t CAPACITY_SIZE = 1 * 1024 * 1000; // 1M
 constexpr int32_t MAX_CAPACITY_BUNDLES = 5 * 1024 * 1000; // 5M
 
@@ -292,7 +307,6 @@ constexpr const char* CHARACTER_OS_SYSCAP = "ossyscap";
 constexpr const char* CHARACTER_PRIVATE_SYSCAP = "privatesyscap";
 
 // thread pool
-constexpr int32_t MAX_TASK_NUMBER = 10;
 constexpr const char* RELATIVE_PATH = "../";
 
 // app detail ability
@@ -308,6 +322,29 @@ constexpr const char* PERMISSION_CHANGE_OVERLAY_ENABLED_STATE = "ohos.permission
 
 // replace want int ecological rule
 constexpr const char* PARAM_REPLACE_WANT = "ohos.extra.param.key.replace_want";
+
+constexpr const char* DATA_PROXY_URI_PREFIX = "datashareproxy://";
+constexpr int32_t DATA_PROXY_URI_PREFIX_LEN = 17;
+// ark compile mode
+constexpr const char* COMPILE_NONE = "none";
+constexpr const char* COMPILE_PARTIAL = "partial";
+constexpr const char* COMPILE_FULL = "full";
+// ark compile option parameter key
+constexpr const char* COMPILE_INSTALL_PARAM_KEY = "persist.bm.install.arkopt";
+constexpr const char* COMPILE_OTA_PARAM_KEY = "persist.bm.ota.arkopt";
+constexpr const char* COMPILE_IDLE_PARA_KEY = "persist.bm.idle.arkopt";
+
+constexpr const char* ARK_CACHE_PATH = "/data/local/ark-cache/";
+constexpr const char* ARK_PROFILE_PATH = "/data/local/ark-profile/";
+
+// code signature
+constexpr const char* CODE_SIGNATURE_FILE_SUFFIX = ".sig";
+constexpr const char* CODE_SIGNATURE_HAP = "Hap";
+constexpr const char* SIGNATURE_FILE_PATH = "signature_files";
+constexpr const char* SECURITY_SIGNATURE_FILE_PATH = "security_signature_files";
+
+//freeInstall action
+constexpr const char* FREE_INSTALL_ACTION = "ohos.want.action.hapFreeInstall";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -227,6 +227,8 @@ public:
     void TearDown();
     static void Install(
         const std::string &bundleFilePath, const InstallFlag installFlag, std::vector<std::string> &resvec);
+    static void Install(
+        const std::string &bundleFilePath, const InstallParam &installParam, std::vector<std::string> &resvec);
     static void Uninstall(const std::string &bundleName, std::vector<std::string> &resvec);
     static void HapUninstall(
         const std::string &bundleName, const std::string &modulePackage, std::vector<std::string> &resvec);
@@ -274,6 +276,21 @@ void ActsBmsKitSystemTest::Install(
     InstallParam installParam;
     installParam.installFlag = installFlag;
     installParam.userId = USERID;
+    sptr<StatusReceiverImpl> statusReceiver = (new (std::nothrow) StatusReceiverImpl());
+    EXPECT_NE(statusReceiver, nullptr);
+    installerProxy->Install(bundleFilePath, installParam, statusReceiver);
+    resvec.push_back(statusReceiver->GetResultMsg());
+}
+
+void ActsBmsKitSystemTest::Install(
+    const std::string &bundleFilePath, const InstallParam &installParam, std::vector<std::string> &resvec)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    if (!installerProxy) {
+        APP_LOGE("get bundle installer failed.");
+        resvec.push_back(ERROR_INSTALL_FAILED);
+        return;
+    }
     sptr<StatusReceiverImpl> statusReceiver = (new (std::nothrow) StatusReceiverImpl());
     EXPECT_NE(statusReceiver, nullptr);
     installerProxy->Install(bundleFilePath, installParam, statusReceiver);
@@ -459,10 +476,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0100, Function | MediumTest | Level
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     CommonTool commonTool;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     bool getInfoResult = bundleMgrProxy->GetBundleInfo(appName, 0, bundleInfo, USERID);
     EXPECT_TRUE(getInfoResult);
@@ -493,10 +508,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0200, Function | MediumTest | Level
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     bool getInfoResult =
         bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, USERID);
@@ -529,10 +542,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0300, Function | MediumTest | Level
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     bool getInfoResult =
         bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, USERID);
@@ -566,10 +577,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0500, Function | MediumTest | Level
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Failure[ERR_INSTALL_INVALID_HAP_NAME]");
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         BundleInfo bundleInfo;
         bool getInfoResult =
             bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo, USERID);
@@ -609,10 +618,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0600, Function | MediumTest | Level
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         appName = BASE_BUNDLE_NAME + "e";
         BundleInfo bundleInfo;
         bool getInfoResult = bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
@@ -647,10 +654,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0600, Function | MediumTest | Level
 HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0800, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     BundleInfo bundleInfo;
     bool getInfoResult = bundleMgrProxy->GetBundleInfo("", BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
@@ -667,10 +671,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0800, Function | MediumTest | Level
 HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_0900, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     BundleInfo bundleInfo;
     int32_t flags = 1;
@@ -696,10 +697,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0010, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9("",
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfo, USERID);
@@ -730,10 +729,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0011, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfo, 99);
@@ -764,10 +761,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0012, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfo, USERID);
@@ -799,10 +794,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0013, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION), bundleInfo, USERID);
@@ -835,10 +828,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0014, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE), bundleInfo, USERID);
@@ -871,10 +862,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0015, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
@@ -909,10 +898,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0016, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
@@ -947,10 +934,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0017, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION), bundleInfo, USERID);
@@ -983,10 +968,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0018, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION) |
@@ -1021,10 +1004,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0019, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
@@ -1058,10 +1039,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0020, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
@@ -1096,10 +1075,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0021, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
@@ -1134,10 +1111,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0022, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto setResult = bundleMgrProxy->SetApplicationEnabled(appName, false, USERID);
     EXPECT_EQ(setResult, ERR_OK);
@@ -1173,10 +1148,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0023, Function | MediumTest | Lev
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     auto getInfoResult = bundleMgrProxy->GetBundleInfoV9(appName,
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO), bundleInfo, USERID);
@@ -1213,10 +1186,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfos_0100, Function | MediumTest | Leve
             EXPECT_EQ(installResult, "Success") << "install fail!";
         }
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::vector<BundleInfo> bundleInfos;
         bool getInfoResult = bundleMgrProxy->GetBundleInfos(0, bundleInfos, USERID);
         EXPECT_TRUE(getInfoResult);
@@ -1261,16 +1232,33 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfos_0200, Function | MediumTest | Leve
     std::cout << "START GetBundleInfos_0200" << std::endl;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::vector<BundleInfo> bundleInfos;
         bool getInfoResult = bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, USERID);
         EXPECT_TRUE(getInfoResult);
     }
     std::cout << "END GetBundleInfos_0200" << std::endl;
+}
+
+/**
+ * @tc.number: GetBundleInfos_0300
+ * @tc.name: test query bundleinfos
+ * @tc.desc: 1.under '/system/app/bms_bundle',there exist some hap
+ *           2.query all bundleinfos
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetBundleInfos_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START GetBundleInfos_0300" << std::endl;
+    for (int i = 1; i <= stLevel_.BMSLevel; i++) {
+        sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
+        std::vector<BundleInfo> bundleInfos;
+        bool getInfoResult = bundleMgrProxy->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, INVALIED_ID);
+        EXPECT_FALSE(getInfoResult);
+    }
+    std::cout << "END GetBundleInfos_0300" << std::endl;
 }
 
 /**
@@ -1283,10 +1271,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfos_0200, Function | MediumTest | Leve
 HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0100, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<BundleInfo> bundleInfos;
     auto getInfoResult = bundleMgrProxy->GetBundleInfosV9(
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfos, Constants::INVALID_USERID);
@@ -1313,10 +1299,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0200, Function | MediumTest | Le
         EXPECT_EQ(installResult, "Success") << "install fail!";
     }
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<BundleInfo> bundleInfos;
     auto getInfoResult = bundleMgrProxy->GetBundleInfosV9(
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfos, USERID);
@@ -1361,10 +1345,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0300, Function | MediumTest | Le
         EXPECT_EQ(installRes, "Success") << "install fail!";
     }
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::string bundleName = BASE_BUNDLE_NAME + std::to_string(1);
     auto setBundleRes = bundleMgrProxy->SetApplicationEnabled(bundleName, false, USERID);
     EXPECT_EQ(setBundleRes, ERR_OK);
@@ -1418,10 +1400,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0400, Function | MediumTest | Le
         EXPECT_EQ(installRes, "Success") << "install fail!";
     }
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::string bundleName = BASE_BUNDLE_NAME + std::to_string(1);
     auto setBundleRes = bundleMgrProxy->SetApplicationEnabled(bundleName, false, USERID);
     EXPECT_EQ(setBundleRes, ERR_OK);
@@ -1476,10 +1456,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0100, Function | MediumTest | 
         EXPECT_EQ(installResult, "Success") << "install fail!";
 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         ApplicationInfo appInfo;
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfo(appName, 0, USERID, appInfo);
@@ -1526,10 +1504,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0200, Function | MediumTest | 
         EXPECT_EQ(installResult, "Success") << "install fail!";
 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         ApplicationInfo appInfo;
         bool getInfoResult = bundleMgrProxy->GetApplicationInfo(
             appName, ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, USERID, appInfo);
@@ -1576,10 +1552,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0300, Function | MediumTest | 
         EXPECT_EQ(installResult, "Success") << "install fail!";
 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         ApplicationInfo appInfo;
         appName = BASE_BUNDLE_NAME + "e";
         bool getInfoResult =
@@ -1627,10 +1601,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0400, Function | MediumTest | 
         EXPECT_EQ(installResult, "Success") << "install fail!";
 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         ApplicationInfo appInfo;
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfo(appName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, appInfo);
@@ -1672,10 +1644,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0500, Function | MediumTest | 
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     ApplicationInfo appInfo;
     bool getInfoResult = bundleMgrProxy->GetApplicationInfo(
@@ -1718,10 +1687,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0600, Function | MediumTest | 
         EXPECT_EQ(uninstallResult, "Success");
 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         ApplicationInfo appInfo;
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfo(appName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, appInfo);
@@ -1763,10 +1730,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0700, Function | MediumTest | 
 
         ApplicationInfo appInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfo(appName, 0, USERID, appInfo);
         EXPECT_TRUE(getInfoResult);
@@ -1802,10 +1767,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfo_0800, Function | MediumTest | 
 {
     ApplicationInfo appInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool getInfoResult =
         bundleMgrProxy->GetApplicationInfo("", 0, USERID, appInfo);
     EXPECT_FALSE(getInfoResult);
@@ -1831,10 +1794,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0100, Function | MediumTest 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ApplicationInfo appInfo;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfoV9(
         appName, static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT), USERID, appInfo);
@@ -1869,10 +1830,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0200, Function | MediumTest 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ApplicationInfo appInfo;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfoV9(
         "", static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT), USERID, appInfo);
@@ -1896,10 +1855,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0200, Function | MediumTest 
 HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0300, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ApplicationInfo appInfo;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfoV9(
         "appName", static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT),
@@ -1927,10 +1884,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0400, Function | MediumTest 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ApplicationInfo appInfo;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfoV9(
         appName, static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION), USERID, appInfo);
@@ -1966,10 +1921,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfoV9_0500, Function | MediumTest 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ApplicationInfo appInfo;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfoV9(
         appName, static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA), USERID, appInfo);
@@ -1999,10 +1952,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfos_0100, Function | MediumTest |
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         CommonTool commonTool;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string installResult;
         for (int i = 6; i <= 8; i++) {
             std::vector<std::string> resvec;
@@ -2055,10 +2006,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfos_0200, Function | MediumTest |
     std::cout << "START GetApplicationInfos_0200" << std::endl;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::vector<ApplicationInfo> appInfos;
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfos(
@@ -2066,6 +2015,28 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfos_0200, Function | MediumTest |
         EXPECT_TRUE(getInfoResult);
     }
     std::cout << "END GetApplicationInfos_0200" << std::endl;
+}
+
+/**
+ * @tc.number: GetApplicationInfos_0300
+ * @tc.name: test query applicationinfos
+ * @tc.desc: 1.there are some system-app installed in system
+ *           2.query all appinfos
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfos_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfos_0300" << std::endl;
+    for (int i = 1; i <= stLevel_.BMSLevel; i++) {
+        sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
+        std::vector<ApplicationInfo> appInfos;
+        bool getInfoResult =
+            bundleMgrProxy->GetApplicationInfos(
+                ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION, INVALIED_ID, appInfos);
+        EXPECT_FALSE(getInfoResult);
+    }
+    std::cout << "END GetApplicationInfos_0300" << std::endl;
 }
 
 /**
@@ -2077,10 +2048,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0100, Function | MediumTest
 {
     std::cout << "START GetApplicationInfosV9_0100" << std::endl;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<ApplicationInfo> appInfos;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
         static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT),
@@ -2109,10 +2078,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0200, Function | MediumTest
         EXPECT_EQ(installResult, "Success") << "install fail!";
     }
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<ApplicationInfo> appInfos;
     auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
         static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT), USERID, appInfos);
@@ -2156,10 +2123,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0300, Function | MediumTest
         EXPECT_EQ(installResult, "Success") << "install fail!";
     }
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     for (int i = 1; i <= 3; i++) {
         std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
         auto setAppResult = bundleMgrProxy->SetApplicationEnabled(appName, false, USERID);
@@ -2205,10 +2170,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfo_0100, Function | MediumTest 
 
         BundleInfo bundleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getInfoResult =
             bundleMgrProxy->GetBundleArchiveInfo(hapFilePath, flag, bundleInfo);
         EXPECT_TRUE(getInfoResult);
@@ -2242,15 +2205,13 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfo_0200, Function | MediumTest 
     bool result = false;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         std::string appName = BASE_BUNDLE_NAME + "1";
 
         BundleInfo bundleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getInfoResult =
             bundleMgrProxy->GetBundleArchiveInfo(hapFilePath, BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo);
         EXPECT_TRUE(getInfoResult);
@@ -2294,10 +2255,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfo_0300, Function | MediumTest 
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         BundleInfo bundleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string hapFilePath = THIRD_BUNDLE_PATH + "tt.hap";
         bool getInfoResult =
             bundleMgrProxy->GetBundleArchiveInfo(hapFilePath, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
@@ -2331,10 +2290,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfo_0400, Function | MediumTest 
 
     BundleInfo bundleInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool getInfoResult =
         bundleMgrProxy->GetBundleArchiveInfo("", flag, bundleInfo);
     EXPECT_FALSE(getInfoResult);
@@ -2359,10 +2316,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfo_0500, Function | MediumTest 
 
         BundleInfo bundleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getInfoResult =
             bundleMgrProxy->GetBundleArchiveInfo(hapFilePath, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
         EXPECT_FALSE(getInfoResult);
@@ -2402,10 +2357,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0100, Function | MediumTest | 
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         int uid = bundleMgrProxy->GetUidByBundleName(bundleName, USERID);
         EXPECT_GE(uid, Constants::BASE_USER_RANGE);
         resvec.clear();
@@ -2448,10 +2401,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0200, Function | MediumTest | 
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         int userId = Constants::INVALID_USERID;
         int uid = bundleMgrProxy->GetUidByBundleName(bundleName, userId);
         EXPECT_EQ(uid, Constants::INVALID_USERID);
@@ -2496,10 +2447,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0300, Function | MediumTest | 
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleName = BASE_BUNDLE_NAME + "e";
         int uid = bundleMgrProxy->GetUidByBundleName(bundleName, userId);
         EXPECT_EQ(uid, Constants::INVALID_UID);
@@ -2540,10 +2489,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0400, Function | MediumTest | 
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     int uid = bundleMgrProxy->GetUidByBundleName(appName, USERID);
     EXPECT_GE(uid, Constants::BASE_USER_RANGE);
@@ -2566,10 +2512,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0500, Function | MediumTest | 
 {
     std::cout << "START GetUidByBundleName_0500" << std::endl;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::string bundleName = "";
     int uid = bundleMgrProxy->GetUidByBundleName(bundleName, USERID);
     EXPECT_EQ(uid, Constants::INVALID_UID);
@@ -2597,10 +2541,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleNameForUid_0100, Function | MediumTest |
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         BundleInfo bundleInfo;
         bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
         int uid = bundleInfo.uid;
@@ -2642,10 +2584,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleNameForUid_0200, Function | MediumTest |
     std::string appName = BASE_BUNDLE_NAME + "1";
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     BundleInfo bundleInfo;
     bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
@@ -2676,10 +2615,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleNameForUid_0300, Function | MediumTest |
     bool result = false;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         int uid = Constants::INVALID_UID;
         std::string bundleName;
         bool getInfoResult = bundleMgrProxy->GetBundleNameForUid(uid, bundleName);
@@ -2720,10 +2657,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0100, Function | MediumTest | Level1)
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string appType = bundleMgrProxy->GetAppType(appName);
         EXPECT_EQ(appType, Constants::EMPTY_STRING);
         resvec.clear();
@@ -2759,10 +2694,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0200, Function | MediumTest | Level1)
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         std::vector<std::string> resvec;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string appType = bundleMgrProxy->GetAppType(SYSTEM_SETTINGS_BUNDLE_NAME);
         EXPECT_EQ(appType, Constants::EMPTY_STRING);
 
@@ -2802,10 +2735,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0300, Function | MediumTest | Level2)
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string appType = bundleMgrProxy->GetAppType(errName);
         EXPECT_EQ(appType, Constants::EMPTY_STRING);
         resvec.clear();
@@ -2837,10 +2768,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0300, Function | MediumTest | Level2)
 HWTEST_F(ActsBmsKitSystemTest, GetAppType_0400, Function | MediumTest | Level2)
 {
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string appType = bundleMgrProxy->GetAppType("");
         EXPECT_EQ(appType, Constants::EMPTY_STRING);
 }
@@ -2866,10 +2795,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0500, Function | MediumTest | Level2)
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_NE(installResult, "Success");
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string appType = bundleMgrProxy->GetAppType(appName);
         EXPECT_EQ(appType, Constants::EMPTY_STRING);
 
@@ -2902,7 +2829,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0100, Function | MediumTest | Lev
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         std::string label = "$string:MainAbility_label";
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
@@ -2910,10 +2837,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0100, Function | MediumTest | Lev
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(appName, abilityName);
         ErrCode abilityLabel1 = bundleMgrProxy->GetAbilityLabel(appName, abilityName, BASE_MODULE_NAME, label);
         EXPECT_NE(abilityLabel, "EMPTY_STRING");
@@ -2952,7 +2877,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0300, Function | MediumTest | Lev
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         std::string label = "$string:MainAbility_label";
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
@@ -2960,10 +2885,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0300, Function | MediumTest | Lev
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string errAppName = BASE_BUNDLE_NAME + "e";
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(errAppName, abilityName);
         ErrCode abilityLabel1 = bundleMgrProxy->GetAbilityLabel("", abilityName, BASE_MODULE_NAME, label);
@@ -3010,10 +2933,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0400, Function | MediumTest | Lev
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(appName, errAbilityName);
         EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
         resvec.clear();
@@ -3045,10 +2966,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0400, Function | MediumTest | Lev
 HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0500, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::string abilityLabel = bundleMgrProxy->GetAbilityLabel("", "");
     EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
 }
@@ -3075,10 +2994,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0600, Function | MediumTest | Lev
         std::string installResult = commonTool.VectorToStr(resvec);
         EXPECT_NE(installResult, "Success");
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(appName, abilityName);
         EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
 
@@ -3122,15 +3039,13 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0100, Function | MediumTest | Le
         abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
         HapModuleInfo hapModuleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, USERID, hapModuleInfo);
         EXPECT_TRUE(queryResult);
 
         EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle1");
-        EXPECT_EQ(hapModuleInfo.moduleName, "testability1");
+        EXPECT_EQ(hapModuleInfo.moduleName, BASE_MODULE_NAME);
         EXPECT_EQ(hapModuleInfo.description, "");
 
         resvec.clear();
@@ -3175,10 +3090,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0200, Function | MediumTest | Le
         abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
         HapModuleInfo hapModuleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle2");
@@ -3237,10 +3150,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0300, Function | MediumTest | Le
         abilityInfo.package = BASE_BUNDLE_NAME + ".h1";
         HapModuleInfo hapModuleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_TRUE(queryResult);
         EXPECT_EQ(hapModuleInfo.name, "bmsThirdBundle3");
@@ -3292,10 +3203,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0400, Function | MediumTest | Le
         HapModuleInfo hapModuleInfo;
 
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_FALSE(queryResult);
         resvec.clear();
@@ -3332,10 +3241,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0500, Function | MediumTest | Le
     HapModuleInfo hapModuleInfo;
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
     EXPECT_FALSE(queryResult);
 }
@@ -3366,10 +3273,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0600, Function | MediumTest | Le
         abilityInfo.package = BASE_BUNDLE_NAME + ".h2";
         HapModuleInfo hapModuleInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
         EXPECT_FALSE(queryResult);
 
@@ -3402,10 +3307,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0700, Function | MediumTest | Le
     HapModuleInfo hapModuleInfo;
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
     EXPECT_FALSE(queryResult);
 }
@@ -3423,10 +3326,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0800, Function | MediumTest | Le
     HapModuleInfo hapModuleInfo;
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, hapModuleInfo);
     EXPECT_FALSE(queryResult);
@@ -3454,10 +3354,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetHapModuleInfo_0900, Function | MediumTest | Le
     abilityInfo.package = EMPTY_BUNDLE_NAME;
     HapModuleInfo hapModuleInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool queryResult = bundleMgrProxy->GetHapModuleInfo(abilityInfo, USERID, hapModuleInfo);
     EXPECT_FALSE(queryResult);
     std::cout << "END GetHapModuleInfo_0900" << std::endl;
@@ -3474,10 +3372,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetLaunchWantForBundle_0100, Function | MediumTes
     Want want;
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     auto queryResult = bundleMgrProxy->GetLaunchWantForBundle(bundleName, want, USERID);
     EXPECT_NE(queryResult, ERR_OK);
 }
@@ -3505,10 +3401,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0100, Function | MediumTest | Level1)
         EXPECT_NE(bundleStatusCallback, nullptr);
         bundleStatusCallback->SetBundleName(appName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(bundleStatusCallback);
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
@@ -3562,10 +3456,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0300, Function | MediumTest | Level1)
         EXPECT_NE(bundleStatusCallback, nullptr);
         bundleStatusCallback->SetBundleName(appName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(bundleStatusCallback);
         Install(firstFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
@@ -3623,10 +3515,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0400, Function | MediumTest | Level1)
         EXPECT_NE(bundleStatusCallback, nullptr);
         bundleStatusCallback->SetBundleName(appName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(bundleStatusCallback);
         Install(firstFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
@@ -3684,10 +3574,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0500, Function | MediumTest | Level1)
         EXPECT_NE(bundleStatusCallback, nullptr);
         bundleStatusCallback->SetBundleName(appName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(bundleStatusCallback);
         Install(firstFilePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
@@ -3742,10 +3630,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0600, Function | MediumTest | Level1)
         EXPECT_NE(bundleStatusCallback, nullptr);
         bundleStatusCallback->SetBundleName(appName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(bundleStatusCallback);
         Install(filePath, InstallFlag::NORMAL, resvec);
         std::string installResult = commonTool.VectorToStr(resvec);
@@ -3797,10 +3683,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0700, Function | MediumTest | Level1)
         EXPECT_NE(firstBundleStatusCallback, nullptr);
         firstBundleStatusCallback->SetBundleName(firstAppName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(firstBundleStatusCallback);
         Install(firstFilePath, InstallFlag::NORMAL, resvec);
         EXPECT_EQ(commonTool.VectorToStr(resvec), "Success") << "install fail!";
@@ -3858,10 +3742,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0800, Function | MediumTest | Level1)
         EXPECT_NE(firstBundleStatusCallback, nullptr);
         firstBundleStatusCallback->SetBundleName(firstAppName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(firstBundleStatusCallback);
         Install(firstFilePath, InstallFlag::NORMAL, resvec);
         std::string firstinstallResult = commonTool.VectorToStr(resvec);
@@ -3922,10 +3804,8 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_0900, Function | MediumTest | Level1)
         EXPECT_NE(firstBundleStatusCallback, nullptr);
         firstBundleStatusCallback->SetBundleName(firstAppName);
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bundleMgrProxy->RegisterBundleStatusCallback(firstBundleStatusCallback);
         Install(firstFilePath, InstallFlag::NORMAL, resvec);
         EXPECT_EQ(commonTool.VectorToStr(resvec), "Success") << "install fail!";
@@ -3974,6 +3854,31 @@ HWTEST_F(ActsBmsKitSystemTest, Callback_1000, Function | MediumTest | Level1)
 }
 
 /**
+ * @tc.number: Callback_1100
+ * @tc.name: 1.test RegisterBundleStatusCallback interface
+ * @tc.desc: 1.install the first hap
+ *           4.call RegisterBundleStatusCallback
+ */
+HWTEST_F(ActsBmsKitSystemTest, Callback_1100, Function | MediumTest | Level1)
+{
+    sptr<BundleStatusCallbackImpl> firstBundleStatusCallback = (new (std::nothrow) BundleStatusCallbackImpl());
+    EXPECT_NE(firstBundleStatusCallback, nullptr);
+    firstBundleStatusCallback->SetBundleName("");
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    bool res = bundleMgrProxy->RegisterBundleStatusCallback(firstBundleStatusCallback);
+    EXPECT_EQ(res, false);
+
+    res = bundleMgrProxy->RegisterBundleStatusCallback(nullptr);
+    EXPECT_EQ(res, false);
+
+    res = bundleMgrProxy->ClearBundleStatusCallback(nullptr);
+    EXPECT_EQ(res, false);
+}
+
+/**
  * @tc.number: QueryAbilityInfo_0100
  * @tc.name: test QueryAbilityInfo interface
  * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
@@ -3988,7 +3893,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0100, Function | MediumTest | Le
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
         CommonTool commonTool;
@@ -4003,10 +3908,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0100, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         int32_t flags = 4;
         bool queryResult = bundleMgrProxy->QueryAbilityInfo(want, flags, USERID, abilityInfo);
         EXPECT_TRUE(queryResult);
@@ -4045,7 +3948,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0200, Function | MediumTest | Le
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle3.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
         CommonTool commonTool;
@@ -4059,10 +3962,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0200, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult =
         bundleMgrProxy->QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, USERID, abilityInfo);
         EXPECT_FALSE(queryResult);
@@ -4101,7 +4002,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0300, Function | MediumTest | Le
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
         CommonTool commonTool;
@@ -4116,10 +4017,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0300, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult =
             bundleMgrProxy->QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, USERID, abilityInfo);
         EXPECT_TRUE(queryResult);
@@ -4159,7 +4058,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0400, Function | MediumTest | Le
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
         CommonTool commonTool;
@@ -4174,10 +4073,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0400, Function | MediumTest | Le
 
         AbilityInfo abilityInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult =
             bundleMgrProxy->QueryAbilityInfo(
                 want, GET_ABILITY_INFO_WITH_APPLICATION, USERID, abilityInfo, nullptr);
@@ -4214,7 +4111,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0500, Function | MediumTest | Le
     std::vector<std::string> resvec;
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     std::string appName = BASE_BUNDLE_NAME + "1";
-    std::string abilityName = "bmsThirdBundle_A1";
+    std::string abilityName = BASE_ABILITY_NAME;
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
 
     CommonTool commonTool;
@@ -4231,10 +4128,8 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0500, Function | MediumTest | Le
 
     AbilityInfo abilityInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool queryResult =
         bundleMgrProxy->QueryAbilityInfo(
             want, flags, USERID, abilityInfo, callBack);
@@ -4244,6 +4139,51 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0500, Function | MediumTest | Le
     Uninstall(appName, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: QueryAbilityInfo_0600
+ * @tc.name: test QueryAbilityInfo interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.call QueryAbilityInfo
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfo_0600, Function | MediumTest | Level1)
+{
+    std::cout << "START QueryAbilityInfo_0600" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    std::string abilityName = BASE_ABILITY_NAME;
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    Want want;
+    ElementName name;
+    name.SetAbilityName(abilityName);
+    name.SetBundleName(appName);
+    want.SetElement(name);
+
+    AbilityInfo abilityInfo;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    int32_t flags = 4;
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    bool queryResult = bundleMgrProxy->QueryAbilityInfo(want, flags, USERID, abilityInfo, remoteObject);
+    EXPECT_TRUE(queryResult);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END QueryAbilityInfo_0600" << std::endl;
 }
 
 /**
@@ -4272,10 +4212,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosByMetaData_0100, Function | MediumT
 
         std::string metadata = "string";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getResult = bundleMgrProxy->GetBundleInfosByMetaData(metadata, bundleInfos);
         EXPECT_TRUE(getResult);
 
@@ -4311,10 +4249,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosByMetaData_0200, Function | MediumT
         std::vector<BundleInfo> bundleInfos;
         std::string metadata = "not_exist";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getResult = bundleMgrProxy->GetBundleInfosByMetaData(metadata, bundleInfos);
         EXPECT_FALSE(getResult);
         if (getResult) {
@@ -4340,10 +4276,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosByMetaData_0300, Function | MediumT
 {
     std::vector<BundleInfo> bundleInfos;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     bool getResult = bundleMgrProxy->GetBundleInfosByMetaData("", bundleInfos);
     EXPECT_FALSE(getResult);
 }
@@ -4364,7 +4298,7 @@ HWTEST_F(ActsBmsKitSystemTest, AbilityDump_0100, Function | MediumTest | Level0)
         std::vector<std::string> resvec;
         std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
         std::string appName = BASE_BUNDLE_NAME + "1";
-        std::string abilityName = "bmsThirdBundle_A1";
+        std::string abilityName = BASE_ABILITY_NAME;
         Install(bundleFilePath, InstallFlag::NORMAL, resvec);
         CommonTool commonTool;
         EXPECT_EQ(commonTool.VectorToStr(resvec), "Success") << "install fail!";
@@ -4376,10 +4310,8 @@ HWTEST_F(ActsBmsKitSystemTest, AbilityDump_0100, Function | MediumTest | Level0)
 
         AbilityInfo abilityInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool queryResult =
             bundleMgrProxy->QueryAbilityInfo(want, GET_ABILITY_INFO_WITH_APPLICATION, USERID, abilityInfo);
         EXPECT_EQ(abilityInfo.name, abilityName);
@@ -4455,10 +4387,8 @@ HWTEST_F(ActsBmsKitSystemTest, ApplicationInfoDump_0100, Function | MediumTest |
 
         ApplicationInfo appInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfo(appName, 0, USERID, appInfo);
         EXPECT_TRUE(getInfoResult);
@@ -4866,10 +4796,8 @@ HWTEST_F(ActsBmsKitSystemTest, ApplicationInfo_0100, Function | MediumTest | Lev
         EXPECT_EQ(commonTool.VectorToStr(resvec), "Success") << "install fail!";
         ApplicationInfo appInfo;
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         bool getInfoResult =
             bundleMgrProxy->GetApplicationInfo(appName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, USERID, appInfo);
         EXPECT_TRUE(getInfoResult);
@@ -4976,10 +4904,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryKeepAliveBundleInfos_0100, Function | Medium
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGI("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     std::vector<BundleInfo> bundleInfos;
     bool result = bundleMgrProxy->QueryKeepAliveBundleInfos(bundleInfos);
@@ -5012,10 +4937,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryKeepAliveBundleInfos_0200, Function | Medium
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGI("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     std::vector<BundleInfo> bundleInfos;
     bool result = bundleMgrProxy->QueryKeepAliveBundleInfos(bundleInfos);
@@ -5213,10 +5135,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundlesForUid_0100, Function | MediumTest | Le
     bool result = false;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         CommonTool commonTool;
         for (int i = 6; i <= 8; i++) {
             std::vector<std::string> resvec;
@@ -5265,10 +5185,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundlesForUid_0200, Function | MediumTest | Le
     bool result = false;
     for (int i = 1; i <= stLevel_.BMSLevel; i++) {
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         std::vector<std::string> bundleNames;
         bool ret = bundleMgrProxy->GetBundlesForUid(Constants::INVALID_UID, bundleNames);
         EXPECT_FALSE(ret);
@@ -5299,10 +5217,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundlesForUid_0300, Function | MediumTest | Le
     std::string appName = BASE_BUNDLE_NAME + "1";
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
     int uid = bundleInfo.uid;
@@ -5343,10 +5259,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameForUid_0100, Function | MediumTest | Level
         EXPECT_EQ(commonTool.VectorToStr(resvec), "Success") << "install fail!";
         resvec.clear();
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         BundleInfo bundleInfo1;
         bundleMgrProxy->GetBundleInfo(BASE_BUNDLE_NAME + '1', BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo1, USERID);
         ErrCode ret = bundleMgrProxy->GetNameForUid(bundleInfo1.uid, name1);
@@ -5405,10 +5319,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameForUid_0200, Function | MediumTest | Level
         installResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(installResult, "Success") << "install fail!";
         sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        if (!bundleMgrProxy) {
-            APP_LOGE("bundle mgr proxy is nullptr.");
-            EXPECT_EQ(bundleMgrProxy, nullptr);
-        }
+        ASSERT_NE(bundleMgrProxy, nullptr);
+
         BundleInfo bundleInfo;
         bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo);
         std::string name;
@@ -5445,10 +5357,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameForUid_0300, Function | MediumTest | Level
     std::string appName = BASE_BUNDLE_NAME + "1";
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     BundleInfo bundleInfo;
     bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
     std::string name;
@@ -5480,10 +5390,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppIdByBundleName_0100, Function | MediumTest 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     auto ret = bundleMgrProxy->GetAppIdByBundleName(appName, USERID);
     EXPECT_EQ(ret, APPID);
 
@@ -5502,10 +5410,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppIdByBundleName_0100, Function | MediumTest 
 HWTEST_F(ActsBmsKitSystemTest, GetAppIdByBundleName_0200, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     auto ret = bundleMgrProxy->GetAppIdByBundleName("", USERID);
     EXPECT_NE(ret, APPID);
 }
@@ -5527,10 +5433,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleGidsByUid_0100, Function | MediumTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<int> gids;
     BundleInfo bundleInfo;
     bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
@@ -5561,13 +5465,42 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleGids_0100, Function | MediumTest | Level
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<int> gids;
     bool ret = bundleMgrProxy->GetBundleGids(appName, gids);
     EXPECT_FALSE(ret);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetBundleGids_0100" << std::endl;
+}
+
+/**
+ * @tc.number: GetBundleGids_0200
+ * @tc.name: test GetBundleGids proxy
+ * @tc.desc: 1.get BundleGids
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetBundleGids_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START GetBundleGids_0100" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<int> gids;
+    int uid = bundleMgrProxy->GetUidByBundleName(appName, USERID);
+    bool ret = bundleMgrProxy->GetBundleGidsByUid(appName, uid, gids);
+    EXPECT_TRUE(ret);
 
     resvec.clear();
     Uninstall(appName, resvec);
@@ -5593,10 +5526,8 @@ HWTEST_F(ActsBmsKitSystemTest, CheckIsSystemAppByUid_0100, Function | MediumTest
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<int> gids;
     BundleInfo bundleInfo;
     bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
@@ -5621,17 +5552,14 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfos_0100, Function | MediumTest | L
     std::vector<std::string> resvec;
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     std::string appName = BASE_BUNDLE_NAME + "1";
-    std::string abilityName = "bmsThirdBundle_A1";
+    std::string abilityName = BASE_ABILITY_NAME;
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     CommonTool commonTool;
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     Want want;
     ElementName name;
@@ -5660,17 +5588,14 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfos_0200, Function | MediumTest | L
     std::vector<std::string> resvec;
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     std::string appName = BASE_BUNDLE_NAME + "1";
-    std::string abilityName = "bmsThirdBundle_A1";
+    std::string abilityName = BASE_ABILITY_NAME;
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     CommonTool commonTool;
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     Want want;
     ElementName name;
@@ -5699,17 +5624,14 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfosV9_0100, Function | MediumTest |
     std::vector<std::string> resvec;
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     std::string appName = BASE_BUNDLE_NAME + "1";
-    std::string abilityName = "bmsThirdBundle_A1";
+    std::string abilityName = BASE_ABILITY_NAME;
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     CommonTool commonTool;
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     Want want;
     ElementName name;
@@ -5739,17 +5661,14 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAllAbilityInfos_0100, Function | MediumTest 
     std::vector<std::string> resvec;
     std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
     std::string appName = BASE_BUNDLE_NAME + "1";
-    std::string abilityName = "bmsThirdBundle_A1";
+    std::string abilityName = BASE_ABILITY_NAME;
     Install(bundleFilePath, InstallFlag::NORMAL, resvec);
     CommonTool commonTool;
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     Want want;
     ElementName name;
@@ -5785,10 +5704,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppPrivilegeLevel_0100, Function | MediumTest 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     auto ret = bundleMgrProxy->GetAppPrivilegeLevel(appName, USERID);
     EXPECT_EQ(ret, "system_core");
@@ -5808,10 +5724,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppPrivilegeLevel_0100, Function | MediumTest 
 HWTEST_F(ActsBmsKitSystemTest, GetAppPrivilegeLevel_0200, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     auto ret = bundleMgrProxy->GetAppPrivilegeLevel("", USERID);
     EXPECT_NE(ret, "system_core");
@@ -5834,10 +5747,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityInfo_0100, Function | MediumTest | Leve
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     AbilityInfo abilityInfo;
     bool ret = bundleMgrProxy->GetAbilityInfo(appName, "", abilityInfo);
     EXPECT_FALSE(ret);
@@ -5868,6 +5779,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundlePackInfo_0100, Function | SmallTest | Le
 
     BundlePackInfo bundlePackInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto testRet = bundleMgrProxy->GetBundlePackInfo(
         appName, GET_PACK_INFO_ALL, bundlePackInfo, USERID);
     EXPECT_EQ(testRet, ERR_OK);
@@ -5898,6 +5810,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundlePackInfo_0200, Function | SmallTest | Le
 
     BundlePackInfo bundlePackInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto testRet = bundleMgrProxy->GetBundlePackInfo(
         appName, BundleFlag::GET_BUNDLE_DEFAULT, bundlePackInfo, USERID);
     EXPECT_EQ(ERR_OK, testRet);
@@ -5919,6 +5832,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundlePackInfo_0300, Function | SmallTest | Le
 {
     BundlePackInfo bundlePackInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     int32_t flag = 0;
     ErrCode testRet = bundleMgrProxy->GetBundlePackInfo(
         "", BundleFlag::GET_BUNDLE_DEFAULT, bundlePackInfo, USERID);
@@ -5954,6 +5868,7 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfoByPriority_0100, Function | Smal
     want.SetElement(name);
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     bool testRet = bundleMgrProxy->ImplicitQueryInfoByPriority(
         want, BundleFlag::GET_BUNDLE_DEFAULT, USERID, abilityInfo, extensionAbilityInfo);
     EXPECT_EQ(false, testRet);
@@ -5991,8 +5906,9 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0100, Function | SmallTest | L
     want.SetElement(name);
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     bool testRet = bundleMgrProxy->ImplicitQueryInfos(
-        want, BundleFlag::GET_BUNDLE_DEFAULT, USERID, abilityInfos, extensionInfos);
+        want, BundleFlag::GET_BUNDLE_DEFAULT, USERID, true, abilityInfos, extensionInfos);
     EXPECT_EQ(false, testRet);
 
     resvec.clear();
@@ -6020,6 +5936,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAllDependentModuleNames_0100, Function | Small
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     std::vector<std::string> dependentModuleName;
     auto res = bundleMgrProxy->GetAllDependentModuleNames(appName, BASE_MODULE_NAME, dependentModuleName);
     EXPECT_TRUE(res);
@@ -6040,25 +5957,17 @@ HWTEST_F(ActsBmsKitSystemTest, GetAllDependentModuleNames_0100, Function | Small
  */
 HWTEST_F(ActsBmsKitSystemTest, GetAllDependentModuleNames_0200, Function | SmallTest | Level1)
 {
-    std::cout << "START GetAllDependentModuleNames_0200" << std::endl;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
-    CommonTool commonTool;
-    std::string installResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(installResult, "Success") << "install fail!";
-
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     std::vector<std::string> dependentModuleName;
     auto res = bundleMgrProxy->GetAllDependentModuleNames("", BASE_MODULE_NAME, dependentModuleName);
     EXPECT_FALSE(res);
 
-    resvec.clear();
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetAllDependentModuleNames_0200" << std::endl;
+    res = bundleMgrProxy->GetAllDependentModuleNames(BASE_BUNDLE_NAME, "", dependentModuleName);
+    EXPECT_FALSE(res);
+
+    res = bundleMgrProxy->GetAllDependentModuleNames("", "", dependentModuleName);
+    EXPECT_FALSE(res);
 }
 
 /**
@@ -6080,6 +5989,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetModuleUpgradeFlag_0100, Function | SmallTest |
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto result = bundleMgrProxy->SetModuleUpgradeFlag(appName, BASE_MODULE_NAME, 1);
     EXPECT_TRUE(result == ERR_OK);
     auto res = bundleMgrProxy->GetModuleUpgradeFlag(appName, BASE_MODULE_NAME);
@@ -6101,28 +6011,20 @@ HWTEST_F(ActsBmsKitSystemTest, GetModuleUpgradeFlag_0100, Function | SmallTest |
  */
 HWTEST_F(ActsBmsKitSystemTest, GetModuleUpgradeFlag_0200, Function | SmallTest | Level1)
 {
-    std::cout << "START GetModuleUpgradeFlag_0200" << std::endl;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
-    CommonTool commonTool;
-    std::string installResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(installResult, "Success") << "install fail!";
-
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     ErrCode result = bundleMgrProxy->SetModuleUpgradeFlag("", BASE_MODULE_NAME, 1);
     EXPECT_NE(result, ERR_OK);
-    ErrCode result1 = bundleMgrProxy->SetModuleUpgradeFlag(appName, "", 1);
+    ErrCode result1 = bundleMgrProxy->SetModuleUpgradeFlag(BASE_BUNDLE_NAME, "", 1);
     EXPECT_NE(result1, ERR_OK);
     bool res = bundleMgrProxy->GetModuleUpgradeFlag("", BASE_MODULE_NAME);
     EXPECT_FALSE(res);
 
-    resvec.clear();
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetModuleUpgradeFlag_0200" << std::endl;
+    res = bundleMgrProxy->GetModuleUpgradeFlag(BASE_BUNDLE_NAME, "");
+    EXPECT_FALSE(res);
+
+    res = bundleMgrProxy->GetModuleUpgradeFlag("", "");
+    EXPECT_FALSE(res);
 }
 
 /**
@@ -6143,6 +6045,7 @@ HWTEST_F(ActsBmsKitSystemTest, ObtainCallingBundleName_0100, Function | SmallTes
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->ObtainCallingBundleName(appName);
     EXPECT_FALSE(res);
 
@@ -6163,6 +6066,7 @@ HWTEST_F(ActsBmsKitSystemTest, ObtainCallingBundleName_0200, Function | SmallTes
 {
     std::string appName = "";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->ObtainCallingBundleName(appName);
     EXPECT_FALSE(res);
 }
@@ -6186,6 +6090,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleStats_0100, Function | SmallTest | Level
 
     std::vector<int64_t> bundleStats;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->GetBundleStats(appName, USERID, bundleStats);
     EXPECT_TRUE(res);
 
@@ -6215,6 +6120,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetStringById_0100, Function | SmallTest | Level1
 
     std::vector<int64_t> bundleStats;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->GetStringById(appName, BASE_MODULE_NAME, RESID, USERID);
     EXPECT_EQ(res, "");
 
@@ -6235,7 +6141,14 @@ HWTEST_F(ActsBmsKitSystemTest, GetStringById_0200, Function | SmallTest | Level1
 {
     std::vector<int64_t> bundleStats;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->GetStringById("", BASE_MODULE_NAME, RESID, USERID);
+    EXPECT_EQ(res, "");
+
+    res = bundleMgrProxy->GetStringById(BASE_MODULE_NAME, "", RESID, USERID);
+    EXPECT_EQ(res, "");
+
+    res = bundleMgrProxy->GetStringById("", "", RESID, USERID);
     EXPECT_EQ(res, "");
 }
 
@@ -6258,6 +6171,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetIconById_0100, Function | SmallTest | Level1)
 
     std::vector<int64_t> bundleStats;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->GetIconById(appName, BASE_MODULE_NAME, RESID, 0, USERID);
     EXPECT_NE(res, "");
 
@@ -6277,7 +6191,14 @@ HWTEST_F(ActsBmsKitSystemTest, GetIconById_0100, Function | SmallTest | Level1)
 HWTEST_F(ActsBmsKitSystemTest, GetIconById_0200, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->GetIconById("", BASE_MODULE_NAME, RESID, 0, USERID);
+    EXPECT_EQ(res, Constants::EMPTY_STRING);
+
+    res = bundleMgrProxy->GetIconById(BASE_MODULE_NAME, "", RESID, 0, USERID);
+    EXPECT_EQ(res, Constants::EMPTY_STRING);
+
+    res = bundleMgrProxy->GetIconById("", "", RESID, 0, USERID);
     EXPECT_EQ(res, Constants::EMPTY_STRING);
 }
 
@@ -6292,6 +6213,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetPermissionDef_0100, Function | SmallTest | Lev
     PermissionDef permissionDef;
     std::string permissionName = "ohos.permission.READ_CALENDAR";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     int32_t ret = bundleMgrProxy->GetPermissionDef(permissionName, permissionDef);
     EXPECT_EQ(permissionDef.permissionName, permissionName);
     EXPECT_EQ(ret, ERR_OK);
@@ -6308,6 +6230,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetPermissionDef_0200, Function | SmallTest | Lev
     PermissionDef permissionDef;
     std::string permissionName = "";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     int32_t ret = bundleMgrProxy->GetPermissionDef(permissionName, permissionDef);
     EXPECT_EQ(permissionDef.permissionName, permissionName);
     EXPECT_NE(ret, ERR_OK);
@@ -6322,6 +6245,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetPermissionDef_0200, Function | SmallTest | Lev
 HWTEST_F(ActsBmsKitSystemTest, SetDebugMode_0100, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->SetDebugMode(true);
     EXPECT_EQ(res, ERR_OK);
 }
@@ -6335,6 +6259,7 @@ HWTEST_F(ActsBmsKitSystemTest, SetDebugMode_0100, Function | SmallTest | Level1)
 HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0100, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     sptr<IDefaultApp> getDefaultAppProxy = bundleMgrProxy->GetDefaultAppProxy();
     bool isDefaultApp = false;
     ErrCode res = getDefaultAppProxy->IsDefaultApplication("", isDefaultApp);
@@ -6350,6 +6275,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0100, Function | SmallTest | L
 HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0200, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     sptr<IDefaultApp> getDefaultAppProxy = bundleMgrProxy->GetDefaultAppProxy();
     AAFwk::Want want;
     ElementName elementName(
@@ -6373,6 +6299,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0200, Function | SmallTest | L
 HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0400, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     sptr<IDefaultApp> getDefaultAppProxy = bundleMgrProxy->GetDefaultAppProxy();
     BundleInfo bundleInfo;
     ErrCode result = getDefaultAppProxy->GetDefaultApplication(USERID, "", bundleInfo);
@@ -6388,6 +6315,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0400, Function | SmallTest | L
 HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0500, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     sptr<IDefaultApp> getDefaultAppProxy = bundleMgrProxy->GetDefaultAppProxy();
     ErrCode result = getDefaultAppProxy->ResetDefaultApplication(USERID, "");
     EXPECT_NE(result, ERR_OK);
@@ -6411,10 +6339,8 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0100, Function | SmallTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     AbilityInfo abilityInfo;
     abilityInfo.name = BASE_ABILITY_NAME;
     abilityInfo.bundleName = appName;
@@ -6450,10 +6376,8 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0200, Function | SmallTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     AbilityInfo abilityInfo;
     abilityInfo.name = BASE_ABILITY_NAME;
     abilityInfo.bundleName = "";
@@ -6487,10 +6411,8 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0300, Function | SmallTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     AbilityInfo abilityInfo;
     abilityInfo.name = "";
     abilityInfo.bundleName = appName;
@@ -6527,10 +6449,8 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0400, Function | SmallTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     AbilityInfo abilityInfo;
     abilityInfo.name = "";
     abilityInfo.bundleName = "";
@@ -6557,6 +6477,7 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0400, Function | SmallTest | 
 HWTEST_F(ActsBmsKitSystemTest, GetBundleUserMgr_0100, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     sptr<IBundleUserMgr> getBundleUserMgr = bundleMgrProxy->GetBundleUserMgr();
     if (!getBundleUserMgr) {
         APP_LOGE("getBundleUserMgr is nullptr.");
@@ -6644,6 +6565,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryExtensionAbilityInfosV9_0400, Function | Sma
     element.SetAbilityName("Form");
     want.SetElement(element);
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     ErrCode ret = bundleMgrProxy->QueryExtensionAbilityInfosV9(want, ExtensionAbilityType::FORM,
         ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_DEFAULT, USERID, infos);
     EXPECT_EQ(ret, ERR_OK);
@@ -6936,6 +6858,34 @@ HWTEST_F(ActsBmsKitSystemTest, GetFormsInfoByApp_0100, Function | SmallTest | Le
 }
 
 /**
+ * @tc.number: GetFormsInfoByApp_0200
+ * @tc.name: test GetFormsInfoByApp proxy
+ * @tc.desc: 1.system run normally
+ *           2.return false
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetFormsInfoByApp_0200, Function | SmallTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<FormInfo> formInfos;
+    bool ret = bundleMgrProxy->GetFormsInfoByApp(appName, formInfos);
+    EXPECT_TRUE(ret);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
  * @tc.number: GetDistributedBundleInfo_0100
  * @tc.name: test GetDistributedBundleInfo proxy
  * @tc.desc: 1.system run normally
@@ -7040,7 +6990,7 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0200, Function | SmallTest | L
     int32_t userId = 100;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrProxy->ImplicitQueryInfos(want, flags, userId, abilityInfos, extensionInfos);
+    bool ret = bundleMgrProxy->ImplicitQueryInfos(want, flags, userId, true, abilityInfos, extensionInfos);
     EXPECT_TRUE(ret);
     ret = !abilityInfos.empty() || !extensionInfos.empty();
     EXPECT_TRUE(ret);
@@ -7205,10 +7155,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfoV9_0100, Function | MediumTes
 
     BundleInfo bundleInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ErrCode getInfoResult =
         bundleMgrProxy->GetBundleArchiveInfoV9(hapFilePath, 0, bundleInfo);
     EXPECT_EQ(getInfoResult, ERR_OK);
@@ -7227,10 +7175,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfoV9_0200, Function | MediumTes
     std::cout << "START GetBundleArchiveInfoV9_0200" << std::endl;
     BundleInfo bundleInfo;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     ErrCode getInfoResult =
         bundleMgrProxy->GetBundleArchiveInfoV9("", 0, bundleInfo);
     EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_INVALID_HAP_PATH);
@@ -7256,10 +7202,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetShortcutInfoV9_0100, Function | MediumTest | L
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
     std::vector<ShortcutInfo> shortcutInfos;
     ErrCode testRet = bundleMgrProxy->GetShortcutInfoV9(appName, shortcutInfos);
     EXPECT_EQ(testRet, ERR_OK);
@@ -7289,10 +7233,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetShortcutInfoV9_0100, Function | MediumTest | L
 HWTEST_F(ActsBmsKitSystemTest, GetShortcutInfoV9_0200, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     std::vector<ShortcutInfo> shortcutInfos;
     ErrCode testRet = bundleMgrProxy->GetShortcutInfoV9("", shortcutInfos);
@@ -7318,6 +7259,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetShortcutInfoV9_0300, Function | SmallTest | Le
 
     std::vector<ShortcutInfo> shortcutInfos;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     ErrCode testRet = bundleMgrProxy->GetShortcutInfoV9(appName, shortcutInfos);
     EXPECT_NE(testRet, ERR_OK);
 
@@ -7540,6 +7482,25 @@ HWTEST_F(ActsBmsKitSystemTest, bundle_installer_0700, Function | MediumTest | Le
 }
 
 /**
+ * @tc.number: bundle_installer_0800
+ * @tc.name: 1.test Uninstall interface
+ * @tc.desc: 1. failed condition, return false
+ */
+HWTEST_F(ActsBmsKitSystemTest, bundle_installer_0800, Function | MediumTest | Level1)
+{
+    std::cout << "begin to test bundle_installer_0800" << std::endl;
+    sptr<IRemoteObject> object;
+    BundleInstallerProxy installerProxy(object);
+    std::string bundlePath = THIRD_BUNDLE_PATH + "bmsThirdBundle24.hap";
+    std::string modulePackage = BASE_MODULE_NAME;
+    UninstallParam uninstallParam;
+    sptr<IStatusReceiver> statusReceiver = nullptr;
+    auto res = installerProxy.Uninstall(uninstallParam, statusReceiver);
+    EXPECT_FALSE(res);
+    std::cout << "test bundle_installer_0800 done" << std::endl;
+}
+
+/**
  * @tc.number: CleanBundleCacheFiles_0100
  * @tc.name: test CleanBundleCacheFiles proxy
  * @tc.desc: 1.system run normally
@@ -7549,6 +7510,7 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0100, Function | SmallTest 
 {
     sptr<ICleanCacheCallback> cleanCacheCallback;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     ErrCode testRet = bundleMgrProxy->CleanBundleCacheFiles("", cleanCacheCallback, USERID);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
@@ -7562,6 +7524,7 @@ HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0100, Function | SmallTest 
 HWTEST_F(ActsBmsKitSystemTest, CleanBundleCacheFiles_0200, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     ErrCode testRet = bundleMgrProxy->CleanBundleCacheFiles("bundleName", nullptr, USERID);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_PARAM_ERROR);
 }
@@ -7577,6 +7540,7 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnableInstall_0100, Function | SmallT
     int32_t missionId = 0;
     sptr<IRemoteObject> callback;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     bool testRet = bundleMgrProxy->CheckAbilityEnableInstall(want, missionId, USERID, callback);
     EXPECT_EQ(testRet, false);
 }
@@ -7596,6 +7560,7 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnableInstall_0200, Function | SmallT
     int32_t missionId = 0;
     sptr<IRemoteObject> callback;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     bool testRet = bundleMgrProxy->CheckAbilityEnableInstall(want, missionId, USERID, callback);
     EXPECT_EQ(testRet, false);
 }
@@ -7609,17 +7574,13 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnableInstall_0200, Function | SmallT
 HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoForSelf_0100, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     BundleInfo bundleInfo;
     int32_t flags = 1;
     bool getInfoResult = bundleMgrProxy->GetBundleInfoForSelf(flags, bundleInfo);
     EXPECT_TRUE(getInfoResult);
 }
-
 
 /**
  * @tc.number: GetBundleInfoForSelf_0200
@@ -7630,16 +7591,14 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoForSelf_0100, Function | MediumTest 
 HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoForSelf_0200, Function | MediumTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
 
     BundleInfo bundleInfo;
     int32_t flags = BundleFlag::GET_BUNDLE_DEFAULT;
     bool getInfoResult = bundleMgrProxy->GetBundleInfoForSelf(flags, bundleInfo);
     EXPECT_TRUE(getInfoResult);
 }
+
 /**
  * @tc.number: VerifySystemApi_0100
  * @tc.name: test VerifySystemApi proxy
@@ -7649,6 +7608,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoForSelf_0200, Function | MediumTest 
 HWTEST_F(ActsBmsKitSystemTest, VerifySystemApi_0100, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     int32_t beginApiVersion = 1;
     auto res = bundleMgrProxy->VerifySystemApi(beginApiVersion);
     EXPECT_EQ(res, true);
@@ -7716,6 +7676,48 @@ HWTEST_F(ActsBmsKitSystemTest, SilentInstall_0100, Function | SmallTest | Level1
     want.AddEntity("entity.system.home");
     bool ret = bundleMgrProxy->SilentInstall(want, USERID, nullptr);
     EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: SilentInstall_0200
+ * @tc.name: test SilentInstall proxy
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(ActsBmsKitSystemTest, SilentInstall_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START SilentInstall_0200" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    std::string abilityName = BASE_ABILITY_NAME;
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    Want want;
+    ElementName name;
+    name.SetAbilityName(abilityName);
+    name.SetBundleName(appName);
+    want.SetElement(name);
+
+    AbilityInfo abilityInfo;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    bool queryResult = bundleMgrProxy->SilentInstall(want, USERID, remoteObject);
+    EXPECT_TRUE(queryResult);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END SilentInstall_0200" << std::endl;
 }
 
 /**
@@ -7812,6 +7814,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetSharedBundleInfo_0100, Function | SmallTest | 
 HWTEST_F(ActsBmsKitSystemTest, GetAppProvisionInfo_0001, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     if (!bundleMgrProxy) {
         EXPECT_NE(bundleMgrProxy, nullptr);
     } else {
@@ -7836,18 +7839,16 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppProvisionInfo_0002, Function | SmallTest | 
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    } else {
-        AppProvisionInfo appProvisionInfo;
-        ErrCode ret = bundleMgrProxy->GetAppProvisionInfo(appName, INVALIED_ID, appProvisionInfo);
-        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
-        EXPECT_TRUE(appProvisionInfo.apl.empty());
-        ret = bundleMgrProxy->GetAppProvisionInfo(appName, USERID, appProvisionInfo);
-        EXPECT_EQ(ret, ERR_OK);
-        EXPECT_FALSE(appProvisionInfo.apl.empty());
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+       
+    AppProvisionInfo appProvisionInfo;
+    ErrCode ret = bundleMgrProxy->GetAppProvisionInfo(appName, INVALIED_ID, appProvisionInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    EXPECT_TRUE(appProvisionInfo.apl.empty());
+    ret = bundleMgrProxy->GetAppProvisionInfo(appName, USERID, appProvisionInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(appProvisionInfo.apl.empty());
+
     resvec.clear();
     Uninstall(appName, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -7862,6 +7863,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppProvisionInfo_0002, Function | SmallTest | 
 HWTEST_F(ActsBmsKitSystemTest, GetSpecifiedDistributionType_0001, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     if (!bundleMgrProxy) {
         EXPECT_NE(bundleMgrProxy, nullptr);
     } else {
@@ -7886,14 +7888,12 @@ HWTEST_F(ActsBmsKitSystemTest, GetSpecifiedDistributionType_0002, Function | Sma
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    } else {
-        std::string specifiedDistributionType;
-        auto ret = bundleMgrProxy->GetSpecifiedDistributionType(appName, specifiedDistributionType);
-        EXPECT_EQ(ret, ERR_OK);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string specifiedDistributionType;
+    auto ret = bundleMgrProxy->GetSpecifiedDistributionType(appName, specifiedDistributionType);
+    EXPECT_EQ(ret, ERR_OK);
+
     resvec.clear();
     Uninstall(appName, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -7908,6 +7908,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetSpecifiedDistributionType_0002, Function | Sma
 HWTEST_F(ActsBmsKitSystemTest, GetAdditionalInfo_0001, Function | SmallTest | Level1)
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
     if (!bundleMgrProxy) {
         EXPECT_NE(bundleMgrProxy, nullptr);
     } else {
@@ -7915,6 +7916,50 @@ HWTEST_F(ActsBmsKitSystemTest, GetAdditionalInfo_0001, Function | SmallTest | Le
         ErrCode ret = bundleMgrProxy->GetAdditionalInfo(BASE_BUNDLE_NAME, additionalInfo);
         EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
     }
+}
+
+/**
+ * @tc.number: GetAllProxyDataInfos_0100
+ * @tc.name: test GetAllProxyDataInfos proxy
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllProxyDataInfos_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::vector<ProxyData> proxyDatas;
+    ErrCode ret = bundleMgrProxy->GetAllProxyDataInfos(proxyDatas);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: GetProxyDataInfos_0100
+ * @tc.name: test GetProxyDataInfos proxy
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetProxyDataInfos_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::vector<ProxyData> proxyDatas;
+    ErrCode ret = bundleMgrProxy->GetProxyDataInfos(
+        BASE_BUNDLE_NAME, BASE_MODULE_NAME, proxyDatas);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetProxyDataInfos_0200
+ * @tc.name: test GetProxyDataInfos proxy
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetProxyDataInfos_0200, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::vector<ProxyData> proxyDatas;
+    ErrCode ret = bundleMgrProxy->GetProxyDataInfos(
+        "", BASE_MODULE_NAME, proxyDatas);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
 }
 
 /**
@@ -7933,20 +7978,171 @@ HWTEST_F(ActsBmsKitSystemTest, GetAdditionalInfo_0002, Function | SmallTest | Le
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    if (!bundleMgrProxy) {
-        APP_LOGE("bundle mgr proxy is nullptr.");
-        EXPECT_EQ(bundleMgrProxy, nullptr);
-    } else {
-        std::string additionalInfo;
-        auto ret = bundleMgrProxy->GetAdditionalInfo(appName, additionalInfo);
-        EXPECT_EQ(ret, ERR_OK);
-    }
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string additionalInfo;
+    auto ret = bundleMgrProxy->GetAdditionalInfo(appName, additionalInfo);
+    EXPECT_EQ(ret, ERR_OK);
+
     resvec.clear();
     Uninstall(appName, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
     std::cout << "END GetAdditionalInfo_0002" << std::endl;
+}
+
+/**
+ * @tc.number: GetAdditionalInfo_0003
+ * @tc.name: test GetAdditionalInfo proxy
+ * @tc.desc: 1.system run normally
+ *           2.SetAdditionalInfo and SetSpecifiedDistributionType
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAdditionalInfo_0003, Function | SmallTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.specifiedDistributionType = "specifiedDistributionType";
+    installParam.additionalInfo = "additionalInfo";
+    Install(bundleFilePath, installParam, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string additionalInfo;
+    ErrCode ret = bundleMgrProxy->GetAdditionalInfo(appName, additionalInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(installParam.additionalInfo, additionalInfo);
+    std::string specifiedDistributionType;
+    ret = bundleMgrProxy->GetSpecifiedDistributionType(appName, specifiedDistributionType);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(installParam.specifiedDistributionType, specifiedDistributionType);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: GetAdditionalInfo_0004
+ * @tc.name: test  GetAdditionalInfo proxy
+ * @tc.desc: 1.system run normally
+ *           2.2.SetAdditionalInfo and SetSpecifiedDistributionType
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAdditionalInfo_0004, Function | SmallTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.specifiedDistributionType = "specifiedDistributionType";
+    installParam.additionalInfo = "additionalInfo";
+    Install(bundleFilePath, installParam, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    // update hap
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    installParam.additionalInfo = "modify additionalInfo";
+    resvec.clear();
+    Install(bundleFilePath, installParam, resvec);
+    installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string additionalInfo;
+    ErrCode ret = bundleMgrProxy->GetAdditionalInfo(appName, additionalInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(installParam.additionalInfo, additionalInfo);
+    std::string specifiedDistributionType;
+    ret = bundleMgrProxy->GetSpecifiedDistributionType(appName, specifiedDistributionType);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(installParam.specifiedDistributionType, specifiedDistributionType);
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: DumpInfos_0001
+ * @tc.name: test  DumpInfos proxy
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(ActsBmsKitSystemTest, DumpInfos_0001, Function | SmallTest | Level1)
+{
+    std::cout << "START GetAdditionalInfo_0002" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string result;
+    auto ret = bundleMgrProxy->DumpInfos(DumpFlag::DUMP_BUNDLE_INFO, appName, USERID, result);
+    EXPECT_EQ(ret, true);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END GetAdditionalInfo_0002" << std::endl;
+}
+
+/**
+ * @tc.number: GetOverlayManagerProxy_0100
+ * @tc.name: test GetFormsInfoByModule proxy
+ * @tc.desc: 1.system run normally
+ *           2.return true
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetOverlayManagerProxy_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    sptr<IOverlayManager> ret = bundleMgrProxy->GetOverlayManagerProxy();
+    EXPECT_NE(ret, nullptr);
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: QueryAppGalleryBundleName_0100
+ * @tc.name: test BundleMgr proxy
+ * @tc.desc: 1.system run normally
+ *           2.return true
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAppGalleryBundleName_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string bundleName;
+    bool ret = bundleMgrProxy->QueryAppGalleryBundleName(bundleName);
+    EXPECT_FALSE(ret);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

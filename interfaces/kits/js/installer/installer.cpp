@@ -39,6 +39,7 @@ const std::string RESOURCE_NAME_OF_GET_BUNDLE_INSTALLER = "GetBundleInstaller";
 const std::string RESOURCE_NAME_OF_INSTALL = "Install";
 const std::string RESOURCE_NAME_OF_UNINSTALL = "Uninstall";
 const std::string RESOURCE_NAME_OF_RECOVER = "Recover";
+const std::string RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF = "UpdateBundleForSelf";
 const std::string EMPTY_STRING = "";
 // install message
 constexpr const char* INSTALL_PERMISSION = "ohos.permission.INSTALL_BUNDLE";
@@ -59,7 +60,10 @@ const std::string VERSION_CODE = "versionCode";
 const std::string SHARED_BUNDLE_DIR_PATHS = "sharedBundleDirPaths";
 const std::string SPECIFIED_DISTRIBUTION_TYPE = "specifiedDistributionType";
 const std::string ADDITIONAL_INFO = "additionalInfo";
-
+const std::string VERIFY_CODE_PARAM = "verifyCodeParams";
+const std::string SIGNATURE_FILE_PATH = "signatureFilePath";
+const std::string HAPS_FILE_NEEDED =
+    "BusinessError 401: Parameter error. parameter hapFiles is needed for code signature";
 constexpr int32_t FIRST_PARAM = 0;
 constexpr int32_t SECOND_PARAM = 1;
 
@@ -67,6 +71,7 @@ constexpr int32_t SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE = 128;
 constexpr int32_t ADDITIONAL_INFO_MAX_SIZE = 3000;
 } // namespace
 napi_ref thread_local g_classBundleInstaller;
+bool g_isSystemApp = false;
 
 AsyncInstallCallbackInfo::~AsyncInstallCallbackInfo()
 {
@@ -107,7 +112,7 @@ void GetBundleInstallerCompleted(napi_env env, napi_status status, void *data)
         APP_LOGE("can not get iBundleMgr");
         return;
     }
-    if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
+    if (!g_isSystemApp && !iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
         APP_LOGE("non-system app calling system api");
         result[0] = BusinessError::CreateCommonError(
             env, ERROR_NOT_SYSTEM_APP, RESOURCE_NAME_OF_GET_BUNDLE_INSTALLER, INSTALL_PERMISSION);
@@ -122,6 +127,7 @@ void GetBundleInstallerCompleted(napi_env env, napi_status status, void *data)
         }
         return;
     }
+    g_isSystemApp = true;
     NAPI_CALL_RETURN_VOID(env, napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &result[SECOND_PARAM]));
 
     if (callbackPtr->deferred) {
@@ -258,7 +264,7 @@ static void CreateErrCodeMap(std::unordered_map<int32_t, int32_t> &errCodeMap)
         { IStatusReceiver::ERR_INSTALLD_RNAME_DIR_FAILED, ERROR_BUNDLE_SERVICE_EXCEPTION },
         { IStatusReceiver::ERR_INSTALLD_CLEAN_DIR_FAILED, ERROR_BUNDLE_SERVICE_EXCEPTION },
         { IStatusReceiver::ERR_INSTALL_ENTRY_ALREADY_EXIST, ERROR_INSTALL_MULTIPLE_HAP_INFO_INCONSISTENT },
-        { IStatusReceiver::ERR_INSTALL_ALREADY_EXIST, ERROR_INSTALL_MULTIPLE_HAP_INFO_INCONSISTENT },
+        { IStatusReceiver::ERR_INSTALL_ALREADY_EXIST, ERROR_INSTALL_ALREADY_EXIST },
         { IStatusReceiver::ERR_INSTALL_BUNDLENAME_NOT_SAME, ERROR_INSTALL_MULTIPLE_HAP_INFO_INCONSISTENT },
         { IStatusReceiver::ERR_INSTALL_VERSIONCODE_NOT_SAME, ERROR_INSTALL_MULTIPLE_HAP_INFO_INCONSISTENT },
         { IStatusReceiver::ERR_INSTALL_VERSIONNAME_NOT_SAME, ERROR_INSTALL_MULTIPLE_HAP_INFO_INCONSISTENT },
@@ -335,8 +341,13 @@ static void CreateErrCodeMap(std::unordered_map<int32_t, int32_t> &errCodeMap)
             ERROR_INSTALL_WRONG_DATA_PROXY_URI},
         { IStatusReceiver::ERR_INSATLL_CHECK_PROXY_DATA_PERMISSION_FAILED,
             ERROR_INSTALL_WRONG_DATA_PROXY_PERMISSION},
-        { IStatusReceiver::ERR_INSTALL_DISALLOWED, ERROR_DISALLOW_INSTALL},
         { IStatusReceiver::ERR_INSTALL_FAILED_DEBUG_NOT_SAME, ERROR_INSTALL_MULTIPLE_HAP_INFO_INCONSISTENT },
+        { IStatusReceiver::ERR_INSTALL_DISALLOWED, ERROR_DISALLOW_INSTALL},
+        { IStatusReceiver::ERR_INSTALL_ISOLATION_MODE_FAILED, ERROR_INSTALL_WRONG_MODE_ISOLATION },
+        { IStatusReceiver::ERR_UNINSTALL_DISALLOWED, ERROR_DISALLOW_UNINSTALL },
+        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FAILED, ERROR_INSTALL_CODE_SIGNATURE_FAILED },
+        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID, ERROR_INSTALL_CODE_SIGNATURE_FAILED},
+        { IStatusReceiver::ERR_UNINSTALL_FROM_BMS_EXTENSION_FAILED, ERROR_BUNDLE_NOT_EXIST}
     };
 }
 
@@ -380,11 +391,11 @@ static bool ParseHashParams(napi_env env, napi_value args, std::map<std::string,
     std::vector<napi_value> valueVec;
     bool res = CommonFunc::ParsePropertyArray(env, args, HASH_PARAMS, valueVec);
     if (!res) {
-        APP_LOGE("parse hashParams failed");
-        return res;
+        APP_LOGW("hashParams type error,using default value.");
+        return true;
     }
     if (valueVec.empty()) {
-        APP_LOGE("value vec is empty");
+        APP_LOGW("hashParams is empty,using default value.");
         return true;
     }
     for (const auto &property : valueVec) {
@@ -399,6 +410,55 @@ static bool ParseHashParams(napi_env env, napi_value args, std::map<std::string,
             return false;
         }
         hashParams.emplace(key, value);
+    }
+    return true;
+}
+
+static bool ParseVerifyCodeParam(napi_env env, napi_value args, std::string &key, std::string &value)
+{
+    APP_LOGD("start to parse moduleName");
+    bool ret = CommonFunc::ParseStringPropertyFromObject(env, args, MODULE_NAME, true, key);
+    if (!ret || key.empty()) {
+        APP_LOGE("param string moduleName is empty.");
+        return false;
+    }
+    APP_LOGD("ParseVerifyCodeParam moduleName is %{public}s.", key.c_str());
+
+    APP_LOGD("start to parse signatureFilePath");
+    ret = CommonFunc::ParseStringPropertyFromObject(env, args, SIGNATURE_FILE_PATH, true, value);
+    if (!ret || value.empty()) {
+        APP_LOGE("param string signatureFilePath is empty.");
+        return false;
+    }
+    APP_LOGD("ParseVerifyCodeParam signatureFilePath is %{public}s.", value.c_str());
+    return true;
+}
+
+static bool ParseVerifyCodeParams(napi_env env, napi_value args, std::map<std::string, std::string> &verifyCodeParams)
+{
+    APP_LOGD("start to parse verifyCodeParams");
+    std::vector<napi_value> valueVec;
+    bool res = CommonFunc::ParsePropertyArray(env, args, VERIFY_CODE_PARAM, valueVec);
+    if (!res) {
+        APP_LOGW("verifyCodeParams type error, using default value.");
+        return true;
+    }
+    if (valueVec.empty()) {
+        APP_LOGW("verifyCodeParams is empty, using default value.");
+        return true;
+    }
+    for (const auto &property : valueVec) {
+        std::string key;
+        std::string value;
+        if (!ParseVerifyCodeParam(env, property, key, value)) {
+            APP_LOGE("parse verify code param failed");
+            return false;
+        }
+        if (verifyCodeParams.find(key) != verifyCodeParams.end()) {
+            APP_LOGE("moduleName(%{public}s) is duplicate", key.c_str());
+            return false;
+        }
+        verifyCodeParams.emplace(key, value);
     }
     return true;
 }
@@ -635,17 +695,51 @@ static bool ParseAdditionalInfo(napi_env env, napi_value args, std::string &addi
     return true;
 }
 
+static bool CheckInstallParam(napi_env env, InstallParam &installParam)
+{
+    if (installParam.specifiedDistributionType.size() > SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE) {
+        APP_LOGE("Parse specifiedDistributionType size failed");
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR,
+            "BusinessError 401: The size of specifiedDistributionType is greater than 128");
+        return false;
+    }
+    if (installParam.additionalInfo.size() > ADDITIONAL_INFO_MAX_SIZE) {
+        APP_LOGE("Parse additionalInfo size failed");
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR,
+            "BusinessError 401: The size of additionalInfo is greater than 3000");
+        return false;
+    }
+    return true;
+}
+
 static bool ParseInstallParam(napi_env env, napi_value args, InstallParam &installParam)
 {
-    if (!ParseUserId(env, args, installParam.userId) || !ParseInstallFlag(env, args, installParam.installFlag) ||
-        !ParseIsKeepData(env, args, installParam.isKeepData) ||
-        !ParseCrowdtestDeadline(env, args, installParam.crowdtestDeadline) ||
-        !ParseHashParams(env, args, installParam.hashParams) ||
-        !ParseSharedBundleDirPaths(env, args, installParam.sharedBundleDirPaths) ||
-        !ParseSpecifiedDistributionType(env, args, installParam.specifiedDistributionType) ||
-        !ParseAdditionalInfo(env, args, installParam.additionalInfo)) {
-        APP_LOGE("ParseInstallParam failed");
+    if (!ParseHashParams(env, args, installParam.hashParams)) {
         return false;
+    }
+    if (!ParseVerifyCodeParams(env, args, installParam.verifyCodeParams)) {
+        return false;
+    }
+    if (!ParseUserId(env, args, installParam.userId)) {
+        APP_LOGW("Parse userId failed,using default value.");
+    }
+    if (!ParseInstallFlag(env, args, installParam.installFlag)) {
+        APP_LOGW("Parse installFlag failed,using default value.");
+    }
+    if (!ParseIsKeepData(env, args, installParam.isKeepData)) {
+        APP_LOGW("Parse isKeepData failed,using default value.");
+    }
+    if (!ParseCrowdtestDeadline(env, args, installParam.crowdtestDeadline)) {
+        APP_LOGW("Parse crowdtestDeadline failed,using default value.");
+    }
+    if (!ParseSharedBundleDirPaths(env, args, installParam.sharedBundleDirPaths)) {
+        APP_LOGW("Parse sharedBundleDirPaths failed,using default value.");
+    }
+    if (!ParseSpecifiedDistributionType(env, args, installParam.specifiedDistributionType)) {
+        APP_LOGW("Parse specifiedDistributionType failed,using default value.");
+    }
+    if (!ParseAdditionalInfo(env, args, installParam.additionalInfo)) {
+        APP_LOGW("Parse additionalInfo failed,using default value.");
     }
     return true;
 }
@@ -668,7 +762,9 @@ static void CreateProxyErrCode(std::unordered_map<int32_t, int32_t> &errCodeMap)
         { ERR_APPEXECFWK_INSTALL_PARAM_ERROR, IStatusReceiver::ERR_INSTALL_PARAM_ERROR },
         { ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR },
         { ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID, IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID },
-        { ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT, IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT }
+        { ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT, IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT },
+        { ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID,
+            IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID}
     };
 }
 
@@ -701,9 +797,6 @@ void InstallExecuter(napi_env env, void *data)
     }
     iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
 
-    if (asyncCallbackInfo->installParam.installFlag == InstallFlag::NORMAL) {
-        asyncCallbackInfo->installParam.installFlag = InstallFlag::REPLACE_EXISTING;
-    }
     ErrCode res = iBundleInstaller->StreamInstall(bundleFilePath, asyncCallbackInfo->installParam, callback);
     if (res == ERR_OK) {
         installResult.resultCode = callback->GetResultCode();
@@ -730,6 +823,8 @@ static std::string GetFunctionName(const InstallOption &option)
         return RESOURCE_NAME_OF_RECOVER;
     } else if (option == InstallOption::UNINSTALL) {
         return RESOURCE_NAME_OF_UNINSTALL;
+    } else if (option == InstallOption::UPDATE_BUNDLE_FOR_SELF) {
+        return RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF;
     }
     return EMPTY_STRING;
 }
@@ -739,29 +834,27 @@ void OperationCompleted(napi_env env, napi_status status, void *data)
     AsyncInstallCallbackInfo *asyncCallbackInfo = reinterpret_cast<AsyncInstallCallbackInfo *>(data);
     std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[CALLBACK_PARAM_SIZE] = {0};
-    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[SECOND_PARAM]));
     ConvertInstallResult(callbackPtr->installResult);
     if (callbackPtr->installResult.resultCode != SUCCESS) {
         result[FIRST_PARAM] = BusinessError::CreateCommonError(env, callbackPtr->installResult.resultCode,
             GetFunctionName(callbackPtr->option), INSTALL_PERMISSION);
+    } else {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[FIRST_PARAM]));
     }
 
     if (callbackPtr->deferred) {
         if (callbackPtr->installResult.resultCode == SUCCESS) {
-            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, callbackPtr->deferred, result[SECOND_PARAM]));
+            napi_get_undefined(env, &result[FIRST_PARAM]);
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, callbackPtr->deferred, result[FIRST_PARAM]));
         } else {
             NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, callbackPtr->deferred, result[FIRST_PARAM]));
         }
     } else {
-        napi_value callback = CommonFunc::WrapVoidToJS(env);
-        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, callbackPtr->callback, &callback));
-
-        napi_value undefined = CommonFunc::WrapVoidToJS(env);
-        NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
-
-        napi_value callResult = CommonFunc::WrapVoidToJS(env);
-        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, undefined, callback, CALLBACK_PARAM_SIZE,
-            &result[FIRST_PARAM], &callResult));
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+            sizeof(result) / sizeof(result[ARGS_POS_ZERO]), result, &placeHolder));
     }
 }
 
@@ -778,7 +871,6 @@ napi_value Install(napi_env env, napi_callback_info info)
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
-
     auto argc = args.GetMaxArgc();
     APP_LOGD("the number of argc is  %{public}zu", argc);
     if (argc < ARGS_SIZE_ONE) {
@@ -786,7 +878,6 @@ napi_value Install(napi_env env, napi_callback_info info)
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
-
     std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr = std::make_unique<AsyncInstallCallbackInfo>(env);
     callbackPtr->option = InstallOption::INSTALL;
     for (size_t i = 0; i < argc; ++i) {
@@ -803,31 +894,27 @@ napi_value Install(napi_env env, napi_callback_info info)
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
                 break;
             }
-
-            if (!ParseInstallParam(env, args[i], callbackPtr->installParam)) {
-                APP_LOGE("userId %{public}d invalid!", callbackPtr->installParam.userId);
+            if (valueType == napi_object && !ParseInstallParam(env, args[i], callbackPtr->installParam)) {
+                APP_LOGE("Parse installParam failed");
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
                 return nullptr;
             }
-        } else if ((i == ARGS_POS_TWO) && (valueType == napi_function)) {
-            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
-            break;
+        } else if (i == ARGS_POS_TWO) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+                break;
+            }
         } else {
             APP_LOGE("param check error");
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
             return nullptr;
         }
     }
-    if (callbackPtr->installParam.specifiedDistributionType.size() > SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE) {
-        APP_LOGE("Parse specifiedDistributionType size failed");
-        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR,
-            "BusinessError 401: The size of specifiedDistributionType is greater than 128");
+    if (!CheckInstallParam(env, callbackPtr->installParam)) {
         return nullptr;
     }
-    if (callbackPtr->installParam.additionalInfo.size() > ADDITIONAL_INFO_MAX_SIZE) {
-        APP_LOGE("Parse additionalInfo size failed");
-        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR,
-            "BusinessError 401: The size of additionalInfo is greater than 3000");
+    if (callbackPtr->hapFiles.empty() && !callbackPtr->installParam.verifyCodeParams.empty()) {
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
         return nullptr;
     }
     auto promise = CommonFunc::AsyncCallNativeMethod(env, callbackPtr.get(), RESOURCE_NAME_OF_INSTALL, InstallExecuter,
@@ -978,15 +1065,16 @@ napi_value UninstallOrRecover(napi_env env, napi_callback_info info,
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
                 break;
             }
-
-            if (!ParseInstallParam(env, args[i], callbackPtr->installParam)) {
-                APP_LOGE("userId %{public}d invalid!", callbackPtr->installParam.userId);
+            if (valueType == napi_object && !ParseInstallParam(env, args[i], callbackPtr->installParam)) {
+                APP_LOGE("Parse installParam.hashParams failed");
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
                 return nullptr;
             }
-        } else if ((i == ARGS_POS_TWO) && (valueType == napi_function)) {
-            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
-            break;
+        } else if (i == ARGS_POS_TWO) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+                break;
+            }
         } else {
             APP_LOGE("param check error");
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
@@ -1029,6 +1117,59 @@ napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info)
     napi_value jsthis = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, nullptr, nullptr, &jsthis, nullptr));
     return jsthis;
+}
+
+/**
+ * Promise and async callback
+ */
+napi_value UpdateBundleForSelf(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("UpdateBundleForSelf called");
+    // obtain arguments of install interface
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+        APP_LOGE("init param failed");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    auto argc = args.GetMaxArgc();
+    APP_LOGD("the number of argc is  %{public}zu", argc);
+    if (argc < ARGS_SIZE_ONE) {
+        APP_LOGE("the params number is incorrect");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    std::unique_ptr<AsyncInstallCallbackInfo> callbackPtr = std::make_unique<AsyncInstallCallbackInfo>(env);
+    callbackPtr->option = InstallOption::UPDATE_BUNDLE_FOR_SELF;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseStringArray(env, callbackPtr->hapFiles, args[i])) {
+                APP_LOGE("Flags %{public}s invalid!", callbackPtr->bundleName.c_str());
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));
+                break;
+            }
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+            return nullptr;
+        }
+    }
+    callbackPtr->installParam.isSelfUpdate = true;
+    if (callbackPtr->hapFiles.empty()) {
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod(env, callbackPtr.get(), RESOURCE_NAME_OF_INSTALL, InstallExecuter,
+        OperationCompleted);
+    callbackPtr.release();
+    return promise;
 }
 } // AppExecFwk
 } // OHOS

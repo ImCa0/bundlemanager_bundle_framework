@@ -33,6 +33,11 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return 0;
 }
 
+ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    return 0;
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     return 0;
@@ -107,7 +112,8 @@ ErrCode InstalldClient::MoveFile(const std::string &oldPath, const std::string &
     return 0;
 }
 
-ErrCode InstalldClient::CopyFile(const std::string &oldPath, const std::string &newPath)
+ErrCode InstalldClient::CopyFile(const std::string &oldPath, const std::string &newPath,
+    const std::string &signatureFilePath)
 {
     return 0;
 }
@@ -139,6 +145,11 @@ ErrCode InstalldClient::IsExistDir(const std::string &dir, bool &isExist)
     return 0;
 }
 
+ErrCode InstalldClient::IsExistFile(const std::string &path, bool &isExist)
+{
+    return 0;
+}
+
 ErrCode InstalldClient::IsDirEmpty(const std::string &dir, bool &isDirEmpty)
 {
     return 0;
@@ -154,5 +165,26 @@ ErrCode InstalldClient::CopyFiles(const std::string &sourceDir, const std::strin
     return 0;
 }
 
+ErrCode InstalldClient::GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+    std::vector<std::string> &fileNames)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
+    const std::string &targetSoPath, const std::string &signatureFileDir)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::MoveFiles(const std::string &srcDir, const std::string &desDir)
+{
+    return ERR_OK;
+}
+
+bool InstalldClient::StartInstalldService()
+{
+    return GetInstalldProxy();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

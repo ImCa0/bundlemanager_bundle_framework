@@ -12,12 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#define private public
 
 #include <fstream>
 #include <gtest/gtest.h>
 #include <sstream>
 #include <string>
 
+#include "app_provision_info_manager.h"
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
@@ -50,6 +52,7 @@ const std::string BUNDLE_NAME_1 = "com.example.host";
 const std::string BUNDLE_NAME_2 = "com.example.host2";
 const std::string SHARED_BUNDLE_NAME_A = "com.example.liba";
 const std::string SHARED_BUNDLE_NAME_B = "com.example.libb";
+const std::string MOUDLE_PACK_AGE = "modulePackage";
 const int32_t USERID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
 
@@ -65,12 +68,21 @@ public:
     void StartBundleService();
     ErrCode InstallBundle(const std::vector<std::string> &bundleFilePaths,
         const std::vector<std::string> &sharedBundlePaths) const;
+    ErrCode InstallBundle(const std::vector<std::string> &bundleFilePaths,
+        const InstallParam &installParam) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
     ErrCode UninstallSharedBundle(const std::string &bundleName) const;
+    const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
 private:
-    std::shared_ptr<InstalldService> installdService_;
-    std::shared_ptr<BundleMgrService> bundleMgrService_;
+    static std::shared_ptr<InstalldService> installdService_;
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
+
+std::shared_ptr<BundleMgrService> BmsBundleSharedLibraryInstallTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
+
+std::shared_ptr<InstalldService> BmsBundleSharedLibraryInstallTest::installdService_ =
+    std::make_shared<InstalldService>();
 
 BmsBundleSharedLibraryInstallTest::BmsBundleSharedLibraryInstallTest()
 {
@@ -85,17 +97,18 @@ void BmsBundleSharedLibraryInstallTest::SetUpTestCase()
 {}
 
 void BmsBundleSharedLibraryInstallTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleSharedLibraryInstallTest::SetUp()
 {
-    StartBundleService();
     StartInstalldService();
+    StartBundleService();
 }
 
 void BmsBundleSharedLibraryInstallTest::TearDown()
 {}
-
 void BmsBundleSharedLibraryInstallTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
@@ -109,6 +122,11 @@ void BmsBundleSharedLibraryInstallTest::StartBundleService()
         bundleMgrService_->OnStart();
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
+}
+
+const std::shared_ptr<BundleDataMgr> BmsBundleSharedLibraryInstallTest::GetBundleDataMgr() const
+{
+    return bundleMgrService_->GetDataMgr();
 }
 
 ErrCode BmsBundleSharedLibraryInstallTest::InstallBundle(const std::vector<std::string> &bundleFilePaths,
@@ -132,6 +150,28 @@ ErrCode BmsBundleSharedLibraryInstallTest::InstallBundle(const std::vector<std::
     installParam.installFlag = InstallFlag::NORMAL;
     installParam.userId = USERID;
     installParam.sharedBundleDirPaths = sharedBundlePaths;
+    bool result = installer->Install(bundleFilePaths, installParam, receiver);
+    EXPECT_TRUE(result);
+    return receiver->GetResultCode();
+}
+
+ErrCode BmsBundleSharedLibraryInstallTest::InstallBundle(const std::vector<std::string> &bundleFilePaths,
+    const InstallParam &installParam) const
+{
+    if (!bundleMgrService_) {
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    auto installer = bundleMgrService_->GetBundleInstaller();
+    if (!installer) {
+        EXPECT_FALSE(true) << "the installer is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
+    if (!receiver) {
+        EXPECT_FALSE(true) << "the receiver is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+
     bool result = installer->Install(bundleFilePaths, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
@@ -225,7 +265,7 @@ HWTEST_F(BmsBundleSharedLibraryInstallTest, BmsBundleSharedLibraryInstallCompati
 
     sharedBundlePaths = {MODULE_FILE_PATH + LIBA_NORMAL_HAP};
     installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
-    EXPECT_EQ(installResult, ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME);
+    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
 
     ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
     EXPECT_EQ(unInstallResult, ERR_OK);
@@ -288,7 +328,7 @@ HWTEST_F(BmsBundleSharedLibraryInstallTest, BmsBundleSharedLibraryInstallParam_0
     std::vector<std::string> bundleFilePaths{};
     std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_NORMAL_HAP};
     ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
-    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+    EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
 }
 
 /**
@@ -510,6 +550,337 @@ HWTEST_F(BmsBundleSharedLibraryInstallTest, BmsBundleSharedLibraryInstallDepende
     std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10000};
     ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
     EXPECT_EQ(installResult, ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetSpecifiedDistributionType_0010
+ * @tc.name: BmsBundleSharedLibraryInstall
+ * @tc.desc: test install, install hsp
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetSpecifiedDistributionType_0010, Function | SmallTest | Level0)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.specifiedDistributionType = "specifiedDistributionType";
+    installParam.additionalInfo = "additionalInfo";
+    installParam.sharedBundleDirPaths = sharedBundlePaths;
+    ErrCode installResult = InstallBundle(bundleFilePaths, installParam);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    if (!dataMgr) {
+        EXPECT_NE(dataMgr, nullptr);
+    } else {
+        std::string specifiedDistributionType;
+        auto ret = dataMgr->GetSpecifiedDistributionType(SHARED_BUNDLE_NAME_A, specifiedDistributionType);
+        EXPECT_EQ(ret, ERR_OK);
+        EXPECT_EQ(installParam.specifiedDistributionType, specifiedDistributionType);
+
+        std::string additionalInfo;
+        ret = dataMgr->GetAdditionalInfo(SHARED_BUNDLE_NAME_A, additionalInfo);
+        EXPECT_EQ(ret, ERR_OK);
+        EXPECT_EQ(installParam.additionalInfo, additionalInfo);
+    }
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAppProvisionInfo_0001
+ * @tc.name: BmsBundleSharedLibraryInstall
+ * @tc.desc: test install, install hsp
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetAppProvisionInfo_0001, Function | SmallTest | Level0)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    AppProvisionInfo appProvisionInfo;
+    bool ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(SHARED_BUNDLE_NAME_A,
+        appProvisionInfo);
+    EXPECT_TRUE(ret);
+    EXPECT_FALSE(appProvisionInfo.apl.empty());
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+
+    AppProvisionInfo newAppProvisionInfo;
+    ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(SHARED_BUNDLE_NAME_A,
+        newAppProvisionInfo);
+    EXPECT_FALSE(ret);
+    EXPECT_TRUE(newAppProvisionInfo.apl.empty());
+}
+
+/**
+ * @tc.number: ProcessBundleUninstall_0100
+ * @tc.name: BmsBundleSharedLibraryInstall
+ * @tc.desc: test install, the hsp has AllowAppShareLibrary priviledge
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, ProcessBundleUninstall_0100, Function | SmallTest | Level0)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    int32_t uid = USERID;
+
+    auto res = installer.ProcessBundleUninstall(SHARED_BUNDLE_NAME_A, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_UNINSTALL_BUNDLE_IS_SHARED_LIBRARY);
+
+    res = installer.ProcessBundleUninstall(SHARED_BUNDLE_NAME_A, MOUDLE_PACK_AGE, installParam, uid);
+    EXPECT_EQ(res, ERR_APPEXECFWK_UNINSTALL_BUNDLE_IS_SHARED_LIBRARY);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: ProcessBundleUninstall_0100
+ * @tc.name: BmsBundleSharedLibraryInstall
+ * @tc.desc: test install, the hsp has AllowAppShareLibrary priviledge
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, ProcessBundleUninstall_0200, Function | SmallTest | Level0)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = InstallFlag::NORMAL;
+    int32_t uid = USERID;
+    bool recoverMode = false;
+    auto res = installer.InnerProcessInstallByPreInstallInfo(SHARED_BUNDLE_NAME_A, installParam, uid, recoverMode);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetSharedBundleInfoBySelf_0100
+ * @tc.name: test GetSharedBundleInfoBySelf
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetSharedBundleInfoBySelf_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    SharedBundleInfo sharedBundleInfo;
+    ErrCode res = GetBundleDataMgr()->GetSharedBundleInfoBySelf(
+        SHARED_BUNDLE_NAME_A, sharedBundleInfo);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetBaseSharedBundleInfo_0100
+ * @tc.name: test GetBaseSharedBundleInfo
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetBaseSharedBundleInfo_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    Dependency dependency;
+    BaseSharedBundleInfo baseSharedBundleInfo;
+    dependency.bundleName = SHARED_BUNDLE_NAME_A;
+    bool res = GetBundleDataMgr()->GetBaseSharedBundleInfo(
+        dependency, baseSharedBundleInfo);
+    EXPECT_EQ(res, true);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetBundleInfos_0100
+ * @tc.name: test GetBundleInfos
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetBundleInfos_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+    bool res = GetBundleDataMgr()->GetBundleInfos(
+        flags, bundleInfos, USERID);
+    EXPECT_EQ(res, true);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAllBundleInfos_0100
+ * @tc.name: test GetAllBundleInfos
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetAllBundleInfos_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+    bool res = GetBundleDataMgr()->GetAllBundleInfos(
+        flags, bundleInfos);
+    EXPECT_EQ(res, true);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetBundleInfosV9_0100
+ * @tc.name: test GetBundleInfosV9
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetBundleInfosV9_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode res = GetBundleDataMgr()->GetBundleInfosV9(
+        flags, bundleInfos, USERID);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAllBundleInfosV9_0100
+ * @tc.name: test GetAllBundleInfosV9
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetAllBundleInfosV9_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode res = GetBundleDataMgr()->GetAllBundleInfosV9(
+        0, bundleInfos);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAppProvisionInfo_0100
+ * @tc.name: test GetAllBundleInfosV9
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetAppProvisionInfo_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    int32_t flags = 0;
+    AppProvisionInfo appProvisionInfo;
+    ErrCode res = GetBundleDataMgr()->GetAppProvisionInfo(SHARED_BUNDLE_NAME_A,
+        flags, appProvisionInfo);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAllSharedBundleInfo_0100
+ * @tc.name: test GetAllSharedBundleInfo
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetAllSharedBundleInfo_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::vector<SharedBundleInfo> sharedBundles;
+    ErrCode res = GetBundleDataMgr()->GetAllSharedBundleInfo(sharedBundles);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetSpecifiedDistributionType_0100
+ * @tc.name: test GetSpecifiedDistributionType
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetSpecifiedDistributionType_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::string specifiedDistributionType = "";
+    ErrCode res = GetBundleDataMgr()->GetSpecifiedDistributionType(SHARED_BUNDLE_NAME_A, specifiedDistributionType);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAdditionalInfo_0100
+ * @tc.name: test GetAdditionalInfo
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleSharedLibraryInstallTest, GetAdditionalInfo_0100, Function | SmallTest | Level1)
+{
+    std::vector<std::string> bundleFilePaths{};
+    std::vector<std::string> sharedBundlePaths{MODULE_FILE_PATH + LIBA_V10001};
+    ErrCode installResult = InstallBundle(bundleFilePaths, sharedBundlePaths);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::string additionalInfo = "";
+    ErrCode res = GetBundleDataMgr()->GetAdditionalInfo(SHARED_BUNDLE_NAME_A, additionalInfo);
+    EXPECT_EQ(res, ERR_OK);
+
+    ErrCode unInstallResult = UninstallSharedBundle(SHARED_BUNDLE_NAME_A);
+    EXPECT_EQ(unInstallResult, ERR_OK);
 }
 }
 }

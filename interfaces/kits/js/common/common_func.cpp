@@ -99,7 +99,8 @@ static std::unordered_map<int32_t, int32_t> ERR_MAP = {
         ERROR_SPECIFIED_BUNDLE_IS_OVERLAY_BUNDLE },
     { ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR, ERROR_PARAM_CHECK_ERROR },
     { ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_BUNDLE_NOT_EXISTED, ERROR_BUNDLE_NOT_EXIST },
-    { ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED, ERROR_PERMISSION_DENIED_ERROR }
+    { ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED, ERROR_PERMISSION_DENIED_ERROR },
+    { ERR_ZLIB_SRC_FILE_FORMAT_ERROR, ERR_ZLIB_SRC_FILE_FORMAT_ERROR_OR_DAMAGED },
 };
 }
 using Want = OHOS::AAFwk::Want;
@@ -305,24 +306,22 @@ bool CommonFunc::ParseAbilityInfo(napi_env env, napi_value param, AbilityInfo& a
 
 sptr<IBundleMgr> CommonFunc::GetBundleMgr()
 {
+    std::lock_guard<std::mutex> lock(bundleMgrMutex_);
     if (bundleMgr_ == nullptr) {
-        std::lock_guard<std::mutex> lock(bundleMgrMutex_);
+        auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+        if (systemAbilityManager == nullptr) {
+            APP_LOGE("systemAbilityManager is null.");
+            return nullptr;
+        }
+        auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+        if (bundleMgrSa == nullptr) {
+            APP_LOGE("bundleMgrSa is null.");
+            return nullptr;
+        }
+        bundleMgr_ = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
         if (bundleMgr_ == nullptr) {
-            auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-            if (systemAbilityManager == nullptr) {
-                APP_LOGE("systemAbilityManager is null.");
-                return nullptr;
-            }
-            auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-            if (bundleMgrSa == nullptr) {
-                APP_LOGE("bundleMgrSa is null.");
-                return nullptr;
-            }
-            bundleMgr_ = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
-            if (bundleMgr_ == nullptr) {
-                APP_LOGE("iface_cast failed.");
-                return nullptr;
-            }
+            APP_LOGE("iface_cast failed.");
+            return nullptr;
         }
     }
     return bundleMgr_;
@@ -1165,6 +1164,11 @@ void CommonFunc::ConvertRequestPermission(napi_env env, const RequestPermission 
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nUsedScene));
     ConvertRequestPermissionUsedScene(env, requestPermission.usedScene, nUsedScene);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "usedScene", nUsedScene));
+
+    napi_value nModuleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, requestPermission.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, "moduleName", nModuleName));
 }
 
 void CommonFunc::ConvertPreloadItem(napi_env env, const PreloadItem &preloadItem, napi_value value)

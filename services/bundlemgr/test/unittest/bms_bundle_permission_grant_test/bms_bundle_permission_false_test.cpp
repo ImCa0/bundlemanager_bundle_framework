@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -46,6 +46,8 @@ const std::string ABILITY_NAME = "abilityName";
 const std::string MOUDLE_NAME = "moduleName";
 const std::string APPID = "appId";
 const std::string HAP_FILE_PATH = "/data/test/resource/bms/permission_bundle/";
+const std::string HAP_FILE_PATH1 = "/data/test/resource/bms/bundle_kit/test.hap";
+const std::string DEFAULT_APP_VIDEO = "VIDEO";
 const int32_t USERID = 100;
 const int32_t FLAGS = 0;
 const int32_t UID = 0;
@@ -66,9 +68,15 @@ public:
 private:
     std::shared_ptr<BundleMgrHostImpl> bundleMgrHostImpl_ = std::make_unique<BundleMgrHostImpl>();
     std::shared_ptr<BundleInstallerHost> bundleInstallerHost_ = std::make_unique<BundleInstallerHost>();
-    std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
-    std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
+    static std::shared_ptr<InstalldService> installdService_;
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
+
+std::shared_ptr<BundleMgrService> BmsBundlePermissionFalseTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
+
+std::shared_ptr<InstalldService> BmsBundlePermissionFalseTest::installdService_ =
+    std::make_shared<InstalldService>();
 
 BmsBundlePermissionFalseTest::BmsBundlePermissionFalseTest()
 {}
@@ -80,7 +88,9 @@ void BmsBundlePermissionFalseTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionFalseTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundlePermissionFalseTest::SetUp()
 {
@@ -732,6 +742,10 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_4700, Functi
     std::vector<ExtensionAbilityInfo> extensionInfos;
     ErrCode ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(want, FLAGS, USERID, extensionInfos);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+
+    ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(
+        want, ExtensionAbilityType::FORM, FLAGS, USERID, extensionInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
 }
 
 /**
@@ -852,7 +866,8 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_5600, Functi
     Want want;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, FLAGS, USERID, abilityInfos, extensionInfos);
+    bundleMgrHostImpl_->UpgradeAtomicService(want, USERID);
+    bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, FLAGS, USERID, true, abilityInfos, extensionInfos);
     EXPECT_EQ(ret, false);
 }
 
@@ -1295,16 +1310,367 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_8700, Functi
 }
 
 /**
- * @tc.number: BmsBundleSyetemAppFalseTest_8800
+ * @tc.number: BmsBundlePermissionFalseTest_8800
  * @tc.name: test QueryLauncherAbilityInfos
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
 */
-HWTEST_F(BmsBundlePermissionFalseTest, BmsBundleSyetemAppFalseTest_8800, Function | SmallTest | Level1)
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_8800, Function | SmallTest | Level1)
 {
     AAFwk::Want want;
     std::vector<AbilityInfo> abilityInfos;
     ErrCode testRet = bundleMgrHostImpl_->QueryLauncherAbilityInfos(want, USERID, abilityInfos);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_8900
+ * @tc.name: test AppControlManagerHostImpl
+ * @tc.desc: 1.SetDisposedStatus test
+ *           2.GetDisposedStatus test
+ *           3.DeleteDisposedStatus test
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_8900, Function | SmallTest | Level1)
+{
+    AppControlManagerHostImpl impl;
+    Want want;
+    ErrCode res = impl.SetDisposedStatus(APPID, want);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+
+    res = impl.GetDisposedStatus(APPID, want);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+
+    res = impl.DeleteDisposedStatus(APPID);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9000
+ * @tc.name: test GetSpecifiedDistributionType
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9000, Function | SmallTest | Level1)
+{
+    std::string specifiedDistributionType;
+    ErrCode ret = bundleMgrHostImpl_->GetSpecifiedDistributionType("", specifiedDistributionType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9100
+ * @tc.name: test GetAdditionalInfo
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9100, Function | SmallTest | Level1)
+{
+    std::string additionalInfo;
+    ErrCode ret = bundleMgrHostImpl_->GetAdditionalInfo("", additionalInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9200
+ * @tc.name: test Install of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Install false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9200, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Install(HAP_FILE_PATH, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9300
+ * @tc.name: test Install of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Install false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9300, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    std::vector<std::string> bundleFilePaths;
+    bundleFilePaths.push_back(HAP_FILE_PATH);
+    bool ret = bundleInstallerHost_->Install(bundleFilePaths, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9400
+ * @tc.name: test Recover of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Recover false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9400, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Recover(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9500
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9500, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9600
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9600, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9700
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9700, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(BUNDLE_NAME, "", installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9800
+ * @tc.name: test Uninstall of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. Uninstall false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9800, Function | SmallTest | Level0)
+{
+    UninstallParam uninstallParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->Uninstall(uninstallParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_9900
+ * @tc.name: test InstallByBundleName of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. InstallByBundleName false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9900, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    bool ret = bundleInstallerHost_->InstallByBundleName(BUNDLE_NAME, installParam, statusReceiver);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_10000
+ * @tc.name: test CreateStreamInstaller of BundleInstallerHost
+ * @tc.desc: 1. system running normally
+ *           2. CreateStreamInstaller false by no permission
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_10000, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
+    EXPECT_NE(statusReceiver, nullptr);
+    bundleInstallerHost_->Init();
+    sptr<IBundleStreamInstaller> ret = bundleInstallerHost_->CreateStreamInstaller(installParam, statusReceiver);
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_11000
+ * @tc.name: test GetAppPrivilegeLevel
+ * @tc.desc: 1.system run normally
+ *           2.GetAppPrivilegeLevel is empty
+*/
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_11000, Function | SmallTest | Level1)
+{
+    std::string testRet = bundleMgrHostImpl_->GetAppPrivilegeLevel("", USERID);
+    EXPECT_EQ(testRet, Constants::EMPTY_STRING);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_12000
+ * @tc.name: test GetDefaultApplication
+ * @tc.desc: 1. GetDefaultApplication failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_12000, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    dataMgr->multiUserIdsSet_.insert(USERID);
+    ErrCode ret = DefaultAppMgr::GetInstance().GetDefaultApplication(
+        USERID, DEFAULT_APP_VIDEO, bundleInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_13000
+ * @tc.name: test GetDefaultApplication
+ * @tc.desc: 1. GetDefaultApplication failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_13000, Function | SmallTest | Level1)
+{
+    Element element;
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    dataMgr->multiUserIdsSet_.insert(USERID);
+    ErrCode ret = DefaultAppMgr::GetInstance().SetDefaultApplication(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_14000
+ * @tc.name: test ResetDefaultApplication
+ * @tc.desc: 1. ResetDefaultApplication failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_14000, Function | SmallTest | Level1)
+{
+    BundleInfo bundleInfo;
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    dataMgr->multiUserIdsSet_.insert(USERID);
+    ErrCode ret = DefaultAppMgr::GetInstance().ResetDefaultApplication(
+        USERID, DEFAULT_APP_VIDEO);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_15000
+ * @tc.name: test IsElementValid
+ * @tc.desc: 1. IsElementValid failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_15000, Function | SmallTest | Level1)
+{
+    Element element;
+    bool ret = DefaultAppMgr::GetInstance().IsElementValid(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, false);
+
+    element.bundleName = BUNDLE_NAME;
+    ret = DefaultAppMgr::GetInstance().IsElementValid(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, false);
+
+    element.moduleName = BUNDLE_NAME;
+    ret = DefaultAppMgr::GetInstance().IsElementValid(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, false);
+
+    element.abilityName = BUNDLE_NAME;
+    element.extensionName = BUNDLE_NAME;
+    ret = DefaultAppMgr::GetInstance().IsElementValid(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_16000
+ * @tc.name: test IsElementValid
+ * @tc.desc: 1. IsElementValid failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_16000, Function | SmallTest | Level1)
+{
+    Element element;
+    element.bundleName = BUNDLE_NAME;
+    element.moduleName = BUNDLE_NAME;
+    element.abilityName = BUNDLE_NAME;
+    element.extensionName = "";
+    bool ret = DefaultAppMgr::GetInstance().IsElementValid(
+        USERID, DEFAULT_APP_VIDEO, element);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_17000
+ * @tc.name: test GetAppPrivilegeLevel
+ * @tc.desc: 1.system run normally
+ *           2.GetAppPrivilegeLevel is empty
+*/
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_17000, Function | SmallTest | Level1)
+{
+    std::vector<AbilityInfo> abilityInfos;
+    bool testRet = bundleMgrHostImpl_->QueryAbilityInfosByUri("", abilityInfos);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_18000
+ * @tc.name: test RegisterBundleStatusCallback
+ * @tc.desc: 1.system run normally
+ *           2.RegisterBundleStatusCallback failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_18000, Function | SmallTest | Level1)
+{
+    sptr<MockBundleStatus> bundleStatusCallback = new (std::nothrow) MockBundleStatus();
+    bundleStatusCallback->SetBundleName(HAP_FILE_PATH1);
+    bool result = bundleMgrHostImpl_->RegisterBundleStatusCallback(bundleStatusCallback);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_19000
+ * @tc.name: test VerifyQueryPermission
+ * @tc.desc: 1.system run normally
+ *           2.VerifyQueryPermission failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_19000, Function | SmallTest | Level1)
+{
+    bool result = bundleMgrHostImpl_->VerifyQueryPermission("");
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: BmsBundlePermissionFalseTest_20000
+ * @tc.name: test VerifyPrivilegedPermission
+ * @tc.desc: 1.system run normally
+ *           2.VerifyPrivilegedPermission failed
+ */
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_20000, Function | SmallTest | Level1)
+{
+    bool result = bundleMgrHostImpl_->VerifyPrivilegedPermission("");
+    EXPECT_EQ(result, false);
 }
 } // OHOS

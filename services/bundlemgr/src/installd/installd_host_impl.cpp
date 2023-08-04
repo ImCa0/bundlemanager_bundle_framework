@@ -25,12 +25,19 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "aot/aot_executor.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#if defined(CODE_SIGNATURE_ENABLE)
+#include "code_sign_utils.h"
+#endif
 #include "common_profile.h"
 #include "directory_ex.h"
 #ifdef WITH_SELINUX
 #include "hap_restorecon.h"
+#ifndef SELINUX_HAP_DEBUGGABLE
+#define SELINUX_HAP_DEBUGGABLE 2
+#endif
 #endif // WITH_SELINUX
 #include "installd/installd_operator.h"
 #include "installd/installd_permission_mgr.h"
@@ -98,7 +105,7 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         APP_LOGE("create target dir %{private}s failed", targetPath.c_str());
         return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
     }
-    if (!InstalldOperator::ExtractFiles(srcModulePath, targetPath, targetSoPath, cpuAbi)) {
+    if (!InstalldOperator::ExtractFiles(srcModulePath, targetSoPath, cpuAbi)) {
         APP_LOGE("extract %{private}s to %{private}s failed", srcModulePath.c_str(), targetPath.c_str());
         InstalldOperator::DeleteDir(targetPath);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
@@ -125,6 +132,19 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
     }
 
     return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
+{
+    APP_LOGD("begin to execute AOT, args : %{public}s", aotArgs.ToString().c_str());
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    ErrCode ret = ERR_OK;
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    APP_LOGD("execute AOT ret : %{public}d", ret);
+    return ret;
 }
 
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
@@ -245,6 +265,34 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     return ERR_OK;
 }
 
+static ErrCode RemoveBackupExtHomeDir(const std::string &bundleName, const int userid)
+{
+    std::string bundleBackupDir = Constants::BUNDLE_BACKUP_HOME_PATH + bundleName;
+    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteDir(bundleBackupDir)) {
+        APP_LOGE("remove dir %{public}s failed, errno is %{public}d", bundleBackupDir.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    return ERR_OK;
+}
+
+static ErrCode RemoveDistributedDir(const std::string &bundleName, const int userid)
+{
+    std::string distributedFile = Constants::DISTRIBUTED_FILE + bundleName;
+    distributedFile = distributedFile.replace(distributedFile.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteDir(distributedFile)) {
+        APP_LOGE("remove dir %{public}s failed, errno is %{public}d", distributedFile.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    std::string fileNonAccount = Constants::DISTRIBUTED_FILE_NON_ACCOUNT + bundleName;
+    fileNonAccount = fileNonAccount.replace(fileNonAccount.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteDir(fileNonAccount)) {
+        APP_LOGE("remove dir %{public}s failed, errno is %{public}d", fileNonAccount.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    return ERR_OK;
+}
+
 static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
 {
     std::string shareFileDir = Constants::SHARE_FILE_PATH + bundleName;
@@ -281,6 +329,14 @@ ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, con
     }
     if (RemoveShareDir(bundleName, userid) != ERR_OK) {
         APP_LOGE("failed to remove share dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveBackupExtHomeDir(bundleName, userid) != ERR_OK) {
+        APP_LOGE("failed to remove backup ext home dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveDistributedDir(bundleName, userid) != ERR_OK) {
+        APP_LOGE("failed to remove distributed file dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     return ERR_OK;
@@ -433,7 +489,8 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
     hapFileInfo.apl = apl;
     hapFileInfo.packageName = bundleName;
     hapFileInfo.flags = SELINUX_HAP_RESTORECON_RECURSE;
-    hapFileInfo.hapFlags = isPreInstallApp ? 1 : 0;
+    hapFileInfo.hapFlags = isPreInstallApp ? SELINUX_HAP_RESTORECON_PREINSTALLED_APP : 0;
+    hapFileInfo.hapFlags |= debug ? SELINUX_HAP_DEBUGGABLE : 0;
     HapContext hapContext;
     int ret = hapContext.HapFileRestorecon(hapFileInfo);
     if (ret != 0) {
@@ -498,7 +555,8 @@ ErrCode InstalldHostImpl::MoveFile(const std::string &oldPath, const std::string
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::CopyFile(const std::string &oldPath, const std::string &newPath)
+ErrCode InstalldHostImpl::CopyFile(const std::string &oldPath, const std::string &newPath,
+    const std::string &signatureFilePath)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         APP_LOGE("installd permission denied, only used for foundation process");
@@ -514,6 +572,20 @@ ErrCode InstalldHostImpl::CopyFile(const std::string &oldPath, const std::string
         APP_LOGE("change mode failed");
         return ERR_APPEXECFWK_INSTALLD_COPY_FILE_FAILED;
     }
+
+    if (signatureFilePath.empty()) {
+        APP_LOGD("signature file path is empty and no need to process code signature");
+        return ERR_OK;
+    }
+
+#if defined(CODE_SIGNATURE_ENABLE)
+    Security::CodeSign::EntryMap entryMap = {{ Constants::CODE_SIGNATURE_HAP, newPath }};
+    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFilePath);
+    if (ret != ERR_OK) {
+        APP_LOGE("hap or hsp code signature failed due to %{public}d", ret);
+        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+    }
+#endif
     return ERR_OK;
 }
 
@@ -603,6 +675,16 @@ ErrCode InstalldHostImpl::IsExistDir(const std::string &dir, bool &isExist)
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::IsExistFile(const std::string &path, bool &isExist)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    isExist = InstalldOperator::IsExistFile(path);
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::IsDirEmpty(const std::string &dir, bool &isDirEmpty)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
@@ -631,6 +713,59 @@ ErrCode InstalldHostImpl::CopyFiles(const std::string &sourceDir, const std::str
     }
 
     InstalldOperator::CopyFiles(sourceDir, destinationDir);
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
+    std::vector<std::string> &fileNames)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (filePath.empty()) {
+        APP_LOGE("Calling the function ExtractDiffFiles with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    InstalldOperator::GetNativeLibraryFileNames(filePath, cpuAbi, fileNames);
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
+    const std::string &targetSoPath, const std::string &signatureFileDir)
+{
+    APP_LOGD("start to process the code signature for so files");
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+
+    if (modulePath.empty()) {
+        APP_LOGE("Calling the function VerifyCodeSignature with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    if (!InstalldOperator::VerifyCodeSignature(modulePath, cpuAbi, targetSoPath, signatureFileDir)) {
+        APP_LOGE("verify code signature failed");
+        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+    }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::MoveFiles(const std::string &srcDir, const std::string &desDir)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+
+    if (srcDir.empty() || desDir.empty()) {
+        APP_LOGE("Calling the function MoveFiles with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    if (!InstalldOperator::MoveFiles(srcDir, desDir)) {
+        APP_LOGE("move files failed");
+        return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+    }
     return ERR_OK;
 }
 }  // namespace AppExecFwk

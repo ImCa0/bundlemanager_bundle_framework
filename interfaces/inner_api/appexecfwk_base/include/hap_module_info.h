@@ -44,6 +44,19 @@ enum class AtomicServiceModuleType {
     MAIN = 1,
 };
 
+enum class IsolationMode {
+    NONISOLATION_FIRST = 0,
+    ISOLATION_FIRST = 1,
+    ISOLATION_ONLY = 2,
+    NONISOLATION_ONLY = 3,
+};
+
+enum class AOTCompileStatus {
+    NOT_COMPILED = 0,
+    COMPILE_SUCCESS = 1,
+    COMPILE_FAILED = 2,
+};
+
 struct PreloadItem : public Parcelable {
     std::string moduleName;
 
@@ -95,6 +108,8 @@ struct HapModuleInfo : public Parcelable {
     bool isLibIsolated = false;
     std::string nativeLibraryPath;
     std::string cpuAbi;
+    bool compressNativeLibs = true;
+    std::vector<std::string> nativeLibraryFileNames;
 
     // quick fix hqf info
     HqfInfo hqfInfo;
@@ -130,6 +145,9 @@ struct HapModuleInfo : public Parcelable {
     std::string moduleSourceDir;
     AtomicServiceModuleType atomicServiceModuleType = AtomicServiceModuleType::NORMAL;
     std::vector<PreloadItem> preloads;
+    std::string buildHash;
+    IsolationMode isolationMode = IsolationMode::NONISOLATION_FIRST;
+    AOTCompileStatus aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static HapModuleInfo *Unmarshalling(Parcel &parcel);

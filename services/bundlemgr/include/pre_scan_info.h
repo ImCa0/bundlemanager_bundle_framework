@@ -37,12 +37,14 @@ struct PreBundleConfigInfo {
     bool formVisibleNotify = false;
     bool allowQueryPriority = false;
     bool allowExcludeFromMissions = false;
+    bool allowMissionNotCleared = false;
     bool userDataClearable = true;
     bool hideDesktopIcon = false;
     bool appShareLibrary = false;
     std::vector<std::string> allowCommonEvent;
     std::vector<std::string> appSignature;
     std::vector<std::string> existInJsonFile;
+    std::vector<int32_t> resourcesApply;
 
     bool operator <(const PreBundleConfigInfo &preBundleConfigInfo) const
     {
@@ -61,12 +63,14 @@ struct PreBundleConfigInfo {
         formVisibleNotify = false;
         allowQueryPriority = false;
         allowExcludeFromMissions = false;
+        allowMissionNotCleared = false;
         userDataClearable = true;
         hideDesktopIcon = false;
         appShareLibrary = false;
         allowCommonEvent.clear();
         appSignature.clear();
         existInJsonFile.clear();
+        resourcesApply.clear();
     }
 
     std::string ToString() const
@@ -81,6 +85,7 @@ struct PreBundleConfigInfo {
             + ", formVisibleNotify = " + GetBoolStrVal(formVisibleNotify)
             + ", allowQueryPriority = " + GetBoolStrVal(allowQueryPriority)
             + ", allowExcludeFromMissions = " + GetBoolStrVal(allowExcludeFromMissions)
+            + ", allowMissionNotCleared = " + GetBoolStrVal(allowMissionNotCleared)
             + ", userDataClearable = " + GetBoolStrVal(userDataClearable)
             + ", hideDesktopIcon = " + GetBoolStrVal(hideDesktopIcon)
             + ", appShareLibrary = " + GetBoolStrVal(appShareLibrary) + "]";

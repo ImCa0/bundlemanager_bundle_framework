@@ -647,6 +647,15 @@ private:
 
     ErrCode HandleGetAdditionalInfo(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleSetExtNameOrMIMEToApp(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleDelExtNameOrMIMEToApp(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleQueryDataGroupInfos(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetPreferenceDirByGroupId(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleQueryAppGalleryBundleName(MessageParcel &data, MessageParcel &reply);
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.
@@ -665,6 +674,14 @@ private:
      */
     int32_t AllocatAshmemNum();
     void init();
+
+    template<typename T>
+    bool WriteParcelableIntoAshmem(
+        T &parcelable, const char *ashmemName, MessageParcel &reply);
+
+    template<typename T>
+    ErrCode WriteBigParcelable(
+        T &parcelable, const char *ashmemName, MessageParcel &reply);
 
     using BundleMgrHostFunc = ErrCode (BundleMgrHost::*)(MessageParcel &, MessageParcel &);
     std::unordered_map<uint32_t, BundleMgrHostFunc> funcMap_;

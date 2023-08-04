@@ -1,7 +1,7 @@
 {
     "name": "@ohos/bundle_framework",
     "description": "提供OpenHarmony应用和服务安装包的安装、更新、卸载以及信息查询等能力，包含包管理接口和包管理服务",
-    "version": "3.1",
+    "version": "4.0",
     "license": "Apache 2.0",
     "segment": {
         "destPath": "foundation/bundlemanager/bundle_framework"
@@ -17,7 +17,8 @@
             "SystemCapability.BundleManager.BundleFramework.FreeInstall",
             "SystemCapability.BundleManager.BundleFramework.Launcher",
             "SystemCapability.BundleManager.BundleFramework.DefaultApp",
-            "SystemCapability.BundleManager.BundleFramework.Resource"
+            "SystemCapability.BundleManager.BundleFramework.Resource",
+            "SystemCapability.BundleManager.BundleFramework.Overlay"
         ],
         "features": [
             "bundle_framework_graphics",
@@ -33,8 +34,8 @@
         "adapted_system_type": [
             "standard"
         ],
-        "rom": "4000KB",
-        "ram": "4000KB",
+        "rom": "~8000KB",
+        "ram": "~14106KB",
         "deps": {
             "components": [
                 "ability_base",
@@ -42,49 +43,46 @@
                 "access_token",
                 "appverify",
                 "battery_manager",
-                "common",
                 "common_event_service",
                 "config_policy",
                 "c_utils",
-                "device_manager",
                 "device_info_manager",
                 "device_usage_statistics",
                 "display_manager",
-                "distributeddatamgr",
                 "eventhandler",
-                "hicollie_native",
-                "hilog_native",
-                "hisysevent_native",
-                "hitrace_native",
-                "hiviewdfx_hilog_native",
+                "ffrt",
+                "hisysevent",
+                "hitrace",
+                "hilog",
+                "hicollie",
                 "i18n",
                 "init",
                 "ipc",
-                "jsoncpp",
-                "libuv",
-                "multimedia_image_framework",
+                "image_framework",
                 "napi",
                 "os_account",
                 "power_manager",
                 "safwk",
                 "resource_management",
                 "samgr",
-                "selinux",
+                "selinux_adapter",
                 "syscap_codec",
-                "zlib"
+                "storage_service",
+                "window_manager",
+                "distributed_bundle_framework",
+                "relational_store"
             ],
             "third_party": [
                 "json",
                 "libuv",
                 "node",
-                "zlib"
+                "zlib",
+                "jsoncpp"
             ]
         },
         "build": {
             "sub_component": [
-                "//foundation/bundlemanager/bundle_framework:bms_target",
-                "//foundation/bundlemanager/bundle_framework/service_router_framework:srms_target",
-                "//foundation/bundlemanager/bundle_framework/service_router_framework:jsapi_target"
+                "//foundation/bundlemanager/bundle_framework:bms_target"
             ],
             "inner_kits": [
                 {
@@ -94,9 +92,7 @@
                         "ability_info.h",
                         "appexecfwk_errors.h",
                         "application_info.h",
-                        "bundle_info.h",
-                        "erms_mgr_param.h",
-                        "erms_mgr_interface.h"
+                        "bundle_info.h"
                       ]
                     },
                     "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/appexecfwk_base:appexecfwk_base"
@@ -123,19 +119,43 @@
                   },
                   {
                     "header": {
-                        "header_base": "//foundation/bundlemanager/bundle_framework/service_router_framework/interfaces/inner_api/include",
-                        "header_files": [
-                            "service_info.h",
-                            "service_router_mgr_interface.h",
-                            "service_router_mgr_proxy.h"
-                        ]
+                      "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/bundlemgr_extension/include",
+                      "header_files": [
+                        "bms_extension_data_mgr.h",
+                        "bms_extension_profile.h",
+                        "bms_extension.h",
+                        "bundle_mgr_ext_register.h",
+                        "bundle_mgr_ext.h"
+                      ]
                     },
-                    "name": "//foundation/bundlemanager/bundle_framework/service_router_framework/interfaces/inner_api:srms_fwk"
-                }
+                    "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/bundlemgr_extension:bundlemgr_extension"
+                  },
+                  {
+                    "header": {
+                      "header_base": "//foundation/bundlemanager/bundle_framework/common/log/include",
+                      "header_files": [
+                        "app_log_wrapper.h"
+                      ]
+                    },
+                    "name": "//foundation/bundlemanager/bundle_framework/common:libappexecfwk_common"
+                  },
+                  {
+                    "header": {
+                      "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common",
+                      "header_files": [
+                        "base_cb_info.h",
+                        "bundle_errors.h",
+                        "business_error.h",
+                        "common_func.h",
+                        "napi_arg.h",
+                        "napi_constants.h"
+                      ]
+                    },
+                    "name": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common"
+                  }
             ],
             "test": [
-                "//foundation/bundlemanager/bundle_framework:test_target",
-                "//foundation/bundlemanager/bundle_framework/service_router_framework:test_target"
+                "//foundation/bundlemanager/bundle_framework:test_target"
             ]
         }
     }

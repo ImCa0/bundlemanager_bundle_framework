@@ -904,7 +904,8 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
         nReqPermissionStates));
 
     napi_value nIsCompressNativeLibs;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, true, &nIsCompressNativeLibs));
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, bundleInfo.applicationInfo.isCompressNativeLibs,
+        &nIsCompressNativeLibs));
     NAPI_CALL_RETURN_VOID(
         env, napi_set_named_property(env, objBundleInfo, "isCompressNativeLibs", nIsCompressNativeLibs));
 
@@ -3556,7 +3557,7 @@ NativeValue* JsBundleMgr::CreateBundleInfo(NativeEngine &engine, const BundleInf
     object->SetProperty("hapModuleInfos", CreateHapModuleInfos(engine, bundleInfo.hapModuleInfos));
     object->SetProperty("reqPermissions", CreateNativeArray(engine, bundleInfo.reqPermissions));
     object->SetProperty("reqPermissionStates", CreateNativeArray(engine, bundleInfo.reqPermissionStates));
-    object->SetProperty("isCompressNativeLibs", CreateJsValue(engine, true));
+    object->SetProperty("isCompressNativeLibs", CreateJsValue(engine, bundleInfo.applicationInfo.isCompressNativeLibs));
     object->SetProperty("isSilentInstallation", CreateJsValue(engine, std::string("")));
     auto typeValue = CreateJsValue(engine, "");
     if (typeValue->TypeOf() == NativeValueType::NATIVE_UNDEFINED) {
@@ -3777,7 +3778,7 @@ NativeValue* JsBundleMgr::UnwarpQueryAbilityInfoParams(NativeEngine &engine,
             ConvertFromJsValue(engine, info.argv[PARAM2], userId);
             return nullptr;
         } else {
-            errCode = PARAM_TYPE_ERROR;
+            APP_LOGW("Parse userId failed, set this parameter to the caller userId!");
             return nullptr;
         }
     }
@@ -3786,7 +3787,7 @@ NativeValue* JsBundleMgr::UnwarpQueryAbilityInfoParams(NativeEngine &engine,
         if (info.argv[PARAM2]->TypeOf() == NATIVE_NUMBER) {
             ConvertFromJsValue(engine, info.argv[PARAM2], userId);
         } else {
-            errCode = PARAM_TYPE_ERROR;
+            APP_LOGW("Parse userId failed, set this parameter to the caller userId!");
         }
         return info.argv[PARAM3];
     }
@@ -5307,9 +5308,6 @@ NativeValue* JsBundleInstall::OnInstall(NativeEngine &engine, NativeCallbackInfo
     } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
         APP_LOGE("conversion failed!");
         installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    if (installParam.installFlag == InstallFlag::NORMAL) {
-        installParam.installFlag = InstallFlag::REPLACE_EXISTING;
     }
     AsyncTask::CompleteCallback complete = [obj = this, bundleFilePaths, installParam, resInstall = installResult]
         (NativeEngine &engine, AsyncTask &task, int32_t status) {

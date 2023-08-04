@@ -40,6 +40,7 @@ public:
     void SetCallingUid(int32_t callingUid);
 
 protected:
+    bool otaInstall_ = false;
     enum class InstallerState {
         INSTALL_START,
         INSTALL_BUNDLE_CHECKED = 5,
@@ -164,11 +165,6 @@ protected:
         sysEventInfo_.preBundleScene =
             isBootScene ? InstallScene::BOOT : InstallScene::REBOOT;
     }
-    /**
-     * @brief Save hap to install path when install.
-     * @return Returns true if copy success; returns false otherwise.
-     */
-    bool SaveHapToInstallPath();
 
 private:
     /**
@@ -482,9 +478,9 @@ private:
         const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
 
     bool UninstallAppControl(const std::string &appId, int32_t userId);
-    ErrCode InstallNormalAppControl(const std::string &installAppId, int32_t userId);
 
-private:
+    ErrCode InstallNormalAppControl(const std::string &installAppId, int32_t userId, bool isPreInstallApp = false);
+
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
     ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &modulePackage,
@@ -539,7 +535,8 @@ private:
         const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     ErrCode NotifyBundleStatus(const NotifyBundleEvents &installRes);
     void ProcessHqfInfo(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
-    ErrCode ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath) const;
+    ErrCode ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath,
+        const std::string &cpuAbi) const;
     ErrCode ProcessDeployedHqfInfo(const std::string &nativeLibraryPath,
         const std::string &cpuAbi, const InnerBundleInfo &newInfo, const AppQuickFix &appQuickFix) const;
     ErrCode ProcessDeployingHqfInfo(
@@ -568,10 +565,43 @@ private:
     ErrCode ProcessAsanDirectory(InnerBundleInfo &info) const;
     ErrCode CleanAsanDirectory(InnerBundleInfo &info) const;
     void AddAppProvisionInfo(const std::string &bundleName,
-        const Security::Verify::ProvisionInfo &provisionInfo) const;
+        const Security::Verify::ProvisionInfo &provisionInfo, const InstallParam &installParam) const;
     ErrCode UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName);
     ErrCode UninstallHspVersion(std::string &uninstallDir, int32_t versionCode, InnerBundleInfo &info);
     ErrCode CheckProxyDatas(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    bool CheckDuplicateProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    bool CheckDuplicateProxyData(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo);
+    bool CheckDuplicateProxyData(const std::vector<ProxyData> &proxyDatas);
+    bool CheckApiInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    ErrCode InnerProcessNativeLibs(InnerBundleInfo &info, const std::string &modulePath);
+    bool ExtractSoFiles(const std::string &soPath, const std::string &cpuAbi) const;
+    void ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+        uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const;
+    void ProcessAOT(bool isOTA, const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    ErrCode CopyHapsToSecurityDir(const InstallParam &installParam, std::vector<std::string> &bundlePaths);
+    ErrCode RenameAllTempDir(const std::unordered_map<std::string, InnerBundleInfo> &newInfos) const;
+    ErrCode FindSignatureFileDir(const std::string &moduleName, std::string &signatureFileDir);
+    ErrCode MoveFileToRealInstallationDir(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    std::string GetTempHapPath(const InnerBundleInfo &info);
+    ErrCode SaveHapToInstallPath(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    void UpdateAppInstallControlled(int32_t userId);
+    ErrCode MoveSoFileToRealInstallationDir(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    void ProcessDataGroupInfo(const std::vector<std::string> &bundlePaths,
+        std::unordered_map<std::string, InnerBundleInfo> &infos,
+        int32_t userId, const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+    ErrCode GetGroupDirsChange(const InnerBundleInfo &info, const InnerBundleInfo &oldInfo, bool oldInfoExisted);
+    ErrCode GetRemoveDataGroupDirs(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo);
+    ErrCode RemoveOldGroupDirs() const;
+    ErrCode CreateGroupDirs() const;
+    ErrCode GetDataGroupCreateInfos(const InnerBundleInfo &newInfo);
+    ErrCode RemoveDataGroupDirs(const std::string &bundleName, int32_t userId) const;
+    void DeleteGroupDirsForException() const;
+    ErrCode CreateDataGroupDirs(
+        const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
+    ErrCode UninstallBundleFromBmsExtension(const std::string &bundleName);
+    ErrCode CheckBundleInBmsExtension(const std::string &bundleName, int32_t userId);
+    ErrCode CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
+        const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
@@ -602,6 +632,14 @@ private:
     std::unique_ptr<BundleInstallChecker> bundleInstallChecker_ = nullptr;
     int32_t overlayType_ = NON_OVERLAY_TYPE;
     std::string moduleName_;
+    // utilizing for code-signature
+    std::map<std::string, std::string> verifyCodeParams_;
+    std::vector<std::string> toDeleteTempHapPath_;
+    // key is the temp path of hap or hsp
+    // value is the signature file path
+    std::map<std::string, std::string> signatureFileMap_;
+    std::vector<DataGroupInfo> createGroupDirs_;
+    std::vector<std::string> removeGroupDirs_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 

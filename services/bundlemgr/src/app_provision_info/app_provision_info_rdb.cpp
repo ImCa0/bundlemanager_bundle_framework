@@ -38,6 +38,7 @@ const std::string VALIDITY_NOT_BEFORE = "VALIDITY_NOT_BEFORE";
 const std::string VALIDITY_NOT_AFTER = "VALIDITY_NOT_AFTER";
 const std::string SPECIFIED_DISTRIBUTED_TYPE = "SPECIFIED_DISTRIBUTED_TYPE";
 const std::string ADDITIONAL_INFO = "ADDITIONAL_INFO";
+const std::string DEFAULT_VALUE = "";
 const int32_t INDEX_BUNDLE_NAME = 0;
 const int32_t INDEX_VERSION_CODE = 1;
 const int32_t INDEX_VERSION_NAME = 2;
@@ -66,8 +67,12 @@ AppProvisionInfoManagerRdb::AppProvisionInfoManagerRdb()
         + "(BUNDLE_NAME TEXT PRIMARY KEY NOT NULL, "
         + "VERSION_CODE INTEGER, VERSION_NAME TEXT, UUID TEXT, "
         + "TYPE TEXT, APP_DISTRIBUTION_TYPE TEXT, DEVELOPER_ID TEXT, CERTIFICATE TEXT, "
-        + "APL TEXT, ISSUER TEXT, VALIDITY_NOT_BEFORE INTEGER, VALIDITY_NOT_AFTER INTEGER, "
-        + "SPECIFIED_DISTRIBUTED_TYPE TEXT, ADDITIONAL_INFO TEXT);");
+        + "APL TEXT, ISSUER TEXT, VALIDITY_NOT_BEFORE INTEGER, VALIDITY_NOT_AFTER INTEGER);");
+    // SPECIFIED_DISTRIBUTED_TYPE and ADDITIONAL_INFO insert to old database
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+        " ADD SPECIFIED_DISTRIBUTED_TYPE TEXT;"));
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+        " ADD ADDITIONAL_INFO TEXT;"));
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
 }
@@ -97,6 +102,8 @@ bool AppProvisionInfoManagerRdb::AddAppProvisionInfo(const std::string &bundleNa
     valuesBucket.PutString(ISSUER, appProvisionInfo.issuer);
     valuesBucket.PutLong(VALIDITY_NOT_BEFORE, appProvisionInfo.validity.notBefore);
     valuesBucket.PutLong(VALIDITY_NOT_AFTER, appProvisionInfo.validity.notAfter);
+    valuesBucket.PutString(SPECIFIED_DISTRIBUTED_TYPE, DEFAULT_VALUE);
+    valuesBucket.PutString(ADDITIONAL_INFO, DEFAULT_VALUE);
 
     return rdbDataManager_->InsertData(valuesBucket);
 }

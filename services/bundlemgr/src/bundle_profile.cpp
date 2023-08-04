@@ -30,6 +30,23 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const std::string COMPRESS_NATIVE_LIBS = "persist.bms.supportCompressNativeLibs";
+const int32_t THRESHOLD_VAL_LEN = 40;
+bool IsSupportCompressNativeLibs()
+{
+    char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
+    int32_t ret = GetParameter(COMPRESS_NATIVE_LIBS.c_str(), "", compressNativeLibs, THRESHOLD_VAL_LEN);
+    if (ret <= 0) {
+        APP_LOGE("GetParameter %{public}s failed.", COMPRESS_NATIVE_LIBS.c_str());
+        return false;
+    }
+    if (std::strcmp(compressNativeLibs, "true") == 0) {
+        return true;
+    }
+    return false;
+}
+}
 namespace ProfileReader {
 int32_t g_parseResult = ERR_OK;
 std::mutex g_mutex;
@@ -101,6 +118,8 @@ struct ApiVersion {
     uint32_t compatible = 0;
     uint32_t target = 0;
     std::string releaseType = "Release";
+    std::string compileSdkVersion;
+    std::string compileSdkType = Profile::COMPILE_SDK_TYPE_OPEN_HARMONY;
 };
 // config.json app
 struct App {
@@ -329,6 +348,7 @@ struct Module {
     std::string mainAbility;
     std::string srcPath;
     bool isLibIsolated = false;
+    std::string buildHash;
 };
 
 // config.json
@@ -397,6 +417,22 @@ void from_json(const nlohmann::json &jsonObject, ApiVersion &apiVersion)
         jsonObjectEnd,
         BUNDLE_APP_PROFILE_KEY_RELEASE_TYPE,
         apiVersion.releaseType,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_APP_PROFILE_KEY_COMPILE_SDK_VERSION,
+        apiVersion.compileSdkVersion,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_APP_PROFILE_KEY_COMPILE_SDK_TYPE,
+        apiVersion.compileSdkType,
         JsonType::STRING,
         false,
         g_parseResult,
@@ -694,14 +730,16 @@ void from_json(const nlohmann::json &jsonObject, Device &device)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_COMPRESS_NATIVE_LIBS,
-        device.compressNativeLibs,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    if (IsSupportCompressNativeLibs()) {
+        GetValueIfFindKey<bool>(jsonObject,
+            jsonObjectEnd,
+            BUNDLE_DEVICE_CONFIG_PROFILE_KEY_COMPRESS_NATIVE_LIBS,
+            device.compressNativeLibs,
+            JsonType::BOOLEAN,
+            false,
+            g_parseResult,
+            ArrayType::NOT_ARRAY);
+    }
     GetValueIfFindKey<Network>(jsonObject,
         jsonObjectEnd,
         BUNDLE_DEVICE_CONFIG_PROFILE_KEY_NETWORK,
@@ -1801,6 +1839,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_BUILD_HASH,
+        module.buildHash,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ConfigJson &configJson)
@@ -2000,6 +2046,18 @@ void UpdateNativeSoAttrs(
     APP_LOGD("cpuAbi %{public}s, soRelativePath : %{public}s, isLibIsolated : %{public}d",
         cpuAbi.c_str(), soRelativePath.c_str(), isLibIsolated);
     innerBundleInfo.SetCpuAbi(cpuAbi);
+    if (!innerBundleInfo.IsCompressNativeLibs(innerBundleInfo.GetCurModuleName())) {
+        APP_LOGD("UpdateNativeSoAttrs compressNativeLibs is false, no need to decompress so");
+        if (!isLibIsolated) {
+            innerBundleInfo.SetNativeLibraryPath(soRelativePath);
+        }
+        if (!soRelativePath.empty()) {
+            innerBundleInfo.SetModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+            innerBundleInfo.SetSharedModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+        }
+        innerBundleInfo.SetModuleCpuAbi(cpuAbi);
+        return;
+    }
     if (!isLibIsolated) {
         innerBundleInfo.SetNativeLibraryPath(soRelativePath);
         return;
@@ -2116,6 +2174,8 @@ bool ToApplicationInfo(
     applicationInfo.apiTargetVersion = configJson.app.apiVersion.target;
     applicationInfo.apiReleaseType = configJson.app.apiVersion.releaseType;
     applicationInfo.asanEnabled = configJson.app.asanEnabled;
+    applicationInfo.compileSdkVersion = configJson.app.apiVersion.compileSdkVersion;
+    applicationInfo.compileSdkType = configJson.app.apiVersion.compileSdkType;
 
     // if there is main ability, it's icon label description will be set to applicationInfo.
 
@@ -2267,6 +2327,8 @@ bool ToInnerModuleInfo(const ProfileReader::ConfigJson &configJson, InnerModuleI
     innerModuleInfo.isModuleJson = false;
     innerModuleInfo.isLibIsolated = configJson.module.isLibIsolated;
     innerModuleInfo.deviceTypes = configJson.module.deviceType;
+    innerModuleInfo.buildHash = configJson.module.buildHash;
+    innerModuleInfo.compressNativeLibs = configJson.deveicConfig.defaultDevice.compressNativeLibs;
     return true;
 }
 
@@ -2384,6 +2446,7 @@ bool ToInnerBundleInfo(
     ApplicationInfo applicationInfo;
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
     transformParam.isSystemApp = applicationInfo.isSystemApp;
+    applicationInfo.isCompressNativeLibs = configJson.deveicConfig.defaultDevice.compressNativeLibs;
     if (!ToApplicationInfo(configJson, bundleExtractor, transformParam, applicationInfo)) {
         APP_LOGE("To applicationInfo failed");
         return false;

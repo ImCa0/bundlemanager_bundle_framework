@@ -16,7 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_STREAM_INSTALLER_HOST_IMPL_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_STREAM_INSTALLER_HOST_IMPL_H
 
-#include<vector>
+#include <mutex>
+#include <vector>
 
 #include "bundle_stream_installer_host.h"
 #include "install_param.h"
@@ -32,8 +33,9 @@ public:
     bool Init(const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver);
     virtual void UnInit() override;
 
-    virtual int CreateStream(const std::string &bundleName) override;
-    virtual int CreateSharedBundleStream(const std::string &bundleName, uint32_t sharedBundleIdx) override;
+    virtual int32_t CreateStream(const std::string &fileName) override;
+    virtual int32_t CreateSignatureFileStream(const std::string &moduleName, const std::string &fileName) override;
+    virtual int32_t CreateSharedBundleStream(const std::string &bundleName, uint32_t sharedBundleIdx) override;
     virtual bool Install() override;
 
     virtual uint32_t GetInstallerId() const override;
@@ -45,9 +47,10 @@ private:
     std::vector<int32_t> streamFdVec_;
     InstallParam installParam_;
     int32_t installedUid_;
-    bool isInstallStarted_ = false;
     sptr<IStatusReceiver> receiver_ = nullptr;
     bool isInstallSharedBundlesOnly_ = true;
+    std::string tempSignatureFileDir_;
+    std::mutex fdVecMutex_;
 };
 } // AppExecFwk
 } // OHOS

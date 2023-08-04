@@ -72,6 +72,14 @@
         src="res" />
       <option name="push" value="test_bundle/thumbnail2.hap -> /data/test/resource/bms/accesstoken_bundle/"
         src="res" />
+      <option name="push" value="bundle_so/compressNativeLibsFalse01.hap -> /data/test/resource/bms/bundle_so/"
+        src="res" />
+      <option name="push" value="bundle_so/compressNativeLibsFalse02.hap -> /data/test/resource/bms/bundle_so/"
+        src="res" />
+      <option name="push" value="bundle_so/compressNativeLibsTrue01.hap -> /data/test/resource/bms/bundle_so/"
+        src="res" />
+      <option name="push" value="bundle_so/compressNativeLibsTrue02.hap -> /data/test/resource/bms/bundle_so/"
+        src="res" />
     </preparer>
   </target>
   <target name="BmsBundleParserTest">
@@ -334,6 +342,8 @@
   <target name="BmsBundleAppProvisionInfoTest">
     <preparer>
       <option name="push" value="test_bundle/bmsAccessTokentest1.hap -> /data/test/resource/bms/accesstoken_bundle/"
+        src="res" />
+      <option name="push" value="bundle_share_library/libA_v10000.hsp -> /data/test/resource/bms/sharelibrary/"
         src="res" />
     </preparer>
   </target>

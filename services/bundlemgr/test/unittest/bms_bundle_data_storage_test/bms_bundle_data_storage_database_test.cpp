@@ -41,6 +41,7 @@ const std::string MODULE_NAME_TEST{"test"};
 const std::string MODULE_PACKGE{"com.example.test.entry"};
 const std::string MODULE_STATE_0{"test_0"};
 const std::string MODULE_STATE_1{"test_1"};
+const std::string MODULE_STATE_2{"test2"};
 const std::string MODULE_NAME{"entry"};
 const std::string TEST_PACK_AGE = "modulePackage";
 const std::string TEST_NAME = "com.ohos.launcher";
@@ -275,7 +276,9 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
             "uid":-1,
             "uri":"",
             "visible":true,
-            "writePermission":""
+            "writePermission":"",
+            "supportExtNames": [],
+            "supportMimeTypes": []
         }
     },
     "baseApplicationInfo":{
@@ -385,7 +388,8 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
         "userDataClearable":true,
         "vendor":"example",
         "versionCode":1000000,
-        "versionName":"1.0.0"
+        "versionName":"1.0.0",
+        "resourcesApply":[]
     },
     "baseBundleInfo":{
         "abilityInfos":[],
@@ -498,7 +502,8 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
             "userDataClearable":true,
             "vendor":"",
             "versionCode":0,
-            "versionName":""
+            "versionName":"",
+            "resourcesApply":[]
         },
         "compatibleVersion":9,
         "cpuAbi":"",
@@ -682,7 +687,9 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
             "srcPath":"",
             "uiSyntax":"hml",
             "upgradeFlag":0,
-            "virtualMachine":"ark"
+            "virtualMachine":"ark",
+            "compressNativeLibs": true,
+            "nativeLibraryFileNames": []
         }
     },
     "installMark":{
@@ -738,7 +745,7 @@ protected:
     nlohmann::json innerBundleInfoJson_ = R"(
         {
             "allowedAcls": [],
-            "appFeature": "ohos_system_app",
+            "appFeature": "hos_system_app",
             "appType": 0,
             "baseAbilityInfos": {
                 "com.ohos.launcher.com.ohos.launcher.com.ohos.launcher.MainAbility": {
@@ -819,9 +826,12 @@ protected:
                     "targetAbility": "",
                     "theme": "",
                     "type": 1,
+                    "unclearableMission": false,
                     "uri": "",
                     "visible": true,
-                    "writePermission": ""
+                    "writePermission": "",
+                    "supportExtNames": [],
+                    "supportMimeTypes": []
                 },
                 "com.ohos.launcher.com.ohos.launcher.recents.com.ohos.launcher.recents.MainAbility": {
                     "applicationName": "com.ohos.launcher",
@@ -994,6 +1004,8 @@ protected:
                 "bundleName": "com.ohos.launcher",
                 "cacheDir": "/data/app/el2/100/base/com.ohos.launcher/cache",
                 "codePath": "/data/app/el1/bundle/public/com.ohos.launcher",
+                "compileSdkType":"OpenHarmony",
+                "compileSdkVersion":"",
                 "cpuAbi": "armeabi-v7a",
                 "dataBaseDir": "/data/app/el2/100/database/com.ohos.launcher",
                 "dataDir": "/data/app/el2/100/base/com.ohos.launcher",
@@ -1091,10 +1103,10 @@ protected:
                 "needAppDetail": false,
                 "appDetailAbilityLibraryPath": "",
                 "bundleType": 0,
-                "split": true,
                 "targetBundleName": "",
                 "targetPriority": 0,
-                "overlayState": 0
+                "overlayState": 0,
+                "resourcesApply":[]
             },
             "baseBundleInfo": {
                 "abilityInfos": [
@@ -1303,7 +1315,9 @@ protected:
                     "srcEntrance": "",
                     "srcPath": "",
                     "uiSyntax": "",
-                    "virtualMachine": ""
+                    "virtualMachine": "",
+                    "compressNativeLibs": true,
+                    "nativeLibraryFileNames": []
                 },
                 "com.ohos.launcher.recents": {
                     "abilityKeys": [
@@ -1360,7 +1374,9 @@ protected:
                     "srcEntrance": "",
                     "srcPath": "",
                     "uiSyntax": "",
-                    "virtualMachine": ""
+                    "virtualMachine": "",
+                    "compressNativeLibs": true,
+                    "nativeLibraryFileNames": []
                 },
                 "com.ohos.launcher.settings": {
                     "abilityKeys": [
@@ -1417,7 +1433,9 @@ protected:
                     "srcEntrance": "",
                     "srcPath": "",
                     "uiSyntax": "",
-                    "virtualMachine": ""
+                    "virtualMachine": "",
+                    "compressNativeLibs": true,
+                    "nativeLibraryFileNames": []
                 }
             },
             "installMark": {
@@ -1676,7 +1694,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, ApplicationInfoJsonSerializer_0200, F
             infoJson[iter.key()] = valueIter.value();
         }
     }
-    EXPECT_EQ(infoJson[NAME], TEST_NAME); 
+    EXPECT_EQ(infoJson[NAME], TEST_NAME);
 }
 
 /**
@@ -1815,24 +1833,6 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0200, Function | Smal
     skill.uris = uris;
     ret = skill.Match(want);
     EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: InnerBundleInfo_0300
- * @tc.name: Test from_json
- * @tc.desc: 1.Test the from_json of InnerBundleInfo
- */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0300, Function | SmallTest | Level1)
-{
-    nlohmann::json jsonObject;
-    jsonObject[Constants::ACCESS_TOKEN_ID] = 1;
-    jsonObject[APP_INDEX] = 1;
-    jsonObject[USERID] = 101;
-    SandboxAppPersistentInfo info;
-    from_json(jsonObject, info);
-    EXPECT_EQ(info.accessTokenId, 1);
-    EXPECT_EQ(info.appIndex, 1);
-    EXPECT_EQ(info.userId, 101);
 }
 
 /**
@@ -2309,6 +2309,28 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_2700, Function | Smal
 }
 
 /**
+ * @tc.number: InnerBundleInfo_2800
+ * @tc.name: Test IsBundleRemovable
+ * @tc.desc: 1.Test the IsBundleRemovable of InnerBundleInfo
+ */
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_2800, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = MODULE_NAME;
+    moduleInfo.installationFree = true;
+    moduleInfo.isRemovable.try_emplace(MODULE_NAME, false);
+    moduleInfo.isRemovable.try_emplace(MODULE_NAME_TEST, true);
+    info.innerModuleInfos_.try_emplace(MODULE_NAME, moduleInfo);
+    bool ret = info.IsBundleRemovable();
+    EXPECT_EQ(ret, false);
+
+    std::vector<std::string> moduleToDelete;
+    ret = info.GetRemovableModules(moduleToDelete);
+    EXPECT_EQ(ret, false);
+}
+
+/**
  * @tc.number: Test_0500
  * @tc.name: Test Unmarshalling
  * @tc.desc: 1.Test the Unmarshalling of Parcel
@@ -2618,6 +2640,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, GetOverlayModuleStateTest, Function |
     EXPECT_EQ(ret, true);
 
     newInfo.bundleUserInfo.overlayModulesState.emplace_back(MODULE_STATE_0);
+    newInfo.bundleUserInfo.overlayModulesState.emplace_back(MODULE_STATE_2);
     innerBundleUserInfos[BUNDLE_NAME_WITH_USERID] = newInfo;
     info.innerBundleUserInfos_ = innerBundleUserInfos;
     ret = info.GetOverlayModuleState(MODULE_NAME_TEST, userId, state);

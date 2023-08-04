@@ -34,6 +34,7 @@ const std::string TEST_MODULE_NAME = "testModuleName";
 const std::string TEST_MODULE_NAME_SECOND = "testModuleNameSecond";
 const std::string TARGET_MODULE_NAME = "targetModuleName";
 const std::string OTHER_TARGET_MODULE_NAME = "targetModuleNameTest";
+const std::string TARGET_BUNDLE_NAME = "targetBundleName";
 const std::string TEST_BUNDLE_NAME = "testBundleName";
 const std::string TEST_BUNDLE_NAME2 = "testBundleName2";
 const std::string TEST_PATH_FIRST = "testPath1";
@@ -51,6 +52,7 @@ const int32_t TEST_VERSION_CODE = 1000000;
 const int32_t LOWER_TEST_VERSION_CODE = 999999;
 const int32_t HIGHER_TEST_VERSION_CODE = 1000001;
 const int32_t USERID = 100;
+const int32_t NOT_EXIST_USERID = -5;
 const int32_t FOUR = 4;
 const int32_t DEFAULT_OVERLAY_BUNDLE_INFO = 0;
 const int32_t WAIT_TIME = 5; // init mocked bms
@@ -81,10 +83,11 @@ public:
 
 private:
     std::shared_ptr<BundleOverlayInstallChecker> overlayChecker_ = std::make_shared<BundleOverlayInstallChecker>();
-    std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
-    const std::shared_ptr<BundleDataMgr> dataMgrInfo_ =
-        DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
+
+std::shared_ptr<BundleMgrService> BmsBundleOverlayCheckerTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
 
 BmsBundleOverlayCheckerTest::BmsBundleOverlayCheckerTest()
 {}
@@ -96,7 +99,9 @@ void BmsBundleOverlayCheckerTest::SetUpTestCase()
 {}
 
 void BmsBundleOverlayCheckerTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleOverlayCheckerTest::SetUp()
 {
@@ -160,8 +165,7 @@ void BmsBundleOverlayCheckerTest::ClearDataMgr()
 
 void BmsBundleOverlayCheckerTest::ResetDataMgr()
 {
-    EXPECT_NE(dataMgrInfo_, nullptr);
-    bundleMgrService_->dataMgr_ = dataMgrInfo_;
+    bundleMgrService_->dataMgr_ = std::make_shared<BundleDataMgr>();
     EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
@@ -942,7 +946,7 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_0800, Function | SmallTest 
     InnerBundleInfo oldInfo;
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
-    auto bundleInfos = dataMgr->GetAllOverlayInnerbundleInfos();
+    auto bundleInfos = dataMgr->GetAllOverlayInnerBundleInfos();
     oldInfo.SetIsPreInstallApp(true);
     for (const auto &info : bundleInfos) {
         ApplicationInfo applicationInfo;
@@ -983,7 +987,7 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_1100, Function | SmallTest 
     InnerBundleInfo oldInfo;
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
-    auto bundleInfos = dataMgr->GetAllOverlayInnerbundleInfos();
+    auto bundleInfos = dataMgr->GetAllOverlayInnerBundleInfos();
     oldInfo.SetIsPreInstallApp(true);
     for (const auto &info : bundleInfos) {
         ApplicationInfo applicationInfo;
@@ -1799,6 +1803,230 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4100, Function | SmallTest 
 }
 
 /**
+ * @tc.number: OverlayDataMgr_4200
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of BuildInternalOverlayConnection.
+ *           2.system run normally.
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4200, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo oldInfo;
+    oldInfo.SetOverlayType(OVERLAY_INTERNAL_BUNDLE);
+    InnerModuleInfo moduleInfo;
+    moduleInfo.targetModuleName = TEST_MODULE_NAME;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    moduleInfo.moduleName = TEST_MODULE_NAME;
+    innerModuleInfos[TEST_PACK_AGE] = moduleInfo;
+    moduleInfo.moduleName = TEST_PACK_AGE;
+    moduleInfo.targetModuleName = TEST_PACK_AGE;
+    innerModuleInfos[TEST_MODULE_NAME] = moduleInfo;
+    oldInfo.AddInnerModuleInfo(innerModuleInfos);
+
+    ClearDataMgr();
+    BuildInternalOverlayConnection(TEST_MODULE_NAME, oldInfo, USERID);
+    ResetDataMgr();
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4300
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of QueryOverlayInnerBundleInfo.
+ *           2.system run normally.
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4300, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    overlayDataMgr.dataMgr_ = std::make_shared<BundleDataMgr>();
+    InnerBundleInfo info;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    info.AddInnerModuleInfo(innerModuleInfos);
+    overlayDataMgr.dataMgr_->bundleInfos_[NO_EXIST] = info;
+    bool ret = overlayDataMgr.QueryOverlayInnerBundleInfo(NO_EXIST, info);
+    auto iterator = overlayDataMgr.dataMgr_->bundleInfos_.find(NO_EXIST);
+    if (iterator != overlayDataMgr.dataMgr_->bundleInfos_.end()) {
+        overlayDataMgr.dataMgr_->bundleInfos_.erase(iterator);
+    }
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4400
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of QueryOverlayInnerBundleInfo.
+ *           2.system run normally.
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4400, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    overlayDataMgr.dataMgr_ = std::make_shared<BundleDataMgr>();
+    InnerBundleInfo info;
+    info.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfos[TEST_MODULE_NAME] = innerModuleInfo;
+    info.AddInnerModuleInfo(innerModuleInfos);
+    overlayDataMgr.dataMgr_->bundleInfos_[NO_EXIST] = info;
+    std::vector<OverlayModuleInfo> overlayModuleInfo;
+    auto ret = overlayDataMgr.GetAllOverlayModuleInfo(NO_EXIST, overlayModuleInfo,
+        Constants::NOT_EXIST_USERID);
+    auto iterator = overlayDataMgr.dataMgr_->bundleInfos_.find(NO_EXIST);
+    if (iterator != overlayDataMgr.dataMgr_->bundleInfos_.end()) {
+        overlayDataMgr.dataMgr_->bundleInfos_.erase(iterator);
+    }
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4500
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of BuildInternalOverlayConnection.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4500, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo oldInfo;
+    oldInfo.overlayType_ = OVERLAY_INTERNAL_BUNDLE;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.targetModuleName = "errModuleName";
+    oldInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>("1", innerModuleInfo));
+    overlayDataMgr.BuildInternalOverlayConnection(TARGET_MODULE_NAME, oldInfo, USERID);
+    EXPECT_EQ(oldInfo.FetchInnerModuleInfos().empty(), false);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4600
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of BuildInternalOverlayConnection.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4600, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo oldInfo;
+    oldInfo.overlayType_ = OVERLAY_INTERNAL_BUNDLE;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.targetModuleName = TARGET_MODULE_NAME;
+    innerModuleInfo.moduleName = TEST_MODULE_NAME;
+    oldInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>("1", innerModuleInfo));
+    overlayDataMgr.BuildInternalOverlayConnection(TARGET_MODULE_NAME, oldInfo, USERID);
+    EXPECT_EQ(oldInfo.FetchInnerModuleInfos().empty(), false);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4700
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of BuildInternalOverlayConnection.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4700, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo oldInfo;
+    oldInfo.overlayType_ = OVERLAY_INTERNAL_BUNDLE;
+    oldInfo.innerModuleInfos_.clear();
+    overlayDataMgr.BuildInternalOverlayConnection(TARGET_MODULE_NAME, oldInfo, USERID);
+    EXPECT_EQ(oldInfo.FetchInnerModuleInfos().empty(), true);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4800
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of BuildInternalOverlayConnection.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4800, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo oldInfo;
+    oldInfo.overlayType_ = OVERLAY_INTERNAL_BUNDLE;
+    oldInfo.innerModuleInfos_.clear();
+    overlayDataMgr.BuildInternalOverlayConnection(TARGET_MODULE_NAME, oldInfo, USERID);
+    EXPECT_EQ(oldInfo.FetchInnerModuleInfos().empty(), true);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_4900
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of QueryOverlayInnerBundleInfo.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4900, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo innerBundleInfo;
+    overlayDataMgr.dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    overlayDataMgr.dataMgr_->bundleInfos_.insert(pair<string, InnerBundleInfo>(TEST_BUNDLE_NAME, innerBundleInfo));
+    auto res = overlayDataMgr.QueryOverlayInnerBundleInfo(NO_EXIST, innerBundleInfo);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_5000
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of QueryOverlayInnerBundleInfo.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_5000, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo innerBundleInfo;
+    ClearDataMgr();
+    auto res = overlayDataMgr.QueryOverlayInnerBundleInfo(TEST_BUNDLE_NAME, innerBundleInfo);
+    EXPECT_FALSE(res);
+    ResetDataMgr();
+}
+
+/**
+ * @tc.number: OverlayDataMgr_5100
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of SaveInternalOverlayModuleState.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_5100, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    OverlayModuleInfo overlayModuleInfo;
+    overlayModuleInfo.targetModuleName = TARGET_MODULE_NAME;
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerBundleInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(TARGET_MODULE_NAME, innerModuleInfo));
+    overlayDataMgr.dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    overlayDataMgr.dataMgr_->AddUserId(NOT_EXIST_USERID);
+    auto res = overlayDataMgr.SaveInternalOverlayModuleState(overlayModuleInfo, innerBundleInfo);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_5200
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of SaveInternalOverlayModuleState.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_5200, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    OverlayModuleInfo overlayModuleInfo;
+    overlayModuleInfo.targetModuleName = TARGET_MODULE_NAME;
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerBundleInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(TEST_MODULE_NAME, innerModuleInfo));
+    overlayDataMgr.dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    overlayDataMgr.dataMgr_->AddUserId(NOT_EXIST_USERID);
+    auto res = overlayDataMgr.SaveInternalOverlayModuleState(overlayModuleInfo, innerBundleInfo);
+    EXPECT_FALSE(res);
+}
+
+/**
  * @tc.number: OverlayManagerHostImpl_0100
  * @tc.name: test overlayManagerHostImpl.
  * @tc.desc: 1.overlayManagerHostImpl of GetAllOverlayModuleInfo.
@@ -2536,5 +2764,331 @@ HWTEST_F(BmsBundleOverlayCheckerTest, TestOverlayByDataMgrFalse_2300, Function |
     ClearDataMgr();
     AddOverlayModuleStates(newInfo, userInfo);
     ResetDataMgr();
+}
+
+/**
+ * @tc.number: CheckAppLabel_0010
+ * @tc.name: test CheckAppLabel
+ * @tc.desc: 1.Test the CheckAppLabel
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckAppLabel_0010, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.baseApplicationInfo_->targetBundleName = TEST_MODULE_NAME;
+    ErrCode res = installer.CheckAppLabel(oldInfo, newInfo);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_BUNDLE_NAME_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckAppLabel_0020
+ * @tc.name: test CheckAppLabel
+ * @tc.desc: 1.Test the CheckAppLabel
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckAppLabel_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.baseApplicationInfo_->targetPriority = FOUR;
+    ErrCode res = installer.CheckAppLabel(oldInfo, newInfo);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_PRIORITY_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckOverlayInstallation_0010
+ * @tc.name: test CheckOverlayInstallation
+ * @tc.desc: 1.Test the CheckOverlayInstallation
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayInstallation_0010, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    InnerBundleInfo newInfo;
+    newInfo.SetOverlayState(NON_OVERLAY_TYPE);
+    newInfos.try_emplace(TEST_MODULE_NAME, newInfo);
+    ErrCode res = installer.CheckOverlayInstallation(newInfos, USERID);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckOverlayInstallation_0020
+ * @tc.name: test CheckOverlayInstallation
+ * @tc.desc: 1.Test the CheckOverlayInstallation
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayInstallation_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    InnerBundleInfo info1;
+    info1.SetOverlayType(OVERLAY_INTERNAL_BUNDLE);
+    newInfos.try_emplace(TEST_MODULE_NAME, info1);
+    ErrCode res = installer.CheckOverlayInstallation(newInfos, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_ERROR_HAP_TYPE);
+}
+
+/**
+ * @tc.number: CheckOverlayInstallation_0030
+ * @tc.name: test CheckOverlayInstallation
+ * @tc.desc: 1.Test the CheckOverlayInstallation
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayInstallation_0030, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    InnerBundleInfo info1;
+    info1.SetOverlayType(OVERLAY_EXTERNAL_BUNDLE);
+    newInfos.try_emplace(TEST_MODULE_NAME, info1);
+    ErrCode res = installer.CheckOverlayInstallation(newInfos, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_ERROR_HAP_TYPE);
+}
+
+/**
+ * @tc.number: GetNotifyType_0010
+ * @tc.name: test GetNotifyType
+ * @tc.desc: 1.Test the GetNotifyType
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, GetNotifyType_0010, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.isAppExist_ = true;
+    installer.hasInstalledInUser_ = true;
+    installer.overlayType_ = OVERLAY_EXTERNAL_BUNDLE;
+    NotifyType res = installer.GetNotifyType();
+    EXPECT_EQ(res, NotifyType::OVERLAY_UPDATE);
+}
+
+/**
+ * @tc.number: GetNotifyType_0020
+ * @tc.name: test GetNotifyType
+ * @tc.desc: 1.Test the GetNotifyType
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, GetNotifyType_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.isAppExist_ = true;
+    installer.hasInstalledInUser_ = true;
+    installer.overlayType_ = NON_OVERLAY_TYPE;
+    NotifyType res = installer.GetNotifyType();
+    EXPECT_EQ(res, NotifyType::UPDATE);
+}
+
+/**
+ * @tc.number: GetNotifyType_0030
+ * @tc.name: test GetNotifyType
+ * @tc.desc: 1.Test the GetNotifyType
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, GetNotifyType_0030, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.isAppExist_ = false;
+    installer.hasInstalledInUser_ = true;
+    installer.overlayType_ = OVERLAY_EXTERNAL_BUNDLE;
+    NotifyType res = installer.GetNotifyType();
+    EXPECT_EQ(res, NotifyType::OVERLAY_INSTALL);
+}
+
+/**
+ * @tc.number: GetNotifyType_0040
+ * @tc.name: test GetNotifyType
+ * @tc.desc: 1.Test the GetNotifyType
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, GetNotifyType_0040, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.isAppExist_ = true;
+    installer.hasInstalledInUser_ = false;
+    installer.overlayType_ = NON_OVERLAY_TYPE;
+    NotifyType res = installer.GetNotifyType();
+    EXPECT_EQ(res, NotifyType::INSTALL);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0010
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0010, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    newInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_INTERNAL_BUNDLE);
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0020
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.SetOverlayType(OverlayType::OVERLAY_INTERNAL_BUNDLE);
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0030
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0030, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.currentPackage_ = TEST_PACK_AGE;
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0040
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0040, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+
+    newInfo.currentPackage_ = TEST_PACK_AGE;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.targetModuleName = "";
+    oldInfo.innerModuleInfos_[TEST_PACK_AGE] = innerModuleInfo;
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0050
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0050, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.SetOverlayType(OverlayType::NON_OVERLAY_TYPE);
+
+    newInfo.currentPackage_ = TEST_PACK_AGE;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.targetModuleName = "targetModuleName";
+    oldInfo.innerModuleInfos_[TEST_PACK_AGE] = innerModuleInfo;
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0060
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0060, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+
+    newInfo.currentPackage_ = TEST_PACK_AGE;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.targetModuleName = "targetModuleName";
+    oldInfo.innerModuleInfos_[TEST_PACK_AGE] = innerModuleInfo;
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: CopyHapsToSecurityDir_0010
+ * @tc.name: test CopyHapsToSecurityDir
+ * @tc.desc: 1.Test the CopyHapsToSecurityDir
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CopyHapsToSecurityDir_0010, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.withCopyHaps = true;
+    std::vector<std::string> bundlePaths;
+    bundlePaths.push_back("data/test/test");
+    ErrCode res = installer.CopyHapsToSecurityDir(installParam, bundlePaths);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED);
+}
+
+/**
+ * @tc.number: CopyHapsToSecurityDir_0020
+ * @tc.name: test CopyHapsToSecurityDir
+ * @tc.desc: 1.Test the CopyHapsToSecurityDir
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CopyHapsToSecurityDir_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InstallParam installParam;
+    installParam.withCopyHaps = true;
+    std::vector<std::string> bundlePaths;
+    ErrCode res = installer.CopyHapsToSecurityDir(installParam, bundlePaths);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: FindSignatureFileDir_0010
+ * @tc.name: test FindSignatureFileDir
+ * @tc.desc: 1.Test the FindSignatureFileDir
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, FindSignatureFileDir_0010, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::string signatureFileDir;
+
+    installer.verifyCodeParams_.emplace(TEST_MODULE_NAME, TEST_MODULE_NAME);
+    ErrCode res = installer.FindSignatureFileDir(TEST_MODULE_NAME + "1", signatureFileDir);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED);
+}
+
+/**
+ * @tc.number: FindSignatureFileDir_0020
+ * @tc.name: test FindSignatureFileDir
+ * @tc.desc: 1.Test the FindSignatureFileDir
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, FindSignatureFileDir_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::string signatureFileDir;
+
+    installer.verifyCodeParams_.emplace(TEST_MODULE_NAME, TEST_MODULE_NAME);
+    ErrCode res = installer.FindSignatureFileDir(TEST_MODULE_NAME, signatureFileDir);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID);
+}
+
+/**
+ * @tc.number: FindSignatureFileDir_0030
+ * @tc.name: test FindSignatureFileDir
+ * @tc.desc: 1.Test the FindSignatureFileDir
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, FindSignatureFileDir_0030, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::string signatureFileDir = "testModuleName.sig";
+
+    installer.verifyCodeParams_.emplace(TEST_MODULE_NAME, signatureFileDir);
+    ErrCode res = installer.FindSignatureFileDir(TEST_MODULE_NAME, signatureFileDir);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED);
 }
 } // OHOS

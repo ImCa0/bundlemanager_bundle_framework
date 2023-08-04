@@ -26,6 +26,7 @@
 #include "parameter.h"
 #include "parameters.h"
 #include "privilege_extension_ability_type.h"
+#include "scope_guard.h"
 #include "systemcapability.h"
 
 namespace OHOS {
@@ -36,6 +37,7 @@ const std::string PRIVILEGE_ALLOW_APP_MULTI_PROCESS = "AllowAppMultiProcess";
 const std::string PRIVILEGE_ALLOW_APP_DESKTOP_ICON_HIDE = "AllowAppDesktopIconHide";
 const std::string PRIVILEGE_ALLOW_ABILITY_PRIORITY_QUERIED = "AllowAbilityPriorityQueried";
 const std::string PRIVILEGE_ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "AllowAbilityExcludeFromMissions";
+const std::string PRIVILEGE_ALLOW_MISSION_NOT_CLEARED = "AllowMissionNotCleared";
 const std::string PRIVILEGE_ALLOW_APP_USE_PRIVILEGE_EXTENSION = "AllowAppUsePrivilegeExtension";
 const std::string PRIVILEGE_ALLOW_FORM_VISIBLE_NOTIFY = "AllowFormVisibleNotify";
 const std::string PRIVILEGE_ALLOW_APP_SHARE_LIBRARY = "AllowAppShareLibrary";
@@ -44,6 +46,7 @@ const std::string ALLOW_APP_MULTI_PROCESS = "allowAppMultiProcess";
 const std::string ALLOW_APP_DESKTOP_ICON_HIDE = "allowAppDesktopIconHide";
 const std::string ALLOW_ABILITY_PRIORITY_QUERIED = "allowAbilityPriorityQueried";
 const std::string ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "allowAbilityExcludeFromMissions";
+const std::string ALLOW_MISSION_NOT_CLEARED = "allowMissionNotCleared";
 const std::string ALLOW_APP_USE_PRIVILEGE_EXTENSION = "allowAppUsePrivilegeExtension";
 const std::string ALLOW_FORM_VISIBLE_NOTIFY = "allowFormVisibleNotify";
 const std::string ALLOW_APP_SHARE_LIBRARY = "allowAppShareLibrary";
@@ -52,7 +55,14 @@ const std::string BUNDLE_NAME_XTS_TEST = "com.acts.";
 const std::string APL_NORMAL = "normal";
 const std::string SLASH = "/";
 const std::string DOUBLE_SLASH = "//";
+const std::string SUPPORT_ISOLATION_MODE = "persist.bms.supportIsolationMode";
+const std::string VALUE_TRUE = "true";
+const std::string VALUE_TRUE_BOOL = "1";
+const std::string VALUE_FALSE = "false";
+const std::string NONISOLATION_ONLY = "nonisolationOnly";
+const std::string ISOLATION_ONLY = "isolationOnly";
 const int32_t SLAH_OFFSET = 2;
+const int32_t THRESHOLD_VAL_LEN = 40;
 
 const std::unordered_map<Security::Verify::AppDistType, std::string> APP_DISTRIBUTION_TYPE_MAPS = {
     { Security::Verify::AppDistType::NONE_TYPE, Constants::APP_DISTRIBUTION_TYPE_NONE },
@@ -83,6 +93,10 @@ const std::unordered_map<std::string, void (*)(AppPrivilegeCapability &appPrivil
             { PRIVILEGE_ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS,
                 [] (AppPrivilegeCapability &appPrivilegeCapability) {
                     appPrivilegeCapability.allowExcludeFromMissions = true;
+                } },
+            { PRIVILEGE_ALLOW_MISSION_NOT_CLEARED,
+                [] (AppPrivilegeCapability &appPrivilegeCapability) {
+                    appPrivilegeCapability.allowMissionNotCleared = true;
                 } },
             { PRIVILEGE_ALLOW_APP_USE_PRIVILEGE_EXTENSION,
                 [] (AppPrivilegeCapability &appPrivilegeCapability) {
@@ -223,6 +237,35 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     return ERR_OK;
 }
 
+bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installParam,
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+{
+    PermissionStatus installBundleStatus = installParam.installBundlePermissionStatus;
+    PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
+    bool isCallByShell = installParam.isCallByShell;
+    if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
+        return true;
+    }
+    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
+        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
+            if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
+                APP_LOGE("bm install enterprise bundle permission denied");
+                return false;
+            }
+            if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+                APP_LOGE("install enterprise bundle permission denied");
+                return false;
+            }
+        } else if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+            APP_LOGE("install permission denied");
+            return false;
+        }
+    }
+    return true;
+}
+
 ErrCode BundleInstallChecker::ParseHapFiles(
     const std::vector<std::string> &bundlePaths,
     const InstallCheckParam &checkParam,
@@ -236,8 +279,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         BundlePackInfo packInfo;
         newInfo.SetAppType(checkParam.appType);
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP ||
-            provisionInfo.bundleInfo.appFeature == Constants::OHOS_SYSTEM_APP) ||
+        bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP) ||
             (bundlePaths[i].find(Constants::SYSTEM_APP_SCAN_PATH) == 0);
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
@@ -300,8 +342,44 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         APP_LOGE("install failed due to duplicated moduleName");
         return result;
     }
+    if ((checkParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        checkParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
+        !VaildInstallPermissionForShare(checkParam, hapVerifyRes)) {
+        // need vaild permission
+        APP_LOGE("install permission denied");
+        return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
+    }
     APP_LOGD("finish parse hap file");
     return result;
+}
+
+bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckParam &checkParam,
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+{
+    PermissionStatus installBundleStatus = checkParam.installBundlePermissionStatus;
+    PermissionStatus installEnterpriseBundleStatus = checkParam.installEnterpriseBundlePermissionStatus;
+    bool isCallByShell = checkParam.isCallByShell;
+    if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
+        return true;
+    }
+    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
+        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
+            if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
+                APP_LOGE("bm install enterprise bundle permission denied");
+                return false;
+            }
+            if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+                APP_LOGE("install enterprise bundle permission denied");
+                return false;
+            }
+        } else if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+            APP_LOGE("install permission denied");
+            return false;
+        }
+    }
+    return true;
 }
 
 ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos)
@@ -329,7 +407,8 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
             if (!isModuleExist) {
                 APP_LOGW("The depend module:%{public}s is not exist in installing package.",
                     dependency.moduleName.c_str());
-                isModuleExist = FindModuleInInstalledPackage(dependency.moduleName, bundleName);
+                isModuleExist = FindModuleInInstalledPackage(dependency.moduleName, bundleName,
+                    info.second.GetVersionCode());
                 if (!isModuleExist) {
                     APP_LOGE("The depend module:%{public}s is not exist.", dependency.moduleName.c_str());
                     return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
@@ -389,9 +468,10 @@ bool BundleInstallChecker::FindModuleInInstallingPackage(
 
 bool BundleInstallChecker::FindModuleInInstalledPackage(
     const std::string &moduleName,
-    const std::string &bundleName)
+    const std::string &bundleName,
+    uint32_t versionCode)
 {
-    APP_LOGD("FindModuleInInstalledPackage the moduleName is %{public}s, the bundleName is %{public}s.",
+    APP_LOGD("FindModuleInInstalledPackage the moduleName is %{public}s, the bundleName is %{public}s",
         moduleName.c_str(), bundleName.c_str());
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
@@ -399,6 +479,7 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
         return false;
     }
 
+    ScopeGuard enableGuard([&dataMgr, &bundleName] { dataMgr->EnableBundle(bundleName); });
     InnerBundleInfo bundleInfo;
     bool isBundleExist = dataMgr->GetInnerBundleInfo(bundleName, bundleInfo);
     if (!isBundleExist) {
@@ -409,7 +490,11 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
         APP_LOGE("the module: %{public}s is not install", moduleName.c_str());
         return false;
     }
-
+    if (bundleInfo.GetVersionCode() != versionCode) {
+        APP_LOGE("the versionCode %{public}d of dependency is not consistent with the installed module",
+            bundleInfo.GetVersionCode());
+        return false;
+    }
     return true;
 }
 
@@ -496,13 +581,14 @@ void BundleInstallChecker::GetPrivilegeCapability(
     newInfo.SetRunningResourcesApply(preBundleConfigInfo.runningResourcesApply);
     newInfo.SetAssociatedWakeUp(preBundleConfigInfo.associatedWakeUp);
     newInfo.SetAllowCommonEvent(preBundleConfigInfo.allowCommonEvent);
+    newInfo.SetResourcesApply(preBundleConfigInfo.resourcesApply);
 }
 
 void BundleInstallChecker::SetPackInstallationFree(BundlePackInfo &bundlePackInfo,
     const InnerBundleInfo &innerBundleInfo) const
 {
     if (innerBundleInfo.GetIsNewVersion()) {
-        if (innerBundleInfo.GetApplicationBundleType() == BundleType::APP) {
+        if (innerBundleInfo.GetApplicationBundleType() != BundleType::ATOMIC_SERVICE) {
             for (auto &item : bundlePackInfo.summary.modules) {
                 item.distro.installationFree = false;
             }
@@ -717,10 +803,6 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
         if (debug != info.second.GetBaseApplicationInfo().debug) {
             return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
         }
-    }
-    // check api sdk version
-    if ((infos.begin()->second).GetCompatibleVersion() > static_cast<uint32_t>(GetSdkApiVersion())) {
-        return ERR_APPEXECFWK_INSTALL_SDK_INCOMPATIBLE;
     }
     APP_LOGD("finish check APP label");
     return ret;
@@ -957,6 +1039,10 @@ void BundleInstallChecker::FetchPrivilegeCapabilityFromPreConfig(
         ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS,
         configInfo.allowExcludeFromMissions, appPrivilegeCapability.allowExcludeFromMissions);
 
+    appPrivilegeCapability.allowMissionNotCleared = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
+        ALLOW_MISSION_NOT_CLEARED,
+        configInfo.allowMissionNotCleared, appPrivilegeCapability.allowMissionNotCleared);
+
     appPrivilegeCapability.formVisibleNotify = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
         ALLOW_FORM_VISIBLE_NOTIFY,
         configInfo.formVisibleNotify, appPrivilegeCapability.formVisibleNotify);
@@ -1009,6 +1095,9 @@ ErrCode BundleInstallChecker::ProcessBundleInfoByPrivilegeCapability(
         }
         if (!appPrivilegeCapability.allowExcludeFromMissions) {
             iter->second.excludeFromMissions = false;
+        }
+        if (!appPrivilegeCapability.allowMissionNotCleared) {
+            iter->second.unclearableMission = false;
         }
 #else
         if (!applicationInfo.isSystemApp || !bundleInfo.isPreInstallApp) {
@@ -1131,8 +1220,12 @@ std::string GetBundleNameFromUri(const std::string &uri)
     return bundleName;
 }
 
-bool CheckPermissionLevel(const std::string &permissionName)
+bool BundleInstallChecker::CheckProxyPermissionLevel(const std::string &permissionName) const
 {
+    // no permission name, only for self usage
+    if (permissionName.empty()) {
+        return true;
+    }
     PermissionDef permissionDef;
     ErrCode ret = BundlePermissionMgr::GetPermissionDef(permissionName, permissionDef);
     if (ret != ERR_OK) {
@@ -1164,11 +1257,62 @@ ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundle
             if (innerBundleInfo.IsSystemApp()) {
                 continue;
             }
-            if (!CheckPermissionLevel(proxyData.requiredReadPermission)
-                    || !CheckPermissionLevel(proxyData.requiredWritePermission)) {
+            if (!CheckProxyPermissionLevel(proxyData.requiredReadPermission)
+                    || !CheckProxyPermissionLevel(proxyData.requiredWritePermission)) {
                 return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_PERMISSION_FAILED;
             }
         }
+    }
+    return ERR_OK;
+}
+
+bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::string &isolationMode)
+{
+    if ((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) == 0) ||
+        (std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE_BOOL.c_str()) == 0)) {
+        if (isolationMode == NONISOLATION_ONLY) {
+            APP_LOGE("check isolation mode failed.");
+            return false;
+        }
+    } else {
+        if (isolationMode == ISOLATION_ONLY) {
+            APP_LOGE("check isolation mode failed.");
+            return false;
+        }
+    }
+    return true;
+}
+
+ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::string, InnerBundleInfo> &infos) const
+{
+    for (const auto &info : infos) {
+        auto moduleInfos = info.second.GetInnerModuleInfos();
+        for (const auto &moduleInfo : moduleInfos) {
+            std::string isolationMode = moduleInfo.second.isolationMode;
+            char szIsolationModeThresholdMb[THRESHOLD_VAL_LEN] = {0};
+            int32_t ret = GetParameter(SUPPORT_ISOLATION_MODE.c_str(), "",
+                szIsolationModeThresholdMb, THRESHOLD_VAL_LEN);
+            if (ret <= 0) {
+                APP_LOGW("GetParameter failed");
+            }
+            if (!CheckSupportIsolation(szIsolationModeThresholdMb, isolationMode)) {
+                APP_LOGE("check isolation mode failed.");
+                return ERR_APPEXECFWK_INSTALL_ISOLATION_MODE_FAILED;
+            }
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleInstallChecker::CheckSignatureFileDir(const std::string &signatureFileDir) const
+{
+    if (!BundleUtil::CheckFileName(signatureFileDir)) {
+        APP_LOGE("code signature file dir is invalid");
+        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
+    }
+    if (!BundleUtil::CheckFileType(signatureFileDir, Constants::CODE_SIGNATURE_FILE_SUFFIX)) {
+        APP_LOGE("signatureFileDir is not suffixed with .sig");
+        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     return ERR_OK;
 }

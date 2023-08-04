@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,8 +20,10 @@
 
 #include "ability_manager_helper.h"
 #include "app_log_wrapper.h"
+#include "appexecfwk_errors.h"
 #include "bundle_data_storage_interface.h"
 #include "bundle_data_mgr.h"
+#include "bundle_mgr_service.h"
 #include "json_constants.h"
 #include "json_serializer.h"
 #include "parcel.h"
@@ -31,11 +33,14 @@ using namespace OHOS::AppExecFwk;
 using OHOS::Parcel;
 using OHOS::AAFwk::Want;
 
+namespace OHOS {
 namespace {
 const std::string BUNDLE_NAME = "com.example.l3jsdemo";
 const std::string APP_NAME = "com.example.l3jsdemo";
 const std::string ABILITY_NAME = "com.example.l3jsdemo.MainAbility";
 const std::string PACKAGE_NAME = "com.example.l3jsdemo";
+const std::string EMPTY_STRING = "";
+const std::string MODULE_NAME = "entry";
 const std::string DEVICE_ID = "PHONE-001";
 const std::string LABEL = "hello";
 const std::string DESCRIPTION = "mainEntry";
@@ -51,6 +56,7 @@ const bool VISIBLE = true;
 const int32_t USERID = 100;
 const std::string ACTION = "action.system.home";
 const std::string ENTITY = "entity.system.home";
+const std::string ISOLATION_ONLY = "isolationOnly";
 }  // namespace
 
 class BmsDataMgrTest : public testing::Test {
@@ -66,7 +72,11 @@ public:
 
 private:
     std::shared_ptr<BundleDataMgr> dataMgr_ = std::make_shared<BundleDataMgr>();
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
+
+std::shared_ptr<BundleMgrService> BmsDataMgrTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
 
 BmsDataMgrTest::BmsDataMgrTest()
 {}
@@ -78,7 +88,10 @@ void BmsDataMgrTest::SetUpTestCase()
 {}
 
 void BmsDataMgrTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
+
 
 void BmsDataMgrTest::SetUp()
 {}
@@ -1393,12 +1406,13 @@ HWTEST_F(BmsDataMgrTest, GetMatchLauncherAbilityInfos_0001, Function | SmallTest
     want.SetAction(OHOS::AAFwk::Want::ACTION_HOME);
     want.AddEntity(OHOS::AAFwk::Want::ENTITY_HOME);
     std::vector<AbilityInfo> abilityInfos;
-    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::ANY_USERID);
+    int64_t installTime = 0;
+    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, installTime, Constants::ANY_USERID);
     EXPECT_FALSE(abilityInfos.empty());
 
     applicationInfo.needAppDetail = true;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::ANY_USERID);
+    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, installTime, Constants::ANY_USERID);
     EXPECT_FALSE(abilityInfos.empty());
 }
 
@@ -1430,23 +1444,24 @@ HWTEST_F(BmsDataMgrTest, GetMatchLauncherAbilityInfos_0002, Function | SmallTest
     want.SetAction(OHOS::AAFwk::Want::ACTION_HOME);
     want.AddEntity(OHOS::AAFwk::Want::ENTITY_HOME);
     std::vector<AbilityInfo> abilityInfos;
-    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::ANY_USERID);
+    int64_t installTime = 0;
+    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, installTime, Constants::ANY_USERID);
     EXPECT_TRUE(abilityInfos.empty());
 
     applicationInfo.needAppDetail = true;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::ANY_USERID);
+    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, installTime, Constants::ANY_USERID);
     EXPECT_TRUE(abilityInfos.empty());
 
     AbilityInfo abilityInfo;
     abilityInfo.name = Constants::APP_DETAIL_ABILITY;
     innerBundleInfo.InsertAbilitiesInfo(BUNDLE_NAME, abilityInfo);
-    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::ANY_USERID);
+    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, installTime, Constants::ANY_USERID);
     EXPECT_FALSE(abilityInfos.empty());
 
     abilityInfos.clear();
     innerBundleInfo.SetIsNewVersion(true);
-    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, Constants::ANY_USERID);
+    dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, installTime, Constants::ANY_USERID);
     EXPECT_FALSE(abilityInfos.empty());
 }
 
@@ -1487,3 +1502,319 @@ HWTEST_F(BmsDataMgrTest, AddAppDetailAbilityInfo_0001, Function | SmallTest | Le
         EXPECT_EQ(ability->name, Constants::APP_DETAIL_ABILITY);
     }
 }
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0001
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, labelId is equal 0
+ *           2. stage mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0001, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.applicationInfo.label = "$string:label";
+        abilityInfo.applicationInfo.labelId = 1111;
+        abilityInfo.label = "";
+        abilityInfo.labelId = 0;
+        dataMgr->ModifyLauncherAbilityInfo(true, abilityInfo);
+        EXPECT_EQ(abilityInfo.label, abilityInfo.applicationInfo.label);
+        EXPECT_EQ(abilityInfo.labelId, abilityInfo.applicationInfo.labelId);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0002
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, labelId is not equal 0
+ *           2. stage mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0002, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.applicationInfo.label = "$string:label";
+        abilityInfo.applicationInfo.labelId = 1111;
+        abilityInfo.label = "#string:aaa";
+        abilityInfo.labelId = 2222;
+        dataMgr->ModifyLauncherAbilityInfo(true, abilityInfo);
+        EXPECT_NE(abilityInfo.label, abilityInfo.applicationInfo.label);
+        EXPECT_NE(abilityInfo.labelId, abilityInfo.applicationInfo.labelId);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0003
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, labelId is equal 0
+ *           2. FA mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0003, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.bundleName = "test";
+        abilityInfo.applicationInfo.label = "$string:label";
+        abilityInfo.applicationInfo.labelId = 1111;
+        abilityInfo.label = "";
+        abilityInfo.labelId = 0;
+        dataMgr->ModifyLauncherAbilityInfo(false, abilityInfo);
+        EXPECT_EQ(abilityInfo.applicationInfo.label, abilityInfo.bundleName);
+        EXPECT_EQ(abilityInfo.label, abilityInfo.bundleName);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0004
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, labelId is not equal 0
+ *           2. FA mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0004, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.applicationInfo.label = "$string:label";
+        abilityInfo.applicationInfo.labelId = 1111;
+        abilityInfo.label = "#string:aaa";
+        abilityInfo.labelId = 2222;
+        dataMgr->ModifyLauncherAbilityInfo(false, abilityInfo);
+        EXPECT_NE(abilityInfo.label, abilityInfo.applicationInfo.label);
+        EXPECT_NE(abilityInfo.labelId, abilityInfo.applicationInfo.labelId);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0005
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, iconId is equal 0
+ *           2. stage mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0005, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.iconId = 0;
+        abilityInfo.applicationInfo.iconId = 1111;
+
+        dataMgr->ModifyLauncherAbilityInfo(true, abilityInfo);
+        EXPECT_EQ(abilityInfo.iconId, abilityInfo.applicationInfo.iconId);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0006
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, iconId is not equal 0
+ *           2. stage mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0006, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.iconId = 2222;
+        dataMgr->ModifyLauncherAbilityInfo(true, abilityInfo);
+        EXPECT_EQ(abilityInfo.iconId, abilityInfo.iconId);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0007
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, iconId is equal 0
+ *           2. FA mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0007, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.iconId = 0;
+        InnerBundleInfo innerBundleInfo;
+
+        ApplicationInfo applicationInfo;
+        applicationInfo.bundleName = "ohos.global.systemres";
+        applicationInfo.iconId = 222;
+        innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+
+        dataMgr->bundleInfos_["ohos.global.systemres"] = innerBundleInfo;
+
+        dataMgr->ModifyLauncherAbilityInfo(false, abilityInfo);
+        EXPECT_EQ(abilityInfo.iconId, applicationInfo.iconId);
+    }
+}
+
+/**
+ * @tc.number: ModifyLauncherAbilityInfo_0008
+ * @tc.name: ModifyLauncherAbilityInfo
+ * @tc.desc: 1. ModifyLauncherAbilityInfo, iconId is not equal 0
+ *           2. FA mode
+ */
+HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0008, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr) {
+        AbilityInfo abilityInfo;
+        abilityInfo.iconId = 2222;
+        dataMgr->ModifyLauncherAbilityInfo(false, abilityInfo);
+        EXPECT_EQ(abilityInfo.iconId, abilityInfo.iconId);
+    }
+}
+
+/**
+ * @tc.number: GetProxyDataInfos_0001
+ * @tc.name: GetProxyDataInfos
+ * @tc.desc: GetProxyDataInfos, return is true
+ */
+HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0001, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = MODULE_NAME;
+    innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
+    std::vector<ProxyData> proxyDatas;
+
+    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetProxyDataInfos_0002
+ * @tc.name: GetProxyDataInfos
+ * @tc.desc: GetProxyDataInfos, return is ERR_OK
+ */
+HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0002, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    std::vector<ProxyData> proxyDatas;
+    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetProxyDataInfos_0003
+ * @tc.name: GetProxyDataInfos
+ * @tc.desc: GetProxyDataInfos, return is ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST
+ */
+HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0003, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = MODULE_NAME;
+    innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
+    std::vector<ProxyData> proxyDatas;
+
+    auto res = innerBundleInfo.GetProxyDataInfos(BUNDLE_NAME, proxyDatas);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetIsolationMode_0001
+ * @tc.name: GetIsolationMode
+ * @tc.desc: GetIsolationMode
+ */
+HWTEST_F(BmsDataMgrTest, GetIsolationMode_0001, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    IsolationMode res = innerBundleInfo.GetIsolationMode("");
+    EXPECT_EQ(res, IsolationMode::NONISOLATION_FIRST);
+}
+
+/**
+ * @tc.number: GetIsolationMode_0002
+ * @tc.name: GetIsolationMode
+ * @tc.desc: GetIsolationMode
+ */
+HWTEST_F(BmsDataMgrTest, GetIsolationMode_0002, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    IsolationMode res = innerBundleInfo.GetIsolationMode(ISOLATION_ONLY);
+    EXPECT_EQ(res, IsolationMode::ISOLATION_ONLY);
+}
+
+/**
+ * @tc.number: MatchPrivateType_0001
+ * @tc.name: MatchPrivateType
+ * @tc.desc: 1. MatchPrivateType
+ */
+HWTEST_F(BmsDataMgrTest, MatchPrivateType_0001, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    Want want;
+    want.SetUri("/test/test.book");
+    std::vector<std::string> supportExtNames;
+    supportExtNames.emplace_back("book");
+    std::vector<std::string> supportMimeTypes;
+    bool ret = dataMgr->MatchPrivateType(want, supportExtNames, supportMimeTypes);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: MatchPrivateType_0002
+ * @tc.name: MatchPrivateType
+ * @tc.desc: 1. MatchPrivateType
+ */
+HWTEST_F(BmsDataMgrTest, MatchPrivateType_0002, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    Want want;
+    want.SetUri("/test/test.book");
+    std::vector<std::string> supportExtNames;
+    std::vector<std::string> supportMimeTypes;
+    bool ret = dataMgr->MatchPrivateType(want, supportExtNames, supportMimeTypes);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: MatchPrivateType_0003
+ * @tc.name: MatchPrivateType
+ * @tc.desc: 1. MatchPrivateType
+ */
+HWTEST_F(BmsDataMgrTest, MatchPrivateType_0003, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    Want want;
+    want.SetUri("/test/test");
+    std::vector<std::string> supportExtNames;
+    std::vector<std::string> supportMimeTypes;
+    bool ret = dataMgr->MatchPrivateType(want, supportExtNames, supportMimeTypes);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: MatchPrivateType_0004
+ * @tc.name: MatchPrivateType
+ * @tc.desc: 1. MatchPrivateType
+ */
+HWTEST_F(BmsDataMgrTest, MatchPrivateType_0004, Function | SmallTest | Level0)
+{
+    auto dataMgr = GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    Want want;
+    want.SetUri("/test/test.jpg");
+    std::vector<std::string> supportExtNames;
+    std::vector<std::string> supportMimeTypes;
+    supportMimeTypes.emplace_back("image/jpeg");
+    bool ret = dataMgr->MatchPrivateType(want, supportExtNames, supportMimeTypes);
+    EXPECT_TRUE(ret);
+}
+} // OHOS

@@ -31,6 +31,7 @@ enum AbilityInfoFlag {
     GET_ABILITY_INFO_WITH_METADATA = 0x00000020,
     GET_ABILITY_INFO_SYSTEMAPP_ONLY = 0x00000080,
     GET_ABILITY_INFO_WITH_DISABLE = 0x00000100,
+    GET_ABILITY_INFO_WITH_SKILL_URI = 0x00000200,
 };
 
 enum class GetAbilityInfoFlag {
@@ -208,6 +209,9 @@ struct AbilityInfo : public Parcelable {
     MetaData metaData;
     uint32_t backgroundModes = 0;
 
+    // for Check flags, add to abilityInfo and extensionAbilityInfo
+    std::vector<SkillUriForAbilityAndExtension> skillUri;
+
     // set when install
     std::string package;  // the "module.package" in config.json
     std::string bundleName;
@@ -232,6 +236,7 @@ struct AbilityInfo : public Parcelable {
     int32_t startWindowBackgroundId;
     // whether to display in the missions list
     bool excludeFromMissions = false;
+    bool unclearableMission = false;
     // whether to support recover UI interface
     bool recoverable = false;
 
@@ -265,6 +270,9 @@ struct AbilityInfo : public Parcelable {
     AbilitySubType subType = AbilitySubType::UNSPECIFIED;
     std::string libPath;
     std::string deviceId;
+    int64_t installTime;
+    std::vector<std::string> supportExtNames;
+    std::vector<std::string> supportMimeTypes;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

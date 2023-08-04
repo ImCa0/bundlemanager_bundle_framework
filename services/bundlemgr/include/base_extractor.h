@@ -50,7 +50,7 @@ public:
      * @param fileName Indicates the obtained file names in hap.
      * @return Returns true if the file names obtained successfully; returns false otherwise.
      */
-    bool GetZipFileNames(std::vector<std::string> &fileNames);
+    bool GetZipFileNames(std::vector<std::string> &fileNames) const;
     /**
      * @brief Has entry by name.
      * @param entryName Indicates the entry name.
@@ -60,6 +60,7 @@ public:
     bool IsDirExist(const std::string &dir) const;
     bool IsStageBasedModel(std::string abilityName);
     bool IsNewVersion() const;
+    bool GetFileInfo(const std::string &fileName, uint32_t &offset, uint32_t &length) const;
 
 protected:
     const std::string sourceFile_;

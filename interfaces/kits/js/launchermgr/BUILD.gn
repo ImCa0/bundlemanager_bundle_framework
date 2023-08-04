@@ -29,13 +29,15 @@ ohos_shared_library("innerbundlemanager") {
   sources = []
 
   deps = [
+    "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
+    "${core_path}:appexecfwk_core",
     "${kits_path}/js/common:bundle_napi_common",
   ]
 
   external_deps = [
     "c_utils:utils",
-    "hiviewdfx_hilog_native:libhilog",
+    "hilog:libhilog",
     "napi:ace_napi",
   ]
 
@@ -48,8 +50,6 @@ ohos_shared_library("innerbundlemanager") {
     ]
     external_deps += [
       "ability_base:want",
-      "bundle_framework:appexecfwk_base",
-      "bundle_framework:appexecfwk_core",
       "common_event_service:cesfwk_core",
       "common_event_service:cesfwk_innerkits",
       "ipc:ipc_core",

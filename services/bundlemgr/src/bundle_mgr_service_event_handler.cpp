@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,6 +20,8 @@
 
 #include "accesstoken_kit.h"
 #include "access_token.h"
+#include "account_helper.h"
+#include "aot/aot_handler.h"
 #include "app_log_wrapper.h"
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
@@ -37,10 +39,16 @@
 #ifdef CONFIG_POLOCY_ENABLE
 #include "config_policy_utils.h"
 #endif
+#if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
+#include "dlp_permission_kit.h"
+#endif
 #include "event_report.h"
 #include "installd_client.h"
 #include "parameter.h"
 #include "perf_profile.h"
+#ifdef WINDOW_ENABLE
+#include "scene_board_judgement.h"
+#endif
 #include "status_receiver_host.h"
 #include "system_bundle_installer.h"
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
@@ -52,6 +60,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+const std::string SYSTEM_UI_BUNDLE_NAME = "com.ohos.systemui";
+const std::string LAUNCHER_BUNDLE_NAME = "com.ohos.launcher";
+const std::string SCENE_BOARD_BUNDLE_NAME = "com.ohos.sceneboard";
 const std::string APP_SUFFIX = "/app";
 const std::string TEMP_PREFIX = "temp_";
 const std::string MODULE_PREFIX = "module_";
@@ -62,6 +73,9 @@ const std::string HOT_PATCH_METADATA = "ohos.app.quickfix";
 const std::string FINGERPRINT = "fingerprint";
 const std::string UNKNOWN = "";
 const std::string VALUE_TRUE = "true";
+const std::string BMS_EXTENSION_SERVICE_KEY = "startup.service.ctl.broker";
+const std::string BMS_EXTENSION_SERVICE_VALUE = "2";
+const int32_t BMS_EXTENSION_SERVICE_SLEEP_TIME = 10; // 10s
 const int32_t VERSION_LEN = 64;
 const std::vector<std::string> FINGERPRINTS = {
     "const.product.software.version",
@@ -72,6 +86,7 @@ const std::vector<std::string> FINGERPRINTS = {
     "const.product.incremental.version",
     "const.comp.hl.product_base_version.real"
 };
+const std::string HSP_VERSION_PREFIX = "v";
 
 std::set<PreScanInfo> installList_;
 std::set<std::string> uninstallList_;
@@ -131,7 +146,7 @@ private:
 };
 }
 
-BMSEventHandler::BMSEventHandler(const std::shared_ptr<EventRunner> &runner) : EventHandler(runner)
+BMSEventHandler::BMSEventHandler()
 {
     APP_LOGD("instance is created");
 }
@@ -139,19 +154,6 @@ BMSEventHandler::BMSEventHandler(const std::shared_ptr<EventRunner> &runner) : E
 BMSEventHandler::~BMSEventHandler()
 {
     APP_LOGD("instance is destroyed");
-}
-
-void BMSEventHandler::ProcessEvent(const InnerEvent::Pointer &event)
-{
-    switch (event->GetInnerEventId()) {
-        case BMS_START: {
-            BmsStartEvent();
-            break;
-        }
-        default:
-            APP_LOGE("the eventId is not supported");
-            break;
-    }
 }
 
 void BMSEventHandler::BmsStartEvent()
@@ -236,6 +238,7 @@ void BMSEventHandler::AfterBmsStart()
     DelayedSingleton<BundleMgrService>::GetInstance()->CheckAllUser();
     BundlePermissionMgr::UnInit();
     SetAllInstallFlag();
+    HandleSceneBoard();
     DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END);
     ClearCache();
@@ -243,6 +246,9 @@ void BMSEventHandler::AfterBmsStart()
         DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
     }
     ListeningUserUnlocked();
+    RemoveUnreservedSandbox();
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetAOTLoopTask()->ScheduleLoopTask();
+    StartBmsExtensionService();
 }
 
 void BMSEventHandler::ClearCache()
@@ -281,6 +287,7 @@ void BMSEventHandler::BundleRebootStartEvent()
     if (IsSystemUpgrade()) {
         OnBundleRebootStart();
         SaveSystemFingerprint();
+        AOTHandler::GetInstance().HandleOTA();
     }
 
     needNotifyBundleScanStatus_ = true;
@@ -333,7 +340,7 @@ ScanResultCode BMSEventHandler::ScanAndAnalyzeUserDatas(
         return scanResultCode;
     }
 
-    std::string baseDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1];
+    std::string baseDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[0];
     std::vector<std::string> userIds;
     if (!ScanDir(baseDataDir, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, userIds)) {
         APP_LOGD("Check the base user directory(%{public}s) failed", baseDataDir.c_str());
@@ -447,7 +454,6 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
         InstallParam installParam;
         installParam.userId = Constants::ALL_USERID;
         installParam.installFlag = InstallFlag::REPLACE_EXISTING;
-        installParam.streamInstallMode = true;
         sptr<InnerReceiverImpl> innerReceiverImpl(new (std::nothrow) InnerReceiverImpl());
         innerReceiverImpl->SetBundleName(hapPaths.first);
         std::vector<std::string> tempHaps;
@@ -986,6 +992,7 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
 
     InnerProcessRebootSharedBundleInstall(sharedBundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
+    InnerProcessStockBundleProvisionInfo();
 }
 
 void BMSEventHandler::ProcessRebootBundleInstallFromScan()
@@ -994,6 +1001,7 @@ void BMSEventHandler::ProcessRebootBundleInstallFromScan()
     std::list<std::string> bundleDirs;
     GetBundleDirFromScan(bundleDirs);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
+    InnerProcessStockBundleProvisionInfo();
 }
 
 void BMSEventHandler::InnerProcessRebootBundleInstall(
@@ -1003,11 +1011,6 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return;
-    }
-
-    std::unordered_set<std::string> allBundleNames;
-    if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames)) {
-        APP_LOGW("GetAllAppProvisionInfoBundleName failed");
     }
 
     for (auto &scanPathIter : scanPathList) {
@@ -1042,6 +1045,12 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         if (!hasBundleInstalled) {
             APP_LOGW("app(%{public}s) has been uninstalled and do not OTA install.",
                 bundleName.c_str());
+            if (!removable) {
+                std::vector<std::string> filePaths { scanPathIter };
+                if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
+                    APP_LOGE("OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
+                }
+            }
             continue;
         }
 
@@ -1058,37 +1067,28 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
 
         std::vector<std::string> filePaths;
         bool updateSelinuxLabel = false;
+        bool updateBundle = false;
         for (auto item : infos) {
             auto parserModuleNames = item.second.GetModuleNameVec();
             if (parserModuleNames.empty()) {
                 APP_LOGE("module is empty when parser path(%{public}s).", item.first.c_str());
                 continue;
             }
-
-            // Used to judge whether the module has been installed.
-            bool hasModuleInstalled = std::find(
-                hasInstalledInfo.hapModuleNames.begin(), hasInstalledInfo.hapModuleNames.end(),
-                parserModuleNames[0]) != hasInstalledInfo.hapModuleNames.end();
-            if (HasModuleSavedInPreInstalledDb(bundleName, item.first) && !hasModuleInstalled) {
-                APP_LOGW("module(%{public}s) has been uninstalled and do not OTA install",
-                    parserModuleNames[0].c_str());
-                continue;
+            // Generally, when the versionCode of Hap is greater than the installed versionCode,
+            // Except for the uninstalled app, they can be installed or upgraded directly by OTA.
+            if (hasInstalledInfo.versionCode < hapVersionCode) {
+                APP_LOGD("OTA update module(%{public}s) by path(%{private}s)",
+                    parserModuleNames[0].c_str(), item.first.c_str());
+                updateBundle = true;
+                break;
             }
 
             // When the accessTokenIdEx is equal to 0, the old application needs to be updated.
             if (hasInstalledInfo.applicationInfo.accessTokenIdEx == 0) {
                 APP_LOGD("OTA update module(%{public}s) by path(%{private}s), accessTokenIdEx is equal to 0",
                     parserModuleNames[0].c_str(), item.first.c_str());
-                filePaths.emplace_back(item.first);
-                continue;
-            }
-
-            // Generally, when the versionCode of Hap is greater than the installed versionCode,
-            // Except for the uninstalled app, they can be installed or upgraded directly by OTA.
-            if (hasInstalledInfo.versionCode < hapVersionCode) {
-                APP_LOGD("OTA update module(%{public}s) by path(%{private}s)",
-                    parserModuleNames[0].c_str(), item.first.c_str());
-                    filePaths.emplace_back(item.first);
+                updateBundle = true;
+                break;
             }
 
             // The versionCode of Hap is equal to the installed versionCode.
@@ -1101,7 +1101,15 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
                         hasInstalledInfo.applicationInfo.debug);
                     updateSelinuxLabel = true;
                 }
+                // Used to judge whether the module has been installed.
+                bool hasModuleInstalled = std::find(
+                    hasInstalledInfo.hapModuleNames.begin(), hasInstalledInfo.hapModuleNames.end(),
+                    parserModuleNames[0]) != hasInstalledInfo.hapModuleNames.end();
                 if (hasModuleInstalled) {
+                    if (UpdateModuleByHash(hasInstalledInfo, item.second)) {
+                        updateBundle = true;
+                        break;
+                    }
                     APP_LOGD("module(%{public}s) has been installed and versionCode is same.",
                         parserModuleNames[0].c_str());
                     continue;
@@ -1113,14 +1121,15 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             }
         }
 
+        if (updateBundle) {
+            filePaths.clear();
+            filePaths.emplace_back(scanPathIter);
+        }
+
         if (filePaths.empty()) {
 #ifdef USE_PRE_BUNDLE_PROFILE
             UpdateRemovable(bundleName, removable);
 #endif
-            // not exist in appProvisionInfo table, then parse profile info and save it
-            if (allBundleNames.find(bundleName) == allBundleNames.end()) {
-                AddStockAppProvisionInfoByOTA(bundleName, infos.begin()->first);
-            }
             continue;
         }
 
@@ -1133,6 +1142,27 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
     }
 }
 
+bool BMSEventHandler::UpdateModuleByHash(const BundleInfo &oldBundleInfo, const InnerBundleInfo &newInfo) const
+{
+    auto moduleName = newInfo.GetModuleNameVec().at(0);
+    std::string existModuleHash;
+    for (auto hapInfo : oldBundleInfo.hapModuleInfos) {
+        if (hapInfo.package == moduleName) {
+            existModuleHash = hapInfo.buildHash;
+        }
+    }
+    std::string curModuleHash;
+    if (!newInfo.GetModuleBuildHash(moduleName, curModuleHash)) {
+        APP_LOGD("module(%{public}s) is not existed.", moduleName.c_str());
+        return false;
+    }
+    if (existModuleHash != curModuleHash) {
+        APP_LOGD("module(%{public}s) buildHash changed, so update corresponding hap or hsp.", moduleName.c_str());
+        return true;
+    }
+    return false;
+}
+
 void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
     const std::list<std::string> &scanPathList, Constants::AppType appType)
 {
@@ -1141,10 +1171,6 @@ void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return;
-    }
-    std::unordered_set<std::string> allBundleNames;
-    if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames)) {
-        APP_LOGW("GetAllAppProvisionInfoBundleName failed");
     }
     for (const auto &scanPath : scanPathList) {
         bool removable = IsPreInstallRemovable(scanPath);
@@ -1174,18 +1200,41 @@ void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
             continue;
         }
 
-        if (oldBundleInfo.GetVersionCode() >= versionCode) {
+        if (oldBundleInfo.GetVersionCode() > versionCode) {
             APP_LOGD("the installed version is up-to-date");
-            if (allBundleNames.find(bundleName) == allBundleNames.end()) {
-                AddStockAppProvisionInfoByOTA(bundleName, infos.begin()->first);
-            }
             continue;
+        }
+        if (oldBundleInfo.GetVersionCode() == versionCode) {
+            if (!IsNeedToUpdateSharedAppByHash(oldBundleInfo, infos.begin()->second)) {
+                APP_LOGD("the installed version is up-to-date");
+                continue;
+            }
         }
 
         if (!OTAInstallSystemSharedBundle({scanPath}, appType, removable)) {
             APP_LOGE("OTA update shared bundle(%{public}s) error.", bundleName.c_str());
         }
     }
+}
+
+bool BMSEventHandler::IsNeedToUpdateSharedAppByHash(
+    const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
+{
+    auto oldSharedModuleMap = oldInfo.GetInnerSharedModuleInfos();
+    auto newSharedModuleMap = newInfo.GetInnerSharedModuleInfos();
+    for (const auto &item : newSharedModuleMap) {
+        auto newModuleName = item.first;
+        auto oldModuleInfos = oldSharedModuleMap[newModuleName];
+        auto newModuleInfos = item.second;
+        if (!oldModuleInfos.empty() && !newModuleInfos.empty()) {
+            auto oldBuildHash = oldModuleInfos[0].buildHash;
+            auto newBuildHash = newModuleInfos[0].buildHash;
+            return oldBuildHash != newBuildHash;
+        } else {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool BMSEventHandler::IsHotPatchApp(const std::string &bundleName)
@@ -1460,6 +1509,7 @@ bool BMSEventHandler::OTAInstallSystemBundle(
     installParam.removable = removable;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
+    installParam.isOTA = true;
     SystemBundleInstaller installer;
     return installer.OTAInstallSystemBundle(filePaths, installParam, appType);
 }
@@ -1481,6 +1531,7 @@ bool BMSEventHandler::OTAInstallSystemSharedBundle(
     installParam.removable = removable;
     installParam.needSavePreInstallInfo = true;
     installParam.sharedBundleDirPaths = filePaths;
+    installParam.isOTA = true;
     SystemBundleInstaller installer;
     return installer.InstallSystemSharedBundle(installParam, true, appType);
 }
@@ -1531,6 +1582,11 @@ bool BMSEventHandler::CheckAndParseHapFiles(
         APP_LOGE("Check APP label failed %{public}d", ret);
         return false;
     }
+
+    // set hapPath
+    std::for_each(infos.begin(), infos.end(), [](auto &item) {
+        item.second.SetModuleHapPath(item.first);
+    });
 
     return true;
 }
@@ -1682,10 +1738,8 @@ void BMSEventHandler::UpdateTrustedPrivilegeCapability(
     appInfo.singleton = preBundleConfigInfo.singleton;
     appInfo.runningResourcesApply = preBundleConfigInfo.runningResourcesApply;
     appInfo.associatedWakeUp = preBundleConfigInfo.associatedWakeUp;
-    for (const auto &event : preBundleConfigInfo.allowCommonEvent) {
-        appInfo.allowCommonEvent.emplace_back(event);
-    }
-
+    appInfo.allowCommonEvent = preBundleConfigInfo.allowCommonEvent;
+    appInfo.resourcesApply = preBundleConfigInfo.resourcesApply;
     dataMgr->UpdatePrivilegeCapability(preBundleConfigInfo.bundleName, appInfo);
 }
 #endif
@@ -1707,13 +1761,60 @@ void BMSEventHandler::ListeningUserUnlocked() const
     APP_LOGI("BMSEventHandler listen the unlock of someone user start.");
     EventFwk::MatchingSkills matchingSkills;
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
+    matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
     EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+    subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::COMMON);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
     if (!EventFwk::CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
         APP_LOGW("BMSEventHandler subscribe common event %{public}s failed",
             EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
     }
+}
+
+void BMSEventHandler::RemoveUnreservedSandbox() const
+{
+#if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
+    APP_LOGD("Start to RemoveUnreservedSandbox");
+    const int32_t WAIT_TIMES = 40;
+    const int32_t EACH_TIME = 1000; // 1000ms
+    auto execFunc = [](int32_t waitTimes, int32_t eachTime) {
+        int32_t currentUserId = Constants::INVALID_USERID;
+        while (waitTimes--) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(eachTime));
+            APP_LOGD("wait for account started");
+            if (currentUserId == Constants::INVALID_USERID) {
+                currentUserId = AccountHelper::GetCurrentActiveUserId();
+                APP_LOGD("current active userId is %{public}d", currentUserId);
+                if (currentUserId == Constants::INVALID_USERID) {
+                    continue;
+                }
+            }
+            APP_LOGI("RemoveUnreservedSandbox call ClearUnreservedSandbox");
+            Security::DlpPermission::DlpPermissionKit::ClearUnreservedSandbox();
+            break;
+        }
+    };
+    std::thread removeThread(execFunc, WAIT_TIMES, EACH_TIME);
+    removeThread.detach();
+#endif
+    APP_LOGD("RemoveUnreservedSandbox finish");
+}
+
+void BMSEventHandler::StartBmsExtensionService() const
+{
+    APP_LOGD("Start to start bms extension service");
+    auto execFunc = [](int32_t sleepTime, const std::string &key, const std::string &value) {
+        std::this_thread::sleep_for(std::chrono::seconds(sleepTime));
+        int32_t ret = SetParameter(key.c_str(), value.c_str());
+        if (ret <= 0) {
+            APP_LOGE("SetParameter failed!");
+            return;
+        }
+    };
+    std::thread startBmsExtensionServiceThread(execFunc, BMS_EXTENSION_SERVICE_SLEEP_TIME, BMS_EXTENSION_SERVICE_KEY,
+        BMS_EXTENSION_SERVICE_VALUE);
+    startBmsExtensionServiceThread.detach();
 }
 
 void BMSEventHandler::AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath)
@@ -1780,6 +1881,90 @@ void BMSEventHandler::UpdateAppDataSelinuxLabel(const std::string &bundleName, c
         }
     }
     APP_LOGD("UpdateAppDataSelinuxLabel bundleName: %{public}s end.", bundleName.c_str());
+}
+
+void BMSEventHandler::HandleSceneBoard() const
+{
+#ifdef WINDOW_ENABLE
+    APP_LOGD("begin to HandleSceneBoard");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is null");
+        return;
+    }
+    bool sceneBoardEnable = Rosen::SceneBoardJudgement::IsSceneBoardEnabled();
+    APP_LOGD("sceneBoardEnable : %{public}d", sceneBoardEnable);
+    dataMgr->SetApplicationEnabled(SCENE_BOARD_BUNDLE_NAME, sceneBoardEnable, Constants::DEFAULT_USERID);
+    dataMgr->SetApplicationEnabled(SYSTEM_UI_BUNDLE_NAME, !sceneBoardEnable, Constants::DEFAULT_USERID);
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    std::for_each(userIds.cbegin(), userIds.cend(), [dataMgr, sceneBoardEnable](const int32_t userId) {
+        dataMgr->SetApplicationEnabled(LAUNCHER_BUNDLE_NAME, !sceneBoardEnable, userId);
+    });
+    APP_LOGD("HandleSceneBoard finish");
+#endif
+}
+
+void BMSEventHandler::InnerProcessStockBundleProvisionInfo()
+{
+    APP_LOGD("InnerProcessStockBundleProvisionInfo start.");
+    std::unordered_set<std::string> allBundleNames;
+    if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames)) {
+        APP_LOGE("GetAllAppProvisionInfoBundleName failed");
+        return;
+    }
+    // process normal bundle
+    ProcessBundleProvisionInfo(allBundleNames);
+    // process shared bundle
+    ProcessSharedBundleProvisionInfo(allBundleNames);
+    APP_LOGD("InnerProcessStockBundleProvisionInfo end.");
+}
+
+void BMSEventHandler::ProcessBundleProvisionInfo(const std::unordered_set<std::string> &allBundleNames)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    std::vector<BundleInfo> bundleInfos;
+    if (dataMgr->GetBundleInfosV9(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE),
+        bundleInfos, Constants::ALL_USERID) != ERR_OK) {
+        APP_LOGE("GetBundleInfos failed");
+        return;
+    }
+    for (const auto &bundleInfo : bundleInfos) {
+        // not exist in appProvisionInfo table, then parse profile info and save it
+        if ((allBundleNames.find(bundleInfo.name) == allBundleNames.end()) &&
+            !bundleInfo.hapModuleInfos.empty()) {
+            AddStockAppProvisionInfoByOTA(bundleInfo.name, bundleInfo.hapModuleInfos[0].hapPath);
+        }
+    }
+}
+
+void BMSEventHandler::ProcessSharedBundleProvisionInfo(const std::unordered_set<std::string> &allBundleNames)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    std::vector<SharedBundleInfo> shareBundleInfos;
+    if (dataMgr->GetAllSharedBundleInfo(shareBundleInfos) != ERR_OK) {
+        APP_LOGE("GetAllSharedBundleInfo failed");
+        return;
+    }
+    for (const auto &sharedBundleInfo : shareBundleInfos) {
+        // not exist in appProvisionInfo table, then parse profile info and save it
+        if ((allBundleNames.find(sharedBundleInfo.name) == allBundleNames.end()) &&
+            !sharedBundleInfo.sharedModuleInfos.empty()) {
+            std::string hspPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + sharedBundleInfo.name +
+                Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX +
+                std::to_string(sharedBundleInfo.sharedModuleInfos[0].versionCode) + Constants::PATH_SEPARATOR +
+                sharedBundleInfo.sharedModuleInfos[0].name + Constants::PATH_SEPARATOR +
+                sharedBundleInfo.sharedModuleInfos[0].name + Constants::INSTALL_SHARED_FILE_SUFFIX;
+            AddStockAppProvisionInfoByOTA(sharedBundleInfo.name, hspPath);
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

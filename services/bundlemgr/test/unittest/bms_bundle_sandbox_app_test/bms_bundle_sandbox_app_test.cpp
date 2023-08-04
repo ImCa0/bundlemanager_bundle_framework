@@ -18,7 +18,6 @@
 
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
-#include "bundle_sandbox_exception_handler.h"
 #include "bundle_sandbox_installer.h"
 #include "bundle_mgr_service.h"
 #include "directory_ex.h"
@@ -34,6 +33,7 @@ using namespace OHOS::EventFwk;
 using namespace OHOS;
 using OHOS::DelayedSingleton;
 
+namespace OHOS {
 namespace {
 const std::string BUNDLE_NAME = "com.example.l3jsdemo";
 const std::string BUNDLE_NAME_INVALID = "";
@@ -47,6 +47,8 @@ const std::string BUNDLE_DATA_DIR2 = "/data/app/el1/100/database/";
 const std::string BUNDLE_DATA_DIR3 = "/data/app/el2/100/base/";
 const std::string BUNDLE_DATA_DIR4 = "/data/app/el2/100/database/";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
+const std::string HAP_FILE_DIR = "/data/storage/el2/base";
+const std::string BUNDLE_NAME_TEST = "com.sandbox.test";
 int32_t INVALID_DLP_TYPE = 0;
 int32_t DLP_TYPE_1 = 1;
 int32_t DLP_TYPE_2 = 2;
@@ -94,15 +96,20 @@ private:
     bool GetDataMgr();
     bool GetSandboxDataMgr();
 
-    std::shared_ptr<InstalldService> installdService_ = std::make_shared<InstalldService>();
-    std::shared_ptr<BundleMgrService> bundleMgrService_ = DelayedSingleton<BundleMgrService>::GetInstance();
+    static std::shared_ptr<InstalldService> installdService_;
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
+    std::shared_ptr<BundleMgrHostImpl> bundleMgrHostImpl_ = std::make_unique<BundleMgrHostImpl>();
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     std::shared_ptr<BundleSandboxDataMgr> sandboxDataMgr_ = nullptr;
     std::shared_ptr<BundleSandboxAppHelper> bundleSandboxAppHelper_ =
         DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
-    const std::shared_ptr<BundleDataMgr> dataMgrInfo_ =
-        DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
 };
+
+std::shared_ptr<BundleMgrService> BmsSandboxAppTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
+
+std::shared_ptr<InstalldService> BmsSandboxAppTest::installdService_ =
+    std::make_shared<InstalldService>();
 
 BmsSandboxAppTest::BmsSandboxAppTest()
 {}
@@ -116,6 +123,7 @@ void BmsSandboxAppTest::SetUpTestCase()
 
 void BmsSandboxAppTest::TearDownTestCase()
 {
+    bundleMgrService_->OnStop();
 }
 
 void BmsSandboxAppTest::SetUp()
@@ -140,15 +148,14 @@ void BmsSandboxAppTest::ClearDataMgr()
 
 void BmsSandboxAppTest::SetDataMgr()
 {
-    EXPECT_NE(dataMgrInfo_, nullptr);
-    bundleMgrService_->dataMgr_ = dataMgrInfo_;
+    bundleMgrService_->dataMgr_ = std::make_shared<BundleDataMgr>();
     EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
 ErrCode BmsSandboxAppTest::InstallSandboxApp(const std::string &bundleName, int32_t dplType, int32_t userId,
     int32_t &appIndex) const
 {
-    auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
+    auto installer = bundleMgrService_->GetBundleInstaller();
     if (!installer) {
         EXPECT_FALSE(true) << "the installer is nullptr";
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -159,7 +166,7 @@ ErrCode BmsSandboxAppTest::InstallSandboxApp(const std::string &bundleName, int3
 
 ErrCode BmsSandboxAppTest::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId) const
 {
-    auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
+    auto installer = bundleMgrService_->GetBundleInstaller();
     if (!installer) {
         EXPECT_FALSE(true) << "the installer is nullptr";
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -245,7 +252,8 @@ bool BmsSandboxAppTest::GetDataMgr()
 ErrCode BmsSandboxAppTest::InstallBundles(const std::vector<std::string> &filePaths,
     bool &&flag) const
 {
-    auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
+    bundleMgrService_->GetDataMgr()->AddUserId(USERID);
+    auto installer = bundleMgrService_->GetBundleInstaller();
     if (!installer) {
         EXPECT_FALSE(true) << "the installer is nullptr";
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
@@ -1339,11 +1347,14 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1800, Function | SmallTes
     ErrCode res = installer->UninstallAllSandboxApps("", USERID);
     EXPECT_EQ(res, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
 
-    res = installer->UninstallAllSandboxApps("bundleName", USERID);
+    res = installer->UninstallAllSandboxApps(BUNDLE_NAME, USERID);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
+
+    res = installer->UninstallSandboxApp(BUNDLE_NAME, USERID, USERID);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
     SetDataMgr();
 
-    res = installer->UninstallAllSandboxApps("bundleName", USERID);
+    res = installer->UninstallAllSandboxApps(BUNDLE_NAME, USERID);
     EXPECT_EQ(res, ERR_OK);
 
     ApplicationInfo appInfo;
@@ -1929,9 +1940,6 @@ HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0400, Function | SmallTest |
     res = testRet->GetInnerBundleInfoByUid(0, info);
     EXPECT_EQ(res, ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR);
 
-    std::shared_ptr<IBundleDataStorage> dataStorage;
-    testRet->RemoveSandboxApp(dataStorage, info);
-
     res = testRet->InstallSandboxApp(BUNDLE_NAME, 0, USERID, APP_INDEX_1);
     EXPECT_EQ(res, ERR_APPEXECFWK_SANDBOX_INSTALL_APP_NOT_EXISTED);
 
@@ -2043,82 +2051,278 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxAppInfo_0200, Function | SmallTest | Level
 }
 
 /**
- * @tc.number: BundleMgrCommonEvent_0100
- * @tc.name: OnReceiveEvent
- * @tc.desc: 1.Test the interface of OnReceiveEvent
+ * @tc.number: GetBundleArchiveInfoBySandBoxPath_0100
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. install a hap successfully
+ *           2. the sandbox app install successfully
+ *           3. get sandbox app bundleInfo information success by uid
+ * @tc.require: issueI5Y75O
  */
-HWTEST_F(BmsSandboxAppTest, BundleMgrCommonEvent_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, GetBundleArchiveInfoBySandBoxPath_0100, Function | SmallTest | Level1)
 {
-    CommonEventSubscribeInfo subscribeInfo;
-    std::map<int32_t, std::vector<std::string>> sandboxDirs;
-    BundleMgrCommonEventSubscriber Subscriber(subscribeInfo, sandboxDirs);
-    Want want;
-    want.SetAction("usual.event.USER_UNLOCKED");
-    CommonEventData data;
-    data.SetWant(want);
-    Subscriber.OnReceiveEvent(data);
-    EXPECT_EQ(want.GetAction(), "usual.event.USER_UNLOCKED");
-    want.SetAction("action.hello");
-    data.SetWant(want);
-    Subscriber.OnReceiveEvent(data);
-    EXPECT_EQ(want.GetAction(), "action.hello");
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME_TEST;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+
+    SaveSandboxAppInfo(info, APP_INDEX_1);
+
+    InnerBundleInfo newInfo;
+    ErrCode testRet = GetInnerBundleInfoByUid(TEST_UID, newInfo);
+    EXPECT_EQ(testRet, ERR_OK);
+    EXPECT_EQ(newInfo.GetBundleName(), BUNDLE_NAME_TEST);
+
+    setuid(TEST_UID);
+    std::string hapFilePath = HAP_FILE_DIR;
+    BundleInfo bundleInfo;
+    bool fromV9 = false;
+    ErrCode res = bundleMgrHostImpl_->GetBundleArchiveInfoBySandBoxPath(hapFilePath, APP_INDEX_1, bundleInfo, fromV9);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    DeleteSandboxAppInfo(BUNDLE_NAME_TEST, APP_INDEX_1);
 }
 
 /**
- * @tc.number: BundleMgrCommonEvent_0200
- * @tc.name: RemoveSandboxDataDir
- * @tc.desc: 1.Test delete sandbox data dir
+ * @tc.number: GetBundleArchiveInfoBySandBoxPath_0200
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. save sandbox info successfully
+ *           2. get sandbox app bundleInfo information failed
+ * @tc.require: issueI5Y75O
  */
-HWTEST_F(BmsSandboxAppTest, BundleMgrCommonEvent_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, GetBundleArchiveInfoBySandBoxPath_0200, Function | SmallTest | Level1)
 {
-    CommonEventSubscribeInfo subscribeInfo;
-    std::map<int32_t, std::vector<std::string>> sandboxDirs;
-    BundleMgrCommonEventSubscriber subscriber(subscribeInfo, sandboxDirs);
-    std::map<int32_t, std::vector<std::string>> toDeleteSandboxDir;
-    subscriber.RemoveSandboxDataDir(USERID, toDeleteSandboxDir);
-    EXPECT_EQ(toDeleteSandboxDir.empty(), true);
-    std::vector<std::string> dir;
-    toDeleteSandboxDir.try_emplace(USERID, dir);
-    subscriber.RemoveSandboxDataDir(INVALID_USERID, toDeleteSandboxDir);
-    EXPECT_EQ(toDeleteSandboxDir.empty(), false);
-    subscriber.RemoveSandboxDataDir(USERID, toDeleteSandboxDir);
-    EXPECT_EQ(toDeleteSandboxDir.empty(), false);
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME_TEST;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+
+    SaveSandboxAppInfo(info, APP_INDEX_1);
+
+    InnerBundleInfo newInfo;
+    ErrCode testRet = GetInnerBundleInfoByUid(TEST_UID, newInfo);
+    EXPECT_EQ(testRet, ERR_OK);
+    EXPECT_EQ(newInfo.GetBundleName(), BUNDLE_NAME_TEST);
+
+    setuid(TEST_UID);
+    std::string hapFilePath = "";
+    BundleInfo bundleInfo;
+    bool fromV9 = false;
+    ErrCode res = bundleMgrHostImpl_->GetBundleArchiveInfoBySandBoxPath(hapFilePath, APP_INDEX_1, bundleInfo, fromV9);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    hapFilePath = "/";
+    res = bundleMgrHostImpl_->GetBundleArchiveInfoBySandBoxPath(hapFilePath, APP_INDEX_1, bundleInfo, fromV9);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    DeleteSandboxAppInfo(BUNDLE_NAME_TEST, APP_INDEX_1);
 }
 
 /**
- * @tc.number: SandboxExceptionHandler_0100
- * @tc.name: KeepSandboxDirs
- * @tc.desc: 1.Test keep sandbox dir
+ * @tc.number: GetBundleInfoForSelf_0100
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. save sandbox info successfully
+ *           2. get sandbox app bundleInfo information failed
+ * @tc.require: issueI5Y75O
  */
-HWTEST_F(BmsSandboxAppTest, SandboxExceptionHandler_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, GetBundleInfoForSelf_0100, Function | SmallTest | Level1)
 {
-    std::shared_ptr<IBundleDataStorage> dataStorage;
-    BundleSandboxExceptionHandler handler(dataStorage);
-    std::vector<std::string> dirs;
-    handler.sandboxDirs_.try_emplace(INVALID_USERID, dirs);
-    int32_t appIndex = 0;
-    handler.KeepSandboxDirs(BUNDLE_NAME, appIndex, USERID);
-    handler.sandboxDirs_.try_emplace(USERID, dirs);
-    handler.ListeningUserUnlocked();
-    handler.KeepSandboxDirs(BUNDLE_NAME, appIndex, USERID);
-    handler.RemoveDataDir();
-    EXPECT_EQ(handler.sandboxDirs_.empty(), false);
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME_TEST;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+
+    SaveSandboxAppInfo(info, APP_INDEX_1);
+
+    InnerBundleInfo newInfo;
+    ErrCode testRet = GetInnerBundleInfoByUid(TEST_UID, newInfo);
+    EXPECT_EQ(testRet, ERR_OK);
+    EXPECT_EQ(newInfo.GetBundleName(), BUNDLE_NAME_TEST);
+
+    setuid(TEST_UID);
+    BundleInfo bundleInfo;
+    bundleMgrService_->GetDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, info);
+    ErrCode res = bundleMgrHostImpl_->GetBundleInfoForSelf(APP_INDEX_1, bundleInfo);
+    EXPECT_EQ(res, ERR_OK);
+
+    DeleteSandboxAppInfo(BUNDLE_NAME_TEST, APP_INDEX_1);
+    bundleMgrService_->GetDataMgr()->bundleInfos_.clear();
 }
 
 /**
- * @tc.number: SandboxExceptionHandler_0200
- * @tc.name: KeepSandboxDirs
- * @tc.desc: 1.Test keep sandbox dir
+ * @tc.number: VerifyDependency_0100
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. save sandbox info successfully
+ *           2. test VerifyDependency
+ * @tc.require: issueI5Y75O
  */
-HWTEST_F(BmsSandboxAppTest, SandboxExceptionHandler_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, VerifyDependency_0100, Function | SmallTest | Level1)
 {
-    std::shared_ptr<IBundleDataStorage> dataStorage;
-    BundleSandboxExceptionHandler handler(dataStorage);
-    std::vector<std::string> dirs;
-    handler.sandboxDirs_.try_emplace(INVALID_USERID, dirs);
-    int32_t appIndex = 0;
-    handler.KeepSandboxDirs(BUNDLE_NAME, appIndex, USERID);
-    handler.sandboxDirs_.try_emplace(USERID, dirs);
-    handler.KeepSandboxDirs(BUNDLE_NAME, appIndex, USERID);
-    EXPECT_EQ(handler.sandboxDirs_.empty(), false);
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME_TEST;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+
+    SaveSandboxAppInfo(info, APP_INDEX_1);
+
+    InnerBundleInfo newInfo;
+    ErrCode testRet = GetInnerBundleInfoByUid(TEST_UID, newInfo);
+    EXPECT_EQ(testRet, ERR_OK);
+    EXPECT_EQ(newInfo.GetBundleName(), BUNDLE_NAME_TEST);
+
+    setuid(TEST_UID);
+    bool res = bundleMgrHostImpl_->VerifyDependency(BUNDLE_NAME_TEST);
+    EXPECT_EQ(res, false);
+
+    DeleteSandboxAppInfo(BUNDLE_NAME_TEST, APP_INDEX_1);
 }
+
+/**
+ * @tc.number: VerifyDependency_0200
+ * @tc.name: get sandbox app bundleInfo information
+ * @tc.desc: 1. save sandbox info successfully
+ *           2. test VerifyDependency
+ * @tc.require: issueI5Y75O
+ */
+HWTEST_F(BmsSandboxAppTest, VerifyDependency_0200, Function | SmallTest | Level1)
+{
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME_TEST;
+
+    InnerBundleUserInfo innerUserInfo;
+    innerUserInfo.bundleUserInfo.userId = USERID;
+    innerUserInfo.uid = TEST_UID;
+
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(appInfo);
+    info.AddInnerBundleUserInfo(innerUserInfo);
+
+    SaveSandboxAppInfo(info, APP_INDEX_1);
+
+    InnerBundleInfo newInfo;
+    ErrCode testRet = GetInnerBundleInfoByUid(TEST_UID, newInfo);
+    EXPECT_EQ(testRet, ERR_OK);
+    EXPECT_EQ(newInfo.GetBundleName(), BUNDLE_NAME_TEST);
+
+    setuid(TEST_UID);
+
+    bundleMgrService_->GetDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, info);
+    bool res = bundleMgrHostImpl_->VerifyDependency(BUNDLE_NAME_TEST);
+    EXPECT_EQ(res, false);
+
+    DeleteSandboxAppInfo(BUNDLE_NAME_TEST, APP_INDEX_1);
+    bundleMgrService_->GetDataMgr()->bundleInfos_.clear();
+}
+
+/**
+ * @tc.number: RestoreSandboxPersistentInnerBundleInfo_0100
+ * @tc.name: test RestoreSandboxPersistentInnerBundleInfo
+ * @tc.desc: 1. test RestoreSandboxPersistentInnerBundleInfo is false
+ */
+HWTEST_F(BmsSandboxAppTest, RestoreSandboxPersistentInnerBundleInfo_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    BundleSandboxDataMgr sundleSandboxDataMgr;
+    sundleSandboxDataMgr.sandboxAppInfos_.emplace("", innerBundleInfo);
+    bool res = sundleSandboxDataMgr.RestoreSandboxPersistentInnerBundleInfo();
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: RestoreSandboxAppIndex_0100
+ * @tc.name: test RestoreSandboxAppIndex
+ * @tc.desc: 1. test RestoreSandboxAppIndex
+ */
+HWTEST_F(BmsSandboxAppTest, RestoreSandboxAppIndex_0100, Function | SmallTest | Level1)
+{
+    BundleSandboxDataMgr sundleSandboxDataMgr;
+    int32_t appIndex = 1;
+    bool res = sundleSandboxDataMgr.RestoreSandboxAppIndex("", appIndex);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: RestoreSandboxAppIndex_0200
+ * @tc.name: test RestoreSandboxAppIndex
+ * @tc.desc: 1. test RestoreSandboxAppIndex
+ */
+HWTEST_F(BmsSandboxAppTest, RestoreSandboxAppIndex_0200, Function | SmallTest | Level1)
+{
+    BundleSandboxDataMgr sundleSandboxDataMgr;
+    int32_t appIndex = 1;
+    std::set<int32_t> innerSet { appIndex };
+    sundleSandboxDataMgr.sandboxAppIndexMap_.emplace(BUNDLE_NAME_TEST, innerSet);
+    bool ret = sundleSandboxDataMgr.RestoreSandboxAppIndex(BUNDLE_NAME_TEST, appIndex);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: SaveSandboxPersistentInfo_0100
+ * @tc.name: test SaveSandboxPersistentInfo
+ * @tc.desc: 1.the sandboxManagerDb_ is empty
+ *           2.the SaveSandboxPersistentInfo failed
+ */
+HWTEST_F(BmsSandboxAppTest, SaveSandboxPersistentInfo_0100, Function | SmallTest | Level0)
+{
+    BundleSandboxDataMgr sundleSandboxDataMgr;
+    InnerBundleInfo innerBundleInfo;
+    sundleSandboxDataMgr.sandboxManagerDb_ = nullptr;
+    bool ret = sundleSandboxDataMgr.SaveSandboxPersistentInfo("", innerBundleInfo);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: RemoveSandboxPersistentInfo_0100
+ * @tc.name: test RemoveSandboxPersistentInfo
+ * @tc.desc: 1.the sandboxManagerDb_ is empty
+ *           2.the sandboxManagerDb_ failed
+ */
+HWTEST_F(BmsSandboxAppTest, RemoveSandboxPersistentInfo_0100, Function | SmallTest | Level0)
+{
+    BundleSandboxDataMgr sundleSandboxDataMgr;
+    sundleSandboxDataMgr.sandboxManagerDb_ = nullptr;
+    bool ret = sundleSandboxDataMgr.RemoveSandboxPersistentInfo("");
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: DeleteSandboxAppIndex_0100
+ * @tc.name: test DeleteSandboxAppIndex
+ * @tc.desc: 1.the DeleteSandboxAppIndex
+ */
+HWTEST_F(BmsSandboxAppTest, DeleteSandboxAppIndex_0100, Function | SmallTest | Level0)
+{
+    BundleSandboxDataMgr dataMgr;
+    std::set<int32_t> set;
+    int32_t appIndex1 = 100;
+    int32_t appIndex2 = 10;
+    set.insert(appIndex1);
+    set.insert(appIndex2);
+    dataMgr.sandboxAppIndexMap_.insert(std::pair<std::string, std::set<int32_t>>(BUNDLE_NAME, set));
+    bool ret = dataMgr.DeleteSandboxAppIndex(BUNDLE_NAME, INVALID_APP_INDEX);
+    EXPECT_EQ(ret, false);
+}
+} // OHOS

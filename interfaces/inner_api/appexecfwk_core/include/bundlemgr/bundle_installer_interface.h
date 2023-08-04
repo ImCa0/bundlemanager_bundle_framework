@@ -69,7 +69,7 @@ public:
      */
     virtual bool Uninstall(const std::string &bundleName, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
-    
+
     virtual bool Uninstall(const UninstallParam &uninstallParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
     /**
@@ -121,18 +121,12 @@ public:
     virtual ErrCode StreamInstall(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
 
-    enum Message : uint32_t {
-        INSTALL = 0,
-        INSTALL_MULTIPLE_HAPS,
-        UNINSTALL,
-        UNINSTALL_MODULE,
-        UNINSTALL_BY_UNINSTALL_PARAM,
-        RECOVER,
-        INSTALL_SANDBOX_APP,
-        UNINSTALL_SANDBOX_APP,
-        CREATE_STREAM_INSTALLER,
-        DESTORY_STREAM_INSTALLER,
-    };
+    virtual bool UpdateBundleForSelf(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
+        const sptr<IStatusReceiver> &statusReceiver)
+    {
+        return true;
+    }
+
 };
 
 #define PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                                 \
