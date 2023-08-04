@@ -914,7 +914,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 
     // delete low-version hap or hsp when higher-version hap or hsp installed
     if (!uninstallModuleVec_.empty()) {
-        UninstallLowerVersionFeature(uninstallModuleVec_);
+        UninstallLowerVersionFeature(uninstallModuleVec_, installParam.noSkipsKill);
     }
 
     // create data group dir
@@ -2722,8 +2722,15 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         APP_LOGE("CheckIsolationMode failed due to errorCode : %{public}d", ret);
         return ret;
     }
+    ret = bundleInstallChecker_->CheckAllowEnterpriseBundle(hapVerifyRes);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckAllowEnterpriseBundle failed due to errorCode : %{public}d", ret);
+        return ret;
+    }
     if ((installParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
+        installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
         !bundleInstallChecker_->VaildInstallPermission(installParam, hapVerifyRes)) {
         // need vaild permission
         APP_LOGE("install permission denied");
@@ -2936,7 +2943,7 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibilityForHmService(const InnerBu
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std::string> &packageVec)
+ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std::string> &packageVec, bool noSkipsKill)
 {
     APP_LOGD("start to uninstall lower version feature hap");
     InnerBundleInfo info;
@@ -2951,9 +2958,12 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     }
 
     // kill the bundle process during uninstall.
-    if (!AbilityManagerHelper::UninstallApplicationProcesses(info.GetApplicationName(), info.GetUid(userId_))) {
-        APP_LOGW("can not kill process");
+    if (noSkipsKill) {
+        if (!AbilityManagerHelper::UninstallApplicationProcesses(info.GetApplicationName(), info.GetUid(userId_))) {
+            APP_LOGW("can not kill process");
+        }
     }
+
     std::vector<std::string> moduleVec = info.GetModuleNameVec();
     InnerBundleInfo oldInfo = info;
     for (const auto &package : moduleVec) {

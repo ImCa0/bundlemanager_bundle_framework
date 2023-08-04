@@ -22,6 +22,10 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+constexpr const char* ILLEGAL_PATH_FIELD = "../";
+}
+
 BundleStreamInstallerHostImpl::BundleStreamInstallerHostImpl(uint32_t installerId, int32_t installedUid)
 {
     APP_LOGD("create bundle stream installer host impl instance");
@@ -78,7 +82,9 @@ void BundleStreamInstallerHostImpl::UnInit()
 int32_t BundleStreamInstallerHostImpl::CreateStream(const std::string &fileName)
 {
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_NORMAL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_MDM_BUNDLE)) {
         APP_LOGE("CreateStream permission denied");
         return -1;
     }
@@ -95,7 +101,7 @@ int32_t BundleStreamInstallerHostImpl::CreateStream(const std::string &fileName)
         return -1;
     }
     // to prevent the hap copied to relevant path
-    if (fileName.find(Constants::ILLEGAL_PATH_FIELD) != std::string::npos) {
+    if (fileName.find(ILLEGAL_PATH_FIELD) != std::string::npos) {
         APP_LOGE("CreateStream failed due to invalid fileName");
         return -1;
     }
@@ -116,7 +122,9 @@ int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::stri
     const std::string &fileName)
 {
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_NORMAL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_MDM_BUNDLE)) {
         APP_LOGE("CreateStream permission denied");
         return -1;
     }
@@ -139,7 +147,7 @@ int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::stri
     }
 
     // to prevent the sig copied to relevant path
-    if (fileName.find(Constants::ILLEGAL_PATH_FIELD) != std::string::npos) {
+    if (fileName.find(ILLEGAL_PATH_FIELD) != std::string::npos) {
         APP_LOGE("CreateStream failed due to invalid fileName");
         return -1;
     }
@@ -160,7 +168,9 @@ int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::stri
 int32_t BundleStreamInstallerHostImpl::CreateSharedBundleStream(const std::string &hspName, uint32_t index)
 {
     if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_NORMAL_BUNDLE) &&
+        !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_INSTALL_ENTERPRISE_MDM_BUNDLE)) {
         APP_LOGE("CreateSharedBundleStream permission denied");
         return -1;
     }
@@ -179,7 +189,7 @@ int32_t BundleStreamInstallerHostImpl::CreateSharedBundleStream(const std::strin
     }
 
     // to prevent the hsp copied to relevant path
-    if (hspName.find(Constants::ILLEGAL_PATH_FIELD) != std::string::npos) {
+    if (hspName.find(ILLEGAL_PATH_FIELD) != std::string::npos) {
         APP_LOGE("CreateSharedBundleStream failed due to invalid hapName");
         return -1;
     }

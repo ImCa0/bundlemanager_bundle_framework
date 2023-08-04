@@ -61,13 +61,20 @@ const std::string VALUE_TRUE_BOOL = "1";
 const std::string VALUE_FALSE = "false";
 const std::string NONISOLATION_ONLY = "nonisolationOnly";
 const std::string ISOLATION_ONLY = "isolationOnly";
+const std::string ALLOW_ENTERPRISE_BUNDLE = "const.bms.allowenterprisebundle";
 const int32_t SLAH_OFFSET = 2;
 const int32_t THRESHOLD_VAL_LEN = 40;
+constexpr const char* SYSTEM_APP_SCAN_PATH = "/system/app";
+constexpr const char* DEVICE_TYPE_OF_DEFAULT = "default";
+constexpr const char* DEVICE_TYPE_OF_PHONE = "phone";
+constexpr const char* APP_INSTALL_PATH = "/data/app/el1/bundle";
 
 const std::unordered_map<Security::Verify::AppDistType, std::string> APP_DISTRIBUTION_TYPE_MAPS = {
     { Security::Verify::AppDistType::NONE_TYPE, Constants::APP_DISTRIBUTION_TYPE_NONE },
     { Security::Verify::AppDistType::APP_GALLERY, Constants::APP_DISTRIBUTION_TYPE_APP_GALLERY },
     { Security::Verify::AppDistType::ENTERPRISE, Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE },
+    { Security::Verify::AppDistType::ENTERPRISE_NORMAL, Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_NORMAL },
+    { Security::Verify::AppDistType::ENTERPRISE_MDM, Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM },
     { Security::Verify::AppDistType::OS_INTEGRATION, Constants::APP_DISTRIBUTION_TYPE_OS_INTEGRATION },
     { Security::Verify::AppDistType::CROWDTESTING, Constants::APP_DISTRIBUTION_TYPE_CROWDTESTING },
 };
@@ -242,26 +249,64 @@ bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installPar
 {
     PermissionStatus installBundleStatus = installParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
+    PermissionStatus installEtpMdmBundleStatus = installParam.installEtpMdmBundlePermissionStatus;
     bool isCallByShell = installParam.isCallByShell;
     if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
+        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return true;
     }
     for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
             if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                APP_LOGE("bm install enterprise bundle permission denied");
+                APP_LOGE("enterprise bundle can not be installed by shell");
                 return false;
             }
             if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
                 APP_LOGE("install enterprise bundle permission denied");
                 return false;
             }
-        } else if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+            continue;
+        }
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
+            provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
+            bool result = VaildEnterpriseInstallPermission(installParam, provisionInfo);
+            if (!result) {
+                return false;
+            }
+            continue;
+        }
+        if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
             APP_LOGE("install permission denied");
             return false;
         }
+    }
+    return true;
+}
+
+bool BundleInstallChecker::VaildEnterpriseInstallPermission(const InstallParam &installParam,
+    const Security::Verify::ProvisionInfo &provisionInfo)
+{
+    bool isCallByShell = installParam.isCallByShell;
+    PermissionStatus installEtpNormalBundleStatus = installParam.installEtpNormalBundlePermissionStatus;
+    PermissionStatus installEtpMdmBundleStatus = installParam.installEtpMdmBundlePermissionStatus;
+    if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
+        APP_LOGE("enterprise normal/mdm bundle can not be installed by shell");
+        return false;
+    }
+    if (!isCallByShell &&
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL &&
+        installEtpNormalBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+        APP_LOGE("install enterprise normal bundle permission denied");
+        return false;
+    }
+    if (!isCallByShell &&
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM &&
+        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+        APP_LOGE("install enterprise mdm bundle permission denied");
+        return false;
     }
     return true;
 }
@@ -280,7 +325,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         newInfo.SetAppType(checkParam.appType);
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         bool isSystemApp = (provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP) ||
-            (bundlePaths[i].find(Constants::SYSTEM_APP_SCAN_PATH) == 0);
+            (bundlePaths[i].find(SYSTEM_APP_SCAN_PATH) == 0);
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
         }
@@ -342,8 +387,14 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         APP_LOGE("install failed due to duplicated moduleName");
         return result;
     }
+    if ((result = CheckAllowEnterpriseBundle(hapVerifyRes)) != ERR_OK) {
+        APP_LOGE("install failed due to non-enterprise device");
+        return result;
+    }
     if ((checkParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        checkParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
+        checkParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        checkParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        checkParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
         !VaildInstallPermissionForShare(checkParam, hapVerifyRes)) {
         // need vaild permission
         APP_LOGE("install permission denied");
@@ -358,26 +409,64 @@ bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckPara
 {
     PermissionStatus installBundleStatus = checkParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = checkParam.installEnterpriseBundlePermissionStatus;
+    PermissionStatus installEtpMdmBundleStatus = checkParam.installEtpMdmBundlePermissionStatus;
     bool isCallByShell = checkParam.isCallByShell;
     if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
+        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return true;
     }
     for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        if (provisionInfo.distributionType  == Security::Verify::AppDistType::ENTERPRISE) {
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
             if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                APP_LOGE("bm install enterprise bundle permission denied");
+                APP_LOGE("enterprise bundle can not be installed by shell");
                 return false;
             }
             if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
                 APP_LOGE("install enterprise bundle permission denied");
                 return false;
             }
-        } else if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+            continue;
+        }
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
+            provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
+            bool result = VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
+            if (!result) {
+                return false;
+            }
+            continue;
+        }
+        if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
             APP_LOGE("install permission denied");
             return false;
         }
+    }
+    return true;
+}
+
+bool BundleInstallChecker::VaildEnterpriseInstallPermissionForShare(const InstallCheckParam &checkParam,
+    const Security::Verify::ProvisionInfo &provisionInfo)
+{
+    bool isCallByShell = checkParam.isCallByShell;
+    PermissionStatus installEtpNormalBundleStatus = checkParam.installEtpNormalBundlePermissionStatus;
+    PermissionStatus installEtpMdmBundleStatus = checkParam.installEtpMdmBundlePermissionStatus;
+    if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
+        APP_LOGE("enterprise normal/mdm bundle can not be installed by shell");
+        return false;
+    }
+    if (!isCallByShell &&
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL &&
+        installEtpNormalBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+        APP_LOGE("install enterprise normal bundle permission denied");
+        return false;
+    }
+    if (!isCallByShell &&
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM &&
+        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+        APP_LOGE("install enterprise mdm bundle permission denied");
+        return false;
     }
     return true;
 }
@@ -660,17 +749,17 @@ ErrCode BundleInstallChecker::CheckSystemSize(
     const Constants::AppType appType) const
 {
     if ((appType == Constants::AppType::SYSTEM_APP) &&
-        (BundleUtil::CheckSystemSize(bundlePath, Constants::SYSTEM_APP_INSTALL_PATH))) {
+        (BundleUtil::CheckSystemSize(bundlePath, APP_INSTALL_PATH))) {
         return ERR_OK;
     }
 
     if ((appType == Constants::AppType::THIRD_SYSTEM_APP) &&
-        (BundleUtil::CheckSystemSize(bundlePath, Constants::THIRD_SYSTEM_APP_INSTALL_PATH))) {
+        (BundleUtil::CheckSystemSize(bundlePath, APP_INSTALL_PATH))) {
         return ERR_OK;
     }
 
     if ((appType == Constants::AppType::THIRD_PARTY_APP) &&
-        (BundleUtil::CheckSystemSize(bundlePath, Constants::THIRD_PARTY_APP_INSTALL_PATH))) {
+        (BundleUtil::CheckSystemSize(bundlePath, APP_INSTALL_PATH))) {
         return ERR_OK;
     }
 
@@ -1159,14 +1248,14 @@ ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, In
             continue;
         }
 
-        if ((deviceType == Constants::DEVICE_TYPE_OF_PHONE) &&
-            (find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_DEFAULT) != devVec.end())) {
+        if ((deviceType == DEVICE_TYPE_OF_PHONE) &&
+            (find(devVec.begin(), devVec.end(), DEVICE_TYPE_OF_DEFAULT) != devVec.end())) {
             APP_LOGW("current deviceType is phone and bundle is matched with default");
             continue;
         }
 
-        if ((deviceType == Constants::DEVICE_TYPE_OF_DEFAULT) &&
-            (find(devVec.begin(), devVec.end(), Constants::DEVICE_TYPE_OF_PHONE) != devVec.end())) {
+        if ((deviceType == DEVICE_TYPE_OF_DEFAULT) &&
+            (find(devVec.begin(), devVec.end(), DEVICE_TYPE_OF_PHONE) != devVec.end())) {
             APP_LOGW("current deviceType is default and bundle is matched with phone");
             continue;
         }
@@ -1313,6 +1402,23 @@ ErrCode BundleInstallChecker::CheckSignatureFileDir(const std::string &signature
     if (!BundleUtil::CheckFileType(signatureFileDir, Constants::CODE_SIGNATURE_FILE_SUFFIX)) {
         APP_LOGE("signatureFileDir is not suffixed with .sig");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleInstallChecker::CheckAllowEnterpriseBundle(
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const
+{
+    if (system::GetBoolParameter(ALLOW_ENTERPRISE_BUNDLE, false)) {
+        return ERR_OK;
+    }
+    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
+            provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
+            APP_LOGE("enterprise normal/mdm bundle cannot be installed on non-enterprise device");
+            return ERR_APPEXECFWK_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED;
+        }
     }
     return ERR_OK;
 }
