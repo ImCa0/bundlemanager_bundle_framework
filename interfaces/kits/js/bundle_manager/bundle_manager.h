@@ -216,7 +216,9 @@ struct AppProvisionInfoCallbackInfo : public BaseCallbackInfo {
 };
 
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
+napi_value GetBundleArchiveInfoSync(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
+napi_value GetBundleNameByUidSync(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
@@ -230,7 +232,9 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
 napi_value GetProfile(napi_env env, napi_callback_info info, const ProfileType &profileType);
 napi_value GetProfileByAbility(napi_env env, napi_callback_info info);
+napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info);
 napi_value GetProfileByExAbility(napi_env env, napi_callback_info info);
+napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info);
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
 napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
