@@ -2842,31 +2842,25 @@ ErrCode BaseBundleInstaller::CheckProxyDatas(
 }
 
 ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
-    const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+    InnerBundleInfo oldInfo, const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
     if (!installParam.isSelfUpdate) {
         return ERR_OK;
     }
     if (!OHOS::system::GetBoolParameter("const.bms.allowenterprisebundle", false)) {
         APP_LOGE("not enterprise device");
-        //TODO: new error code
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+        return ERR_APPEXECFWK_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED;
     }
-    std::string bundleName;
-    if (dataMgr_ == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    std::string appDistributionType = oldInfo.GetAppDistributionType();
+    if (appDistributionType != Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM) {
+        APP_LOGE("not mdm app");
+        return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_NOT_MDM;
     }
-    bool ret = dataMgr_->GetNameForUid(installParam.callinguid, bundleName);
-    if (!ret) {
-        APP_LOGE("GetNameForUid failed");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    }
-    APP_LOGI("bundleName is %{public}s", bundleName.c_str());
+    std::string bundleName = oldInfo.GetBundleName();
     for (const auto &info : newInfos) {
         if (bundleName != info.second.GetBundleName()) {
             APP_LOGE("bundleName %{public}s not same", info.second.GetBundleName().c_str());
-            return ERR_APPEXECFWK_INSTALL_BUNDLENAME_NOT_SAME;
+            return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME;
         }
     }
     return ERR_OK;
