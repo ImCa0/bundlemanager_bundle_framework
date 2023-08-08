@@ -35,8 +35,10 @@ const std::string PARAM_TYPE_CHECK_ERROR = "param type check error";
 const std::string TYPE_WANT = "want";
 const std::string PERMISSION_DISPOSED_STATUS = "ohos.permission.MANAGE_DISPOSED_APP_STATUS";
 const std::string SET_DISPOSED_STATUS = "SetDisposedStatus";
+const std::string SET_DISPOSED_STATUS_SYNC = "SetDisposedStatusSync";
 const std::string GET_DISPOSED_STATUS = "GetDisposedStatus";
 const std::string DELETE_DISPOSED_STATUS = "DeleteDisposedStatus";
+const std::string DELETE_DISPOSED_STATUS_SYNC = "DeleteDisposedStatusSync";
 const std::string APP_ID = "appId";
 const std::string DISPOSED_WANT = "disposedWant";
 }
@@ -183,6 +185,50 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     return promise;
 }
 
+void SetDisposedStatusSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("begin to SetDisposedStatusSync");
+    NapiArg args(env, info);
+    std::string appId;
+    Want want;
+    int32_t err = NO_ERROR;
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
+        APP_LOGE("Napi func init failed");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return;
+    }
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseString(env, args[i], appId)) {
+                APP_LOGE("appId invalid!");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
+                return;
+            }
+            err = appId.size() == 0 ? ERROR_INVALID_APPID : NO_ERROR;
+        } else if (i == ARGS_POS_ONE) {
+            if (!CommonFunc::ParseWantWithoutVerification(env, args[i], want)) {
+                APP_LOGE("want invalid!");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, DISPOSED_WANT, TYPE_WANT);
+                return;
+            }
+        } else {
+            APP_LOGE("SetDisposedStatusSync arg err!");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return;
+        }
+    }
+    err = InnerSetDisposedStatus(env, appId, want);
+    if (err != NO_ERROR) {
+        APP_LOGE("SetDisposedStatus err = %{public}d", err);
+        napi_value businessError = BusinessError::CreateCommonError(
+            env, err, SET_DISPOSED_STATUS_SYNC, PERMISSION_DISPOSED_STATUS);
+        napi_throw(env, businessError);
+    }
+    APP_LOGD("call SetDisposedStatusSync done.");
+}
+
 void DeleteDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
@@ -271,6 +317,49 @@ napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
     callbackPtr.release();
     APP_LOGD("call DeleteDisposedStatus done.");
     return promise;
+}
+
+void DeleteDisposedStatusSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("begin to DeleteDisposedStatus.");
+    NapiArg args(env, info);
+    std::string appId;
+    int32_t err = NO_ERROR;
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return;
+    }
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseString(env, args[i], appId)) {
+                APP_LOGE("appId invalid!");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
+                return;
+            }
+            if (appId.size() == 0) {
+                err = ERROR_INVALID_APPID;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType != napi_function) {
+                APP_LOGD("DeleteDisposedStatusSync extra arg ignored");
+            }
+        } else {
+            APP_LOGE("DeleteDisposedStatusSync arg err!");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return;
+        }
+    }
+    err = InnerDeleteDisposedStatus(env, appId);
+    if (err != NO_ERROR) {
+        APP_LOGE("DeleteDisposedStatusSync err = %{public}d", err);
+        napi_value businessError = BusinessError::CreateCommonError(
+            env, err, DELETE_DISPOSED_STATUS_SYNC, PERMISSION_DISPOSED_STATUS);
+        napi_throw(env, businessError);
+    }
+    APP_LOGD("call DeleteDisposedStatusSync done.");
 }
 
 void GetDisposedStatusExec(napi_env env, void *data)
