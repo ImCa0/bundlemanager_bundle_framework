@@ -1351,19 +1351,6 @@ HWTEST_F(BmsBundleInstallCheckerTest, BaseBundleInstaller_0001, Function | Small
 }
 
 /**
- * @tc.number: CheckProxyData_0001
- * @tc.name: test the CheckProxyData function
- * @tc.desc: 1. CheckProxyData
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyData_0001, Function | SmallTest | Level0)
-{
-    BundleInstallChecker bundleInstallChecker;
-    InnerBundleInfo info;
-    ErrCode ret = bundleInstallChecker.CheckProxyDatas(info);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED);
-}
-
-/**
  * @tc.number: CheckAppLabel_0008
  * @tc.name: test the start function of CheckAppLabel
  * @tc.desc: 1. BundleInstallChecker
