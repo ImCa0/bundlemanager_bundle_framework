@@ -52,6 +52,7 @@
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "parameter.h"
+#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "string_ex.h"
@@ -869,6 +870,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // check hap is allow install by app control
     result = InstallNormalAppControl((newInfos.begin()->second).GetAppId(), userId_, installParam.isPreInstallApp);
     CHECK_RESULT(result, "install app control failed %{public}d");
+
+    // check MDM self update
+    result = CheckMDMUpdateBundleForSelf(installParam, newInfos);
+    CHECK_RESULT(result, "update MDM app failed %{public}d");
 
     auto &mtx = dataMgr_->GetBundleMutex(bundleName_);
     std::lock_guard lock {mtx};
@@ -2832,6 +2837,31 @@ ErrCode BaseBundleInstaller::CheckProxyDatas(
         ErrCode ret = bundleInstallChecker_->CheckProxyDatas(info.second);
         if (ret != ERR_OK) {
             return ret;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
+    InnerBundleInfo oldInfo, const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+{
+    if (!installParam.isSelfUpdate) {
+        return ERR_OK;
+    }
+    if (!OHOS::system::GetBoolParameter("const.bms.allowenterprisebundle", false)) {
+        APP_LOGE("not enterprise device");
+        return ERR_APPEXECFWK_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED;
+    }
+    std::string appDistributionType = oldInfo.GetAppDistributionType();
+    if (appDistributionType != Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM) {
+        APP_LOGE("not mdm app");
+        return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_NOT_MDM;
+    }
+    std::string bundleName = oldInfo.GetBundleName();
+    for (const auto &info : newInfos) {
+        if (bundleName != info.second.GetBundleName()) {
+            APP_LOGE("bundleName %{public}s not same", info.second.GetBundleName().c_str());
+            return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME;
         }
     }
     return ERR_OK;
