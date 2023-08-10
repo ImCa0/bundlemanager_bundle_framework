@@ -77,7 +77,8 @@
                 "libuv",
                 "node",
                 "zlib",
-                "jsoncpp"
+                "jsoncpp",
+                "cJSON"
             ]
         },
         "build": {
