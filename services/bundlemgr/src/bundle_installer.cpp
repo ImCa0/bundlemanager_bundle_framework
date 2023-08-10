@@ -38,11 +38,19 @@ void BundleInstaller::Install(const std::string &bundleFilePath, const InstallPa
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID) {
         auto userInstallParam = installParam;
+        bool first = true;
         for (auto userId : GetExistsCommonUserIds()) {
             userInstallParam.userId = userId;
-            userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+            userInstallParam.installFlag = InstallFlag::NORMAL;
+            if (first) {
+                userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+                first = false;
+            }
             resultCode = InstallBundle(
                 bundleFilePath, userInstallParam, Constants::AppType::THIRD_PARTY_APP);
+            if (resultCode == ERR_APPEXECFWK_INSTALL_ALREADY_EXIST) {
+                resultCode = ERR_OK;
+            }
             ResetInstallProperties();
         }
     } else {
@@ -59,10 +67,18 @@ void BundleInstaller::Recover(const std::string &bundleName, const InstallParam 
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID) {
         auto userInstallParam = installParam;
+        bool first = true;
         for (auto userId : GetExistsCommonUserIds()) {
             userInstallParam.userId = userId;
-            userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+            userInstallParam.installFlag = InstallFlag::NORMAL;
+            if (first) {
+                userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+                first = false;
+            }
             resultCode = BaseBundleInstaller::Recover(bundleName, userInstallParam);
+            if (resultCode == ERR_APPEXECFWK_INSTALL_ALREADY_EXIST) {
+                resultCode = ERR_OK;
+            }
             ResetInstallProperties();
         }
     } else {
@@ -79,11 +95,19 @@ void BundleInstaller::Install(const std::vector<std::string> &bundleFilePaths, c
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID) {
         auto userInstallParam = installParam;
+        bool first = true;
         for (auto userId : GetExistsCommonUserIds()) {
             userInstallParam.userId = userId;
-            userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+            userInstallParam.installFlag = InstallFlag::NORMAL;
+            if (first) {
+                userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+                first = false;
+            }
             resultCode = InstallBundle(
                 bundleFilePaths, userInstallParam, Constants::AppType::THIRD_PARTY_APP);
+            if (resultCode == ERR_APPEXECFWK_INSTALL_ALREADY_EXIST) {
+                resultCode = ERR_OK;
+            }
             ResetInstallProperties();
         }
     } else {
