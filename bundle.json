@@ -157,7 +157,10 @@
                     "header": {
                       "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/installs/include",
                       "header_files": [
-                        "installd_client.h"
+                        "installd_client.h",
+                        "installd_death_recipient.h",
+                        "installd_interface.h",
+                        "installd_load_callback.h"
                       ]
                     },
                     "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/installs:installd_client"

@@ -76,9 +76,9 @@ bool InstalldService::Init()
         APP_LOGE("InstalldHostImpl Init failed");
         return false;
     }
-    if (!InitDir(Constants::HAP_COPY_PATH)) {
-        APP_LOGI("HAP_COPY_PATH is already exists");
-    }
+    // if (!InitDir(Constants::HAP_COPY_PATH)) {
+    //     APP_LOGI("HAP_COPY_PATH is already exists");
+    // }
     return true;
 }
 
