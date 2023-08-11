@@ -1,0 +1,5 @@
+string description_mainability 0x01000000
+string entry_MainAbility 0x01000001
+media icon 0x01000002
+media icon_entry 0x01000003
+profile test_pages 0x01000004
