@@ -1,0 +1,485 @@
+{
+  "version": "1.0",
+  "workerIdList": [
+    -1,
+    0
+  ],
+  "metrics": [
+    {
+      "type": "build_line",
+      "endTime": 1691062412927,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "init",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062412926
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062412930,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "init",
+      "taskPath": "permissionGrantBundle3",
+      "workerId": -1,
+      "startTime": 1691062412930
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417427,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyPreBuild",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417235
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417433,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyGenerateMetadata",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417429
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417439,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyMergeProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417436
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417445,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithCmake",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417445
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417474,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyGenerateJsManifest",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417471
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417479,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyMakePackInfo",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417476
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417577,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyProcessProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417479
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417579,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithNinja",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417577
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417582,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyGenerateLoaderJson",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417579
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417585,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyProcessResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417582
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417591,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessLibs",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417586
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417736,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417592
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417736,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyHookCompileResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417736
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062417740,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileArkTS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417737
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062421442,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileJS",
+      "taskPath": "entry",
+      "workerId": 0,
+      "startTime": 1691062417750
+    },
+    {
+      "type": "default",
+      "endTime": 1691062421443,
+      "status": "closed",
+      "children": [
+        {
+          "type": "build_line",
+          "endTime": 1691062421442,
+          "status": "closed",
+          "children": [],
+          "name": "overallTime",
+          "taskName": "default@LegacyCompileJS",
+          "taskPath": "entry",
+          "workerId": 0,
+          "startTime": 1691062417750
+        }
+      ],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileJS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062417741
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431862,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyPreBuild",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431860
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431869,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyGenerateMetadata",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431867
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431896,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyMergeProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431895
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431898,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithCmake",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431898
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431900,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyGenerateJsManifest",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431898
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431901,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyMakePackInfo",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431901
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431903,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyProcessProfile",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431902
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431903,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@BuildNativeWithNinja",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431903
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431904,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyGenerateLoaderJson",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431903
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431906,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyProcessResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431905
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431907,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@ProcessLibs",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431906
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431914,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431908
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431915,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyHookCompileResource",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431915
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062431922,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileArkTS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431919
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062436812,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileJS",
+      "taskPath": "entry",
+      "workerId": 0,
+      "startTime": 1691062431941
+    },
+    {
+      "type": "default",
+      "endTime": 1691062436812,
+      "status": "closed",
+      "children": [
+        {
+          "type": "build_line",
+          "endTime": 1691062436812,
+          "status": "closed",
+          "children": [],
+          "name": "overallTime",
+          "taskName": "default@LegacyCompileJS",
+          "taskPath": "entry",
+          "workerId": 0,
+          "startTime": 1691062431941
+        }
+      ],
+      "name": "overallTime",
+      "taskName": "default@LegacyCompileJS",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062431923
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062436834,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyProcessNodeAssets",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062436813
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062437396,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@LegacyPackageHap",
+      "taskPath": "entry",
+      "workerId": 0,
+      "startTime": 1691062436915
+    },
+    {
+      "type": "default",
+      "endTime": 1691062437396,
+      "status": "closed",
+      "children": [
+        {
+          "type": "build_line",
+          "endTime": 1691062437396,
+          "status": "closed",
+          "children": [],
+          "name": "overallTime",
+          "taskName": "default@LegacyPackageHap",
+          "taskPath": "entry",
+          "workerId": 0,
+          "startTime": 1691062436915
+        }
+      ],
+      "name": "overallTime",
+      "taskName": "default@LegacyPackageHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062436834
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062437398,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "default@SignHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062437396
+    },
+    {
+      "type": "build_line",
+      "endTime": 1691062437399,
+      "status": "closed",
+      "children": [],
+      "name": "overallTime",
+      "taskName": "assembleHap",
+      "taskPath": "entry",
+      "workerId": -1,
+      "startTime": 1691062437399
+    }
+  ],
+  "workLog": [
+    {
+      "type": "work",
+      "time": "[2023-08-03T19:33:56.808]",
+      "workerId": 0,
+      "content": "[2023-08-03T19:33:56.808] > hvigor \u001b[33mWARN: Browserslist: caniuse-lite is outdated. Please run:\n  npx update-browserslist-db@latest\n  Why you should do it regularly: https://github.com/browserslist/update-db#readme\u001b[39m\n",
+      "taskPath": "entry",
+      "taskName": "default@LegacyCompileJS",
+      "taskCompletePath": "entry:default@LegacyCompileJS"
+    }
+  ]
+}
