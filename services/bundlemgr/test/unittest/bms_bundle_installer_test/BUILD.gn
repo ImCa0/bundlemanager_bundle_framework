@@ -224,6 +224,7 @@ ohos_unittest("BmsBundleOtaUpdateTest") {
   external_deps = [
     "ability_base:want",
     "access_token:libtokenid_sdk",
+    "privacy:libprivacy_sdk",
     "appverify:libhapverify",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
