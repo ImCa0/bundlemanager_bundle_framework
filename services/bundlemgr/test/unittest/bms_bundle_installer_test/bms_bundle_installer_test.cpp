@@ -1542,7 +1542,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_0600, Function | SmallTest 
     innerBundleInfo.innerBundleUserInfos_.emplace("key", userInfo);
     installer.userId_ = Constants::ALL_USERID;
     ret = installer.RemoveBundleUserData(innerBundleInfo, needRemoveData);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
 }
 
 /**
