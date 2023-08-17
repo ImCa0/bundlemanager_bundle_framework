@@ -11,34 +11,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-#####################hydra-fuzz###################
-import("//build/config/features.gni")
-import("//build/ohos.gni")
-import("//build/test.gni")
-import("../../../appexecfwk.gni")
-module_output_path = "bundle_framework/fuzz"
-
-##############################fuzztest##########################################
-ohos_fuzztest("OverlayManagerHostFuzzTest") {
-  module_out_path = module_output_path
-  fuzz_config_file = "../../fuzztest/overlaymanagerhost_fuzzer"
-
-  cflags = [
-    "-g",
-    "-O0",
-    "-Wno-unused-variable",
-    "-fno-omit-frame-pointer",
-  ]
-  sources = [ "overlaymanagerhost_fuzzer.cpp" ]
+group("OverlayManagerHostFuzzTest") {
+  testonly = true
 
   deps = [
-    "${base_path}:appexecfwk_base",
-    "${common_path}:libappexecfwk_common",
-    "${core_path}:appexecfwk_core",
-  ]
-  external_deps = [
-    "ability_base:want",
-    "c_utils:utils",
-    "ipc:ipc_core",
+    "getalloverlaymoduleinfo_fuzzer:GetAllOverlayModuleInfoFuzzTest",
+    "getoverlaybundleinfofortarget_fuzzer:GetOverlayBundleInfoForTargetFuzzTest",
+    "getoverlaymoduleinfo_fuzzer:GetOverlayModuleInfoFuzzTest",
+    "getoverlaymoduleinfobybundlename_fuzzer:GetOverlayModuleInfoByBundleNameFuzzTest",
+    "getoverlaymoduleinfobyname_fuzzer:GetOverlayModuleInfoByNameFuzzTest",
+    "getoverlaymoduleinfofortarget_fuzzer:GetOverlayModuleInfoForTargetFuzzTest",
+    "gettargetoverlaymoduleinfo_fuzzer:GetTargetOverlayModuleInfoFuzzTest",
+    "setoverlayenabled_fuzzer:SetOverlayEnabledFuzzTest",
+    "setoverlayenabledforself_fuzzer:SetOverlayEnabledForSelfFuzzTest",
   ]
 }

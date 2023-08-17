@@ -13,9 +13,9 @@
  * limitations under the License.
  */
 
-#ifndef TEST_FUZZTEST_OVERLAYMANAGERHOST_FUZZER_H
-#define TEST_FUZZTEST_OVERLAYMANAGERHOST_FUZZER_H
+#ifndef TEST_FUZZTEST_GET_TARGET_OVERLAY_MODULE_INFO_FUZZER_H
+#define TEST_FUZZTEST_GET_TARGET_OVERLAY_MODULE_INFO_FUZZER_H
 
-#define FUZZ_PROJECT_NAME "overlaymanagerhost_fuzzer"
+#define FUZZ_PROJECT_NAME "gettargetoverlaymoduleinfo_fuzzer"
 
 #endif

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "overlaymanagerhost_fuzzer.h"
+#include "getoverlaymoduleinfobybundlename_fuzzer.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -25,7 +25,7 @@ using namespace OHOS::AppExecFwk;
 namespace OHOS {
 constexpr size_t FOO_MAX_LEN = 1024;
 constexpr size_t U32_AT_SIZE = 4;
-constexpr size_t MESSAGE_SIZE = 9;
+constexpr size_t GET_OVERLAY_MODULE_INFO_BY_BUNDLE_NAME = 4;
 constexpr size_t DCAMERA_SHIFT_24 = 24;
 constexpr size_t DCAMERA_SHIFT_16 = 16;
 constexpr size_t DCAMERA_SHIFT_8 = 8;
@@ -36,7 +36,6 @@ uint32_t GetU32Data(const char* ptr)
 }
 bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
 {
-    uint32_t code = (GetU32Data(data) % MESSAGE_SIZE);
     MessageParcel datas;
     std::u16string descriptor = OverlayManagerHost::GetDescriptor();
     datas.WriteInterfaceToken(descriptor);
@@ -45,7 +44,7 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     MessageParcel reply;
     MessageOption option;
     OverlayManagerHost overlayManagerHost;
-    overlayManagerHost.OnRemoteRequest(code, datas, reply, option);
+    overlayManagerHost.OnRemoteRequest(GET_OVERLAY_MODULE_INFO_BY_BUNDLE_NAME, datas, reply, option);
     return true;
 }
 }
