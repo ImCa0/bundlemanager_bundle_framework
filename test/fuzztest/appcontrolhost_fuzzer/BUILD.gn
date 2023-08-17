@@ -11,34 +11,27 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-#####################hydra-fuzz###################
-import("//build/config/features.gni")
-import("//build/ohos.gni")
-import("//build/test.gni")
-import("../../../appexecfwk.gni")
-module_output_path = "bundle_framework/fuzz"
-
-##############################fuzztest##########################################
-ohos_fuzztest("AppControlHostFuzzTest") {
-  module_out_path = module_output_path
-  fuzz_config_file = "../../fuzztest/appcontrolhost_fuzzer"
-
-  cflags = [
-    "-g",
-    "-O0",
-    "-Wno-unused-variable",
-    "-fno-omit-frame-pointer",
-  ]
-  sources = [ "appcontrolhost_fuzzer.cpp" ]
+group("AppControlHostFuzzTest") {
+  testonly = true
 
   deps = [
-    "${base_path}:appexecfwk_base",
-    "${common_path}:libappexecfwk_common",
-    "${core_path}:appexecfwk_core",
-  ]
-  external_deps = [
-    "ability_base:want",
-    "c_utils:utils",
-    "ipc:ipc_core",
+    "addappinstallcontrolrule_fuzzer:AddAppInstallControlRuleHostFuzzTest",
+    "addappjumpcontrolrule_fuzzer:AddAppJumpControlRuleHostFuzzTest",
+    "addapprunningcontrolrule_fuzzer:AddAppRunningControlRuleHostFuzzTest",
+    "cleanappinstallcontrolrule_fuzzer:CleanAppInstallControlRuleHostFuzzTest",
+    "cleanapprunningcontrolrule_fuzzer:CleanAppRunningControlRuleHostFuzzTest",
+    "confirmappjumpcontrolrule_fuzzer:ConfirmAppJumpControlRuleHostFuzzTest",
+    "deleteappinstallcontrolrule_fuzzer:DeleteAppInstallControlRuleHostFuzzTest",
+    "deleteappjumpcontrolrule_fuzzer:DeleteAppJumpControlRuleHostFuzzTest",
+    "deleteappjumpcontrolrulebycaller_fuzzer:DeleteAppJumpControlRuleByCallerHostFuzzTest",
+    "deleteappjumpcontrolrulebytarget_fuzzer:DeleteAppJumpControlRuleByTargetHostFuzzTest",
+    "deleteapprunningcontrolrule_fuzzer:DeleteAppRunningControlRuleHostFuzzTest",
+    "deletedisposedstatus_fuzzer:DeleteDisposedStatusHostFuzzTest",
+    "getappinstallcontrolrule_fuzzer:GetAppInstallControlRuleHostFuzzTest",
+    "getappjumpcontrolrule_fuzzer:GetAppJumpControlRuleHostFuzzTest",
+    "getapprunningcontrolrule_fuzzer:GetAppRunningControlRuleHostFuzzTest",
+    "getapprunningcontrolruleresult_fuzzer:GetAppRunningControlRuleResultHostFuzzTest",
+    "getdisposedstatus_fuzzer:GetDisposedStatusHostFuzzTest",
+    "setdisposedstatus_fuzzer:SetDisposedStatusHostFuzzTest",
   ]
 }
