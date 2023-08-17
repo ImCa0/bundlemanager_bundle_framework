@@ -23,6 +23,7 @@ config("appexecfwk_base_sdk_config") {
     "include/quick_fix",
     "include/shared",
     "//third_party/json/include",
+    "//third_party/cJSON"
   ]
 }
 
@@ -89,6 +90,7 @@ ohos_shared_library("appexecfwk_base") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [ "${common_path}:libappexecfwk_common" ]
+  deps += ["//third_party/cJSON:cjson"]
 
   external_deps = [
     "ability_base:want",
