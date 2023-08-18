@@ -66,7 +66,8 @@ const std::string INTERNAL_OVERLAY_TEST16_PATH = "/data/test/internalOverlayTest
 const std::string INTERNAL_OVERLAY_TEST17_PATH1 = "/data/test/internalOverlayTest/test17/internalOverlayTest1.hsp";
 const std::string INTERNAL_OVERLAY_TEST17_PATH2 = "/data/test/internalOverlayTest/test17/internalOverlayTest15.hsp";
 const std::string INTERNAL_OVERLAY_TEST18_PATH1 = "/data/test/internalOverlayTest/test18/internalOverlayTest12.hsp";
-const std::string INTERNAL_OVERLAY_TEST18_PATH2 = "/data/test/internalOverlayTest/test18/higher_version_feature_hap.hap";
+const std::string INTERNAL_OVERLAY_TEST18_PATH2 =
+    "/data/test/internalOverlayTest/test18/higher_version_feature_hap.hap";
 const std::string INTERNAL_OVERLAY_TEST19_PATH1 = "/data/test/internalOverlayTest/test19/entry_hap.hap";
 const std::string INTERNAL_OVERLAY_TEST19_PATH2 = "/data/test/internalOverlayTest/test19/feature_hap.hap";
 const std::string INTERNAL_OVERLAY_TEST19_PATH3 = "/data/test/internalOverlayTest/test19/internalOverlayTest1.hsp";
@@ -725,7 +726,8 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_1900, Funct
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_TRUE(overlayModuleInfos.empty());
 
-    ret = GetOverlayModuleInfoForTarget(BUNDLE_NAME_OF_OVERLAY_TEST1, MODULE_NAME_OF_TARGET_FEATURE1, overlayModuleInfos);
+    ret = GetOverlayModuleInfoForTarget(BUNDLE_NAME_OF_OVERLAY_TEST1, MODULE_NAME_OF_TARGET_FEATURE1,
+        overlayModuleInfos);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(overlayModuleInfos.size(), MIN_OVERLAY_MODULE_INFO_SIZE);
 
@@ -772,7 +774,8 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2000, Funct
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_TRUE(overlayModuleInfos.empty());
 
-    ret = GetOverlayModuleInfoForTarget(BUNDLE_NAME_OF_OVERLAY_TEST1, MODULE_NAME_OF_TARGET_FEATURE1, overlayModuleInfos);
+    ret = GetOverlayModuleInfoForTarget(BUNDLE_NAME_OF_OVERLAY_TEST1, MODULE_NAME_OF_TARGET_FEATURE1,
+        overlayModuleInfos);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_MODULE_NOT_EXISTED);
     EXPECT_TRUE(overlayModuleInfos.empty());
 
@@ -932,7 +935,8 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2400, Funct
     EXPECT_EQ(ret, ERR_OK) << "install fail!" <<INTERNAL_OVERLAY_TEST24_PATH2;
 
     std::vector<OverlayModuleInfo> overlayModuleInfos;
-    ret = GetOverlayModuleInfoForTarget(BUNDLE_NAME_OF_OVERLAY_TEST1, MODULE_NAME_OF_TARGET_FEATURE, overlayModuleInfos);
+    ret = GetOverlayModuleInfoForTarget(BUNDLE_NAME_OF_OVERLAY_TEST1, MODULE_NAME_OF_TARGET_FEATURE,
+        overlayModuleInfos);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(overlayModuleInfos.size(), MIN_OVERLAY_MODULE_INFO_SIZE);
 

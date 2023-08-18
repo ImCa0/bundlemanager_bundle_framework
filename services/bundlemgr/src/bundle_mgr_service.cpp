@@ -129,7 +129,9 @@ bool BundleMgrService::Init()
 
 void BundleMgrService::InitBmsParam()
 {
-    bmsParam_ = std::make_shared<BmsParam>();
+    if (bmsParam_ == nullptr) {
+        bmsParam_ = std::make_shared<BmsParam>();
+    }
 }
 
 bool BundleMgrService::InitBundleMgrHost()

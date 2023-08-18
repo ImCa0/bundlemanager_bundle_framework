@@ -73,5 +73,6 @@ group("test_bundle") {
     "versionTest2:versionTest2",
     "versionTest3:versionTest3",
     "wrong_bundle_name:wrong_bundle_name",
+    "otaTest/bundleWithServiceExtension:bundleWithService"
   ]
 }
