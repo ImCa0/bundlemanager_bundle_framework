@@ -38,6 +38,7 @@ ohos_unittest("BmsEventHandlerTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
     "common_event_service:cesfwk_innerkits",
@@ -135,6 +136,7 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
   deps += bundle_install_deps
   external_deps = [
     "ability_base:want",
+    "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
     "common_event_service:cesfwk_innerkits",

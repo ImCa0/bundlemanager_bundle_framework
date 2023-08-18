@@ -52,6 +52,7 @@
 #include "datetime_ex.h"
 #include "installd_client.h"
 #include "parameter.h"
+#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "string_ex.h"
@@ -75,6 +76,7 @@ const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 const std::string LOG = "log";
 const std::string HSP_VERSION_PREFIX = "v";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
+const std::string APP_INSTALL_PATH = "/data/app/el1/bundle";
 constexpr int32_t DATA_GROUP_DIR_MODE = 02770;
 
 #ifdef STORAGE_SERVICE_ENABLE
@@ -117,7 +119,7 @@ std::string BuildTempNativeLibraryPath(const std::string &nativeLibraryPath)
     auto suffixPath = nativeLibraryPath.substr(position);
     return prefixPath + Constants::TMP_SUFFIX + suffixPath;
 }
-}
+} // namespace
 
 BaseBundleInstaller::BaseBundleInstaller()
     : bundleInstallChecker_(std::make_unique<BundleInstallChecker>())
@@ -652,8 +654,11 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         installParam.installFlag, userId_, isAppExist_);
     bool isFreeInstallFlag = (installParam.installFlag == InstallFlag::FREE_INSTALL);
     CheckEnableRemovable(newInfos, oldInfo, userId_, isFreeInstallFlag, isAppExist_);
-
     ErrCode result = ERR_OK;
+    // check MDM self update
+    result = CheckMDMUpdateBundleForSelf(installParam, oldInfo, newInfos, isAppExist_);
+    CHECK_RESULT(result, "update MDM app failed %{public}d");
+
     if (isAppExist_) {
         if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
             APP_LOGE("old bundle info is shared package");
@@ -1438,8 +1443,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
 
             userGuard.Dismiss();
             uid = oldInfo.GetUid(userId_);
-            bundleName_ = bundleName;
-            GetInstallEventInfo(sysEventInfo_);
+            GetInstallEventInfo(oldInfo, sysEventInfo_);
             return ERR_OK;
         }
     }
@@ -2417,6 +2421,8 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         }
     }
 
+    ExtractResourceFiles(info, modulePath);
+
     if (info.IsPreInstallApp()) {
         info.SetModuleHapPath(modulePath_);
     } else {
@@ -2427,6 +2433,23 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
     return ERR_OK;
+}
+
+void BaseBundleInstaller::ExtractResourceFiles(const InnerBundleInfo &info, const std::string &targetPath) const
+{
+    APP_LOGD("ExtractResourceFiles begin");
+    int32_t apiTargetVersion = info.GetBaseApplicationInfo().apiTargetVersion;
+    if (info.IsPreInstallApp() || apiTargetVersion > Constants::API_VERSION_NINE) {
+        APP_LOGD("no need to extract resource files");
+        return;
+    }
+    APP_LOGD("apiTargetVersion is %{public}d, extract resource files", apiTargetVersion);
+    ExtractParam extractParam;
+    extractParam.srcPath = modulePath_;
+    extractParam.targetPath = targetPath + Constants::PATH_SEPARATOR;
+    extractParam.extractFileType = ExtractFileType::RESOURCE;
+    ErrCode ret = InstalldClient::GetInstance()->ExtractFiles(extractParam);
+    APP_LOGD("ExtractResourceFiles ret : %{public}d", ret);
 }
 
 ErrCode BaseBundleInstaller::ExtractArkNativeFile(InnerBundleInfo &info, const std::string &modulePath)
@@ -2833,6 +2856,35 @@ ErrCode BaseBundleInstaller::CheckProxyDatas(
         ErrCode ret = bundleInstallChecker_->CheckProxyDatas(info.second);
         if (ret != ERR_OK) {
             return ret;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
+    InnerBundleInfo &oldInfo, const std::unordered_map<std::string, InnerBundleInfo> &newInfos, bool isAppExist)
+{
+    if (!installParam.isSelfUpdate) {
+        return ERR_OK;
+    }
+    if (!OHOS::system::GetBoolParameter(Constants::ALLOW_ENTERPRISE_BUNDLE, false)) {
+        APP_LOGE("not enterprise device");
+        return ERR_APPEXECFWK_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED;
+    }
+    if (!isAppExist) {
+        APP_LOGE("not self update");
+        return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME;
+    }
+    std::string appDistributionType = oldInfo.GetAppDistributionType();
+    if (appDistributionType != Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM) {
+        APP_LOGE("not mdm app");
+        return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_NOT_MDM;
+    }
+    std::string bundleName = oldInfo.GetBundleName();
+    for (const auto &info : newInfos) {
+        if (bundleName != info.second.GetBundleName()) {
+            APP_LOGE("bundleName %{public}s not same", info.second.GetBundleName().c_str());
+            return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME;
         }
     }
     return ERR_OK;
@@ -3504,6 +3556,20 @@ void BaseBundleInstaller::GetInstallEventInfo(EventInfo &eventInfo)
     }
 }
 
+void BaseBundleInstaller::GetInstallEventInfo(const InnerBundleInfo &bundleInfo, EventInfo &eventInfo)
+{
+    APP_LOGD("GetInstallEventInfo start, bundleName:%{public}s", bundleInfo.GetBundleName().c_str());
+    eventInfo.fingerprint = bundleInfo.GetCertificateFingerprint();
+    eventInfo.appDistributionType = bundleInfo.GetAppDistributionType();
+    eventInfo.hideDesktopIcon = bundleInfo.IsHideDesktopIcon();
+    eventInfo.timeStamp = bundleInfo.GetBundleUpdateTime(userId_);
+    // report hapPath and hashValue
+    for (const auto &innerModuleInfo : bundleInfo.GetInnerModuleInfos()) {
+        eventInfo.filePath.push_back(innerModuleInfo.second.hapPath);
+        eventInfo.hashValue.push_back(innerModuleInfo.second.hashValue);
+    }
+}
+
 void BaseBundleInstaller::SetCallingUid(int32_t callingUid)
 {
     sysEventInfo_.callingUid = callingUid;
@@ -3789,12 +3855,17 @@ ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installPa
         return ERR_OK;
     }
     for (size_t index = 0; index < bundlePaths.size(); ++index) {
+        if (!BundleUtil::CheckSystemSize(bundlePaths[index], APP_INSTALL_PATH)) {
+            APP_LOGE("install bundle(%{public}s) failed due to insufficient disk memory", bundlePaths[index].c_str());
+            return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
+        }
         auto destination = BundleUtil::CopyFileToSecurityDir(bundlePaths[index], DirType::STREAM_INSTALL_DIR,
             toDeleteTempHapPath_);
         if (destination.empty()) {
             APP_LOGE("copy file %{public}s to security dir failed", bundlePaths[index].c_str());
             return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
         }
+        BundleUtil::DeleteDir(bundlePaths[index]);
         bundlePaths[index] = destination;
     }
     return ERR_OK;
@@ -3842,12 +3913,17 @@ ErrCode BaseBundleInstaller::FindSignatureFileDir(const std::string &moduleName,
     }
 
     // copy code signature file to security dir
+    if (!BundleUtil::CheckSystemSize(signatureFileDir, APP_INSTALL_PATH)) {
+        APP_LOGE("copy signature file(%{public}s) failed due to insufficient disk memory", signatureFileDir.c_str());
+        return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
+    }
     std::string destinationStr =
         BundleUtil::CopyFileToSecurityDir(signatureFileDir, DirType::SIG_FILE_DIR, toDeleteTempHapPath_);
     if (destinationStr.empty()) {
         APP_LOGE("copy file %{public}s to security dir failed", signatureFileDir.c_str());
         return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
     }
+    BundleUtil::DeleteDir(signatureFileDir);
     signatureFileDir = destinationStr;
     APP_LOGD("signatureFileDir is %{public}s", signatureFileDir.c_str());
     return ERR_OK;
@@ -3947,6 +4023,7 @@ ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
                 APP_LOGE("move file to real path failed %{public}d", result);
                 return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
             }
+            RemoveTempSoDir(tempSoDir);
         }
     }
     return ERR_OK;
@@ -4031,6 +4108,27 @@ ErrCode BaseBundleInstaller::CheckBundleInBmsExtension(const std::string &bundle
         return ERR_APPEXECFWK_INSTALL_ALREADY_EXIST;
     }
     return ERR_OK;
+}
+
+void BaseBundleInstaller::RemoveTempSoDir(const std::string &tempSoDir)
+{
+    auto firstPos = tempSoDir.find(Constants::TMP_SUFFIX);
+    if (firstPos == std::string::npos) {
+        APP_LOGW("invalid tempSoDir %{public}s", tempSoDir.c_str());
+        return;
+    }
+    auto secondPos = tempSoDir.find(Constants::PATH_SEPARATOR, firstPos);
+    if (secondPos == std::string::npos) {
+        APP_LOGW("invalid tempSoDir %{public}s", tempSoDir.c_str());
+        return;
+    }
+    auto thirdPos = tempSoDir.find(Constants::PATH_SEPARATOR, secondPos);
+    if (thirdPos == std::string::npos) {
+        InstalldClient::GetInstance()->RemoveDir(tempSoDir);
+        return;
+    }
+    std::string subTempSoDir = tempSoDir.substr(0, thirdPos);
+    InstalldClient::GetInstance()->RemoveDir(subTempSoDir);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

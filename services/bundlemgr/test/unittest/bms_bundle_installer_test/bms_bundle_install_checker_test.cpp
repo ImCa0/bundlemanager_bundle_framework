@@ -1713,4 +1713,197 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckProxyPermissionLevel_0003, Function |
     auto ret = installChecker.CheckProxyPermissionLevel("wrong_permission_name");
     EXPECT_EQ(ret, false);
 }
+
+/**
+ * @tc.number: CheckMDMUpdateBundleForSelf_0001
+ * @tc.name: test the start function of CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1. test CheckMDMUpdateBundleForSelf
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckMDMUpdateBundleForSelf_0001, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam param;
+    param.isSelfUpdate = false;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(param, innerBundleInfo, infos, true);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckMDMUpdateBundleForSelf_0002
+ * @tc.name: test the start function of CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1. test CheckMDMUpdateBundleForSelf
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckMDMUpdateBundleForSelf_0002, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam param;
+    param.isSelfUpdate = true;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(param, innerBundleInfo, infos, false);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckMDMUpdateBundleForSelf_0003
+ * @tc.name: test the start function of CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1. test CheckMDMUpdateBundleForSelf
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckMDMUpdateBundleForSelf_0003, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam param;
+    param.isSelfUpdate = true;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+
+    innerBundleInfo.SetAppDistributionType("");
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(param, innerBundleInfo, infos, true);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SELF_UPDATE_NOT_MDM);
+}
+
+/**
+ * @tc.number: CheckMDMUpdateBundleForSelf_0004
+ * @tc.name: test the start function of CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1. test CheckMDMUpdateBundleForSelf
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckMDMUpdateBundleForSelf_0004, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam param;
+    param.isSelfUpdate = true;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+
+    innerBundleInfo.SetAppDistributionType(Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM);
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(param, innerBundleInfo, infos, true);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckMDMUpdateBundleForSelf_0005
+ * @tc.name: test the start function of CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1. test CheckMDMUpdateBundleForSelf
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckMDMUpdateBundleForSelf_0005, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam param;
+    param.isSelfUpdate = true;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetAppDistributionType(Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM);
+    infos.emplace(BUNDLE_NAME, innerBundleInfo);
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(param, innerBundleInfo, infos, true);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckMDMUpdateBundleForSelf_0006
+ * @tc.name: test the start function of CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1. test CheckMDMUpdateBundleForSelf
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckMDMUpdateBundleForSelf_0006, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam param;
+    param.isSelfUpdate = true;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetAppDistributionType(Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM);
+    InnerBundleInfo innerBundleInfo2;
+    ApplicationInfo applicationInfo2;
+    applicationInfo.bundleName = "wrong_name";
+    innerBundleInfo2.SetBaseApplicationInfo(applicationInfo2);
+    infos.emplace(BUNDLE_NAME, innerBundleInfo2);
+
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(param, innerBundleInfo, infos, true);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME);
+}
+
+/**
+ * @tc.number: VaildEnterpriseInstallPermission_0001
+ * @tc.name: test the start function of VaildEnterpriseInstallPermission
+ * @tc.desc: 1. test VaildEnterpriseInstallPermission
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0001, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    InstallParam param;
+    Security::Verify::ProvisionInfo provisionInfo;
+    param.isSelfUpdate = true;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, false);
+    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_MDM;
+    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: VaildEnterpriseInstallPermission_0002
+ * @tc.name: test the start function of VaildEnterpriseInstallPermission
+ * @tc.desc: 1. test VaildEnterpriseInstallPermission
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0002, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    InstallParam param;
+    Security::Verify::ProvisionInfo provisionInfo;
+    param.isCallByShell = true;
+    provisionInfo.type = Security::Verify::ProvisionType::RELEASE;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, false);
+    provisionInfo.type = Security::Verify::ProvisionType::DEBUG;
+    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: VaildEnterpriseInstallPermission_0003
+ * @tc.name: test the start function of VaildEnterpriseInstallPermission
+ * @tc.desc: 1. test VaildEnterpriseInstallPermission
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0003, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    InstallParam param;
+    Security::Verify::ProvisionInfo provisionInfo;
+    param.isCallByShell = false;
+    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_NORMAL;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, false);
+    param.installEtpNormalBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
+    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, true);
+    param.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
+    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: VaildEnterpriseInstallPermission_0004
+ * @tc.name: test the start function of VaildEnterpriseInstallPermission
+ * @tc.desc: 1. test VaildEnterpriseInstallPermission
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0004, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    InstallParam param;
+    Security::Verify::ProvisionInfo provisionInfo;
+    param.isCallByShell = false;
+    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_MDM;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, false);
+    param.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
+    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    EXPECT_EQ(ret, true);
+}
 } // OHOS

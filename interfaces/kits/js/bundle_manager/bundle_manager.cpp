@@ -45,11 +45,14 @@ constexpr const char* IS_ENABLE = "isEnable";
 constexpr const char* USER_ID = "userId";
 constexpr const char* BUNDLE_FLAGS = "bundleFlags";
 constexpr const char* APP_FLAGS = "appFlags";
+constexpr const char* ABILITY_FLAGS = "abilityFlags";
 constexpr const char* STRING_TYPE = "napi_string";
 constexpr const char* GET_LAUNCH_WANT_FOR_BUNDLE = "GetLaunchWantForBundle";
+constexpr const char* ERR_MSG_BUNDLE_SERVICE_EXCEPTION = "Bundle manager service is excepted.";
 const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string QUERY_ABILITY_INFOS = "QueryAbilityInfos";
+const std::string QUERY_ABILITY_INFOS_SYNC = "QueryAbilityInfosSync";
 const std::string QUERY_EXTENSION_INFOS = "QueryExtensionInfos";
 const std::string GET_BUNDLE_INFO = "GetBundleInfo";
 const std::string GET_BUNDLE_INFOS = "GetBundleInfos";
@@ -79,72 +82,6 @@ static std::mutex g_ownBundleNameMutex;
 static std::shared_mutex g_cacheMutex;
 namespace {
 const std::string PARAMETER_BUNDLE_NAME = "bundleName";
-
-void ConvertValidity(napi_env env, const Validity &validity, napi_value objValidity)
-{
-    napi_value notBefore;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int64(env, validity.notBefore, &notBefore));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objValidity, "notBefore", notBefore));
-
-    napi_value notAfter;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int64(env, validity.notAfter, &notAfter));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objValidity, "notAfter", notAfter));
-}
-
-void ConvertAppProvisionInfo(
-    napi_env env, const AppProvisionInfo &appProvisionInfo, napi_value objAppProvisionInfo)
-{
-    napi_value versionCode;
-    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, appProvisionInfo.versionCode, &versionCode));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "versionCode", versionCode));
-
-    napi_value versionName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.versionName.c_str(), NAPI_AUTO_LENGTH, &versionName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "versionName", versionName));
-
-    napi_value uuid;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.uuid.c_str(), NAPI_AUTO_LENGTH, &uuid));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "uuid", uuid));
-
-    napi_value type;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.type.c_str(), NAPI_AUTO_LENGTH, &type));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "type", type));
-
-    napi_value appDistributionType;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.appDistributionType.c_str(),
-        NAPI_AUTO_LENGTH, &appDistributionType));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "appDistributionType",
-        appDistributionType));
-
-    napi_value developerId;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.developerId.c_str(), NAPI_AUTO_LENGTH, &developerId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "developerId", developerId));
-
-    napi_value certificate;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.certificate.c_str(), NAPI_AUTO_LENGTH, &certificate));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "certificate", certificate));
-
-    napi_value apl;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.apl.c_str(), NAPI_AUTO_LENGTH, &apl));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "apl", apl));
-
-    napi_value issuer;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.issuer.c_str(), NAPI_AUTO_LENGTH, &issuer));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "issuer", issuer));
-
-    napi_value validity;
-    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &validity));
-    ConvertValidity(env, appProvisionInfo.validity, validity);
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "validity", validity));
-}
 }
 
 ClearCacheListener::ClearCacheListener(const EventFwk::CommonEventSubscribeInfo &subscribeInfo)
@@ -751,21 +688,17 @@ static ErrCode InnerGetAbilityIcon(const std::string &bundleName, const std::str
 }
 #endif
 
-static void CheckAbilityInfoCache(
-    napi_env env, const Query &query, const AbilityCallbackInfo *info, napi_value jsObject)
+static void CheckAbilityInfoCache(napi_env env, const Query &query,
+    const OHOS::AAFwk::Want &want, std::vector<AbilityInfo> abilityInfos,  napi_value jsObject)
 {
-    if (info == nullptr) {
-        return;
-    }
-
-    ElementName element = info->want.GetElement();
+    ElementName element = want.GetElement();
     if (element.GetBundleName().empty() || element.GetAbilityName().empty()) {
         return;
     }
 
     uint32_t explicitQueryResultLen = 1;
-    if (info->abilityInfos.size() != explicitQueryResultLen ||
-        info->abilityInfos[0].uid != IPCSkeleton::GetCallingUid()) {
+    if (abilityInfos.size() != explicitQueryResultLen ||
+        abilityInfos[0].uid != IPCSkeleton::GetCallingUid()) {
         return;
     }
 
@@ -773,6 +706,15 @@ static void CheckAbilityInfoCache(
     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheAbilityInfo));
     std::unique_lock<std::shared_mutex> lock(g_cacheMutex);
     cache[query] = cacheAbilityInfo;
+}
+
+static void CheckAbilityInfoCache(
+    napi_env env, const Query &query, const AbilityCallbackInfo *info, napi_value jsObject)
+{
+    if (info == nullptr) {
+        return;
+    }
+    CheckAbilityInfoCache(env, query, info->want, info->abilityInfos, jsObject);
 }
 
 void QueryAbilityInfosExec(napi_env env, void *data)
@@ -894,6 +836,93 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
     callbackPtr.release();
     APP_LOGD("call QueryAbilityInfos done");
     return promise;
+}
+
+ErrCode ParamsProcessQueryAbilityInfosSync(napi_env env, napi_callback_info info,
+    OHOS::AAFwk::Want& want, int32_t& abilityFlags, int32_t& userId)
+{
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
+        APP_LOGE("param count invalid");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return ERROR_PARAM_CHECK_ERROR;
+    }
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseWantPerformance(env, args[i], want)) {
+                APP_LOGE("invalid want");
+                BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, INVALID_WANT_ERROR);
+                return ERROR_PARAM_CHECK_ERROR;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (!CommonFunc::ParseInt(env, args[i], abilityFlags)) {
+                APP_LOGE("abilityFlags %{public}d invalid!", abilityFlags);
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, ABILITY_FLAGS, TYPE_NUMBER);
+            }
+        } else if (i == ARGS_POS_TWO) {
+            if (!CommonFunc::ParseInt(env, args[i], userId)) {
+                APP_LOGW("Parse userId failed, set this parameter to the caller userId!");
+            }
+        } else {
+            APP_LOGE("parameter is invalid");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return ERROR_PARAM_CHECK_ERROR;
+        }
+    }
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+    return ERR_OK;
+}
+
+napi_value QueryAbilityInfosSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI QueryAbilityInfosSync call");
+    OHOS::AAFwk::Want want;
+    int32_t abilityFlags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    if (ParamsProcessQueryAbilityInfosSync(env, info, want, abilityFlags, userId) != ERR_OK) {
+        APP_LOGE("paramsProcess is invalid");
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+        return nullptr;
+    }
+    napi_value nAbilityInfos = nullptr;
+    {
+        std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
+        auto item = cache.find(Query(want.ToString(),
+            QUERY_ABILITY_INFOS_SYNC, abilityFlags, userId, env));
+        if (item != cache.end()) {
+            APP_LOGD("QueryAbilityInfosSync param from cache");
+            NAPI_CALL(env,
+                napi_get_reference_value(env, item->second, &nAbilityInfos));
+            return nAbilityInfos;
+        }
+    }
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return nullptr;
+    }
+    std::vector<AbilityInfo> abilityInfos;
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->QueryAbilityInfosV9(want, abilityFlags, userId, abilityInfos));
+    if (ret != NO_ERROR) {
+        APP_LOGE("QueryAbilityInfosV9 failed");
+        napi_value businessError = BusinessError::CreateCommonError(
+            env, ret, QUERY_ABILITY_INFOS_SYNC, BUNDLE_PERMISSIONS);
+        napi_throw(env, businessError);
+        return nullptr;
+    }
+    NAPI_CALL(env, napi_create_object(env, &nAbilityInfos));
+    CommonFunc::ConvertAbilityInfos(env, abilityInfos, nAbilityInfos);
+    Query query(want.ToString(),
+                QUERY_ABILITY_INFOS_SYNC, abilityFlags, userId, env);
+    CheckAbilityInfoCache(env, query, want, abilityInfos, nAbilityInfos);
+    APP_LOGD("call QueryAbilityInfosSync done");
+    return nAbilityInfos;
 }
 
 static ErrCode InnerQueryExtensionInfos(ExtensionCallbackInfo *info)
@@ -1793,7 +1822,7 @@ void GetLaunchWantForBundleComplete(napi_env env, napi_status status, void *data
         CommonFunc::ConvertWantInfo(env, result[1], asyncCallbackInfo->want);
     } else {
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, GET_LAUNCH_WANT_FOR_BUNDLE,
-            BUNDLE_PERMISSIONS);
+            Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
 
     if (asyncCallbackInfo->deferred) {
@@ -2258,6 +2287,11 @@ void CreateExtensionAbilityTypeObject(napi_env env, napi_value value)
         static_cast<int32_t>(ExtensionAbilityType::SYSDIALOG_ATOMICSERVICEPANEL), &nSysDialogAtomicServicePanel));
     NAPI_CALL_RETURN_VOID(env,
         napi_set_named_property(env, value, "SYSDIALOG_ATOMICSERVICEPANEL", nSysDialogAtomicServicePanel));
+
+    napi_value nSysDialogPower;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::SYSDIALOG_POWER), &nSysDialogPower));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "SYSDIALOG_POWER", nSysDialogPower));
 
     napi_value nSysPickerShare;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env,
@@ -3398,7 +3432,7 @@ void GetAppProvisionInfoComplete(napi_env env, napi_status status, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_POS_ZERO]));
         NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[ARGS_POS_ONE]));
-        ConvertAppProvisionInfo(env, asyncCallbackInfo->appProvisionInfo, result[ARGS_POS_ONE]);
+        CommonFunc::ConvertAppProvisionInfo(env, asyncCallbackInfo->appProvisionInfo, result[ARGS_POS_ONE]);
     } else {
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_APP_PROVISION_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
