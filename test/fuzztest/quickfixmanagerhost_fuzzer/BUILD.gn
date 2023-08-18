@@ -11,34 +11,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-#####################hydra-fuzz###################
-import("//build/config/features.gni")
-import("//build/ohos.gni")
-import("//build/test.gni")
-import("../../../appexecfwk.gni")
-module_output_path = "bundle_framework/fuzz"
-
-##############################fuzztest##########################################
-ohos_fuzztest("QuickFixManagerHost") {
-  module_out_path = module_output_path
-  fuzz_config_file = "../../fuzztest/quickfixmanagerhost_fuzzer"
-
-  cflags = [
-    "-g",
-    "-O0",
-    "-Wno-unused-variable",
-    "-fno-omit-frame-pointer",
-  ]
-  sources = [ "quickfixmanagerhost_fuzzer.cpp" ]
+group("QuickFixManagerHost") {
+  testonly = true
 
   deps = [
-    "${base_path}:appexecfwk_base",
-    "${common_path}:libappexecfwk_common",
-    "${core_path}:appexecfwk_core",
-  ]
-  external_deps = [
-    "ability_base:want",
-    "c_utils:utils",
-    "ipc:ipc_core",
+    "createfdhost_fuzzer:CreateFdHostFuzzTest",
+    "deletequickfixhost_fuzzer:DeleteQuickFixHostFuzzTest",
+    "deployquickfixhost_fuzzer:DeployQuickFixHostFuzzTest",
+    "switchquickfixhost_fuzzer:SwitchQuickFixHostFuzzTest",
   ]
 }
