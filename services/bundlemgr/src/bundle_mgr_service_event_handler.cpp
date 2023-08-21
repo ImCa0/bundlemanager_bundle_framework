@@ -889,6 +889,7 @@ void BMSEventHandler::ProcessSystemBundleInstall(
     if (!installer.InstallSystemBundle(preScanInfo.bundleDir, installParam, appType)) {
         APP_LOGW("Install System app:%{public}s error", preScanInfo.bundleDir.c_str());
     }
+    APP_LOGI("install %{public}s successfully", preScanInfo.bundleDir.c_str());
 }
 
 void BMSEventHandler::ProcessSystemBundleInstall(

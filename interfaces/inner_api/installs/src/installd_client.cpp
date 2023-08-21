@@ -159,6 +159,7 @@ ErrCode InstalldClient::GetBundleCachePath(const std::string &dir, std::vector<s
 
 void InstalldClient::ResetInstalldProxy()
 {
+    APP_LOGI("ResetInstalldProxy");
     std::lock_guard<std::mutex> lock(getProxyMutex_);
     if ((installdProxy_ != nullptr) && (installdProxy_->AsObject() != nullptr)) {
         installdProxy_->AsObject()->RemoveDeathRecipient(recipient_);
@@ -173,6 +174,7 @@ void InstalldClient::ResetInstalldProxy()
 
 bool InstalldClient::LoadInstalldService()
 {
+    APP_LOGI("LoadInstalldService");
     {
         std::unique_lock<std::mutex> lock(loadSaMutex_);
         loadSaFinished_ = false;
@@ -209,13 +211,14 @@ bool InstalldClient::LoadInstalldService()
 
 bool InstalldClient::GetInstalldProxy()
 {
+    APP_LOGI("getInstalldProxy");
     std::lock_guard<std::mutex> lock(getProxyMutex_);
     if (installdProxy_ != nullptr) {
         APP_LOGD("installd ready");
         return true;
     }
 
-    APP_LOGD("try to get installd proxy");
+    APP_LOGI("try to load installd proxy");
     if (!LoadInstalldService()) {
         APP_LOGE("load installd service failed");
         return false;
@@ -231,6 +234,7 @@ bool InstalldClient::GetInstalldProxy()
         return false;
     }
     installdProxy_->AsObject()->AddDeathRecipient(recipient_);
+    APP_LOGI("load installd proxy success");
     return true;
 }
 

@@ -464,7 +464,7 @@ void InstalldHost::AddCloseInstalldTask()
         APP_LOGI("unload Installd successfully");
     };
     handler_->PostTask(task, UNLOAD_TASK_NAME, UNLOAD_TIME);
-    APP_LOGD("send unload task successfully");
+    APP_LOGI("send unload task successfully");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

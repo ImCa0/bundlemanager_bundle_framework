@@ -270,12 +270,14 @@ bool BundleMgrService::InitOverlayManager()
 
 void BundleMgrService::CreateBmsServiceDir()
 {
+    APP_LOGI("creating bms dir");
     auto ret = InstalldClient::GetInstance()->Mkdir(
         Constants::HAP_COPY_PATH, S_IRWXU | S_IXGRP | S_IRGRP | S_IROTH | S_IXOTH,
         Constants::FOUNDATION_UID, Constants::BMS_GID);
     if (!ret) {
         APP_LOGE("create dir failed");
     }
+    APP_LOGI("create bms dir finished");
 }
 
 sptr<IBundleInstaller> BundleMgrService::GetBundleInstaller() const
