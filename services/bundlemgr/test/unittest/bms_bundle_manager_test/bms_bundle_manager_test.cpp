@@ -4783,7 +4783,7 @@ HWTEST_F(BmsBundleManagerTest, SharedBundleInfoTest_0001, Function | SmallTest |
     sharedBundle.sharedModuleInfos = sharedModuleInfos;
     Parcel parcel;
     bool ret = sharedBundle.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -4802,7 +4802,8 @@ HWTEST_F(BmsBundleManagerTest, SharedBundleInfoTest_0002, Function | SmallTest |
     Parcel parcel;
     sharedBundle.Marshalling(parcel);
     auto ret = sharedBundle.Unmarshalling(parcel);
-    EXPECT_NE(ret, nullptr);
+    ASSERT_NE(ret, nullptr);
+    delete(ret);
 }
 
 /**
@@ -4816,7 +4817,7 @@ HWTEST_F(BmsBundleManagerTest, SharedModuleInfoTest_001, Function | SmallTest | 
     sharedModuleInfo.name = MODULE_NAME;
     Parcel parcel;
     bool ret = sharedModuleInfo.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -4831,7 +4832,7 @@ HWTEST_F(BmsBundleManagerTest, SharedModuleInfoTest_002, Function | SmallTest | 
     Parcel parcel;
     sharedModuleInfo.Marshalling(parcel);
     auto ret = sharedModuleInfo.Unmarshalling(parcel);
-    EXPECT_NE(ret, nullptr);
+    ASSERT_NE(ret, nullptr);
     EXPECT_EQ(sharedModuleInfo.name, MODULE_NAME);
 }
 
@@ -4849,7 +4850,7 @@ HWTEST_F(BmsBundleManagerTest, InstallParamTest_001, Function | SmallTest | Leve
     installParam.sharedBundleDirPaths = std::vector<std::string>{INVALID_PATH};
     Parcel parcel;
     bool ret = installParam.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -4864,7 +4865,7 @@ HWTEST_F(BmsBundleManagerTest, InstallParamTest_002, Function | SmallTest | Leve
     installParam.userId = USERID;
     installParam.Marshalling(parcel);
     auto ret = installParam.Unmarshalling(parcel);
-    EXPECT_NE(ret, nullptr);
+    ASSERT_NE(ret, nullptr);
     EXPECT_EQ(installParam.userId, USERID);
 }
 

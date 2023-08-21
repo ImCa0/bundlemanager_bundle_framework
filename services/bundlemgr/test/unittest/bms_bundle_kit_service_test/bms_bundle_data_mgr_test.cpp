@@ -2724,6 +2724,7 @@ HWTEST_F(BmsBundleDataMgrTest, PreloadItem_0001, Function | SmallTest | Level0)
     info.Marshalling(parcel);
     result = info.Unmarshalling(parcel);
     EXPECT_EQ(result->moduleName, MODULE_NAME1);
+    delete(result);
 }
 
 /**

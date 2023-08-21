@@ -5980,7 +5980,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_001, Function | SmallTest | Level1
     info.applicationInfo.nativeLibraryPath = "libs/arm";
     Parcel parcel;
     bool ret = info.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6010,7 +6010,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_003, Function | SmallTest | Level1
     usedScene.when = "1";
     Parcel parcel;
     bool ret = usedScene.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6026,7 +6026,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_004, Function | SmallTest | Level1
     metadata.resource = "/data/accounts/account_0/applications/ohos.global.systemres";
     Parcel parcel;
     bool ret = metadata.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6042,7 +6042,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_005, Function | SmallTest | Level1
     customizeData.extra = "/data/accounts/account_0/applications/ohos.global.systemres";
     Parcel parcel;
     bool ret = customizeData.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6057,7 +6057,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_006, Function | SmallTest | Level1
     param.controlMessage = "Success";
     Parcel parcel;
     bool ret = param.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6095,7 +6095,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_007, Function | SmallTest | Level1
     info.metadata = metadata;
     Parcel parcel;
     bool ret = info.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6137,7 +6137,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_008, Function | SmallTest | Level1
 
     Parcel parcel;
     bool ret = info.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6155,7 +6155,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_009, Function | SmallTest | Level1
 
     Parcel parcel;
     bool ret = info.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6176,7 +6176,7 @@ HWTEST_F(BmsBundleKitServiceTest, Marshalling_010, Function | SmallTest | Level1
 
     Parcel parcel;
     bool ret = info.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -6199,9 +6199,10 @@ HWTEST_F(BmsBundleKitServiceTest, Unmarshalling_001, Function | SmallTest | Leve
     abilityInfo.ConvertToCompatiableAbilityInfo(compatibleAbilityInfo);
     CheckCompatibleAbilityInfo(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, compatibleAbilityInfo);
     Parcel parcel;
-    bool ret = compatibleAbilityInfo.Unmarshalling(parcel);
-    EXPECT_FALSE(ret);
+    auto ret = compatibleAbilityInfo.Unmarshalling(parcel);
+    ASSERT_FALSE(ret);
     MockUninstallBundle(BUNDLE_NAME_TEST);
+    delete(ret);
 }
 
 /**
@@ -6220,11 +6221,12 @@ HWTEST_F(BmsBundleKitServiceTest, Unmarshalling_002, Function | SmallTest | Leve
     CompatibleApplicationInfo appInfo;
     testResult.ConvertToCompatibleApplicationInfo(appInfo);
     Parcel parcel;
-    bool ret = appInfo.Unmarshalling(parcel);
-    EXPECT_FALSE(ret);
+    auto ret = appInfo.Unmarshalling(parcel);
+    ASSERT_FALSE(ret);
     CheckCompatibleApplicationInfo(BUNDLE_NAME_TEST, PERMISSION_SIZE_ZERO, appInfo);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
+    delete(ret);
 }
 
 /**
@@ -6242,9 +6244,10 @@ HWTEST_F(BmsBundleKitServiceTest, Unmarshalling_003, Function | SmallTest | Leve
     auto ret1 = param1.Marshalling(parcel);
     EXPECT_EQ(ret1, true);
     auto ret2 = param2.Unmarshalling(parcel);
-    EXPECT_NE(ret2, nullptr);
+    ASSERT_NE(ret2, nullptr);
     EXPECT_EQ(param1.appId, ret2->appId);
     EXPECT_EQ(param1.controlMessage, ret2->controlMessage);
+    delete(ret2);
 }
 
 /**
@@ -6265,9 +6268,9 @@ HWTEST_F(BmsBundleKitServiceTest, ReadFromParcelOfAppqfInfo_001, Function | Smal
     param1.hqfInfos = hqfInfos;
     Parcel parcel;
     auto ret1 = param1.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     auto ret2 = param2.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
 }
 
 /**
@@ -6292,9 +6295,9 @@ HWTEST_F(BmsBundleKitServiceTest, ReadFromParcelOfHapModuleInfo_001, Function | 
 
     Parcel parcel;
     auto ret1 = info.Marshalling(parcel);
-    EXPECT_EQ(ret1, true);
+    ASSERT_TRUE(ret1);
     auto ret2 = info.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
 }
 
 /**
@@ -6322,9 +6325,9 @@ HWTEST_F(BmsBundleKitServiceTest, ReadFromParcelOfApplicationInfo_001, Function 
     info.targetBundleList = targetBundleList;
     Parcel parcel;
     auto ret1 = info.Marshalling(parcel);
-    EXPECT_EQ(ret1, true);
+    ASSERT_TRUE(ret1);
     auto ret2 = info.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
 }
 
 /**
@@ -6343,9 +6346,9 @@ HWTEST_F(BmsBundleKitServiceTest, ReadMetaDataFromParcel_001, Function | SmallTe
     info.metaData = metaData;
     Parcel parcel;
     auto ret1 = info.Marshalling(parcel);
-    EXPECT_EQ(ret1, true);
+    ASSERT_TRUE(ret1);
     auto ret2 = info.ReadMetaDataFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
 }
 
 /**
@@ -8170,9 +8173,9 @@ HWTEST_F(BmsBundleKitServiceTest, AppRunningControlRuleResult_001, Function | Sm
     result.controlWant = std::make_shared<AAFwk::Want>();
     Parcel parcel;
     auto ret1 = result.Marshalling(parcel);
-    EXPECT_EQ(ret1, true);
+    ASSERT_TRUE(ret1);
     auto ret2 = result.Unmarshalling(parcel);
-    EXPECT_NE(ret2, nullptr);
+    ASSERT_NE(ret2, nullptr);
 }
 
 /**
@@ -8185,7 +8188,7 @@ HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_001, Function | SmallT
     ShortcutInfo shortcutInfo = MockShortcutInfo(BUNDLE_NAME_DEMO, SHORTCUT_TEST_ID);
     Parcel parcel;
     auto ret1 = shortcutInfo.Marshalling(parcel);
-    EXPECT_EQ(ret1, true);
+    ASSERT_TRUE(ret1);
 }
 
 /**
@@ -8353,9 +8356,9 @@ HWTEST_F(BmsBundleKitServiceTest, DBMSBranchCover_0001, Function | SmallTest | L
     distributedModuleInfo1.abilities.emplace_back(distributedAbioityInfo);
     Parcel parcel;
     auto ret1 = distributedModuleInfo1.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     auto ret2 = distributedModuleInfo2.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
 }
 
 /**
@@ -8371,10 +8374,10 @@ HWTEST_F(BmsBundleKitServiceTest, DBMSBranchCover_0002, Function | SmallTest | L
     distributedModuleInfo1.abilities.emplace_back(distributedAbioityInfo);
     Parcel parcel;
     auto ret1 = distributedModuleInfo1.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     DistributedModuleInfo distributedModuleInfo2;
     auto ret2 = distributedModuleInfo2.Unmarshalling(parcel);
-    EXPECT_NE(ret2, nullptr);
+    ASSERT_NE(ret2, nullptr);
     EXPECT_EQ(distributedModuleInfo1.moduleName, ret2->moduleName);
 }
 
@@ -8408,9 +8411,9 @@ HWTEST_F(BmsBundleKitServiceTest, DBMSAbilityInfoBranchCover_0001, Function | Sm
     distributedAbilityInfo1.abilityName = "testAbilityName";
     Parcel parcel;
     auto ret1 = distributedAbilityInfo1.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     auto ret2 = distributedAbilityInfo2.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
 }
 
 /**
@@ -8427,8 +8430,9 @@ HWTEST_F(BmsBundleKitServiceTest, DBMSAbilityInfoBranchCover_0002, Function | Sm
     auto ret1 = distributedAbilityInfo1.Marshalling(parcel);
     EXPECT_TRUE(ret1);
     auto ret2 = distributedAbilityInfo2.Unmarshalling(parcel);
-    EXPECT_NE(ret2, nullptr);
+    ASSERT_NE(ret2, nullptr);
     EXPECT_EQ(distributedAbilityInfo1.abilityName, ret2->abilityName);
+    delete(ret2);
 }
 
 /**
@@ -8463,10 +8467,10 @@ HWTEST_F(BmsBundleKitServiceTest, PermissionDefBranchCover_0001, Function | Smal
     param1.description = "testDescription";
     Parcel parcel;
     auto ret1 = param1.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     PermissionDef param2;
     auto ret2 = param2.Unmarshalling(parcel);
-    EXPECT_NE(ret2, nullptr);
+    ASSERT_NE(ret2, nullptr);
     EXPECT_EQ(param1.permissionName, ret2->permissionName);
     EXPECT_EQ(param1.bundleName, ret2->bundleName);
     EXPECT_EQ(param1.grantMode, ret2->grantMode);
@@ -8477,6 +8481,7 @@ HWTEST_F(BmsBundleKitServiceTest, PermissionDefBranchCover_0001, Function | Smal
     EXPECT_EQ(param1.labelId, ret2->labelId);
     EXPECT_EQ(param1.description, ret2->description);
     EXPECT_EQ(param1.descriptionId, ret2->descriptionId);
+    delete(ret2);
 }
 
 /**
@@ -8493,10 +8498,10 @@ HWTEST_F(BmsBundleKitServiceTest, CommonEventInfoBranchCover_0001, Function | Sm
     commonEventInfo.permission = COMMON_EVENT_PERMISSION;
     Parcel parcel;
     auto ret1 = commonEventInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     CommonEventInfo commonEventInfo2;
     auto ret2 = commonEventInfo2.Unmarshalling(parcel);
-    EXPECT_NE(ret2, nullptr);
+    ASSERT_NE(ret2, nullptr);
     EXPECT_EQ(commonEventInfo.name, ret2->name);
     EXPECT_EQ(commonEventInfo.bundleName, ret2->bundleName);
     EXPECT_EQ(commonEventInfo.uid, ret2->uid);
@@ -8781,10 +8786,10 @@ HWTEST_F(BmsBundleKitServiceTest, CompatibleAbilityBranchCover_0001, Function | 
     compatibleAbility.permissions = permissions;
     Parcel parcel;
     bool ret1 = compatibleAbility.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     CompatibleAbilityInfo compatibleAbilityInfo2;
     bool ret2 = compatibleAbilityInfo2.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
     EXPECT_EQ(compatibleAbilityInfo2.type, compatibleAbility.type);
     EXPECT_EQ(compatibleAbilityInfo2.orientation, compatibleAbility.orientation);
     EXPECT_EQ(compatibleAbilityInfo2.launchMode, compatibleAbility.launchMode);
@@ -8812,10 +8817,10 @@ HWTEST_F(BmsBundleKitServiceTest, CompatibleAbilityBranchCover_0002, Function | 
     compatibleAbility.deviceId = "deviceId";
     Parcel parcel;
     bool ret1 = compatibleAbility.Marshalling(parcel);
-    EXPECT_TRUE(ret1);
+    ASSERT_TRUE(ret1);
     CompatibleAbilityInfo compatibleAbilityInfo2;
     bool ret2 = compatibleAbilityInfo2.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret2);
+    ASSERT_TRUE(ret2);
     EXPECT_EQ(compatibleAbility.supportPipMode, compatibleAbilityInfo2.supportPipMode);
     EXPECT_EQ(compatibleAbility.grantPermission, compatibleAbilityInfo2.grantPermission);
     EXPECT_EQ(compatibleAbility.readPermission, compatibleAbilityInfo2.readPermission);
@@ -9335,7 +9340,7 @@ HWTEST_F(BmsBundleKitServiceTest, AppProvisionInfo_0001, Function | SmallTest | 
     AppProvisionInfo appProvisionInfo;
     Parcel parcel;
     auto ret = appProvisionInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -9349,10 +9354,10 @@ HWTEST_F(BmsBundleKitServiceTest, AppProvisionInfo_0002, Function | SmallTest | 
     AppProvisionInfo appProvisionInfo;
     Parcel parcel;
     auto ret = appProvisionInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
 
     ret = appProvisionInfo.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -9395,7 +9400,7 @@ HWTEST_F(BmsBundleKitServiceTest, AppProvisionInfo_0005, Function | SmallTest | 
     appProvisionInfo.versionCode = 200;
     Parcel parcel;
     auto ret = appProvisionInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
 
     AppProvisionInfo *info = AppProvisionInfo::Unmarshalling(parcel);
     EXPECT_NE(info, nullptr);
@@ -9535,7 +9540,7 @@ HWTEST_F(BmsBundleKitServiceTest, BaseSharedBundleInfoTest, Function | SmallTest
     info.bundleName = BUNDLE_NAME;
     OHOS::Parcel parcel;
     bool res = info.Marshalling(parcel);
-    EXPECT_EQ(res, true);
+    ASSERT_TRUE(res);
     BaseSharedBundleInfo *newInfo = BaseSharedBundleInfo::Unmarshalling(parcel);
     EXPECT_TRUE(newInfo != nullptr);
     delete newInfo;

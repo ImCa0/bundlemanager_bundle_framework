@@ -758,6 +758,7 @@ HWTEST_F(BmsBundleQuickFixMgrRdbTest, CheckPatchNativeSoWithInstalledBundle_0100
     deployedAppqfInfo.hqfInfos.emplace_back(*result);
     auto ret = checker.CheckPatchNativeSoWithInstalledBundle(bundleInfo, deployedAppqfInfo);
     EXPECT_EQ(ret, ERR_OK);
+    delete(result);
     APP_LOGI("end of CheckPatchNativeSoWithInstalledBundle_0100.");
 }
 
@@ -786,6 +787,7 @@ HWTEST_F(BmsBundleQuickFixMgrRdbTest, CheckPatchNativeSoWithInstalledBundle_0200
     deployedAppqfInfo.hqfInfos.emplace_back(*result);
     auto ret = checker.CheckPatchNativeSoWithInstalledBundle(bundleInfo, deployedAppqfInfo);
     EXPECT_EQ(ret, ERR_OK);
+    delete(result);
     APP_LOGI("end of CheckPatchNativeSoWithInstalledBundle_0200.");
 }
 

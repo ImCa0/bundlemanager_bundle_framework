@@ -1622,10 +1622,11 @@ HWTEST_F(BmsBundleFreeInstallTest, InstallResult_0100, Function | SmallTest | Le
     Parcel parcel;
     InstallResult result;
     bool ret1 = installResult.Marshalling(parcel);
-    EXPECT_EQ(ret1, true);
-    result.Unmarshalling(parcel);
+    ASSERT_TRUE(ret1);
+    auto ret2 = result.Unmarshalling(parcel);
     installResult.ReadFromParcel(parcel);
-    EXPECT_EQ(installResult.version, result.version);
+    EXPECT_EQ(installResult.version, ret2->version);
+    delete(ret2);
 }
 
 /**

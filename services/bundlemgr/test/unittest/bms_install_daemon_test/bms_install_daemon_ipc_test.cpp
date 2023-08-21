@@ -121,11 +121,11 @@ HWTEST_F(BmsInstallDaemonIpcTest, FileStatTest_0200, Function | SmallTest | Leve
 
     Parcel parcel;
     auto ret = fileStat.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
 
     FileStat fileStatBack;
     ret = fileStatBack.ReadFromParcel(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     EXPECT_EQ(fileStatBack.uid, UID);
     EXPECT_EQ(fileStatBack.gid, GID);
     EXPECT_EQ(fileStatBack.lastModifyTime, LAST_MODIFY_TIME);
@@ -150,16 +150,17 @@ HWTEST_F(BmsInstallDaemonIpcTest, FileStatTest_0300, Function | SmallTest | Leve
 
     Parcel parcel;
     auto ret = fileStat.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
 
     FileStat fileStatBack;
     auto innerFileStat = fileStatBack.Unmarshalling(parcel);
-    EXPECT_NE(innerFileStat, nullptr);
+    ASSERT_NE(innerFileStat, nullptr);
+    delete(innerFileStat);
 }
 
 /**
  * @tc.number: InstalldProxyTest_0100
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test CreateBundleDir function of FileStat
  * @tc.desc: 1. calling CreateBundleDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -174,7 +175,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0100, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0200
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ExtractModuleFiles function of FileStat
  * @tc.desc: 1. calling ExtractModuleFiles of proxy
  * @tc.require: issueI5T6P3
 */
@@ -189,7 +190,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0200, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0300
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test RenameModuleDir function of FileStat
  * @tc.desc: 1. calling RenameModuleDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -204,7 +205,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0300, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0400
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test CreateBundleDataDir function of FileStat
  * @tc.desc: 1. calling CreateBundleDataDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -226,7 +227,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0400, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0500
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test RemoveBundleDataDir function of FileStat
  * @tc.desc: 1. calling RemoveBundleDataDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -241,7 +242,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0500, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0600
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test RemoveModuleDataDir function of FileStat
  * @tc.desc: 1. calling RemoveModuleDataDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -256,7 +257,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0600, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0700
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test RemoveDir function of FileStat
  * @tc.desc: 1. calling RemoveDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -271,7 +272,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0700, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0800
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test CleanBundleDataDir function of FileStat
  * @tc.desc: 1. calling CleanBundleDataDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -286,7 +287,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0800, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_0900
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test GetBundleStats function of FileStat
  * @tc.desc: 1. calling GetBundleStats of proxy
  * @tc.require: issueI5T6P3
 */
@@ -302,7 +303,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_0900, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1000
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test SetDirApl function of FileStat
  * @tc.desc: 1. calling SetDirApl of proxy
  * @tc.require: issueI5T6P3
 */
@@ -317,7 +318,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1000, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1100
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test GetBundleCachePath function of FileStat
  * @tc.desc: 1. calling GetBundleCachePath of proxy
  * @tc.require: issueI5T6P3
 */
@@ -333,7 +334,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1100, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1200
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ScanDir function of FileStat
  * @tc.desc: 1. calling ScanDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -349,7 +350,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1200, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1300
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test MoveFile function of FileStat
  * @tc.desc: 1. calling MoveFile of proxy
  * @tc.require: issueI5T6P3
 */
@@ -364,7 +365,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1300, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1400
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test CopyFile function of FileStat
  * @tc.desc: 1. calling CopyFile of proxy
  * @tc.require: issueI5T6P3
 */
@@ -379,7 +380,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1400, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1500
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test Mkdir function of FileStat
  * @tc.desc: 1. calling Mkdir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -394,7 +395,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1500, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1600
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test GetFileStat function of FileStat
  * @tc.desc: 1. calling GetFileStat of proxy
  * @tc.require: issueI5T6P3
 */
@@ -410,7 +411,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1600, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1700
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ExtractDiffFiles function of FileStat
  * @tc.desc: 1. calling ExtractDiffFiles of proxy
  * @tc.require: issueI5T6P3
 */
@@ -425,7 +426,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1700, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1800
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ApplyDiffPatch function of FileStat
  * @tc.desc: 1. calling ApplyDiffPatch of proxy
  * @tc.require: issueI5T6P3
 */
@@ -440,7 +441,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1800, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_1900
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test IsExistDir function of FileStat
  * @tc.desc: 1. calling IsExistDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -456,7 +457,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_1900, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2000
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test IsDirEmpty function of FileStat
  * @tc.desc: 1. calling IsDirEmpty of proxy
  * @tc.require: issueI5T6P3
 */
@@ -472,7 +473,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2000, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2100
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ObtainQuickFixFileDir function of FileStat
  * @tc.desc: 1. calling ObtainQuickFixFileDir of proxy
  * @tc.require: issueI5T6P3
 */
@@ -488,7 +489,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2100, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2200
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test CopyFiles function of FileStat
  * @tc.desc: 1. calling CopyFiles of proxy
  * @tc.require: issueI5T6P3
 */
@@ -504,7 +505,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2200, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2300
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test CopyFiles function of FileStat
  * @tc.desc: 1. calling CopyFiles of proxy
  * @tc.require: issueI5T6P3
 */
@@ -519,7 +520,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2300, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2400
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ObtainQuickFixFileDir function of FileStat
  * @tc.desc: 1. calling CopyFiles of proxy
  * @tc.require: issueI5T6P3
 */
@@ -535,7 +536,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2400, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2500
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test VerifyCodeSignature function of FileStat
  * @tc.desc: 1. calling CopyFiles of proxy
  * @tc.require: issueI5T6P3
 */
@@ -550,7 +551,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2500, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2600
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test VerifyCodeSignature function of FileStat
  * @tc.desc: 1. calling VerifyCodeSignature of proxy
  * @tc.require: issueI5T6P3
 */
@@ -565,7 +566,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2600, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2700
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test ExecuteAOT function of FileStat
  * @tc.desc: 1. calling ExecuteAOT of proxy
 */
 HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2700, Function | SmallTest | Level0)
@@ -580,7 +581,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2700, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2800
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test IsExistFile function of FileStat
  * @tc.desc: 1. calling IsExistFile of proxy
 */
 HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2800, Function | SmallTest | Level0)
@@ -595,7 +596,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2800, Function | SmallTest |
 
 /**
  * @tc.number: InstalldProxyTest_2900
- * @tc.name: test Marshalling function of FileStat
+ * @tc.name: test GetNativeLibraryFileNames function of FileStat
  * @tc.desc: 1. calling GetNativeLibraryFileNames of proxy
 */
 HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_2900, Function | SmallTest | Level0)
