@@ -1,0 +1,29 @@
+{
+  "module": {
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ts",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:icon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:icon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true
+      }
+    ],
+    "deliveryWithInstall": true,
+    "description": "$string:EntryAbility_desc",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ],
+    "installationFree": false,
+    "mainElement": "MainAbility",
+    "name": "entry",
+    "pages": "$profile:main_pages",
+    "srcEntry": "./ets/entryability/EntryAbility.ts",
+    "type": "entry",
+    "virtualMachine": "ark"
+  }
+}
