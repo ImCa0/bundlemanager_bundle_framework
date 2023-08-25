@@ -39,7 +39,8 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
 
   defines = []
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
+
+  # sources -= [ "${installd_client_path}/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
   if (bundle_framework_overlay_install) {
     include_dirs += [ "${services_path}/bundlemgr/include/overlay" ]
@@ -177,7 +178,8 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
   sources += bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
+
+  # sources -= [ "${installd_client_path}/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources -= [ "${services_path}/bundlemgr/src/bundle_permission_mgr.cpp" ]
@@ -294,7 +296,8 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
+
+  # sources -= [ "${installd_client_path}/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources += [
@@ -402,7 +405,8 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
+
+  # sources -= [ "${installd_client_path}/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources -= [ "${services_path}/bundlemgr/src/bundle_permission_mgr.cpp" ]
@@ -512,7 +516,8 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += bundle_install_sources
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
+
+  # sources -= [ "${installd_client_path}/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
   sources -= [ "${services_path}/bundlemgr/src/bundle_permission_mgr.cpp" ]

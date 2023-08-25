@@ -20,11 +20,11 @@
 #include <string>
 #include <vector>
 
-#include "aot/aot_args.h"
+#include "aot_args.h"
 #include "appexecfwk_errors.h"
 #include "bundle_extractor.h"
-#include "installd/installd_constants.h"
-#include "ipc/extract_param.h"
+#include "installd_constants.h"
+#include "extract_param.h"
 #include "nocopyable.h"
 
 namespace OHOS {

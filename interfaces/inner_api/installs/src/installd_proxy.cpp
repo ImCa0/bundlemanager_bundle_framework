@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ipc/installd_proxy.h"
+#include "installd_proxy.h"
 
 #include "ipc_types.h"
 

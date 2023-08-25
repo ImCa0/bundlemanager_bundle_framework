@@ -13,17 +13,16 @@
  * limitations under the License.
  */
 
-#include "ipc/installd_host.h"
+#include "installd_host.h"
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
-#include "bundle_framework_services_ipc_interface_code.h"
 #include "bundle_memory_guard.h"
+#include "installd_client.h"
 #include "parcel_macro.h"
 #include "string_ex.h"
 #include "system_ability_definition.h"
-#include "system_ability_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -461,14 +460,11 @@ void InstalldHost::AddCloseInstalldTask()
     std::lock_guard<std::mutex> lock(unloadTaskMutex_);
     auto task = [] {
         BundleMemoryGuard memoryGuard;
-        if (!SystemAbilityHelper::UnloadSystemAbility(INSTALLD_SERVICE_ID)) {
-            APP_LOGE("fail to unload to system ability manager");
-            return;
-        }
+        InstalldClient::GetInstance()->ResetInstalldProxy();
         APP_LOGI("unload Installd successfully");
     };
     handler_->PostTask(task, UNLOAD_TASK_NAME, UNLOAD_TIME);
-    APP_LOGD("send unload task successfully");
+    APP_LOGI("send unload task successfully");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

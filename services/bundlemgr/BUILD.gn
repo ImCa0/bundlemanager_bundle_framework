@@ -220,6 +220,7 @@ ohos_shared_library("libbms") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${extension_path}:bundlemgr_extension",
+    "${installd_client_path}:installd_client",
     "//third_party/zlib:shared_libz",
   ]
 
@@ -398,6 +399,8 @@ ohos_shared_library("installs") {
   deps = [
     ":parser_common",
     "${common_path}:libappexecfwk_common",
+    "${core_path}:appexecfwk_core",
+    "${installd_client_path}:installd_client",
   ]
 
   external_deps = [

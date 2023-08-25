@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ipc/file_stat.h"
+#include "file_stat.h"
 
 #include "parcel_macro.h"
 #include "string_ex.h"

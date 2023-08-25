@@ -71,6 +71,7 @@ ohos_shared_library("appexecfwk_core") {
   deps = [
     "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
+    "${installd_client_path}:installd_client",
   ]
 
   external_deps = [

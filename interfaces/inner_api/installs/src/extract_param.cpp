@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ipc/extract_param.h"
+#include "extract_param.h"
 
 #include <unordered_map>
 

@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "installd/installd_load_callback.h"
+#include "installd_load_callback.h"
 
 #include "app_log_wrapper.h"
 #include "installd_client.h"

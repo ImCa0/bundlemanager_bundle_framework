@@ -21,7 +21,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "aot/aot_args.h"
+#include "aot_args.h"
 #include "inner_bundle_info.h"
 #include "nocopyable.h"
 

@@ -152,6 +152,15 @@
                       ]
                     },
                     "name": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common"
+                  },
+                  {
+                    "header": {
+                      "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/installs/include",
+                      "header_files": [
+                        "installd_client.h"
+                      ]
+                    },
+                    "name": "//foundation/bundlemanager/bundle_framework/interfaces/inner_api/installs:installd_client"
                   }
             ],
             "test": [

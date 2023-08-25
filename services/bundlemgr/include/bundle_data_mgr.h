@@ -27,7 +27,7 @@
 #include "want.h"
 
 #include "ability_info.h"
-#include "aot/aot_args.h"
+#include "aot_args.h"
 #include "application_info.h"
 #include "app_provision_info.h"
 #include "bundle_data_storage_interface.h"

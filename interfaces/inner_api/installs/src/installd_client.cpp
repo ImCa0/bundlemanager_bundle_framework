@@ -18,11 +18,10 @@
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "if_system_ability_manager.h"
-#include "installd/installd_load_callback.h"
+#include "installd_load_callback.h"
 #include "installd_death_recipient.h"
 #include "iservice_registry.h"
 #include "system_ability_definition.h"
-#include "system_ability_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -160,15 +159,22 @@ ErrCode InstalldClient::GetBundleCachePath(const std::string &dir, std::vector<s
 
 void InstalldClient::ResetInstalldProxy()
 {
+    APP_LOGI("ResetInstalldProxy");
+    std::lock_guard<std::mutex> lock(getProxyMutex_);
     if ((installdProxy_ != nullptr) && (installdProxy_->AsObject() != nullptr)) {
         installdProxy_->AsObject()->RemoveDeathRecipient(recipient_);
     }
-    SystemAbilityHelper::UnloadSystemAbility(INSTALLD_SERVICE_ID);
+    auto systemAbilityMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (systemAbilityMgr == nullptr || !(systemAbilityMgr->UnloadSystemAbility(INSTALLD_SERVICE_ID) == 0)) {
+        APP_LOGE("fail to unload %{public}d from system ability manager", INSTALLD_SERVICE_ID);
+        return;
+    }
     installdProxy_ = nullptr;
 }
 
 bool InstalldClient::LoadInstalldService()
 {
+    APP_LOGI("LoadInstalldService");
     {
         std::unique_lock<std::mutex> lock(loadSaMutex_);
         loadSaFinished_ = false;
@@ -205,13 +211,14 @@ bool InstalldClient::LoadInstalldService()
 
 bool InstalldClient::GetInstalldProxy()
 {
+    APP_LOGI("getInstalldProxy");
     std::lock_guard<std::mutex> lock(getProxyMutex_);
     if (installdProxy_ != nullptr) {
         APP_LOGD("installd ready");
         return true;
     }
 
-    APP_LOGD("try to get installd proxy");
+    APP_LOGI("try to load installd proxy");
     if (!LoadInstalldService()) {
         APP_LOGE("load installd service failed");
         return false;
@@ -227,6 +234,7 @@ bool InstalldClient::GetInstalldProxy()
         return false;
     }
     installdProxy_->AsObject()->AddDeathRecipient(recipient_);
+    APP_LOGI("load installd proxy success");
     return true;
 }
 
@@ -358,9 +366,11 @@ void InstalldClient::OnLoadSystemAbilitySuccess(const sptr<IRemoteObject> &remot
     }
 
     {
+        APP_LOGI("before notify installd");
         std::lock_guard<std::mutex> lock(loadSaMutex_);
         loadSaFinished_ = true;
         loadSaCondition_.notify_one();
+        APP_LOGI("after notify installd");
     }
 }
 

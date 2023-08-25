@@ -21,15 +21,46 @@
 
 #include "iremote_broker.h"
 
-#include "aot/aot_args.h"
+#include "aot_args.h"
 #include "appexecfwk_errors.h"
-#include "ipc/create_dir_param.h"
-#include "ipc/extract_param.h"
-#include "ipc/file_stat.h"
-#include "installd/installd_constants.h"
+#include "create_dir_param.h"
+#include "extract_param.h"
+#include "file_stat.h"
+#include "installd_constants.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+enum class InstalldInterfaceCode : uint32_t {
+    CREATE_BUNDLE_DIR = 1,
+    EXTRACT_MODULE_FILES,
+    RENAME_MODULE_DIR,
+    CREATE_BUNDLE_DATA_DIR,
+    CLEAN_BUNDLE_DATA_DIR,
+    REMOVE_BUNDLE_DATA_DIR,
+    REMOVE_MODULE_DATA_DIR,
+    REMOVE_DIR,
+    GET_BUNDLE_STATS,
+    SET_DIR_APL,
+    GET_BUNDLE_CACHE_PATH,
+    SCAN_DIR,
+    MOVE_FILE,
+    COPY_FILE,
+    MKDIR,
+    GET_FILE_STAT,
+    EXTRACT_DIFF_FILES,
+    APPLY_DIFF_PATCH,
+    IS_EXIST_DIR,
+    IS_DIR_EMPTY,
+    OBTAIN_QUICK_FIX_DIR,
+    COPY_FILES,
+    EXTRACT_FILES,
+    GET_NATIVE_LIBRARY_FILE_NAMES,
+    EXECUTE_AOT,
+    IS_EXIST_FILE,
+    VERIFY_CODE_SIGNATURE,
+    MOVE_FILES,
+};
+
 class IInstalld : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"ohos.appexecfwk.Installd");

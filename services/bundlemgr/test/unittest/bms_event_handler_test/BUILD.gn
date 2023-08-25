@@ -123,7 +123,8 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
   sources -= [ "${services_path}/bundlemgr/src/system_bundle_installer.cpp" ]
   sources += [ "bms_event_handler_unlocked_test.cpp" ]
   sources += [ "mock_system_bundle_installer.cpp" ]
-  sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
+
+  # sources -= [ "${installd_client_path}/src/installd_client.cpp" ]
   sources +=
       [ "${services_path}/bundlemgr/test/mock/src/mock_install_client.cpp" ]
   configs = [ "${services_path}/bundlemgr/test:bundlemgr_test_config" ]
