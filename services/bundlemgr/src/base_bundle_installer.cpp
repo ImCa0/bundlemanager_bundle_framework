@@ -267,7 +267,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
             .type = NotifyType::UNINSTALL_BUNDLE,
             .uid = uid,
             .accessTokenId = accessTokenId_,
-            .isAgingUninstall = installParam.isAgingUninstall
+            .isAgingUninstall = installParam.isAgingUninstall,
+            .appId = uninstallBundleAppId_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -428,7 +429,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             .type = NotifyType::UNINSTALL_MODULE,
             .uid = uid,
             .accessTokenId = accessTokenId_,
-            .isAgingUninstall = installParam.isAgingUninstall
+            .isAgingUninstall = installParam.isAgingUninstall,
+            .appId = uninstallBundleAppId_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -1112,7 +1114,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGW("uninstall bundle info missing");
         return UninstallBundleFromBmsExtension(bundleName);
     }
-
+    uninstallBundleAppId_ = oldInfo.GetAppId();
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
     if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
@@ -1238,7 +1240,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGW("uninstall bundle info missing");
         return UninstallBundleFromBmsExtension(bundleName);
     }
-
+    uninstallBundleAppId_ = oldInfo.GetAppId();
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
     if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
@@ -3464,6 +3466,7 @@ void BaseBundleInstaller::ResetInstallProperties()
     otaInstall_ = false;
     signatureFileMap_.clear();
     hapPathRecords_.clear();
+    uninstallBundleAppId_.clear();
 }
 
 void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
