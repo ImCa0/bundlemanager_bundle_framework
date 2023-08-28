@@ -1,0 +1,52 @@
+{
+	"summary": {
+		"app": {
+			"bundleName": "com.third.hiworld.example1",
+			"version": {
+				"code": 0,
+				"name": "1.0"
+			}
+		},
+		"modules": [
+			{
+				"deviceType": [
+					"tablet",
+					"default",
+					"tv",
+					"car"
+				],
+				"abilities": [
+					{
+						"name": ".MainAbility",
+						"label": "$string:MainAbility_label",
+						"visible": true
+					}
+				],
+				"distro": {
+					"deliveryWithInstall": true,
+					"moduleName": "entry",
+					"moduleType": "entry",
+					"installationFree": true
+				},
+				"apiVersion": {
+					"target": 9,
+					"compatible": 9,
+					"releaseType": "Release"
+				}
+			}
+		]
+	},
+	"packages": [
+		{
+			"deviceType": [
+				"tablet",
+				"default",
+				"tv",
+				"car"
+			],
+			"moduleType": "entry",
+			"deliveryWithInstall": true,
+			"name": "entry-default"
+		}
+	]
+}
