@@ -2071,7 +2071,6 @@ ErrCode BundleDataMgr::GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo
 bool BundleDataMgr::GetBundleNameForUid(const int uid, std::string &bundleName) const
 {
     InnerBundleInfo innerBundleInfo;
-    APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s", uid, bundleName.c_str());
     if (GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
         if (sandboxAppHelper_ == nullptr) {
             return false;
@@ -2082,33 +2081,42 @@ bool BundleDataMgr::GetBundleNameForUid(const int uid, std::string &bundleName) 
     }
 
     bundleName = innerBundleInfo.GetBundleName();
+    APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s", uid, bundleName.c_str());
     return true;
 }
 
 ErrCode BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &innerBundleInfo) const
 {
+    if (uid < baseAppUid_) {
+        APP_LOGD("the uid(%{public}d) is not an application.", uid);
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
     int32_t userId = GetUserIdByUid(uid);
-    if (userId == Constants::UNSPECIFIED_USERID || userId == Constants::INVALID_USERID) {
-        APP_LOGE("the uid %{public}d is illegal when get bundleName by uid.", uid);
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
-    }
+    int32_t bundleId = uid - userId * Constants::BASE_USER_RANGE;
 
+    std::lock_guard<std::mutex> idLock(bundleIdMapMutex_);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-    if (bundleInfos_.empty()) {
-        APP_LOGE("bundleInfos_ data is empty");
+    if (bundleIdMap_.empty()) {
+        APP_LOGE("bundleIdMap_ data is empty");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-
-    for (const auto &item : bundleInfos_) {
-        const InnerBundleInfo &info = item.second;
-        if (info.IsDisabled()) {
-            APP_LOGW("app %{public}s is disabled", info.GetBundleName().c_str());
-            continue;
-        }
-        if (info.GetUid(userId) == uid) {
-            innerBundleInfo = info;
-            return ERR_OK;
-        }
+    auto bundleNameIter = bundleIdMap_.find(bundleId);
+    if (bundleNameIter == bundleIdMap_.end()) {
+        APP_LOGD("the uid(%{public}d) is not exists.", uid);
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    auto infoIter = bundleInfos_.find(bundleNameIter->second);
+    if (infoIter == bundleInfos_.end()) {
+        APP_LOGE("bundleName(%{public}s) is not existed in bundleInfos_", bundleNameIter->second.c_str());
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (infoIter->second.IsDisabled()) {
+        APP_LOGW("app %{public}s is disabled", infoIter->second.GetBundleName().c_str());
+        continue;
+    }
+    if (infoIter->second.GetUid(userId) == uid) {
+        innerBundleInfo = infoIter->second;
+        return ERR_OK;
     }
 
     APP_LOGD("the uid(%{public}d) is not exists.", uid);
