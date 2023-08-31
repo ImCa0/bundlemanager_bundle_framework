@@ -101,6 +101,8 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
     aotArgs.hapPath = info.GetModuleHapPath(aotArgs.moduleName);
     aotArgs.coreLibPath = Constants::EMPTY_STRING;
     aotArgs.outputPath = Constants::ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
+    // handle internal hsp
+    info.GetInternalDependentHspInfo(moduleName, aotArgs.hspVector);
     APP_LOGD("args : %{public}s", aotArgs.ToString().c_str());
     return aotArgs;
 }
