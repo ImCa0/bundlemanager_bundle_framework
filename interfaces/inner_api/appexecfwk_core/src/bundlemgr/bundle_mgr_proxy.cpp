@@ -74,7 +74,30 @@ bool SendData(void *&buffer, size_t size, const void *data)
 
     return true;
 }
+
+bool GetData(void *&buffer, size_t size, const void *data)
+{
+    if (data == nullptr) {
+        APP_LOGE("GetData failed due to null data");
+        return false;
+    }
+    if (size == 0) {
+        APP_LOGE("GetData failed due to zero size");
+        return false;
+    }
+    buffer = malloc(size);
+    if (buffer == nullptr) {
+        APP_LOGE("GetData failed due to malloc buffer failed");
+        return false;
+    }
+    if (memcpy_s(buffer, size, data, size) != EOK) {
+        free(buffer);
+        APP_LOGE("GetData failed due to memcpy_s failed");
+        return false;
+    }
+    return true;
 }
+} // namespace
 
 BundleMgrProxy::BundleMgrProxy(const sptr<IRemoteObject> &impl) : IRemoteProxy<IBundleMgr>(impl)
 {
@@ -296,11 +319,7 @@ bool BundleMgrProxy::GetBundleInfo(
         return false;
     }
 
-    if (!GetBigParcelableInfo<BundleInfo>(BundleMgrInterfaceCode::GET_BUNDLE_INFO, data, bundleInfo)) {
-        APP_LOGE("fail to GetBundleInfo from server");
-        return false;
-    }
-    return true;
+    return GetParcelInfo<BundleInfo>(BundleMgrInterfaceCode::GET_BUNDLE_INFO, data, bundleInfo) == ERR_OK;
 }
 
 bool BundleMgrProxy::GetBundleInfo(
@@ -3192,7 +3211,12 @@ bool BundleMgrProxy::ProcessPreload(const Want &want)
     }
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
-    auto res = Remote()->SendRequest(
+    auto remoteObj = Remote();
+    if (remoteObj == nullptr) {
+        APP_LOGE("remote is null");
+        return false;
+    }
+    auto res = remoteObj->SendRequest(
         static_cast<uint32_t>(BundleMgrInterfaceCode::PROCESS_PRELOAD), data, reply, option);
     if (res != ERR_OK) {
         APP_LOGE("SendRequest fail, error: %{public}d", res);
@@ -3619,7 +3643,7 @@ bool BundleMgrProxy::QueryAppGalleryBundleName(std::string &bundleName)
         APP_LOGE("fail to QueryAppGalleryBundleName due to write InterfaceToken failed.");
         return false;
     }
-    
+
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::QUERY_APPGALLERY_BUNDLE_NAME, data, reply)) {
         APP_LOGE("fail to QueryAppGalleryBundleName from server");
@@ -3933,6 +3957,48 @@ bool BundleMgrProxy::GetParcelableFromAshmem(MessageParcel &reply, T &parcelable
     ClearAshmem(ashmem);
     APP_LOGD("Get parcelable vector from ashmem success");
     return true;
+}
+
+template<typename T>
+ErrCode BundleMgrProxy::GetParcelInfo(BundleMgrInterfaceCode code, MessageParcel &data, T &parcelInfo)
+{
+    MessageParcel reply;
+    if (!SendTransactCmd(code, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply ErrCode : %{public}d", ret);
+        return ret;
+    }
+    return InnerGetParcelInfo<T>(reply, parcelInfo);
+}
+
+template<typename T>
+ErrCode BundleMgrProxy::InnerGetParcelInfo(MessageParcel &reply, T &parcelInfo)
+{
+    size_t dataSize = reply.ReadUint32();
+    void *buffer = nullptr;
+    if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
+        APP_LOGE("GetData failed, dataSize : %{public}zu", dataSize);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel tmpParcel;
+    if (!tmpParcel.ParseFrom(reinterpret_cast<uintptr_t>(buffer), dataSize)) {
+        APP_LOGE("ParseFrom failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    std::unique_ptr<T> info(tmpParcel.ReadParcelable<T>());
+    if (info == nullptr) {
+        APP_LOGE("ReadParcelable failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    parcelInfo = *info;
+    APP_LOGD("InnerGetParcelInfo success");
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

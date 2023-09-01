@@ -20,6 +20,7 @@ group("systemtest_hap") {
     "BundleClient:BundleClient",
     "bundle_hsp:bundle_hsp",
     "jsBundle/jsThirdBundle:jsThirdBundle",
+    "multiUser:multiUser",
     "stSystemBundle:stSystemBundle",
     "stThirdBundle:stThirdBundle",
     "stVendorBundle:stVendorBundle",

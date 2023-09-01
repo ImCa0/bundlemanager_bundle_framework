@@ -62,12 +62,18 @@ enum class ExtensionAbilityType {
     UI = 256,
     HMS_ACCOUNT = 257,
     APP_ACCOUNT_AUTHORIZATION = 258,
+    ADS = 259,
     SYSDIALOG_USERAUTH = 300,
     SYSDIALOG_COMMON = 301,
     SYSDIALOG_ATOMICSERVICEPANEL = 302,
     SYSDIALOG_POWER = 303,
+    SYSDIALOG_MEETIMECALL = 304,
+    SYSDIALOG_MEETIMECONTACT = 305,
+    SYSDIALOG_MEETIMEMESSAGE = 306,
     SYSPICKER_MEDIACONTROL = 400,
-    SYSPICKER_SHARE = 401
+    SYSPICKER_SHARE = 401,
+    SYSPICKER_MEETIMECONTACT = 402,
+    SYSPICKER_MEETIMECALLLOG = 403
 };
 
 enum class CompileMode {
@@ -101,7 +107,7 @@ struct ExtensionAbilityInfo : public Parcelable {
     std::string readPermission;
     std::string writePermission;
     std::string uri;
-    ExtensionAbilityType type;
+    ExtensionAbilityType type = ExtensionAbilityType::UNSPECIFIED;
     bool visible = false;
     std::vector<Metadata> metadata;
     ApplicationInfo applicationInfo;
