@@ -130,8 +130,8 @@
     <preparer>
     <option name="push" value="permissionBundle/permissionGrantBundle1.hap -> /data/test/bms_bundle/" src="res" />
     <option name="push" value="permissionBundle/permissionGrantBundle2.hap -> /data/test/bms_bundle/" src="res" />
-    <option name="push" value="permissionBundle/permissionGrantBundle3.hap -> /data/test/bms_bundle/" src="res" />
-    <option name="push" value="permissionBundle/permissionGrantBundle4.hap -> /data/test/bms_bundle/" src="res" />
+    <option name="push" value="permissionBundle/permissionGrantBundle3-application-entry-default-signed.hap -> /data/test/bms_bundle/" src="res" />
+    <option name="push" value="permissionBundle/permissionGrantBundle4-application-entry-default-signed.hap -> /data/test/bms_bundle/" src="res" />
     <option name="push" value="permissionBundle/permissionGrantBundle5.hap -> /data/test/bms_bundle/" src="res" />
     </preparer>
   </target>
