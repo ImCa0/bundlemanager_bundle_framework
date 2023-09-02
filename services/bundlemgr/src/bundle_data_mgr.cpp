@@ -2768,7 +2768,7 @@ bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std:
             APP_LOGD("bundle:%{public}s isEnable:%{public}d ret:%{public}d call clean task",
                 bundleName.c_str(), isEnable, ret);
             DelayedSingleton<BundleMgrService>::GetInstance()->GetAgingMgr()->Start(
-                BundleAgingMgr::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
+                BundleAgingMgrHelper::AgingTriggertype::UPDATE_REMOVABLE_FLAG);
         }
 #endif
         return ret;

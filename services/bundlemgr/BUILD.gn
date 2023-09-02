@@ -283,7 +283,6 @@ ohos_shared_library("libbms") {
   }
 
   if (bundle_framework_free_install) {
-    sources += aging
     sources += free_install
     sources += distributed_manager
     external_deps += [
@@ -427,6 +426,48 @@ ohos_shared_library("installs") {
 ohos_prebuilt_etc("installs.cfg") {
   source = "installs.cfg"
   relative_install_dir = "init"
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
+
+ohos_shared_library("libbundle_aging_mgr") {
+  use_exceptions = true
+  visibility = [
+    "//base/*",
+    "//foundation/*",
+  ]
+  sources = aging
+
+  defines = [
+    "APP_LOG_TAG = \"BundleMgrService\"",
+    "LOG_DOMAIN = 0xD001120",
+  ]
+
+  configs = [ ":bundlemgr_common_config" ]
+  cflags = [
+    "-fvisibility=hidden",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-Wno-non-c-typedef-for-linkage",
+    "-Os",
+  ]
+
+  cflags_cc = [
+    "-fvisibility-inlines-hidden",
+    "-Wno-non-c-typedef-for-linkage",
+    "-Os",
+  ]
+  if (target_cpu == "arm") {
+    cflags += [ "-DBINDER_IPC_32BIT" ]
+  }
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${common_path}:libappexecfwk_common",
+    "${core_path}:appexecfwk_core",
+    "//third_party/zlib:shared_libz",
+  ]
+
+  install_enable = true
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }

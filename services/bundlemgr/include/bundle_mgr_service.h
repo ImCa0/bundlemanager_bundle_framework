@@ -27,7 +27,7 @@
 #endif
 #include "bms_param.h"
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-#include "aging/bundle_aging_mgr.h"
+#include "bundle_aging_mgr_helper.h"
 #include "bundle_connect_ability_mgr.h"
 #include "bundle_distributed_manager.h"
 #endif
@@ -72,7 +72,7 @@ public:
 
     const std::shared_ptr<BundleDataMgr> GetDataMgr() const;
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    const std::shared_ptr<BundleAgingMgr> GetAgingMgr() const;
+    const std::shared_ptr<BundleAgingMgrHelper> GetAgingMgr() const;
     /**
      * @brief Get a util object for FA  Distribution center
      * @return Returns the pointer of BundleConnectAbility object.
@@ -165,7 +165,7 @@ private:
     std::shared_ptr<HidumpHelper> hidumpHelper_;
     std::shared_ptr<AOTLoopTask> aotLoopTask_ = std::make_shared<AOTLoopTask>();
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    std::shared_ptr<BundleAgingMgr> agingMgr_;
+    std::shared_ptr<BundleAgingMgrHelper> agingMgr_;
     std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;
     std::shared_ptr<BundleDistributedManager> bundleDistributedManager_;
 #endif

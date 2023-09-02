@@ -23,7 +23,7 @@
 
 #include "account_helper.h"
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-#include "aging/bundle_aging_mgr.h"
+#include "bundle_aging_mgr_helper.h"
 #endif
 #include "aot/aot_handler.h"
 #include "app_control_constants.h"
@@ -935,7 +935,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     if (installParam.installFlag == InstallFlag::FREE_INSTALL) {
         DelayedSingleton<BundleMgrService>::GetInstance()->GetAgingMgr()->Start(
-            BundleAgingMgr::AgingTriggertype::FREE_INSTALL);
+            BundleAgingMgrHelper::AgingTriggertype::FREE_INSTALL);
     }
 #endif
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
