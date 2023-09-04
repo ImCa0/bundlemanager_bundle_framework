@@ -1945,6 +1945,16 @@ public:
         }
     }
 
+    void SetGwpAsanEnabled(bool gwpAsanEnabled)
+    {
+        baseApplicationInfo_->gwpAsanEnabled = gwpAsanEnabled;
+    }
+
+    bool GetSetGwpAsanEnabled() const
+    {
+        return baseApplicationInfo_->gwpAsanEnabled;
+    }
+
     void SetAppDistributionType(const std::string &appDistributionType);
 
     std::string GetAppDistributionType() const;

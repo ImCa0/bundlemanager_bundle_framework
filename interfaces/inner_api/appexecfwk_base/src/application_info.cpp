@@ -114,6 +114,7 @@ const std::string APPLICATION_APP_TYPE = "bundleType";
 const std::string APPLICATION_COMPILE_SDK_VERSION = "compileSdkVersion";
 const std::string APPLICATION_COMPILE_SDK_TYPE = "compileSdkType";
 const std::string APPLICATION_RESOURCES_APPLY = "resourcesApply";
+const std::string APPLICATION_GWP_ASAN_ENABLED = "gwpAsanEnabled";
 }
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
@@ -409,6 +410,8 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         resourcesApply.emplace_back(parcel.ReadInt32());
     }
     return true;
+
+    gwpAsanEnabled = parcel.ReadBool();
 }
 
 ApplicationInfo *ApplicationInfo::Unmarshalling(Parcel &parcel)
@@ -556,6 +559,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, item);
     }
     return true;
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, gwpAsanEnabled);
 }
 
 void ApplicationInfo::Dump(std::string prefix, int fd)
@@ -739,6 +743,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_COMPILE_SDK_VERSION, applicationInfo.compileSdkVersion},
         {APPLICATION_COMPILE_SDK_TYPE, applicationInfo.compileSdkType},
         {APPLICATION_RESOURCES_APPLY, applicationInfo.resourcesApply},
+        {APPLICATION_GWP_ASAN_ENABLED, applicationInfo.gwpAsanEnabled},
     };
 }
 
@@ -1378,6 +1383,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         false,
         parseResult,
         ArrayType::NUMBER);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_GWP_ASAN_ENABLED,
+        applicationInfo.gwpAsanEnabled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("from_json error, error code : %{public}d", parseResult);
     }
