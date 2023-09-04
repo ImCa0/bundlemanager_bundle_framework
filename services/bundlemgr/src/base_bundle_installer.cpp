@@ -2750,6 +2750,9 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         APP_LOGE("CheckAllowEnterpriseBundle failed due to errorCode : %{public}d", ret);
         return ret;
     }
+    if (installParam.isSelfUpdate) {
+        return ERR_OK;
+    }
     if ((installParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
         installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
         installParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
