@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,13 +16,19 @@
 #ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_IMPL_H
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_IMPL_H
 
+#include "../app_control/app_control_interface.h"
+#include "../overlay/overlay_manager_interface.h"
+#include "../quick_fix/quick_fix_manager_interface.h"
 #include "appexecfwk_errors.h"
 #include "application_info.h"
+#include "bundle_event_callback_interface.h"
 #include "bundle_info.h"
-#include "bundle_pack_info.h"
 #include "bundle_mgr_interface.h"
+#include "bundle_pack_info.h"
+#include "data_group_info.h"
 #include "extension_ability_info.h"
 #include "hap_module_info.h"
+#include "shared/base_shared_bundle_info.h"
 #ifdef GLOBAL_RESMGR_ENABLE
 #include "resource_manager.h"
 #endif
@@ -41,7 +47,9 @@ public:
     bool GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo, int32_t userId);
     ErrCode GetBundlePackInfo(
         const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo, int32_t userId);
+    bool GetBundleInfo(const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId);
     bool GetHapModuleInfo(const std::string &bundleName, const std::string &hapName, HapModuleInfo &hapModuleInfo);
+    bool GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo);
     bool GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
         std::vector<std::string> &profileInfos) const;
     bool GetResConfigFile(const ExtensionAbilityInfo &extensionInfo, const std::string &metadataName,
@@ -63,6 +71,47 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
+    std::string GetAbilityLabel(const std::string &bundleName, const std::string &abilityName);
+    std::string GetAppType(const std::string &bundleName);
+    ErrCode GetBaseSharedBundleInfos(
+        const std::string &bundleName, std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos);
+    ErrCode GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo);
+    ErrCode GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo);
+    bool GetGroupDir(const std::string &dataGroupId, std::string &dir);
+    sptr<IOverlayManager> GetOverlayManagerProxy();
+    bool QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo);
+    bool QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo);
+    bool GetBundleInfos(int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
+    sptr<IQuickFixManager> GetQuickFixManagerProxy();
+    bool ProcessPreload(const Want &want);
+    sptr<IAppControlMgr> GetAppControlProxy();
+    bool QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
+        const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos);
+    bool QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+        std::vector<ExtensionAbilityInfo> &extensionInfos);
+    bool GetApplicationInfo(
+        const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo);
+    bool GetApplicationInfo(const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo);
+    bool UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
+    bool QueryExtensionAbilityInfoByUri(
+        const std::string &uri, int32_t userId, ExtensionAbilityInfo &extensionAbilityInfo);
+    bool ImplicitQueryInfoByPriority(const Want &want, int32_t flags, int32_t userId,
+        AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo);
+    bool QueryAbilityInfoByUri(const std::string &abilityUri, int32_t userId, AbilityInfo &abilityInfo);
+    bool QueryAbilityInfo(const Want &want,
+        int32_t flags, int32_t userId, AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack);
+    void UpgradeAtomicService(const Want &want, int32_t userId);
+    bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos);
+    bool CleanBundleDataFiles(const std::string &bundleName, const int userId = 0);
+    bool QueryDataGroupInfos(const std::string &bundleName, int32_t userId, std::vector<DataGroupInfo> &infos);
+    bool GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids);
+    bool RegisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
+    bool GetBundleInfos(
+        const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
+    bool GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t userId, HapModuleInfo &hapModuleInfo);
+    int GetUidByBundleName(const std::string &bundleName, const int userId);
 
 private:
     ErrCode Connect();
