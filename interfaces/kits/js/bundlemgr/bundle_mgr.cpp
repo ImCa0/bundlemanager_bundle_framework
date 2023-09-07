@@ -2736,27 +2736,28 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
     return promise;
 }
 
-NativeValue *CreateAbilityTypeObject(NativeEngine *engine)
+napi_value CreateAbilityTypeObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value objValue = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &objValue));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nUnknow = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::UNKNOWN), &nUnknow));
+    NAPI_CALL(env, napi_set_named_property(env, objValue, "UNKNOWN", nUnknow));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nPage = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::PAGE), &nPage));
+    NAPI_CALL(env, napi_set_named_property(env, objValue, "PAGE", nPage));
 
-    object->SetProperty("UNKNOWN", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::UNKNOWN)));
-    object->SetProperty("PAGE", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::PAGE)));
-    object->SetProperty("SERVICE", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::SERVICE)));
-    object->SetProperty("DATA", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::DATA)));
+    napi_value nService = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::SERVICE), &nService));
+    NAPI_CALL(env, napi_set_named_property(env, objValue, "SERVICE", nService));
+
+    napi_value nData = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::DATA), &nData));
+    NAPI_CALL(env, napi_set_named_property(env, objValue, "DATA", nData));
 
     return objValue;
 }

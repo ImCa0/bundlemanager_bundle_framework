@@ -282,7 +282,7 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 
-NativeValue *CreateAbilityTypeObject(NativeEngine *engine);
+napi_value CreateAbilityTypeObject(napi_env env);
 NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine);
 NativeValue *CreateDisplayOrientationObject(NativeEngine *engine);
 NativeValue *CreateLaunchModeObject(NativeEngine *engine);

@@ -45,7 +45,7 @@ static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
 
     std::unique_ptr<JsBundleMgr> jsBundleMgr = std::make_unique<JsBundleMgr>();
     object->SetNativePointer(jsBundleMgr.release(), JsBundleMgr::Finalizer, nullptr);
-    object->SetProperty("AbilityType", CreateAbilityTypeObject(engine));
+    //object->SetProperty("AbilityType", CreateAbilityTypeObject(engine));
     object->SetProperty("AbilitySubType", CreateAbilitySubTypeObject(engine));
     object->SetProperty("DisplayOrientation", CreateDisplayOrientationObject(engine));
     object->SetProperty("LaunchMode", CreateLaunchModeObject(engine));
