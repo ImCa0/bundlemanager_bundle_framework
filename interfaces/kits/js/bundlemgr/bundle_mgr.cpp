@@ -3256,24 +3256,20 @@ NativeValue* JsBundleMgr::CreateInnerMetaDatas(NativeEngine &engine, const std::
     return arrayValue;
 }
 
-NativeValue* JsBundleMgr::CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData)
+napi_value JsBundleMgr::CreateCustomizeMetaData(napi_env env, const CustomizeData &customizeData)
 {
     APP_LOGD("CreateCustomizeMetaData is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value objContext;
+    NAPI_CALL(env, napi_create_object(env, &objContext));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("name", CreateJsValue(engine, customizeData.name));
-    object->SetProperty("value", CreateJsValue(engine, customizeData.value));
-    object->SetProperty("extra", CreateJsValue(engine, customizeData.extra));
+    napi_value nValue = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,  CreateJsValue(engine, customizeData.name), &nValue));
+    NAPI_CALL(env, napi_set_named_property(env, objContext, "name", nValue));
+    NAPI_CALL(env, napi_create_int32(env,  CreateJsValue(engine, customizeData.name), &nValue));
+    NAPI_CALL(env, napi_set_named_property(env, objContext, "value", nValue));
+    NAPI_CALL(env, napi_create_int32(env,  CreateJsValue(engine, customizeData.name), &nValue));
+    NAPI_CALL(env, napi_set_named_property(env, objContext, "extra", nValue));
+    
     return objContext;
 }
 
