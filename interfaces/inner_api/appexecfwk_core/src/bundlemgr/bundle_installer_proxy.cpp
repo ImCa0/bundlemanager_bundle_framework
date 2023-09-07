@@ -47,6 +47,7 @@ BundleInstallerProxy::~BundleInstallerProxy()
 bool BundleInstallerProxy::Install(
     const std::string &bundlePath, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    APP_LOGE("LPC BundleInstallerProxy::Install");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     MessageParcel reply;
@@ -71,6 +72,7 @@ bool BundleInstallerProxy::Install(
 bool BundleInstallerProxy::Install(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
     const sptr<IStatusReceiver> &statusReceiver)
 {
+    APP_LOGE("LPC BundleInstallerProxy::Install");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     MessageParcel reply;
