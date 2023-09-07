@@ -134,6 +134,25 @@ static std::unordered_map<Query, NativeReference*, QueryHash> nativeAbilityInfoC
 static std::mutex abilityInfoCacheMutex_;
 static std::mutex bundleMgrMutex_;
 static sptr<BundleMgrDeathRecipient> bundleMgrDeathRecipient(new (std::nothrow) BundleMgrDeathRecipient());
+
+NativeObject *CheckNativeProperty(NativeEngine *engine, NativeValue *objValue, NativeObject *object)
+{
+    APP_LOGD("enter");
+
+    if (engine == nullptr) {
+        APP_LOGE("Invalid input parameters");
+        return nullptr;
+    }
+
+    objValue = engine->CreateObject();
+    object = ConvertNativeValueTo<NativeObject>(objValue);
+
+    if (object == nullptr) {
+        APP_LOGE("Failed to get object");
+        return nullptr;
+    }
+    return object;
+}
 }  // namespace
 
 void BundleMgrDeathRecipient::OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote)
@@ -2738,21 +2757,11 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
 
 NativeValue *CreateAbilityTypeObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("UNKNOWN", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::UNKNOWN)));
     object->SetProperty("PAGE", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::PAGE)));
     object->SetProperty("SERVICE", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::SERVICE)));
@@ -2763,21 +2772,11 @@ NativeValue *CreateAbilityTypeObject(NativeEngine *engine)
 
 NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("UNSPECIFIED", CreateJsValue(*engine, NAPI_RETURN_ZERO));
     object->SetProperty("CA", CreateJsValue(*engine, NAPI_RETURN_ONE));
 
@@ -2786,21 +2785,11 @@ NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine)
 
 NativeValue *CreateDisplayOrientationObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("UNSPECIFIED", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::UNSPECIFIED)));
     object->SetProperty("LANDSCAPE", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::LANDSCAPE)));
     object->SetProperty("PORTRAIT", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::PORTRAIT)));
@@ -2833,21 +2822,11 @@ NativeValue *CreateDisplayOrientationObject(NativeEngine *engine)
 
 NativeValue *CreateLaunchModeObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("SINGLETON", CreateJsValue(*engine, static_cast<int32_t>(LaunchMode::SINGLETON)));
     object->SetProperty("STANDARD", CreateJsValue(*engine, static_cast<int32_t>(LaunchMode::STANDARD)));
 
@@ -2866,21 +2845,11 @@ void CreateFormTypeObject(napi_env env, napi_value value)
 
 NativeValue *CreateColorModeObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("AUTO_MODE", CreateJsValue(*engine, NAPI_RETURN_FAILED));
     object->SetProperty("DARK_MODE", CreateJsValue(*engine, NAPI_RETURN_ZERO));
     object->SetProperty("LIGHT_MODE", CreateJsValue(*engine, NAPI_RETURN_ONE));
@@ -2890,21 +2859,11 @@ NativeValue *CreateColorModeObject(NativeEngine *engine)
 
 NativeValue *CreateGrantStatusObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("PERMISSION_DENIED", CreateJsValue(*engine, NAPI_RETURN_FAILED));
     object->SetProperty("PERMISSION_GRANTED", CreateJsValue(*engine, NAPI_RETURN_ZERO));
 
@@ -2913,21 +2872,11 @@ NativeValue *CreateGrantStatusObject(NativeEngine *engine)
 
 NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("FLAG_MODULE_NOT_USED_BY_FORM", CreateJsValue(*engine, NAPI_RETURN_ZERO));
     object->SetProperty("FLAG_MODULE_USED_BY_FORM", CreateJsValue(*engine, NAPI_RETURN_ONE));
     object->SetProperty("FLAG_MODULE_NOT_USED_BY_SHORTCUT", CreateJsValue(*engine, NAPI_RETURN_TWO));
@@ -2938,21 +2887,11 @@ NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine)
 
 NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("SIGNATURE_MATCHED", CreateJsValue(*engine, NAPI_RETURN_ZERO));
     object->SetProperty("SIGNATURE_NOT_MATCHED", CreateJsValue(*engine, NAPI_RETURN_ONE));
     object->SetProperty("SIGNATURE_UNKNOWN_BUNDLE", CreateJsValue(*engine, NAPI_RETURN_TWO));
@@ -2962,21 +2901,11 @@ NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine)
 
 NativeValue *CreateShortcutExistenceObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("SHORTCUT_EXISTENCE_EXISTS", CreateJsValue(*engine, NAPI_RETURN_ZERO));
     object->SetProperty("SHORTCUT_EXISTENCE_NOT_EXISTS", CreateJsValue(*engine, NAPI_RETURN_ONE));
     object->SetProperty("SHORTCUT_EXISTENCE_UNKNOW", CreateJsValue(*engine, NAPI_RETURN_TWO));
@@ -2986,21 +2915,11 @@ NativeValue *CreateShortcutExistenceObject(NativeEngine *engine)
 
 NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("QUERY_SHORTCUT_HOME", CreateJsValue(*engine, NAPI_RETURN_ZERO));
 
     return objValue;
@@ -3008,21 +2927,11 @@ NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine)
 
 NativeValue *CreateBundleFlagObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty(
         "GET_ALL_APPLICATION_INFO", CreateJsValue(*engine,
             static_cast<int32_t>(ApplicationFlag::GET_ALL_APPLICATION_INFO)));
@@ -3070,21 +2979,11 @@ NativeValue *CreateBundleFlagObject(NativeEngine *engine)
 
 NativeValue *CreateInstallErrorCodeObject(NativeEngine *engine)
 {
-    APP_LOGD("enter");
-
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
+    if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
-
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
-
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
     object->SetProperty("SUCCESS", CreateJsValue(*engine, static_cast<int32_t>(InstallErrorCode::SUCCESS)));
     object->SetProperty(
         "STATUS_INSTALL_FAILURE", CreateJsValue(*engine,
