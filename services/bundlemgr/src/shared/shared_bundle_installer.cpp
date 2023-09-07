@@ -128,6 +128,7 @@ ErrCode SharedBundleInstaller::Install(const EventInfo &eventTemplate)
 
     ErrCode result = ERR_OK;
     for (auto installer : innerInstallers_) {
+        APP_LOGE("LPC SharedBundleInstaller::StreamInstall");
         result = installer.second->Install(installParam_);
         processedBundles.emplace_back(installer.first);
         CHECK_RESULT(result, "install shared bundle failed %{public}d");
