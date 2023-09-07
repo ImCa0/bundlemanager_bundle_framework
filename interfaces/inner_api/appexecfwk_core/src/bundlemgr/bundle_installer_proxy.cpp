@@ -396,6 +396,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
         }
     }
 
+    APP_LOGE("LPC BundleInstallerProxy::StreamInstall");
     // start install haps
     if (!streamInstaller->Install()) {
         APP_LOGE("stream install failed");
