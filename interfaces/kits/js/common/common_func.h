@@ -175,19 +175,14 @@ static napi_value AsyncCallNativeMethod(napi_env env,
     return promise;
 }
 
-template<typename T, typename L>
-static void NapiReturnDeferred(napi_env env, T *asyncCallbackInfo, L &result, bool isReturnVoidData)
+template<typename T>
+static void NapiReturnDeferred(napi_env env, T *asyncCallbackInfo, napi_value result[], const size_t resultSize)
 {
-    size_t maxLenth = 2;
     size_t minLenth = 1;
-    size_t lenth = sizeof(result) / sizeof(result[0]);
-    if ((lenth < minLenth) || (lenth > maxLenth)) {
-        return;
-    }
     if (asyncCallbackInfo->deferred) {
         ErrCode SUCCESS = 0;
         if (asyncCallbackInfo->err == SUCCESS) {
-            if (isReturnVoidData && lenth == minLenth) {
+            if (resultSize == minLenth) {
                 napi_get_undefined(env, &result[0]);
                 NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
             } else {
@@ -200,7 +195,7 @@ static void NapiReturnDeferred(napi_env env, T *asyncCallbackInfo, L &result, bo
         napi_value callback = nullptr;
         napi_value placeHolder = nullptr;
         NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
-        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback, lenth, result, &placeHolder));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback, resultSize, result, &placeHolder));
     }
 }
 

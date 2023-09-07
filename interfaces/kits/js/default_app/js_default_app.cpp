@@ -270,8 +270,7 @@ void IsDefaultApplicationComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             IS_DEFAULT_APPLICATION, "");
     }
-    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value IsDefaultApplication(napi_env env, napi_callback_info info)
@@ -419,8 +418,7 @@ void GetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_DEFAULT_APPLICATION, Constants::PERMISSION_GET_DEFAULT_APPLICATION);
     }
-    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetDefaultApplication(napi_env env, napi_callback_info info)
@@ -581,8 +579,7 @@ void SetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             SET_DEFAULT_APPLICATION, Constants::PERMISSION_SET_DEFAULT_APPLICATION);
     }
-    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value SetDefaultApplication(napi_env env, napi_callback_info info)
@@ -755,8 +752,7 @@ void ResetDefaultApplicationComplete(napi_env env, napi_status status, void *dat
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             RESET_DEFAULT_APPLICATION, Constants::PERMISSION_SET_DEFAULT_APPLICATION);
     }
-    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<DefaultAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value ResetDefaultApplication(napi_env env, napi_callback_info info)

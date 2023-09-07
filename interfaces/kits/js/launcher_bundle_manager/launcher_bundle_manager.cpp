@@ -82,8 +82,7 @@ void GetLauncherAbilityInfoComplete(napi_env env, napi_status status, void *data
             Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         napi_get_undefined(env, &result[ARGS_POS_ONE]);
     }
-    CommonFunc::NapiReturnDeferred<GetLauncherAbilityCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetLauncherAbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetLauncherAbilityInfo(napi_env env, napi_callback_info info)
@@ -213,8 +212,7 @@ void GetAllLauncherAbilityInfoComplete(napi_env env, napi_status status, void *d
             Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         napi_get_undefined(env, &result[ARGS_POS_ONE]);
     }
-    CommonFunc::NapiReturnDeferred<GetAllLauncherAbilityCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetAllLauncherAbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetAllLauncherAbilityInfo(napi_env env, napi_callback_info info)
@@ -295,8 +293,7 @@ void GetShortcutInfoComplete(napi_env env, napi_status status, void *data)
             Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         napi_get_undefined(env, &result[ARGS_POS_ONE]);
     }
-    CommonFunc::NapiReturnDeferred<GetShortcutInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetShortcutInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetShortcutInfo(napi_env env, napi_callback_info info)

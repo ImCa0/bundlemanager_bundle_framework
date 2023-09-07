@@ -720,8 +720,7 @@ void JsGetAllLauncherAbilityInfoComplete(napi_env env, napi_status status, void 
         napi_create_int32(env, asyncCallbackInfo->err, &result[0]);
         napi_get_undefined(env, &result[ARGS_POS_ONE]);
     }
-    CommonFunc::NapiReturnDeferred<JsGetAllLauncherAbilityCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<JsGetAllLauncherAbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value JSGetAllLauncherAbilityInfos(napi_env env, napi_callback_info info)

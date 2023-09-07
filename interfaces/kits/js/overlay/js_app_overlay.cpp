@@ -105,8 +105,7 @@ void SetOverlayEnabledComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, overlayCallbackInfo->err,
             SET_OVERLAY_ENABLED_BY_BUNDLE_NAME, Constants::PERMISSION_CHANGE_OVERLAY_ENABLED_STATE);
     }
-    CommonFunc::NapiReturnDeferred<OverlayCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, overlayCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<OverlayCallbackInfo>(env, overlayCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value SetOverlayEnabled(napi_env env, napi_callback_info info)
@@ -289,8 +288,7 @@ void GetOverlayModuleInfoComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, overlayCallbackInfo->err,
             GET_OVERLAY_MODULE_INFO_BY_BUNDLE_NAME, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<OverlayCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, overlayCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<OverlayCallbackInfo>(env, overlayCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetOverlayModuleInfo(napi_env env, napi_callback_info info)
@@ -355,8 +353,7 @@ void GetTargetOverlayModuleInfosComplete(napi_env env, napi_status status, void 
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, overlayCallbackInfo->err,
             GET_TARGET_OVERLAY_MODULE_INFOS_BY_BUNDLE_NAME, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<OverlayCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, overlayCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<OverlayCallbackInfo>(env, overlayCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetTargetOverlayModuleInfos(napi_env env, napi_callback_info info)

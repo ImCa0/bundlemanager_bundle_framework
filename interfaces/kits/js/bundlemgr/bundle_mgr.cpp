@@ -2757,8 +2757,8 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
 
 NativeValue *CreateAbilityTypeObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2772,8 +2772,8 @@ NativeValue *CreateAbilityTypeObject(NativeEngine *engine)
 
 NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2785,8 +2785,8 @@ NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine)
 
 NativeValue *CreateDisplayOrientationObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2822,8 +2822,8 @@ NativeValue *CreateDisplayOrientationObject(NativeEngine *engine)
 
 NativeValue *CreateLaunchModeObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2845,8 +2845,8 @@ void CreateFormTypeObject(napi_env env, napi_value value)
 
 NativeValue *CreateColorModeObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2859,8 +2859,8 @@ NativeValue *CreateColorModeObject(NativeEngine *engine)
 
 NativeValue *CreateGrantStatusObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2872,8 +2872,8 @@ NativeValue *CreateGrantStatusObject(NativeEngine *engine)
 
 NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2887,8 +2887,8 @@ NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine)
 
 NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2901,8 +2901,8 @@ NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine)
 
 NativeValue *CreateShortcutExistenceObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2915,8 +2915,8 @@ NativeValue *CreateShortcutExistenceObject(NativeEngine *engine)
 
 NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2927,8 +2927,8 @@ NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine)
 
 NativeValue *CreateBundleFlagObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }
@@ -2979,8 +2979,8 @@ NativeValue *CreateBundleFlagObject(NativeEngine *engine)
 
 NativeValue *CreateInstallErrorCodeObject(NativeEngine *engine)
 {
-    NativeValue *objValue;
-    NativeObject *object;
+    NativeValue *objValue = nullptr;
+    NativeObject *object = nullptr;
     if (CheckNativeProperty(engine, objValue, object) == nullptr) {
         return nullptr;
     }

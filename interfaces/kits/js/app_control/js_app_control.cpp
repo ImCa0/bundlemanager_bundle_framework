@@ -120,8 +120,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, SET_DISPOSED_STATUS, PERMISSION_DISPOSED_STATUS);
     }
-    CommonFunc::NapiReturnDeferred<DisposedStatus,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<DisposedStatus>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
@@ -251,8 +250,7 @@ void DeleteDisposedStatusComplete(napi_env env, napi_status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, DELETE_DISPOSED_STATUS, PERMISSION_DISPOSED_STATUS);
     }
-    CommonFunc::NapiReturnDeferred<DisposedStatus,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<DisposedStatus>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
@@ -375,8 +373,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, GET_DISPOSED_STATUS, PERMISSION_DISPOSED_STATUS);
     }
-    CommonFunc::NapiReturnDeferred<DisposedStatus,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<DisposedStatus>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetDisposedStatus(napi_env env, napi_callback_info info)

@@ -94,8 +94,7 @@ void IsHapModuleRemovableComplete(napi_env env, napi_status status, void *data)
             RESOURCE_NAME_OF_IS_HAP_MODULE_REMOVABLE, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_SIZE_ONE]));
     }
-    CommonFunc::NapiReturnDeferred<HapModuleRemovableCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<HapModuleRemovableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value IsHapModuleRemovable(napi_env env, napi_callback_info info)
@@ -185,8 +184,8 @@ void SetHapModuleUpgradeFlagComplete(napi_env env, napi_status status, void *dat
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             RESOURCE_NAME_OF_SET_HAP_MODULE_UPGRADE_FLAG, Constants::PERMISSION_INSTALL_BUNDLE);
     }
-    CommonFunc::NapiReturnDeferred<SetHapModuleUpgradeFlagCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<SetHapModuleUpgradeFlagCallbackInfo>(env,
+        asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value SetHapModuleUpgradeFlag(napi_env env, napi_callback_info info)
@@ -590,8 +589,7 @@ void GetBundlePackInfoComplete(napi_env env, napi_status status, void *data)
             RESOURCE_NAME_OF_GET_BUNDLE_PACK_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_SIZE_ONE]));
     }
-    CommonFunc::NapiReturnDeferred<GetBundlePackInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetBundlePackInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetBundlePackInfo(napi_env env, napi_callback_info info)
@@ -704,8 +702,7 @@ void GetDispatchInfoComplete(napi_env env, napi_status status, void *data)
             RESOURCE_NAME_OF_GET_DISPATCH_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_SIZE_ONE]));
     }
-    CommonFunc::NapiReturnDeferred<GetDispatchInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetDispatchInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetDispatchInfo(napi_env env, napi_callback_info info)

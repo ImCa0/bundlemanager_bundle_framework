@@ -151,8 +151,7 @@ void GetBundleArchiveInfoComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_BUNDLE_ARCHIVE_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<GetBundleArchiveInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetBundleArchiveInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
@@ -296,8 +295,7 @@ void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_BUNDLE_NAME_BY_UID, BUNDLE_PERMISSIONS);
     }
-    CommonFunc::NapiReturnDeferred<GetBundleNameByUidCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetBundleNameByUidCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 void GetApplicationInfoComplete(napi_env env, napi_status status, void *data)
@@ -318,8 +316,7 @@ void GetApplicationInfoComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_APPLICATION_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<ApplicationInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<ApplicationInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 void GetApplicationInfosComplete(napi_env env, napi_status status, void *data)
@@ -340,8 +337,7 @@ void GetApplicationInfosComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_APPLICATION_INFOS, Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST);
     }
-    CommonFunc::NapiReturnDeferred<ApplicationInfosCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<ApplicationInfosCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 void GetApplicationInfoExec(napi_env env, void *data)
@@ -725,8 +721,7 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             QUERY_ABILITY_INFOS, BUNDLE_PERMISSIONS);
     }
-    CommonFunc::NapiReturnDeferred<AbilityCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<AbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
@@ -973,8 +968,7 @@ void QueryExtensionInfosComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             QUERY_EXTENSION_INFOS, BUNDLE_PERMISSIONS);
     }
-    CommonFunc::NapiReturnDeferred<ExtensionCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<ExtensionCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value QueryExtensionInfos(napi_env env, napi_callback_info info)
@@ -1101,8 +1095,7 @@ void GetAbilityLabelComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "GetAbilityLabel", Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<AbilityLabelCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<AbilityLabelCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info)
@@ -1187,8 +1180,7 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "GetAbilityIcon", Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<AbilityIconCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<AbilityIconCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 #endif
 
@@ -1273,8 +1265,7 @@ void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "SetApplicationEnabled", Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
     }
-    CommonFunc::NapiReturnDeferred<ApplicationEnableCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<ApplicationEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
@@ -1346,8 +1337,7 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "SetAbilityEnabled", Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
     }
-    CommonFunc::NapiReturnDeferred<AbilityEnableCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<AbilityEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
@@ -1420,8 +1410,7 @@ void IsApplicationEnabledComplete(napi_env env, napi_status status, void *data)
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, "", "");
     }
-    CommonFunc::NapiReturnDeferred<ApplicationEnableCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<ApplicationEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
@@ -1490,8 +1479,7 @@ void IsAbilityEnabledComplete(napi_env env, napi_status status, void *data)
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, "", "");
     }
-    CommonFunc::NapiReturnDeferred<AbilityEnableCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<AbilityEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value IsAbilityEnabled(napi_env env, napi_callback_info info)
@@ -1585,8 +1573,7 @@ void CleanBundleCacheFilesComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             "CleanBundleCacheFiles", Constants::PERMISSION_REMOVECACHEFILE);
     }
-    CommonFunc::NapiReturnDeferred<CleanBundleCacheCallbackInfo,
-        napi_value[ARGS_SIZE_ONE]>(env, asyncCallbackInfo, result, true);
+    CommonFunc::NapiReturnDeferred<CleanBundleCacheCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value CleanBundleCacheFiles(napi_env env, napi_callback_info info)
@@ -1679,8 +1666,7 @@ void GetLaunchWantForBundleComplete(napi_env env, napi_status status, void *data
             Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
 
-    CommonFunc::NapiReturnDeferred<LaunchWantCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<LaunchWantCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
@@ -1882,8 +1868,7 @@ void GetProfileComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, "", "");
     }
 
-    CommonFunc::NapiReturnDeferred<GetProfileCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<GetProfileCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetProfile(napi_env env, napi_callback_info info, const ProfileType &profileType)
@@ -2243,8 +2228,7 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, GET_PERMISSION_DEF, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<AsyncPermissionDefineCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<AsyncPermissionDefineCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 /**
@@ -2595,8 +2579,7 @@ void GetBundleInfosComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_BUNDLE_INFOS, Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST);
     }
-    CommonFunc::NapiReturnDeferred<BundleInfosCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<BundleInfosCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 void GetBundleInfoComplete(napi_env env, napi_status status, void *data)
@@ -2635,8 +2618,7 @@ void GetBundleInfoComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_BUNDLE_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<BundleInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<BundleInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 void GetBundleInfoExec(napi_env env, void *data)
@@ -2899,8 +2881,7 @@ void GetAllSharedBundleInfoComplete(napi_env env, napi_status status, void *data
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_ALL_SHARED_BUNDLE_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<SharedBundleCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<SharedBundleCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetAllSharedBundleInfo(napi_env env, napi_callback_info info)
@@ -2985,8 +2966,7 @@ void GetSharedBundleInfoComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_SHARED_BUNDLE_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<SharedBundleCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<SharedBundleCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetSharedBundleInfo(napi_env env, napi_callback_info info)
@@ -3253,8 +3233,7 @@ void GetAppProvisionInfoComplete(napi_env env, napi_status status, void *data)
         result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_APP_PROVISION_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
-    CommonFunc::NapiReturnDeferred<AppProvisionInfoCallbackInfo,
-        napi_value[ARGS_SIZE_TWO]>(env, asyncCallbackInfo, result, false);
+    CommonFunc::NapiReturnDeferred<AppProvisionInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value GetAppProvisionInfo(napi_env env, napi_callback_info info)
