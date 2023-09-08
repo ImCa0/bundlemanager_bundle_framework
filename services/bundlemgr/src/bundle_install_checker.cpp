@@ -331,6 +331,13 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         BundlePackInfo packInfo;
         newInfo.SetAppType(checkParam.appType);
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
+
+        if ((provisionInfo.bundleInfo.appFeature != Constants::HOS_SYSTEM_APP) &&
+            (provisionInfo.bundleInfo.appFeature != Constants::HOS_NORMAL_APP)) {
+            APP_LOGE("check appFeature failed, appFeature only support hos_system_app or hos_normal_app");
+            return ERR_BUNDLEMANAGER_INSTALL_APPFEATURE_NOT_SUPPORTED;
+        }
+
         bool isSystemApp = provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP;
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
