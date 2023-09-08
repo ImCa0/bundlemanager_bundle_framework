@@ -365,6 +365,8 @@ enum {
 
     // bms extension adapter
     ERR_BUNDLE_MANAGER_UNINSTALL_FROM_BMS_EXTENSION_FAILED = 8521478,
+    // bundle install check
+    ERR_BUNDLEMANAGER_INSTALL_APPFEATURE_NOT_SUPPORTED = 8521479,
 };
 
 // Error code for Hidump

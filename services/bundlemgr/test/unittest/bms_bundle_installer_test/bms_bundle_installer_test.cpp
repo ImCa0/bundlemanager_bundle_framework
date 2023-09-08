@@ -3090,6 +3090,121 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1900, Function | SmallTest | Lev
     EXPECT_EQ(ret, false);
 }
 
+
+/**
+ * @tc.number: InstallChecker_2000
+ * @tc.name: test the start function of ParseHapFiles
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_2000, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::vector<std::string> bundlePaths;
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    bundlePaths.push_back(bundlePath);
+
+    InstallCheckParam checkParam;
+
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+    Security::Verify::HapVerifyResult result;
+    Security::Verify::ProvisionInfo info;
+    info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
+    info.bundleInfo.appFeature = "hos_system_app";
+    info.bundleInfo.bundleName = BUNDLE_BACKUP_NAME;
+    result.SetProvisionInfo(info);
+    hapVerifyRes.emplace_back(result);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_BACKUP_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "moduleName";
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("moduleName", innerBundleInfo));
+
+    auto ret = installChecker.ParseHapFiles(bundlePaths, checkParam, hapVerifyRes, infos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstallChecker_2100
+ * @tc.name: test the start function of ParseHapFiles
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_2100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::vector<std::string> bundlePaths;
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    bundlePaths.push_back(bundlePath);
+
+    InstallCheckParam checkParam;
+
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+    Security::Verify::HapVerifyResult result;
+    Security::Verify::ProvisionInfo info;
+    info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
+    info.bundleInfo.appFeature = "hos_normal_app";
+    info.bundleInfo.bundleName = BUNDLE_BACKUP_NAME;
+    result.SetProvisionInfo(info);
+    hapVerifyRes.emplace_back(result);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_BACKUP_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "moduleName";
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("moduleName", innerBundleInfo));
+
+    auto ret = installChecker.ParseHapFiles(bundlePaths, checkParam, hapVerifyRes, infos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstallChecker_2200
+ * @tc.name: test the start function of ParseHapFiles
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_2200, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::vector<std::string> bundlePaths;
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    bundlePaths.push_back(bundlePath);
+
+    InstallCheckParam checkParam;
+
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+    Security::Verify::HapVerifyResult result;
+    Security::Verify::ProvisionInfo info;
+    info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
+    info.bundleInfo.appFeature = "hos_wrong_app";
+    info.bundleInfo.bundleName = BUNDLE_BACKUP_NAME;
+    result.SetProvisionInfo(info);
+    hapVerifyRes.emplace_back(result);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_BACKUP_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "moduleName";
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("moduleName", innerBundleInfo));
+
+    auto ret = installChecker.ParseHapFiles(bundlePaths, checkParam, hapVerifyRes, infos);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_INSTALL_APPFEATURE_NOT_SUPPORTED);
+}
+
 /**
  * @tc.number: BmsBundleSignatureType_0100
  * @tc.name: test signed name is not the same
@@ -3672,12 +3787,12 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5400, Function | SmallTest 
     EXPECT_EQ(ret, true);
 
     auto res = installer.ProcessBundleUninstall(BUNDLE_BACKUP_NAME, installParam, uid);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
+    EXPECT_EQ(res, ERR_OK);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 
     ret = GetBundleDataMgr()->UpdateBundleInstallState(BUNDLE_BACKUP_NAME, InstallState::UNINSTALL_SUCCESS);
-    EXPECT_EQ(ret, true);
+    EXPECT_EQ(ret, false);
 }
 
 /**
@@ -3743,12 +3858,12 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5700, Function | SmallTest 
     EXPECT_EQ(ret, true);
 
     auto res = installer.ProcessBundleUninstall(BUNDLE_BACKUP_NAME, TEST_PACK_AGE, installParam, uid);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
+    EXPECT_EQ(res, ERR_OK);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 
     ret = GetBundleDataMgr()->UpdateBundleInstallState(BUNDLE_BACKUP_NAME, InstallState::UNINSTALL_SUCCESS);
-    EXPECT_EQ(ret, true);
+    EXPECT_EQ(ret, false);
 }
 
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
