@@ -4131,10 +4131,10 @@ void JsBundleMgr::Finalizer(NativeEngine *engine, void *data, void *hint)
     std::unique_ptr<JsBundleMgr>(static_cast<JsBundleMgr*>(data));
 }
 
-NativeValue* JsBundleMgr::GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsBundleMgr::GetAllApplicationInfo(napi_env env, napi_callback_info info)
 {
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetAllApplicationInfo(*engine, *info) : nullptr;
+    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(env, info);
+    return (me != nullptr) ? me->OnGetAllApplicationInfo(env, info) : nullptr;
 }
 
 NativeValue* JsBundleMgr::GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info)
@@ -4233,36 +4233,61 @@ NativeValue* JsBundleMgr::GetPermissionDef(NativeEngine *engine, NativeCallbackI
     return (me != nullptr) ? me->OnGetPermissionDef(*engine, *info) : nullptr;
 }
 
-NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value JsBundleMgr::OnGetAllApplicationInfo(napi_env env, napi_callback_info info)
 {
     APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_ONE) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = PARAM_TYPE_ERROR;
+
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
     }
 
     int32_t bundleFlags = 0;
-    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleFlags)) {
-        APP_LOGE("conversion failed!");
-        errCode = PARAM_TYPE_ERROR;
+    if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], bundleFlags)) {
+        APP_LOGE("param check error");
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, TYPE_NUMBER);
+        return nullptr;
     }
 
     int32_t userId = Constants::UNSPECIFIED_USERID;
-    bool flagCall = JsBundleMgr::UnwarpUserIdThreeParams(engine, info, userId);
-    auto complete = [obj = this, bundleFlags, userId, errCode](NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
-            return;
+    bool flagCall = true;
+    size_t maxArgc = args.GetMaxArgc();
+    if (maxArgc == ARGS_SIZE_ONE) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+        flagCall = false;
+    } else if (maxArgc == ARGS_SIZE_TWO && args[PARAM1]->TypeOf() == NATIVE_NUMBER) {
+        if (!CommonFunc::ParseInt(env, args[PARAM1], userId)) {
+            APP_LOGE("input params string error");
         }
+        flagCall = false;
+    } else if (maxArgc == ARGS_SIZE_TWO && args[PARAM1]->TypeOf() == NATIVE_FUNCTION) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    } else if (maxArgc == ARGS_SIZE_THREE) {
+        if (!CommonFunc::ParseInt(env, args[PARAM1], userId)) {
+            APP_LOGE("input params string error");
+        }
+    }
+    
+
+    std::vector<ApplicationInfo> appInfos;
+    auto ret = InnerGetApplicationInfos(bundleFlags, userId, appInfos);
+    /*
+    //auto complete = [obj = this, bundleFlags, userId, errCode](napi_env env, AsyncTask &task, int32_t status) {
+        //if (errCode != ERR_OK) {
+            //task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
+            //return;
+        //}
         std::vector<ApplicationInfo> appInfos;
         auto ret = InnerGetApplicationInfos(bundleFlags, userId, appInfos);
         if (!ret) {
-            task.Reject(engine, CreateJsError(engine, 1, "GetAllApplicationInfo falied"));
+            //task.Reject(engine, CreateJsError(engine, 1, "GetAllApplicationInfo falied"));
             return;
         }
         task.Resolve(engine, obj->CreateAppInfos(engine, appInfos));
     };
+     */
 
     NativeValue *result = nullptr;
     auto callback = flagCall ? ((info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : info.argv[PARAM2]) : nullptr;
