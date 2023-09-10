@@ -37,16 +37,13 @@ namespace OHOS {
 namespace AppExecFwk {
 class BundlePermissionsChangedMonitor : public EventFwk::CommonEventSubscriber {
 public:
-    BundlePermissionsChangedMonitor(const std::shared_ptr<BundleDataMgr> &dataMgr,
+    BundlePermissionsChangedMonitor(const std::shared_ptr<BundleDataMgr> dataMgr,
                 const EventFwk::CommonEventSubscribeInfo& sp):CommonEventSubscriber(sp)
     {
         dataMgr_ = dataMgr;
     }
     ~BundlePermissionsChangedMonitor()
     {
-        if (!dataMgr_) {
-            dataMgr_.reset();
-        }
     }
     void OnReceiveEvent(const EventFwk::CommonEventData &data)
     {
