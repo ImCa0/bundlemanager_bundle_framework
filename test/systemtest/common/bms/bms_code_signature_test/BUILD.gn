@@ -24,6 +24,7 @@ ohos_systemtest("BundleMgrCodeSignatureSystemTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "//third_party/googletest:gtest_main",
     "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/systemtest/CodeSignature/CodeSignatureWithoutLibs:CodeSignatureWithoutLibs",
     "${bundle_framework_path}/test/sceneProject/systemtest/CodeSignature/CodeSignatureWithoutLibs2:CodeSignatureWithoutLibs2",
@@ -32,7 +33,6 @@ ohos_systemtest("BundleMgrCodeSignatureSystemTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -63,6 +63,5 @@ ohos_systemtest("BundleMgrCodeSignatureSystemTest") {
 
 group("systemtest") {
   testonly = true
-
   deps = [ ":BundleMgrCodeSignatureSystemTest" ]
 }
