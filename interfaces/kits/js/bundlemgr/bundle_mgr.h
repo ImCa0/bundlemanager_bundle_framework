@@ -282,18 +282,18 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 
-NativeValue *CreateAbilityTypeObject(NativeEngine *engine);
-NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine);
-NativeValue *CreateDisplayOrientationObject(NativeEngine *engine);
-NativeValue *CreateLaunchModeObject(NativeEngine *engine);
-NativeValue *CreateColorModeObject(NativeEngine *engine);
-NativeValue *CreateGrantStatusObject(NativeEngine *engine);
-NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine);
-NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine);
-NativeValue *CreateShortcutExistenceObject(NativeEngine *engine);
-NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine);
-NativeValue *CreateInstallErrorCodeObject(NativeEngine *engine);
-NativeValue *CreateBundleFlagObject(NativeEngine *engine);
+napi_value CreateAbilityTypeObject(napi_env env);
+napi_value CreateAbilitySubTypeObject(napi_env env);
+napi_value CreateDisplayOrientationObject(napi_env env);
+napi_value CreateLaunchModeObject(napi_env env);
+napi_value CreateColorModeObject(napi_env env);
+napi_value CreateGrantStatusObject(napi_env env);
+napi_value CreateModuleRemoveFlagObject(napi_env env);
+napi_value CreateSignatureCompareResultObject(napi_env env);
+napi_value CreateShortcutExistenceObject(napi_env env);
+napi_value CreateQueryShortCutFlagObject(napi_env env);
+napi_value CreateInstallErrorCodeObject(napi_env env);
+napi_value CreateBundleFlagObject(napi_env env);
 class JsBundleMgr {
 public:
     JsBundleMgr() = default;
@@ -340,98 +340,98 @@ public:
         bool ret = false;
         bool getCache = false;
     };
-    static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAbilityIcon(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* SetAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* SetApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* QueryAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info);
+    static void Finalizer(napi_env env, void *data, void *hint);
+    static napi_value GetAllApplicationInfo(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetApplicationInfo(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetBundleArchiveInfo(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetLaunchWantForBundle(napi_env env, NativeCallbackInfo *info);
+    static napi_value IsAbilityEnabled(napi_env env, NativeCallbackInfo *info);
+    static napi_value IsApplicationEnabled(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetBundleInfo(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetAbilityIcon(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetNameForUid(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetAbilityInfo(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetAbilityLabel(napi_env env, NativeCallbackInfo *info);
+    static napi_value SetAbilityEnabled(napi_env env, NativeCallbackInfo *info);
+    static napi_value SetApplicationEnabled(napi_env env, NativeCallbackInfo *info);
+    static napi_value QueryAbilityInfos(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetAllBundleInfo(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetBundleInstaller(napi_env env, NativeCallbackInfo *info);
+    static napi_value GetPermissionDef(napi_env env, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
-    NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetNameForUid(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnSetAbilityEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnQueryAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info);
-    static int32_t InitGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+    napi_value OnGetAllApplicationInfo(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetApplicationInfo(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetBundleArchiveInfo(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetLaunchWantForBundle(napi_env env, NativeCallbackInfo &info);
+    napi_value OnIsAbilityEnabled(napi_env env, NativeCallbackInfo &info);
+    napi_value OnIsApplicationEnabled(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetBundleInfo(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetAbilityIcon(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetNameForUid(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetAbilityInfo(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetAbilityLabel(napi_env env, NativeCallbackInfo &info);
+    napi_value OnSetAbilityEnabled(napi_env env, const NativeCallbackInfo &info);
+    napi_value OnSetApplicationEnabled(napi_env env, const NativeCallbackInfo &info);
+    napi_value OnQueryAbilityInfos(napi_env env, NativeCallbackInfo &info);
+    static int32_t InitGetAbilityIcon(napi_env env, NativeCallbackInfo &info, napi_value &lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon);
-    static int32_t InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
+    static int32_t InitGetAbilityLabel(napi_env env, NativeCallbackInfo &info, napi_value &lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel);
-    NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* CreateCustomizeMetaDatas(
-        NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
-    NativeValue* CreateInnerMetaDatas(
-        NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> &metaData);
-    NativeValue* CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> &metaData);
-    NativeValue* CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData);
-    NativeValue* CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata);
-    NativeValue* CreateResource(NativeEngine &engine, const Resource &resource);
-    NativeValue* CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos);
-    NativeValue* CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo);
-    NativeValue* CreateAppInfo(NativeEngine &engine, const ApplicationInfo &appInfo);
-    static int32_t InitGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info,
-        NativeValue *&lastParam, std::string &errMessage, std::shared_ptr<JsAbilityInfo> abilityInfo);
-    NativeValue* CreateAbilityInfo(NativeEngine &engine,  const AbilityInfo &abilityInfo);
-    NativeValue* CreateMetaData(NativeEngine &engine, const MetaData &metaData);
-    NativeValue* CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene);
-    NativeValue* CreateAppInfos(NativeEngine &engine, const std::vector<ApplicationInfo> &appInfos);
-    NativeValue* CreateBundleInfos(NativeEngine &engine, const std::vector<BundleInfo> &bundleInfos);
-    NativeValue* CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo);
-    NativeValue* CreateAbilityInfos(NativeEngine &engine, const std::vector<AbilityInfo> &abilityInfos);
-    NativeValue* CreateHapModuleInfos(NativeEngine &engine, const std::vector<HapModuleInfo> &hapModuleInfos);
-    NativeValue* CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo);
-    NativeValue* CreateRequestPermissions(NativeEngine &engine,
+    napi_value OnGetAllBundleInfo(napi_env env, NativeCallbackInfo &info);
+    napi_value OnGetBundleInstaller(napi_env env, const NativeCallbackInfo &info);
+    napi_value OnGetPermissionDef(napi_env env, NativeCallbackInfo &info);
+    napi_value CreateCustomizeMetaDatas(
+        napi_env env, const std::map<std::string, std::vector<CustomizeData>> &metaData);
+    napi_value CreateInnerMetaDatas(
+        napi_env env, const std::map<std::string, std::vector<Metadata>> &metaData);
+    napi_value CreateInnerMetaDatas(napi_env env, const std::vector<Metadata> &metaData);
+    napi_value CreateCustomizeMetaData(napi_env env, const CustomizeData &customizeData);
+    napi_value CreateInnerMetaData(napi_env env, const Metadata &metadata);
+    napi_value CreateResource(napi_env env, const Resource &resource);
+    napi_value CreateModuleInfos(napi_env env, const std::vector<ModuleInfo> &moduleInfos);
+    napi_value CreateModuleInfo(napi_env env, const ModuleInfo &modInfo);
+    napi_value CreateAppInfo(napi_env env, const ApplicationInfo &appInfo);
+    static int32_t InitGetAbilityInfo(napi_env env, NativeCallbackInfo &info,
+        napi_value &lastParam, std::string &errMessage, std::shared_ptr<JsAbilityInfo> abilityInfo);
+    napi_value CreateAbilityInfo(napi_env env,  const AbilityInfo &abilityInfo);
+    napi_value CreateMetaData(napi_env env, const MetaData &metaData);
+    napi_value CreateUsedScene(napi_env env, const RequestPermissionUsedScene &usedScene);
+    napi_value CreateAppInfos(napi_env env, const std::vector<ApplicationInfo> &appInfos);
+    napi_value CreateBundleInfos(napi_env env, const std::vector<BundleInfo> &bundleInfos);
+    napi_value CreateBundleInfo(napi_env env, const BundleInfo &bundleInfo);
+    napi_value CreateAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos);
+    napi_value CreateHapModuleInfos(napi_env env, const std::vector<HapModuleInfo> &hapModuleInfos);
+    napi_value CreateHapModuleInfo(napi_env env, const HapModuleInfo &hapModuleInfo);
+    napi_value CreateRequestPermissions(napi_env env,
         const std::vector<RequestPermission> &requestPermissions);
-    NativeValue* CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission);
-    NativeValue* CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want);
-    NativeValue* CreatePermissionDef(NativeEngine &engine, const PermissionDef &permissionDef);
-    static NativeValue* UnwarpQueryAbilityInfoParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId,
+    napi_value CreateRequestPermission(napi_env env, const RequestPermission &requestPermission);
+    napi_value CreateWant(napi_env env, const OHOS::AAFwk::Want &want);
+    napi_value CreatePermissionDef(napi_env env, const PermissionDef &permissionDef);
+    static napi_value UnwarpQueryAbilityInfoParams(napi_env env, NativeCallbackInfo &info, int32_t &userId,
         int32_t &errCode);
-    static bool UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
-    static bool UnwarpUserIdFourParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
-    static bool UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId);
-    static bool UnwarpBundleOptionsParams(NativeEngine &engine, NativeCallbackInfo &info,
+    static bool UnwarpUserIdThreeParams(napi_env env, NativeCallbackInfo &info, int32_t &userId);
+    static bool UnwarpUserIdFourParams(napi_env env, NativeCallbackInfo &info, int32_t &userId);
+    static bool UnwarpUserIdFiveParams(napi_env env, NativeCallbackInfo &info, int32_t &userId);
+    static bool UnwarpBundleOptionsParams(napi_env env, NativeCallbackInfo &info,
         BundleOptions &options, bool &unwarpBundleOptionsParamsResult);
-    NativeValue* JsBundleInstallInit(NativeEngine &engine);
-    NativeValue* CreateBundlePackInfo(NativeEngine &engine, const int32_t &flags, const BundlePackInfo &bundlePackInfo);
-    NativeValue* CreatePackages(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
-    NativeValue* CreateSummary(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
-    NativeValue* CreateSummaryApp(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
-    NativeValue* CreateSummaryModules(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
-    NativeValue* CreateSummaryModule(NativeEngine &engine, const PackageModule &moduleInfo);
-    NativeValue* CreateSummaryAppVersion(NativeEngine &engine, const BundlePackInfo &bundlePackInfo);
-    NativeValue* CreateModulesApiVersion(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
-    NativeValue* CreateDistro(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
-    NativeValue* CreateAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
-    NativeValue* CreateAbility(NativeEngine &engine, const ModuleAbilityInfo &ability);
-    NativeValue* CreateFormsInfos(NativeEngine &engine, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> &forms);
-    NativeValue* CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo &form);
-    NativeValue* CreateExtensionAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
-    NativeValue* CreateExtensionAbility(NativeEngine &engine, const ExtensionAbilities &extensionAbility);
+    napi_value JsBundleInstallInit(napi_env env);
+    napi_value CreateBundlePackInfo(napi_env env, const int32_t &flags, const BundlePackInfo &bundlePackInfo);
+    napi_value CreatePackages(napi_env env, const BundlePackInfo &bundlePackInfo);
+    napi_value CreateSummary(napi_env env, const BundlePackInfo &bundlePackInfo);
+    napi_value CreateSummaryApp(napi_env env, const BundlePackInfo &bundlePackInfo);
+    napi_value CreateSummaryModules(napi_env env, const BundlePackInfo &bundlePackInfo);
+    napi_value CreateSummaryModule(napi_env env, const PackageModule &moduleInfo);
+    napi_value CreateSummaryAppVersion(napi_env env, const BundlePackInfo &bundlePackInfo);
+    napi_value CreateModulesApiVersion(napi_env env, const OHOS::AppExecFwk::PackageModule &module);
+    napi_value CreateDistro(napi_env env, const OHOS::AppExecFwk::PackageModule &module);
+    napi_value CreateAbilities(napi_env env, const OHOS::AppExecFwk::PackageModule &module);
+    napi_value CreateAbility(napi_env env, const ModuleAbilityInfo &ability);
+    napi_value CreateFormsInfos(napi_env env, const std::vector<OHOS::AppExecFwk::AbilityFormInfo> &forms);
+    napi_value CreateFormsInfo(napi_env env, const AbilityFormInfo &form);
+    napi_value CreateExtensionAbilities(napi_env env, const OHOS::AppExecFwk::PackageModule &module);
+    napi_value CreateExtensionAbility(napi_env env, const ExtensionAbilities &extensionAbility);
 };
 
 class JsBundleInstall {
@@ -442,18 +442,18 @@ public:
         int32_t resCode = 0;
         std::string resMessage;
     };
-    static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* Install(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* Recover(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* Uninstall(NativeEngine *engine, NativeCallbackInfo *info);
+    static void Finalizer(napi_env env, void *data, void *hint);
+    static napi_value Install(napi_env env, NativeCallbackInfo *info);
+    static napi_value Recover(napi_env env, NativeCallbackInfo *info);
+    static napi_value Uninstall(napi_env env, NativeCallbackInfo *info);
 private:
-    NativeValue* OnInstall(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnRecover(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnUninstall(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* CreateInstallStatus(NativeEngine &engine,
+    napi_value OnInstall(napi_env env, NativeCallbackInfo &info);
+    napi_value OnRecover(napi_env env, NativeCallbackInfo &info);
+    napi_value OnUninstall(napi_env env, NativeCallbackInfo &info);
+    napi_value CreateInstallStatus(napi_env env,
         const std::shared_ptr<BundleInstallResult> bundleInstallResult);
-    bool GetStringsValue(NativeEngine &engine, NativeValue *object, std::vector<std::string> &strList);
-    static bool GetInstallParamValue(NativeEngine &engine, NativeValue *object, InstallParam &installParam);
+    bool GetStringsValue(napi_env env, napi_value object, std::vector<std::string> &strList);
+    static bool GetInstallParamValue(napi_env env, napi_value object, InstallParam &installParam);
     static void ConvertInstallResult(std::shared_ptr<BundleInstallResult> installResult);
 };
 

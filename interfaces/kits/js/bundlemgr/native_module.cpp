@@ -29,7 +29,7 @@ EXTERN_C_START
 /*
  * function for module exports
  */
-static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
+static napi_value JsBundleMgrInit(napi_env env, napi_value exports)
 {
     APP_LOGD("JsBundleMgrInit is called");
     if (engine == nullptr || exports == nullptr) {
@@ -90,7 +90,7 @@ static napi_value Init(napi_env env, napi_value exports)
 
     APP_LOGI("Init end");
     return reinterpret_cast<napi_value>(JsBundleMgrInit(reinterpret_cast<NativeEngine*>(env),
-        reinterpret_cast<NativeValue*>(exports)));
+        reinterpret_cast<napi_value>(exports)));
 }
 EXTERN_C_END
 

@@ -43,16 +43,16 @@ public:
     JsPackage() = default;
     ~JsPackage() = default;
 
-    static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* HasInstalled(NativeEngine *engine, NativeCallbackInfo *info);
+    static void Finalizer(napi_env env, void *data, void *hint);
+    static napi_value HasInstalled(napi_env env, NativeCallbackInfo *info);
 private:
-    NativeValue* OnHasInstalled(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* CreateHasInstalled(NativeEngine &engine, const OHOS::AppExecFwk::CheckPackageHasInstalledOptions &
+    napi_value OnHasInstalled(napi_env env, NativeCallbackInfo &info);
+    napi_value CreateHasInstalled(napi_env env, const OHOS::AppExecFwk::CheckPackageHasInstalledOptions &
         hasInstalledOptions);
-    void JsParseCheckPackageHasInstalledOptions(NativeEngine &engine, const NativeCallbackInfo &info,
+    void JsParseCheckPackageHasInstalledOptions(napi_env env, const NativeCallbackInfo &info,
         std::shared_ptr<CheckPackageHasInstalledOptions> hasInstalledOptions);
 };
-NativeValue* JsPackageInit(NativeEngine *engine, NativeValue *exports);
+napi_value JsPackageInit(napi_env env, napi_value exports);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif /* APPEXECFWK_STANDARD_KITS_APPKIT_NAPI_PACKAGE_PACKAGE_H */

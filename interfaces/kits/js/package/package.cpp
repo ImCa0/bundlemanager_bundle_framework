@@ -95,19 +95,19 @@ static bool InnerHasInstalled(std::string bundleName)
     return ret;
 }
 
-void JsPackage::Finalizer(NativeEngine *engine, void *data, void *hint)
+void JsPackage::Finalizer(napi_env env, void *data, void *hint)
 {
     APP_LOGE("JsPackage::Finalizer is called");
     std::unique_ptr<JsPackage>(static_cast<JsPackage*>(data));
 }
 
-NativeValue* JsPackage::HasInstalled(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsPackage::HasInstalled(napi_env env, NativeCallbackInfo *info)
 {
     JsPackage* me = OHOS::AbilityRuntime::CheckParamsAndGetThis<JsPackage>(engine, info);
     return (me != nullptr) ? me->OnHasInstalled(*engine, *info) : nullptr;
 }
 
-void JsPackage::JsParseCheckPackageHasInstalledOptions(NativeEngine &engine, const NativeCallbackInfo &info,
+void JsPackage::JsParseCheckPackageHasInstalledOptions(napi_env env, const NativeCallbackInfo &info,
     std::shared_ptr<CheckPackageHasInstalledOptions> hasInstalledOptions)
 {
     if (hasInstalledOptions == nullptr) {
@@ -122,7 +122,7 @@ void JsPackage::JsParseCheckPackageHasInstalledOptions(NativeEngine &engine, con
     }
 
     NativeObject *object = AbilityRuntime::ConvertNativeValueTo<NativeObject>(param);
-    NativeValue *jsBundleName = object->GetProperty("bundleName");
+    napi_value jsBundleName = object->GetProperty("bundleName");
     if (jsBundleName->TypeOf() == NATIVE_STRING) {
         if (!AbilityRuntime::ConvertFromJsValue(engine, jsBundleName, hasInstalledOptions->bundleName)) {
             APP_LOGI("Convert the Js value error.");
@@ -133,7 +133,7 @@ void JsPackage::JsParseCheckPackageHasInstalledOptions(NativeEngine &engine, con
         hasInstalledOptions->isString = false;
     }
 
-    NativeValue *jsFunction = nullptr;
+    napi_value jsFunction = nullptr;
     jsFunction = object->GetProperty("success");
     if (jsFunction->IsCallable()) {
         hasInstalledOptions->jsSuccessRef.reset(engine.CreateReference(jsFunction, 1));
@@ -150,7 +150,7 @@ void JsPackage::JsParseCheckPackageHasInstalledOptions(NativeEngine &engine, con
     }
 }
 
-NativeValue* JsPackage::OnHasInstalled(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value JsPackage::OnHasInstalled(napi_env env, NativeCallbackInfo &info)
 {
     APP_LOGI("%{public}s called.", __func__);
     int32_t errCode = 0;
@@ -175,34 +175,34 @@ NativeValue* JsPackage::OnHasInstalled(NativeEngine &engine, NativeCallbackInfo 
     if (!asyncCallbackInfo->isString) {
         if (asyncCallbackInfo->jsFailRef) {
             std::string data = "value is not an available number";
-            NativeValue *args[] = {AbilityRuntime::CreateJsValue(engine, data),
+            napi_value args[] = {AbilityRuntime::CreateJsValue(engine, data),
                 AbilityRuntime::CreateJsValue(engine, INVALID_NUMBER)};
-            NativeValue *value = asyncCallbackInfo->jsFailRef->Get();
-            NativeValue *callback = asyncCallbackInfo->jsFailRef->Get();
+            napi_value value = asyncCallbackInfo->jsFailRef->Get();
+            napi_value callback = asyncCallbackInfo->jsFailRef->Get();
             engine.CallFunction(value, callback, args, ARGS_SIZE_TWO);
         }
     } else {
         if (asyncCallbackInfo->jsSuccessRef) {
-            NativeValue *objValue = engine.CreateObject();
+            napi_value objValue;
             NativeObject *object = AbilityRuntime::ConvertNativeValueTo<NativeObject>(objValue);
             object->SetProperty("result", AbilityRuntime::CreateJsValue(engine, asyncCallbackInfo->response.result));
 
-            NativeValue *args[] = {objValue};
-            NativeValue *value = asyncCallbackInfo->jsSuccessRef->Get();
-            NativeValue *callback = asyncCallbackInfo->jsSuccessRef->Get();
+            napi_value args[] = {objValue};
+            napi_value value = asyncCallbackInfo->jsSuccessRef->Get();
+            napi_value callback = asyncCallbackInfo->jsSuccessRef->Get();
             engine.CallFunction(value, callback, args, ARGS_SIZE_ONE);
         }
     }
     if (asyncCallbackInfo->jsCompleteRef) {
-        NativeValue *args[] = {engine.CreateUndefined()};
-        NativeValue *value = asyncCallbackInfo->jsCompleteRef->Get();
-        NativeValue *callback = asyncCallbackInfo->jsCompleteRef->Get();
+        napi_value args[] = {engine.CreateUndefined()};
+        napi_value value = asyncCallbackInfo->jsCompleteRef->Get();
+        napi_value callback = asyncCallbackInfo->jsCompleteRef->Get();
         engine.CallFunction(value, callback, args, ARGS_SIZE_ONE);
     }
     return engine.CreateUndefined();
 }
 
-NativeValue* JsPackageInit(NativeEngine *engine, NativeValue *exports)
+napi_value JsPackageInit(napi_env env, napi_value exports)
 {
     APP_LOGD("JsPackageInit is called");
     if (engine == nullptr || exports == nullptr) {
