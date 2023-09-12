@@ -74,8 +74,11 @@ struct AsyncAbilityInfosCallbackInfo : public AsyncWorkData {
     std::string message;
 };
 
-struct AsyncBundleInfoCallbackInfo : public AsyncWorkData {
-    explicit AsyncBundleInfoCallbackInfo(napi_env env) : AsyncWorkData(env) {}
+struct AsyncBundleInfoCallbackInfo {
+    napi_env env;
+    napi_async_work asyncWork;
+    napi_deferred deferred;
+    napi_ref callback = 0;
     std::string param;
     int32_t flags = 0;
     OHOS::AppExecFwk::BundleInfo bundleInfo;
@@ -176,8 +179,11 @@ struct AsyncFormInfosByAppCallbackInfo : public AsyncWorkData {
     bool ret = false;
 };
 
-struct AsyncLaunchWantForBundleCallbackInfo : public AsyncWorkData {
-    explicit AsyncLaunchWantForBundleCallbackInfo(napi_env env) : AsyncWorkData(env) {}
+struct AsyncLaunchWantForBundleCallbackInfo {
+    napi_env env;
+    napi_async_work asyncWork;
+    napi_deferred deferred;
+    napi_ref callback = 0;
     std::string bundleName;
     OHOS::AAFwk::Want want;
     bool ret = false;
@@ -212,8 +218,11 @@ struct AsyncHandleBundleContext : public AsyncWorkData {
     int32_t err = 0;
 };
 
-struct EnabledInfo : public AsyncWorkData {
-    explicit EnabledInfo(napi_env env) : AsyncWorkData(env) {}
+struct EnabledInfo {
+    napi_env env = nullptr;
+    napi_async_work asyncWork = nullptr;
+    napi_deferred deferred = nullptr;
+    napi_ref callbackRef = 0;
     std::string bundleName;
     OHOS::AppExecFwk::AbilityInfo abilityInfo;
     bool isEnable = false;
@@ -270,6 +279,11 @@ napi_value WrapVoidToJS(napi_env env);
 napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
+napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
+napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
+napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
+napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
+napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value GetAllFormsInfo(napi_env env, napi_callback_info info);
 napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info);
@@ -282,18 +296,18 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 
-NativeValue *CreateAbilityTypeObject(NativeEngine *engine);
-NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine);
-NativeValue *CreateDisplayOrientationObject(NativeEngine *engine);
-NativeValue *CreateLaunchModeObject(NativeEngine *engine);
-NativeValue *CreateColorModeObject(NativeEngine *engine);
-NativeValue *CreateGrantStatusObject(NativeEngine *engine);
-NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine);
-NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine);
-NativeValue *CreateShortcutExistenceObject(NativeEngine *engine);
-NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine);
-NativeValue *CreateInstallErrorCodeObject(NativeEngine *engine);
-NativeValue *CreateBundleFlagObject(NativeEngine *engine);
+napi_value CreateAbilityTypeObject(napi_env env);
+napi_value CreateAbilitySubTypeObject(napi_env env);
+napi_value CreateDisplayOrientationObject(napi_env env);
+napi_value CreateLaunchModeObject(napi_env env);
+napi_value CreateColorModeObject(napi_env env);
+napi_value CreateGrantStatusObject(napi_env env);
+napi_value CreateModuleRemoveFlagObject(napi_env env);
+napi_value CreateSignatureCompareResultObject(napi_env env);
+napi_value CreateShortcutExistenceObject(napi_env env);
+napi_value CreateQueryShortCutFlagObject(napi_env env);
+napi_value CreateInstallErrorCodeObject(napi_env env);
+napi_value CreateBundleFlagObject(napi_env env);
 class JsBundleMgr {
 public:
     JsBundleMgr() = default;
@@ -343,12 +357,7 @@ public:
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAbilityIcon(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
@@ -363,20 +372,13 @@ public:
 private:
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetNameForUid(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnSetAbilityEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnQueryAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info);
-    static int32_t InitGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
-        std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon);
     static int32_t InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel);
     NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
