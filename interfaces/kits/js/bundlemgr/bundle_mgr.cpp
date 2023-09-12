@@ -2736,122 +2736,135 @@ napi_value ClearBundleCache(napi_env env, napi_callback_info info)
     return promise;
 }
 
-NativeValue *CreateAbilityTypeObject(NativeEngine *engine)
+napi_value CreateAbilityTypeObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
+    
+    napi_value nUnknown = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::UNKNOWN), &nUnknown));
+    NAPI_CALL(env, napi_set_named_property(env, value, "UNKNOWN", nUnknown));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nPage = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::PAGE), &nPage));
+    NAPI_CALL(env, napi_set_named_property(env, value, "PAGE", nPage));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nService = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::SERVICE), &nService));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SERVICE", nService));
 
-    object->SetProperty("UNKNOWN", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::UNKNOWN)));
-    object->SetProperty("PAGE", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::PAGE)));
-    object->SetProperty("SERVICE", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::SERVICE)));
-    object->SetProperty("DATA", CreateJsValue(*engine, static_cast<int32_t>(AbilityType::DATA)));
+    napi_value nData = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(AbilityType::DATA), &nData));
+    NAPI_CALL(env, napi_set_named_property(env, value, "DATA", nData));
 
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateAbilitySubTypeObject(NativeEngine *engine)
+napi_value CreateAbilitySubTypeObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nUnspecified = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nUnspecified));
+    NAPI_CALL(env, napi_set_named_property(env, value, "UNSPECIFIED", nUnspecified));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nCa = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &nCa));
+    NAPI_CALL(env, napi_set_named_property(env, value, "CA", nCa));
 
-    object->SetProperty("UNSPECIFIED", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-    object->SetProperty("CA", CreateJsValue(*engine, NAPI_RETURN_ONE));
-
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateDisplayOrientationObject(NativeEngine *engine)
+napi_value CreateDisplayOrientationObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nUnspecified = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::UNSPECIFIED), &nUnspecified));
+    NAPI_CALL(env, napi_set_named_property(env, value, "UNSPECIFIED", nUnspecified));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nLandscape = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::LANDSCAPE), &nLandscape));
+    NAPI_CALL(env, napi_set_named_property(env, value, "LANDSCAPE", nLandscape));
 
-    object->SetProperty("UNSPECIFIED", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::UNSPECIFIED)));
-    object->SetProperty("LANDSCAPE", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::LANDSCAPE)));
-    object->SetProperty("PORTRAIT", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::PORTRAIT)));
-    object->SetProperty(
-        "FOLLOW_RECENT", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::FOLLOWRECENT)));
-    object->SetProperty(
-        "LANDSCAPE_INVERTED", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::LANDSCAPE_INVERTED)));
-    object->SetProperty(
-        "PORTRAIT_INVERTED", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::PORTRAIT_INVERTED)));
-    object->SetProperty(
-        "AUTO_ROTATION", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION)));
-    object->SetProperty(
-        "AUTO_ROTATION_LANDSCAPE", CreateJsValue(*engine,
-            static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_LANDSCAPE)));
-    object->SetProperty(
-        "AUTO_ROTATION_PORTRAIT", CreateJsValue(*engine,
-            static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_PORTRAIT)));
-    object->SetProperty(
-        "AUTO_ROTATION_RESTRICTED", CreateJsValue(*engine,
-            static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_RESTRICTED)));
-    object->SetProperty(
-        "AUTO_ROTATION_LANDSCAPE_RESTRICTED", CreateJsValue(*engine,
-            static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_LANDSCAPE_RESTRICTED)));
-    object->SetProperty(
-        "AUTO_ROTATION_PORTRAIT_RESTRICTED", CreateJsValue(*engine,
-            static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_PORTRAIT_RESTRICTED)));
-    object->SetProperty("LOCKED", CreateJsValue(*engine, static_cast<int32_t>(DisplayOrientation::LOCKED)));
-    return objValue;
+    napi_value nPortrait = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::PORTRAIT), &nPortrait));
+    NAPI_CALL(env, napi_set_named_property(env, value, "PORTRAIT", nPortrait));
+
+    napi_value nFollowRecent = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::FOLLOWRECENT), &nFollowRecent));
+    NAPI_CALL(env, napi_set_named_property(env, value, "FOLLOW_RECENT", nFollowRecent));
+
+    napi_value nLandscapeInverted = nullptr;
+    NAPI_CALL(env,
+        napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::LANDSCAPE_INVERTED), &nLandscapeInverted));
+    NAPI_CALL(env, napi_set_named_property(env, value, "LANDSCAPE_INVERTED", nLandscapeInverted));
+
+    napi_value nPortraitInverted = nullptr;
+    NAPI_CALL(env,
+        napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::PORTRAIT_INVERTED), &nPortraitInverted));
+    NAPI_CALL(env, napi_set_named_property(env, value, "PORTRAIT_INVERTED", nPortraitInverted));
+
+    napi_value nAutoRotation = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION), &nAutoRotation));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_ROTATION", nAutoRotation));
+
+    napi_value nAutoRotationLandscape = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_LANDSCAPE), &nAutoRotationLandscape));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_ROTATION_LANDSCAPE", nAutoRotationLandscape));
+
+    napi_value nAutoRotationPortrait = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_PORTRAIT), &nAutoRotationPortrait));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_ROTATION_PORTRAIT", nAutoRotationPortrait));
+
+    napi_value nAutoRotationRestricted = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_RESTRICTED), &nAutoRotationRestricted));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_ROTATION_RESTRICTED", nAutoRotationRestricted));
+
+    napi_value nAutoRotationLandscapeR = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_LANDSCAPE_RESTRICTED), &nAutoRotationLandscapeR));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_ROTATION_LANDSCAPE_RESTRICTED", nAutoRotationLandscapeR));
+
+    napi_value nAutoRotationPortraitR = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(DisplayOrientation::AUTO_ROTATION_PORTRAIT_RESTRICTED), &nAutoRotationPortraitR));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_ROTATION_PORTRAIT_RESTRICTED", nAutoRotationPortraitR));
+
+    napi_value nLocked = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(DisplayOrientation::LOCKED), &nLocked));
+    NAPI_CALL(env, napi_set_named_property(env, value, "LOCKED", nLocked));
+
+    return value;
 }
 
-NativeValue *CreateLaunchModeObject(NativeEngine *engine)
+napi_value CreateLaunchModeObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nSingleton = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(LaunchMode::SINGLETON), &nSingleton));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SINGLETON", nSingleton));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nStandard = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(LaunchMode::STANDARD), &nStandard));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STANDARD", nStandard));
 
-    object->SetProperty("SINGLETON", CreateJsValue(*engine, static_cast<int32_t>(LaunchMode::SINGLETON)));
-    object->SetProperty("STANDARD", CreateJsValue(*engine, static_cast<int32_t>(LaunchMode::STANDARD)));
-
-    return objValue;
+    return value;
 }
 
 void CreateFormTypeObject(napi_env env, napi_value value)
@@ -2864,287 +2877,337 @@ void CreateFormTypeObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "JS", nJs));
 }
 
-NativeValue *CreateColorModeObject(NativeEngine *engine)
+napi_value CreateColorModeObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nAutoMode = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_FAILED, &nAutoMode));
+    NAPI_CALL(env, napi_set_named_property(env, value, "AUTO_MODE", nAutoMode));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nDarkMode = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nDarkMode));
+    NAPI_CALL(env, napi_set_named_property(env, value, "DARK_MODE", nDarkMode));
 
-    object->SetProperty("AUTO_MODE", CreateJsValue(*engine, NAPI_RETURN_FAILED));
-    object->SetProperty("DARK_MODE", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-    object->SetProperty("LIGHT_MODE", CreateJsValue(*engine, NAPI_RETURN_ONE));
+    napi_value nLightMode = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &nLightMode));
+    NAPI_CALL(env, napi_set_named_property(env, value, "LIGHT_MODE", nLightMode));
 
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateGrantStatusObject(NativeEngine *engine)
+napi_value CreateGrantStatusObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nPermissionDenied = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_FAILED, &nPermissionDenied));
+    NAPI_CALL(env, napi_set_named_property(env, value, "PERMISSION_DENIED", nPermissionDenied));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nPermissionGranted = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nPermissionGranted));
+    NAPI_CALL(env, napi_set_named_property(env, value, "PERMISSION_GRANTED", nPermissionGranted));
 
-    object->SetProperty("PERMISSION_DENIED", CreateJsValue(*engine, NAPI_RETURN_FAILED));
-    object->SetProperty("PERMISSION_GRANTED", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateModuleRemoveFlagObject(NativeEngine *engine)
+napi_value CreateModuleRemoveFlagObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nNotUsedByForm = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nNotUsedByForm));
+    NAPI_CALL(env, napi_set_named_property(env, value, "FLAG_MODULE_NOT_USED_BY_FORM", nNotUsedByForm));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nUsedByForm = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &nUsedByForm));
+    NAPI_CALL(env, napi_set_named_property(env, value, "FLAG_MODULE_USED_BY_FORM", nUsedByForm));
 
-    object->SetProperty("FLAG_MODULE_NOT_USED_BY_FORM", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-    object->SetProperty("FLAG_MODULE_USED_BY_FORM", CreateJsValue(*engine, NAPI_RETURN_ONE));
-    object->SetProperty("FLAG_MODULE_NOT_USED_BY_SHORTCUT", CreateJsValue(*engine, NAPI_RETURN_TWO));
-    object->SetProperty("FLAG_MODULE_USED_BY_SHORTCUT", CreateJsValue(*engine, NAPI_RETURN_THREE));
+    napi_value nNotUsedByShortcut = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_TWO, &nNotUsedByShortcut));
+    NAPI_CALL(env, napi_set_named_property(env, value, "FLAG_MODULE_NOT_USED_BY_SHORTCUT", nNotUsedByShortcut));
 
-    return objValue;
+    napi_value nUsedByShortcut = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_THREE, &nUsedByShortcut));
+    NAPI_CALL(env, napi_set_named_property(env, value, "FLAG_MODULE_USED_BY_SHORTCUT", nUsedByShortcut));
+
+    return value;
 }
 
-NativeValue *CreateSignatureCompareResultObject(NativeEngine *engine)
+napi_value CreateSignatureCompareResultObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nMatched = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nMatched));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SIGNATURE_MATCHED", nMatched));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nNotMatched = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &nNotMatched));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SIGNATURE_NOT_MATCHED", nNotMatched));
 
-    object->SetProperty("SIGNATURE_MATCHED", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-    object->SetProperty("SIGNATURE_NOT_MATCHED", CreateJsValue(*engine, NAPI_RETURN_ONE));
-    object->SetProperty("SIGNATURE_UNKNOWN_BUNDLE", CreateJsValue(*engine, NAPI_RETURN_TWO));
+    napi_value nUnknownBundle = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_TWO, &nUnknownBundle));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SIGNATURE_UNKNOWN_BUNDLE", nUnknownBundle));
 
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateShortcutExistenceObject(NativeEngine *engine)
+napi_value CreateShortcutExistenceObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nExists = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nExists));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SHORTCUT_EXISTENCE_EXISTS", nExists));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nNotExists = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &nNotExists));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SHORTCUT_EXISTENCE_NOT_EXISTS", nNotExists));
 
-    object->SetProperty("SHORTCUT_EXISTENCE_EXISTS", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-    object->SetProperty("SHORTCUT_EXISTENCE_NOT_EXISTS", CreateJsValue(*engine, NAPI_RETURN_ONE));
-    object->SetProperty("SHORTCUT_EXISTENCE_UNKNOW", CreateJsValue(*engine, NAPI_RETURN_TWO));
+    napi_value nUnknown = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_TWO, &nUnknown));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SHORTCUT_EXISTENCE_UNKNOW", nUnknown));
 
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateQueryShortCutFlagObject(NativeEngine *engine)
+napi_value CreateQueryShortCutFlagObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nShortcutHome = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ZERO, &nShortcutHome));
+    NAPI_CALL(env, napi_set_named_property(env, value, "QUERY_SHORTCUT_HOME", nShortcutHome));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
-
-    object->SetProperty("QUERY_SHORTCUT_HOME", CreateJsValue(*engine, NAPI_RETURN_ZERO));
-
-    return objValue;
+    return value;
 }
 
-NativeValue *CreateBundleFlagObject(NativeEngine *engine)
+napi_value CreateBundleFlagObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nAllApplictionInfo = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(ApplicationFlag::GET_ALL_APPLICATION_INFO), &nAllApplictionInfo));
+    NAPI_CALL(env, napi_set_named_property(env, value, "GET_ALL_APPLICATION_INFO", nAllApplictionInfo));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nBundleDefault = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT), &nBundleDefault));
+    NAPI_CALL(env, napi_set_named_property(env, value, "GET_BUNDLE_DEFAULT", nBundleDefault));
 
-    object->SetProperty(
-        "GET_ALL_APPLICATION_INFO", CreateJsValue(*engine,
-            static_cast<int32_t>(ApplicationFlag::GET_ALL_APPLICATION_INFO)));
-    object->SetProperty(
-        "GET_BUNDLE_DEFAULT", CreateJsValue(*engine, static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT)));
-    object->SetProperty(
-        "GET_BUNDLE_WITH_ABILITIES", CreateJsValue(*engine,
-            static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_ABILITIES)));
-    object->SetProperty(
-        "GET_BUNDLE_WITH_REQUESTED_PERMISSION", CreateJsValue(*engine,
-            static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION)));
-    object->SetProperty(
-        "GET_ABILITY_INFO_WITH_PERMISSION", CreateJsValue(*engine,
-            static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_PERMISSION)));
-    object->SetProperty(
-        "GET_ABILITY_INFO_WITH_APPLICATION", CreateJsValue(*engine,
-            static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION)));
-    object->SetProperty(
-        "GET_ABILITY_INFO_SYSTEMAPP_ONLY", CreateJsValue(*engine,
-            static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_SYSTEMAPP_ONLY)));
-    object->SetProperty(
-        "GET_ABILITY_INFO_WITH_METADATA", CreateJsValue(*engine,
-            static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA)));
-    object->SetProperty(
-        "GET_BUNDLE_WITH_HASH_VALUE", CreateJsValue(*engine,
-            static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_HASH_VALUE)));
-    object->SetProperty(
-        "GET_ABILITY_INFO_WITH_DISABLE", CreateJsValue(*engine,
-            static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE)));
-    object->SetProperty(
-        "GET_APPLICATION_INFO_WITH_PERMISSION", CreateJsValue(*engine,
-            static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)));
-    object->SetProperty(
-        "GET_APPLICATION_INFO_WITH_METADATA", CreateJsValue(*engine,
-            static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA)));
-    object->SetProperty(
-        "GET_APPLICATION_INFO_WITH_DISABLE", CreateJsValue(*engine,
-            static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE)));
-    object->SetProperty(
-        "GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT", CreateJsValue(*engine,
-            static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT)));
+    napi_value nBundleWithAbilities = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_ABILITIES), &nBundleWithAbilities));
+    NAPI_CALL(env, napi_set_named_property(env, value, "GET_BUNDLE_WITH_ABILITIES", nBundleWithAbilities));
 
-    return objValue;
+    napi_value nBundleWithRequestedPermission = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION), &nBundleWithRequestedPermission));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_BUNDLE_WITH_REQUESTED_PERMISSION", nBundleWithRequestedPermission));
+
+    napi_value nAbilityInfoWithPermission = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_PERMISSION), &nAbilityInfoWithPermission));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_ABILITY_INFO_WITH_PERMISSION", nAbilityInfoWithPermission));
+
+    napi_value nAbilityInfoWithApplication = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION), &nAbilityInfoWithApplication));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_ABILITY_INFO_WITH_APPLICATION", nAbilityInfoWithApplication));
+
+    napi_value nAbilityInfoSystemAppOnly = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_SYSTEMAPP_ONLY), &nAbilityInfoSystemAppOnly));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_ABILITY_INFO_SYSTEMAPP_ONLY", nAbilityInfoSystemAppOnly));
+
+    napi_value nAbilityInfoWithMetaData = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA), &nAbilityInfoWithMetaData));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_ABILITY_INFO_WITH_METADATA", nAbilityInfoWithMetaData));
+    
+    napi_value nBundleWithHashValue = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(BundleFlag::GET_BUNDLE_WITH_HASH_VALUE), &nBundleWithHashValue));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_BUNDLE_WITH_HASH_VALUE", nBundleWithHashValue));
+
+    napi_value nAbilityInfoWithDisable = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(AbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE), &nAbilityInfoWithDisable));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_ABILITY_INFO_WITH_DISABLE", nAbilityInfoWithDisable));
+
+    napi_value nAppInfoWithPermission = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION), &nAppInfoWithPermission));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_APPLICATION_INFO_WITH_PERMISSION", nAppInfoWithPermission));
+    
+    napi_value nAppInfoWithMetaData = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA), &nAppInfoWithMetaData));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_APPLICATION_INFO_WITH_METADATA", nAppInfoWithMetaData));
+
+    napi_value nAppInfoWithDisable = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), &nAppInfoWithDisable));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_APPLICATION_INFO_WITH_DISABLE", nAppInfoWithDisable));
+    
+    napi_value nAppInfoWithCertificate = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(ApplicationFlag::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT),
+        &nAppInfoWithCertificate));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT", nAppInfoWithCertificate));
+    
+    return value;
 }
 
-NativeValue *CreateInstallErrorCodeObject(NativeEngine *engine)
+napi_value CreateInstallErrorCodeObject(napi_env env)
 {
     APP_LOGD("enter");
 
-    if (engine == nullptr) {
-        APP_LOGE("Invalid input parameters");
-        return nullptr;
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    NativeValue *objValue = engine->CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value nSuccess = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::SUCCESS), &nSuccess));
+    NAPI_CALL(env, napi_set_named_property(env, value, "SUCCESS", nSuccess));
 
-    if (object == nullptr) {
-        APP_LOGE("Failed to get object");
-        return nullptr;
-    }
+    napi_value nInFail = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE), &nInFail));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_INSTALL_FAILURE", nInFail));
 
-    object->SetProperty("SUCCESS", CreateJsValue(*engine, static_cast<int32_t>(InstallErrorCode::SUCCESS)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_ABORTED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_ABORTED)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_INVALID", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_CONFLICT", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_STORAGE", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_STORAGE)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_INCOMPATIBLE", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE)));
-    object->SetProperty(
-        "STATUS_UNINSTALL_FAILURE", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE)));
-    object->SetProperty(
-        "STATUS_UNINSTALL_FAILURE_BLOCKED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_BLOCKED)));
-    object->SetProperty(
-        "STATUS_UNINSTALL_FAILURE_ABORTED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_ABORTED)));
-    object->SetProperty(
-        "STATUS_UNINSTALL_FAILURE_CONFLICT", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_CONFLICT)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_DOWNLOAD_TIMEOUT", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_DOWNLOAD_TIMEOUT)));
-    object->SetProperty(
-        "STATUS_INSTALL_FAILURE_DOWNLOAD_FAILED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_DOWNLOAD_FAILED)));
-    object->SetProperty(
-        "STATUS_ABILITY_NOT_FOUND", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_ABILITY_NOT_FOUND)));
-    object->SetProperty(
-        "STATUS_BMS_SERVICE_ERROR", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR)));
-    object->SetProperty(
-        "STATUS_GRANT_REQUEST_PERMISSIONS_FAILED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED)));
-    object->SetProperty(
-        "STATUS_INSTALL_PERMISSION_DENIED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_PERMISSION_DENIED)));
-    object->SetProperty(
-        "STATUS_UNINSTALL_PERMISSION_DENIED", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_PERMISSION_DENIED)));
-    object->SetProperty(
-        "STATUS_FAILED_NO_SPACE_LEFT", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT)));
-    object->SetProperty(
-        "STATUS_RECOVER_FAILURE_INVALID", CreateJsValue(*engine,
-            static_cast<int32_t>(InstallErrorCode::STATUS_RECOVER_FAILURE_INVALID)));
+    napi_value nInFailAborted = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_ABORTED), &nInFailAborted));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_INSTALL_FAILURE_ABORTED", nInFailAborted));
 
-    return objValue;
+    napi_value nInFailInvalid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID), &nInFailInvalid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_INSTALL_FAILURE_INVALID", nInFailInvalid));
+
+    napi_value nInFailConflict = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT), &nInFailConflict));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_INSTALL_FAILURE_CONFLICT", nInFailConflict));
+
+    napi_value nInFailStorage = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_STORAGE), &nInFailStorage));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_INSTALL_FAILURE_STORAGE", nInFailStorage));
+
+    napi_value nInFailIncompatible = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE), &nInFailIncompatible));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_INSTALL_FAILURE_INCOMPATIBLE", nInFailIncompatible));
+
+    napi_value nUninFail = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE), &nUninFail));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_UNINSTALL_FAILURE", nUninFail));
+
+    napi_value nUninFailBlocked = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_BLOCKED), &nUninFailBlocked));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_UNINSTALL_FAILURE_BLOCKED", nUninFailBlocked));
+
+    napi_value nUninFailAborted = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_ABORTED), &nUninFailAborted));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_UNINSTALL_FAILURE_ABORTED", nUninFailAborted));
+
+    napi_value nUninFailConflict = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_CONFLICT), &nUninFailConflict));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_UNINSTALL_FAILURE_CONFLICT", nUninFailConflict));
+
+    napi_value nInFailDownloadTimeout = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_DOWNLOAD_TIMEOUT), &nInFailDownloadTimeout));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_INSTALL_FAILURE_DOWNLOAD_TIMEOUT", nInFailDownloadTimeout));
+
+    napi_value nInFailDownloadFailed = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_DOWNLOAD_FAILED), &nInFailDownloadFailed));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_INSTALL_FAILURE_DOWNLOAD_FAILED", nInFailDownloadFailed));
+
+    napi_value nAbilityNotFound = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_ABILITY_NOT_FOUND), &nAbilityNotFound));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_ABILITY_NOT_FOUND", nAbilityNotFound));
+
+    napi_value nBmsServiceError = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR), &nBmsServiceError));
+    NAPI_CALL(env, napi_set_named_property(env, value, "STATUS_BMS_SERVICE_ERROR", nBmsServiceError));
+
+    napi_value nGrantPermissionsFailed = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED), &nGrantPermissionsFailed));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_GRANT_REQUEST_PERMISSIONS_FAILED", nGrantPermissionsFailed));
+
+    napi_value nInstallPermissionDenied = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_PERMISSION_DENIED), &nInstallPermissionDenied));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_INSTALL_PERMISSION_DENIED", nInstallPermissionDenied));
+
+    napi_value nUninstallPermissionDenied = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_PERMISSION_DENIED), &nUninstallPermissionDenied));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_UNINSTALL_PERMISSION_DENIED", nUninstallPermissionDenied));
+    
+    napi_value nFailedNoSpaceLeft = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT), &nFailedNoSpaceLeft));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_FAILED_NO_SPACE_LEFT", nFailedNoSpaceLeft));
+    
+    napi_value nRecoverFailureInvalid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env,
+        static_cast<int32_t>(InstallErrorCode::STATUS_RECOVER_FAILURE_INVALID), &nRecoverFailureInvalid));
+    NAPI_CALL(env, napi_set_named_property(env, value,
+        "STATUS_RECOVER_FAILURE_INVALID", nRecoverFailureInvalid));
+    
+    return value;
 }
 
 static bool InnerGetApplicationInfo(
@@ -3754,7 +3817,7 @@ bool JsBundleMgr::UnwarpUserIdFiveParams(NativeEngine &engine, NativeCallbackInf
 }
 
 static bool InnerGetBundleInfo(
-    const std::string &bundleName, int32_t flags, BundleOptions bundleOptions, BundleInfo &bundleInfo)
+    napi_env env, const std::string &bundleName, int32_t flags, BundleOptions bundleOptions, BundleInfo &bundleInfo)
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
@@ -4168,22 +4231,10 @@ NativeValue* JsBundleMgr::IsApplicationEnabled(NativeEngine *engine, NativeCallb
     return (me != nullptr) ? me->OnIsApplicationEnabled(*engine, *info) : nullptr;
 }
 
-NativeValue* JsBundleMgr::GetBundleInfo(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetBundleInfo(*engine, *info) : nullptr;
-}
-
 NativeValue* JsBundleMgr::GetAbilityIcon(NativeEngine *engine, NativeCallbackInfo *info)
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
     return (me != nullptr) ? me->OnGetAbilityIcon(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetNameForUid(*engine, *info) : nullptr;
 }
 
 NativeValue* JsBundleMgr::GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info)
@@ -4479,65 +4530,101 @@ NativeValue* JsBundleMgr::OnIsApplicationEnabled(NativeEngine &engine, NativeCal
     return result;
 }
 
-NativeValue* JsBundleMgr::OnGetBundleInfo(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value GetBundleInfo(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    if (info.argc > ARGS_SIZE_FOUR || info.argc < ARGS_SIZE_TWO) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = PARAM_TYPE_ERROR;
+    APP_LOGD("NAPI GetBundleInfo called");
+    size_t argc = ARGS_SIZE_FOUR;
+    napi_value argv[ARGS_SIZE_FOUR] = {nullptr};
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfoCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return nullptr;
     }
-
-    if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
-        APP_LOGE("input params is not string!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-    std::string bundleName("");
-    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
-        APP_LOGE("conversion failed!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-
-    if (info.argv[PARAM1]->TypeOf() != NATIVE_NUMBER) {
-        APP_LOGE("input params is not number!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-    int32_t bundleFlags = 0;
-    if (!ConvertFromJsValue(engine, info.argv[PARAM1], bundleFlags)) {
-        APP_LOGE("conversion failed!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-
-    BundleOptions options;
-    bool unwarpBundleOptionsParamsResult = true;
-    bool flagCall = UnwarpBundleOptionsParams(engine, info, options, unwarpBundleOptionsParamsResult);
-    if (!unwarpBundleOptionsParamsResult) {
-        APP_LOGE("UnwarpBundleOptionsParams failed!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-    auto complete = [obj = this, bundleName, bundleFlags, options, errCode](
-                        NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            std::string getBundleInfoErrData = "type mismatch";
-            task.RejectWithCustomize(engine, CreateJsValue(engine, errCode),
-                CreateJsValue(engine, getBundleInfoErrData));
-            return;
+    std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->param, argv[i]);
+        } else if ((i == PARAM1) && valueType == napi_number) {
+            ParseInt(env, asyncCallbackInfo->flags, argv[i]);
+        } else if ((i == PARAM2) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else if ((i == PARAM2) && (valueType == napi_object)) {
+            bool ret = ParseBundleOptions(env, asyncCallbackInfo->bundleOptions, argv[i]);
+            if (!ret) {
+                asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+            }
+        } else if ((i == PARAM3) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else {
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+            asyncCallbackInfo->message = "type mismatch";
         }
-        BundleInfo bundleInfo;
-        std::string name(bundleName);
-        auto ret = InnerGetBundleInfo(name, bundleFlags, options, bundleInfo);
-        if (!ret) {
-            task.RejectWithCustomize(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
-            return;
-        }
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateBundleInfo(engine, bundleInfo));
-    };
+    }
 
-    NativeValue *result = nullptr;
-    auto callback = flagCall ? ((info.argc == ARGS_SIZE_THREE) ? info.argv[PARAM2] : info.argv[PARAM3]) : nullptr;
-    AsyncTask::Schedule("JsBundleMgr::OnGetBundleInfo",
-        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
-    return result;
+    napi_value promise = nullptr;
+    if (asyncCallbackInfo->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env,  &promise));
+    }
+
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "GetBundleInfo", NAPI_AUTO_LENGTH, &resource));
+
+    NAPI_CALL(env, napi_create_async_work(
+        env, nullptr, resource,
+        [](napi_env env, void* data) {
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
+            if (!asyncCallbackInfo->err) {
+                asyncCallbackInfo->ret = InnerGetBundleInfo(asyncCallbackInfo->env, asyncCallbackInfo->param,
+                    asyncCallbackInfo->flags, asyncCallbackInfo->bundleOptions, asyncCallbackInfo->bundleInfo);
+            }
+        },
+        [](napi_env env, napi_status status, void* data) {
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
+            std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+            napi_value result[2] = { 0 };
+            if (asyncCallbackInfo->err) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+                    &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+                    NAPI_AUTO_LENGTH, &result[1]));
+            } else {
+                if (asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
+                    ConvertBundleInfo(env, result[1], asyncCallbackInfo->bundleInfo);
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+                }
+            }
+            if (asyncCallbackInfo->deferred) {
+                if (asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+                }
+            } else {
+                napi_value callback = nullptr;
+                napi_value placeHolder = nullptr;
+                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                    sizeof(result) / sizeof(result[0]), result, &placeHolder));
+            }
+        },
+        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    callbackPtr.release();
+    return promise;
 }
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
@@ -4657,41 +4744,86 @@ NativeValue* JsBundleMgr::OnGetAbilityIcon(NativeEngine &engine, NativeCallbackI
 }
 #endif
 
-NativeValue* JsBundleMgr::OnGetNameForUid(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value GetNameForUid(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    if (info.argc < ARGS_SIZE_ONE || info.argc > ARGS_SIZE_TWO) {
-        APP_LOGE("wrong number of arguments.");
-        return engine.CreateUndefined();
+    size_t requireArgc = ARGS_SIZE_ONE;
+    size_t argc = ARGS_SIZE_TWO;
+    napi_value argv[ARGS_SIZE_TWO] = { 0 };
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
+    AsyncGetNameByUidInfo *asyncCallbackInfo = new (std::nothrow) AsyncGetNameByUidInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
     }
+    std::unique_ptr<AsyncGetNameByUidInfo> callbackPtr {asyncCallbackInfo};
 
-    if (info.argv[PARAM0]->TypeOf() != NATIVE_NUMBER) {
-        errCode = INVALID_PARAM;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[i], &valueType);
+        if ((i == 0) && (valueType == napi_number)) {
+            ParseInt(env, asyncCallbackInfo->uid, argv[i]);
+        } else if ((i == 1) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->err = INVALID_PARAM;
+        }
     }
+    napi_value promise = nullptr;
 
-    int32_t uid = 0;
-    ConvertFromJsValue(engine, info.argv[PARAM0], uid);
-
-    auto complete = [obj = this, uid, errCode](NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            std::string errMessage = "type mismatch";
-            task.RejectWithCustomize(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, errMessage));
-            return;
-        }
-        std::string bundleName("");
-        auto ret = InnerGetNameForUid(uid, bundleName);
-        if (!ret) {
-            task.RejectWithCustomize(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
-            return;
-        }
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), CreateJsValue(engine, bundleName));
-    };
-    auto lastParam = (info.argc == ARGS_SIZE_TWO) ? info.argv[PARAM1] : nullptr;
-    NativeValue *result = nullptr;
-    AsyncTask::Schedule("JsBundleMgr::OnGetNameForUid",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
+    if (asyncCallbackInfo->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env, &promise));
+    }
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "JSGetNameForUid", NAPI_AUTO_LENGTH, &resource));
+    NAPI_CALL(env, napi_create_async_work(
+        env, nullptr, resource,
+        [](napi_env env, void* data) {
+            AsyncGetNameByUidInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncGetNameByUidInfo*>(data);
+            if (!asyncCallbackInfo->err) {
+                asyncCallbackInfo->ret = InnerGetNameForUid(asyncCallbackInfo->uid, asyncCallbackInfo->bundleName);
+            }
+        },
+        [](napi_env env, napi_status status, void* data) {
+            AsyncGetNameByUidInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncGetNameByUidInfo*>(data);
+            std::unique_ptr<AsyncGetNameByUidInfo> callbackPtr {asyncCallbackInfo};
+            napi_value result[ARGS_SIZE_TWO] = { 0 };
+            // set error code
+            if (asyncCallbackInfo->err) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[PARAM0]));
+            } else {
+                if (!asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, OPERATION_FAILED, &result[PARAM0]));
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->bundleName.c_str(),
+                        NAPI_AUTO_LENGTH, &result[PARAM1]));
+                }
+            }
+            // implement callback or promise
+            if (asyncCallbackInfo->deferred) {
+                if (!asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[PARAM0]));
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[PARAM1]));
+                }
+            } else {
+                napi_value callback = nullptr;
+                napi_value placeHolder = nullptr;
+                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                    sizeof(result) / sizeof(result[PARAM0]), result, &placeHolder));
+            }
+        },
+        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    callbackPtr.release();
+    return promise;
 }
 
 int32_t JsBundleMgr::InitGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
