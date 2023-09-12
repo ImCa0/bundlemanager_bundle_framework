@@ -520,7 +520,7 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
 
 ErrCode BundleMgrClientImpl::Connect()
 {
-    APP_LOGI("connect begin");
+    APP_LOGD("connect begin");
     std::lock_guard<std::mutex> lock(mutex_);
     if (bundleMgr_ == nullptr) {
         sptr<ISystemAbilityManager> systemAbilityManager =
@@ -553,7 +553,7 @@ ErrCode BundleMgrClientImpl::Connect()
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
     }
-    APP_LOGI("connect end");
+    APP_LOGD("connect end");
     return ERR_OK;
 }
 
