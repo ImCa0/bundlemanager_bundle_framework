@@ -287,6 +287,9 @@ constexpr const char* SECURITY_SIGNATURE_FILE_PATH = "security_signature_files";
 
 // system param
 const std::string ALLOW_ENTERPRISE_BUNDLE = "const.bms.allowenterprisebundle";
+
+// sa id
+constexpr int32_t DOWNLOAD_SERVICE_SA_ID = 3706;
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS
