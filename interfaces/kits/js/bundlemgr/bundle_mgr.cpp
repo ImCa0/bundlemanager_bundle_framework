@@ -1063,6 +1063,43 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "window", nWindow));
 }
 
+static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &want)
+{
+    ElementName elementName = want.GetElement();
+    napi_value nbundleName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetBundleName().c_str(), NAPI_AUTO_LENGTH, &nbundleName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "bundleName", nbundleName));
+
+    napi_value ndeviceId;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetDeviceID().c_str(), NAPI_AUTO_LENGTH, &ndeviceId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "deviceId", ndeviceId));
+
+    napi_value nabilityName;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, elementName.GetAbilityName().c_str(), NAPI_AUTO_LENGTH, &nabilityName));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "abilityName", nabilityName));
+
+    napi_value naction;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, want.GetAction().c_str(), NAPI_AUTO_LENGTH, &naction));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "action", naction));
+
+    auto entities = want.GetEntities();
+    napi_value nGetEntities;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nGetEntities));
+    if (entities.size() > 0) {
+        size_t index = 0;
+        for (const auto &item:entities) {
+            napi_value objEntities;
+            NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, item.c_str(), NAPI_AUTO_LENGTH, &objEntities));
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nGetEntities, index, objEntities));
+            index++;
+        }
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWantInfo, "entities", nGetEntities));
+    }
+}
+
 static std::string GetStringFromNAPI(napi_env env, napi_value value)
 {
     napi_valuetype valueType = napi_undefined;
@@ -3169,37 +3206,6 @@ static bool InnerGetApplicationInfos(
     return iBundleMgr->GetApplicationInfos(flags, userId, appInfos);
 }
 
-static bool InnerGetLaunchWantForBundle(const std::string &bundleName, Want &want)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    }
-
-    ErrCode ret = iBundleMgr->GetLaunchWantForBundle(bundleName, want);
-    if (ret != ERR_OK) {
-        APP_LOGE("launchWantForBundle is not find");
-        return false;
-    }
-
-    return true;
-}
-
-static bool InnerGetArchiveInfo(const std::string &hapFilePath, const int32_t flags, BundleInfo &bundleInfo)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    };
-    bool ret = iBundleMgr->GetBundleArchiveInfo(hapFilePath, flags, bundleInfo);
-    if (!ret) {
-        APP_LOGE("ArchiveInfo not found");
-    }
-    return ret;
-}
-
 NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos)
 {
     APP_LOGD("CreateModuleInfos is called.");
@@ -4143,19 +4149,6 @@ NativeValue* JsBundleMgr::GetApplicationInfo(NativeEngine *engine, NativeCallbac
     return (me != nullptr) ? me->OnGetApplicationInfo(*engine, *info) : nullptr;
 }
 
-
-NativeValue* JsBundleMgr::GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetBundleArchiveInfo(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetLaunchWantForBundle(*engine, *info) : nullptr;
-}
-
 NativeValue* JsBundleMgr::IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info)
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
@@ -4325,86 +4318,216 @@ NativeValue* JsBundleMgr::OnGetApplicationInfo(NativeEngine &engine, NativeCallb
     return result;
 }
 
-NativeValue* JsBundleMgr::OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info)
+static bool InnerGetArchiveInfo(
+    napi_env env, const std::string &hapFilePath, const int32_t flags, BundleInfo &bundleInfo)
 {
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_TWO) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-
-    std::string hapFilePath("");
-    if (!ConvertFromJsValue(engine, info.argv[PARAM0], hapFilePath)) {
-        APP_LOGE("conversion failed!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-
-    int32_t bundlePackFlag = 0;
-    if (!ConvertFromJsValue(engine, info.argv[PARAM1], bundlePackFlag)) {
-        APP_LOGE("conversion failed!");
-        errCode = PARAM_TYPE_ERROR;
-    }
-
-    auto complete = [obj = this, hapFilePath, bundlePackFlag, errCode](
-                        NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
-            return;
-        }
-        BundleInfo bundleInfo;
-        std::string path(hapFilePath);
-        auto ret = InnerGetArchiveInfo(path, bundlePackFlag, bundleInfo);
-        if (!ret) {
-            task.Reject(engine, CreateJsError(engine, 1, "GetBundleArchiveInfo falied"));
-            return;
-        }
-        task.Resolve(engine, obj->CreateBundleInfo(engine, bundleInfo));
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
     };
-
-    NativeValue *result = nullptr;
-    auto callback = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[PARAM2];
-    AsyncTask::Schedule("JsBundleMgr::OnGetBundleArchiveInfo",
-        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
-    return result;
+    bool ret = iBundleMgr->GetBundleArchiveInfo(hapFilePath, flags, bundleInfo);
+    if (!ret) {
+        APP_LOGD("ArchiveInfo not found");
+    }
+    return ret;
 }
 
-NativeValue* JsBundleMgr::OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info)
+/**
+ * Promise and async callback
+ */
+napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    if (info.argc > ARGS_SIZE_TWO || info.argc < ARGS_SIZE_ONE) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = PARAM_TYPE_ERROR;
+    APP_LOGD("NAPI GetBundleArchiveInfo called");
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = {nullptr};
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGD("argc = [%{public}zu]", argc);
+    AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfoCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return nullptr;
+    }
+    std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[i], &valueType);
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->param, argv[i]);
+        } else if ((i == PARAM1) && (valueType == napi_number)) {
+            ParseInt(env, asyncCallbackInfo->flags, argv[i]);
+        } else if ((i == PARAM2) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            break;
+        } else {
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+            asyncCallbackInfo->message = "type mismatch";
+        }
     }
 
-    std::string bundleName("");
-    if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
-        APP_LOGE("conversion failed!");
-        errCode = PARAM_TYPE_ERROR;
+    napi_value promise = nullptr;
+    if (asyncCallbackInfo->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env,  &promise));
     }
 
-    auto complete = [obj = this, bundleName, errCode](
-                        NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (errCode != ERR_OK) {
-            task.Reject(engine, CreateJsError(engine, errCode, "type mismatch"));
-            return;
-        }
-        Want want;
-        std::string name(bundleName);
-        auto ret = InnerGetLaunchWantForBundle(name, want);
-        if (!ret) {
-            task.Reject(engine, CreateJsError(engine, 1, "getLaunchWantForBundle failed"));
-            return;
-        }
-        task.Resolve(engine, obj->CreateWant(engine, want));
-    };
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "GetBundleArchiveInfo", NAPI_AUTO_LENGTH, &resource));
 
-    NativeValue *result = nullptr;
-    auto callback = (info.argc == ARGS_SIZE_ONE) ? nullptr : info.argv[PARAM1];
-    AsyncTask::Schedule("JsBundleMgr::OnGetLaunchWantForBundle",
-        engine, CreateAsyncTaskWithLastParam(engine, callback, nullptr, std::move(complete), &result));
-    return result;
+    NAPI_CALL(env, napi_create_async_work(
+        env, nullptr, resource,
+        [](napi_env env, void* data) {
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
+            if (!asyncCallbackInfo->err) {
+                asyncCallbackInfo->ret = InnerGetArchiveInfo(env, asyncCallbackInfo->param,
+                    asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfo);
+            }
+        },
+        [](napi_env env, napi_status status, void* data) {
+            AsyncBundleInfoCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
+            std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+            napi_value result[2] = { 0 };
+            if (asyncCallbackInfo->err) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+                    &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+                    NAPI_AUTO_LENGTH, &result[1]));
+            } else {
+                if (asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
+                    ConvertBundleInfo(env, result[1], asyncCallbackInfo->bundleInfo);
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+                }
+            }
+            if (asyncCallbackInfo->deferred) {
+              if (asyncCallbackInfo->ret) {
+                  NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+              } else {
+                  NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+              }
+            } else {
+                napi_value callback = nullptr;
+                napi_value placeHolder = nullptr;
+                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                    sizeof(result) / sizeof(result[0]), result, &placeHolder));
+            }
+        },
+        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    callbackPtr.release();
+    return promise;
+}
+
+static bool InnerGetLaunchWantForBundle(
+    napi_env env, const std::string &bundleName, Want &want)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
+    }
+
+    ErrCode ret = iBundleMgr->GetLaunchWantForBundle(bundleName, want);
+    if (ret != ERR_OK) {
+        APP_LOGE("-----launchWantForBundle is not find-----");
+        return false;
+    }
+
+    return true;
+}
+napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
+{
+    size_t argc = 2;
+    napi_value argv[PARAM2] = {nullptr};
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    APP_LOGI("ARGCSIZE is =%{public}zu.", argc);
+    std::string bundleName;
+    AsyncLaunchWantForBundleCallbackInfo *asyncCallbackInfo =
+        new (std::nothrow) AsyncLaunchWantForBundleCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
+    std::unique_ptr<AsyncLaunchWantForBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, argv[i], &valueType);
+        if ((i == 0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
+        } else if ((i == 1) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+        }
+    }
+    napi_value promise = nullptr;
+    if (asyncCallbackInfo->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env,  &promise));
+    }
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, "JSGetLaunchWantForBundle", NAPI_AUTO_LENGTH, &resource));
+
+    NAPI_CALL(env, napi_create_async_work(
+        env, nullptr, resource,
+        [](napi_env env, void *data) {
+            AsyncLaunchWantForBundleCallbackInfo *asyncCallbackInfo =
+                reinterpret_cast<AsyncLaunchWantForBundleCallbackInfo *>(data);
+            if (!asyncCallbackInfo->err) {
+                asyncCallbackInfo->ret =
+                    InnerGetLaunchWantForBundle(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->want);
+            }
+        },
+        [](napi_env env, napi_status status, void* data) {
+            AsyncLaunchWantForBundleCallbackInfo* asyncCallbackInfo =
+                reinterpret_cast<AsyncLaunchWantForBundleCallbackInfo*>(data);
+            std::unique_ptr<AsyncLaunchWantForBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
+            napi_value result[2] = { 0 };
+            if (asyncCallbackInfo->err) {
+                NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+                    &result[0]));
+                NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "type mismatch", NAPI_AUTO_LENGTH, &result[1]));
+            } else {
+                if (asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
+                    ConvertWantInfo(env, result[1], asyncCallbackInfo->want);
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 1, &result[0]));
+                    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, "getLaunchWantForBundle failed",
+                        NAPI_AUTO_LENGTH, &result[1]));
+                    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+                }
+            }
+            if (asyncCallbackInfo->deferred) {
+                if (asyncCallbackInfo->ret) {
+                    NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+                } else {
+                    NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+                }
+            } else {
+                napi_value callback = nullptr;
+                napi_value placeHolder = nullptr;
+                NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+                NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+                    sizeof(result) / sizeof(result[0]), result, &placeHolder));
+            }
+        },
+        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    callbackPtr.release();
+    return promise;
 }
 
 NativeValue* JsBundleMgr::OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info)
