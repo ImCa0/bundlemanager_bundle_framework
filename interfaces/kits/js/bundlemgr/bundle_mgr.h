@@ -341,8 +341,8 @@ public:
         bool getCache = false;
     };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    //static napi_value GetAllApplicationInfo(napi_env env, napi_callback_info info);
+    //static napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
     static NativeValue* GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
@@ -360,9 +360,9 @@ public:
     static NativeValue* GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
-private:
-    NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
+
+    //NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
+    //napi_value OnGetApplicationInfo(napi_env env, napi_callback_info info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
