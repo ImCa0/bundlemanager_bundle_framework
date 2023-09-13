@@ -1,0 +1,35 @@
+{
+  "module": {
+    "abilities": [
+      {
+        "name": "ApplicationAbility",
+        "srcEntry": "./ets/applicationability/ApplicationAbility.ts",
+        "description": "$string:ApplicationAbility_desc",
+        "icon": "$media:icon",
+        "label": "$string:ApplicationAbility_label",
+        "startWindowIcon": "$media:icon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true
+      }
+    ],
+    "deliveryWithInstall": true,
+    "dependencies": [
+      {
+        "moduleName": "entry_C",
+        "bundleName": "com.example.dependenciestest"
+      }
+    ],
+    "description": "$string:ApplicationAbility_desc",
+    "deviceTypes": [
+      "tablet",
+      "default"
+    ],
+    "installationFree": false,
+    "mainElement": "MainAbility",
+    "name": "application",
+    "pages": "$profile:main_pages",
+    "srcEntry": "./ets/applicationability/ApplicationAbility.ts",
+    "type": "feature",
+    "virtualMachine": "ark"
+  }
+}
