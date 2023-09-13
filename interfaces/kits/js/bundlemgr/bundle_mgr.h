@@ -353,11 +353,11 @@ public:
     static NativeValue* GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* SetAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* SetApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* QueryAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info);
+    static napi_value * SetApplicationEnabled(napi_env engine, napi_callback_info info);
+    static napi_value * QueryAbilityInfos(napi_env engine, napi_callback_info info);
+    static napi_value * GetAllBundleInfo(napi_env engine, napi_callback_info info);
+    static napi_value * GetBundleInstaller(napi_env engine, napi_callback_info info);
+    static napi_value * GetPermissionDef(napi_env engine, napi_callback_info info);
     std::string errMessage_;
 
 private:
@@ -373,15 +373,15 @@ private:
     NativeValue* OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnSetAbilityEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnQueryAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info);
+    napi_value OnSetApplicationEnabled(napi_env &engine, const napi_callback_info info);
+    napi_value OnQueryAbilityInfos(napi_env &engine, napi_callback_info info);
     static int32_t InitGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon);
     static int32_t InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel);
-    NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
+    napi_value OnGetAllBundleInfo(napi_env &engine, napi_callback_info info);
+    napi_value OnGetBundleInstaller(napi_env &engine, const napi_callback_info info);
+    napi_value OnGetPermissionDef(napi_env &engine, napi_callback_info info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
