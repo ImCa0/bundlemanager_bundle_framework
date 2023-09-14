@@ -343,12 +343,12 @@ public:
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* IsAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* IsApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
+    static napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
+    static napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
+    static napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
+    static napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
     static NativeValue* GetBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAbilityIcon(NativeEngine *engine, NativeCallbackInfo *info);
+    static napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
     static NativeValue* GetNameForUid(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info);
@@ -363,12 +363,12 @@ public:
 private:
     NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnIsAbilityEnabled(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnIsApplicationEnabled(NativeEngine &engine, NativeCallbackInfo &info);
+    napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
+    napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
+    napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
+    napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
     NativeValue* OnGetBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetAbilityIcon(NativeEngine &engine, NativeCallbackInfo &info);
+    napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
     NativeValue* OnGetNameForUid(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info);
