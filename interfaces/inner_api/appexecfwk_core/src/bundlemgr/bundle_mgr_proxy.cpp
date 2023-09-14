@@ -421,6 +421,10 @@ ErrCode BundleMgrProxy::GetDependentBundleInfo(const std::string &bundleName, Bu
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get dependent bundle info");
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetDependentBundleInfo due to params empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
@@ -765,6 +769,10 @@ bool BundleMgrProxy::GetBundleGids(const std::string &bundleName, std::vector<in
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetBundleGids of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("failed to GetBundleGids due to bundleName empty");
+        return false;
+    }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to GetBundleGids due to write InterfaceToken fail");
@@ -3319,7 +3327,10 @@ ErrCode BundleMgrProxy::GetSharedBundleInfo(const std::string &bundleName, const
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetSharedBundleInfo");
-
+    if (bundleName.empty() || moduleName.empty()) {
+        APP_LOGW("bundleName or moduleName is empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to GetSharedBundleInfo due to write InterfaceToken fail");
@@ -3341,7 +3352,10 @@ ErrCode BundleMgrProxy::GetSharedBundleInfoBySelf(const std::string &bundleName,
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetSharedBundleInfoBySelf");
-
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName or moduleName is empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to GetSharedBundleInfoBySelf due to write InterfaceToken fail");
