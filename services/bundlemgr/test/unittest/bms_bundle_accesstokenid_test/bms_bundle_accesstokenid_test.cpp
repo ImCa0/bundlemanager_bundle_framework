@@ -476,9 +476,9 @@ HWTEST_F(BmsBundleAccessTokenIdTest, BmsBundleAccessTokenId_1200, Function | Sma
     auto result = info.ReadMetaDataFromParcel(parcel);
     EXPECT_NE(result, false);
     auto ret = info.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     result = info.ReadMetaDataFromParcel(parcel);
-    EXPECT_EQ(result, true);
+    ASSERT_TRUE(result);
 }
 
 /**
@@ -497,10 +497,11 @@ HWTEST_F(BmsBundleAccessTokenIdTest, BundleUserInfoMarshalling_0001, Function | 
     Parcel parcel;
     auto unmarshalledResult = BundleUserInfo::Unmarshalling(parcel);
     bool ret = bundleUserInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     unmarshalledResult = BundleUserInfo::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->userId, Constants::START_USERID);
     EXPECT_EQ(unmarshalledResult->enabled, false);
+    delete(unmarshalledResult);
 }
 
 /**
@@ -519,10 +520,11 @@ HWTEST_F(BmsBundleAccessTokenIdTest, RemoteAbilityInfo_0001, Function | SmallTes
     Parcel parcel;
     auto unmarshalledResult = remoteAbilityInfo.Unmarshalling(parcel);
     bool ret = remoteAbilityInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     unmarshalledResult = remoteAbilityInfo.Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->label, "label");
     EXPECT_EQ(unmarshalledResult->icon, "icon");
+    delete(unmarshalledResult);
 }
 
 /**
@@ -583,7 +585,7 @@ HWTEST_F(BmsBundleAccessTokenIdTest, DbmsServicesKitTest_0004, Function | SmallT
 
     Parcel parcel;
     bool ret = distributedBundleInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     auto unmarshalledResult = DistributedBundleInfo::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->version, Constants::BUNDLE_RDB_VERSION);
     EXPECT_EQ(unmarshalledResult->bundleName, "bundleName");
@@ -594,6 +596,7 @@ HWTEST_F(BmsBundleAccessTokenIdTest, DbmsServicesKitTest_0004, Function | SmallT
     EXPECT_EQ(unmarshalledResult->compatibleVersionCode, Constants::BUNDLE_RDB_VERSION);
     EXPECT_EQ(unmarshalledResult->appId, "appId");
     EXPECT_EQ(unmarshalledResult->enabled, false);
+    delete(unmarshalledResult);
 }
 
 /**
@@ -634,7 +637,7 @@ HWTEST_F(BmsBundleAccessTokenIdTest, DbmsServicesKitTest_0007, Function | SmallT
 
     Parcel parcel;
     bool ret = summaryAbilityInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     auto unmarshalledResult = SummaryAbilityInfo::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->bundleName, "bundleName");
     EXPECT_EQ(unmarshalledResult->moduleName, "moduleName");
@@ -643,6 +646,7 @@ HWTEST_F(BmsBundleAccessTokenIdTest, DbmsServicesKitTest_0007, Function | SmallT
     EXPECT_EQ(unmarshalledResult->label, "label");
     EXPECT_EQ(unmarshalledResult->deviceType.size(), 1);
     EXPECT_EQ(unmarshalledResult->rpcId.size(), 1);
+    delete(unmarshalledResult);
 }
 
 /**

@@ -2348,7 +2348,8 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, Parcel_0100, Function | SmallTest | L
     }
 
     RequestPermissionUsedScene *requestPermissionUsedScene = RequestPermissionUsedScene::Unmarshalling(parcel);
-    EXPECT_EQ(requestPermissionUsedScene, nullptr);
+    ASSERT_EQ(requestPermissionUsedScene, nullptr);
+    delete(requestPermissionUsedScene);
 }
 
 /**

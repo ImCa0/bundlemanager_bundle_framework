@@ -3469,7 +3469,7 @@ HWTEST_F(BmsBundleQuickFixTest, DeployQuickFixResult_0100, Function | SmallTest 
     result.moduleNames = moduleNames;
     Parcel parcel;
     bool ret = result.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -3497,7 +3497,7 @@ HWTEST_F(BmsBundleQuickFixTest, SwitchQuickFixResult_0100, Function | SmallTest 
     result.resultCode = 100;
     Parcel parcel;
     bool ret = result.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -3525,7 +3525,7 @@ HWTEST_F(BmsBundleQuickFixTest, DeleteQuickFixResult_0100, Function | SmallTest 
     result.resultCode = 100;
     Parcel parcel;
     bool ret = result.Marshalling(parcel);
-    EXPECT_EQ(ret, true);
+    ASSERT_TRUE(ret);
 }
 
 /**

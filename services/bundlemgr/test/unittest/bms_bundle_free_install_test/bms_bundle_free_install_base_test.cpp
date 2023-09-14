@@ -121,9 +121,10 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0002, Functi
     auto result = DispatcherInfo::Unmarshalling(parcel);
     EXPECT_NE(result->version, VERSION);
     auto ret = info.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     result = DispatcherInfo::Unmarshalling(parcel);
     EXPECT_EQ(result->version, VERSION);
+    delete(result);
 }
 
 /**
@@ -182,11 +183,12 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0005, Functi
     auto unmarshalledResult = Result::Unmarshalling(parcel);
     EXPECT_NE(unmarshalledResult->transactId, TRANSACT_ID);
     auto ret = installResult.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     unmarshalledResult = Result::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->transactId, TRANSACT_ID);
     ret = unmarshalledResult->ReadFromParcel(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
+    delete(unmarshalledResult);
 }
 
 /**
@@ -204,12 +206,13 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0006, Functi
     auto result = Progress::Unmarshalling(parcel);
     EXPECT_NE(result->downloadSize, DOWNLOAD_SIZE);
     auto ret = progress.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     result = Progress::Unmarshalling(parcel);
     EXPECT_EQ(result->downloadSize, DOWNLOAD_SIZE);
     EXPECT_EQ(result->totalSize, TOTAL_SIZE);
     ret = result->ReadFromParcel(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
+    delete(result);
 }
 
 /**
@@ -226,11 +229,12 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0007, Functi
     installResult.retCode = VERSIONID;
     Parcel parcel;
     auto ret = installResult.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     auto unmarshalledResult = Result::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->transactId, TRANSACT_ID);
     ret = unmarshalledResult->ReadFromParcel(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
+    delete(unmarshalledResult);
 }
 
 /**
@@ -247,9 +251,10 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0008, Functi
     Parcel parcel;
     auto unmarshalledResult = TargetInfo::Unmarshalling(parcel);
     auto ret = targetInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     unmarshalledResult = TargetInfo::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->bundleName, Constants::BUNDLE_NAME);
+    delete(unmarshalledResult);
 }
 
 /**
@@ -296,9 +301,10 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0010, Functi
     Parcel parcel;
     auto unmarshalledResult = TargetExtSetting::Unmarshalling(parcel);
     bool ret = targetExtSetting.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     unmarshalledResult = TargetExtSetting::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->extValues.size(), 1);
+    delete(unmarshalledResult);
 }
 
 /**
@@ -336,9 +342,10 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0012, Functi
     Parcel parcel;
     auto unmarshalledResult = TargetAbilityInfo::Unmarshalling(parcel);
     bool ret = targetAbilityInfo.Marshalling(parcel);
-    EXPECT_TRUE(ret);
+    ASSERT_TRUE(ret);
     unmarshalledResult = TargetAbilityInfo::Unmarshalling(parcel);
     EXPECT_EQ(unmarshalledResult->version, "version");
+    delete(unmarshalledResult);
 }
 
 /**

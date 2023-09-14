@@ -470,5 +470,6 @@ HWTEST_F(BmsAOTMgrTest, AOTArgs_0001, Function | SmallTest | Level0)
     info.Marshalling(parcel);
     result = info.Unmarshalling(parcel);
     EXPECT_EQ(result->bundleName, AOT_BUNDLE_NAME);
+    delete(result);
 }
 } // OHOS

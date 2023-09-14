@@ -906,7 +906,7 @@ HWTEST_F(BmsInstallDaemonTest, Marshalling_0100, Function | SmallTest | Level0)
     extractParam.cpuAbi = TEST_CPU_ABI;
     extractParam.extractFileType = ExtractFileType::AN;
     bool res = extractParam.Marshalling(parcel);
-    EXPECT_TRUE(res);
+    ASSERT_TRUE(res);
     std::string value = extractParam.ToString();
     EXPECT_EQ("[ srcPath :" +  HAP_FILE_PATH
             + ", targetPath = " + TEST_PATH
