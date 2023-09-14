@@ -24,8 +24,8 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-EXTERN_C_START
 
+EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports)
 {
     napi_property_descriptor desc[] = {
@@ -36,11 +36,10 @@ static napi_value Init(napi_env env, napi_value exports)
 }
 EXTERN_C_END
 
-const char *fileName = "bundlemanager/package.so/package.js";
 static napi_module _module = {
     .nm_version = 1,
     .nm_flags = 0,
-    .nm_filename = fileName,
+    .nm_filename = nullptr,
     .nm_register_func = Init,
     .nm_modname = "package",
     .nm_priv = ((void *)0),
