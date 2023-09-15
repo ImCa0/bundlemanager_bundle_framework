@@ -3263,365 +3263,529 @@ static bool InnerGetArchiveInfo(const std::string &hapFilePath, const int32_t fl
     return ret;
 }
 
-NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos)
+napi_value JsBundleMgr::CreateModuleInfos(napi_env env, const std::vector<ModuleInfo> &moduleInfos)
 {
     APP_LOGD("CreateModuleInfos is called.");
-    NativeValue *arrayValue = engine.CreateArray(moduleInfos.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    for (uint32_t i = 0; i < moduleInfos.size(); i++) {
-        array->SetElement(i, CreateModuleInfo(engine, moduleInfos.at(i)));
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
+    for (size_t i = 0; i < moduleInfos.size(); i++) {
+        napi_value nModuleInfo = CreateModuleInfo(env, moduleInfos.at(i));
+        NAPI_CALL(env, napi_set_element(env, value, i, nModuleInfo));
     }
-    return arrayValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateCustomizeMetaDatas(
-    NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData)
+napi_value JsBundleMgr::CreateCustomizeMetaDatas(
+    napi_env env, const std::map<std::string, std::vector<CustomizeData>> &metaData)
 {
     APP_LOGD("CreateCustomizeMetaDatas is called.");
-    NativeValue *objValue = engine.CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
     for (const auto &item : metaData) {
-        NativeValue *arrayValue = engine.CreateArray(item.second.size());
-        NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+        napi_value nDatas = nullptr;
+        NAPI_CALL(env, napi_create_array(env, &nDatas));
         for (size_t i = 0; i < item.second.size(); i++) {
-            array->SetElement(i, CreateCustomizeMetaData(engine, item.second[i]));
+            napi_value nData = CreateCustomizeMetaData(env, item.second[i]);
+            NAPI_CALL(env, napi_set_element(env, nDatas, i, nData));
         }
-        object->SetProperty(item.first.c_str(), arrayValue);
+        NAPI_CALL(env, napi_set_named_property(env, value, item.first.c_str(), nDatas));
     }
-    return objValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateInnerMetaDatas(
-    NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> &metaData)
+napi_value JsBundleMgr::CreateInnerMetaDatas(
+    napi_env env, const std::map<std::string, std::vector<Metadata>> &metaData)
 {
     APP_LOGD("CreateInnerMetaDatas is called.");
-    NativeValue *objValue = engine.CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
     for (const auto &item : metaData) {
-        NativeValue *arrayValue = engine.CreateArray(item.second.size());
-        NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+        napi_value nDatas = nullptr;
+        NAPI_CALL(env, napi_create_array(env, &nDatas));
         for (size_t i = 0; i < item.second.size(); i++) {
-            array->SetElement(i, CreateInnerMetaData(engine, item.second[i]));
+            napi_value nData = CreateInnerMetaData(env, item.second[i]);
+            NAPI_CALL(env, napi_set_element(env, nDatas, i, nData));
         }
-        object->SetProperty(item.first.c_str(), arrayValue);
+        NAPI_CALL(env, napi_set_named_property(env, value, item.first.c_str(), nDatas));
     }
-    return objValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> &metaData)
+napi_value JsBundleMgr::CreateInnerMetaDatas(napi_env env, const std::vector<Metadata> &metaData)
 {
     APP_LOGD("CreateInnerMetaDatas is called.");
-    NativeValue *arrayValue = engine.CreateArray(metaData.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
     for (size_t i = 0; i < metaData.size(); i++) {
-        array->SetElement(i, CreateInnerMetaData(engine, metaData[i]));
+        napi_value nData = CreateInnerMetaData(env, metaData[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nData));
     }
-    return arrayValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData)
+napi_value JsBundleMgr::CreateCustomizeMetaData(napi_env env, const CustomizeData &customizeData)
 {
     APP_LOGD("CreateCustomizeMetaData is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("name", CreateJsValue(engine, customizeData.name));
-    object->SetProperty("value", CreateJsValue(engine, customizeData.value));
-    object->SetProperty("extra", CreateJsValue(engine, customizeData.extra));
-    return objContext;
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, customizeData.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nValue = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, customizeData.value.c_str(), NAPI_AUTO_LENGTH, &nValue));
+    NAPI_CALL(env, napi_set_named_property(env, value, "value", nValue));
+    napi_value nExtra = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, customizeData.extra.c_str(), NAPI_AUTO_LENGTH, &nExtra));
+    NAPI_CALL(env, napi_set_named_property(env, value, "extra", nExtra));
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata)
+napi_value JsBundleMgr::CreateInnerMetaData(napi_env env, const Metadata &metadata)
 {
     APP_LOGD("CreateInnerMetaData is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("name", CreateJsValue(engine, metadata.name));
-    object->SetProperty("value", CreateJsValue(engine, metadata.value));
-    object->SetProperty("resource", CreateJsValue(engine, metadata.resource));
-    return objContext;
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, metadata.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nValue = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, metadata.value.c_str(), NAPI_AUTO_LENGTH, &nValue));
+    NAPI_CALL(env, napi_set_named_property(env, value, "value", nValue));
+    napi_value nResource = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, metadata.resource.c_str(), NAPI_AUTO_LENGTH, &nResource));
+    NAPI_CALL(env, napi_set_named_property(env, value, "resource", nResource));
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo)
+napi_value JsBundleMgr::CreateModuleInfo(napi_env env, const ModuleInfo &modInfo)
 {
     APP_LOGD("CreateModuleInfo is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("moduleName", CreateJsValue(engine, modInfo.moduleName));
-    object->SetProperty("moduleSourceDir", CreateJsValue(engine, modInfo.moduleSourceDir));
-
-    return objContext;
+    napi_value nModuleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        modInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleName", nModuleName));
+    napi_value nModuleSourceDir = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        modInfo.moduleSourceDir.c_str(), NAPI_AUTO_LENGTH, &nModuleSourceDir));
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleSourceDir", nModuleSourceDir));
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateResource(NativeEngine &engine, const Resource &resource)
+napi_value JsBundleMgr::CreateResource(napi_env env, const Resource &resource)
 {
     APP_LOGD("CreateResource is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("bundleName", CreateJsValue(engine, resource.bundleName));
-    object->SetProperty("moduleName", CreateJsValue(engine, resource.moduleName));
-    object->SetProperty("id", CreateJsValue(engine, resource.id));
-    return objContext;
+    napi_value nBundleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        resource.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "bundleName", nBundleName));
+    napi_value nModuleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        resource.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleName", nModuleName));
+    napi_value nId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, resource.id, &nId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "id", nId));
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationInfo &appInfo)
+napi_value JsBundleMgr::CreateAppInfo(napi_env env, const ApplicationInfo &appInfo)
 {
     APP_LOGD("CreateAppInfo is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nCodepath = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.codePath.c_str(), NAPI_AUTO_LENGTH, &nCodepath));
+    NAPI_CALL(env, napi_set_named_property(env, value, "codePath", nCodepath));
+    napi_value nAccesstokenid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.accessTokenId, &nAccesstokenid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "accessTokenId", nAccesstokenid));
+    napi_value nDescription = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.description.c_str(), NAPI_AUTO_LENGTH, &nDescription));
+    NAPI_CALL(env, napi_set_named_property(env, value, "description", nDescription));
+    napi_value nDescriptionid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.descriptionId, &nDescriptionid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "descriptionId", nDescriptionid));
+    napi_value nIcon = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.iconPath.c_str(), NAPI_AUTO_LENGTH, &nIcon));
+    NAPI_CALL(env, napi_set_named_property(env, value, "icon", nIcon));
+    napi_value nIconid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.iconId, &nIconid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "iconId", nIconid));
+    napi_value nLabel = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.label.c_str(), NAPI_AUTO_LENGTH, &nLabel));
+    NAPI_CALL(env, napi_set_named_property(env, value, "label", nLabel));
+    napi_value nLabelid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.labelId, &nLabelid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "labelId", nLabelid));
+    napi_value nIsSystemapp = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.isSystemApp, &nIsSystemapp));
+    NAPI_CALL(env, napi_set_named_property(env, value, "systemApp", nIsSystemapp));
+    napi_value nSupportedmodes = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.supportedModes, &nSupportedmodes));
+    NAPI_CALL(env, napi_set_named_property(env, value, "supportedModes", nSupportedmodes));
+    napi_value nProcess = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.process.c_str(), NAPI_AUTO_LENGTH, &nProcess));
+    NAPI_CALL(env, napi_set_named_property(env, value, "process", nProcess));
+    napi_value nIconindex = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.iconId, &nIconindex));
+    NAPI_CALL(env, napi_set_named_property(env, value, "iconIndex", nIconindex));
+    napi_value nLabelindex = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.labelId, &nLabelindex));
+    NAPI_CALL(env, napi_set_named_property(env, value, "labelIndex", nLabelindex));
+    napi_value nEntrydir = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.entryDir.c_str(), NAPI_AUTO_LENGTH, &nEntrydir));
+    NAPI_CALL(env, napi_set_named_property(env, value, "entryDir", nEntrydir));
+    napi_value nPermissions = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nPermissions));
+    for (size_t i = 0; i < appInfo.permissions.size(); i++) {
+        napi_value nPermission = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env, appInfo.permissions[i].c_str(), NAPI_AUTO_LENGTH, &nPermission));
+        NAPI_CALL(env, napi_set_element(env, nPermissions, i, nPermission));
     }
-
-    object->SetProperty("name", CreateJsValue(engine, appInfo.name));
-    object->SetProperty("codePath", CreateJsValue(engine, appInfo.codePath));
-    object->SetProperty("accessTokenId", CreateJsValue(engine, appInfo.accessTokenId));
-    object->SetProperty("description", CreateJsValue(engine, appInfo.description));
-    object->SetProperty("descriptionId", CreateJsValue(engine, appInfo.descriptionId));
-    object->SetProperty("icon", CreateJsValue(engine, appInfo.iconPath));
-    object->SetProperty("iconId", CreateJsValue(engine, appInfo.iconId));
-    object->SetProperty("label", CreateJsValue(engine, appInfo.label));
-    object->SetProperty("labelId", CreateJsValue(engine, appInfo.labelId));
-    object->SetProperty("systemApp", CreateJsValue(engine, appInfo.isSystemApp));
-    object->SetProperty("supportedModes", CreateJsValue(engine, appInfo.supportedModes));
-    object->SetProperty("process", CreateJsValue(engine, appInfo.process));
-    object->SetProperty("iconIndex", CreateJsValue(engine, appInfo.iconId));
-    object->SetProperty("labelIndex", CreateJsValue(engine, appInfo.labelId));
-    object->SetProperty("entryDir", CreateJsValue(engine, appInfo.entryDir));
-    object->SetProperty("permissions", CreateNativeArray(engine, appInfo.permissions));
-    object->SetProperty("moduleSourceDirs", CreateNativeArray(engine, appInfo.moduleSourceDirs));
-    object->SetProperty("moduleInfos", CreateModuleInfos(engine, appInfo.moduleInfos));
-    object->SetProperty("metaData", CreateCustomizeMetaDatas(engine, appInfo.metaData));
-    object->SetProperty("metadata", CreateInnerMetaDatas(engine, appInfo.metadata));
-    object->SetProperty("enabled", CreateJsValue(engine, appInfo.enabled));
-    object->SetProperty("uid", CreateJsValue(engine, appInfo.uid));
-    object->SetProperty("entityType", CreateJsValue(engine, appInfo.entityType));
-    object->SetProperty("removable", CreateJsValue(engine, appInfo.removable));
-    object->SetProperty("fingerprint", CreateJsValue(engine, appInfo.fingerprint));
-    object->SetProperty("iconResource", CreateResource(engine, appInfo.iconResource));
-    object->SetProperty("labelResource", CreateResource(engine, appInfo.labelResource));
-    object->SetProperty("descriptionResource", CreateResource(engine, appInfo.descriptionResource));
-    object->SetProperty("appDistributionType", CreateJsValue(engine, appInfo.appDistributionType));
-    object->SetProperty("appProvisionType", CreateJsValue(engine, appInfo.appProvisionType));
-    return objContext;
+    NAPI_CALL(env, napi_set_named_property(env, value, "permissions", nPermissions));
+    napi_value nModulesourcedirs = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nModulesourcedirs));
+    for (size_t i = 0; i < appInfo.moduleSourceDirs.size(); i++) {
+        napi_value nModulesourcedir = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            appInfo.moduleSourceDirs[i].c_str(), NAPI_AUTO_LENGTH, &nModulesourcedir));
+        NAPI_CALL(env, napi_set_element(env, nModulesourcedirs, i, nModulesourcedir));
+    }
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleSourceDirs", nModulesourcedirs));
+    napi_value nModuleinfos = CreateModuleInfos(env, appInfo.moduleInfos);
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleInfos", nModuleinfos));
+    napi_value nCustomizeMetadata = CreateCustomizeMetaDatas(env, appInfo.metaData);
+    NAPI_CALL(env, napi_set_named_property(env, value, "metaData", nCustomizeMetadata));
+    napi_value nInnerMetadata = CreateInnerMetaDatas(env, appInfo.metadata);
+    NAPI_CALL(env, napi_set_named_property(env, value, "metadata", nInnerMetadata));
+    napi_value nEnabled = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.enabled, &nEnabled));
+    NAPI_CALL(env, napi_set_named_property(env, value, "enabled", nEnabled));
+    napi_value nUid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.uid, &nUid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "uid", nUid));
+    napi_value nEntitytype = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.entityType.c_str(), NAPI_AUTO_LENGTH, &nEntitytype));
+    NAPI_CALL(env, napi_set_named_property(env, value, "entityType", nEntitytype));
+    napi_value nRemovable = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, appInfo.removable, &nRemovable));
+    NAPI_CALL(env, napi_set_named_property(env, value, "removable", nRemovable));
+    napi_value nFingerprint = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, appInfo.fingerprint.c_str(), NAPI_AUTO_LENGTH, &nFingerprint));
+    NAPI_CALL(env, napi_set_named_property(env, value, "fingerprint", nFingerprint));
+    napi_value nIconresource = CreateResource(env, appInfo.iconResource);
+    NAPI_CALL(env, napi_set_named_property(env, value, "iconResource", nIconresource));
+    napi_value nLabelresource = CreateResource(env, appInfo.labelResource);
+    NAPI_CALL(env, napi_set_named_property(env, value, "labelResource", nLabelresource));
+    napi_value nDescriptionresource = CreateResource(env, appInfo.descriptionResource);
+    NAPI_CALL(env, napi_set_named_property(env, value, "descriptionResource", nDescriptionresource));
+    napi_value nAppdistributiontype = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        appInfo.appDistributionType.c_str(), NAPI_AUTO_LENGTH, &nAppdistributiontype));
+    NAPI_CALL(env, napi_set_named_property(env, value, "appDistributionType", nAppdistributiontype));
+    napi_value nAppprovisiontype = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        appInfo.appProvisionType.c_str(), NAPI_AUTO_LENGTH, &nAppprovisiontype));
+    NAPI_CALL(env, napi_set_named_property(env, value, "appProvisionType", nAppprovisiontype));
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityInfo &abilityInfo)
+napi_value JsBundleMgr::CreateAbilityInfo(napi_env env, const AbilityInfo &abilityInfo)
 {
     APP_LOGD("CreateAbilityInfo is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
+
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nLabel = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.label.c_str(), NAPI_AUTO_LENGTH, &nLabel));
+    NAPI_CALL(env, napi_set_named_property(env, value, "label", nLabel));
+    napi_value nDescription = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.description.c_str(), NAPI_AUTO_LENGTH, &nDescription));
+    NAPI_CALL(env, napi_set_named_property(env, value, "description", nDescription));
+    napi_value nIcon = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.iconPath.c_str(), NAPI_AUTO_LENGTH, &nIcon));
+    NAPI_CALL(env, napi_set_named_property(env, value, "icon", nIcon));
+    napi_value nVisible = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.visible, &nVisible));
+    NAPI_CALL(env, napi_set_named_property(env, value, "isVisible", nVisible));
+    napi_value nPermissions = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nPermissions));
+    for (size_t i = 0; i < abilityInfo.permissions.size(); i++) {
+        napi_value nPermission = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            abilityInfo.permissions[i].c_str(), NAPI_AUTO_LENGTH, &nPermission));
+        NAPI_CALL(env, napi_set_element(env, nPermissions, i, nPermission));
     }
-
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
+    NAPI_CALL(env, napi_set_named_property(env, value, "permissions", nPermissions));
+    napi_value nDeviceCapabilities = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nDeviceCapabilities));
+    for (size_t i = 0; i < abilityInfo.deviceCapabilities.size(); i++) {
+        napi_value nDeviceCapabilitiy = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            abilityInfo.deviceCapabilities[i].c_str(), NAPI_AUTO_LENGTH, &nDeviceCapabilitiy));
+        NAPI_CALL(env, napi_set_element(env, nDeviceCapabilities, i, nDeviceCapabilitiy));
     }
+    NAPI_CALL(env, napi_set_named_property(env, value, "deviceCapabilities", nDeviceCapabilities));
+    napi_value nDeviceTypes = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nDeviceTypes));
+    for (size_t i = 0; i < abilityInfo.deviceTypes.size(); i++) {
+        napi_value nDeviceType = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            abilityInfo.deviceTypes[i].c_str(), NAPI_AUTO_LENGTH, &nDeviceTypes));
+        NAPI_CALL(env, napi_set_element(env, nDeviceTypes, i, nDeviceType));
+    }
+    NAPI_CALL(env, napi_set_named_property(env, value, "deviceTypes", nDeviceTypes));
+    napi_value nProcess = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.process.c_str(), NAPI_AUTO_LENGTH, &nProcess));
+    NAPI_CALL(env, napi_set_named_property(env, value, "process", nProcess));
+    napi_value nUri = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.uri.c_str(), NAPI_AUTO_LENGTH, &nUri));
+    NAPI_CALL(env, napi_set_named_property(env, value, "uri", nUri));
+    napi_value nBundleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "bundleName", nBundleName));
+    napi_value nModuleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleName", nModuleName));
+    napi_value nApplicationInfo = CreateAppInfo(env, abilityInfo.applicationInfo);
+    NAPI_CALL(env, napi_set_named_property(env, value, "applicationInfo", nApplicationInfo));
+    napi_value nType = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(abilityInfo.type), &nType));
+    NAPI_CALL(env, napi_set_named_property(env, value, "type", nType));
+    napi_value nOrientation = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(abilityInfo.orientation), &nOrientation));
+    NAPI_CALL(env, napi_set_named_property(env, value, "orientation", nOrientation));
+    napi_value nLaunchMode = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(abilityInfo.launchMode), &nLaunchMode));
+    NAPI_CALL(env, napi_set_named_property(env, value, "launchMode", nLaunchMode));
 
-    object->SetProperty("name", CreateJsValue(engine, abilityInfo.name));
-    object->SetProperty("label", CreateJsValue(engine, abilityInfo.label));
-    object->SetProperty("description", CreateJsValue(engine, abilityInfo.description));
-    object->SetProperty("icon", CreateJsValue(engine, abilityInfo.iconPath));
-    object->SetProperty("isVisible", CreateJsValue(engine, abilityInfo.visible));
-    object->SetProperty("permissions", CreateNativeArray(engine, abilityInfo.permissions));
-    object->SetProperty("deviceCapabilities", CreateNativeArray(engine, abilityInfo.deviceCapabilities));
-    object->SetProperty("deviceTypes", CreateNativeArray(engine, abilityInfo.deviceTypes));
-    object->SetProperty("process", CreateJsValue(engine, abilityInfo.process));
-    object->SetProperty("uri", CreateJsValue(engine, abilityInfo.uri));
-    object->SetProperty("bundleName", CreateJsValue(engine, abilityInfo.bundleName));
-    object->SetProperty("moduleName", CreateJsValue(engine, abilityInfo.moduleName));
-    object->SetProperty("applicationInfo", CreateAppInfo(engine, abilityInfo.applicationInfo));
-    object->SetProperty("type", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.type)));
-    object->SetProperty("orientation", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.orientation)));
-    object->SetProperty("launchMode", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.launchMode)));
-
+    napi_value nBackgroundModes = nullptr;
     if (!abilityInfo.isModuleJson) {
-        object->SetProperty("backgroundModes", CreateJsValue(engine, abilityInfo.backgroundModes));
+        NAPI_CALL(env, napi_create_int32(env, abilityInfo.backgroundModes, &nBackgroundModes));
     } else {
-        object->SetProperty("backgroundModes", CreateJsValue(engine, 0));
+        NAPI_CALL(env, napi_create_int32(env, 0, &nBackgroundModes));
     }
+    NAPI_CALL(env, napi_set_named_property(env, value, "launchMode", nBackgroundModes));
 
-    object->SetProperty("descriptionId", CreateJsValue(engine, abilityInfo.descriptionId));
-    object->SetProperty("formEnabled", CreateJsValue(engine, abilityInfo.formEnabled));
-    object->SetProperty("iconId", CreateJsValue(engine, abilityInfo.iconId));
-    object->SetProperty("labelId", CreateJsValue(engine, abilityInfo.labelId));
-    object->SetProperty("subType", CreateJsValue(engine, static_cast<int32_t>(abilityInfo.subType)));
-    object->SetProperty("readPermission", CreateJsValue(engine, abilityInfo.readPermission));
-    object->SetProperty("writePermission", CreateJsValue(engine, abilityInfo.writePermission));
-    object->SetProperty("targetAbility", CreateJsValue(engine, abilityInfo.targetAbility));
-    object->SetProperty("metaData", CreateMetaData(engine, abilityInfo.metaData));
-    object->SetProperty("metadata", CreateInnerMetaDatas(engine, abilityInfo.metadata));
-    object->SetProperty("enabled", CreateJsValue(engine, abilityInfo.enabled));
-    object->SetProperty("maxWindowRatio", CreateJsValue(engine, abilityInfo.maxWindowRatio));
-    object->SetProperty("minWindowRatio", CreateJsValue(engine, abilityInfo.minWindowRatio));
-    object->SetProperty("maxWindowWidth", CreateJsValue(engine, abilityInfo.maxWindowWidth));
-    object->SetProperty("minWindowWidth", CreateJsValue(engine, abilityInfo.minWindowWidth));
-    object->SetProperty("maxWindowHeight", CreateJsValue(engine, abilityInfo.maxWindowHeight));
-    object->SetProperty("minWindowHeight", CreateJsValue(engine, abilityInfo.minWindowHeight));
+    napi_value nDescriptionId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.descriptionId, &nDescriptionId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "descriptionId", nDescriptionId));
+    napi_value nFormEnabled = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.formEnabled, &nFormEnabled));
+    NAPI_CALL(env, napi_set_named_property(env, value, "formEnabled", nFormEnabled));
+    napi_value nIconId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.iconId, &nIconId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "iconId", nIconId));
+    napi_value nLabelId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.labelId, &nLabelId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "labelId", nLabelId));
+    napi_value nSubType = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, static_cast<int32_t>(abilityInfo.subType), &nSubType));
+    NAPI_CALL(env, napi_set_named_property(env, value, "subType", nSubType));
+    napi_value nReadPermission = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        abilityInfo.readPermission.c_str(), NAPI_AUTO_LENGTH, &nReadPermission));
+    NAPI_CALL(env, napi_set_named_property(env, value, "readPermission", nReadPermission));
+    napi_value nWritePermission = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        abilityInfo.writePermission.c_str(), NAPI_AUTO_LENGTH, &nWritePermission));
+    NAPI_CALL(env, napi_set_named_property(env, value, "writePermission", nWritePermission));
+    napi_value nTargetAbility = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, abilityInfo.targetAbility.c_str(), NAPI_AUTO_LENGTH, &nTargetAbility));
+    NAPI_CALL(env, napi_set_named_property(env, value, "targetAbility", nTargetAbility));
+    napi_value nMetaData = CreateMetaData(env, abilityInfo.metaData);
+    NAPI_CALL(env, napi_set_named_property(env, value, "metaData", nMetaData));
+    napi_value nMetadata = CreateInnerMetaDatas(env, abilityInfo.metadata);
+    NAPI_CALL(env, napi_set_named_property(env, value, "metadata", nMetadata));
+    napi_value nEnabled = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.enabled, &nEnabled));
+    NAPI_CALL(env, napi_set_named_property(env, value, "enabled", nEnabled));
+    napi_value nMaxWindowRatio = nullptr;
+    NAPI_CALL(env, napi_create_double(env, abilityInfo.maxWindowRatio, &nMaxWindowRatio));
+    NAPI_CALL(env, napi_set_named_property(env, value, "maxWindowRatio", nMaxWindowRatio));
+    napi_value nMinWindowRatio = nullptr;
+    NAPI_CALL(env, napi_create_double(env, abilityInfo.minWindowRatio, &nMinWindowRatio));
+    NAPI_CALL(env, napi_set_named_property(env, value, "minWindowRatio", nMinWindowRatio));
+    napi_value nMaxWindowWidth = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.maxWindowWidth, &nMaxWindowWidth));
+    NAPI_CALL(env, napi_set_named_property(env, value, "maxWindowWidth", nMaxWindowWidth));
+    napi_value nMinWindowWidth = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.minWindowWidth, &nMinWindowWidth));
+    NAPI_CALL(env, napi_set_named_property(env, value, "minWindowWidth", nMinWindowWidth));
+    napi_value nMaxWindowHeight = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.maxWindowHeight, &nMaxWindowHeight));
+    NAPI_CALL(env, napi_set_named_property(env, value, "maxWindowHeight", nMaxWindowHeight));
+    napi_value nMinWindowHeight = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, abilityInfo.minWindowHeight, &nMinWindowHeight));
+    NAPI_CALL(env, napi_set_named_property(env, value, "minWindowHeight", nMinWindowHeight));
 
-    return objContext;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateMetaData(NativeEngine &engine, const MetaData &metaData)
+napi_value JsBundleMgr::CreateMetaData(napi_env env, const MetaData &metaData)
 {
     APP_LOGD("CreateMetaData is called.");
-    NativeValue *arrayValue = engine.CreateArray(metaData.customizeData.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
     for (size_t i = 0; i < metaData.customizeData.size(); i++) {
-        array->SetElement(i, CreateCustomizeMetaData(engine, metaData.customizeData[i]));
+        napi_value nData = CreateCustomizeMetaData(env, metaData.customizeData[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nData));
     }
-    return arrayValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos)
+napi_value JsBundleMgr::CreateAbilityInfos(napi_env env,  const std::vector<AbilityInfo> &abilityInfos)
 {
-    NativeValue* arrayValue = engine.CreateArray(abilityInfos.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &abilityInfo : abilityInfos) {
-        array->SetElement(index++, CreateAbilityInfo(engine, abilityInfo));
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
+    for (size_t i = 0; i < abilityInfos.size(); i++) {
+        napi_value nData = CreateAbilityInfo(env, abilityInfos[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nData));
     }
-    return arrayValue;
+    return value;
 }
 
-NativeValue *JsBundleMgr::CreateRequestPermissions(
-    NativeEngine &engine, const std::vector<RequestPermission> &requestPermissions)
+
+napi_value JsBundleMgr::CreateRequestPermissions(napi_env env, const std::vector<RequestPermission> &requestPermissions)
 {
-    NativeValue* arrayValue = engine.CreateArray(requestPermissions.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &requestPermission : requestPermissions) {
-        array->SetElement(index++, CreateRequestPermission(engine, requestPermission));
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
+    for (size_t i = 0; i < requestPermissions.size(); i++) {
+        napi_value nRequestPermission = CreateRequestPermission(env, requestPermissions[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nRequestPermission));
     }
-    return arrayValue;
+    return value;
 }
-
-NativeValue* JsBundleMgr::CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission)
+s
+napi_value JsBundleMgr::CreateRequestPermission(napi_env env, const RequestPermission &requestPermission)
 {
-    APP_LOGD("CreateRequestPermission is called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, requestPermission.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nReason = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, requestPermission.reason.c_str(), NAPI_AUTO_LENGTH, &nReason));
+    NAPI_CALL(env, napi_set_named_property(env, value, "reason", nReason));
+    napi_value nReasonId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, requestPermission.reasonId, &nReasonId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "reasonId", nReasonId));
+    napi_value nUsedScene = CreateUsedScene(env, requestPermission.usedScene);
+    NAPI_CALL(env, napi_set_named_property(env, value, "usedScene", nUsedScene));
 
-    object->SetProperty("name", CreateJsValue(engine, requestPermission.name));
-    object->SetProperty("reason", CreateJsValue(engine, requestPermission.reason));
-    object->SetProperty("reasonId", CreateJsValue(engine, requestPermission.reasonId));
-    object->SetProperty("usedScene", CreateUsedScene(engine, requestPermission.usedScene));
-
-    return objContext;
+    return value;
 }
-
-NativeValue* JsBundleMgr::CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene)
+s
+napi_value JsBundleMgr::CreateUsedScene(napi_env env, const RequestPermissionUsedScene &usedScene)
 {
     APP_LOGD("CreateUsedScene is called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
+
+    napi_value nAbilities = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nAbilities));
+    for (size_t i = 0; i < usedScene.abilities.size(); i++) {
+        napi_value nAbility = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env, usedScene.abilities[i].c_str(), NAPI_AUTO_LENGTH, &nAbility));
+        NAPI_CALL(env, napi_set_element(env, nAbilities, i, nAbility));
     }
+    NAPI_CALL(env, napi_set_named_property(env, value, "abilities", nAbilities));
+    napi_value nWhen = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, usedScene.when.c_str(), NAPI_AUTO_LENGTH, &nWhen));
+    NAPI_CALL(env, napi_set_named_property(env, value, "when", nWhen));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("abilities", CreateNativeArray(engine, usedScene.abilities));
-    object->SetProperty("when", CreateJsValue(engine, usedScene.when));
-
-    return objContext;
+    return value;
 }
-
-NativeValue* JsBundleMgr::CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo)
+s
+napi_value JsBundleMgr::CreateBundleInfo(napi_env env, const BundleInfo &bundleInfo)
 {
     APP_LOGD("called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, bundleInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nVendor = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, bundleInfo.vendor.c_str(), NAPI_AUTO_LENGTH, &nVendor));
+    NAPI_CALL(env, napi_set_named_property(env, value, "vendor", nVendor));
+    napi_value nVersionCode = nullptr;
+    NAPI_CALL(env, napi_create_uint32(env, bundleInfo.versionCode, &nVersionCode));
+    NAPI_CALL(env, napi_set_named_property(env, value, "versionCode", nVersionCode));
+    napi_value nVersionName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, bundleInfo.versionName.c_str(),  NAPI_AUTO_LENGTH, &nVersionName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "versionName", nVersionName));
+    napi_value nCpuAbi = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, bundleInfo.cpuAbi.c_str(), NAPI_AUTO_LENGTH, &nCpuAbi));
+    NAPI_CALL(env, napi_set_named_property(env, value, "cpuAbi", nCpuAbi));
+    napi_value nAppId = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, bundleInfo.appId.c_str(), NAPI_AUTO_LENGTH, &nAppId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "appId", nAppId));
+    napi_value nEntryModuleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        bundleInfo.entryModuleName.c_str(), NAPI_AUTO_LENGTH, &nEntryModuleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "entryModuleName", nEntryModuleName));
+    napi_value nCompatibleVersion = nullptr;
+    NAPI_CALL(env, napi_create_uint32(env, bundleInfo.compatibleVersion, &nCompatibleVersion));
+    NAPI_CALL(env, napi_set_named_property(env, value, "compatibleVersion", nCompatibleVersion));
+    napi_value nTargetVersion = nullptr;
+    NAPI_CALL(env, napi_create_uint32(env, bundleInfo.targetVersion, &nTargetVersion));
+    NAPI_CALL(env, napi_set_named_property(env, value, "targetVersion", nTargetVersion));
+    napi_value nUid = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, bundleInfo.uid, &nUid));
+    NAPI_CALL(env, napi_set_named_property(env, value, "uid", nUid));
+    napi_value nInstallTime = nullptr;
+    NAPI_CALL(env, napi_create_int64(env, bundleInfo.installTime, &nInstallTime));
+    NAPI_CALL(env, napi_set_named_property(env, value, "installTime", nInstallTime));
+    napi_value nUpdateTime = nullptr;
+    NAPI_CALL(env, napi_create_int64(env, bundleInfo.updateTime, &nUpdateTime));
+    NAPI_CALL(env, napi_set_named_property(env, value, "updateTime", nUpdateTime));
+    napi_value nAppInfo = CreateAppInfo(env, bundleInfo.applicationInfo);
+    NAPI_CALL(env, napi_set_named_property(env, value, "appInfo", nAppInfo));
+    napi_value nAbilityInfos = CreateAbilityInfos(env, bundleInfo.abilityInfos);
+    NAPI_CALL(env, napi_set_named_property(env, value, "abilityInfos", nAbilityInfos));
+    napi_value nHapModuleInfos = CreateHapModuleInfos(env, bundleInfo.hapModuleInfos);
+    NAPI_CALL(env, napi_set_named_property(env, value, "hapModuleInfos", nHapModuleInfos));
+    napi_value nReqPermissions = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nReqPermissions));
+    for (size_t i = 0; i < bundleInfo.reqPermissions.size(); i++) {
+        napi_value nReqPermission = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            bundleInfo.reqPermissions[i].c_str(), NAPI_AUTO_LENGTH, &nReqPermission));
+        NAPI_CALL(env, napi_set_element(env, nReqPermissions, i, nReqPermission));
     }
-
-    object->SetProperty("name", CreateJsValue(engine, bundleInfo.name));
-    object->SetProperty("vendor", CreateJsValue(engine, bundleInfo.vendor));
-    object->SetProperty("versionCode", CreateJsValue(engine, bundleInfo.versionCode));
-    object->SetProperty("versionName", CreateJsValue(engine, bundleInfo.versionName));
-    object->SetProperty("cpuAbi", CreateJsValue(engine, bundleInfo.cpuAbi));
-    object->SetProperty("appId", CreateJsValue(engine, bundleInfo.appId));
-    object->SetProperty("entryModuleName", CreateJsValue(engine, bundleInfo.entryModuleName));
-    object->SetProperty("compatibleVersion", CreateJsValue(engine, bundleInfo.compatibleVersion));
-    object->SetProperty("targetVersion", CreateJsValue(engine, bundleInfo.targetVersion));
-    object->SetProperty("uid", CreateJsValue(engine, bundleInfo.uid));
-    object->SetProperty("installTime", CreateJsValue(engine, bundleInfo.installTime));
-    object->SetProperty("updateTime", CreateJsValue(engine, bundleInfo.updateTime));
-    object->SetProperty("appInfo", CreateAppInfo(engine, bundleInfo.applicationInfo));
-    object->SetProperty("abilityInfos", CreateAbilityInfos(engine, bundleInfo.abilityInfos));
-    object->SetProperty("hapModuleInfos", CreateHapModuleInfos(engine, bundleInfo.hapModuleInfos));
-    object->SetProperty("reqPermissions", CreateNativeArray(engine, bundleInfo.reqPermissions));
-    object->SetProperty("reqPermissionStates", CreateNativeArray(engine, bundleInfo.reqPermissionStates));
-    object->SetProperty("isCompressNativeLibs", CreateJsValue(engine, bundleInfo.applicationInfo.isCompressNativeLibs));
-    object->SetProperty("isSilentInstallation", CreateJsValue(engine, std::string("")));
+    NAPI_CALL(env, napi_set_named_property(env, value, "reqPermissions", nReqPermissions));
+    napi_value nReqPermissionStates = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nReqPermissionStates));
+    for (size_t i = 0; i < bundleInfo.reqPermissionStates.size(); i++) {
+        napi_value nReqPermissionState = nullptr;
+        NAPI_CALL(env, napi_create_int32(env, bundleInfo.reqPermissionStates[i], &nReqPermissionState));
+        NAPI_CALL(env, napi_set_element(env, nReqPermissionStates, i, nReqPermissionState));
+    }
+    NAPI_CALL(env, napi_set_named_property(env, value, "reqPermissionStates", nReqPermissionStates));
+    napi_value nIsCompressNativeLibs = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, bundleInfo.applicationInfo.isCompressNativeLibs, &nIsCompressNativeLibs));
+    NAPI_CALL(env, napi_set_named_property(env, value, "isCompressNativeLibs", nIsCompressNativeLibs));
+    napi_value nIsSilentInstallation = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, std::string("").c_str(), NAPI_AUTO_LENGTH, &nIsSilentInstallation));
+    NAPI_CALL(env, napi_set_named_property(env, value, "isSilentInstallation", nIsSilentInstallation));
+    /*
     auto typeValue = CreateJsValue(engine, "");
     if (typeValue->TypeOf() == NativeValueType::NATIVE_UNDEFINED) {
         APP_LOGE("ConvertNativeValueTo typeValue->TypeOf is UNDEFINE");
@@ -3629,61 +3793,108 @@ NativeValue* JsBundleMgr::CreateBundleInfo(NativeEngine &engine, const BundleInf
         if (jsValue->TypeOf() == NativeValueType::NATIVE_UNDEFINED) {
             APP_LOGE("ConvertNativeValueTo typeValueStr->TypeOf is UNDEFINE");
         }
-    }
-    object->SetProperty("type", CreateJsValue(engine, std::string("")));
-    object->SetProperty("reqPermissionDetails", CreateRequestPermissions(engine, bundleInfo.reqPermissionDetails));
-    object->SetProperty("minCompatibleVersionCode", CreateJsValue(engine, bundleInfo.minCompatibleVersionCode));
-    object->SetProperty("entryInstallationFree", CreateJsValue(engine, bundleInfo.entryInstallationFree));
+    }*/
+    napi_value nType = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, std::string("").c_str(), NAPI_AUTO_LENGTH, &nType));
+    NAPI_CALL(env, napi_set_named_property(env, value, "type", nType));
+    napi_value nReqPermissionDetails = CreateRequestPermissions(env, bundleInfo.reqPermissionDetails);
+    NAPI_CALL(env, napi_set_named_property(env, value, "reqPermissionDetails", nReqPermissionDetails));
+    napi_value nMinCompatibleVersionCode = nullptr;
+    NAPI_CALL(env, napi_create_uint32(env, bundleInfo.minCompatibleVersionCode, &nMinCompatibleVersionCode));
+    NAPI_CALL(env, napi_set_named_property(env, value, "minCompatibleVersionCode", nMinCompatibleVersionCode));
+    napi_value nEntryInstallationFree = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, bundleInfo.entryInstallationFree, &nEntryInstallationFree));
+    NAPI_CALL(env, napi_set_named_property(env, value, "entryInstallationFree", nEntryInstallationFree));
 
-    return objContext;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateHapModuleInfos(NativeEngine &engine, const std::vector<HapModuleInfo> &hapModuleInfos)
+napi_value JsBundleMgr::CreateHapModuleInfos(napi_env env, const std::vector<HapModuleInfo> &hapModuleInfos)
 {
-    NativeValue* arrayValue = engine.CreateArray(hapModuleInfos.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &hapModuleInfo : hapModuleInfos) {
-        array->SetElement(index++, CreateHapModuleInfo(engine, hapModuleInfo));
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
+    for (size_t i = 0; i < hapModuleInfos.size(); i++) {
+        napi_value nHapModuleInfo = CreateHapModuleInfo(env, hapModuleInfos[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nHapModuleInfo));
     }
-    return arrayValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo)
+napi_value JsBundleMgr::CreateHapModuleInfo(napi_env env, const HapModuleInfo &hapModuleInfo)
 {
     APP_LOGD("CreateHapModuleInfo is called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
+
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, hapModuleInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nModuleName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, hapModuleInfo.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "moduleName", nModuleName));
+    napi_value nDescription = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, hapModuleInfo.description.c_str(), NAPI_AUTO_LENGTH, &nDescription));
+    NAPI_CALL(env, napi_set_named_property(env, value, "description", nDescription));
+    napi_value nDescriptionId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, hapModuleInfo.descriptionId, &nDescriptionId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "descriptionId", nDescriptionId));
+    napi_value nIcon = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, hapModuleInfo.iconPath.c_str(), NAPI_AUTO_LENGTH, &nIcon));
+    NAPI_CALL(env, napi_set_named_property(env, value, "icon", nIcon));
+    napi_value nLabel = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, hapModuleInfo.label.c_str(), NAPI_AUTO_LENGTH, &nLabel));
+    NAPI_CALL(env, napi_set_named_property(env, value, "label", nLabel));
+    napi_value nHashValue = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, hapModuleInfo.hashValue.c_str(), NAPI_AUTO_LENGTH, &nHashValue));
+    NAPI_CALL(env, napi_set_named_property(env, value, "hashValue", nHashValue));
+    napi_value nLabelId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, hapModuleInfo.labelId, &nLabelId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "labelId", nLabelId));
+    napi_value nIconId = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, hapModuleInfo.iconId, &nIconId));
+    NAPI_CALL(env, napi_set_named_property(env, value, "iconId", nIconId));
+    napi_value nBackgroundImg = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        hapModuleInfo.backgroundImg.c_str(), NAPI_AUTO_LENGTH, &nBackgroundImg));
+    NAPI_CALL(env, napi_set_named_property(env, value, "backgroundImg", nBackgroundImg));
+    napi_value nSupportedModes = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, hapModuleInfo.supportedModes, &nSupportedModes));
+    NAPI_CALL(env, napi_set_named_property(env, value, "supportedModes", nSupportedModes));
+    napi_value nReqCapabilities = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nReqCapabilities));
+    for (size_t i = 0; i < hapModuleInfo.reqCapabilities.size(); i++) {
+        napi_value nReqCapability = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            hapModuleInfo.reqCapabilities[i].c_str(), NAPI_AUTO_LENGTH, &nReqCapability));
+        NAPI_CALL(env, napi_set_element(env, nReqCapabilities, i, nReqCapability));
     }
-
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
+    NAPI_CALL(env, napi_set_named_property(env, value, "reqCapabilities", nReqCapabilities));
+    napi_value nDeviceTypes = nullptr;
+     NAPI_CALL(env, napi_create_array(env, &nReqCapabilities));
+    for (size_t i = 0; i < hapModuleInfo.deviceTypes.size(); i++) {
+        napi_value nDeviceType = nullptr;
+        NAPI_CALL(env, napi_create_string_utf8(env,
+            hapModuleInfo.deviceTypes[i].c_str(), NAPI_AUTO_LENGTH, &nDeviceType));
+        NAPI_CALL(env, napi_set_element(env, nReqCapabilities, i, nDeviceType));
     }
+    NAPI_CALL(env, napi_set_named_property(env, value, "deviceTypes", nDeviceTypes));
+    napi_value nAbilityInfo = CreateAbilityInfos(env, hapModuleInfo.abilityInfos);
+    NAPI_CALL(env, napi_set_named_property(env, value, "abilityInfo", nAbilityInfo));
+    napi_value nMainAbilityName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        hapModuleInfo.mainAbility.c_str(), NAPI_AUTO_LENGTH, &nMainAbilityName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "mainAbilityName", nMainAbilityName));
+    napi_value nInstallationFree = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, hapModuleInfo.installationFree, &nInstallationFree));
+    NAPI_CALL(env, napi_set_named_property(env, value, "installationFree", nInstallationFree));
+    napi_value nMainElementName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env,
+        hapModuleInfo.mainElementName.c_str(), NAPI_AUTO_LENGTH, &nMainElementName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "mainElementName", nMainElementName));
+    napi_value nMetadata = CreateInnerMetaDatas(env, hapModuleInfo.metadata);
+    NAPI_CALL(env, napi_set_named_property(env, value, "metadata", nMetadata));
 
-    object->SetProperty("name", CreateJsValue(engine, hapModuleInfo.name));
-    object->SetProperty("moduleName", CreateJsValue(engine, hapModuleInfo.moduleName));
-    object->SetProperty("description", CreateJsValue(engine, hapModuleInfo.description));
-    object->SetProperty("descriptionId", CreateJsValue(engine, hapModuleInfo.descriptionId));
-    object->SetProperty("icon", CreateJsValue(engine, hapModuleInfo.iconPath));
-    object->SetProperty("label", CreateJsValue(engine, hapModuleInfo.label));
-    object->SetProperty("hashValue", CreateJsValue(engine, hapModuleInfo.hashValue));
-    object->SetProperty("labelId", CreateJsValue(engine, hapModuleInfo.labelId));
-    object->SetProperty("iconId", CreateJsValue(engine, hapModuleInfo.iconId));
-    object->SetProperty("backgroundImg", CreateJsValue(engine, hapModuleInfo.backgroundImg));
-    object->SetProperty("supportedModes", CreateJsValue(engine, hapModuleInfo.supportedModes));
-    object->SetProperty("reqCapabilities", CreateNativeArray(engine, hapModuleInfo.reqCapabilities));
-    object->SetProperty("deviceTypes", CreateNativeArray(engine, hapModuleInfo.deviceTypes));
-    object->SetProperty("abilityInfo", CreateAbilityInfos(engine, hapModuleInfo.abilityInfos));
-    object->SetProperty("mainAbilityName", CreateJsValue(engine, hapModuleInfo.mainAbility));
-    object->SetProperty("installationFree", CreateJsValue(engine, hapModuleInfo.installationFree));
-    object->SetProperty("mainElementName", CreateJsValue(engine, hapModuleInfo.mainElementName));
-    object->SetProperty("metadata", CreateInnerMetaDatas(engine, hapModuleInfo.metadata));
-
-    return objContext;
+    return value;
 }
 
 NativeValue* JsBundleMgr::CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want)
@@ -3711,26 +3922,26 @@ NativeValue* JsBundleMgr::CreateWant(NativeEngine &engine, const OHOS::AAFwk::Wa
     return objContext;
 }
 
-NativeValue* JsBundleMgr::CreateAppInfos(NativeEngine &engine, const std::vector<ApplicationInfo> &appInfos)
+napi_value JsBundleMgr::CreateAppInfos(napi_env env, const std::vector<ApplicationInfo> &appInfos)
 {
-    NativeValue* arrayValue = engine.CreateArray(appInfos.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &appInfo : appInfos) {
-        array->SetElement(index++, CreateAppInfo(engine, appInfo));
+    napi_value value;
+    NAPI_CALL(env, napi_create_array(env, &value));
+    for (size_t i = 0; i < appInfos.size(); i++) {
+        napi_value nAppInfo = CreateAppInfo(env, appInfos[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nAppInfo));
     }
-    return arrayValue;
+    return value;
 }
 
-NativeValue* JsBundleMgr::CreateBundleInfos(NativeEngine &engine, const std::vector<BundleInfo> &bundleInfos)
+napi_value JsBundleMgr::CreateBundleInfos(napi_env env, const std::vector<BundleInfo> &bundleInfos)
 {
-    NativeValue* arrayValue = engine.CreateArray(bundleInfos.size());
-    NativeArray* array = ConvertNativeValueTo<NativeArray>(arrayValue);
-    uint32_t index = 0;
-    for (const auto &bundleInfo : bundleInfos) {
-        array->SetElement(index++, CreateBundleInfo(engine, bundleInfo));
+    napi_value value;
+    NAPI_CALL(env, napi_create_array(env, &value));
+    for (size_t i = 0; i < bundleInfos.size(); i++) {
+        napi_value nBundleInfo = CreateBundleInfo(env, bundleInfos[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nBundleInfo));
     }
-    return arrayValue;
+    return value;
 }
 
 bool JsBundleMgr::UnwarpUserIdThreeParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId)
@@ -4324,7 +4535,8 @@ NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCa
             task.Reject(engine, CreateJsError(engine, 1, "GetAllApplicationInfo falied"));
             return;
         }
-        task.Resolve(engine, obj->CreateAppInfos(engine, appInfos));
+        napi_env env = reinterpret_cast<napi_env>(&engine);
+        task.Resolve(engine, reinterpret_cast<NativeValue*>(obj->CreateAppInfos(env, appInfos)));
     };
 
     NativeValue *result = nullptr;
@@ -4378,7 +4590,8 @@ NativeValue* JsBundleMgr::OnGetApplicationInfo(NativeEngine &engine, NativeCallb
             task.Reject(engine, CreateJsError(engine, 1, "GetApplicationInfo falied"));
             return;
         }
-        task.Resolve(engine, obj->CreateAppInfo(engine, appInfo));
+        napi_env env = reinterpret_cast<napi_env>(&engine);
+        task.Resolve(engine, reinterpret_cast<NativeValue*>(obj->CreateAppInfo(env, appInfo)));
     };
 
     NativeValue *result = nullptr;
@@ -4422,7 +4635,8 @@ NativeValue* JsBundleMgr::OnGetBundleArchiveInfo(NativeEngine &engine, NativeCal
             task.Reject(engine, CreateJsError(engine, 1, "GetBundleArchiveInfo falied"));
             return;
         }
-        task.Resolve(engine, obj->CreateBundleInfo(engine, bundleInfo));
+        napi_env env = reinterpret_cast<napi_env>(&engine);
+        task.Resolve(engine, reinterpret_cast<NativeValue*>(obj->CreateBundleInfo(env, bundleInfo)));
     };
 
     NativeValue *result = nullptr;
@@ -4593,7 +4807,9 @@ NativeValue* JsBundleMgr::OnGetBundleInfo(NativeEngine &engine, NativeCallbackIn
             task.RejectWithCustomize(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
             return;
         }
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateBundleInfo(engine, bundleInfo));
+        napi_env env = reinterpret_cast<napi_env>(&engine);
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0),
+            reinterpret_cast<NativeValue*>(obj->CreateBundleInfo(env, bundleInfo)));
     };
 
     NativeValue *result = nullptr;
@@ -4835,7 +5051,9 @@ NativeValue* JsBundleMgr::OnGetAbilityInfo(NativeEngine &engine, NativeCallbackI
                 CreateJsValue(engine, engine.CreateUndefined()));
             return;
         }
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateAbilityInfo(engine, info->abilityInfo));
+        napi_env env = reinterpret_cast<napi_env>(&engine);
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0),
+            reinterpret_cast<NativeValue*>(obj->CreateAbilityInfo(env, info->abilityInfo)));
     };
     NativeValue *result = nullptr;
     AsyncTask::Schedule("JsBundleMgr::OnGetAbilityInfo",
@@ -5129,7 +5347,9 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
             {
                 std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
                 Query query(want.ToString(), QUERY_ABILITY_BY_WANT, bundleFlags, userId, env);
-                cacheAbilityInfoValue = obj->CreateAbilityInfos(engine, info->abilityInfos);
+                napi_env env = reinterpret_cast<napi_env>(&engine);
+                cacheAbilityInfoValue =
+                    reinterpret_cast<NativeValue*>(obj->CreateAbilityInfos(env, info->abilityInfos));
                 OnHandleAbilityInfoCache(engine, query, want, info->abilityInfos, cacheAbilityInfoValue);
             }
             task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), cacheAbilityInfoValue);
@@ -5174,7 +5394,9 @@ NativeValue* JsBundleMgr::OnGetAllBundleInfo(NativeEngine &engine, NativeCallbac
             task.RejectWithCustomize(engine, CreateJsValue(engine, 1), engine.CreateUndefined());
             return;
         }
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateBundleInfos(engine, *infos));
+        napi_env env = reinterpret_cast<napi_env>(&engine);
+        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0),
+            reinterpret_cast<NativeValue*>(obj->CreateBundleInfos(env, *infos)));
     };
 
     NativeValue *result = nullptr;
