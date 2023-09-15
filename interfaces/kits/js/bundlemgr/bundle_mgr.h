@@ -382,31 +382,29 @@ private:
     NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* CreateCustomizeMetaDatas(
-        NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
-    NativeValue* CreateInnerMetaDatas(
-        NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> &metaData);
-    NativeValue* CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> &metaData);
-    NativeValue* CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData);
-    NativeValue* CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata);
-    NativeValue* CreateResource(NativeEngine &engine, const Resource &resource);
-    NativeValue* CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos);
-    NativeValue* CreateModuleInfo(NativeEngine &engine, const ModuleInfo &modInfo);
-    NativeValue* CreateAppInfo(NativeEngine &engine, const ApplicationInfo &appInfo);
+    napi_value CreateCustomizeMetaDatas(
+        napi_env env, const std::map<std::string, std::vector<CustomizeData>> &metaData);
+    napi_value CreateInnerMetaDatas(napi_env env, const std::map<std::string, std::vector<Metadata>> &metaData);
+    napi_value CreateInnerMetaDatas(napi_env env, const std::vector<Metadata> &metaData);
+    napi_value CreateCustomizeMetaData(napi_env env, const CustomizeData &customizeData);
+    napi_value CreateInnerMetaData(napi_env env, const Metadata &metadata);
+    napi_value CreateResource(napi_env env, const Resource &resource);
+    napi_value CreateModuleInfos(napi_env env, const std::vector<ModuleInfo> &moduleInfos);
+    napi_value CreateModuleInfo(napi_env env, const ModuleInfo &modInfo);
+    napi_value CreateAppInfo(napi_env env, const ApplicationInfo &appInfo);
     static int32_t InitGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info,
         NativeValue *&lastParam, std::string &errMessage, std::shared_ptr<JsAbilityInfo> abilityInfo);
-    NativeValue* CreateAbilityInfo(NativeEngine &engine,  const AbilityInfo &abilityInfo);
-    NativeValue* CreateMetaData(NativeEngine &engine, const MetaData &metaData);
-    NativeValue* CreateUsedScene(NativeEngine &engine, const RequestPermissionUsedScene &usedScene);
-    NativeValue* CreateAppInfos(NativeEngine &engine, const std::vector<ApplicationInfo> &appInfos);
-    NativeValue* CreateBundleInfos(NativeEngine &engine, const std::vector<BundleInfo> &bundleInfos);
-    NativeValue* CreateBundleInfo(NativeEngine &engine, const BundleInfo &bundleInfo);
-    NativeValue* CreateAbilityInfos(NativeEngine &engine, const std::vector<AbilityInfo> &abilityInfos);
-    NativeValue* CreateHapModuleInfos(NativeEngine &engine, const std::vector<HapModuleInfo> &hapModuleInfos);
-    NativeValue* CreateHapModuleInfo(NativeEngine &engine, const HapModuleInfo &hapModuleInfo);
-    NativeValue* CreateRequestPermissions(NativeEngine &engine,
-        const std::vector<RequestPermission> &requestPermissions);
-    NativeValue* CreateRequestPermission(NativeEngine &engine, const RequestPermission &requestPermission);
+    napi_value CreateAbilityInfo(napi_env env,  const AbilityInfo &abilityInfo);
+    napi_value CreateMetaData(napi_env env, const MetaData &metaData);
+    napi_value CreateUsedScene(napi_env env, const RequestPermissionUsedScene &usedScene);
+    napi_value CreateAppInfos(napi_env env, const std::vector<ApplicationInfo> &appInfos);
+    napi_value CreateBundleInfos(napi_env env, const std::vector<BundleInfo> &bundleInfos);
+    napi_value CreateBundleInfo(napi_env env, const BundleInfo &bundleInfo);
+    napi_value CreateAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos);
+    napi_value CreateHapModuleInfos(napi_env env, const std::vector<HapModuleInfo> &hapModuleInfos);
+    napi_value CreateHapModuleInfo(napi_env env, const HapModuleInfo &hapModuleInfo);
+    napi_value CreateRequestPermissions(napi_env env, const std::vector<RequestPermission> &requestPermissions);
+    napi_value CreateRequestPermission(napi_env env, const RequestPermission &requestPermission);
     NativeValue* CreateWant(NativeEngine &engine, const OHOS::AAFwk::Want &want);
     NativeValue* CreatePermissionDef(NativeEngine &engine, const PermissionDef &permissionDef);
     static NativeValue* UnwarpQueryAbilityInfoParams(NativeEngine &engine, NativeCallbackInfo &info, int32_t &userId,
