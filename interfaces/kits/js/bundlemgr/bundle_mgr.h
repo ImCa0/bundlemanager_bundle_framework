@@ -341,7 +341,7 @@ public:
         bool getCache = false;
     };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static napi_value GetAllApplicationInfo(napi_env env, napi_callback_info info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetLaunchWantForBundle(NativeEngine *engine, NativeCallbackInfo *info);
@@ -361,7 +361,7 @@ public:
     std::string errMessage_;
 
 private:
-    NativeValue* OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
+    napi_value OnGetAllApplicationInfo(napi_env env, napi_callback_info info);
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleArchiveInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetLaunchWantForBundle(NativeEngine &engine, NativeCallbackInfo &info);
