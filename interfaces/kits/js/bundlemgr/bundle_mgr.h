@@ -382,12 +382,12 @@ private:
     NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* CreateCustomizeMetaDatas(
-        NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
+    napi_value CreateCustomizeMetaDatas(
+        napi_env env, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<Metadata>> &metaData);
     NativeValue* CreateInnerMetaDatas(NativeEngine &engine, const std::vector<Metadata> &metaData);
-    NativeValue* CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData);
+    napi_value CreateCustomizeMetaData(napi_env env, const CustomizeData &customizeData);
     NativeValue* CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata);
     NativeValue* CreateResource(NativeEngine &engine, const Resource &resource);
     NativeValue* CreateModuleInfos(NativeEngine &engine, const std::vector<ModuleInfo> &moduleInfos);
