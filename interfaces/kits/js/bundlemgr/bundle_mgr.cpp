@@ -3489,6 +3489,7 @@ NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityI
         object->SetProperty("backgroundModes", CreateJsValue(engine, 0));
     }
 
+    napi_env env = reinterpret_cast<napi_env>(&engine);
     object->SetProperty("descriptionId", CreateJsValue(engine, abilityInfo.descriptionId));
     object->SetProperty("formEnabled", CreateJsValue(engine, abilityInfo.formEnabled));
     object->SetProperty("iconId", CreateJsValue(engine, abilityInfo.iconId));
@@ -3497,7 +3498,7 @@ NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityI
     object->SetProperty("readPermission", CreateJsValue(engine, abilityInfo.readPermission));
     object->SetProperty("writePermission", CreateJsValue(engine, abilityInfo.writePermission));
     object->SetProperty("targetAbility", CreateJsValue(engine, abilityInfo.targetAbility));
-    object->SetProperty("metaData", CreateMetaData(engine, abilityInfo.metaData));
+    object->SetProperty("metaData", reinterpret_cast<NativeValue*>(CreateMetaData(env, abilityInfo.metaData)));
     object->SetProperty("metadata", CreateInnerMetaDatas(engine, abilityInfo.metadata));
     object->SetProperty("enabled", CreateJsValue(engine, abilityInfo.enabled));
     object->SetProperty("maxWindowRatio", CreateJsValue(engine, abilityInfo.maxWindowRatio));
@@ -3510,15 +3511,16 @@ NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityI
     return objContext;
 }
 
-NativeValue* JsBundleMgr::CreateMetaData(NativeEngine &engine, const MetaData &metaData)
+napi_value JsBundleMgr::CreateMetaData(napi_env env, const MetaData &metaData)
 {
     APP_LOGD("CreateMetaData is called.");
-    NativeValue *arrayValue = engine.CreateArray(metaData.customizeData.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
     for (size_t i = 0; i < metaData.customizeData.size(); i++) {
-        array->SetElement(i, CreateCustomizeMetaData(engine, metaData.customizeData[i]));
+        napi_value nData = CreateCustomizeMetaData(env, metaData.customizeData[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nData));
     }
-    return arrayValue;
+    return value;
 }
 
 NativeValue* JsBundleMgr::CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos)
