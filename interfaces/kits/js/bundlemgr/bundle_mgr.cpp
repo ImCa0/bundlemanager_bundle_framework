@@ -3435,7 +3435,7 @@ NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationI
     object->SetProperty("permissions", CreateNativeArray(engine, appInfo.permissions));
     object->SetProperty("moduleSourceDirs", CreateNativeArray(engine, appInfo.moduleSourceDirs));
     object->SetProperty("moduleInfos", CreateModuleInfos(engine, appInfo.moduleInfos));
-    object->SetProperty("metaData", reinterpret_cast<NativeValue*>(CreateCustomizeMetaDatas(engine, appInfo.metaData)));
+    object->SetProperty("metaData", reinterpret_cast<NativeValue*>(CreateCustomizeMetaDatas(env, appInfo.metaData)));
     object->SetProperty("metadata", CreateInnerMetaDatas(engine, appInfo.metadata));
     object->SetProperty("enabled", CreateJsValue(engine, appInfo.enabled));
     object->SetProperty("uid", CreateJsValue(engine, appInfo.uid));
