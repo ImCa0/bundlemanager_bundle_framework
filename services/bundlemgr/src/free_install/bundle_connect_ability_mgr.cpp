@@ -20,6 +20,7 @@
 #include "bundle_constants.h"
 #include "bundle_memory_guard.h"
 #include "bundle_mgr_service.h"
+#include "download_service_callback.h"
 #ifndef SUPPORT_ERMS
 #include "erms_mgr_interface.h"
 #include "erms_mgr_param.h"
@@ -128,6 +129,7 @@ void BundleConnectAbilityMgr::ProcessPreloadRequestToServiceCenter(int32_t flag,
         APP_LOGE("Fail to query ServiceCenter ability and bundle name");
         return;
     }
+    LoadDownloadService();
     Want serviceCenterWant;
     serviceCenterWant.SetElementName(bundleName, abilityName);
     bool isConnectSuccess = ConnectAbility(serviceCenterWant, nullptr);
@@ -387,7 +389,7 @@ void BundleConnectAbilityMgr::LoadDownloadService()
         APP_LOGE("Failed to get SystemAbilityManager.");
         return;
     }
-    sptr<SystemAbilityLoadCallbackStub> loadCallback = new (std::nothrow) SystemAbilityLoadCallbackStub();
+    sptr<DownloadServiceCallback> loadCallback = new (std::nothrow) DownloadServiceCallback();
     if (loadCallback == nullptr) {
         APP_LOGE("Create load callback failed.");
         return;
