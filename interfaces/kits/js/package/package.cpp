@@ -42,6 +42,10 @@ constexpr int32_t PARAM1 = 1;
 constexpr int32_t NAPI_RETURN_ONE = 1;
 constexpr int32_t INVALID_PARAM = 2;
 constexpr int32_t INVALID_NUMBER = 202;
+constexpr const char* BUNDLE_NAME = "bundleName";
+constexpr const char* COMPLETE = "complete";
+constexpr const char* FAIL = "fail";
+constexpr const char* SUCCESS = "success";
 }
 
 CheckPackageHasInstalledOptions::~CheckPackageHasInstalledOptions()
@@ -109,38 +113,37 @@ static void ParseCheckPackageHasInstalledOptions(napi_env env, napi_value param,
     OHOS::AppExecFwk::CheckPackageHasInstalledOptions *hasInstalledOptions)
 {
     if (hasInstalledOptions == nullptr) {
-        APP_LOGE("%{public}s hasInstalledOptions is nullptr", __func__);
+        APP_LOGW("%{public}s hasInstalledOptions is nullptr", __func__);
         return;
     }
     napi_valuetype valueType;
     napi_value prop = nullptr;
     // parse bundleName
-    napi_get_named_property(env, param, "bundleName", &prop);
+    napi_get_named_property(env, param, BUNDLE_NAME, &prop);
     napi_typeof(env, prop, &valueType);
+    hasInstalledOptions->isString = false;
     if (valueType == napi_string) {
         hasInstalledOptions->bundleName = GetStringFromNAPI(env, prop);
         hasInstalledOptions->isString = true;
-    } else {
-        hasInstalledOptions->isString = false;
     }
     // parse success function
     napi_value jsFunc = nullptr;
     napi_ref jsFuncRef = nullptr;
-    napi_get_named_property(env, param, "success", &jsFunc);
+    napi_get_named_property(env, param, SUCCESS, &jsFunc);
     napi_typeof(env, jsFunc, &valueType);
     if (valueType == napi_function) {
         napi_create_reference(env, jsFunc, NAPI_RETURN_ONE, &jsFuncRef);
         hasInstalledOptions->successRef = jsFuncRef;
     }
     // parse fail function
-    napi_get_named_property(env, param, "fail", &jsFunc);
+    napi_get_named_property(env, param, FAIL, &jsFunc);
     napi_typeof(env, jsFunc, &valueType);
     if (valueType == napi_function) {
         napi_create_reference(env, jsFunc, NAPI_RETURN_ONE, &jsFuncRef);
         hasInstalledOptions->failRef = jsFuncRef;
     }
     // parse complete function
-    napi_get_named_property(env, param, "complete", &jsFunc);
+    napi_get_named_property(env, param, COMPLETE, &jsFunc);
     napi_typeof(env, jsFunc, &valueType);
     if (valueType == napi_function) {
         napi_create_reference(env, jsFunc, NAPI_RETURN_ONE, &jsFuncRef);
@@ -178,25 +181,25 @@ static void ConvertCheckPackageHasInstalledResponse(napi_env env, napi_value has
 
 static void HasInstalledExecute(napi_env env, void *data)
 {
-    APP_LOGI("NAPI_HasInstalled, worker pool thread execute.");
+    APP_LOGD("NAPI_HasInstalled, worker pool thread execute.");
     CheckPackageHasInstalledOptions *asyncCallbackInfo = static_cast<CheckPackageHasInstalledOptions *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("NAPI_HasInstalled, asyncCallbackInfo == nullptr");
+        APP_LOGW("NAPI_HasInstalled, asyncCallbackInfo == nullptr");
         return;
     }
     if (!asyncCallbackInfo->errCode && asyncCallbackInfo->isString && asyncCallbackInfo->successRef) {
         asyncCallbackInfo->response.result = InnerHasInstalled(asyncCallbackInfo->bundleName);
     }
-    APP_LOGI("NAPI_HasInstalled, worker pool thread execute end.");
+    APP_LOGD("NAPI_HasInstalled, worker pool thread execute end.");
 }
 
 static void HasInstalledAsyncComplete(napi_env env, napi_status status, void *data)
 {
-    APP_LOGI("NAPI_HasInstalled, main event thread complete.");
+    APP_LOGD("NAPI_HasInstalled, main event thread complete.");
     CheckPackageHasInstalledOptions *asyncCallbackInfo = static_cast<CheckPackageHasInstalledOptions *>(data);
     std::unique_ptr<CheckPackageHasInstalledOptions> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("NAPI_HasInstalled, asyncCallbackInfo == nullptr");
+        APP_LOGW("NAPI_HasInstalled, asyncCallbackInfo == nullptr");
         return;
     }
     napi_value callback = nullptr;
@@ -223,12 +226,12 @@ static void HasInstalledAsyncComplete(napi_env env, napi_status status, void *da
         NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->completeRef, &callback));
         napi_call_function(env, nullptr, callback, 0, nullptr, &placeHolder);
     }
-    APP_LOGI("NAPI_HasInstalled, main event thread complete end.");
+    APP_LOGD("NAPI_HasInstalled, main event thread complete end.");
 }
 
 napi_value HasInstalled(napi_env env, napi_callback_info info)
 {
-    APP_LOGI("%{public}s, asyncCallback.", __func__);
+    APP_LOGD("%{public}s, asyncCallback.", __func__);
     size_t requireArgc = ARGS_SIZE_ONE;
     size_t argc = ARGS_SIZE_TWO;
     napi_value argv[ARGS_SIZE_TWO] = { 0 };
@@ -237,7 +240,7 @@ napi_value HasInstalled(napi_env env, napi_callback_info info)
 
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     if (argc != requireArgc) {
-        APP_LOGE("%{public}s, requires 1 parameter", __func__);
+        APP_LOGW("%{public}s, requires 1 parameter", __func__);
         return nullptr;
     }
 
