@@ -3274,21 +3274,22 @@ NativeValue* JsBundleMgr::CreateModuleInfos(NativeEngine &engine, const std::vec
     return arrayValue;
 }
 
-NativeValue* JsBundleMgr::CreateCustomizeMetaDatas(
-    NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData)
+napi_value JsBundleMgr::CreateCustomizeMetaDatas(
+    napi_env env, const std::map<std::string, std::vector<CustomizeData>> &metaData)
 {
     APP_LOGD("CreateCustomizeMetaDatas is called.");
-    NativeValue *objValue = engine.CreateObject();
-    NativeObject *object = ConvertNativeValueTo<NativeObject>(objValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
     for (const auto &item : metaData) {
-        NativeValue *arrayValue = engine.CreateArray(item.second.size());
-        NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+        napi_value nDatas = nullptr;
+        NAPI_CALL(env, napi_create_array(env, &nDatas));
         for (size_t i = 0; i < item.second.size(); i++) {
-            array->SetElement(i, CreateCustomizeMetaData(engine, item.second[i]));
+            napi_value nData = CreateCustomizeMetaData(env, item.second[i]);
+            NAPI_CALL(env, napi_set_element(env, nDatas, i, nData));
         }
-        object->SetProperty(item.first.c_str(), arrayValue);
+        NAPI_CALL(env, napi_set_named_property(env, value, item.first.c_str(), nDatas));
     }
-    return objValue;
+    return value;
 }
 
 NativeValue* JsBundleMgr::CreateInnerMetaDatas(
@@ -3319,25 +3320,22 @@ NativeValue* JsBundleMgr::CreateInnerMetaDatas(NativeEngine &engine, const std::
     return arrayValue;
 }
 
-NativeValue* JsBundleMgr::CreateCustomizeMetaData(NativeEngine &engine, const CustomizeData &customizeData)
+napi_value JsBundleMgr::CreateCustomizeMetaData(napi_env env, const CustomizeData &customizeData)
 {
     APP_LOGD("CreateCustomizeMetaData is called.");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
-    }
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
 
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("name", CreateJsValue(engine, customizeData.name));
-    object->SetProperty("value", CreateJsValue(engine, customizeData.value));
-    object->SetProperty("extra", CreateJsValue(engine, customizeData.extra));
-    return objContext;
+    napi_value nName = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, customizeData.name.c_str(), NAPI_AUTO_LENGTH, &nName));
+    NAPI_CALL(env, napi_set_named_property(env, value, "name", nName));
+    napi_value nValue = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, customizeData.value.c_str(), NAPI_AUTO_LENGTH, &nValue));
+    NAPI_CALL(env, napi_set_named_property(env, value, "value", nValue));
+    napi_value nExtra = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, customizeData.extra.c_str(), NAPI_AUTO_LENGTH, &nExtra));
+    NAPI_CALL(env, napi_set_named_property(env, value, "extra", nExtra));
+    return value;
 }
 
 NativeValue* JsBundleMgr::CreateInnerMetaData(NativeEngine &engine, const Metadata &metadata)
@@ -3418,6 +3416,7 @@ NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationI
         return engine.CreateUndefined();
     }
 
+    napi_env env = reinterpret_cast<napi_env>(&engine);
     object->SetProperty("name", CreateJsValue(engine, appInfo.name));
     object->SetProperty("codePath", CreateJsValue(engine, appInfo.codePath));
     object->SetProperty("accessTokenId", CreateJsValue(engine, appInfo.accessTokenId));
@@ -3436,7 +3435,7 @@ NativeValue* JsBundleMgr::CreateAppInfo(NativeEngine &engine, const ApplicationI
     object->SetProperty("permissions", CreateNativeArray(engine, appInfo.permissions));
     object->SetProperty("moduleSourceDirs", CreateNativeArray(engine, appInfo.moduleSourceDirs));
     object->SetProperty("moduleInfos", CreateModuleInfos(engine, appInfo.moduleInfos));
-    object->SetProperty("metaData", CreateCustomizeMetaDatas(engine, appInfo.metaData));
+    object->SetProperty("metaData", reinterpret_cast<NativeValue*>(CreateCustomizeMetaDatas(env, appInfo.metaData)));
     object->SetProperty("metadata", CreateInnerMetaDatas(engine, appInfo.metadata));
     object->SetProperty("enabled", CreateJsValue(engine, appInfo.enabled));
     object->SetProperty("uid", CreateJsValue(engine, appInfo.uid));
@@ -3489,6 +3488,7 @@ NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityI
         object->SetProperty("backgroundModes", CreateJsValue(engine, 0));
     }
 
+    napi_env env = reinterpret_cast<napi_env>(&engine);
     object->SetProperty("descriptionId", CreateJsValue(engine, abilityInfo.descriptionId));
     object->SetProperty("formEnabled", CreateJsValue(engine, abilityInfo.formEnabled));
     object->SetProperty("iconId", CreateJsValue(engine, abilityInfo.iconId));
@@ -3497,7 +3497,7 @@ NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityI
     object->SetProperty("readPermission", CreateJsValue(engine, abilityInfo.readPermission));
     object->SetProperty("writePermission", CreateJsValue(engine, abilityInfo.writePermission));
     object->SetProperty("targetAbility", CreateJsValue(engine, abilityInfo.targetAbility));
-    object->SetProperty("metaData", CreateMetaData(engine, abilityInfo.metaData));
+    object->SetProperty("metaData", reinterpret_cast<NativeValue*>(CreateMetaData(env, abilityInfo.metaData)));
     object->SetProperty("metadata", CreateInnerMetaDatas(engine, abilityInfo.metadata));
     object->SetProperty("enabled", CreateJsValue(engine, abilityInfo.enabled));
     object->SetProperty("maxWindowRatio", CreateJsValue(engine, abilityInfo.maxWindowRatio));
@@ -3510,15 +3510,16 @@ NativeValue* JsBundleMgr::CreateAbilityInfo(NativeEngine &engine, const AbilityI
     return objContext;
 }
 
-NativeValue* JsBundleMgr::CreateMetaData(NativeEngine &engine, const MetaData &metaData)
+napi_value JsBundleMgr::CreateMetaData(napi_env env, const MetaData &metaData)
 {
     APP_LOGD("CreateMetaData is called.");
-    NativeValue *arrayValue = engine.CreateArray(metaData.customizeData.size());
-    NativeArray *array = ConvertNativeValueTo<NativeArray>(arrayValue);
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &value));
     for (size_t i = 0; i < metaData.customizeData.size(); i++) {
-        array->SetElement(i, CreateCustomizeMetaData(engine, metaData.customizeData[i]));
+        napi_value nData = CreateCustomizeMetaData(env, metaData.customizeData[i]);
+        NAPI_CALL(env, napi_set_element(env, value, i, nData));
     }
-    return arrayValue;
+    return value;
 }
 
 NativeValue* JsBundleMgr::CreateAbilityInfos(NativeEngine &engine,  const std::vector<AbilityInfo> &abilityInfos)
