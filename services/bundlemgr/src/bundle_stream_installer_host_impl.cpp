@@ -231,6 +231,7 @@ bool BundleStreamInstallerHostImpl::Install()
     }
     installParam_.withCopyHaps = true;
 
+    APP_LOGE("LPC BundleStreamInstallerHostImpl::Install");
     bool res;
     if (installParam_.isSelfUpdate) {
         res = installer->UpdateBundleForSelf(pathVec, installParam_, receiver_);

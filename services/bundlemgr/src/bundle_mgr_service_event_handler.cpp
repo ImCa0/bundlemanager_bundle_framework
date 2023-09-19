@@ -473,6 +473,7 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
         innerReceiverImpl->SetBundleName(hapPaths.first);
         std::vector<std::string> tempHaps;
         MoveTempPath(hapPaths.second, hapPaths.first, tempHaps);
+        APP_LOGE("LPC BMSEventHandler::ReInstallAllInstallDirApps");
         installer->Install(tempHaps, installParam, innerReceiverImpl);
     }
 

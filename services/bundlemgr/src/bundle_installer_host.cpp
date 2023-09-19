@@ -322,6 +322,7 @@ void BundleInstallerHost::HandleDestoryBundleStreamInstaller(Parcel &data, Parce
 bool BundleInstallerHost::Install(
     const std::string &bundleFilePath, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    APP_LOGE("LPC BundleInstallerHost::Install");
     if (!CheckBundleInstallerManager(statusReceiver)) {
         APP_LOGE("statusReceiver invalid");
         return false;
@@ -348,6 +349,7 @@ bool BundleInstallerHost::Install(
 bool BundleInstallerHost::Install(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
     const sptr<IStatusReceiver> &statusReceiver)
 {
+    APP_LOGE("LPC BundleInstallerHost::Install");
     if (!CheckBundleInstallerManager(statusReceiver)) {
         APP_LOGE("statusReceiver invalid");
         return false;
