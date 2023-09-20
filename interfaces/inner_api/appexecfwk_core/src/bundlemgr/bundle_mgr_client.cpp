@@ -507,5 +507,14 @@ bool BundleMgrClient::GetApplicationInfo(
     }
     return impl_->GetApplicationInfo(appName, flags, userId, appInfo);
 }
+
+sptr<IDefaultApp> BundleMgrClient::GetDefaultAppProxy()
+{
+    if (impl_ == nullptr) {
+        APP_LOGE("Bundle mgr client impl is nullptr");
+        return nullptr;
+    }
+    return impl_->GetDefaultAppProxy();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

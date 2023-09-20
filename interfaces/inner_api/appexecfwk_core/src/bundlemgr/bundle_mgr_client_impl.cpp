@@ -449,9 +449,9 @@ ErrCode BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, in
         APP_LOGE("InstallSandboxApp bundleName is empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    ErrCode result = Connect();
+    ErrCode result = ConnectBundleInstaller();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("failed to ConnectBundleInstaller");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -465,9 +465,9 @@ ErrCode BundleMgrClientImpl::UninstallSandboxApp(const std::string &bundleName, 
         APP_LOGE("UninstallSandboxApp params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    ErrCode result = Connect();
+    ErrCode result = ConnectBundleInstaller();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("failed to ConnectBundleInstaller");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -569,7 +569,19 @@ ErrCode BundleMgrClientImpl::Connect()
         deathRecipient_ = new (std::nothrow) BundleMgrServiceDeathRecipient(deathCallback);
         bundleMgr_->AsObject()->AddDeathRecipient(deathRecipient_);
     }
+    APP_LOGI("connect end");
+    return ERR_OK;
+}
 
+ErrCode BundleMgrClientImpl::ConnectBundleInstaller()
+{
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return result;
+    }
+
+    std::lock_guard<std::mutex> lock(mutex_);
     if (bundleInstaller_ == nullptr) {
         bundleInstaller_ = bundleMgr_->GetBundleInstaller();
         if ((bundleInstaller_ == nullptr) || (bundleInstaller_->AsObject() == nullptr)) {
@@ -577,7 +589,7 @@ ErrCode BundleMgrClientImpl::Connect()
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
     }
-    APP_LOGI("connect end");
+
     return ERR_OK;
 }
 
@@ -974,6 +986,18 @@ int BundleMgrClientImpl::GetUidByBundleName(const std::string &bundleName, const
     }
 
     return bundleMgr_->GetUidByBundleName(bundleName, userId);
+}
+
+sptr<IDefaultApp> BundleMgrClientImpl::GetDefaultAppProxy()
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return nullptr;
+    }
+
+    return bundleMgr_->GetDefaultAppProxy();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

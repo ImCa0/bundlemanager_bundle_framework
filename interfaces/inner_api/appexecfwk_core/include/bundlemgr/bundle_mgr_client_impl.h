@@ -16,9 +16,6 @@
 #ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_IMPL_H
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_IMPL_H
 
-#include "../app_control/app_control_interface.h"
-#include "../overlay/overlay_manager_interface.h"
-#include "../quick_fix/quick_fix_manager_interface.h"
 #include "appexecfwk_errors.h"
 #include "application_info.h"
 #include "bundle_event_callback_interface.h"
@@ -112,9 +109,11 @@ public:
         const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
     bool GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t userId, HapModuleInfo &hapModuleInfo);
     int GetUidByBundleName(const std::string &bundleName, const int userId);
+    sptr<IDefaultApp> GetDefaultAppProxy();
 
 private:
     ErrCode Connect();
+    ErrCode ConnectBundleInstaller();
     void OnDeath();
     bool ConvertResourcePath(const std::string &bundleName, std::string &resPath, bool isCompressed) const;
     bool GetResProfileByMetadata(const std::vector<Metadata> &metadata, const std::string &metadataName,

@@ -17,6 +17,7 @@
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_CORE_INCLUDE_BUNDLEMGR_BUNDLE_MGR_CLIENT_H
 
 #include "../app_control/app_control_interface.h"
+#include "../default_app/default_app_interface.h"
 #include "../overlay/overlay_manager_interface.h"
 #include "../quick_fix/quick_fix_manager_interface.h"
 #include "appexecfwk_errors.h"
@@ -406,6 +407,12 @@ public:
      * @return Returns the uid if successfully obtained; returns -1 otherwise.
      */
     int GetUidByBundleName(const std::string &bundleName, const int userId);
+
+    /**
+     * @brief Obtains the default app proxy.
+     * @return Returns sptr<IDefaultApp>.
+     */
+    sptr<IDefaultApp> GetDefaultAppProxy();
 
 private:
     std::shared_ptr<BundleMgrClientImpl> impl_;
