@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -88,6 +88,19 @@ bool BundleMgrClientImpl::GetBundleInfo(const std::string &bundleName, const Bun
     return bundleMgr_->GetBundleInfo(bundleName, flag, bundleInfo, userId);
 }
 
+bool BundleMgrClientImpl::GetBundleInfo(const std::string &bundleName, int32_t flags,
+    BundleInfo &bundleInfo, int32_t userId)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->GetBundleInfo(bundleName, flags, bundleInfo, userId);
+}
+
 ErrCode BundleMgrClientImpl::GetBundlePackInfo(
     const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo, int32_t userId)
 {
@@ -113,6 +126,17 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const 
     info.bundleName = bundleName;
     info.package = hapName;
     return bundleMgr_->GetHapModuleInfo(info, hapModuleInfo);
+}
+
+bool BundleMgrClientImpl::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo)
+{
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->GetHapModuleInfo(abilityInfo, hapModuleInfo);
 }
 
 bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, const std::string &metadataName,
@@ -545,7 +569,19 @@ ErrCode BundleMgrClientImpl::Connect()
         deathRecipient_ = new (std::nothrow) BundleMgrServiceDeathRecipient(deathCallback);
         bundleMgr_->AsObject()->AddDeathRecipient(deathRecipient_);
     }
+    APP_LOGI("connect end");
+    return ERR_OK;
+}
 
+ErrCode BundleMgrClientImpl::ConnectBundleInstaller()
+{
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return result;
+    }
+
+    std::lock_guard<std::mutex> lock(mutex_);
     if (bundleInstaller_ == nullptr) {
         bundleInstaller_ = bundleMgr_->GetBundleInstaller();
         if ((bundleInstaller_ == nullptr) || (bundleInstaller_->AsObject() == nullptr)) {
@@ -553,7 +589,7 @@ ErrCode BundleMgrClientImpl::Connect()
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
     }
-    APP_LOGD("connect end");
+
     return ERR_OK;
 }
 
@@ -563,6 +599,182 @@ void BundleMgrClientImpl::OnDeath()
     std::lock_guard<std::mutex> lock(mutex_);
     bundleMgr_ = nullptr;
     bundleInstaller_ = nullptr;
+}
+
+std::string BundleMgrClientImpl::GetAbilityLabel(const std::string &bundleName, const std::string &abilityName)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return "";
+    }
+
+    return bundleMgr_->GetAbilityLabel(bundleName, abilityName);
+}
+
+std::string BundleMgrClientImpl::GetAppType(const std::string &bundleName)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return "";
+    }
+
+    return bundleMgr_->GetAppType(bundleName);
+}
+
+ErrCode BundleMgrClientImpl::GetBaseSharedBundleInfos(
+    const std::string &bundleName, std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    return bundleMgr_->GetBaseSharedBundleInfos(bundleName, baseSharedBundleInfos);
+}
+
+ErrCode BundleMgrClientImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    return bundleMgr_->GetBundleInfoForSelf(flags, bundleInfo);
+}
+
+ErrCode BundleMgrClientImpl::GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    return bundleMgr_->GetDependentBundleInfo(sharedBundleName, sharedBundleInfo);
+}
+
+bool BundleMgrClientImpl::GetGroupDir(const std::string &dataGroupId, std::string &dir)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->GetGroupDir(dataGroupId, dir);
+}
+
+sptr<IOverlayManager> BundleMgrClientImpl::GetOverlayManagerProxy()
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return nullptr;
+    }
+
+    return bundleMgr_->GetOverlayManagerProxy();
+}
+
+bool BundleMgrClientImpl::QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->QueryAbilityInfo(want, abilityInfo);
+}
+
+bool BundleMgrClientImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+    if (bundleMgr_ == nullptr) {
+        APP_LOGE("bundleMgr_ is nullptr.");
+        return false;
+    }
+
+    return bundleMgr_->QueryAbilityInfo(want, flags, userId, abilityInfo);
+}
+
+bool BundleMgrClientImpl::QueryAbilityInfo(
+    const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->QueryAbilityInfo(want, flags, userId, abilityInfo, callBack);
+}
+
+void BundleMgrClientImpl::UpgradeAtomicService(const Want &want, int32_t userId)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return;
+    }
+
+    bundleMgr_->UpgradeAtomicService(want, userId);
+}
+
+bool BundleMgrClientImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+    std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->ImplicitQueryInfos(want, flags, userId, withDefault, abilityInfos, extensionInfos);
+}
+
+bool BundleMgrClientImpl::CleanBundleDataFiles(const std::string &bundleName, const int userId)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->CleanBundleDataFiles(bundleName, userId);
+}
+
+bool BundleMgrClientImpl::QueryDataGroupInfos(
+    const std::string &bundleName, int32_t userId, std::vector<DataGroupInfo> &infos)
+{
+    APP_LOGD("Called.");
+    ErrCode result = Connect();
+    if (result != ERR_OK) {
+        APP_LOGE("Failed to connect.");
+        return false;
+    }
+
+    return bundleMgr_->QueryDataGroupInfos(bundleName, userId, infos);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
