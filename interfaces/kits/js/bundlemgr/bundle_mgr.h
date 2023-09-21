@@ -294,6 +294,8 @@ napi_value CreateShortcutExistenceObject(napi_env env);
 napi_value CreateQueryShortCutFlagObject(napi_env env);
 napi_value CreateInstallErrorCodeObject(napi_env env);
 napi_value CreateBundleFlagObject(napi_env env);
+
+napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 class JsBundleMgr {
 public:
     JsBundleMgr() = default;
@@ -357,7 +359,6 @@ public:
     static NativeValue* QueryAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
@@ -381,7 +382,6 @@ private:
         std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel);
     NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
