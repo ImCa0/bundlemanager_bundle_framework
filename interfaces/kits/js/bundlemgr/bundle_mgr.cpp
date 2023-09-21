@@ -2350,7 +2350,7 @@ AsyncGetBundleGidsCallbackInfo *CreateAsyncGetBundleGidsCallbackInfo(napi_env en
         return nullptr;
     }
 
-    APP_LOGI("%{public}s end.", __func__);
+    APP_LOGD("end.");
     return asyncCallbackInfo;
 }
 
@@ -2515,7 +2515,7 @@ napi_value GetBundleGids(napi_env env, napi_callback_info info)
     } else {
         callbackPtr.release();
     }
-    APP_LOGI("%{public}s end.", __func__);
+    APP_LOGD("end.");
     return ret;
 }
 
@@ -4206,7 +4206,6 @@ NativeValue* JsBundleMgr::GetApplicationInfo(NativeEngine *engine, NativeCallbac
     return (me != nullptr) ? me->OnGetApplicationInfo(*engine, *info) : nullptr;
 }
 
-
 NativeValue* JsBundleMgr::GetBundleArchiveInfo(NativeEngine *engine, NativeCallbackInfo *info)
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
@@ -4247,18 +4246,6 @@ NativeValue* JsBundleMgr::GetNameForUid(NativeEngine *engine, NativeCallbackInfo
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
     return (me != nullptr) ? me->OnGetNameForUid(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::GetAbilityInfo(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetAbilityInfo(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::GetAbilityLabel(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetAbilityLabel(*engine, *info) : nullptr;
 }
 
 NativeValue* JsBundleMgr::SetAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info)
@@ -4792,55 +4779,145 @@ int32_t JsBundleMgr::InitGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo
     return errorCode;
 }
 
-NativeValue* JsBundleMgr::OnGetAbilityInfo(NativeEngine &engine, NativeCallbackInfo &info)
+static bool InnerGetAbilityInfo(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, AbilityInfo &abilityInfo, bool hasModuleName)
 {
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    auto errorVal = std::make_shared<int32_t>(NAPI_ERR_NO_ERROR);
-    std::shared_ptr<JsAbilityInfo> abilityInfo = std::make_shared<JsAbilityInfo>();
-    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FOUR) {
-        APP_LOGE("wrong number of arguments.");
-        return engine.CreateUndefined();
+    auto iBundleMgr = GetBundleMgr();
+    if (!iBundleMgr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
     }
-    NativeValue *lastParam = nullptr;
-    *errorVal = InitGetAbilityInfo(engine, info, lastParam, errMessage_, abilityInfo);
-    auto execute = [obj = this, info = abilityInfo, value = errorVal] () {
-        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
-            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
-            *value = (info == nullptr) ? INVALID_PARAM : *value;
-            return;
+    if (hasModuleName) {
+        return iBundleMgr->GetAbilityInfo(bundleName, moduleName, abilityName, abilityInfo);
+    }
+    return iBundleMgr->GetAbilityInfo(bundleName, abilityName, abilityInfo);
+}
+
+void StartGetAbilityInfoExecuteCB(napi_env env, void *data)
+{
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo == nullptr");
+        return;
+    }
+    if (!asyncCallbackInfo->err) {
+        asyncCallbackInfo->ret = InnerGetAbilityInfo(
+            asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName,
+            asyncCallbackInfo->abilityName, asyncCallbackInfo->abilityInfo,
+            asyncCallbackInfo->hasModuleName);
+    }
+    APP_LOGD("end.");
+}
+
+void StartGetAbilityInfoCompletedCB(napi_env env, napi_status status, void *data)
+{
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
+    std::unique_ptr<AsyncAbilityInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[2] = {0};
+    if (asyncCallbackInfo->err) {
+        NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, asyncCallbackInfo->err, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+            NAPI_AUTO_LENGTH, &result[1]));
+    } else {
+        if (asyncCallbackInfo->ret) {
+            NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, 0, &result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
+            ConvertAbilityInfo(env, result[1], asyncCallbackInfo->abilityInfo);
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, 1, &result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
         }
-        auto iBundleMgr = GetBundleMgr();
-        if (iBundleMgr == nullptr) {
-            APP_LOGE("can not get iBundleMgr");
-            info->ret = false;
-            return;
+    }
+    if (asyncCallbackInfo->deferred) {
+        if (asyncCallbackInfo->ret) {
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
         }
-        if (info->hasModuleName) {
-            info->ret = iBundleMgr->GetAbilityInfo(
-                info->bundleName, info->moduleName, info->abilityName, info->abilityInfo);
-            return;
+    } else {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]),
+            result, &placeHolder));
+    }
+    APP_LOGD("end.");
+}
+
+static bool HasModuleName(napi_env env, size_t argc, napi_value *argv)
+{
+    bool hasModuleName = false;
+    if (argc > 0) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL_BASE(env, napi_typeof(env, argv[argc - 1], &valueType), false);
+        if (valueType == napi_function) {
+            hasModuleName = (argc == ARGS_SIZE_FOUR) ? true : false;
+        } else {
+            hasModuleName = (argc == ARGS_SIZE_THREE) ? true : false;
         }
-        info->ret = iBundleMgr->GetAbilityInfo(info->bundleName, info->abilityName, info->abilityInfo);
-    };
-    auto complete = [obj = this, value = errorVal, info = abilityInfo]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
-            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
-            *value = (info == nullptr) ? INVALID_PARAM : *value;
-            task.RejectWithCustomize(engine, CreateJsValue(engine, *value), CreateJsValue(engine, obj->errMessage_));
-            return;
+    } else {
+        APP_LOGD("error : argc < 0");
+    }
+    return hasModuleName;
+}
+
+napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
+{
+    size_t requireArgc = ARGS_SIZE_TWO;
+    size_t argc = ARGS_SIZE_FOUR;
+    napi_value argv[ARGS_SIZE_FOUR] = { 0 };
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
+    AsyncAbilityInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityInfosCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGD("asyncCallbackInfo == nullptr.");
+        return nullptr;
+    }
+    std::unique_ptr<AsyncAbilityInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->hasModuleName = HasModuleName(env, argc, argv);
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
+        } else if ((i == PARAM1) && (valueType == napi_string)) {
+            if (asyncCallbackInfo->hasModuleName) {
+                ParseString(env, asyncCallbackInfo->moduleName, argv[i]);
+            } else {
+                ParseString(env, asyncCallbackInfo->abilityName, argv[i]);
+            }
+        } else if ((i == PARAM2) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->abilityName, argv[i]);
+        } else if (((i == PARAM2) || (i == PARAM3)) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->err = INVALID_PARAM;
+            asyncCallbackInfo->message = "type misMatch";
         }
-        if (!info->ret) {
-            task.RejectWithCustomize(engine, CreateJsValue(engine, OPERATION_FAILED),
-                CreateJsValue(engine, engine.CreateUndefined()));
-            return;
-        }
-        task.ResolveWithCustomize(engine, CreateJsValue(engine, 0), obj->CreateAbilityInfo(engine, info->abilityInfo));
-    };
-    NativeValue *result = nullptr;
-    AsyncTask::Schedule("JsBundleMgr::OnGetAbilityInfo",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
-    return result;
+    }
+
+    napi_value promise = nullptr;
+    if (asyncCallbackInfo->callback == nullptr) {
+        NAPI_CALL(env, napi_create_promise(env, &asyncCallbackInfo->deferred, &promise));
+    } else {
+        NAPI_CALL(env, napi_get_undefined(env, &promise));
+    }
+    napi_value resource = nullptr;
+    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resource));
+    NAPI_CALL(env, napi_create_async_work(env, nullptr, resource,
+              StartGetAbilityInfoExecuteCB, StartGetAbilityInfoCompletedCB,
+              reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    callbackPtr.release();
+    return promise;
 }
 
 int32_t JsBundleMgr::InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
@@ -4880,62 +4957,215 @@ int32_t JsBundleMgr::InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInf
     return errorCode;
 }
 
-NativeValue* JsBundleMgr::OnGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info)
+AsyncAbilityLabelCallbackInfo *CreateAbilityLabelCallbackInfo(napi_env env)
 {
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    auto errorVal = std::make_shared<int32_t>(NAPI_ERR_NO_ERROR);
-    std::shared_ptr<JsAbilityLabel> abilityLabel = std::make_shared<JsAbilityLabel>();
-    if (info.argc < ARGS_SIZE_TWO || info.argc > ARGS_SIZE_FOUR) {
-        APP_LOGE("wrong number of arguments.");
-        return engine.CreateUndefined();
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityLabelCallbackInfo(env);
+
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo == nullptr.");
+        return nullptr;
     }
-    NativeValue *lastParam = nullptr;
-    *errorVal = InitGetAbilityLabel(engine, info, lastParam, errMessage_, abilityLabel);
-    auto execute = [obj = this, info = abilityLabel, value = errorVal] () {
-        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
-            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
-            *value = (info == nullptr) ? INVALID_PARAM : *value;
-            return;
+
+    APP_LOGD("end.");
+    return asyncCallbackInfo;
+}
+
+static std::string InnerGetAbilityLabel(napi_env env, std::string &bundleName, std::string &moduleName,
+    std::string &abilityName, bool hasModuleName)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return Constants::EMPTY_STRING;
+    }
+    if (!hasModuleName) {
+        return iBundleMgr->GetAbilityLabel(bundleName, abilityName);
+    }
+    std::string label;
+    ErrCode ret = iBundleMgr->GetAbilityLabel(bundleName, moduleName, abilityName, label);
+    if (ret != ERR_OK) {
+        APP_LOGE("can not GetAbilityLabel.");
+        return Constants::EMPTY_STRING;
+    }
+    return label;
+}
+
+void GetAbilityLabelPromiseComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGD("NAPI_GetAbilityLabel, main event thread complete.");
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
+    std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result = nullptr;
+    if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(
+            env, napi_create_string_utf8(env, asyncCallbackInfo->abilityLabel.c_str(), NAPI_AUTO_LENGTH, &result));
+        NAPI_CALL_RETURN_VOID(
+            env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result));
+    } else {
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result));
+        NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result));
+    }
+    APP_LOGI("NAPI_GetAbilityLabel, main event thread complete end.");
+}
+
+void GetAbilityLabelExecute(napi_env env, void *data)
+{
+    APP_LOGD("NAPI_GetAbilityLabel, worker pool thread execute.");
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("NAPI_GetAbilityLabel, asyncCallbackInfo == nullptr");
+        return;
+    }
+    if (!asyncCallbackInfo->err) {
+        asyncCallbackInfo->abilityLabel =
+        InnerGetAbilityLabel(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName,
+            asyncCallbackInfo->className, asyncCallbackInfo->hasModuleName);
+        if (asyncCallbackInfo->abilityLabel == "") {
+            asyncCallbackInfo->err = OPERATION_FAILED;
         }
-        auto iBundleMgr = GetBundleMgr();
-        if (iBundleMgr == nullptr) {
-            APP_LOGE("can not get iBundleMgr");
-            info->abilityLabel = Constants::EMPTY_STRING;
-            return;
-        }
-        std::string label;
-        if (!info->hasModuleName) {
-            info->abilityLabel = iBundleMgr->GetAbilityLabel(info->bundleName, info->className);
-            return;
-        }
-        ErrCode ret = iBundleMgr->GetAbilityLabel(
-            info->bundleName, info->moduleName, info->className, label);
-        if (ret != ERR_OK) {
-            info->abilityLabel = Constants::EMPTY_STRING;
-            return;
-        }
-        info->abilityLabel = label;
-    };
-    auto complete = [obj = this, value = errorVal, info = abilityLabel]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-        if (*value != NAPI_ERR_NO_ERROR || info == nullptr) {
-            obj->errMessage_ = (info == nullptr) ? "Pointer is empty." : obj->errMessage_;
-            *value = (info == nullptr) ? INVALID_PARAM : *value;
-            task.RejectWithCustomize(engine, CreateJsValue(engine, *value),
-                CreateJsValue(engine, engine.CreateUndefined()));
-            return;
-        }
-        if (info->abilityLabel == "") {
-            task.RejectWithCustomize(engine, CreateJsValue(engine, OPERATION_FAILED),
-                CreateJsValue(engine, engine.CreateUndefined()));
-            return;
-        }
-        task.ResolveWithNoError(engine, CreateJsValue(engine, info->abilityLabel));
-    };
-    NativeValue *result = nullptr;
-    AsyncTask::Schedule("JsBundleMgr::OnGetAbilityLabel",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
+    }
+}
+
+void GetAbilityLabelAsyncComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGD("NAPI_GetAbilityLabel, main event thread complete.");
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
+    std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value callback = nullptr;
+    napi_value result[ARGS_SIZE_TWO] = {nullptr};
+    napi_value callResult = nullptr;
+
+    if (asyncCallbackInfo->err == NAPI_ERR_NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[PARAM0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->abilityLabel.c_str(),
+            NAPI_AUTO_LENGTH, &result[PARAM1]));
+    } else {
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[PARAM0]));
+        result[PARAM1] = WrapUndefinedToJS(env);
+    }
+
+    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+    NAPI_CALL_RETURN_VOID(env,
+        napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[PARAM0]), result, &callResult));
+    APP_LOGI("NAPI_GetAbilityLabel, main event thread complete end.");
+}
+
+napi_value GetAbilityLabelAsync(
+    napi_env env, AsyncAbilityLabelCallbackInfo *asyncCallbackInfo)
+{
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGD("param == nullptr.");
+        return nullptr;
+    }
+
+    napi_value resourceName = nullptr;
+    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+
+    NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, GetAbilityLabelExecute,
+            GetAbilityLabelAsyncComplete, reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    napi_value result = nullptr;
+    NAPI_CALL(env, napi_get_null(env, &result));
+    APP_LOGD("asyncCallback end.");
     return result;
+}
+
+napi_value GetAbilityLabelPromise(napi_env env, AsyncAbilityLabelCallbackInfo *asyncCallbackInfo)
+{
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGD("param == nullptr.");
+        return nullptr;
+    }
+    napi_value resourceName = nullptr;
+    NAPI_CALL(env, napi_create_string_latin1(env, __func__, NAPI_AUTO_LENGTH, &resourceName));
+    napi_deferred deferred;
+    napi_value promise = nullptr;
+    NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
+    asyncCallbackInfo->deferred = deferred;
+
+    NAPI_CALL(env, napi_create_async_work(env, nullptr, resourceName, GetAbilityLabelExecute,
+                                          GetAbilityLabelPromiseComplete,
+                                          reinterpret_cast<void*>(asyncCallbackInfo),
+                                          &asyncCallbackInfo->asyncWork));
+    NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+    APP_LOGD("romise end.");
+    return promise;
+}
+
+napi_value GetAbilityLabelWrap(napi_env env, napi_callback_info info, AsyncAbilityLabelCallbackInfo *asyncCallbackInfo)
+{
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo == nullptr.");
+        return nullptr;
+    }
+
+    size_t argcAsync = ARGS_SIZE_FOUR;
+    const size_t argcPromise = ARGS_SIZE_THREE;
+    const size_t argCountWithAsync = argcPromise + ARGS_ASYNC_COUNT;
+    napi_value args[ARGS_MAX_COUNT] = {nullptr};
+    napi_value ret = nullptr;
+
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argcAsync, args, nullptr, nullptr));
+    if (argcAsync > argCountWithAsync) {
+        APP_LOGE("Wrong argument count.");
+        return nullptr;
+    }
+    asyncCallbackInfo->hasModuleName = HasModuleName(env, argcAsync, args);
+    for (size_t i = 0; i < argcAsync; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, args[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->bundleName, args[i]);
+        } else if ((i == PARAM1) && (valueType == napi_string)) {
+            if (asyncCallbackInfo->hasModuleName) {
+                ParseString(env, asyncCallbackInfo->moduleName, args[i]);
+            } else {
+                ParseString(env, asyncCallbackInfo->className, args[i]);
+            }
+        } else if ((i == PARAM2) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->className, args[i]);
+        } else if (((i == PARAM2) || (i == PARAM3)) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->err = INVALID_PARAM;
+            asyncCallbackInfo->message = "type misMatch";
+        }
+    }
+    if (asyncCallbackInfo->callback) {
+        ret = GetAbilityLabelAsync(env, asyncCallbackInfo);
+    } else {
+        ret = GetAbilityLabelPromise(env, asyncCallbackInfo);
+    }
+    APP_LOGD("asyncCallback end.");
+    return ret;
+}
+
+napi_value GetAbilityLabel(napi_env env, napi_callback_info info)
+{
+    AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = CreateAbilityLabelCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGD("asyncCallbackInfo == nullptr");
+        return WrapVoidToJS(env);
+    }
+    std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value ret = GetAbilityLabelWrap(env, info, asyncCallbackInfo);
+
+    if (ret == nullptr) {
+        APP_LOGD("ret == nullptr");
+        ret = WrapVoidToJS(env);
+    } else {
+        callbackPtr.release();
+    }
+    APP_LOGD("end.");
+    return ret;
 }
 
 NativeValue* JsBundleMgr::OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info)
