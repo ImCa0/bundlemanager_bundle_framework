@@ -4267,33 +4267,33 @@ NativeValue* JsBundleMgr::SetAbilityEnabled(NativeEngine *engine, NativeCallback
     return (me != nullptr) ? me->OnSetAbilityEnabled(*engine, *info) : nullptr;
 }
 
-NativeValue* JsBundleMgr::SetApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsBundleMgr::SetApplicationEnabled(napi_env engine, napi_callback_info info)
 {
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnSetApplicationEnabled(*engine, *info) : nullptr;
+    JsBundleMgr* me;
+    return me->OnSetApplicationEnabled(env, info);
 }
 
-NativeValue* JsBundleMgr::QueryAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsBundleMgr::QueryAbilityInfos(napi_env engine, napi_callback_info info)
 {
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnQueryAbilityInfos(*engine, *info) : nullptr;
+    JsBundleMgr* me;
+    return me->OnQueryAbilityInfos(env, info);
 }
 
-NativeValue* JsBundleMgr::GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsBundleMgr::GetAllBundleInfo(napi_env engine, napi_callback_info info)
 {
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetAllBundleInfo(*engine, *info) : nullptr;
+    JsBundleMgr* me;
+    return me->OnGetAllBundleInfo(env, info);
 }
 
-NativeValue* JsBundleMgr::GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsBundleMgr::GetBundleInstaller(napi_env engine, napi_callback_info info)
 {
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetBundleInstaller(*engine, *info) : nullptr;
+    JsBundleMgr* me;
+    return me->OnGetBundleInstaller(env, info);
 }
-NativeValue* JsBundleMgr::GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info)
+napi_value JsBundleMgr::GetPermissionDef(napi_env engine, napi_callback_info info)
 {
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetPermissionDef(*engine, *info) : nullptr;
+    JsBundleMgr* me;
+    return me->OnGetPermissionDef(env, info);
 }
 
 NativeValue* JsBundleMgr::OnGetAllApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info)
@@ -4938,61 +4938,80 @@ NativeValue* JsBundleMgr::OnGetAbilityLabel(NativeEngine &engine, NativeCallback
     return result;
 }
 
-NativeValue* JsBundleMgr::OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info)
+void SetApplicationEnabledExec(napi_env env, void *data)
+{
+    ApplicationEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationEnableCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("%{public}s, asyncCallbackInfo == nullptr.", __func__);
+        return;
+    }
+    asyncCallbackInfo->err = InnerSetApplicationEnabled(asyncCallbackInfo->bundleName,
+        asyncCallbackInfo->isEnable);
+}
+
+void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
+{
+    ApplicationEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationEnableCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[1] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+    } else {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        result[0] = BusinessError::CreateCommonError(
+            env, asyncCallbackInfo->err, "SetApplicationEnabled", Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
+    }
+    CommonFunc::NapiReturnDeferred<ApplicationEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
+}
+
+napi_value JsBundleMgr::OnSetApplicationEnabled(napi_env &engine, const napi_callback_info &info)
 {
     {
         std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
         abilityInfoCache.clear();
     }
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    std::string bundleName;
-    bool isEnable = false;
-    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_TWO) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = INVALID_PARAM;
+    APP_LOGD("begin to SetApplicationEnabled");
+    NapiArg args(env, info);
+    ApplicationEnableCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationEnableCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
     }
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == PARAM0) && (info.argv[PARAM0]->TypeOf() == NATIVE_STRING)) {
-            if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
-                APP_LOGE("conversion failed!");
-                errCode= INVALID_PARAM;
-            }
-        } else if ((i == PARAM1) && (info.argv[PARAM1]->TypeOf() == NATIVE_BOOLEAN)) {
-            if (!ConvertFromJsValue(engine, info.argv[PARAM1], isEnable)) {
-                APP_LOGE("conversion failed!");
-                errCode= INVALID_PARAM;
-            }
-        } else if ((i == PARAM2) && (info.argv[PARAM2]->TypeOf() == NATIVE_FUNCTION)) {
-            break;
-        } else {
-            errCode = INVALID_PARAM;
-        }
+    std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
+        APP_LOGE("Napi func init failed");
+        return nullptr;
     }
-    auto ret = std::make_shared<bool>(false);
-    auto execute = [result = ret, bundleName, isEnable, errCode] () {
-        if (errCode == ERR_OK) {
-            *result = InnerSetApplicationEnabled(bundleName, isEnable);
-            return;
+    if (args.GetMaxArgc() >= ARGS_SIZE_TWO) {
+        if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], asyncCallbackInfo->bundleName)) {
+            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+            return nullptr;
         }
-    };
-    auto complete = [result = ret, isEnable, errCode]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (errCode != ERR_OK) {
-                task.Reject(engine, CreateJsValue(engine, errCode));
-                return;
+        if (!CommonFunc::ParseBool(env, args[ARGS_POS_ONE], asyncCallbackInfo->isEnable)) {
+            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, IS_ENABLE, TYPE_BOOLEAN);
+            return nullptr;
+        }
+        if (args.GetMaxArgc() == ARGS_SIZE_THREE) {
+            napi_valuetype valueType = napi_undefined;
+            napi_typeof(env, args[ARGS_POS_TWO], &valueType);
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[ARGS_POS_TWO],
+                    NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
             }
-            if (!(*result)) {
-                task.Reject(engine, CreateJsValue(engine, OPERATION_FAILED));
-                return;
-            }
-            task.ResolveWithCustomize(engine, engine.CreateUndefined(), engine.CreateUndefined());
-    };
-    NativeValue *result = nullptr;
-    NativeValue *lastParam = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[PARAM2];
-    AsyncTask::Schedule("JsBundleMgr::OnSetApplicationEnabled",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
-    return result;
+        }
+    } else {
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationEnableCallbackInfo>(
+        env, asyncCallbackInfo, "SetApplicationEnabled", SetApplicationEnabledExec, SetApplicationEnabledComplete);
+    callbackPtr.release();
+    APP_LOGD("call SetApplicationEnabled done.");
+    return promise;
 }
 
 NativeValue* JsBundleMgr::OnSetAbilityEnabled(NativeEngine &engine, const NativeCallbackInfo &info)
@@ -5054,7 +5073,7 @@ NativeValue* JsBundleMgr::OnSetAbilityEnabled(NativeEngine &engine, const Native
     return result;
 }
 
-NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value JsBundleMgr::OnQueryAbilityInfos(napi_env &engine, napi_callback_info &info)
 {
     APP_LOGD("%{public}s is called", __FUNCTION__);
     int32_t errCode = ERR_OK;
@@ -5141,7 +5160,7 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
     return result;
 }
 
-NativeValue* JsBundleMgr::OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value JsBundleMgr::OnGetAllBundleInfo(napi_env &engine, napi_callback_info &info)
 {
     APP_LOGD("%{public}s is called", __FUNCTION__);
     int32_t errCode = ERR_OK;
@@ -5190,7 +5209,7 @@ NativeValue* JsBundleMgr::OnGetAllBundleInfo(NativeEngine &engine, NativeCallbac
     return result;
 }
 
-NativeValue* JsBundleMgr::OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info)
+napi_value JsBundleMgr::OnGetPermissionDef(napi_env &engine, napi_callback_info &info)
 {
     APP_LOGD("%{public}s is called", __FUNCTION__);
     int32_t errCode = ERR_OK;
@@ -5244,7 +5263,7 @@ NativeValue* JsBundleMgr::OnGetPermissionDef(NativeEngine &engine, NativeCallbac
     return result;
 }
 
-NativeValue* JsBundleMgr::OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info)
+napi_value JsBundleMgr::OnGetBundleInstaller(napi_env &engine, const napi_callback_info &info)
 {
     APP_LOGI("%{public}s is called", __FUNCTION__);
     if (info.argc > ARGS_SIZE_ONE) {
