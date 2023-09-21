@@ -275,6 +275,8 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info);
 napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info);
 napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info);
 napi_value GetShortcutInfos(napi_env env, napi_callback_info info);
+napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
+napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info);
 napi_value ClearBundleCache(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
@@ -355,9 +357,6 @@ public:
     static NativeValue* SetAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* SetApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* QueryAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
@@ -379,9 +378,6 @@ private:
         std::string &errMessage, std::shared_ptr<JsAbilityIcon> abilityIcon);
     static int32_t InitGetAbilityLabel(NativeEngine &engine, NativeCallbackInfo &info, NativeValue *&lastParam,
         std::string &errMessage, std::shared_ptr<JsAbilityLabel> abilityLabel);
-    NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
-    NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
