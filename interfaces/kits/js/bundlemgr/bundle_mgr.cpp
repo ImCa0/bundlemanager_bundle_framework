@@ -5118,7 +5118,7 @@ NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallba
 
 napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("GetBundleInstaller called");
+    APP_LOGD("Napi Called");
     if (!VerifySystemApi()) {
         APP_LOGW("GetBundleInstaller caller is not system app");
         return nullptr;
@@ -5128,7 +5128,7 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
         return nullptr;
     }
     size_t argc = ARGS_SIZE_ONE;
-    napi_value argv[ARGS_SIZE_ONE] = {nullptr};
+    argv[ARGS_SIZE_ONE] = {nullptr};
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     APP_LOGD("argc = [%{public}zu]", argc);
 
@@ -5251,7 +5251,7 @@ void GetPermissionDefExec(napi_env env, void *data)
 {
     AsyncPermissionDefCallbackInfo *asyncCallbackInfo = reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is nullptr");
         return;
     }
     if (!asyncCallbackInfo->err) {
@@ -5264,7 +5264,7 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
 {
     AsyncPermissionDefCallbackInfo *asyncCallbackInfo = reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is nullptr");
         return;
     }
     std::unique_ptr<AsyncPermissionDefCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5287,9 +5287,9 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
 
 napi_value GetPermissionDef(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("GetPermissionDef called");
+    APP_LOGD("Napi Called");
     size_t argc = ARGS_SIZE_TWO;
-    napi_value argv[ARGS_SIZE_TWO] = {nullptr};
+    argv[ARGS_SIZE_TWO] = {nullptr};
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));
     APP_LOGD("argc = [%{public}zu]", argc);
     AsyncPermissionDefCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncPermissionDefCallbackInfo(env);
@@ -5320,7 +5320,7 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
     promise = CommonFunc::AsyncCallNativeMethod<AsyncPermissionDefCallbackInfo>(
         env, asyncCallbackInfo, GET_PERMISSION_DEF, GetPermissionDefExec, GetPermissionDefComplete);
     callbackPtr.release();
-    APP_LOGD("call GetPermissionDef done.");
+    APP_LOGD("Napi Done.");
     return promise;
 }
 
