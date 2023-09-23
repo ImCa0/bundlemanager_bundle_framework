@@ -2519,22 +2519,7 @@ napi_value GetBundleGids(napi_env env, napi_callback_info info)
     return ret;
 }
 
-static bool InnerSetApplicationEnabled(const std::string &bundleName, bool isEnable)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    }
-    ErrCode result = iBundleMgr->SetApplicationEnabled(bundleName, isEnable);
-    if (result != ERR_OK) {
-        APP_LOGE("InnerSetApplicationEnabled::SetApplicationEnabled");
-        return false;
-    }
-    return true;
-}
-
-static bool InnerSetAbilityEnabled(const OHOS::AppExecFwk::AbilityInfo &abilityInfo, bool isEnable)
+static bool InnerSetAbilityEnabled(napi_env env, const OHOS::AppExecFwk::AbilityInfo &abilityInfo, bool isEnable)
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
@@ -4261,18 +4246,6 @@ NativeValue* JsBundleMgr::GetAbilityLabel(NativeEngine *engine, NativeCallbackIn
     return (me != nullptr) ? me->OnGetAbilityLabel(*engine, *info) : nullptr;
 }
 
-NativeValue* JsBundleMgr::SetAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnSetAbilityEnabled(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleMgr::SetApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnSetApplicationEnabled(*engine, *info) : nullptr;
-}
-
 NativeValue* JsBundleMgr::QueryAbilityInfos(NativeEngine *engine, NativeCallbackInfo *info)
 {
     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
@@ -4938,120 +4911,194 @@ NativeValue* JsBundleMgr::OnGetAbilityLabel(NativeEngine &engine, NativeCallback
     return result;
 }
 
-NativeValue* JsBundleMgr::OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info)
+static bool InnerSetApplicationEnabled(napi_env env, const std::string &bundleName, bool isEnable)
 {
-    {
-        std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
-        abilityInfoCache.clear();
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return false;
     }
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    std::string bundleName;
-    bool isEnable = false;
-    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_TWO) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = INVALID_PARAM;
+    ErrCode result = iBundleMgr->SetApplicationEnabled(bundleName, isEnable);
+    if (result != ERR_OK) {
+        APP_LOGE("SetApplicationEnabled failed");
+        return false;
     }
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == PARAM0) && (info.argv[PARAM0]->TypeOf() == NATIVE_STRING)) {
-            if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
-                APP_LOGE("conversion failed!");
-                errCode= INVALID_PARAM;
-            }
-        } else if ((i == PARAM1) && (info.argv[PARAM1]->TypeOf() == NATIVE_BOOLEAN)) {
-            if (!ConvertFromJsValue(engine, info.argv[PARAM1], isEnable)) {
-                APP_LOGE("conversion failed!");
-                errCode= INVALID_PARAM;
-            }
-        } else if ((i == PARAM2) && (info.argv[PARAM2]->TypeOf() == NATIVE_FUNCTION)) {
-            break;
-        } else {
-            errCode = INVALID_PARAM;
-        }
-    }
-    auto ret = std::make_shared<bool>(false);
-    auto execute = [result = ret, bundleName, isEnable, errCode] () {
-        if (errCode == ERR_OK) {
-            *result = InnerSetApplicationEnabled(bundleName, isEnable);
-            return;
-        }
-    };
-    auto complete = [result = ret, isEnable, errCode]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (errCode != ERR_OK) {
-                task.Reject(engine, CreateJsValue(engine, errCode));
-                return;
-            }
-            if (!(*result)) {
-                task.Reject(engine, CreateJsValue(engine, OPERATION_FAILED));
-                return;
-            }
-            task.ResolveWithCustomize(engine, engine.CreateUndefined(), engine.CreateUndefined());
-    };
-    NativeValue *result = nullptr;
-    NativeValue *lastParam = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[PARAM2];
-    AsyncTask::Schedule("JsBundleMgr::OnSetApplicationEnabled",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
-    return result;
+    return true;
 }
 
-NativeValue* JsBundleMgr::OnSetAbilityEnabled(NativeEngine &engine, const NativeCallbackInfo &info)
+void SetApplicationEnabledExec(napi_env env, void *data)
+{
+    EnabledInfo* asyncCallbackInfo =
+        reinterpret_cast<EnabledInfo*>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
+    if (!asyncCallbackInfo->errCode) {
+        asyncCallbackInfo->result = InnerSetApplicationEnabled(asyncCallbackInfo->env,
+                                                                asyncCallbackInfo->bundleName,
+                                                                asyncCallbackInfo->isEnable);
+        if (!asyncCallbackInfo->result) {
+            asyncCallbackInfo->errCode = OPERATION_FAILED;
+        }
+    }
+}
+
+void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
+{
+    EnabledInfo* asyncCallbackInfo =
+        reinterpret_cast<EnabledInfo*>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
+    std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[1] = { 0 };
+    if (asyncCallbackInfo->errCode) {
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result[0]));
+    }
+    if (asyncCallbackInfo->callback) {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+            sizeof(result) / sizeof(result[0]), result, &placeHolder));
+    } else {
+        if (asyncCallbackInfo->errCode) {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[0]));
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        }
+    }
+}
+
+napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
 {
     {
         std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
         abilityInfoCache.clear();
     }
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    int32_t errCode = ERR_OK;
-    bool isEnable = false;
-    OHOS::AppExecFwk::AbilityInfo abilityInfo;
-    auto env = reinterpret_cast<napi_env>(&engine);
-    auto inputAbilityInfo = reinterpret_cast<napi_value>(info.argv[PARAM0]);
-    if (info.argc > ARGS_SIZE_THREE || info.argc < ARGS_SIZE_TWO) {
-        APP_LOGE("wrong number of arguments!");
-        errCode = INVALID_PARAM;
+    size_t requireArgc = ARGS_SIZE_TWO;
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = { 0 };
+    napi_value thisArg = nullptr;
+    void *data = nullptr;
+
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
+
+    EnabledInfo *asyncCallbackInfo = new (std::nothrow) EnabledInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
     }
-    for (size_t i = 0; i < info.argc; ++i) {
-        if ((i == PARAM0) && (info.argv[PARAM0]->TypeOf() == NATIVE_OBJECT)) {
-            if (!UnwrapAbilityInfo(env, inputAbilityInfo, abilityInfo)) {
-                APP_LOGE("conversion failed!");
-                errCode= INVALID_PARAM;
+    std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->env = env;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_string)) {
+            ParseString(env, asyncCallbackInfo->bundleName, argv[i]);
+        } else if ((i == PARAM1) && (valueType == napi_boolean)) {
+            bool isEnable = false;
+            NAPI_CALL(env, napi_get_value_bool(env, argv[i], &isEnable));
+            asyncCallbackInfo->isEnable = isEnable;
+        } else if ((i == PARAM2) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        } else {
+            asyncCallbackInfo->errCode = INVALID_PARAM;
+            asyncCallbackInfo->errMssage = "type misMatch";
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<EnabledInfo>(
+        env, asyncCallbackInfo, "SetApplicationEnabled", SetApplicationEnabledExec, SetApplicationEnabledComplete);
+    callbackPtr.release();
+    APP_LOGD("call SetApplicationEnabled done.");
+    return promise;
+}
+
+void SetAbilityEnabledExec(napi_env env, void *data)
+{
+    EnabledInfo* asyncCallbackInfo =
+        reinterpret_cast<EnabledInfo*>(data);
+    if (!asyncCallbackInfo->errCode) {
+        asyncCallbackInfo->result = InnerSetAbilityEnabled(asyncCallbackInfo->env,
+                                                            asyncCallbackInfo->abilityInfo,
+                                                            asyncCallbackInfo->isEnable);
+        if (!asyncCallbackInfo->result) {
+            asyncCallbackInfo->errCode = OPERATION_FAILED;
+        }
+    }
+}
+
+void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
+{
+    EnabledInfo* asyncCallbackInfo =
+        reinterpret_cast<EnabledInfo*>(data);
+    std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[1] = { 0 };
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result[0]));
+    if (asyncCallbackInfo->callback) {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+        NAPI_CALL_RETURN_VOID(env, napi_call_function(env, nullptr, callback,
+            sizeof(result) / sizeof(result[0]), result, &placeHolder));
+    } else {
+        if (asyncCallbackInfo->errCode) {
+            NAPI_CALL_RETURN_VOID(env, napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[0]));
+        }
+    }
+}
+
+napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
+{
+    {
+        std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
+        abilityInfoCache.clear();
+    }
+    size_t requireArgc = ARGS_SIZE_TWO;
+    size_t argc = ARGS_SIZE_THREE;
+    napi_value argv[ARGS_SIZE_THREE] = { 0 };
+    napi_value thisArg = nullptr;
+    void* data = nullptr;
+
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
+    NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
+
+    EnabledInfo* asyncCallbackInfo = new (std::nothrow) EnabledInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        return nullptr;
+    }
+    std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->env = env;
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valueType));
+        if ((i == PARAM0) && (valueType == napi_object)) {
+            if (!UnwrapAbilityInfo(env, argv[i], asyncCallbackInfo->abilityInfo)) {
+                asyncCallbackInfo->errCode = INVALID_PARAM;
+                asyncCallbackInfo->errMssage = "type misMatch";
             }
-        } else if ((i == PARAM1) && (info.argv[PARAM1]->TypeOf() == NATIVE_BOOLEAN)) {
-            if (!ConvertFromJsValue(engine, info.argv[PARAM1], isEnable)) {
-                APP_LOGE("conversion failed!");
-                errCode= INVALID_PARAM;
-            }
-        } else if ((i == PARAM2) && (info.argv[PARAM2]->TypeOf() == NATIVE_FUNCTION)) {
+        } else if ((i == PARAM1) && (valueType == napi_boolean)) {
+            bool isEnable = false;
+            NAPI_CALL(env, napi_get_value_bool(env, argv[i], &isEnable));
+            asyncCallbackInfo->isEnable = isEnable;
+        } else if ((i == PARAM2) && (valueType == napi_function)) {
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
             break;
         } else {
-            errCode = INVALID_PARAM;
+            asyncCallbackInfo->errCode = INVALID_PARAM;
+            asyncCallbackInfo->errMssage = "type misMatch";
         }
     }
-    auto ret = std::make_shared<bool>(false);
-    auto execute = [result = ret, abilityInfo, isEnable, errCode] () {
-        if (errCode == ERR_OK) {
-            *result = InnerSetAbilityEnabled(abilityInfo, isEnable);
-            return;
-        }
-    };
-    auto complete = [result = ret, errCode]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (errCode != ERR_OK) {
-                task.Reject(engine, CreateJsValue(engine, errCode));
-                return;
-            }
-            if (!*result) {
-                task.Reject(engine, CreateJsValue(engine, OPERATION_FAILED));
-                return;
-            }
-            task.ResolveWithCustomize(engine, CreateJsValue(engine, errCode), CreateJsValue(engine, errCode));
-    };
-    NativeValue *result = nullptr;
-    NativeValue *lastParam = (info.argc == ARGS_SIZE_TWO) ? nullptr : info.argv[PARAM2];
-    AsyncTask::Schedule("JsBundleMgr::OnSetAbilityEnabled",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, std::move(execute), std::move(complete), &result));
-    return result;
+    auto promise = CommonFunc::AsyncCallNativeMethod<EnabledInfo>(
+        env, asyncCallbackInfo, "SetAbilityEnabled", SetAbilityEnabledExec, SetAbilityEnabledComplete);
+    callbackPtr.release();
+    APP_LOGD("call SetAbilityEnabled done.");
+    return promise;
 }
 
 NativeValue* JsBundleMgr::OnQueryAbilityInfos(NativeEngine &engine, NativeCallbackInfo &info)
