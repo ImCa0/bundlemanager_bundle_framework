@@ -101,10 +101,6 @@ enum class InstallErrorCode {
 
 const std::string PERMISSION_CHANGE = "permissionChange";
 const std::string ANY_PERMISSION_CHANGE = "anyPermissionChange";
-constexpr const char* PERMISSION_NAME = "permissionName";
-constexpr const char* GRANT_MODE = "grantMode";
-constexpr const char* LABEL_ID = "labelId";
-constexpr const char* DESCRIPTION_ID = "descriptionId";
 
 const std::string IS_SET_APPLICATION_ENABLED = "IsSetApplicationEnabled";
 const std::string IS_ABILITY_ENABLED = "IsAbilityEnabled";
@@ -1655,10 +1651,10 @@ void GetBundleInfosComplete(napi_env env, napi_status status, void *data)
         return;
     }
     std::unique_ptr<AsyncBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
-    napi_value result[2] = { 0 };
+    napi_value result[ARGS_SIZE_TWO] = { 0 };
     if (asyncCallbackInfo->err) {
         NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
-            &result[ARGS_POS_ZERO]));
+            &result[0]));
         NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
             NAPI_AUTO_LENGTH, &result[ARGS_POS_ONE]));
     } else {
@@ -5383,32 +5379,35 @@ void GetBundleInstallerExec(napi_env env, void *data)
 
 void GetBundleInstallerWithParamComplete(napi_env env, napi_status status, void *data)
 {
-    AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo = (AsyncGetBundleInstallerCallbackInfo *)data;
+    APP_LOGD("NAPI begin");
+    AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncGetBundleInstallerCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
         return;
     }
+    std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     napi_value callback = 0;
     napi_value undefined = 0;
     napi_value callResult = 0;
     napi_value m_classBundleInstaller = nullptr;
-    std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
-    napi_get_reference_value(env, g_classBundleInstaller, &m_classBundleInstaller);
-    napi_get_undefined(env, &undefined);
-    napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &result[PARAM1]);
+    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, g_classBundleInstaller,
+        &m_classBundleInstaller));
+    NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &undefined));
+    NAPI_CALL_RETURN_VOID(env, napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &result[PARAM1]));
     result[PARAM0] = GetCallbackErrorValue(env, CODE_SUCCESS);
-    napi_get_reference_value(env, asyncCallbackInfo->callback, &callback);
-    napi_call_function(env, undefined, callback, ARGS_SIZE_TWO, &result[PARAM0], &callResult);
-    if (asyncCallbackInfo->callback != nullptr) {
-        napi_delete_reference(env, asyncCallbackInfo->callback);
-    }
-    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
+    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, asyncCallbackInfo->callback, &callback));
+    NAPI_CALL_RETURN_VOID(env, napi_call_function(env, undefined, callback, ARGS_SIZE_TWO,
+        &result[PARAM0], &callResult));
+    APP_LOGD("NAPI end");
 }
 
 void GetBundleInstallerNoParamComplete(napi_env env, napi_status status, void *data)
 {
     AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo = (AsyncGetBundleInstallerCallbackInfo *)data;
     if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
         return;
     }
     std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5417,12 +5416,11 @@ void GetBundleInstallerNoParamComplete(napi_env env, napi_status status, void *d
     napi_get_reference_value(env, g_classBundleInstaller, &m_classBundleInstaller);
     napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &result);
     napi_resolve_deferred(asyncCallbackInfo->env, asyncCallbackInfo->deferred, result);
-    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
 }
 
 napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("Napi Called");
+    APP_LOGD("Napi called");
     if (!VerifySystemApi()) {
         APP_LOGW("Is not system app");
         return nullptr;
@@ -5439,6 +5437,7 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
     AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
         new (std::nothrow) AsyncGetBundleInstallerCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
         return nullptr;
     }
     std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5446,43 +5445,21 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[PARAM0], &valuetype));
         NAPI_ASSERT(env, valuetype == napi_function, "Wrong argument type. Function expected.");
-        napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
+        NAPI_CALL(env, napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         CommonFunc::AsyncCallNativeMethod<AsyncGetBundleInstallerCallbackInfo>(env,
             asyncCallbackInfo, GET_BUNDLE_INSTALLER, GetBundleInstallerExec, GetBundleInstallerWithParamComplete);
-        NAPI_CALL(env, napi_queue_async_work(env, asyncCallbackInfo->asyncWork));
+        callbackPtr.release();
         napi_value result;
-        NAPI_CALL(env, napi_create_int32(env, NAPI_RETURN_ONE, &result));
+        napi_create_int32(env, NAPI_RETURN_ONE, &result);
+        APP_LOGD("Napi done");
         return result;
     } else {
-        napi_deferred deferred;
-        napi_value promise;
-        NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
-        asyncCallbackInfo->deferred = deferred;
-        promise = CommonFunc::AsyncCallNativeMethod<AsyncGetBundleInstallerCallbackInfo>(
-            env, asyncCallbackInfo, GET_BUNDLE_INSTALLER, GetBundleInstallerExec, GetBundleInstallerNoParamComplete);
-        napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
+        auto promise = CommonFunc::AsyncCallNativeMethod<AsyncGetBundleInstallerCallbackInfo>(env,
+            asyncCallbackInfo, GET_BUNDLE_INSTALLER, GetBundleInstallerExec, GetBundleInstallerNoParamComplete);
+        callbackPtr.release();
+        APP_LOGD("Napi done");
         return promise;
     }
-}
-
-static void ConvertPermissionDef(napi_env env, napi_value result, const PermissionDef &permissionDef)
-{
-    napi_value nPermissionName;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, permissionDef.permissionName.c_str(), NAPI_AUTO_LENGTH, &nPermissionName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, PERMISSION_NAME, nPermissionName));
-
-    napi_value nGrantMode;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.grantMode, &nGrantMode));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, GRANT_MODE, nGrantMode));
-
-    napi_value nLabelId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.labelId, &nLabelId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, LABEL_ID, nLabelId));
-
-    napi_value nDescriptionId;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, permissionDef.descriptionId, &nDescriptionId));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result, DESCRIPTION_ID, nDescriptionId));
 }
 
 void GetPermissionDefExec(napi_env env, void *data)
@@ -5503,7 +5480,8 @@ void GetPermissionDefExec(napi_env env, void *data)
 void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
 {
     APP_LOGD("NAPI begin");
-    AsyncPermissionDefCallbackInfo *asyncCallbackInfo = reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
+    AsyncPermissionDefCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is nullptr");
         return;
@@ -5511,16 +5489,18 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
     std::unique_ptr<AsyncPermissionDefCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     if (asyncCallbackInfo->err) {
-        napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err), &result[PARAM0]);
-        napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(), NAPI_AUTO_LENGTH, &result[PARAM1]);
+        NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, static_cast<uint32_t>(asyncCallbackInfo->err),
+            &result[PARAM0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(),
+            NAPI_AUTO_LENGTH, &result[PARAM1]));
     } else {
         if (asyncCallbackInfo->ret) {
-            napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]);
-            napi_create_object(env, &result[PARAM1]);
-            ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
+            NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, CODE_SUCCESS, &result[PARAM0]));
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[PARAM1]));
+            CommonFunc::ConvertPermissionDef(env, result[PARAM1], asyncCallbackInfo->permissionDef);
         } else {
-            napi_create_uint32(env, OPERATION_FAILED, &result[PARAM0]);
-            napi_get_undefined(env, &result[PARAM1]);
+            NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, OPERATION_FAILED, &result[PARAM0]));
+            NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[PARAM1]));
         }
     }
     CommonFunc::NapiReturnDeferred<AsyncPermissionDefCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
@@ -5539,14 +5519,13 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
         return nullptr;
     }
     std::unique_ptr<AsyncPermissionDefCallbackInfo> callbackPtr {asyncCallbackInfo};
-    asyncCallbackInfo->env = env;
     for (size_t i = 0; i < argc; ++i) {
         napi_valuetype valuetype = napi_undefined;
-        napi_typeof(env, argv[i], &valuetype);
+        NAPI_CALL(env, napi_typeof(env, argv[i], &valuetype));
         if ((i == PARAM0) && (valuetype == napi_string)) {
             ParseString(env, asyncCallbackInfo->permissionName, argv[i]);
         } else if ((i == PARAM1) && (valuetype == napi_function)) {
-            napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback);
+            NAPI_CALL(env, napi_create_reference(env, argv[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
         } else {
             asyncCallbackInfo->err = PARAM_TYPE_ERROR;
             asyncCallbackInfo->message = TYPE_MISMATCH;
