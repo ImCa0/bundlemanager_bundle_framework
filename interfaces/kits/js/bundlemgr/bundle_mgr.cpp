@@ -5021,6 +5021,10 @@ void SetAbilityEnabledExec(napi_env env, void *data)
 {
     EnabledInfo* asyncCallbackInfo =
         reinterpret_cast<EnabledInfo*>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
     if (!asyncCallbackInfo->errCode) {
         asyncCallbackInfo->result = InnerSetAbilityEnabled(asyncCallbackInfo->env,
                                                             asyncCallbackInfo->abilityInfo,
@@ -5035,6 +5039,10 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
 {
     EnabledInfo* asyncCallbackInfo =
         reinterpret_cast<EnabledInfo*>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is nullptr");
+        return;
+    }
     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[1] = { 0 };
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->errCode, &result[0]));
