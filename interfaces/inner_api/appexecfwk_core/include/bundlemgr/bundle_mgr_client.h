@@ -129,14 +129,14 @@ public:
 
     /**
      * @brief Obtains the QuickFixManager object.
-     * @return Returns sptr<IQuickFixManager>.
+     * @return Returns IQuickFixManager.
      */
     sptr<IQuickFixManager> GetQuickFixManagerProxy();
 
     /**
-     * @brief The process reload.
+     * @brief The process Preload.
      * @param want Indicates the information of the ability.
-     * @return  Returns true if this function is successfully called; returns false otherwise.
+     * @return Returns true if this function is successfully called; returns false otherwise.
      */
     bool ProcessPreload(const Want &want);
 
@@ -154,7 +154,7 @@ public:
 
     /**
      * @brief Obtains the AppControlMgr object.
-     * @return Returns sptr<IAppControlMgr>.
+     * @return Returns IAppControlMgr.
      */
     sptr<IAppControlMgr> GetAppControlProxy();
 
@@ -260,7 +260,7 @@ public:
 
     /**
      * @brief Obtains the default app proxy.
-     * @return Returns sptr<IDefaultApp>.
+     * @return Returns IDefaultApp.
      */
     sptr<IDefaultApp> GetDefaultAppProxy();
 
