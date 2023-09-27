@@ -188,6 +188,9 @@ struct AsyncInstallCallbackInfo : public AsyncWorkData {
 
 struct AsyncGetBundleInstallerCallbackInfo : public AsyncWorkData {
     explicit AsyncGetBundleInstallerCallbackInfo(napi_env env) : AsyncWorkData(env) {}
+    bool ret = false;
+    int32_t err = 0;
+    std::string message;
 };
 
 struct AsyncFormInfosCallbackInfo : public AsyncWorkData {
@@ -305,9 +308,8 @@ napi_value WrapVoidToJS(napi_env env);
 napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
-napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
-napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value GetBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
 napi_value GetNameForUid(napi_env env, napi_callback_info info);
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value GetAllFormsInfo(napi_env env, napi_callback_info info);
@@ -391,6 +393,8 @@ public:
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* SetAbilityEnabled(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* SetApplicationEnabled(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetAllBundleInfo(NativeEngine *engine, NativeCallbackInfo *info);
+    static NativeValue* GetPermissionDef(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
@@ -398,6 +402,8 @@ private:
     NativeValue* OnGetApplicationInfo(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* OnSetAbilityEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* OnSetApplicationEnabled(NativeEngine &engine, const NativeCallbackInfo &info);
+    NativeValue* OnGetAllBundleInfo(NativeEngine &engine, NativeCallbackInfo &info);
+    NativeValue* OnGetPermissionDef(NativeEngine &engine, NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
