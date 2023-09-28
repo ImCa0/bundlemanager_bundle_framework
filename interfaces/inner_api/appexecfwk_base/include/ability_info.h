@@ -229,6 +229,7 @@ struct AbilityInfo : public Parcelable {
     bool isStageBasedModel = false;
     bool continuable = false;
     int32_t priority = 0;
+    std::string rightMenu;
 
     // configuration fields on startup page
     std::string startWindowIcon;
