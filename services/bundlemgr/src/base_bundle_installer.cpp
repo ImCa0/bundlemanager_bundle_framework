@@ -3234,8 +3234,14 @@ ErrCode BaseBundleInstaller::CheckNativeSoWithOldInfo(
     bool newInfoHasSo = !newInfo.GetNativeLibraryPath().empty();
     if (newInfoHasSo && (oldInfo.GetNativeLibraryPath() != newInfo.GetNativeLibraryPath()
         || oldInfo.GetCpuAbi() != newInfo.GetCpuAbi())) {
-        APP_LOGE("Install failed due to so incompatible in oldInfo and newInfo");
-        return ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE;
+        if (otaInstall_) {
+            oldInfo.SetNativeLibraryPath(newInfo.GetNativeLibraryPath());
+        }
+        if (oldInfo.GetNativeLibraryPath() != newInfo.GetNativeLibraryPath()
+            || oldInfo.GetCpuAbi() != newInfo.GetCpuAbi()) {
+            APP_LOGE("Install failed due to so incompatible in oldInfo and newInfo");
+            return ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE;
+        }
     }
 
     if (!newInfoHasSo) {
