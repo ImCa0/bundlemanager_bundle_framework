@@ -744,7 +744,7 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_4700, Functi
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
 
     ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(
-        want, ExtensionAbilityType::FORM, FLAGS, USERID, extensionInfos);
+        want, "form", FLAGS, USERID, extensionInfos);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
 }
 

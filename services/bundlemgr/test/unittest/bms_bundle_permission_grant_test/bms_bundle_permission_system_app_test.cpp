@@ -517,7 +517,7 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_3100
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 
     ret = bundleMgrHostImpl_->QueryExtensionAbilityInfosV9(
-        want, ExtensionAbilityType::FORM, FLAGS, USERID, extensionInfos);
+        want, "form", FLAGS, USERID, extensionInfos);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 

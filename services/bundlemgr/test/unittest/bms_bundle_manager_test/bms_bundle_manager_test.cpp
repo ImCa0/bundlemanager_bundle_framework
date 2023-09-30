@@ -2587,7 +2587,7 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1600, Function | MediumTest | L
     EXPECT_EQ(retBool, false);
 
     retCode = hostImpl->QueryExtensionAbilityInfosV9(
-        want, ExtensionAbilityType::BACKUP, flags, USERID, extensionInfos);
+        want, "backup", flags, USERID, extensionInfos);
     EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 
     retBool = hostImpl->QueryExtensionAbilityInfos(ExtensionAbilityType::BACKUP, USERID, extensionInfos);

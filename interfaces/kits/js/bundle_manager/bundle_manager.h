@@ -74,6 +74,7 @@ struct ExtensionCallbackInfo : public BaseCallbackInfo {
     int32_t flags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
     bool isSavedInCache = false;
+    std::string extensionTypeName;
     std::vector<ExtensionAbilityInfo> extensionInfos;
 };
 

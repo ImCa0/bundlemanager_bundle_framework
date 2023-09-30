@@ -84,6 +84,44 @@ static std::mutex g_ownBundleNameMutex;
 static std::shared_mutex g_cacheMutex;
 namespace {
 const std::string PARAMETER_BUNDLE_NAME = "bundleName";
+const std::unordered_map<ExtensionAbilityType, std::string> EXTENSION_TYPE_MAP = {
+    { ExtensionAbilityType::FORM, "form" },
+    { ExtensionAbilityType::WORK_SCHEDULER, "workScheduler" },
+    { ExtensionAbilityType::INPUTMETHOD, "inputMethod" },
+    { ExtensionAbilityType::SERVICE, "service" },
+    { ExtensionAbilityType::ACCESSIBILITY, "accessibility" },
+    { ExtensionAbilityType::DATASHARE, "dataShare" },
+    { ExtensionAbilityType::FILESHARE, "fileShare" },
+    { ExtensionAbilityType::STATICSUBSCRIBER, "staticSubscriber" },
+    { ExtensionAbilityType::WALLPAPER, "wallpaper" },
+    { ExtensionAbilityType::BACKUP, "backup" },
+    { ExtensionAbilityType::WINDOW, "window" },
+    { ExtensionAbilityType::ENTERPRISE_ADMIN, "enterpriseAdmin" },
+    { ExtensionAbilityType::FILEACCESS_EXTENSION, "fileAccess" },
+    { ExtensionAbilityType::THUMBNAIL, "thumbnail" },
+    { ExtensionAbilityType::PREVIEW, "preview" },
+    { ExtensionAbilityType::PRINT, "print" },
+    { ExtensionAbilityType::SHARE, "share" },
+    { ExtensionAbilityType::PUSH, "push" },
+    { ExtensionAbilityType::DRIVER, "driver" },
+    { ExtensionAbilityType::ACTION, "action" },
+    { ExtensionAbilityType::APP_ACCOUNT_AUTHORIZATION, "appAccountAuthorization" },
+    { ExtensionAbilityType::UI, "ui" },
+    { ExtensionAbilityType::SYSDIALOG_USERAUTH, "sysDialog/userAuth" },
+    { ExtensionAbilityType::SYSDIALOG_COMMON, "sysDialog/common" },
+    { ExtensionAbilityType::SYSPICKER_MEDIACONTROL, "sysPicker/mediaControl" },
+    { ExtensionAbilityType::SYSDIALOG_ATOMICSERVICEPANEL, "sysDialog/atomicServicePanel" },
+    { ExtensionAbilityType::SYSDIALOG_POWER, "sysDialog/power" },
+    { ExtensionAbilityType::SYSPICKER_SHARE, "sysPicker/share" },
+    { ExtensionAbilityType::HMS_ACCOUNT, "hms/account"},
+    { ExtensionAbilityType::ADS, "ads" },
+    { ExtensionAbilityType::SYSDIALOG_MEETIMECALL, "sysDialog/meetimeCall" },
+    { ExtensionAbilityType::SYSDIALOG_MEETIMECONTACT, "sysDialog/meetimeContact" },
+    { ExtensionAbilityType::SYSDIALOG_MEETIMEMESSAGE, "sysDialog/meetimeMessage" },
+    { ExtensionAbilityType::SYSPICKER_MEETIMECONTACT, "sysPicker/meetimeContact" },
+    { ExtensionAbilityType::SYSPICKER_MEETIMECALLLOG, "sysPicker/meetimeCallLog" },
+    { ExtensionAbilityType::SYS_COMMON_UI, "sys/commonUI" }
+};
 }
 
 ClearCacheListener::ClearCacheListener(const EventFwk::CommonEventSubscribeInfo &subscribeInfo)
@@ -879,14 +917,13 @@ static ErrCode InnerQueryExtensionInfos(ExtensionCallbackInfo *info)
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = ERR_OK;
-    if (info->extensionAbilityType == static_cast<int32_t>(ExtensionAbilityType::UNSPECIFIED)) {
+    if (info->extensionTypeName.empty()) {
         APP_LOGD("query extensionAbilityInfo without type");
         ret = iBundleMgr->QueryExtensionAbilityInfosV9(info->want, info->flags, info->userId, info->extensionInfos);
     } else {
-        ExtensionAbilityType type = static_cast<ExtensionAbilityType>(info->extensionAbilityType);
-        APP_LOGD("query extensionAbilityInfo with type %{public}d", info->extensionAbilityType);
+        APP_LOGD("query extensionAbilityInfo with type %{public}s", info->extensionTypeName.c_str());
         ret = iBundleMgr->QueryExtensionAbilityInfosV9(
-            info->want, type, info->flags, info->userId, info->extensionInfos);
+            info->want, info->extensionTypeName, info->flags, info->userId, info->extensionInfos);
     }
     APP_LOGD("QueryExtensionAbilityInfosV9 ErrCode : %{public}d", ret);
     return CommonFunc::ConvertErrCode(ret);
@@ -973,6 +1010,29 @@ void QueryExtensionInfosComplete(napi_env env, napi_status status, void *data)
     CommonFunc::NapiReturnDeferred<ExtensionCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
+bool ParamsExtensionTypeSync(napi_env env, napi_valuetype valueType, napi_value args,
+    ExtensionCallbackInfo* asyncCallbackInfo)
+{
+    if (valueType == napi_number) {
+        int extensionAbilityType;
+        auto result = CommonFunc::ParseInt(env, args, extensionAbilityType);
+        ExtensionAbilityType type = static_cast<ExtensionAbilityType>(extensionAbilityType);
+        if (result) {
+            if (EXTENSION_TYPE_MAP.find(type) != EXTENSION_TYPE_MAP.end()) {
+                asyncCallbackInfo->extensionTypeName = EXTENSION_TYPE_MAP.at(type);
+            }
+            asyncCallbackInfo->extensionTypeName = "";
+            return true;
+        }
+        APP_LOGE("Parameter is invalid");
+        return false;
+    } else if (valueType == napi_string) {
+        return CommonFunc::ParseString(env, args, asyncCallbackInfo->extensionTypeName);
+    }
+    APP_LOGE("Parameter is invalid");
+    return false;
+}
+
 napi_value QueryExtensionInfos(napi_env env, napi_callback_info info)
 {
     APP_LOGD("begin to QueryExtensionInfos");
@@ -999,7 +1059,8 @@ napi_value QueryExtensionInfos(napi_env env, napi_callback_info info)
                 return nullptr;
             }
         } else if ((i == ARGS_POS_ONE) && (valueType == napi_number)) {
-            CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->extensionAbilityType);
+            ParamsExtensionTypeSync(env, valueType, args[i], asyncCallbackInfo);
+            // CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->extensionAbilityType);
         } else if ((i == ARGS_POS_TWO) && (valueType == napi_number)) {
             CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags);
         } else if (i == ARGS_POS_THREE) {

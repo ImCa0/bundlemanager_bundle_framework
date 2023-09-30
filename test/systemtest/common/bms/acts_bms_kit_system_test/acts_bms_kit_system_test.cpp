@@ -6566,7 +6566,7 @@ HWTEST_F(ActsBmsKitSystemTest, QueryExtensionAbilityInfosV9_0400, Function | Sma
     want.SetElement(element);
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-    ErrCode ret = bundleMgrProxy->QueryExtensionAbilityInfosV9(want, ExtensionAbilityType::FORM,
+    ErrCode ret = bundleMgrProxy->QueryExtensionAbilityInfosV9(want, "form",
         ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_DEFAULT, USERID, infos);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(1, infos.size());
