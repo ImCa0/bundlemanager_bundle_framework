@@ -41,7 +41,7 @@
 #endif
 #include "securec.h"
 #include "system_ability_definition.h"
-
+#define APP_LOGRD APP_LOGE
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS;
@@ -1828,25 +1828,25 @@ napi_value GetPermissionDef(napi_env env, napi_callback_info info)
     return promise;
 }
 
-static bool VerifyCallingPermission(std::string permissionName)
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    }
-    return iBundleMgr->VerifyCallingPermission(permissionName);
-}
+// static bool VerifyCallingPermission(std::string permissionName)
+// {
+//     auto iBundleMgr = GetBundleMgr();
+//     if (iBundleMgr == nullptr) {
+//         APP_LOGE("can not get iBundleMgr");
+//         return false;
+//     }
+//     return iBundleMgr->VerifyCallingPermission(permissionName);
+// }
 
-static bool VerifySystemApi()
-{
-    auto iBundleMgr = GetBundleMgr();
-    if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
-        return false;
-    }
-    return iBundleMgr->VerifySystemApi();
-}
+// static bool VerifySystemApi()
+// {
+//     auto iBundleMgr = GetBundleMgr();
+//     if (iBundleMgr == nullptr) {
+//         APP_LOGE("can not get iBundleMgr");
+//         return false;
+//     }
+//     return iBundleMgr->VerifySystemApi();
+// }
 
 static bool ParseHashParam(napi_env env, std::string &key, std::string &value, napi_value args)
 {
@@ -4958,11 +4958,11 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
     return promise;
 }
 
-NativeValue* JsBundleMgr::GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
-    return (me != nullptr) ? me->OnGetBundleInstaller(*engine, *info) : nullptr;
-}
+// NativeValue* JsBundleMgr::GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info)
+// {
+//     JsBundleMgr* me = CheckParamsAndGetThis<JsBundleMgr>(engine, info);
+//     return (me != nullptr) ? me->OnGetBundleInstaller(*engine, *info) : nullptr;
+// }
 
 void GetBundleInfoExec(napi_env env, void *data)
 {
@@ -5739,365 +5739,1010 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
     return promise;
 }
 
-NativeValue* JsBundleMgr::OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info)
+// bool GetStringsValue(napi_env env, napi_value value, std::vector<std::string> &strList)
+// {
+//     APP_LOGRD("NAPI begin");
+//     bool isArray = false;
+//     NAPI_CALL_BASE(env, napi_is_array(env, value, &isArray), false);
+//     if (!isArray) {
+//         APP_LOGE("value is not array!");
+//         return false;
+//     }
+//     uint32_t length = 0;
+//     // NAPI_CALL(env, napi_create_array(env, &value));
+//     NAPI_CALL_BASE(env, napi_get_array_length(env, value, &length), false);
+//     for (uint32_t i = 0; i < length; i++) {
+//         std::string itemStr("");
+//         if ((array->GetElement(i))->TypeOf() != NATIVE_STRING) {
+//             APP_LOGE("GetElement is not string");
+//             return false;
+//         }
+//         if (!ConvertFromJsValue(engine, array->GetElement(i), itemStr)) {
+//             APP_LOGE("GetElement from to array [%{public}u] error", i);
+//             return false;
+//         }
+//         strList.push_back(itemStr);
+//     }
+//     APP_LOGRD("NAPI end");
+//     return true;
+// }
+
+napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info)
 {
-    APP_LOGI("%{public}s is called", __FUNCTION__);
-    if (info.argc > ARGS_SIZE_ONE) {
-        APP_LOGE("wrong number of arguments!");
-        return engine.CreateUndefined();
-    }
-
-    AsyncTask::CompleteCallback complete = [obj = this](NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (!VerifySystemApi()) {
-                APP_LOGE("GetBundleInstaller caller is not system app");
-                task.Reject(engine, CreateJsValue(engine, 1));
-                return;
-            }
-            if (!VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
-                APP_LOGE("GetBundleInstaller no permission!");
-                task.Reject(engine, CreateJsValue(engine, 1));
-                return;
-            }
-
-            auto ret = obj->JsBundleInstallInit(engine);
-            if (ret == nullptr) {
-                APP_LOGE("bind func failed");
-            }
-            task.Resolve(engine, ret);
-    };
-
-    NativeValue* lastParam = (info.argc == ARGS_SIZE_ONE) ? info.argv[PARAM0] : nullptr;
-    NativeValue* result = nullptr;
-    AsyncTask::Schedule("JsBundleMgr::OnGetBundleInstaller",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
+    APP_LOGRD("NAPI begin");
+    napi_value jsthis = nullptr;
+    NAPI_CALL(env, napi_get_cb_info(env, info, nullptr, nullptr, &jsthis, nullptr));
+    APP_LOGRD("NAPI end");
+    return jsthis;
 }
 
-NativeValue* JsBundleMgr::JsBundleInstallInit(NativeEngine &engine)
+napi_value CreateInstallStatus(napi_env env, int32_t retCode, std::string retMessage)
 {
-    APP_LOGD("JsBundleMgrInit is called");
-    auto objBundleInstall = engine.CreateObject();
-    if (objBundleInstall == nullptr) {
-        APP_LOGE("CreateObject failed");
+    APP_LOGRD("NAPI begin");
+    napi_value value = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &value));
+    napi_value nStatus = nullptr;
+    NAPI_CALL(env, napi_create_int32(env, retCode, &nStatus));
+    NAPI_CALL(env, napi_set_named_property(env, value, "status", nStatus));
+    napi_value nStatusMessage = nullptr;
+    NAPI_CALL(env, napi_create_string_utf8(env, retMessage.c_str(), NAPI_AUTO_LENGTH, &nStatusMessage));
+    NAPI_CALL(env, napi_set_named_property(env, value, "statusMessage", nStatusMessage));
+    APP_LOGRD("NAPI end");
+    return value;
+}
+
+void BundleInstallerUninstallExec(napi_env env, void *data)
+{
+    APP_LOGRD("NAPI begin");
+    UninstallCallbackInfo *asyncCallbackInfo = reinterpret_cast<UninstallCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        return;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return;
+    }
+    auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+    if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+        APP_LOGE("iBundleInstaller is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+    if (callback == nullptr) {
+        APP_LOGE("callback is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+    iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+    APP_LOGRD("start Uninstall, bundleName %{public}s", asyncCallbackInfo->bundleName.c_str());
+    iBundleInstaller->Uninstall(asyncCallbackInfo->bundleName,
+        asyncCallbackInfo->installParam, callback);
+    asyncCallbackInfo->retCode = callback->GetResultCode();
+    asyncCallbackInfo->retMessage = callback->GetResultMsg();
+    APP_LOGRD("install retCode is %{public}d", asyncCallbackInfo->retCode);
+    APP_LOGRD("install retMessage is %{public}s", asyncCallbackInfo->retMessage.c_str());
+    ConvertInstallResult(asyncCallbackInfo->retCode, asyncCallbackInfo->retMessage);
+    APP_LOGRD("NAPI end");
+}
+
+void BundleInstallerUninstallComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGRD("NAPI begin");
+    UninstallCallbackInfo *asyncCallbackInfo = reinterpret_cast<UninstallCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<UninstallCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+    } else {
+        result[0] = BusinessError::CreateError(env, NO_ERROR, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, NO_ERROR, &result[0]));
+        result[1] = CreateInstallStatus(env, asyncCallbackInfo->retCode, asyncCallbackInfo->retMessage);
+    }
+    CommonFunc::NapiReturnDeferred<UninstallCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+    APP_LOGRD("NAPI end");
+}
+
+napi_value BundleInstallerUninstall(napi_env env, napi_callback_info info)
+{
+    APP_LOGRD("NAPI begin");
+    UninstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) UninstallCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
         return nullptr;
     }
-    auto object = ConvertNativeValueTo<NativeObject>(objBundleInstall);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
+    std::unique_ptr<UninstallCallbackInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->err = NO_ERROR;
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_THREE, ARGS_SIZE_THREE)) {
+        APP_LOGE("parameters init failed");
+        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+    }
+    if (args.GetMaxArgc() >= ARGS_SIZE_THREE) {
+        if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], asyncCallbackInfo->bundleName)) {
+            APP_LOGE("bundleName parse failed");
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+        }
+        if (!ParseInstallParam(env, asyncCallbackInfo->installParam, args[ARGS_POS_ONE])) {
+            APP_LOGE("installParam parse failed");
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+        }
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[ARGS_POS_TWO], &valueType);
+        if (valueType == napi_function) {
+            NAPI_CALL(env, napi_create_reference(env, args[ARGS_POS_TWO],
+                NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        }
+    }
+    
+    auto promise = CommonFunc::AsyncCallNativeMethod<UninstallCallbackInfo>(env,
+        asyncCallbackInfo, "BundleInstallerUninstall", BundleInstallerUninstallExec, BundleInstallerUninstallComplete);
+    callbackPtr.release();
+    APP_LOGRD("NAPI end");
+    return promise;
+}
+
+void BundleInstallerRecoverExec(napi_env env, void *data)
+{
+    APP_LOGRD("NAPI begin");
+    RecoverCallbackInfo *asyncCallbackInfo = reinterpret_cast<RecoverCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        return;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return;
+    }
+    auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+    if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+        APP_LOGE("iBundleInstaller is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+    if (callback == nullptr) {
+        APP_LOGE("callback is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+    iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+    APP_LOGRD("start Uninstall, bundleName %{public}s", asyncCallbackInfo->bundleName.c_str());
+    iBundleInstaller->Recover(asyncCallbackInfo->bundleName,
+        asyncCallbackInfo->installParam, callback);
+    asyncCallbackInfo->retCode = callback->GetResultCode();
+    asyncCallbackInfo->retMessage = callback->GetResultMsg();
+    APP_LOGRD("install retCode is %{public}d", asyncCallbackInfo->retCode);
+    APP_LOGRD("install retMessage is %{public}s", asyncCallbackInfo->retMessage.c_str());
+    ConvertInstallResult(asyncCallbackInfo->retCode, asyncCallbackInfo->retMessage);
+    APP_LOGRD("NAPI end");
+}
+
+void BundleInstallerRecoverComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGRD("NAPI begin");
+    RecoverCallbackInfo *asyncCallbackInfo = reinterpret_cast<RecoverCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<RecoverCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+    } else {
+        result[0] = BusinessError::CreateError(env, NO_ERROR, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, NO_ERROR, &result[0]));
+        result[1] = CreateInstallStatus(env, asyncCallbackInfo->retCode, asyncCallbackInfo->retMessage);
+    }
+    CommonFunc::NapiReturnDeferred<RecoverCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+    APP_LOGRD("NAPI end");
+}
+
+napi_value BundleInstallerRecover(napi_env env, napi_callback_info info)
+{
+    APP_LOGRD("NAPI begin");
+    RecoverCallbackInfo *asyncCallbackInfo = new (std::nothrow) RecoverCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
         return nullptr;
     }
-
-    auto jsCalss = std::make_unique<JsBundleInstall>();
-    object->SetNativePointer(jsCalss.release(), JsBundleInstall::Finalizer, nullptr);
-    const char *moduleName = "JsBundleInstall";
-    BindNativeFunction(engine, *object, "install", moduleName, JsBundleInstall::Install);
-    BindNativeFunction(engine, *object, "recover", moduleName, JsBundleInstall::Recover);
-    BindNativeFunction(engine, *object, "uninstall", moduleName, JsBundleInstall::Uninstall);
-
-    return objBundleInstall;
-}
-
-void JsBundleInstall::Finalizer(NativeEngine *engine, void *data, void *hint)
-{
-    APP_LOGI("JsBundleInstall::Finalizer is called");
-    std::unique_ptr<JsBundleInstall>(static_cast<JsBundleInstall*>(data));
-}
-
-NativeValue* JsBundleInstall::Install(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleInstall* me = CheckParamsAndGetThis<JsBundleInstall>(engine, info);
-    return (me != nullptr) ? me->OnInstall(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleInstall::Recover(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleInstall* me = CheckParamsAndGetThis<JsBundleInstall>(engine, info);
-    return (me != nullptr) ? me->OnRecover(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleInstall::Uninstall(NativeEngine *engine, NativeCallbackInfo *info)
-{
-    JsBundleInstall* me = CheckParamsAndGetThis<JsBundleInstall>(engine, info);
-    return (me != nullptr) ? me->OnUninstall(*engine, *info) : nullptr;
-}
-
-NativeValue* JsBundleInstall::CreateInstallStatus(NativeEngine &engine,
-    const std::shared_ptr<BundleInstallResult> bundleInstallResult)
-{
-    APP_LOGD("CreateInstallStatus is called");
-    auto objContext = engine.CreateObject();
-    if (objContext == nullptr) {
-        APP_LOGE("CreateObject failed");
-        return engine.CreateUndefined();
+    std::unique_ptr<RecoverCallbackInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->err = NO_ERROR;
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_THREE, ARGS_SIZE_THREE)) {
+        APP_LOGE("parameters init failed");
+        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
     }
-
-    auto object = ConvertNativeValueTo<NativeObject>(objContext);
-    if (object == nullptr) {
-        APP_LOGE("ConvertNativeValueTo object failed");
-        return engine.CreateUndefined();
-    }
-
-    object->SetProperty("status", CreateJsValue(engine, bundleInstallResult->resCode));
-    object->SetProperty("statusMessage", CreateJsValue(engine, bundleInstallResult->resMessage));
-
-    return objContext;
-}
-NativeValue* JsBundleInstall::OnInstall(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-
-    std::vector<std::string> bundleFilePaths;
-    std::shared_ptr<BundleInstallResult> installResult = std::make_shared<BundleInstallResult>();
-    InstallParam installParam;
-    if (info.argc != ARGS_SIZE_THREE) {
-        APP_LOGE("wrong number of arguments!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    }
-    if (!info.argv[PARAM0]->IsArray()) {
-        APP_LOGE("input params is not array!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    } else if (!GetStringsValue(engine, info.argv[PARAM0], bundleFilePaths)) {
-        APP_LOGE("conversion failed!");
-        installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    if (info.argv[PARAM1]->TypeOf() != NATIVE_OBJECT) {
-        APP_LOGE("input params is not array!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
-        APP_LOGE("conversion failed!");
-        installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    AsyncTask::CompleteCallback complete = [obj = this, bundleFilePaths, installParam, resInstall = installResult]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (resInstall->resCode != 0) {
-                task.Reject(engine, CreateJsError(engine, resInstall->resCode));
-                return;
-            }
-            auto iBundleMgr = GetBundleMgr();
-            if (iBundleMgr == nullptr) {
-                APP_LOGE("iBundleMgr is nullptr");
-                return;
-            }
-            auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
-            if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
-                APP_LOGE("can not get iBundleInstaller");
-                task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
-                return;
-            }
-
-            OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
-            if (callback == nullptr) {
-                APP_LOGE("callback nullptr");
-                task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
-                return;
-            }
-            sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
-            iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
-            ErrCode res = iBundleInstaller->StreamInstall(bundleFilePaths, installParam, callback);
-            if (res == ERR_APPEXECFWK_INSTALL_PARAM_ERROR) {
-                APP_LOGE("install param error");
-                resInstall->resCode = IStatusReceiver::ERR_INSTALL_PARAM_ERROR;
-                resInstall->resMessage = "STATUS_INSTALL_FAILURE_INVALID";
-            } else if (res == ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) {
-                APP_LOGE("install invalid path");
-                resInstall->resCode = IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID;
-                resInstall->resMessage = "STATUS_INSTALL_FAILURE_INVALID";
-            } else {
-                resInstall->resCode = callback->GetResultCode();
-                APP_LOGD("Install resultCode %{public}d", resInstall->resCode);
-                resInstall->resMessage = callback->GetResultMsg();
-                APP_LOGD("Install resultMsg %{public}s", resInstall->resMessage.c_str());
-            }
-            obj->ConvertInstallResult(resInstall);
-            task.Resolve(engine, obj->CreateInstallStatus(engine, resInstall));
-    };
-    NativeValue* lastParam = info.argv[PARAM2];
-    NativeValue* result = nullptr;
-    AsyncTask::Schedule("JsBundleInstall::OnInstall",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
-}
-
-NativeValue* JsBundleInstall::OnRecover(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    std::string bundleName;
-    std::shared_ptr<BundleInstallResult> installResult = std::make_shared<BundleInstallResult>();
-    InstallParam installParam;
-
-    if (info.argc != ARGS_SIZE_THREE) {
-        APP_LOGE("wrong number of arguments!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    }
-    if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
-        APP_LOGE("input params is not string!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    } else if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
-        APP_LOGE("conversion failed!");
-        installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    if (info.argv[PARAM1]->TypeOf() != NATIVE_OBJECT) {
-        APP_LOGE("input params is not array!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
-        APP_LOGE("conversion failed!");
-        installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    AsyncTask::CompleteCallback complete = [obj = this, bundleName, installParam, resInstall = installResult]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (resInstall->resCode != ERR_OK) {
-                task.Reject(engine, CreateJsError(engine, resInstall->resCode));
-                return;
-            }
-            auto iBundleMgr = GetBundleMgr();
-            if (iBundleMgr == nullptr) {
-                APP_LOGE("iBundleMgr is nullptr");
-                return;
-            }
-            auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
-            if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
-                APP_LOGE("can not get iBundleInstaller");
-                task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
-                return;
-            }
-            OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
-            if (callback == nullptr) {
-                APP_LOGE("callback nullptr");
-                task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
-                return;
-            }
-
-            sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
-            iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
-            iBundleInstaller->Recover(bundleName, installParam, callback);
-            resInstall->resCode = callback->GetResultCode();
-            APP_LOGD("Recover resultCode %{public}d", resInstall->resCode);
-            resInstall->resMessage = callback->GetResultMsg();
-            APP_LOGD("Recover resultMsg %{public}s", resInstall->resMessage.c_str());
-            obj->ConvertInstallResult(resInstall);
-            task.Resolve(engine, obj->CreateInstallStatus(engine, resInstall));
-    };
-    NativeValue* lastParam = info.argv[PARAM2];
-    NativeValue* result = nullptr;
-    AsyncTask::Schedule("JsBundleInstall::OnRecover",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
-}
-
-NativeValue* JsBundleInstall::OnUninstall(NativeEngine &engine, NativeCallbackInfo &info)
-{
-    APP_LOGD("%{public}s is called", __FUNCTION__);
-    std::string bundleName;
-    std::shared_ptr<BundleInstallResult> installResult = std::make_shared<BundleInstallResult>();
-    InstallParam installParam;
-
-    if (info.argc != ARGS_SIZE_THREE) {
-        APP_LOGE("wrong number of arguments!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    }
-    if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
-        APP_LOGE("input params is not string!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    } else if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
-        APP_LOGE("conversion failed!");
-        installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    if (info.argv[PARAM1]->TypeOf() != NATIVE_OBJECT) {
-        APP_LOGE("input params is not array!");
-        installResult->resCode = PARAM_TYPE_ERROR;
-    } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
-        APP_LOGE("conversion failed!");
-        installResult->resCode= PARAM_TYPE_ERROR;
-    }
-    installParam.installFlag = InstallFlag::NORMAL;
-    AsyncTask::CompleteCallback complete = [obj = this, bundleName, installParam, resInstall = installResult]
-        (NativeEngine &engine, AsyncTask &task, int32_t status) {
-            if (resInstall->resCode != ERR_OK) {
-                task.Reject(engine, CreateJsError(engine, resInstall->resCode));
-                return;
-            }
-            auto iBundleMgr = GetBundleMgr();
-            if (iBundleMgr == nullptr) {
-                APP_LOGE("iBundleMgr is nullptr");
-                return;
-            }
-            auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
-            if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
-                APP_LOGE("can not get iBundleInstaller");
-                task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
-                return;
-            }
-
-            OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
-            if (callback == nullptr) {
-                APP_LOGE("callback nullptr");
-                task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
-                return;
-            }
-            sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
-            iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
-            iBundleInstaller->Uninstall(bundleName, installParam, callback);
-            resInstall->resCode = callback->GetResultCode();
-            APP_LOGD("Uninstall resultCode %{public}d", resInstall->resCode);
-            resInstall->resMessage = callback->GetResultMsg();
-            APP_LOGD("Uninstall resultMsg %{public}s", resInstall->resMessage.c_str());
-            obj->ConvertInstallResult(resInstall);
-            task.Resolve(engine, obj->CreateInstallStatus(engine, resInstall));
-    };
-    NativeValue* lastParam = info.argv[PARAM2];
-    NativeValue* result = nullptr;
-    AsyncTask::Schedule("JsBundleInstall::OnUninstall",
-        engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
-    return result;
-}
-bool JsBundleInstall::GetStringsValue(NativeEngine &engine, NativeValue *object, std::vector<std::string> &strList)
-{
-    auto array = ConvertNativeValueTo<NativeArray>(object);
-    if (array == nullptr) {
-        APP_LOGE("input params error");
-        return false;
-    }
-
-    for (uint32_t i = 0; i < array->GetLength(); i++) {
-        std::string itemStr("");
-        if ((array->GetElement(i))->TypeOf() != NATIVE_STRING) {
-            APP_LOGE("GetElement is not string");
-            return false;
+    if (args.GetMaxArgc() >= ARGS_SIZE_THREE) {
+        if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], asyncCallbackInfo->bundleName)) {
+            APP_LOGE("bundleName parse failed");
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
         }
-        if (!ConvertFromJsValue(engine, array->GetElement(i), itemStr)) {
-            APP_LOGE("GetElement from to array [%{public}u] error", i);
-            return false;
+        if (!ParseInstallParam(env, asyncCallbackInfo->installParam, args[ARGS_POS_ONE])) {
+            APP_LOGE("installParam parse failed");
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
         }
-        strList.push_back(itemStr);
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[ARGS_POS_TWO], &valueType);
+        if (valueType == napi_function) {
+            NAPI_CALL(env, napi_create_reference(env, args[ARGS_POS_TWO],
+                NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        }
     }
-
-    return true;
+    
+    auto promise = CommonFunc::AsyncCallNativeMethod<RecoverCallbackInfo>(
+        env, asyncCallbackInfo, "BundleInstallerRecover", BundleInstallerRecoverExec, BundleInstallerRecoverComplete);
+    callbackPtr.release();
+    APP_LOGRD("NAPI end");
+    return promise;
 }
 
-bool JsBundleInstall::GetInstallParamValue(NativeEngine &engine, NativeValue *object, InstallParam &installParam)
+void BundleInstallerInstallExec(napi_env env, void *data)
 {
-    auto env = reinterpret_cast<napi_env>(&engine);
-    auto param = reinterpret_cast<napi_value>(object);
-    if (!ParseInstallParam(env, installParam, param)) {
-        APP_LOGE("ParseInstallParam fail");
-        return false;
+    APP_LOGRD("NAPI begin");
+    InstallCallbackInfo *asyncCallbackInfo = reinterpret_cast<InstallCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
     }
-    return true;
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        return;
+    }
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return;
+    }
+    APP_LOGE("start GetBundleInstaller");
+    auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+    if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+        APP_LOGE("iBundleInstaller is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+    if (callback == nullptr) {
+        APP_LOGE("callback is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    APP_LOGE("start BundleDeathRecipient");
+    sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+    iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+    for (size_t i = 0; i < asyncCallbackInfo->bundleFilePaths.size(); i++) {
+        APP_LOGE("start StreamInstall, bundleFilePaths %{public}d %{public}s",
+            i, asyncCallbackInfo->bundleFilePaths[i].c_str());
+    }
+    // APP_LOGE("start StreamInstall");
+    iBundleInstaller->StreamInstall(asyncCallbackInfo->bundleFilePaths,
+        asyncCallbackInfo->installParam, callback);
+    asyncCallbackInfo->retCode = callback->GetResultCode();
+    asyncCallbackInfo->retMessage = callback->GetResultMsg();
+    // asyncCallbackInfo->retCode = 0;
+    // asyncCallbackInfo->retMessage = "[SUCCESS]";
+    APP_LOGRD("install retCode is %{public}d", asyncCallbackInfo->retCode);
+    APP_LOGRD("install retMessage is %{public}s", asyncCallbackInfo->retMessage.c_str());
+    ConvertInstallResult(asyncCallbackInfo->retCode, asyncCallbackInfo->retMessage);
+    APP_LOGRD("NAPI end");
 }
 
-void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> installResult)
+void BundleInstallerInstallComplete(napi_env env, napi_status status, void *data)
 {
-    APP_LOGD("ConvertInstallResult = %{public}s.", installResult->resMessage.c_str());
-    switch (installResult->resCode) {
+    APP_LOGRD("NAPI begin");
+    InstallCallbackInfo *asyncCallbackInfo = reinterpret_cast<InstallCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<InstallCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+    } else {
+        result[0] = BusinessError::CreateError(env, NO_ERROR, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, NO_ERROR, &result[0]));
+        result[1] = CreateInstallStatus(env, asyncCallbackInfo->retCode, asyncCallbackInfo->retMessage);
+    }
+    CommonFunc::NapiReturnDeferred<InstallCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+    APP_LOGRD("NAPI end");
+}
+
+napi_value BundleInstallerInstall(napi_env env, napi_callback_info info)
+{
+    APP_LOGRD("NAPI begin");
+    InstallCallbackInfo *asyncCallbackInfo = new (std::nothrow) InstallCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
+    }
+    std::unique_ptr<InstallCallbackInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->err = NO_ERROR;
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_THREE, ARGS_SIZE_THREE)) {
+        APP_LOGE("parameters init failed");
+        asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+    }
+    if (args.GetMaxArgc() >= ARGS_SIZE_THREE) {
+        if (ParseStringArray(env, asyncCallbackInfo->bundleFilePaths, args[ARGS_POS_ZERO]) == nullptr) {
+            APP_LOGE("bundleFilePaths parse failed");
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+        }
+        if (!ParseInstallParam(env, asyncCallbackInfo->installParam, args[ARGS_POS_ONE])) {
+            APP_LOGE("installParam parse failed");
+            asyncCallbackInfo->err = PARAM_TYPE_ERROR;
+        }
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[ARGS_POS_TWO], &valueType);
+        if (valueType == napi_function) {
+            NAPI_CALL(env, napi_create_reference(env, args[ARGS_POS_TWO],
+                NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        }
+    }
+    
+    auto promise = CommonFunc::AsyncCallNativeMethod<InstallCallbackInfo>(
+        env, asyncCallbackInfo, "BundleInstallerInstall", BundleInstallerInstallExec, BundleInstallerInstallComplete);
+    callbackPtr.release();
+    APP_LOGRD("NAPI end");
+    return promise;
+}
+
+void GetBundleInstallerExec(napi_env env, void *data)
+{
+    APP_LOGRD("NAPI begin");
+    GetBundleInstallerCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleInstallerCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    APP_LOGE("start GetBundleMgr");
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    APP_LOGE("start VerifySystemApi");
+    if (!iBundleMgr->VerifySystemApi()) {
+        APP_LOGE("VerifySystemApi failed");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    APP_LOGE("start VerifyCallingPermission");
+    if (!iBundleMgr->VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+        APP_LOGE("VerifyCallingPermission failed");
+        asyncCallbackInfo->err = OPERATION_FAILED;
+        return;
+    }
+    APP_LOGRD("NAPI end");
+}
+
+void GetBundleInstallerComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGRD("NAPI begin");
+    GetBundleInstallerCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleInstallerCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<GetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    napi_value m_classBundleInstaller = nullptr;
+    NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, g_classBundleInstaller,
+            &m_classBundleInstaller));
+    if (asyncCallbackInfo->err != NO_ERROR) {
+        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        // result[0] = BusinessError::CreateError(env, OPERATION_FAILED, "");
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, OPERATION_FAILED, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+    } else {
+        result[0] = BusinessError::CreateError(env, NO_ERROR, "");
+        // NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, NO_ERROR, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &result[1]));
+        // result[1] = asyncCallbackInfo->bundleInstaller;
+    }
+
+    APP_LOGRD("asyncCallbackInfo->deferred %{public}d, asyncCallbackInfo->callback %{public}d",
+        asyncCallbackInfo->deferred != nullptr, asyncCallbackInfo->callback != nullptr);
+    CommonFunc::NapiReturnDeferred<GetBundleInstallerCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+    APP_LOGRD("NAPI end");
+}
+
+napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
+{
+    APP_LOGRD("NAPI begin");
+    GetBundleInstallerCallbackInfo *asyncCallbackInfo = new (std::nothrow) GetBundleInstallerCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
+    }
+    std::unique_ptr<GetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->err = NO_ERROR;
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_ZERO, ARGS_SIZE_ONE)) {
+        APP_LOGE("parameters init failed");
+        napi_value ret = nullptr;
+        NAPI_CALL(env, napi_get_undefined(env, &ret));
+        return ret;
+    }
+    APP_LOGRD("args.GetMaxArgc() %{public}d", args.GetMaxArgc());
+    if (args.GetMaxArgc() >= ARGS_SIZE_ONE) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[ARGS_POS_ZERO], &valueType);
+        if (valueType == napi_function) {
+            NAPI_CALL(env, napi_create_reference(env, args[ARGS_POS_ZERO],
+                NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+        }
+    }
+    
+    auto promise = CommonFunc::AsyncCallNativeMethod<GetBundleInstallerCallbackInfo>(
+        env, asyncCallbackInfo, "GetBundleInstaller", GetBundleInstallerExec, GetBundleInstallerComplete);
+    callbackPtr.release();
+    APP_LOGRD("NAPI end");
+    return promise;
+}
+
+// NativeValue* JsBundleMgr::OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info)
+// {
+//     APP_LOGI("%{public}s is called", __FUNCTION__);
+//     if (info.argc > ARGS_SIZE_ONE) {
+//         APP_LOGE("wrong number of arguments!");
+//         return engine.CreateUndefined();
+//     }
+
+//     AsyncTask::CompleteCallback complete = [obj = this](NativeEngine &engine, AsyncTask &task, int32_t status) {
+//             if (!VerifySystemApi()) {
+//                 APP_LOGE("GetBundleInstaller caller is not system app");
+//                 task.Reject(engine, CreateJsValue(engine, 1));
+//                 return;
+//             }
+//             if (!VerifyCallingPermission(Constants::PERMISSION_INSTALL_BUNDLE)) {
+//                 APP_LOGE("GetBundleInstaller no permission!");
+//                 task.Reject(engine, CreateJsValue(engine, 1));
+//                 return;
+//             }
+
+//             auto ret = obj->JsBundleInstallInit(engine);
+//             if (ret == nullptr) {
+//                 APP_LOGE("bind func failed");
+//             }
+//             task.Resolve(engine, ret);
+//     };
+
+//     NativeValue* lastParam = (info.argc == ARGS_SIZE_ONE) ? info.argv[PARAM0] : nullptr;
+//     NativeValue* result = nullptr;
+//     AsyncTask::Schedule("JsBundleMgr::OnGetBundleInstaller",
+//         engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+//     return result;
+// }
+
+// NativeValue* JsBundleMgr::JsBundleInstallInit(NativeEngine &engine)
+// {
+//     APP_LOGD("JsBundleMgrInit is called");
+//     auto objBundleInstall = engine.CreateObject();
+//     if (objBundleInstall == nullptr) {
+//         APP_LOGE("CreateObject failed");
+//         return nullptr;
+//     }
+//     auto object = ConvertNativeValueTo<NativeObject>(objBundleInstall);
+//     if (object == nullptr) {
+//         APP_LOGE("ConvertNativeValueTo object failed");
+//         return nullptr;
+//     }
+
+//     auto jsCalss = std::make_unique<JsBundleInstall>();
+//     object->SetNativePointer(jsCalss.release(), JsBundleInstall::Finalizer, nullptr);
+//     const char *moduleName = "JsBundleInstall";
+//     BindNativeFunction(engine, *object, "install", moduleName, JsBundleInstall::Install);
+//     BindNativeFunction(engine, *object, "recover", moduleName, JsBundleInstall::Recover);
+//     BindNativeFunction(engine, *object, "uninstall", moduleName, JsBundleInstall::Uninstall);
+
+//     return objBundleInstall;
+// }
+
+// void JsBundleInstall::Finalizer(NativeEngine *engine, void *data, void *hint)
+// {
+//     APP_LOGI("JsBundleInstall::Finalizer is called");
+//     std::unique_ptr<JsBundleInstall>(static_cast<JsBundleInstall*>(data));
+// }
+
+// NativeValue* JsBundleInstall::Install(NativeEngine *engine, NativeCallbackInfo *info)
+// {
+//     JsBundleInstall* me = CheckParamsAndGetThis<JsBundleInstall>(engine, info);
+//     return (me != nullptr) ? me->OnInstall(*engine, *info) : nullptr;
+// }
+
+// NativeValue* JsBundleInstall::Recover(NativeEngine *engine, NativeCallbackInfo *info)
+// {
+//     JsBundleInstall* me = CheckParamsAndGetThis<JsBundleInstall>(engine, info);
+//     return (me != nullptr) ? me->OnRecover(*engine, *info) : nullptr;
+// }
+
+// NativeValue* JsBundleInstall::Uninstall(NativeEngine *engine, NativeCallbackInfo *info)
+// {
+//     JsBundleInstall* me = CheckParamsAndGetThis<JsBundleInstall>(engine, info);
+//     return (me != nullptr) ? me->OnUninstall(*engine, *info) : nullptr;
+// }
+
+// NativeValue* JsBundleInstall::CreateInstallStatus(NativeEngine &engine,
+//     const std::shared_ptr<BundleInstallResult> bundleInstallResult)
+// {
+//     APP_LOGD("CreateInstallStatus is called");
+//     auto objContext = engine.CreateObject();
+//     if (objContext == nullptr) {
+//         APP_LOGE("CreateObject failed");
+//         return engine.CreateUndefined();
+//     }
+
+//     auto object = ConvertNativeValueTo<NativeObject>(objContext);
+//     if (object == nullptr) {
+//         APP_LOGE("ConvertNativeValueTo object failed");
+//         return engine.CreateUndefined();
+//     }
+
+//     object->SetProperty("status", CreateJsValue(engine, bundleInstallResult->resCode));
+//     object->SetProperty("statusMessage", CreateJsValue(engine, bundleInstallResult->resMessage));
+
+//     return objContext;
+// }
+// NativeValue* JsBundleInstall::OnInstall(NativeEngine &engine, NativeCallbackInfo &info)
+// {
+//     APP_LOGD("%{public}s is called", __FUNCTION__);
+
+//     std::vector<std::string> bundleFilePaths;
+//     std::shared_ptr<BundleInstallResult> installResult = std::make_shared<BundleInstallResult>();
+//     InstallParam installParam;
+//     if (info.argc != ARGS_SIZE_THREE) {
+//         APP_LOGE("wrong number of arguments!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     }
+//     if (!info.argv[PARAM0]->IsArray()) {
+//         APP_LOGE("input params is not array!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     } else if (!GetStringsValue(engine, info.argv[PARAM0], bundleFilePaths)) {
+//         APP_LOGE("conversion failed!");
+//         installResult->resCode= PARAM_TYPE_ERROR;
+//     }
+//     if (info.argv[PARAM1]->TypeOf() != NATIVE_OBJECT) {
+//         APP_LOGE("input params is not array!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
+//         APP_LOGE("conversion failed!");
+//         installResult->resCode= PARAM_TYPE_ERROR;
+//     }
+//     AsyncTask::CompleteCallback complete = [obj = this, bundleFilePaths, installParam, resInstall = installResult]
+//         (NativeEngine &engine, AsyncTask &task, int32_t status) {
+//             if (resInstall->resCode != 0) {
+//                 task.Reject(engine, CreateJsError(engine, resInstall->resCode));
+//                 return;
+//             }
+//             auto iBundleMgr = GetBundleMgr();
+//             if (iBundleMgr == nullptr) {
+//                 APP_LOGE("iBundleMgr is nullptr");
+//                 return;
+//             }
+//             auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+//             if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+//                 APP_LOGE("can not get iBundleInstaller");
+//                 task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
+//                 return;
+//             }
+
+//             OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+//             if (callback == nullptr) {
+//                 APP_LOGE("callback nullptr");
+//                 task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
+//                 return;
+//             }
+//             sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+//             iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+//             ErrCode res = iBundleInstaller->StreamInstall(bundleFilePaths, installParam, callback);
+//             if (res == ERR_APPEXECFWK_INSTALL_PARAM_ERROR) {
+//                 APP_LOGE("install param error");
+//                 resInstall->resCode = IStatusReceiver::ERR_INSTALL_PARAM_ERROR;
+//                 resInstall->resMessage = "STATUS_INSTALL_FAILURE_INVALID";
+//             } else if (res == ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID) {
+//                 APP_LOGE("install invalid path");
+//                 resInstall->resCode = IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID;
+//                 resInstall->resMessage = "STATUS_INSTALL_FAILURE_INVALID";
+//             } else {
+//                 resInstall->resCode = callback->GetResultCode();
+//                 APP_LOGD("Install resultCode %{public}d", resInstall->resCode);
+//                 resInstall->resMessage = callback->GetResultMsg();
+//                 APP_LOGD("Install resultMsg %{public}s", resInstall->resMessage.c_str());
+//             }
+//             obj->ConvertInstallResult(resInstall);
+//             task.Resolve(engine, obj->CreateInstallStatus(engine, resInstall));
+//     };
+//     NativeValue* lastParam = info.argv[PARAM2];
+//     NativeValue* result = nullptr;
+//     AsyncTask::Schedule("JsBundleInstall::OnInstall",
+//         engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+//     return result;
+// }
+
+// NativeValue* JsBundleInstall::OnRecover(NativeEngine &engine, NativeCallbackInfo &info)
+// {
+//     APP_LOGD("%{public}s is called", __FUNCTION__);
+//     std::string bundleName;
+//     std::shared_ptr<BundleInstallResult> installResult = std::make_shared<BundleInstallResult>();
+//     InstallParam installParam;
+
+//     if (info.argc != ARGS_SIZE_THREE) {
+//         APP_LOGE("wrong number of arguments!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     }
+//     if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
+//         APP_LOGE("input params is not string!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     } else if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
+//         APP_LOGE("conversion failed!");
+//         installResult->resCode= PARAM_TYPE_ERROR;
+//     }
+//     if (info.argv[PARAM1]->TypeOf() != NATIVE_OBJECT) {
+//         APP_LOGE("input params is not array!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
+//         APP_LOGE("conversion failed!");
+//         installResult->resCode= PARAM_TYPE_ERROR;
+//     }
+//     AsyncTask::CompleteCallback complete = [obj = this, bundleName, installParam, resInstall = installResult]
+//         (NativeEngine &engine, AsyncTask &task, int32_t status) {
+//             if (resInstall->resCode != ERR_OK) {
+//                 task.Reject(engine, CreateJsError(engine, resInstall->resCode));
+//                 return;
+//             }
+//             auto iBundleMgr = GetBundleMgr();
+//             if (iBundleMgr == nullptr) {
+//                 APP_LOGE("iBundleMgr is nullptr");
+//                 return;
+//             }
+//             auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+//             if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+//                 APP_LOGE("can not get iBundleInstaller");
+//                 task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
+//                 return;
+//             }
+//             OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+//             if (callback == nullptr) {
+//                 APP_LOGE("callback nullptr");
+//                 task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
+//                 return;
+//             }
+
+//             sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+//             iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+//             iBundleInstaller->Recover(bundleName, installParam, callback);
+//             resInstall->resCode = callback->GetResultCode();
+//             APP_LOGD("Recover resultCode %{public}d", resInstall->resCode);
+//             resInstall->resMessage = callback->GetResultMsg();
+//             APP_LOGD("Recover resultMsg %{public}s", resInstall->resMessage.c_str());
+//             obj->ConvertInstallResult(resInstall);
+//             task.Resolve(engine, obj->CreateInstallStatus(engine, resInstall));
+//     };
+//     NativeValue* lastParam = info.argv[PARAM2];
+//     NativeValue* result = nullptr;
+//     AsyncTask::Schedule("JsBundleInstall::OnRecover",
+//         engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+//     return result;
+// }
+
+// NativeValue* JsBundleInstall::OnUninstall(NativeEngine &engine, NativeCallbackInfo &info)
+// {
+//     APP_LOGD("%{public}s is called", __FUNCTION__);
+//     std::string bundleName;
+//     std::shared_ptr<BundleInstallResult> installResult = std::make_shared<BundleInstallResult>();
+//     InstallParam installParam;
+
+//     if (info.argc != ARGS_SIZE_THREE) {
+//         APP_LOGE("wrong number of arguments!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     }
+//     if (info.argv[PARAM0]->TypeOf() != NATIVE_STRING) {
+//         APP_LOGE("input params is not string!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     } else if (!ConvertFromJsValue(engine, info.argv[PARAM0], bundleName)) {
+//         APP_LOGE("conversion failed!");
+//         installResult->resCode= PARAM_TYPE_ERROR;
+//     }
+//     if (info.argv[PARAM1]->TypeOf() != NATIVE_OBJECT) {
+//         APP_LOGE("input params is not array!");
+//         installResult->resCode = PARAM_TYPE_ERROR;
+//     } else if (!GetInstallParamValue(engine, info.argv[PARAM1], installParam)) {
+//         APP_LOGE("conversion failed!");
+//         installResult->resCode= PARAM_TYPE_ERROR;
+//     }
+//     installParam.installFlag = InstallFlag::NORMAL;
+//     AsyncTask::CompleteCallback complete = [obj = this, bundleName, installParam, resInstall = installResult]
+//         (NativeEngine &engine, AsyncTask &task, int32_t status) {
+//             if (resInstall->resCode != ERR_OK) {
+//                 task.Reject(engine, CreateJsError(engine, resInstall->resCode));
+//                 return;
+//             }
+//             auto iBundleMgr = GetBundleMgr();
+//             if (iBundleMgr == nullptr) {
+//                 APP_LOGE("iBundleMgr is nullptr");
+//                 return;
+//             }
+//             auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+//             if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+//                 APP_LOGE("can not get iBundleInstaller");
+//                 task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
+//                 return;
+//             }
+
+//             OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+//             if (callback == nullptr) {
+//                 APP_LOGE("callback nullptr");
+//                 task.Reject(engine, CreateJsError(engine, OPERATION_FAILED));
+//                 return;
+//             }
+//             sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+//             iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+//             iBundleInstaller->Uninstall(bundleName, installParam, callback);
+//             resInstall->resCode = callback->GetResultCode();
+//             APP_LOGD("Uninstall resultCode %{public}d", resInstall->resCode);
+//             resInstall->resMessage = callback->GetResultMsg();
+//             APP_LOGD("Uninstall resultMsg %{public}s", resInstall->resMessage.c_str());
+//             obj->ConvertInstallResult(resInstall);
+//             task.Resolve(engine, obj->CreateInstallStatus(engine, resInstall));
+//     };
+//     NativeValue* lastParam = info.argv[PARAM2];
+//     NativeValue* result = nullptr;
+//     AsyncTask::Schedule("JsBundleInstall::OnUninstall",
+//         engine, CreateAsyncTaskWithLastParam(engine, lastParam, nullptr, std::move(complete), &result));
+//     return result;
+// }
+// bool JsBundleInstall::GetStringsValue(NativeEngine &engine, NativeValue *object, std::vector<std::string> &strList)
+// {
+//     auto array = ConvertNativeValueTo<NativeArray>(object);
+//     if (array == nullptr) {
+//         APP_LOGE("input params error");
+//         return false;
+//     }
+
+//     for (uint32_t i = 0; i < array->GetLength(); i++) {
+//         std::string itemStr("");
+//         if ((array->GetElement(i))->TypeOf() != NATIVE_STRING) {
+//             APP_LOGE("GetElement is not string");
+//             return false;
+//         }
+//         if (!ConvertFromJsValue(engine, array->GetElement(i), itemStr)) {
+//             APP_LOGE("GetElement from to array [%{public}u] error", i);
+//             return false;
+//         }
+//         strList.push_back(itemStr);
+//     }
+
+//     return true;
+// }
+
+// bool JsBundleInstall::GetInstallParamValue(NativeEngine &engine, NativeValue *object, InstallParam &installParam)
+// {
+//     auto env = reinterpret_cast<napi_env>(&engine);
+//     auto param = reinterpret_cast<napi_value>(object);
+//     if (!ParseInstallParam(env, installParam, param)) {
+//         APP_LOGE("ParseInstallParam fail");
+//         return false;
+//     }
+//     return true;
+// }
+
+// void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> installResult)
+// {
+//     APP_LOGD("ConvertInstallResult = %{public}s.", installResult->resMessage.c_str());
+//     switch (installResult->resCode) {
+//         case static_cast<int32_t>(IStatusReceiver::SUCCESS):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::SUCCESS);
+//             installResult->resMessage = "SUCCESS";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_HOST_INSTALLER_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DISALLOWED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE);
+//             installResult->resMessage = "STATUS_INSTALL_FAILURE";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERIFICATION_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARAM_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INVALID_HAP_SIZE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INVALID_HAP_NAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INVALID_BUNDLE_FILE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_UNEXPECTED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_MISSING_BUNDLE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_NO_PROFILE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_BAD_PROFILE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_PROFILE_PROP_TYPE_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_PROFILE_MISSING_PROP):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_PERMISSION_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_RPCID_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_NATIVE_SO_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_INVALID_SIGNATURE_FILE_PATH):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_BAD_BUNDLE_SIGNATURE_FILE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_NO_BUNDLE_SIGNATURE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_VERIFY_APP_PKCS7_FAIL):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_PROFILE_PARSE_FAIL):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_APP_SOURCE_NOT_TRUESTED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_BAD_DIGEST):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_BUNDLE_INTEGRITY_VERIFICATION_FAILURE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_FILE_SIZE_TOO_LARGE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_BAD_PUBLICKEY):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_BAD_BUNDLE_SIGNATURE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_NO_PROFILE_BLOCK_FAIL):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_BUNDLE_SIGNATURE_VERIFICATION_FAILURE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_MODULE_NAME_EMPTY):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_MODULE_NAME_DUPLICATE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_CHECK_HAP_HASH_PARAM):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_VERIFY_SOURCE_INIT_FAIL):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DEPENDENT_MODULE_NOT_EXIST):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_DEBUG_NOT_SAME):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID);
+//             installResult->resMessage = "STATUS_INSTALL_FAILURE_INVALID";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_MISSING_ABILITY):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_ABILITY_NOT_FOUND);
+//             installResult->resMessage = "STATUS_ABILITY_NOT_FOUND";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_DOWNGRADE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_INCONSISTENT_SIGNATURE):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE);
+//             installResult->resMessage = "STATUS_INSTALL_FAILURE_INCOMPATIBLE";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PERMISSION_DENIED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_PERMISSION_DENIED);
+//             installResult->resMessage = "STATUS_INSTALL_PERMISSION_DENIED";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_ENTRY_ALREADY_EXIST):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_ALREADY_EXIST):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_BUNDLENAME_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSIONCODE_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSIONNAME_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_MINCOMPATIBLE_VERSIONCODE_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VENDOR_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_RELEASETYPE_TARGET_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SINGLETON_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_ZERO_USER_WITH_NO_SINGLETON):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_CHECK_SYSCAP_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_APPTYPE_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_URI_DUPLICATE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_NOT_COMPATIBLE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_APP_DISTRIBUTION_TYPE_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_APP_PROVISION_TYPE_NOT_SAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SO_INCOMPATIBLE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_TYPE_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NOT_UNIQUE_DISTRO_MODULE_NAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SINGLETON_INCOMPATIBLE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INCONSISTENT_MODULE_NAME):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT);
+//             installResult->resMessage = "STATUS_INSTALL_FAILURE_CONFLICT";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_PARAM_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_GET_PROXY_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_CREATE_DIR_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_SET_SELINUX_LABEL_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_CREATE_DIR_EXIST):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_CHOWN_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_REMOVE_DIR_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_EXTRACT_FILES_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_RNAME_DIR_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_CLEAN_DIR_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_STATE_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GENERATE_UID_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INSTALLD_SERVICE_ERROR):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_STORAGE);
+//             installResult->resMessage = "STATUS_INSTALL_FAILURE_STORAGE";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_PERMISSION_DENIED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_PERMISSION_DENIED);
+//             installResult->resMessage = "STATUS_UNINSTALL_PERMISSION_DENIED";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_INVALID_NAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_PARAM_ERROR):
+//             if (CheckIsSystemApp()) {
+//                 installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_ABORTED);
+//                 installResult->resMessage = "STATUS_UNINSTALL_FAILURE_ABORTED";
+//                 break;
+//             }
+//             [[fallthrough]];
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_SYSTEM_APP_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_KILLING_APP_ERROR):
+//             if (CheckIsSystemApp()) {
+//                 installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_CONFLICT);
+//                 installResult->resMessage = "STATUS_UNINSTALL_FAILURE_CONFLICT";
+//                 break;
+//             }
+//             [[fallthrough]];
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_MISSING_INSTALLED_BUNDLE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_MISSING_INSTALLED_MODULE):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_USER_NOT_INSTALL_HAP):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_DISALLOWED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE);
+//             installResult->resMessage = "STATUS_UNINSTALL_FAILURE";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_GET_BUNDLEPATH_ERROR):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_INVALID_BUNDLE_NAME):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_NOT_ALLOWED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_RECOVER_FAILURE_INVALID);
+//             installResult->resMessage = "STATUS_RECOVER_FAILURE_INVALID";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_FAILED_SERVICE_DIED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_FAILED_GET_INSTALLER_PROXY):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
+//             installResult->resMessage = "STATUS_BMS_SERVICE_ERROR";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT);
+//             installResult->resMessage = "STATUS_FAILED_NO_SPACE_LEFT";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED):
+//         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED);
+//             installResult->resMessage = "STATUS_GRANT_REQUEST_PERMISSIONS_FAILED";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_USER_NOT_EXIST):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_NOT_EXIST);
+//             installResult->resMessage = "STATUS_USER_NOT_EXIST";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_USER_CREATE_FAILED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_CREATE_FAILED);
+//             installResult->resMessage = "STATUS_USER_CREATE_FAILED";
+//             break;
+//         case static_cast<int32_t>(IStatusReceiver::ERR_USER_REMOVE_FAILED):
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_REMOVE_FAILED);
+//             installResult->resMessage = "STATUS_USER_REMOVE_FAILED";
+//             break;
+//         default:
+//             installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
+//             installResult->resMessage = "STATUS_BMS_SERVICE_ERROR";
+//             break;
+//     }
+// }
+
+void ConvertInstallResult(int32_t retCode, std::string &retMessage)
+{
+    APP_LOGD("ConvertInstallResult = %{public}s.", retMessage.c_str());
+    switch (retCode) {
         case static_cast<int32_t>(IStatusReceiver::SUCCESS):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::SUCCESS);
-            installResult->resMessage = "SUCCESS";
+            retCode = static_cast<int32_t>(InstallErrorCode::SUCCESS);
+            retMessage = "SUCCESS";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_HOST_INSTALLER_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DISALLOWED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE);
-            installResult->resMessage = "STATUS_INSTALL_FAILURE";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE);
+            retMessage = "STATUS_INSTALL_FAILURE";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERIFICATION_FAILED):
@@ -6136,21 +6781,21 @@ void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> 
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_VERIFY_SOURCE_INIT_FAIL):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DEPENDENT_MODULE_NOT_EXIST):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_DEBUG_NOT_SAME):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID);
-            installResult->resMessage = "STATUS_INSTALL_FAILURE_INVALID";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID);
+            retMessage = "STATUS_INSTALL_FAILURE_INVALID";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PARSE_MISSING_ABILITY):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_ABILITY_NOT_FOUND);
-            installResult->resMessage = "STATUS_ABILITY_NOT_FOUND";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_ABILITY_NOT_FOUND);
+            retMessage = "STATUS_ABILITY_NOT_FOUND";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_VERSION_DOWNGRADE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_INCONSISTENT_SIGNATURE):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE);
-            installResult->resMessage = "STATUS_INSTALL_FAILURE_INCOMPATIBLE";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INCOMPATIBLE);
+            retMessage = "STATUS_INSTALL_FAILURE_INCOMPATIBLE";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_PERMISSION_DENIED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_PERMISSION_DENIED);
-            installResult->resMessage = "STATUS_INSTALL_PERMISSION_DENIED";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_PERMISSION_DENIED);
+            retMessage = "STATUS_INSTALL_PERMISSION_DENIED";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_ENTRY_ALREADY_EXIST):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_ALREADY_EXIST):
@@ -6174,8 +6819,8 @@ void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> 
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NOT_UNIQUE_DISTRO_MODULE_NAME):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_SINGLETON_INCOMPATIBLE):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INCONSISTENT_MODULE_NAME):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT);
-            installResult->resMessage = "STATUS_INSTALL_FAILURE_CONFLICT";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_CONFLICT);
+            retMessage = "STATUS_INSTALL_FAILURE_CONFLICT";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_PARAM_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALLD_GET_PROXY_ERROR):
@@ -6190,26 +6835,26 @@ void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> 
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_STATE_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GENERATE_UID_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INSTALLD_SERVICE_ERROR):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_STORAGE);
-            installResult->resMessage = "STATUS_INSTALL_FAILURE_STORAGE";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_STORAGE);
+            retMessage = "STATUS_INSTALL_FAILURE_STORAGE";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_PERMISSION_DENIED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_PERMISSION_DENIED);
-            installResult->resMessage = "STATUS_UNINSTALL_PERMISSION_DENIED";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_PERMISSION_DENIED);
+            retMessage = "STATUS_UNINSTALL_PERMISSION_DENIED";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_INVALID_NAME):
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_PARAM_ERROR):
             if (CheckIsSystemApp()) {
-                installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_ABORTED);
-                installResult->resMessage = "STATUS_UNINSTALL_FAILURE_ABORTED";
+                retCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_ABORTED);
+                retMessage = "STATUS_UNINSTALL_FAILURE_ABORTED";
                 break;
             }
             [[fallthrough]];
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_SYSTEM_APP_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_KILLING_APP_ERROR):
             if (CheckIsSystemApp()) {
-                installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_CONFLICT);
-                installResult->resMessage = "STATUS_UNINSTALL_FAILURE_CONFLICT";
+                retCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE_CONFLICT);
+                retMessage = "STATUS_UNINSTALL_FAILURE_CONFLICT";
                 break;
             }
             [[fallthrough]];
@@ -6218,44 +6863,44 @@ void JsBundleInstall::ConvertInstallResult(std::shared_ptr<BundleInstallResult> 
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_MISSING_INSTALLED_MODULE):
         case static_cast<int32_t>(IStatusReceiver::ERR_USER_NOT_INSTALL_HAP):
         case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_DISALLOWED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE);
-            installResult->resMessage = "STATUS_UNINSTALL_FAILURE";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_UNINSTALL_FAILURE);
+            retMessage = "STATUS_UNINSTALL_FAILURE";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_GET_BUNDLEPATH_ERROR):
         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_INVALID_BUNDLE_NAME):
         case static_cast<int32_t>(IStatusReceiver::ERR_RECOVER_NOT_ALLOWED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_RECOVER_FAILURE_INVALID);
-            installResult->resMessage = "STATUS_RECOVER_FAILURE_INVALID";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_RECOVER_FAILURE_INVALID);
+            retMessage = "STATUS_RECOVER_FAILURE_INVALID";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_FAILED_SERVICE_DIED):
         case static_cast<int32_t>(IStatusReceiver::ERR_FAILED_GET_INSTALLER_PROXY):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
-            installResult->resMessage = "STATUS_BMS_SERVICE_ERROR";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
+            retMessage = "STATUS_BMS_SERVICE_ERROR";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT);
-            installResult->resMessage = "STATUS_FAILED_NO_SPACE_LEFT";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT);
+            retMessage = "STATUS_FAILED_NO_SPACE_LEFT";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED);
-            installResult->resMessage = "STATUS_GRANT_REQUEST_PERMISSIONS_FAILED";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED);
+            retMessage = "STATUS_GRANT_REQUEST_PERMISSIONS_FAILED";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_USER_NOT_EXIST):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_NOT_EXIST);
-            installResult->resMessage = "STATUS_USER_NOT_EXIST";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_NOT_EXIST);
+            retMessage = "STATUS_USER_NOT_EXIST";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_USER_CREATE_FAILED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_CREATE_FAILED);
-            installResult->resMessage = "STATUS_USER_CREATE_FAILED";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_CREATE_FAILED);
+            retMessage = "STATUS_USER_CREATE_FAILED";
             break;
         case static_cast<int32_t>(IStatusReceiver::ERR_USER_REMOVE_FAILED):
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_REMOVE_FAILED);
-            installResult->resMessage = "STATUS_USER_REMOVE_FAILED";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_USER_REMOVE_FAILED);
+            retMessage = "STATUS_USER_REMOVE_FAILED";
             break;
         default:
-            installResult->resCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
-            installResult->resMessage = "STATUS_BMS_SERVICE_ERROR";
+            retCode = static_cast<int32_t>(InstallErrorCode::STATUS_BMS_SERVICE_ERROR);
+            retMessage = "STATUS_BMS_SERVICE_ERROR";
             break;
     }
 }
