@@ -59,8 +59,6 @@ static NativeValue* JsBundleMgrInit(NativeEngine* engine, NativeValue* exports)
     object->SetProperty("InstallErrorCode", reinterpret_cast<NativeValue*>(CreateInstallErrorCodeObject(env)));
     object->SetProperty("BundleFlag", reinterpret_cast<NativeValue*>(CreateBundleFlagObject(env)));
 
-    const char *moduleName = "JsBundleMgr";
-    BindNativeFunction(*engine, *object, "getBundleInstaller", moduleName, JsBundleMgr::GetBundleInstaller);
     return exports;
 }
 
@@ -86,8 +84,27 @@ static napi_value Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getApplicationInfo", GetApplicationInfo),
         DECLARE_NAPI_FUNCTION("setAbilityEnabled", SetAbilityEnabled),
         DECLARE_NAPI_FUNCTION("setApplicationEnabled", SetApplicationEnabled),
+        DECLARE_NAPI_FUNCTION("getBundleInstaller", GetBundleInstaller),
     };
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));
+    
+    napi_value m_classBundleInstaller;
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_FUNCTION("install", BundleInstallerInstall),
+        DECLARE_NAPI_FUNCTION("recover", BundleInstallerRecover),
+        DECLARE_NAPI_FUNCTION("uninstall", BundleInstallerUninstall),
+    };
+
+    NAPI_CALL(env,
+        napi_define_class(env,
+            "JsBundleInstall",
+            NAPI_AUTO_LENGTH,
+            BundleInstallerConstructor,
+            nullptr,
+            sizeof(properties) / sizeof(*properties),
+            properties,
+            &m_classBundleInstaller));
+    napi_create_reference(env, m_classBundleInstaller, 1, &g_classBundleInstaller);
 
     APP_LOGI("Init end");
     return reinterpret_cast<napi_value>(JsBundleMgrInit(reinterpret_cast<NativeEngine*>(env),

@@ -42,6 +42,38 @@ struct AsyncWorkData {
     napi_ref callback = nullptr;
 };
 
+enum class InstallOption {
+    INSTALL = 0,
+    RECOVER = 1,
+    UNINSTALL = 2,
+    UPDATE_BUNDLE_FOR_SELF = 3,
+    UNKNOWN = 4
+};
+
+struct InstallResult {
+    std::string resultMsg;
+    int32_t resultCode = 0;
+};
+
+struct AsyncInstallCallbackInfo {
+    explicit AsyncInstallCallbackInfo(napi_env napiEnv) : env(napiEnv) {}
+    ~AsyncInstallCallbackInfo();
+
+    std::vector<std::string> hapFiles;
+    std::string bundleName;
+    std::string param;
+    OHOS::AppExecFwk::InstallParam installParam;
+    OHOS::AppExecFwk::UninstallParam uninstallParam;
+    InstallResult installResult;
+    int32_t err = 0;
+    InstallOption option = InstallOption::UNKNOWN;
+
+    napi_env env;
+    napi_async_work asyncWork = nullptr;
+    napi_deferred deferred = nullptr;
+    napi_ref callback = nullptr;
+};
+
 struct BaseCallbackInfo: public AsyncWorkData {
     explicit BaseCallbackInfo(napi_env napiEnv) : AsyncWorkData(napiEnv) {}
     int32_t err = 0;
@@ -95,6 +127,35 @@ struct AbilityIconCallbackInfo : public BaseCallbackInfo {
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
 #endif
+};
+
+struct GetBundleInstallerCallbackInfo : public BaseCallbackInfo {
+    explicit GetBundleInstallerCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    // napi_value bundleInstaller = nullptr;
+};
+
+struct InstallCallbackInfo : public BaseCallbackInfo {
+    explicit InstallCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::vector<std::string> bundleFilePaths;
+    InstallParam installParam;
+    int32_t retCode;
+    std::string retMessage;
+};
+
+struct RecoverCallbackInfo : public BaseCallbackInfo {
+    explicit RecoverCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    InstallParam installParam;
+    int32_t retCode;
+    std::string retMessage;
+};
+
+struct UninstallCallbackInfo : public BaseCallbackInfo {
+    explicit UninstallCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    InstallParam installParam;
+    int32_t retCode;
+    std::string retMessage;
 };
 
 struct AsyncAbilityInfoCallbackInfo : public AsyncWorkData {
@@ -180,21 +241,6 @@ struct AsyncAbilityLabelCallbackInfo : public AsyncWorkData {
     std::string abilityLabel;
     int32_t err = 0;
     std::string message;
-};
-
-struct InstallResult {
-    std::string resultMsg;
-    int32_t resultCode = 0;
-};
-
-struct AsyncInstallCallbackInfo : public AsyncWorkData {
-    explicit AsyncInstallCallbackInfo(napi_env env) : AsyncWorkData(env) {}
-    std::vector<std::string> hapFiles;
-    std::string bundleName;
-    std::string param;
-    OHOS::AppExecFwk::InstallParam installParam;
-    InstallResult installResult;
-    int32_t err = 0;
 };
 
 struct AsyncGetBundleInstallerCallbackInfo : public AsyncWorkData {
@@ -336,6 +382,12 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info);
+napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
+napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info);
+napi_value BundleInstallerUninstall(napi_env env, napi_callback_info info);
+napi_value BundleInstallerRecover(napi_env env, napi_callback_info info);
+napi_value BundleInstallerInstall(napi_env env, napi_callback_info info);
+void ConvertInstallResult(int32_t retCode, std::string &retMessage);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 
 napi_value CreateAbilityTypeObject(napi_env env);
@@ -399,11 +451,11 @@ public:
         bool getCache = false;
     };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
+    // static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
-    NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
+    // NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
