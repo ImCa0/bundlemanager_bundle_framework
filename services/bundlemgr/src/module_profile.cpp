@@ -250,6 +250,7 @@ struct Module {
     std::string buildHash;
     std::string isolationMode;
     bool compressNativeLibs = true;
+    std::string menu;
 };
 
 struct ModuleJson {
@@ -565,14 +566,6 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         ABILITY_UNCLEARABLE_MISSION,
         ability.unclearableMission,
         JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        ABILITY_RIGHT_MENU,
-        ability.rightMenu,
-        JsonType::STRING,
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
@@ -1387,6 +1380,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
             g_parseResult,
             ArrayType::NOT_ARRAY);
     }
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_MENU,
+        module.menu,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ModuleJson &moduleJson)
@@ -2066,6 +2067,7 @@ bool ToInnerModuleInfo(
     innerModuleInfo.buildHash = moduleJson.module.buildHash;
     innerModuleInfo.isolationMode = moduleJson.module.isolationMode;
     innerModuleInfo.compressNativeLibs = moduleJson.module.compressNativeLibs;
+    innerModuleInfo.menu = moduleJson.module.menu;
     // abilities and extensionAbilities store in InnerBundleInfo
     return true;
 }
