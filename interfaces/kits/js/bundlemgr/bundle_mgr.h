@@ -97,6 +97,35 @@ struct AbilityIconCallbackInfo : public BaseCallbackInfo {
 #endif
 };
 
+struct GetBundleInstallerCallbackInfo : public BaseCallbackInfo {
+    explicit GetBundleInstallerCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    // napi_value bundleInstaller = nullptr;
+};
+
+struct InstallCallbackInfo : public BaseCallbackInfo {
+    explicit InstallCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::vector<std::string> bundleFilePaths;
+    InstallParam installParam;
+    int32_t retCode;
+    std::string retMessage;
+};
+
+struct RecoverCallbackInfo : public BaseCallbackInfo {
+    explicit RecoverCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    InstallParam installParam;
+    int32_t retCode;
+    std::string retMessage;
+};
+
+struct UninstallCallbackInfo : public BaseCallbackInfo {
+    explicit UninstallCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    InstallParam installParam;
+    int32_t retCode;
+    std::string retMessage;
+};
+
 struct AsyncAbilityInfoCallbackInfo : public AsyncWorkData {
     explicit AsyncAbilityInfoCallbackInfo(napi_env env) : AsyncWorkData(env) {}
     OHOS::AAFwk::Want want;
@@ -336,6 +365,12 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info);
+napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
+napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info);
+napi_value BundleInstallerUninstall(napi_env env, napi_callback_info info);
+napi_value BundleInstallerRecover(napi_env env, napi_callback_info info);
+napi_value BundleInstallerInstall(napi_env env, napi_callback_info info);
+void ConvertInstallResult(int32_t retCode, std::string &retMessage);
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
 
 napi_value CreateAbilityTypeObject(napi_env env);
@@ -399,11 +434,11 @@ public:
         bool getCache = false;
     };
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
+    // static NativeValue* GetBundleInstaller(NativeEngine *engine, NativeCallbackInfo *info);
     std::string errMessage_;
 
 private:
-    NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
+    // NativeValue* OnGetBundleInstaller(NativeEngine &engine, const NativeCallbackInfo &info);
     NativeValue* CreateCustomizeMetaDatas(
         NativeEngine &engine, const std::map<std::string, std::vector<CustomizeData>> &metaData);
     NativeValue* CreateInnerMetaDatas(
