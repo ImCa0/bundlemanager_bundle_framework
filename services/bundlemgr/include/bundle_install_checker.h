@@ -155,6 +155,8 @@ public:
 
     ErrCode CheckSignatureFileDir(const std::string &signatureFileDir) const;
 
+    ErrCode CheckDebugMode(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
+
     ErrCode CheckAllowEnterpriseBundle(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
 
 private:

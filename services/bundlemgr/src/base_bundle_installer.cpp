@@ -2769,6 +2769,11 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         APP_LOGE("CheckIsolationMode failed due to errorCode : %{public}d", ret);
         return ret;
     }
+    ret = bundleInstallChecker_->CheckDebugMode(hapVerifyRes);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckDebugMode failed due to errorCode : %{public}d", ret);
+        return ret;
+    }
     ret = bundleInstallChecker_->CheckAllowEnterpriseBundle(hapVerifyRes);
     if (ret != ERR_OK) {
         APP_LOGE("CheckAllowEnterpriseBundle failed due to errorCode : %{public}d", ret);
