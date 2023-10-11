@@ -53,6 +53,7 @@ enum class GetBundleInfoFlag {
     GET_BUNDLE_INFO_WITH_METADATA = 0x00000020,
     GET_BUNDLE_INFO_WITH_DISABLE = 0x00000040,
     GET_BUNDLE_INFO_WITH_SIGNATURE_INFO = 0x00000080,
+    GET_BUNDLE_INFO_WITH_MENU = 0x00000100,
 };
 
 struct RequestPermissionUsedScene : public Parcelable {

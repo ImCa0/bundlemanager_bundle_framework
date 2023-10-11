@@ -2041,6 +2041,34 @@ ErrCode BundleDataMgr::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &
     return ERR_OK;
 }
 
+void FilterModuleWithMenu(BundleInfo &bundleInfo)
+{
+    std::vector<HapModuleInfo>& hapModuleInfos = bundleInfo.hapModuleInfos;
+    hapModuleInfos.erase(std::remove_if(hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
+        return hapModuleInfo.menu.empty();
+    }), hapModuleInfos.end());
+}
+
+void BundleDataMgr::ProcessBundleMenu(BundleInfo &info, int32_t flags)
+{
+    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
+        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
+        return;
+    }
+    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
+        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
+        FilterModuleWithMenu(info);
+        if (info.hapModuleInfos.empty()) {
+            BundleInfo emptyInfo;
+            info = emptyInfo;
+        }
+    } else {
+        std::for_each(info.hapModuleInfos.begin(), info.hapModuleInfos.end(), [](auto &hapModuleInfo) {
+            hapModuleInfo.menu = Constants::EMPTY_STRING;
+        });
+    }
+}
+
 ErrCode BundleDataMgr::GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo> &bundleInfos) const
 {
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
