@@ -622,7 +622,7 @@ void CompressExcute(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackInfo)
     }
 
     Zip(asyncZipCallbackInfo->param.src, asyncZipCallbackInfo->param.dest,
-        false, asyncZipCallbackInfo->zlibCallbackInfo);
+        asyncZipCallbackInfo->param.options, false, asyncZipCallbackInfo->zlibCallbackInfo);
 }
 
 napi_value CompressFile(napi_env env, napi_callback_info info)
