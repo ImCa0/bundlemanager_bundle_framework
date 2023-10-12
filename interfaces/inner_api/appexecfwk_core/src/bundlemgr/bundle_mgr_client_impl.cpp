@@ -565,7 +565,7 @@ void BundleMgrClientImpl::OnDeath()
     bundleInstaller_ = nullptr;
 }
 
-bool BundleMgrClientImpl::GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids)
+bool BundleMgrClientImpl::GetBundleGidsByUid(const std::string &bundleName, const int32_t uid, std::vector<int> &gids)
 {
     APP_LOGD("Called.");
     ErrCode result = Connect();
@@ -573,7 +573,6 @@ bool BundleMgrClientImpl::GetBundleGidsByUid(const std::string &bundleName, cons
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetBundleGidsByUid(bundleName, uid, gids);
 }
 
@@ -585,7 +584,6 @@ bool BundleMgrClientImpl::RegisterBundleEventCallback(const sptr<IBundleEventCal
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->RegisterBundleEventCallback(bundleEventCallback);
 }
 
@@ -597,7 +595,6 @@ bool BundleMgrClientImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> 
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetBundleInfos(flags, bundleInfos, userId);
 }
 
@@ -609,7 +606,6 @@ sptr<IQuickFixManager> BundleMgrClientImpl::GetQuickFixManagerProxy()
         APP_LOGE("Failed to connect.");
         return nullptr;
     }
-
     return bundleMgr_->GetQuickFixManagerProxy();
 }
 
@@ -621,7 +617,6 @@ sptr<IAppControlMgr> BundleMgrClientImpl::GetAppControlProxy()
         APP_LOGE("Failed to connect.");
         return nullptr;
     }
-
     return bundleMgr_->GetAppControlProxy();
 }
 
@@ -633,12 +628,11 @@ bool BundleMgrClientImpl::ProcessPreload(const Want &want)
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->ProcessPreload(want);
 }
 
 bool BundleMgrClientImpl::QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
-    const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+    const int32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     APP_LOGD("Called.");
     ErrCode result = Connect();
@@ -646,26 +640,23 @@ bool BundleMgrClientImpl::QueryExtensionAbilityInfos(const Want &want, const Ext
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->QueryExtensionAbilityInfos(want, extensionType, flag, userId, extensionInfos);
 }
 
-bool BundleMgrClientImpl::QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+bool BundleMgrClientImpl::QueryExtensionAbilityInfos(const Want &want, const int32_t flag, const int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
-    APP_LOGI("Called.");
-
+    APP_LOGD("Called.");
     ErrCode result = Connect();
     if (result != ERR_OK) {
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->QueryExtensionAbilityInfos(want, flag, userId, extensionInfos);
 }
 
 bool BundleMgrClientImpl::GetApplicationInfo(
-    const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
+    const std::string &appName, const ApplicationFlag flag, const int32_t userId, ApplicationInfo &appInfo)
 {
     APP_LOGD("Called.");
     ErrCode result = Connect();
@@ -673,7 +664,6 @@ bool BundleMgrClientImpl::GetApplicationInfo(
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetApplicationInfo(appName, flag, userId, appInfo);
 }
 
@@ -686,7 +676,6 @@ bool BundleMgrClientImpl::GetApplicationInfo(
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetApplicationInfo(appName, flags, userId, appInfo);
 }
 
@@ -698,7 +687,6 @@ bool BundleMgrClientImpl::UnregisterBundleEventCallback(const sptr<IBundleEventC
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->UnregisterBundleEventCallback(bundleEventCallback);
 }
 
@@ -711,7 +699,6 @@ bool BundleMgrClientImpl::QueryExtensionAbilityInfoByUri(
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->QueryExtensionAbilityInfoByUri(uri, userId, extensionAbilityInfo);
 }
 
@@ -724,7 +711,6 @@ bool BundleMgrClientImpl::ImplicitQueryInfoByPriority(
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->ImplicitQueryInfoByPriority(want, flags, userId, abilityInfo, extensionInfo);
 }
 
@@ -736,19 +722,17 @@ bool BundleMgrClientImpl::QueryAbilityInfoByUri(const std::string &abilityUri, i
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->QueryAbilityInfoByUri(abilityUri, userId, abilityInfo);
 }
 
 bool BundleMgrClientImpl::GetBundleInfos(const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    APP_LOGI("Called.");
+    APP_LOGD("Called.");
     ErrCode result = Connect();
     if (result != ERR_OK) {
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetBundleInfos(flag, bundleInfos, userId);
 }
 
@@ -760,11 +744,10 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const AbilityInfo &abilityInfo, int32
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetHapModuleInfo(abilityInfo, userId, hapModuleInfo);
 }
 
-int BundleMgrClientImpl::GetUidByBundleName(const std::string &bundleName, const int userId)
+ErrCode BundleMgrClientImpl::GetUidByBundleName(const std::string &bundleName, const int32_t userId)
 {
     APP_LOGD("Called.");
     ErrCode result = Connect();
@@ -772,7 +755,6 @@ int BundleMgrClientImpl::GetUidByBundleName(const std::string &bundleName, const
         APP_LOGE("Failed to connect.");
         return false;
     }
-
     return bundleMgr_->GetUidByBundleName(bundleName, userId);
 }
 
@@ -784,7 +766,6 @@ sptr<IDefaultApp> BundleMgrClientImpl::GetDefaultAppProxy()
         APP_LOGE("Failed to connect.");
         return nullptr;
     }
-
     return bundleMgr_->GetDefaultAppProxy();
 }
 }  // namespace AppExecFwk

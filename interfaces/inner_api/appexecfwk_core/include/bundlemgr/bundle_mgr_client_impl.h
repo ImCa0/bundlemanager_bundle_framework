@@ -63,7 +63,7 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
-    bool GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids);
+    bool GetBundleGidsByUid(const std::string &bundleName, const int32_t uid, std::vector<int> &gids);
     bool RegisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
     bool GetBundleInfos(int32_t flags,
         std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
@@ -71,11 +71,11 @@ public:
     bool ProcessPreload(const Want &want);
     sptr<IAppControlMgr> GetAppControlProxy();
     bool QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
-        const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos);
-    bool QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+        const int32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos);
+    bool QueryExtensionAbilityInfos(const Want &want, const int32_t flag, const int32_t userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     bool GetApplicationInfo(
-        const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo);
+        const std::string &appName, const ApplicationFlag flag, const int32_t userId, ApplicationInfo &appInfo);
     bool GetApplicationInfo(const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo);
     bool UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
     bool QueryExtensionAbilityInfoByUri(
@@ -86,7 +86,7 @@ public:
     bool GetBundleInfos(
         const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
     bool GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t userId, HapModuleInfo &hapModuleInfo);
-    int GetUidByBundleName(const std::string &bundleName, const int userId);
+    ErrCode GetUidByBundleName(const std::string &bundleName, const int32_t userId);
     sptr<IDefaultApp> GetDefaultAppProxy();
 
 private:

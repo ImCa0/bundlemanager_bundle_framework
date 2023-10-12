@@ -118,7 +118,7 @@ public:
      * @param gids Indicates the group IDs associated with the specified bundle.
      * @return Returns true if the gids is successfully obtained; returns false otherwise.
      */
-    bool GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids);
+    bool GetBundleGidsByUid(const std::string &bundleName, const int32_t uid, std::vector<int> &gids);
 
     /**
      * @brief Register the specific bundle event callback.
@@ -149,8 +149,8 @@ public:
      * @param extensionInfos Indicates the obtained extensions.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType, const int32_t &flag,
-        const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos);
+    bool QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType, const int32_t flag,
+        const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos);
 
     /**
      * @brief Obtains the AppControlMgr object.
@@ -247,7 +247,7 @@ public:
      * @param extensionInfos Indicates the obtained extensions.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+    bool QueryExtensionAbilityInfos(const Want &want, const int32_t flag, const int32_t userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos);
 
     /**
@@ -256,7 +256,7 @@ public:
      * @param userId Indicates the user ID.
      * @return Returns the uid if successfully obtained; returns -1 otherwise.
      */
-    int GetUidByBundleName(const std::string &bundleName, const int userId);
+    int GetUidByBundleName(const std::string &bundleName, const int32_t userId);
 
     /**
      * @brief Obtains the default app proxy.

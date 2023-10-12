@@ -200,7 +200,7 @@ ErrCode BundleMgrClient::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo,
     return impl_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
 }
 
-bool BundleMgrClient::GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids)
+bool BundleMgrClient::GetBundleGidsByUid(const std::string &bundleName, const int32_t uid, std::vector<int> &gids)
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr.");
@@ -237,7 +237,7 @@ bool BundleMgrClient::ProcessPreload(const Want &want)
 }
 
 bool BundleMgrClient::QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType,
-    const int32_t &flag, const int32_t &userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+    const int32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr.");
@@ -255,7 +255,7 @@ sptr<IAppControlMgr> BundleMgrClient::GetAppControlProxy()
     return impl_->GetAppControlProxy();
 }
 
-bool BundleMgrClient::QueryExtensionAbilityInfos(const Want &want, const int32_t &flag, const int32_t &userId,
+bool BundleMgrClient::QueryExtensionAbilityInfos(const Want &want, const int32_t flag, const int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     if (impl_ == nullptr) {
@@ -266,7 +266,7 @@ bool BundleMgrClient::QueryExtensionAbilityInfos(const Want &want, const int32_t
 }
 
 bool BundleMgrClient::GetApplicationInfo(
-    const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo)
+    const std::string &appName, const ApplicationFlag flag, const int32_t userId, ApplicationInfo &appInfo)
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr.");
@@ -326,7 +326,7 @@ bool BundleMgrClient::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &bun
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr.");
-        return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
+        return false;
     }
     return impl_->GetBundleInfos(flags, bundleInfos, userId);
 }
@@ -340,7 +340,7 @@ bool BundleMgrClient::GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t u
     return impl_->GetHapModuleInfo(abilityInfo, userId, hapModuleInfo);
 }
 
-int BundleMgrClient::GetUidByBundleName(const std::string &bundleName, const int userId)
+ErrCode BundleMgrClient::GetUidByBundleName(const std::string &bundleName, const int32_t userId)
 {
     if (impl_ == nullptr) {
         APP_LOGE("Bundle mgr client impl is nullptr.");
