@@ -977,7 +977,6 @@ private:
     ErrCode FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo, const std::string &moduleName,
         const std::string &abilityName, AbilityInfo &abilityInfo) const;
     void RestoreSandboxUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
-    void ProcessBundleMenu(BundleInfo &info, int32_t flag);
 
 private:
     mutable std::shared_mutex bundleInfoMutex_;
