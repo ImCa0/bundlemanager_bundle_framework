@@ -38,6 +38,7 @@
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "mock_status_receiver.h"
+#include "quick_fix/quick_fix_helper.h"
 #include "scope_guard.h"
 #include "shared/shared_bundle_installer.h"
 #include "system_bundle_installer.h"
@@ -1607,13 +1608,13 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1000, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1100, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     std::string nativeLibraryPath = "X86";
     std::string cpuAbi = "armeabi";
     InnerBundleInfo newInfo;
     AppQuickFix oldAppQuickFix;
-    ErrCode ret = installer.ProcessDeployedHqfInfo(
-        nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix);
+    ErrCode ret = quickFixHelper->ProcessDeployedHqfInfo(
+        nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix, false);
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -1624,11 +1625,11 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1100, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1200, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     std::string nativeLibraryPath = "X86";
     std::string cpuAbi = "armeabi";
     InnerBundleInfo newInfo;
-    ErrCode ret = installer.ProcessDeployingHqfInfo(
+    ErrCode ret = quickFixHelper->ProcessDeployingHqfInfo(
         nativeLibraryPath, cpuAbi, newInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
@@ -1640,47 +1641,14 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1200, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1300, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     std::string nativeLibraryPath = "X86";
     std::string cpuAbi = "armeabi";
     InnerBundleInfo newInfo;
     AppqfInfo appQfInfo;
-    ErrCode ret = installer.UpdateLibAttrs(
+    ErrCode ret = quickFixHelper->UpdateLibAttrs(
         newInfo, cpuAbi, nativeLibraryPath, appQfInfo);
     EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: baseBundleInstaller_1400
- * @tc.name: test CheckHapLibsWithPatchLibs
- * @tc.desc: 1.Test the CheckHapLibsWithPatchLibs of BaseBundleInstaller
-*/
-HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1400, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    std::string nativeLibraryPath = "";
-    std::string hqfLibraryPath = "a.hqf";
-    bool ret = installer.CheckHapLibsWithPatchLibs(
-        nativeLibraryPath, hqfLibraryPath);
-    EXPECT_EQ(ret, false);
-
-    hqfLibraryPath = "/data/storage/el1/a.hqf";
-    ret = installer.CheckHapLibsWithPatchLibs(
-        nativeLibraryPath, hqfLibraryPath);
-    EXPECT_EQ(ret, false);
-
-    nativeLibraryPath = hqfLibraryPath;
-    ret = installer.CheckHapLibsWithPatchLibs(
-        nativeLibraryPath, hqfLibraryPath);
-    EXPECT_EQ(ret, true);
-
-    ret = installer.CheckHapLibsWithPatchLibs(
-        nativeLibraryPath, "");
-    EXPECT_EQ(ret, true);
-
-    ret = installer.CheckHapLibsWithPatchLibs(
-        nativeLibraryPath, hqfLibraryPath);
-    EXPECT_EQ(ret, true);
 }
 
 /**
@@ -1690,8 +1658,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1400, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1500, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
-    installer.modulePackage_ = "entry";
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("", "", "entry");
     std::vector<HqfInfo> hqfInfos;
     HqfInfo info;
     info.moduleName = "entry";
@@ -1700,7 +1667,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1500, Function | SmallTest 
     appQfInfo.hqfInfos = hqfInfos;
     std::string nativeLibraryPath = "libs/armeabi-v7a/";
     std::string cpuAbi = "arm";
-    ErrCode ret = installer.ProcessDiffFiles(
+    ErrCode ret = quickFixHelper->ProcessDiffFiles(
         appQfInfo, nativeLibraryPath, cpuAbi);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
 }
@@ -2025,7 +1992,8 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2900, Function | SmallTest 
     moduleInfo.cpuAbi = "123";
     moduleInfo.nativeLibraryPath = "/data/test";
     newInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, moduleInfo));
-    installer.ProcessHqfInfo(oldInfo, newInfo);
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
+    quickFixHelper->ProcessHqfInfo(oldInfo, newInfo, false);
 }
 
 /**
@@ -2035,8 +2003,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2900, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3000, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
-    installer.isFeatureNeedUninstall_ = false;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     std::string nativeLibraryPath = "/data/test";
     std::string cpuAbi = "123";
     InnerBundleInfo newInfo;
@@ -2044,12 +2011,12 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3000, Function | SmallTest 
     HqfInfo hqfInfo;
     oldAppQuickFix.deployedAppqfInfo.hqfInfos.push_back(hqfInfo);
 
-    auto res = installer.ProcessDeployedHqfInfo(nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix);
+    auto res = quickFixHelper->ProcessDeployedHqfInfo(nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix, false);
     EXPECT_EQ(res, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
 
     hqfInfo.moduleName = MODULE_NAME;
-    installer.modulePackage_ = "123";
-    res = installer.ProcessDeployedHqfInfo(nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix);
+    auto quickFixHelper1 = std::make_unique<QuickFixHelper>("", "", "123");
+    res = quickFixHelper1->ProcessDeployedHqfInfo(nativeLibraryPath, cpuAbi, newInfo, oldAppQuickFix, false);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -2060,7 +2027,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3000, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3100, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     InnerBundleInfo newInfo;
     newInfo.currentPackage_ = MODULE_NAME;
     InnerModuleInfo moduleInfo;
@@ -2070,7 +2037,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3100, Function | SmallTest 
     std::string nativeLibraryPath = "/data/test";
     AppqfInfo appQfInfo;
 
-    auto res = installer.UpdateLibAttrs(newInfo, cpuAbi, nativeLibraryPath, appQfInfo);
+    auto res = quickFixHelper->UpdateLibAttrs(newInfo, cpuAbi, nativeLibraryPath, appQfInfo);
     EXPECT_EQ(res, ERR_OK);
 }
 
@@ -2146,21 +2113,21 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3700, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3800, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     std::string nativeLibraryPath = "X86";
     std::string cpuAbi = "armeabi";
     InnerBundleInfo newInfo;
     newInfo.currentPackage_ = MODULE_NAME_TEST;
     AppqfInfo appQfInfo;
-    ErrCode ret = installer.UpdateLibAttrs(
+    ErrCode ret = quickFixHelper->UpdateLibAttrs(
         newInfo, cpuAbi, nativeLibraryPath, appQfInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
  * @tc.number: baseBundleInstaller_3900
- * @tc.name: test UpdateLibAttrs
- * @tc.desc: 1.Test the UpdateLibAttrs of BaseBundleInstaller
+ * @tc.name: test SetDirApl
+ * @tc.desc: 1.Test the SetDirApl of BaseBundleInstaller
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3900, Function | SmallTest | Level0)
 {
@@ -3794,7 +3761,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5700, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5800, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     InnerBundleInfo newInfo;
     newInfo.SetCurrentModulePackage(MODULE_NAME_TEST);
     InnerModuleInfo innerModuleInfo;
@@ -3803,7 +3770,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5800, Function | SmallTest 
     newInfo.innerModuleInfos_.insert(
         std::pair<std::string, InnerModuleInfo>(MODULE_NAME_TEST, innerModuleInfo));
     AppqfInfo appQfInfo;
-    auto ret = installer.UpdateLibAttrs(newInfo, TEST_CPU_ABI, BUNDLE_LIBRARY_PATH_DIR, appQfInfo);
+    auto ret = quickFixHelper->UpdateLibAttrs(newInfo, TEST_CPU_ABI, BUNDLE_LIBRARY_PATH_DIR, appQfInfo);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_MODULE_NAME_NOT_EXIST);
 }
 
@@ -3814,14 +3781,14 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5800, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5900, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     InnerBundleInfo newInfo;
     newInfo.SetCurrentModulePackage(MODULE_NAME_TEST);
     InnerModuleInfo innerModuleInfo;
     innerModuleInfo.moduleName = MODULE_NAME_TEST;
     innerModuleInfo.isLibIsolated = false;
     AppqfInfo appQfInfo;
-    auto ret = installer.UpdateLibAttrs(newInfo, TEST_CPU_ABI, BUNDLE_LIBRARY_PATH_DIR, appQfInfo);
+    auto ret = quickFixHelper->UpdateLibAttrs(newInfo, TEST_CPU_ABI, BUNDLE_LIBRARY_PATH_DIR, appQfInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -3832,7 +3799,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5900, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6000, Function | SmallTest | Level0)
 {
-    BaseBundleInstaller installer;
+    auto quickFixHelper = std::make_unique<QuickFixHelper>("");
     InnerBundleInfo newInfo;
     newInfo.SetCurrentModulePackage(MODULE_NAME_TEST);
     InnerModuleInfo innerModuleInfo;
@@ -3850,7 +3817,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6000, Function | SmallTest 
     info.cpuAbi = TEST_CPU_ABI;
     hqfInfos.emplace_back(info);
     appQfInfo.hqfInfos = hqfInfos;
-    auto ret = installer.UpdateLibAttrs(newInfo, TEST_CPU_ABI, BUNDLE_LIBRARY_PATH_DIR, appQfInfo);
+    auto ret = quickFixHelper->UpdateLibAttrs(newInfo, TEST_CPU_ABI, BUNDLE_LIBRARY_PATH_DIR, appQfInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
 
