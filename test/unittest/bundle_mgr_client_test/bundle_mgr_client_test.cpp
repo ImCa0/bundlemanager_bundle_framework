@@ -50,7 +50,7 @@ void BundleMgrClientTest::TearDown()
  * @tc.desc: GetBundleInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfo_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfo_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName = "ohos.global.systemres";
@@ -66,7 +66,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfo_001, TestSize.Le
  * @tc.desc: GetHapModuleInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetHapModuleInfo_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetHapModuleInfo_001, TestSize.Level1)
 {
     BundleMgrClient client;
     AbilityInfo abilityInfo;
@@ -80,7 +80,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetHapModuleInfo_001, TestSize
  * @tc.desc: GetAbilityLabel
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAbilityLabel_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAbilityLabel_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -94,7 +94,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAbilityLabel_001, TestSize.
  * @tc.desc: GetAppType
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAppType_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAppType_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -107,7 +107,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAppType_001, TestSize.Level
  * @tc.desc: GetBaseSharedBundleInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBaseSharedBundleInfos_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBaseSharedBundleInfos_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -121,7 +121,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBaseSharedBundleInfos_001, 
  * @tc.desc: GetBundleInfoForSelf
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfoForSelf_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfoForSelf_001, TestSize.Level1)
 {
     BundleMgrClient client;
     int32_t flags = 0;
@@ -135,7 +135,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfoForSelf_001, Test
  * @tc.desc: GetDependentBundleInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetDependentBundleInfo_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetDependentBundleInfo_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string sharedBundleName;
@@ -149,7 +149,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetDependentBundleInfo_001, Te
  * @tc.desc: GetGroupDir
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetGroupDir_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetGroupDir_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string dataGroupId;
@@ -163,7 +163,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetGroupDir_001, TestSize.Leve
  * @tc.desc: GetOverlayManagerProxy
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetOverlayManagerProxy_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetOverlayManagerProxy_001, TestSize.Level1)
 {
     BundleMgrClient client;
     auto ret = client.GetOverlayManagerProxy();
@@ -175,7 +175,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetOverlayManagerProxy_001, Te
  * @tc.desc: QueryAbilityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_002, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_002, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -189,7 +189,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_002, TestSize
  * @tc.desc: QueryAbilityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_001, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -206,7 +206,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_001, TestSize
  * @tc.desc: GetBundleInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfos_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfos_001, TestSize.Level1)
 {
     BundleMgrClient client;
     BundleFlag flag = BundleFlag::GET_BUNDLE_WITH_ABILITIES;
@@ -221,7 +221,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfos_001, TestSize.L
  * @tc.desc: ImplicitQueryInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ImplicitQueryInfos_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ImplicitQueryInfos_001, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -239,7 +239,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ImplicitQueryInfos_001, TestSi
  * @tc.desc: CleanBundleDataFiles
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_CleanBundleDataFiles_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_CleanBundleDataFiles_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -253,7 +253,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_CleanBundleDataFiles_001, Test
  * @tc.desc: QueryDataGroupInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryDataGroupInfos_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryDataGroupInfos_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -268,7 +268,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryDataGroupInfos_001, TestS
  * @tc.desc: GetBundleGidsByUid
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleGidsByUid_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleGidsByUid_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -283,7 +283,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleGidsByUid_001, TestSi
  * @tc.desc: RegisterBundleEventCallback
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_RegisterBundleEventCallback_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_RegisterBundleEventCallback_001, TestSize.Level1)
 {
     BundleMgrClient client;
     const sptr<IBundleEventCallback> bundleEventCallback = nullptr;
@@ -296,7 +296,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_RegisterBundleEventCallback_00
  * @tc.desc: GetQuickFixManagerProxy
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetQuickFixManagerProxy_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetQuickFixManagerProxy_001, TestSize.Level1)
 {
     BundleMgrClient client;
     auto ret = client.GetQuickFixManagerProxy();
@@ -308,7 +308,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetQuickFixManagerProxy_001, T
  * @tc.desc: QueryExtensionAbilityInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfos_002, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfos_002, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -325,7 +325,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfos_002
  * @tc.desc: GetAppControlProxy
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAppControlProxy_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAppControlProxy_001, TestSize.Level1)
 {
     BundleMgrClient client;
     auto ret = client.GetAppControlProxy();
@@ -337,7 +337,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetAppControlProxy_001, TestSi
  * @tc.desc: QueryExtensionAbilityInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfos_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfos_001, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -353,7 +353,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfos_001
  * @tc.desc: GetApplicationInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetApplicationInfo_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetApplicationInfo_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string appName;
@@ -369,7 +369,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetApplicationInfo_001, TestSi
  * @tc.desc: UnregisterBundleEventCallback
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_UnregisterBundleEventCallback_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_UnregisterBundleEventCallback_001, TestSize.Level1)
 {
     BundleMgrClient client;
     sptr<IBundleEventCallback> bundleEventCallback = nullptr;
@@ -382,7 +382,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_UnregisterBundleEventCallback_
  * @tc.desc: QueryExtensionAbilityInfoByUri
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfoByUri_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfoByUri_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string uri;
@@ -397,7 +397,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryExtensionAbilityInfoByUri
  * @tc.desc: QueryAbilityInfoByUri
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfoByUri_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfoByUri_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string abilityUri;
@@ -412,7 +412,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfoByUri_001, Tes
  * @tc.desc: ImplicitQueryInfoByPriority
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ImplicitQueryInfoByPriority_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ImplicitQueryInfoByPriority_001, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -429,7 +429,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ImplicitQueryInfoByPriority_00
  * @tc.desc: GetBundleInfos
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfos_002, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfos_002, TestSize.Level1)
 {
     BundleMgrClient client;
     int32_t flags = 0;
@@ -444,7 +444,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetBundleInfos_002, TestSize.L
  * @tc.desc: GetHapModuleInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetHapModuleInfo_002, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetHapModuleInfo_002, TestSize.Level1)
 {
     BundleMgrClient client;
     AbilityInfo abilityInfo;
@@ -459,7 +459,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetHapModuleInfo_002, TestSize
  * @tc.desc: GetUidByBundleName
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetUidByBundleName_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetUidByBundleName_001, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string bundleName;
@@ -473,7 +473,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetUidByBundleName_001, TestSi
  * @tc.desc: GetApplicationInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetApplicationInfo_002, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetApplicationInfo_002, TestSize.Level1)
 {
     BundleMgrClient client;
     std::string appName;
@@ -489,7 +489,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetApplicationInfo_002, TestSi
  * @tc.desc: ProcessPreload
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ProcessPreload_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ProcessPreload_001, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -502,7 +502,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_ProcessPreload_001, TestSize.L
  * @tc.desc: UpgradeAtomicService
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_UpgradeAtomicService_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_UpgradeAtomicService_001, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -516,7 +516,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_UpgradeAtomicService_001, Test
  * @tc.desc: QueryAbilityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_003, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_003, TestSize.Level1)
 {
     BundleMgrClient client;
     Want want;
@@ -532,7 +532,7 @@ HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_QueryAbilityInfo_003, TestSize
  * @tc.desc: GetDefaultAppProxy
  * @tc.type: FUNC
  */
-HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetDefaultAppProxy_001, TestSize.Level0)
+HWTEST_F(BundleMgrClientTest, BundleMgrClientTest_GetDefaultAppProxy_001, TestSize.Level1)
 {
     BundleMgrClient client;
     auto ret = client.GetDefaultAppProxy();
