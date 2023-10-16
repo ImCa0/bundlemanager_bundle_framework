@@ -253,7 +253,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
     }
     bool ret = GetBundleNameForUid(uid, bundleName);
     if (!ret) {
-        APP_LOGE("GetBundleNameForUid failed");
+        APP_LOGE("GetBundleNameForUid failed, uid is %{public}d", uid);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
@@ -1072,7 +1072,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         return ret;
     }
 
-    if (applicationInfo.isSystemApp && !applicationInfo.userDataClearable) {
+    if (!applicationInfo.userDataClearable) {
         APP_LOGE("can not clean cacheFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
         return ERR_BUNDLE_MANAGER_CAN_NOT_CLEAR_USER_DATA;
@@ -1160,7 +1160,7 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
         return false;
     }
 
-    if (applicationInfo.isSystemApp && !applicationInfo.userDataClearable) {
+    if (!applicationInfo.userDataClearable) {
         APP_LOGE("can not clean dataFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
         EventReport::SendCleanCacheSysEvent(bundleName, userId, false, true);
         return false;
@@ -1230,8 +1230,9 @@ bool BundleMgrHostImpl::RegisterBundleEventCallback(const sptr<IBundleEventCallb
         APP_LOGE("bundleEventCallback is null");
         return false;
     }
-    if (IPCSkeleton::GetCallingUid() != Constants::FOUNDATION_UID) {
-        APP_LOGE("verify calling uid failed");
+    auto uid = IPCSkeleton::GetCallingUid();
+    if (uid != Constants::FOUNDATION_UID) {
+        APP_LOGE("verify calling uid failed, uid : %{public}d", uid);
         return false;
     }
     auto dataMgr = GetDataMgrFromService();
@@ -1249,8 +1250,9 @@ bool BundleMgrHostImpl::UnregisterBundleEventCallback(const sptr<IBundleEventCal
         APP_LOGE("bundleEventCallback is null");
         return false;
     }
-    if (IPCSkeleton::GetCallingUid() != Constants::FOUNDATION_UID) {
-        APP_LOGE("verify calling uid failed");
+    auto uid = IPCSkeleton::GetCallingUid();
+    if (uid != Constants::FOUNDATION_UID) {
+        APP_LOGE("verify calling uid failed, uid : %{public}d", uid);
         return false;
     }
     auto dataMgr = GetDataMgrFromService();
@@ -1408,6 +1410,7 @@ bool BundleMgrHostImpl::DumpBundleInfo(
     jsonObject.erase("extensionAbilityInfo");
     jsonObject["applicationInfo"] = bundleInfo.applicationInfo;
     jsonObject["userInfo"] = innerBundleUserInfos;
+    jsonObject["appIdentifier"] = bundleInfo.signatureInfo.appIdentifier;
     result.append(jsonObject.dump(Constants::DUMP_INDENT));
     result.append("\n");
     APP_LOGI("DumpBundleInfo success with bundleName %{public}s", bundleName.c_str());

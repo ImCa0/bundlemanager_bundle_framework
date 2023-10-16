@@ -856,7 +856,7 @@ public:
         std::string &profile, int32_t userId) const;
     ErrCode GetJsonProfileByExtractor(const std::string &hapPath, const std::string &profilePath,
         std::string &profile) const;
-
+    bool GetFingerprints(const std::string &bundleName, std::vector<std::string> &fingerPrints) const;
 private:
     /**
      * @brief Init transferStates.
@@ -977,6 +977,7 @@ private:
     ErrCode FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo, const std::string &moduleName,
         const std::string &abilityName, AbilityInfo &abilityInfo) const;
     void RestoreSandboxUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
+    bool IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
 
 private:
     mutable std::shared_mutex bundleInfoMutex_;

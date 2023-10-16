@@ -303,6 +303,7 @@ void BMSEventHandler::BundleRebootStartEvent()
         SaveSystemFingerprint();
         AOTHandler::GetInstance().HandleOTA();
     } else {
+        HandlePreInstallException();
         ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, false);
     }
 
@@ -453,6 +454,7 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
         if (!OTAInstallSystemBundle(
             filePaths, Constants::AppType::SYSTEM_APP, removable)) {
             APP_LOGE("Reinstall bundle(%{public}s) error.", preInstallDir.c_str());
+            SavePreInstallException(preInstallDir);
             continue;
         }
     }
@@ -893,8 +895,10 @@ void BMSEventHandler::ProcessSystemBundleInstall(
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
     SystemBundleInstaller installer;
-    if (!installer.InstallSystemBundle(preScanInfo.bundleDir, installParam, appType)) {
+    ErrCode ret = installer.InstallSystemBundle(preScanInfo.bundleDir, installParam, appType);
+    if (ret != ERR_OK && ret != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON) {
         APP_LOGW("Install System app:%{public}s error", preScanInfo.bundleDir.c_str());
+        SavePreInstallException(preScanInfo.bundleDir);
     }
 }
 
@@ -911,8 +915,10 @@ void BMSEventHandler::ProcessSystemBundleInstall(
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
     SystemBundleInstaller installer;
-    if (!installer.InstallSystemBundle(bundleDir, installParam, appType)) {
+    ErrCode ret = installer.InstallSystemBundle(bundleDir, installParam, appType);
+    if (ret != ERR_OK && ret != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON) {
         APP_LOGW("Install System app:%{public}s error", bundleDir.c_str());
+        SavePreInstallException(bundleDir);
     }
 }
 
@@ -1041,6 +1047,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         std::unordered_map<std::string, InnerBundleInfo> infos;
         if (!ParseHapFiles(scanPathIter, infos) || infos.empty()) {
             APP_LOGE("obtain bundleinfo failed : %{public}s ", scanPathIter.c_str());
+            SavePreInstallException(scanPathIter);
             continue;
         }
 
@@ -1054,6 +1061,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             std::vector<std::string> filePaths { scanPathIter };
             if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
                 APP_LOGE("OTA Install new bundle(%{public}s) error.", bundleName.c_str());
+                SavePreInstallException(scanPathIter);
             }
 
             continue;
@@ -1064,13 +1072,14 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         BundleInfo hasInstalledInfo;
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
             bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
-        if (!hasBundleInstalled) {
+        if (!hasBundleInstalled && mapIter->second.IsUninstalled()) {
             APP_LOGW("app(%{public}s) has been uninstalled and do not OTA install.",
                 bundleName.c_str());
             if (!removable) {
                 std::vector<std::string> filePaths { scanPathIter };
                 if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
                     APP_LOGE("OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
+                    SavePreInstallException(scanPathIter);
                 }
             }
             continue;
@@ -1082,6 +1091,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             std::vector<std::string> filePaths { scanPathIter };
             if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
                 APP_LOGE("OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
+                SavePreInstallException(scanPathIter);
             }
 
             continue;
@@ -1157,6 +1167,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
 
         if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
             APP_LOGE("OTA bundle(%{public}s) failed", bundleName.c_str());
+            SavePreInstallException(scanPathIter);
 #ifdef USE_PRE_BUNDLE_PROFILE
             UpdateRemovable(bundleName, removable);
 #endif
@@ -1513,6 +1524,72 @@ bool BMSEventHandler::HasModuleSavedInPreInstalledDb(
     return preInstallIter->second.HasBundlePath(bundlePath);
 }
 
+void BMSEventHandler::SavePreInstallException(const std::string &bundleDir)
+{
+    auto preInstallExceptionMgr =
+        DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
+    if (preInstallExceptionMgr == nullptr) {
+        APP_LOGE("preInstallExceptionMgr is nullptr");
+        return;
+    }
+
+    preInstallExceptionMgr->SavePreInstallExceptionPath(bundleDir);
+}
+
+void BMSEventHandler::HandlePreInstallException()
+{
+    auto preInstallExceptionMgr =
+        DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
+    if (preInstallExceptionMgr == nullptr) {
+        APP_LOGE("preInstallExceptionMgr is nullptr");
+        return;
+    }
+
+    std::set<std::string> exceptionPaths;
+    std::set<std::string> exceptionBundleNames;
+    if (!preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
+        exceptionPaths, exceptionBundleNames)) {
+        return;
+    }
+
+    APP_LOGI("HandlePreInstallExceptions pathSize: %{public}zu, bundleNameSize: %{public}zu",
+        exceptionPaths.size(), exceptionBundleNames.size());
+    for (const auto &pathIter : exceptionPaths) {
+        APP_LOGI("HandlePreInstallException path: %{private}s", pathIter.c_str());
+        std::vector<std::string> filePaths { pathIter };
+        bool removable = IsPreInstallRemovable(pathIter);
+        if (!OTAInstallSystemBundle(filePaths, Constants::AppType::SYSTEM_APP, removable)) {
+            APP_LOGW("HandlePreInstallException path(%{private}s) error.", pathIter.c_str());
+        }
+
+        preInstallExceptionMgr->DeletePreInstallExceptionPath(pathIter);
+    }
+
+    if (exceptionBundleNames.size() > 0) {
+        LoadAllPreInstallBundleInfos();
+    }
+
+    for (const auto &bundleNameIter : exceptionBundleNames) {
+        APP_LOGI("HandlePreInstallException bundleName: %{public}s", bundleNameIter.c_str());
+        auto iter = loadExistData_.find(bundleNameIter);
+        if (iter == loadExistData_.end()) {
+            APP_LOGW("HandlePreInstallException no bundleName(%{public}s) in PreInstallDb.",
+                bundleNameIter.c_str());
+            continue;
+        }
+
+        const auto &preInstallBundleInfo = iter->second;
+        if (!OTAInstallSystemBundle(preInstallBundleInfo.GetBundlePaths(),
+            Constants::AppType::SYSTEM_APP, preInstallBundleInfo.IsRemovable())) {
+            APP_LOGW("HandlePreInstallException bundleName(%{public}s) error.", bundleNameIter.c_str());
+        }
+
+        preInstallExceptionMgr->DeletePreInstallExceptionBundleName(bundleNameIter);
+    }
+
+    preInstallExceptionMgr->ClearAll();
+}
+
 bool BMSEventHandler::OTAInstallSystemBundle(
     const std::vector<std::string> &filePaths,
     Constants::AppType appType,
@@ -1533,7 +1610,11 @@ bool BMSEventHandler::OTAInstallSystemBundle(
     installParam.copyHapToInstallPath = false;
     installParam.isOTA = true;
     SystemBundleInstaller installer;
-    return installer.OTAInstallSystemBundle(filePaths, installParam, appType);
+    ErrCode ret = installer.OTAInstallSystemBundle(filePaths, installParam, appType);
+    if (ret == ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON) {
+        ret = ERR_OK;
+    }
+    return ret == ERR_OK;
 }
 
 bool BMSEventHandler::OTAInstallSystemSharedBundle(
@@ -1748,7 +1829,7 @@ void BMSEventHandler::UpdatePrivilegeCapability(
         return;
     }
 
-    if (!MatchSignature(preBundleConfigInfo, innerBundleInfo.GetCertificateFingerprint())) {
+    if (!MatchSignature(preBundleConfigInfo, innerBundleInfo.GetFingerprints())) {
         APP_LOGW("App(%{public}s) signature verify failed", bundleName.c_str());
         return;
     }
@@ -1757,15 +1838,22 @@ void BMSEventHandler::UpdatePrivilegeCapability(
 }
 
 bool BMSEventHandler::MatchSignature(
-    const PreBundleConfigInfo &configInfo, const std::string &signature)
+    const PreBundleConfigInfo &configInfo, const std::vector<std::string> &signatures)
 {
     if (configInfo.appSignature.empty()) {
         APP_LOGW("appSignature is empty");
         return false;
     }
 
-    return std::find(configInfo.appSignature.begin(),
-        configInfo.appSignature.end(), signature) != configInfo.appSignature.end();
+    bool isExistSignature = false;
+    for (const auto &signature : configInfo.appSignature) {
+        if (std::find(signatures.begin(), signatures.end(), signature) != signatures.end()) {
+            isExistSignature = true;
+            break;
+        }
+    }
+
+    return isExistSignature;
 }
 
 void BMSEventHandler::UpdateTrustedPrivilegeCapability(
@@ -2024,12 +2112,15 @@ void BMSEventHandler::ProcessRebootQuickFixBundleInstall(const std::string &path
             APP_LOGW("obtain bundleInfo failed, bundleName :%{public}s not exist.", bundleName.c_str());
             continue;
         }
-        if (hasInstalledInfo.versionCode > hapVersionCode) {
+        if (hapVersionCode <= hasInstalledInfo.versionCode) {
             APP_LOGW("bundleName: %{public}s: hapVersionCode is less than old hap versionCode.", bundleName.c_str());
             continue;
         }
+        if (!hasInstalledInfo.isKeepAlive) {
+            APP_LOGW("bundleName: %{public}s: is not keep alive bundle", bundleName.c_str());
+            continue;
+        }
         InstallParam installParam;
-        installParam.isPreInstallApp = hasInstalledInfo.isPreInstallApp;
         installParam.noSkipsKill = false;
         installParam.needSendEvent = false;
         installParam.installFlag = InstallFlag::REPLACE_EXISTING;

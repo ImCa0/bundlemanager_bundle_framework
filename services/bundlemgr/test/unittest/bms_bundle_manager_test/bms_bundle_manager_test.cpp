@@ -137,7 +137,8 @@ bool BmsBundleManagerTest::InstallSystemBundle(const std::string &filePath) cons
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
-    return installer->InstallSystemBundle(filePath, installParam, Constants::AppType::SYSTEM_APP);
+    return installer->InstallSystemBundle(
+        filePath, installParam, Constants::AppType::SYSTEM_APP) == ERR_OK;
 }
 
 ErrCode BmsBundleManagerTest::InstallThirdPartyBundle(const std::string &filePath) const
@@ -218,6 +219,7 @@ void BmsBundleManagerTest::SetUp()
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USERID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
 }
@@ -5502,12 +5504,13 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0001, Function | SmallTest 
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
     std::string moduleName = "moduleName1";
     innerModuleInfos.emplace(moduleName, innerModuleInfo);
+    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
 
     BundleInfo info;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    EXPECT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
+    ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
     EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
 }
 
@@ -5527,12 +5530,13 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0002, Function | SmallTest 
     InnerModuleInfo innerModuleInfo2;
     std::string moduleName2 = "moduleName2";
     innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
+    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
 
     BundleInfo info;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    EXPECT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
+    ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
     EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
 }
 
@@ -5553,12 +5557,13 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest 
     innerModuleInfo2.menu = MENU_CONTENT;
     std::string moduleName2 = "moduleName2";
     innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
+    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
 
     BundleInfo info;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    EXPECT_EQ(info.hapModuleInfos.size(), NUMBER_TWO);
+    ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_TWO);
     EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
     EXPECT_EQ(info.hapModuleInfos[1].menu, MENU_CONTENT);
 }
@@ -5575,6 +5580,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0004, Function | SmallTest 
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
     std::string moduleName = "moduleName1";
     innerModuleInfos.emplace(moduleName, innerModuleInfo);
+    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
 
     BundleInfo info;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
