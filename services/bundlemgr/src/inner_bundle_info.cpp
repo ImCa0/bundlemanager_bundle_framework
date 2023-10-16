@@ -2667,9 +2667,10 @@ ErrCode InnerBundleInfo::ProcessBundleMenu(int32_t flags, BundleInfo &info) cons
     if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
         == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
         std::vector<HapModuleInfo>& hapModuleInfos = info.hapModuleInfos;
-        hapModuleInfos.erase(std::remove_if(hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
-            return hapModuleInfo.menu.empty();
-        }), hapModuleInfos.end());
+        hapModuleInfos.erase(std::remove_if(
+            hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
+                return hapModuleInfo.menu.empty();
+            }), hapModuleInfos.end());
         if (info.hapModuleInfos.empty()) {
             APP_LOGI("query with GET_BUNDLE_INFO_WITH_MENU flag, but bundle has no menu");
             BundleInfo emptyInfo;

@@ -2100,10 +2100,9 @@ void ObtainMenuProfile(InnerModuleInfo &innerModuleInfo, const BundleExtractor &
         return;
     }
     std::string fileName = menuProfile.substr(pos + PROFILE_PREFIX_LENGTH);
-    std::stringstream dest;
     std::string filePath = PROFILE_PATH + fileName + JSON_SUFFIX;
+    std::stringstream dest;
     bundleExtractor.ExtractByName(filePath, dest);
-    APP_LOGI("menu profile name is %{public}s", filePath.c_str());
     innerModuleInfo.menu = dest.str();
 }
 

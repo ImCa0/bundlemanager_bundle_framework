@@ -78,7 +78,9 @@ const std::string TEST_BUNDLE_NAME = "bundleName";
 const std::string OVER_MAX_SIZE(300, 'x');
 const std::string ABILITY_NAME = "com.example.l3jsdemo.entry.EntryAbility";
 const std::string EMPTY_STRING = "";
+const std::string MENU_CONTENT = "menu";
 const size_t NUMBER_ONE = 1;
+const size_t NUMBER_TWO = 2;
 }  // namespace
 
 class BmsBundleManagerTest : public testing::Test {
@@ -5485,5 +5487,100 @@ HWTEST_F(BmsBundleManagerTest, GetJsonProfile_0006, Function | SmallTest | Level
     auto ret = dataMgr->GetJsonProfile(profileType, BUNDLE_PREVIEW_NAME, EMPTY_STRING, profile, USERID);
     EXPECT_EQ(ret, ERR_OK);
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
+}
+
+/**
+ * @tc.number: GetBundleInfoWithMenu_0001
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu successfully
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0001, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.menu = MENU_CONTENT;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    std::string moduleName = "moduleName1";
+    innerModuleInfos.emplace(moduleName, innerModuleInfo);
+
+    BundleInfo info;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
+    EXPECT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
+    EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
+}
+
+/**
+ * @tc.number: GetBundleInfoWithMenu_0001
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu with 2 modules, only return the module with menu
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0002, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.menu = MENU_CONTENT;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    std::string moduleName = "moduleName1";
+    innerModuleInfos.emplace(moduleName, innerModuleInfo);
+    InnerModuleInfo innerModuleInfo2;
+    std::string moduleName2 = "moduleName2";
+    innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
+
+    BundleInfo info;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
+    EXPECT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
+    EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
+}
+
+/**
+ * @tc.number: GetBundleInfoWithMenu_0003
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu with 2 modules, return both modules with menu
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.menu = MENU_CONTENT;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    std::string moduleName = "moduleName1";
+    innerModuleInfos.emplace(moduleName, innerModuleInfo);
+    InnerModuleInfo innerModuleInfo2;
+    innerModuleInfo2.menu = MENU_CONTENT;
+    std::string moduleName2 = "moduleName2";
+    innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
+
+    BundleInfo info;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
+    EXPECT_EQ(info.hapModuleInfos.size(), NUMBER_TWO);
+    EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
+    EXPECT_EQ(info.hapModuleInfos[1].menu, MENU_CONTENT);
+}
+
+/**
+ * @tc.number: GetBundleInfoWithMenu_0004
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu with menu, but no menu in bundleInfo
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0004, Function | SmallTest | Level0)
+{
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    std::string moduleName = "moduleName1";
+    innerModuleInfos.emplace(moduleName, innerModuleInfo);
+
+    BundleInfo info;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    auto ret = innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED);
+    EXPECT_EQ(info.hapModuleInfos.size(), 0);
 }
 } // OHOS
