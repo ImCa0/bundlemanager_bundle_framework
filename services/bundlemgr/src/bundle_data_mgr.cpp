@@ -308,6 +308,7 @@ bool BundleDataMgr::AddNewModuleInfo(
         }
         oldInfo.SetCertificateFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetProvisionId(newInfo.GetProvisionId());
+        oldInfo.SetAppIdentifier(newInfo.GetAppIdentifier());
         oldInfo.AddFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
         oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
@@ -507,6 +508,7 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         }
         oldInfo.SetCertificateFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetProvisionId(newInfo.GetProvisionId());
+        oldInfo.SetAppIdentifier(newInfo.GetAppIdentifier());
         oldInfo.AddFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
         oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
