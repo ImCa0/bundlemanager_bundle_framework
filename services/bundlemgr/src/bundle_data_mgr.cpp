@@ -303,6 +303,9 @@ bool BundleDataMgr::AddNewModuleInfo(
             oldInfo.UpdateRemovable(
                 newInfo.IsPreInstallApp(), newInfo.IsRemovable());
         }
+        if (oldInfo.GetFingerprints().empty()) {
+            oldInfo.AddFingerprint(oldInfo.GetCertificateFingerprint());
+        }
         oldInfo.SetCertificateFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetProvisionId(newInfo.GetProvisionId());
         oldInfo.AddFingerprint(newInfo.GetCertificateFingerprint());
@@ -498,6 +501,9 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
                 newInfo.IsPreInstallApp(), newInfo.IsRemovable());
             oldInfo.SetAppType(newInfo.GetAppType());
             oldInfo.SetAppFeature(newInfo.GetAppFeature());
+        }
+        if (oldInfo.GetFingerprints().empty()) {
+            oldInfo.AddFingerprint(oldInfo.GetCertificateFingerprint());
         }
         oldInfo.SetCertificateFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetProvisionId(newInfo.GetProvisionId());
