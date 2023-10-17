@@ -78,9 +78,8 @@ const std::string TEST_BUNDLE_NAME = "bundleName";
 const std::string OVER_MAX_SIZE(300, 'x');
 const std::string ABILITY_NAME = "com.example.l3jsdemo.entry.EntryAbility";
 const std::string EMPTY_STRING = "";
-const std::string MENU_CONTENT = "menu";
+const std::string MENU_VALUE = "value";
 const size_t NUMBER_ONE = 1;
-const size_t NUMBER_TWO = 2;
 }  // namespace
 
 class BmsBundleManagerTest : public testing::Test {
@@ -5498,95 +5497,137 @@ HWTEST_F(BmsBundleManagerTest, GetJsonProfile_0006, Function | SmallTest | Level
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0001, Function | SmallTest | Level0)
 {
-    InnerBundleInfo innerBundleInfo;
-    InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.fileManagerMenu = MENU_CONTENT;
-    std::map<std::string, InnerModuleInfo> innerModuleInfos;
-    std::string moduleName = "moduleName1";
-    innerModuleInfos.emplace(moduleName, innerModuleInfo);
-    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
 
     BundleInfo info;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
-    innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
-    EXPECT_EQ(info.hapModuleInfos[0].fileManagerMenu, MENU_CONTENT);
+    auto ret = dataMgr->GetBundleInfoV9(BUNDLE_PREVIEW_NAME, flag, info, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    auto pos = info.hapModuleInfos[0].fileManagerMenu.find(MENU_VALUE);
+    EXPECT_NE(pos, std::string::npos);
+
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
 
 /**
- * @tc.number: GetBundleInfoWithMenu_0001
+ * @tc.number: GetBundleInfoWithMenu_0002
  * @tc.name: GetBundleInfoWithMenu
- * @tc.desc: 1. GetBundleMenu with 2 modules, only return the module with menu
+ * @tc.desc: 1. GetBundleMenu with menu, but no menu in bundleInfo
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0002, Function | SmallTest | Level0)
 {
-    InnerBundleInfo innerBundleInfo;
-    InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.fileManagerMenu = MENU_CONTENT;
-    std::map<std::string, InnerModuleInfo> innerModuleInfos;
-    std::string moduleName = "moduleName1";
-    innerModuleInfos.emplace(moduleName, innerModuleInfo);
-    InnerModuleInfo innerModuleInfo2;
-    std::string moduleName2 = "moduleName2";
-    innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
-    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
 
     BundleInfo info;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
-    innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
-    EXPECT_EQ(info.hapModuleInfos[0].fileManagerMenu, MENU_CONTENT);
+    auto ret = dataMgr->GetBundleInfoV9(BUNDLE_BACKUP_NAME, flag, info, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    auto pos = info.hapModuleInfos[0].fileManagerMenu.find(MENU_VALUE);
+    EXPECT_EQ(pos, std::string::npos);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
 
 /**
  * @tc.number: GetBundleInfoWithMenu_0003
  * @tc.name: GetBundleInfoWithMenu
- * @tc.desc: 1. GetBundleMenu with 2 modules, return both modules with menu
+ * @tc.desc: 1. GetBundleMenu with menu, but no menu flag
  */
 HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest | Level0)
 {
-    InnerBundleInfo innerBundleInfo;
-    InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.fileManagerMenu = MENU_CONTENT;
-    std::map<std::string, InnerModuleInfo> innerModuleInfos;
-    std::string moduleName = "moduleName1";
-    innerModuleInfos.emplace(moduleName, innerModuleInfo);
-    InnerModuleInfo innerModuleInfo2;
-    innerModuleInfo2.fileManagerMenu = MENU_CONTENT;
-    std::string moduleName2 = "moduleName2";
-    innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
-    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
 
     BundleInfo info;
-    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
-    innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_TWO);
-    EXPECT_EQ(info.hapModuleInfos[0].fileManagerMenu, MENU_CONTENT);
-    EXPECT_EQ(info.hapModuleInfos[1].fileManagerMenu, MENU_CONTENT);
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE);
+    auto ret = dataMgr->GetBundleInfoV9(BUNDLE_PREVIEW_NAME, flag, info, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(info.hapModuleInfos[0].fileManagerMenu.empty());
+
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
 
 /**
- * @tc.number: GetBundleInfoWithMenu_0004
+ * @tc.number: GetAllBundleInfoWithMenu_0001
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu successfully
+ */
+HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0001, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    std::vector<BundleInfo> infos;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(infos.size(), NUMBER_ONE);
+    auto pos = infos[0].hapModuleInfos[0].fileManagerMenu.find(MENU_VALUE);
+    EXPECT_NE(pos, std::string::npos);
+
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
+}
+
+/**
+ * @tc.number: GetAllBundleInfoWithMenu_0001
  * @tc.name: GetBundleInfoWithMenu
  * @tc.desc: 1. GetBundleMenu with menu, but no menu in bundleInfo
  */
-HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0004, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0002, Function | SmallTest | Level0)
 {
-    InnerBundleInfo innerBundleInfo;
-    InnerModuleInfo innerModuleInfo;
-    std::map<std::string, InnerModuleInfo> innerModuleInfos;
-    std::string moduleName = "moduleName1";
-    innerModuleInfos.emplace(moduleName, innerModuleInfo);
-    innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
 
-    BundleInfo info;
+    std::vector<BundleInfo> infos;
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
-    auto ret = innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED);
-    EXPECT_EQ(info.hapModuleInfos.size(), 0);
+    auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(infos.empty());
+}
+
+/**
+ * @tc.number: GetAllBundleInfoWithMenu_0001
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu with menu, but no menu flag
+ */
+HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0003, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    std::vector<BundleInfo> infos;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(infos[0].hapModuleInfos[0].fileManagerMenu.empty());
+
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
 } // OHOS
