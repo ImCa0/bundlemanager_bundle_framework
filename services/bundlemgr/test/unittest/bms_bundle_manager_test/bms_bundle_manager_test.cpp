@@ -2377,9 +2377,6 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1100, Function | MediumTest | L
     retBool = hostImpl->GetBundleInfosByMetaData("", bundleInfos);
     EXPECT_EQ(retBool, false);
 
-    int retInt = hostImpl->GetUidByDebugBundleName("", USERID);
-    EXPECT_EQ(retInt, Constants::INVALID_UID);
-
     retBool = hostImpl->GetBundleStats("", USERID, bundleStats);
     EXPECT_EQ(retBool, false);
 
@@ -4869,18 +4866,6 @@ HWTEST_F(BmsBundleManagerTest, GetInstallerIdTest_001, Function | SmallTest | Le
     impl.SetInstallerId(USERID);
     installedUid = impl.GetInstallerId();
     EXPECT_EQ(installedUid, USERID);
-}
-
-/**
- * @tc.number: GetUidByDebugBundleName_0100
- * @tc.name: test GetUidByDebugBundleName
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(BmsBundleManagerTest, GetUidByDebugBundleName_0100, Function | SmallTest | Level1)
-{
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    int ret = hostImpl->GetUidByDebugBundleName(BUNDLE_NAME, USERID);
-    EXPECT_EQ(ret, Constants::INVALID_UID);
 }
 
 /**

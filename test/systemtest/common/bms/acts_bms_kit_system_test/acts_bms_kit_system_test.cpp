@@ -7764,34 +7764,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetDependentBundleInfo_0100, Function | SmallTest
 }
 
 /**
- * @tc.number: GetUidByDebugBundleName_0100
- * @tc.name: test GetUidByDebugBundleName proxy
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(ActsBmsKitSystemTest, GetUidByDebugBundleName_0100, Function | SmallTest | Level1)
-{
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-    int uid = 0;
-    int ret = bundleMgrProxy->GetUidByDebugBundleName(BASE_BUNDLE_NAME, uid);
-    EXPECT_EQ(ret, INVALIED_ID);
-}
-
-/**
- * @tc.number: GetUidByDebugBundleName_0200
- * @tc.name: test GetUidByDebugBundleName proxy
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(ActsBmsKitSystemTest, GetUidByDebugBundleName_0200, Function | SmallTest | Level1)
-{
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-    int uid = 0;
-    int ret = bundleMgrProxy->GetUidByDebugBundleName(EMPTY_BUNDLE_NAME, uid);
-    EXPECT_EQ(ret, INVALIED_ID);
-}
-
-/**
  * @tc.number: GetSharedBundleInfo_0100
  * @tc.name: test GetSharedBundleInfo proxy
  * @tc.desc: 1.system run normally
@@ -7840,7 +7812,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppProvisionInfo_0002, Function | SmallTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-       
+
     AppProvisionInfo appProvisionInfo;
     ErrCode ret = bundleMgrProxy->GetAppProvisionInfo(appName, INVALIED_ID, appProvisionInfo);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
