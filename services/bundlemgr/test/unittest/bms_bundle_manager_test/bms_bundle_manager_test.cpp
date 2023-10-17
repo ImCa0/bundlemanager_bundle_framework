@@ -5500,7 +5500,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0001, Function | SmallTest 
 {
     InnerBundleInfo innerBundleInfo;
     InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.menu = MENU_CONTENT;
+    innerModuleInfo.fileManagerMenu = MENU_CONTENT;
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
     std::string moduleName = "moduleName1";
     innerModuleInfos.emplace(moduleName, innerModuleInfo);
@@ -5511,7 +5511,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0001, Function | SmallTest 
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
     ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
-    EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
+    EXPECT_EQ(info.hapModuleInfos[0].fileManagerMenu, MENU_CONTENT);
 }
 
 /**
@@ -5523,7 +5523,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0002, Function | SmallTest 
 {
     InnerBundleInfo innerBundleInfo;
     InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.menu = MENU_CONTENT;
+    innerModuleInfo.fileManagerMenu = MENU_CONTENT;
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
     std::string moduleName = "moduleName1";
     innerModuleInfos.emplace(moduleName, innerModuleInfo);
@@ -5537,7 +5537,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0002, Function | SmallTest 
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
     ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_ONE);
-    EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
+    EXPECT_EQ(info.hapModuleInfos[0].fileManagerMenu, MENU_CONTENT);
 }
 
 /**
@@ -5549,12 +5549,12 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest 
 {
     InnerBundleInfo innerBundleInfo;
     InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.menu = MENU_CONTENT;
+    innerModuleInfo.fileManagerMenu = MENU_CONTENT;
     std::map<std::string, InnerModuleInfo> innerModuleInfos;
     std::string moduleName = "moduleName1";
     innerModuleInfos.emplace(moduleName, innerModuleInfo);
     InnerModuleInfo innerModuleInfo2;
-    innerModuleInfo2.menu = MENU_CONTENT;
+    innerModuleInfo2.fileManagerMenu = MENU_CONTENT;
     std::string moduleName2 = "moduleName2";
     innerModuleInfos.emplace(moduleName2, innerModuleInfo2);
     innerBundleInfo.AddInnerModuleInfo(innerModuleInfos);
@@ -5564,8 +5564,8 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest 
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     innerBundleInfo.GetBundleInfoV9(flag, info, Constants::NOT_EXIST_USERID);
     ASSERT_EQ(info.hapModuleInfos.size(), NUMBER_TWO);
-    EXPECT_EQ(info.hapModuleInfos[0].menu, MENU_CONTENT);
-    EXPECT_EQ(info.hapModuleInfos[1].menu, MENU_CONTENT);
+    EXPECT_EQ(info.hapModuleInfos[0].fileManagerMenu, MENU_CONTENT);
+    EXPECT_EQ(info.hapModuleInfos[1].fileManagerMenu, MENU_CONTENT);
 }
 
 /**

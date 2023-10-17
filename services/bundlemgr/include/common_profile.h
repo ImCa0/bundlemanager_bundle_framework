@@ -183,7 +183,6 @@ constexpr const char* BUNDLE_MODULE_PROFILE_KEY_START_WINDOW_ICON_ID = "startWin
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_START_WINDOW_BACKGROUND = "startWindowBackground";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_START_WINDOW_BACKGROUND_ID = "startWindowBackgroundId";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_REMOVE_MISSION_AFTER_TERMINATE = "removeMissionAfterTerminate";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MENU = "menu";
 // sub BUNDLE_MODULE_PROFILE_KEY_FORM
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MODE = "mode";
 // sub BUNDLE_MODULE_PROFILE_KEY_FORM
@@ -475,7 +474,7 @@ constexpr const char* COMPILE_SDK_TYPE = "compileSdkType";
 constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 
 // moduleMenu
-constexpr const char* MODULE_MENU = "menu";
+constexpr const char* MODULE_FILE_MANAGER_MENU = "fileManagerMenu";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS

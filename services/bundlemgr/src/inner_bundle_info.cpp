@@ -136,7 +136,7 @@ const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
 const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const std::string DATA_GROUP_INFOS = "dataGroupInfos";
-const std::string MODULE_MENU = "menu";
+const std::string MODULE_FILE_MANAGER_MENU = "fileManagerMenu";
 const int32_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
@@ -664,7 +664,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
         {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
         {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
-        {MODULE_MENU, info.menu}
+        {MODULE_FILE_MANAGER_MENU, info.fileManagerMenu}
     };
 }
 
@@ -1201,8 +1201,8 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        MODULE_MENU,
-        info.menu,
+        MODULE_FILE_MANAGER_MENU,
+        info.fileManagerMenu,
         JsonType::STRING,
         false,
         parseResult,
@@ -1870,7 +1870,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.compressNativeLibs = it->second.compressNativeLibs;
     hapInfo.nativeLibraryFileNames = it->second.nativeLibraryFileNames;
     hapInfo.aotCompileStatus = it->second.aotCompileStatus;
-    hapInfo.menu = it->second.menu;
+    hapInfo.fileManagerMenu = it->second.fileManagerMenu;
     return hapInfo;
 }
 
@@ -2669,7 +2669,7 @@ ErrCode InnerBundleInfo::ProcessBundleMenu(int32_t flags, BundleInfo &info) cons
         std::vector<HapModuleInfo>& hapModuleInfos = info.hapModuleInfos;
         hapModuleInfos.erase(std::remove_if(
             hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
-                return hapModuleInfo.menu.empty();
+                return hapModuleInfo.fileManagerMenu.empty();
             }), hapModuleInfos.end());
         if (info.hapModuleInfos.empty()) {
             APP_LOGI("query with GET_BUNDLE_INFO_WITH_MENU flag, but bundle has no menu");
@@ -2680,7 +2680,7 @@ ErrCode InnerBundleInfo::ProcessBundleMenu(int32_t flags, BundleInfo &info) cons
     } else {
         APP_LOGD("no GET_BUNDLE_INFO_WITH_MENU flag, remove menu content");
         std::for_each(info.hapModuleInfos.begin(), info.hapModuleInfos.end(), [](auto &hapModuleInfo) {
-            hapModuleInfo.menu = Constants::EMPTY_STRING;
+            hapModuleInfo.fileManagerMenu = Constants::EMPTY_STRING;
         });
     }
     return ERR_OK;

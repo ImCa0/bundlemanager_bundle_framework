@@ -254,7 +254,7 @@ struct Module {
     std::string buildHash;
     std::string isolationMode;
     bool compressNativeLibs = true;
-    std::string menu;
+    std::string fileManagerMenu;
 };
 
 struct ModuleJson {
@@ -1386,8 +1386,8 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
     }
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        MODULE_MENU,
-        module.menu,
+        MODULE_FILE_MANAGER_MENU,
+        module.fileManagerMenu,
         JsonType::STRING,
         false,
         g_parseResult,
@@ -2071,7 +2071,7 @@ bool ToInnerModuleInfo(
     innerModuleInfo.buildHash = moduleJson.module.buildHash;
     innerModuleInfo.isolationMode = moduleJson.module.isolationMode;
     innerModuleInfo.compressNativeLibs = moduleJson.module.compressNativeLibs;
-    innerModuleInfo.menu = moduleJson.module.menu;
+    innerModuleInfo.fileManagerMenu = moduleJson.module.fileManagerMenu;
     // abilities and extensionAbilities store in InnerBundleInfo
     return true;
 }
@@ -2089,7 +2089,7 @@ void SetInstallationFree(InnerModuleInfo &innerModuleInfo, BundleType bundleType
 
 void ObtainMenuProfile(InnerModuleInfo &innerModuleInfo, const BundleExtractor &bundleExtractor)
 {
-    std::string menuProfile = innerModuleInfo.menu;
+    std::string menuProfile = innerModuleInfo.fileManagerMenu;
     if (menuProfile.empty()) {
         APP_LOGD("no menu file");
         return;
@@ -2103,7 +2103,7 @@ void ObtainMenuProfile(InnerModuleInfo &innerModuleInfo, const BundleExtractor &
     std::string filePath = PROFILE_PATH + fileName + JSON_SUFFIX;
     std::stringstream dest;
     bundleExtractor.ExtractByName(filePath, dest);
-    innerModuleInfo.menu = dest.str();
+    innerModuleInfo.fileManagerMenu = dest.str();
 }
 
 bool ToInnerBundleInfo(
