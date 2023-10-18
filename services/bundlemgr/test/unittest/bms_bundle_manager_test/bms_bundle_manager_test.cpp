@@ -135,7 +135,8 @@ bool BmsBundleManagerTest::InstallSystemBundle(const std::string &filePath) cons
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
-    return installer->InstallSystemBundle(filePath, installParam, Constants::AppType::SYSTEM_APP);
+    return installer->InstallSystemBundle(
+        filePath, installParam, Constants::AppType::SYSTEM_APP) == ERR_OK;
 }
 
 ErrCode BmsBundleManagerTest::InstallThirdPartyBundle(const std::string &filePath) const
@@ -216,6 +217,7 @@ void BmsBundleManagerTest::SetUp()
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USERID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
 }

@@ -58,6 +58,7 @@ bundle_install_sources = [
   "${services_path}/bundlemgr/src/ipc/installd_host.cpp",
   "${services_path}/bundlemgr/src/ipc/installd_proxy.cpp",
   "${services_path}/bundlemgr/src/pre_install_bundle_info.cpp",
+  "${services_path}/bundlemgr/src/pre_install_exception_mgr.cpp",
   "${services_path}/bundlemgr/src/sandbox_app/bundle_sandbox_app_helper.cpp",
   "${services_path}/bundlemgr/src/shared/inner_shared_bundle_installer.cpp",
   "${services_path}/bundlemgr/src/shared/shared_bundle_installer.cpp",
@@ -157,6 +158,7 @@ bundle_mgr_source = [
   "${services_path}/bundlemgr/src/aot/charge_idle_listener.cpp",
   "${services_path}/bundlemgr/src/app_provision_info/app_provision_info_manager.cpp",
   "${services_path}/bundlemgr/src/app_provision_info/app_provision_info_rdb.cpp",
+  "${services_path}/bundlemgr/src/bms_extension/bms_extension_client.cpp",
   "${services_path}/bundlemgr/src/bms_param.cpp",
   "${services_path}/bundlemgr/src/bundle_common_event_mgr.cpp",
   "${services_path}/bundlemgr/src/bundle_data_mgr.cpp",
@@ -173,4 +175,14 @@ bundle_mgr_source = [
   "${services_path}/bundlemgr/src/mime_type_mgr.cpp",
   "${services_path}/bundlemgr/src/system_ability_helper.cpp",
   "${services_path}/bundlemgr/src/user_unlocked_event_subscriber.cpp",
+]
+
+bundle_resource = [
+  "${services_path}/bundlemgr/src/bundle_resource/bundle_resource_configuration.cpp",
+  "${services_path}/bundlemgr/src/bundle_resource/bundle_resource_manager.cpp",
+  "${services_path}/bundlemgr/src/bundle_resource/bundle_resource_param.cpp",
+  "${services_path}/bundlemgr/src/bundle_resource/bundle_resource_parser.cpp",
+  "${services_path}/bundlemgr/src/bundle_resource/bundle_resource_process.cpp",
+  "${services_path}/bundlemgr/src/bundle_resource/bundle_resource_rdb.cpp",
+  "${services_path}/bundlemgr/src/bundle_resource/resource_info.cpp",
 ]
