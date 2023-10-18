@@ -1691,6 +1691,13 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
 }
 
 bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo) {
+    if (!otaInstall_ && oldInfo.GetVersionCode() == newInfo.GetVersionCode()) {
+        if (oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) {
+            APP_LOGE("same versionCode, appIdentifier is not same");
+            return false;
+        }
+    }
+
     if (oldInfo.GetAppIdentifier().empty() || newInfo.GetAppIdentifier().empty()) {
         if (oldInfo.GetProvisionId() != newInfo.GetProvisionId()) {
             APP_LOGE("the signature of the new bundle is not the same as old one");
@@ -3331,6 +3338,9 @@ ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const
     }
     if (oldInfo.GetBaseApplicationInfo().debug != newInfo.GetBaseApplicationInfo().debug) {
         return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
+    }
+    if (oldInfo.GetGwpAsanEnabled() != newInfo.GetGwpAsanEnabled()) {
+        return ERR_APPEXECFWK_INSTALL_GWP_ASAN_ENABLED_NOT_SAME;
     }
     APP_LOGD("CheckAppLabel end");
     return ERR_OK;

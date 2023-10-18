@@ -212,11 +212,12 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 
 #ifndef X86_EMULATOR_MODE
     auto appId = hapVerifyRes[0].GetProvisionInfo().appId;
+    auto appIdentifier = hapVerifyRes[0].GetProvisionInfo().bundleInfo.appIdentifier;
     auto apl = hapVerifyRes[0].GetProvisionInfo().bundleInfo.apl;
     auto appDistributionType = hapVerifyRes[0].GetProvisionInfo().distributionType;
     auto appProvisionType = hapVerifyRes[0].GetProvisionInfo().type;
     bool isInvalid = std::any_of(hapVerifyRes.begin(), hapVerifyRes.end(),
-        [appId, apl, appDistributionType, appProvisionType](const auto &hapVerifyResult) {
+        [appId, apl, appDistributionType, appProvisionType, appIdentifier](const auto &hapVerifyResult) {
             if (appId != hapVerifyResult.GetProvisionInfo().appId) {
                 APP_LOGE("error: hap files have different appId");
                 return true;
@@ -231,6 +232,10 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
             }
             if (appProvisionType != hapVerifyResult.GetProvisionInfo().type) {
                 APP_LOGE("error: hap files have different appProvisionType");
+                return true;
+            }
+            if (appIdentifier != hapVerifyResult.GetProvisionInfo().bundleInfo.appIdentifier) {
+                APP_LOGE("error: hap files have different appIdentifier");
                 return true;
             }
         return false;
@@ -329,7 +334,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
     for (uint32_t i = 0; i < bundlePaths.size(); ++i) {
         InnerBundleInfo newInfo;
         BundlePackInfo packInfo;
-        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();         
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         bool isSystemApp = provisionInfo.bundleInfo.appFeature == Constants::HOS_SYSTEM_APP;
         if (isSystemApp) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
@@ -860,6 +865,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
     BundleType bundleType = (infos.begin()->second).GetApplicationBundleType();
     bool isHmService = (infos.begin()->second).GetEntryInstallationFree();
     bool debug = (infos.begin()->second).GetBaseApplicationInfo().debug;
+    bool gwpAsanEnabled = (infos.begin()->second).GetGwpAsanEnabled();
 
     for (const auto &info : infos) {
         // check bundleName
@@ -923,6 +929,9 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
         }
         if (debug != info.second.GetBaseApplicationInfo().debug) {
             return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
+        }
+        if (gwpAsanEnabled != info.second.GetGwpAsanEnabled()) {
+            return ERR_APPEXECFWK_INSTALL_GWP_ASAN_ENABLED_NOT_SAME;
         }
     }
     APP_LOGD("finish check APP label");
