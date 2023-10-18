@@ -65,7 +65,7 @@ bool BundleMgrClient::GetBundleInfo(const std::string &bundleName, int32_t flags
     int32_t userId)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->GetBundleInfo(bundleName, flags, bundleInfo, userId);
@@ -94,7 +94,7 @@ bool BundleMgrClient::GetHapModuleInfo(const std::string &bundleName, const std:
 bool BundleMgrClient::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->GetHapModuleInfo(abilityInfo, hapModuleInfo);
@@ -222,7 +222,7 @@ ErrCode BundleMgrClient::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo,
 std::string BundleMgrClient::GetAbilityLabel(const std::string &bundleName, const std::string &abilityName)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return "";
     }
     return impl_->GetAbilityLabel(bundleName, abilityName);
@@ -231,7 +231,7 @@ std::string BundleMgrClient::GetAbilityLabel(const std::string &bundleName, cons
 std::string BundleMgrClient::GetAppType(const std::string &bundleName)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return "";
     }
     return impl_->GetAppType(bundleName);
@@ -241,7 +241,7 @@ ErrCode BundleMgrClient::GetBaseSharedBundleInfos(
     const std::string &bundleName, std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetBaseSharedBundleInfos(bundleName, baseSharedBundleInfos);
@@ -250,7 +250,7 @@ ErrCode BundleMgrClient::GetBaseSharedBundleInfos(
 ErrCode BundleMgrClient::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetBundleInfoForSelf(flags, bundleInfo);
@@ -259,7 +259,7 @@ ErrCode BundleMgrClient::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleI
 ErrCode BundleMgrClient::GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetDependentBundleInfo(sharedBundleName, sharedBundleInfo);
@@ -268,7 +268,7 @@ ErrCode BundleMgrClient::GetDependentBundleInfo(const std::string &sharedBundleN
 bool BundleMgrClient::GetGroupDir(const std::string &dataGroupId, std::string &dir)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->GetGroupDir(dataGroupId, dir);
@@ -277,7 +277,7 @@ bool BundleMgrClient::GetGroupDir(const std::string &dataGroupId, std::string &d
 sptr<IOverlayManager> BundleMgrClient::GetOverlayManagerProxy()
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return nullptr;
     }
     return impl_->GetOverlayManagerProxy();
@@ -286,7 +286,7 @@ sptr<IOverlayManager> BundleMgrClient::GetOverlayManagerProxy()
 bool BundleMgrClient::QueryAbilityInfo(const Want &want, AbilityInfo &abilityInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->QueryAbilityInfo(want, abilityInfo);
@@ -296,7 +296,7 @@ bool BundleMgrClient::QueryAbilityInfo(
     const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo, const sptr<IRemoteObject> &callBack)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->QueryAbilityInfo(want, flags, userId, abilityInfo, callBack);
@@ -305,7 +305,7 @@ bool BundleMgrClient::QueryAbilityInfo(
 bool BundleMgrClient::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->QueryAbilityInfo(want, flags, userId, abilityInfo);
@@ -314,7 +314,7 @@ bool BundleMgrClient::QueryAbilityInfo(const Want &want, int32_t flags, int32_t 
 void BundleMgrClient::UpgradeAtomicService(const Want &want, int32_t userId)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return;
     }
     impl_->UpgradeAtomicService(want, userId);
@@ -324,7 +324,7 @@ bool BundleMgrClient::ImplicitQueryInfos(const Want &want, int32_t flags, int32_
     std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->ImplicitQueryInfos(want, flags, userId, withDefault, abilityInfos, extensionInfos);
@@ -333,7 +333,7 @@ bool BundleMgrClient::ImplicitQueryInfos(const Want &want, int32_t flags, int32_
 bool BundleMgrClient::CleanBundleDataFiles(const std::string &bundleName, const int userId)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->CleanBundleDataFiles(bundleName, userId);
@@ -343,7 +343,7 @@ bool BundleMgrClient::QueryDataGroupInfos(
     const std::string &bundleName, int32_t userId, std::vector<DataGroupInfo> &infos)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("Bundle mgr client impl is nullptr.");
         return false;
     }
     return impl_->QueryDataGroupInfos(bundleName, userId, infos);

@@ -444,14 +444,14 @@ bool BundleMgrClientImpl::TransformFileToJsonString(const std::string &resPath, 
 ErrCode BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, int32_t dlpType, int32_t userId,
     int32_t &appIndex)
 {
-    APP_LOGD("InstallSandboxApp begin");
+    APP_LOGD("Install sandbox app begin.");
     if (bundleName.empty()) {
-        APP_LOGE("InstallSandboxApp bundleName is empty");
+        APP_LOGE("Install sandbox app bundle name is empty.");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    ErrCode result = Connect();
+    ErrCode result = ConnectBundleInstaller();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("Failed to connect bundle installer.");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -460,14 +460,14 @@ ErrCode BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, in
 
 ErrCode BundleMgrClientImpl::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId)
 {
-    APP_LOGD("UninstallSandboxApp begin");
+    APP_LOGD("Uninstall sandbox app begin.");
     if (bundleName.empty() || appIndex <= Constants::INITIAL_APP_INDEX) {
-        APP_LOGE("UninstallSandboxApp params are invalid");
+        APP_LOGE("Uninstall sandbox app params are invalid.");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    ErrCode result = Connect();
+    ErrCode result = ConnectBundleInstaller();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("Failed to connect bundle installer.");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -544,19 +544,19 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
 
 ErrCode BundleMgrClientImpl::Connect()
 {
-    APP_LOGD("connect begin");
+    APP_LOGD("Begin.");
     std::lock_guard<std::mutex> lock(mutex_);
     if (bundleMgr_ == nullptr) {
         sptr<ISystemAbilityManager> systemAbilityManager =
             SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
         if (systemAbilityManager == nullptr) {
-            APP_LOGE("failed to get system ability manager");
+            APP_LOGE("Failed to get system ability manager.");
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
 
         sptr<IRemoteObject> remoteObject_ = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
         if (remoteObject_ == nullptr || (bundleMgr_ = iface_cast<IBundleMgr>(remoteObject_)) == nullptr) {
-            APP_LOGE("failed to get bundle mgr service remote object");
+            APP_LOGE("Failed to get bundle mgr service remote object.");
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
         std::weak_ptr<BundleMgrClientImpl> weakPtr = shared_from_this();
@@ -569,7 +569,7 @@ ErrCode BundleMgrClientImpl::Connect()
         deathRecipient_ = new (std::nothrow) BundleMgrServiceDeathRecipient(deathCallback);
         bundleMgr_->AsObject()->AddDeathRecipient(deathRecipient_);
     }
-    APP_LOGI("connect end");
+    APP_LOGD("End.");
     return ERR_OK;
 }
 
@@ -585,7 +585,7 @@ ErrCode BundleMgrClientImpl::ConnectBundleInstaller()
     if (bundleInstaller_ == nullptr) {
         bundleInstaller_ = bundleMgr_->GetBundleInstaller();
         if ((bundleInstaller_ == nullptr) || (bundleInstaller_->AsObject() == nullptr)) {
-            APP_LOGE("failed to get bundle installer proxy");
+            APP_LOGE("Failed to get bundle installer proxy.");
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
     }
@@ -704,10 +704,6 @@ bool BundleMgrClientImpl::QueryAbilityInfo(const Want &want, int32_t flags, int3
     ErrCode result = Connect();
     if (result != ERR_OK) {
         APP_LOGE("Failed to connect.");
-        return false;
-    }
-    if (bundleMgr_ == nullptr) {
-        APP_LOGE("bundleMgr_ is nullptr.");
         return false;
     }
 

@@ -83,7 +83,7 @@ public:
     void UpgradeAtomicService(const Want &want, int32_t userId);
     bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
         std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos);
-    bool CleanBundleDataFiles(const std::string &bundleName, const int userId = 0);
+    bool CleanBundleDataFiles(const std::string &bundleName, const int userId = Constants::DEFAULT_USERID);
     bool QueryDataGroupInfos(const std::string &bundleName, int32_t userId, std::vector<DataGroupInfo> &infos);
 
 private:

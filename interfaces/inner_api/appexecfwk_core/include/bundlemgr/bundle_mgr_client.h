@@ -157,10 +157,8 @@ public:
 
     /**
      * @brief Obtains the BundleInfo for the calling app.
-     * @param bundleName Indicates the application bundle name to be queried.
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
      * @param bundleInfo Indicates the obtained BundleInfo object.
-     * @param userId Indicates the user ID.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
     ErrCode GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo);
@@ -183,7 +181,7 @@ public:
 
     /**
      * @brief Obtains the OverlayManagerProxy object.
-     * @return Returns sptr<IOverlayManager>.
+     * @return Returns IOverlayManager.
      */
     sptr<IOverlayManager> GetOverlayManagerProxy();
 
@@ -232,6 +230,7 @@ public:
      * @param withDefault Use default infomations.
      * @param abilityInfos Indicates the obtained AbilityInfo objects.
      * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns true if the implicit query infos successfully; returns false otherwise.
      */
     bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
         std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos);
@@ -242,13 +241,14 @@ public:
      * @param userId Indicates the user id.
      * @return Returns true if the data cleared successfully; returns false otherwise.
      */
-    bool CleanBundleDataFiles(const std::string &bundleName, const int userId = 0);
+    bool CleanBundleDataFiles(const std::string &bundleName, const int userId = Constants::DEFAULT_USERID);
 
     /**
      * @brief Query data group infomations.
      * @param bundleName Indicates the bundle name.
      * @param userId Indicates the user id.
      * @param infos Data group infomations.
+     * @return Returns true if the data group infos is successfully obtained; returns false otherwise.
      */
     bool QueryDataGroupInfos(const std::string &bundleName, int32_t userId, std::vector<DataGroupInfo> &infos);
 
