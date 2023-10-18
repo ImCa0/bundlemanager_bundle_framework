@@ -2654,37 +2654,36 @@ ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, 
         }
     }
     ProcessBundleFlags(flags, userId, bundleInfo);
-    ErrCode ret = ProcessBundleMenu(flags, bundleInfo);
-    return ret;
-}
-
-ErrCode InnerBundleInfo::ProcessBundleMenu(int32_t flags, BundleInfo &info) const
-{
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
-        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
-        return ERR_OK;
-    }
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
-        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
-        std::vector<HapModuleInfo>& hapModuleInfos = info.hapModuleInfos;
-        hapModuleInfos.erase(std::remove_if(
-            hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
-                return hapModuleInfo.fileManagerMenu.empty();
-            }), hapModuleInfos.end());
-        if (info.hapModuleInfos.empty()) {
-            APP_LOGI("query with GET_BUNDLE_INFO_WITH_MENU flag, but bundle has no menu");
-            BundleInfo emptyInfo;
-            info = emptyInfo;
-            return ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED;
-        }
-    } else {
-        APP_LOGD("no GET_BUNDLE_INFO_WITH_MENU flag, remove menu content");
-        std::for_each(info.hapModuleInfos.begin(), info.hapModuleInfos.end(), [](auto &hapModuleInfo) {
-            hapModuleInfo.fileManagerMenu = Constants::EMPTY_STRING;
-        });
-    }
     return ERR_OK;
 }
+
+// ErrCode InnerBundleInfo::ProcessBundleMenu(int32_t flags, BundleInfo &info) const
+// {
+//     if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
+//         != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
+//         return ERR_OK;
+//     }
+//     if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
+//         == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
+//         std::vector<HapModuleInfo>& hapModuleInfos = info.hapModuleInfos;
+//         hapModuleInfos.erase(std::remove_if(
+//             hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
+//                 return hapModuleInfo.fileManagerMenu.empty();
+//             }), hapModuleInfos.end());
+//         if (info.hapModuleInfos.empty()) {
+//             APP_LOGI("query with GET_BUNDLE_INFO_WITH_MENU flag, but bundle has no menu");
+//             BundleInfo emptyInfo;
+//             info = emptyInfo;
+//             return ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED;
+//         }
+//     } else {
+//         APP_LOGD("no GET_BUNDLE_INFO_WITH_MENU flag, remove menu content");
+//         std::for_each(info.hapModuleInfos.begin(), info.hapModuleInfos.end(), [](auto &hapModuleInfo) {
+//             hapModuleInfo.fileManagerMenu = Constants::EMPTY_STRING;
+//         });
+//     }
+//     return ERR_OK;
+// }
 
 bool InnerBundleInfo::GetSharedBundleInfo(int32_t flags, BundleInfo &bundleInfo) const
 {
