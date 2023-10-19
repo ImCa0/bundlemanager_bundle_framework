@@ -79,7 +79,7 @@ ohos_source_set("parser_common") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   sources = [
@@ -108,7 +108,7 @@ ohos_source_set("rpcid_decode") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   include_dirs = [ "include/rpcid_decode" ]
@@ -127,7 +127,7 @@ ohos_source_set("bundle_parser") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   sources = [
@@ -201,7 +201,7 @@ ohos_shared_library("libbms") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   use_exceptions = true
@@ -410,10 +410,11 @@ ohos_shared_library("libbms") {
 }
 
 ohos_shared_library("installs") {
+  branch_protector_ret = "pac_ret"
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   sources = [

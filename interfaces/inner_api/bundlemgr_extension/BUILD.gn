@@ -26,7 +26,7 @@ ohos_shared_library("bundlemgr_extension") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   sources = [

@@ -33,7 +33,7 @@ ohos_shared_library("libappexecfwk_common") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   sources = [

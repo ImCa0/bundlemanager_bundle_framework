@@ -39,7 +39,7 @@ ohos_shared_library("appexecfwk_base") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
-    debug = false
+    debug = true
   }
 
   sources = [
