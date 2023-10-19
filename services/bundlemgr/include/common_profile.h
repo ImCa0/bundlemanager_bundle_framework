@@ -476,7 +476,7 @@ constexpr const char* COMPILE_SDK_TYPE = "compileSdkType";
 constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
 
 // moduleMenu
-constexpr const char* MODULE_FILE_MANAGER_MENU = "fileManagerMenu";
+constexpr const char* MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS

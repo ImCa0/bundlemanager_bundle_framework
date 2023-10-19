@@ -1726,6 +1726,10 @@ bool BundleDataMgr::GetBundleInfo(
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
     innerBundleInfo.GetBundleInfo(flags, bundleInfo, responseUserId);
+
+    if ((static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_MENU) == BundleFlag::GET_BUNDLE_WITH_MENU) {
+        ProcessBundleMenu(bundleInfo, flags, false);
+    }
     APP_LOGD("get bundleInfo(%{public}s) successfully in user(%{public}d)", bundleName.c_str(), userId);
     return true;
 }
@@ -1758,37 +1762,39 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
     innerBundleInfo.GetBundleInfoV9(flags, bundleInfo, responseUserId);
 
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
-        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
-        ProcessBundleMenu(bundleInfo, flags);
+    if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
+        == static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
+        ProcessBundleMenu(bundleInfo, flags, true);
     }
     APP_LOGD("get bundleInfo(%{public}s) successfully in user(%{public}d)", bundleName.c_str(), userId);
     return ERR_OK;
 }
 
-ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags) const
+ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, bool clearData) const
 {
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
-        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
-        APP_LOGD("no GET_BUNDLE_INFO_WITH_MENU flag, remove menu content");
-        std::for_each(bundleInfo.hapModuleInfos.begin(), bundleInfo.hapModuleInfos.end(), [](auto &hapModuleInfo) {
-            hapModuleInfo.fileManagerMenu = Constants::EMPTY_STRING;
-        });
-        return ERR_OK;
+    if (clearData) {
+        if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
+            != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
+            APP_LOGD("no GET_BUNDLE_INFO_WITH_MENU flag, remove menu content");
+            std::for_each(bundleInfo.hapModuleInfos.begin(), bundleInfo.hapModuleInfos.end(), [](auto &hapModuleInfo) {
+                hapModuleInfo.fileContextMenu = Constants::EMPTY_STRING;
+            });
+            return ERR_OK;
+        }
+        std::vector<HapModuleInfo>& hapModuleInfos = bundleInfo.hapModuleInfos;
+        hapModuleInfos.erase(std::remove_if(
+            hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
+                return hapModuleInfo.fileContextMenu.empty();
+            }), hapModuleInfos.end());
+        if (hapModuleInfos.empty()) {
+            APP_LOGW("getBundleInfo with menu flag, but no module has menu");
+            BundleInfo emptyInfo;
+            bundleInfo = emptyInfo;
+            return ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED;
+        }
     }
-    std::vector<HapModuleInfo>& hapModuleInfos = bundleInfo.hapModuleInfos;
-    hapModuleInfos.erase(std::remove_if(
-        hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
-            return hapModuleInfo.fileManagerMenu.empty();
-        }), hapModuleInfos.end());
-    if (hapModuleInfos.empty()) {
-        APP_LOGW("getBundleInfo with menu flag, but no module has menu");
-        BundleInfo emptyInfo;
-        bundleInfo = emptyInfo;
-        return ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED;
-    }
-    for (auto &hapModuleInfo : hapModuleInfos) {
-        std::string menuProfile = hapModuleInfo.fileManagerMenu;
+    for (auto &hapModuleInfo : bundleInfo.hapModuleInfos) {
+        std::string menuProfile = hapModuleInfo.fileContextMenu;
         auto pos = menuProfile.find(PROFILE_PREFIX);
         if (pos == std::string::npos) {
             APP_LOGW("invalid menu profile");
@@ -1799,7 +1805,7 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags) 
 
         std::string menuProfileContent;
         GetJsonProfileByExtractor(hapModuleInfo.hapPath, menuFilePath, menuProfileContent);
-        hapModuleInfo.fileManagerMenu = menuProfileContent;
+        hapModuleInfo.fileContextMenu = menuProfileContent;
     }
     return ERR_OK;
 }
@@ -2099,7 +2105,7 @@ ErrCode BundleDataMgr::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &
         if (innerBundleInfo.GetBundleInfoV9(flags, bundleInfo, responseUserId) != ERR_OK) {
             continue;
         }
-        auto ret = ProcessBundleMenu(bundleInfo, flags);
+        auto ret = ProcessBundleMenu(bundleInfo, flags, true);
         if (ret == ERR_OK) {
             bundleInfos.emplace_back(bundleInfo);
         }
@@ -2130,7 +2136,7 @@ ErrCode BundleDataMgr::GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo
         }
         BundleInfo bundleInfo;
         info.GetBundleInfoV9(flags, bundleInfo, Constants::ALL_USERID);
-        auto ret = ProcessBundleMenu(bundleInfo, flags);
+        auto ret = ProcessBundleMenu(bundleInfo, flags, true);
         if (ret == ERR_OK) {
             bundleInfos.emplace_back(bundleInfo);
         }
