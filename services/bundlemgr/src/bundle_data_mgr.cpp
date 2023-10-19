@@ -1777,14 +1777,14 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
             != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)) {
             APP_LOGD("no GET_BUNDLE_INFO_WITH_MENU flag, remove menu content");
             std::for_each(bundleInfo.hapModuleInfos.begin(), bundleInfo.hapModuleInfos.end(), [](auto &hapModuleInfo) {
-                hapModuleInfo.fileManagerMenu = Constants::EMPTY_STRING;
+                hapModuleInfo.fileContextMenu = Constants::EMPTY_STRING;
             });
             return ERR_OK;
         }
         std::vector<HapModuleInfo>& hapModuleInfos = bundleInfo.hapModuleInfos;
         hapModuleInfos.erase(std::remove_if(
             hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
-                return hapModuleInfo.fileManagerMenu.empty();
+                return hapModuleInfo.fileContextMenu.empty();
             }), hapModuleInfos.end());
         if (hapModuleInfos.empty()) {
             APP_LOGW("getBundleInfo with menu flag, but no module has menu");
@@ -1794,7 +1794,7 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
         }
     }
     for (auto &hapModuleInfo : bundleInfo.hapModuleInfos) {
-        std::string menuProfile = hapModuleInfo.fileManagerMenu;
+        std::string menuProfile = hapModuleInfo.fileContextMenu;
         auto pos = menuProfile.find(PROFILE_PREFIX);
         if (pos == std::string::npos) {
             APP_LOGW("invalid menu profile");
@@ -1805,7 +1805,7 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
 
         std::string menuProfileContent;
         GetJsonProfileByExtractor(hapModuleInfo.hapPath, menuFilePath, menuProfileContent);
-        hapModuleInfo.fileManagerMenu = menuProfileContent;
+        hapModuleInfo.fileContextMenu = menuProfileContent;
     }
     return ERR_OK;
 }

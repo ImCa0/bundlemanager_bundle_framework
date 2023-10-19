@@ -5509,7 +5509,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0001, Function | SmallTest 
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     auto ret = dataMgr->GetBundleInfoV9(BUNDLE_PREVIEW_NAME, flag, info, USERID);
     EXPECT_EQ(ret, ERR_OK);
-    auto pos = info.hapModuleInfos[0].fileManagerMenu.find(MENU_VALUE);
+    auto pos = info.hapModuleInfos[0].fileContextMenu.find(MENU_VALUE);
     EXPECT_NE(pos, std::string::npos);
 
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
@@ -5557,7 +5557,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest 
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE);
     auto ret = dataMgr->GetBundleInfoV9(BUNDLE_PREVIEW_NAME, flag, info, USERID);
     EXPECT_EQ(ret, ERR_OK);
-    EXPECT_TRUE(info.hapModuleInfos[0].fileManagerMenu.empty());
+    EXPECT_TRUE(info.hapModuleInfos[0].fileContextMenu.empty());
 
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
@@ -5582,7 +5582,7 @@ HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0001, Function | SmallTe
     auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(infos.size(), NUMBER_ONE);
-    auto pos = infos[0].hapModuleInfos[0].fileManagerMenu.find(MENU_VALUE);
+    auto pos = infos[0].hapModuleInfos[0].fileContextMenu.find(MENU_VALUE);
     EXPECT_NE(pos, std::string::npos);
 
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
@@ -5608,6 +5608,7 @@ HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0002, Function | SmallTe
     auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_TRUE(infos.empty());
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
 
 /**
@@ -5628,7 +5629,7 @@ HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0003, Function | SmallTe
     int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE);
     auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
     EXPECT_EQ(ret, ERR_OK);
-    EXPECT_TRUE(infos[0].hapModuleInfos[0].fileManagerMenu.empty());
+    EXPECT_TRUE(infos[0].hapModuleInfos[0].fileContextMenu.empty());
 
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
