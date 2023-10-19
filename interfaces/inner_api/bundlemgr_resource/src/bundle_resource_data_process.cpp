@@ -28,6 +28,7 @@ ErrCode BundleResourceDataProcess::GetBundleResourceInfo(
 {
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
+        APP_LOGE("rdbStore is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
@@ -61,6 +62,7 @@ ErrCode BundleResourceDataProcess::GetLauncherAbilityResourceInfo(
 {
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
+        APP_LOGE("rdbStore is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
@@ -101,6 +103,7 @@ ErrCode BundleResourceDataProcess::GetAllBundleResourceInfo(const uint32_t flags
 {
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
+        APP_LOGE("rdbStore is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
@@ -141,6 +144,7 @@ ErrCode BundleResourceDataProcess::GetAllLauncherAbilityResourceInfo(const uint3
 {
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
+        APP_LOGE("rdbStore is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
@@ -200,7 +204,8 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> BundleResourceDataProcess::QueryD
 
 std::shared_ptr<NativeRdb::RdbStore> BundleResourceDataProcess::GetRdbStore()
 {
-    NativeRdb::RdbStoreConfig rdbStoreConfig(std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_PATH) +
+    // sandbox for hap
+    NativeRdb::RdbStoreConfig rdbStoreConfig(std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_STORAGE_PATH) +
         std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_NAME));
     rdbStoreConfig.SetSecurityLevel(NativeRdb::SecurityLevel::S1);
     int32_t errCode = NativeRdb::E_OK;

@@ -15,10 +15,13 @@
 
 #include "bundle_resource_client.h"
 
+#include "app_log_wrapper.h"
+
 namespace OHOS {
 namespace AppExecFwk {
-BundleResourceClient::BundleResourceClient() : dataProcess_(std::make_shared<BundleResourceDataProcess>())
+BundleResourceClient::BundleResourceClient()
 {
+    dataProcess_ = std::make_shared<BundleResourceDataProcess>();
 }
 
 BundleResourceClient::~BundleResourceClient()
@@ -30,7 +33,12 @@ ErrCode BundleResourceClient::GetBundleResourceInfo(
     const uint32_t flags,
     BundleResourceInfo &bundleResourceInfo)
 {
+    if (dataProcess_ == nullptr) {
+        APP_LOGE("dataProcess_ is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     return dataProcess_->GetBundleResourceInfo(bundleName, flags, bundleResourceInfo);
@@ -41,7 +49,12 @@ ErrCode BundleResourceClient::GetLauncherAbilityResourceInfo(
     const uint32_t flags,
     std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo)
 {
+    if (dataProcess_ == nullptr) {
+        APP_LOGE("dataProcess_ is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     return dataProcess_->GetLauncherAbilityResourceInfo(bundleName, flags, launcherAbilityResourceInfo);
@@ -50,12 +63,20 @@ ErrCode BundleResourceClient::GetLauncherAbilityResourceInfo(
 ErrCode BundleResourceClient::GetAllBundleResourceInfo(const uint32_t flags,
     std::vector<BundleResourceInfo> &bundleResourceInfos)
 {
+    if (dataProcess_ == nullptr) {
+        APP_LOGE("dataProcess_ is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     return dataProcess_->GetAllBundleResourceInfo(flags, bundleResourceInfos);
 }
 
 ErrCode BundleResourceClient::GetAllLauncherAbilityResourceInfo(const uint32_t flags,
     std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos)
 {
+    if (dataProcess_ == nullptr) {
+        APP_LOGE("dataProcess_ is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     return dataProcess_->GetAllLauncherAbilityResourceInfo(flags, launcherAbilityResourceInfos);
 }
 } // namespace AppExecFwk

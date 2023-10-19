@@ -29,6 +29,9 @@ namespace OHOS {
 namespace AppExecFwk {
 class BundleResourceDataProcess {
 public:
+    BundleResourceDataProcess() = default;
+    ~BundleResourceDataProcess() = default;
+
     ErrCode GetBundleResourceInfo(const std::string &bundleName, const uint32_t flags,
         BundleResourceInfo &bundleResourceInfo);
 

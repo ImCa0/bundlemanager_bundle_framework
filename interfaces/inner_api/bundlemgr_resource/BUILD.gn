@@ -15,9 +15,7 @@ import("//build/ohos.gni")
 import("../../../appexecfwk.gni")
 
 config("bundlemgr_resource_config") {
-  include_dirs = [
-    "include"
-  ]
+  include_dirs = [ "include" ]
 }
 
 ohos_shared_library("bundlemgr_resource") {
@@ -36,13 +34,13 @@ ohos_shared_library("bundlemgr_resource") {
 
   deps = [
     "${base_path}:appexecfwk_base",
-    "${common_path}:libappexecfwk_common"
+    "${common_path}:libappexecfwk_common",
   ]
 
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
-    "relational_store:native_rdb"
+    "relational_store:native_rdb",
   ]
 
   subsystem_name = "bundlemanager"

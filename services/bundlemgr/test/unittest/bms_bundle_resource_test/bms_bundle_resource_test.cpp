@@ -1522,7 +1522,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0084, Function | SmallTest
     info.icon_ = "xxx";
 
     BundleResourceRdb resourceRdb;
-    bool ans = resourceRdb.AddResourceInfo(info)
+    bool ans = resourceRdb.AddResourceInfo(info);
     EXPECT_TRUE(ans);
 
     BundleResourceClient client;
@@ -1536,7 +1536,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0084, Function | SmallTest
 
 
     BundleResourceInfo bundleResourceInfo2;
-    auto ret = client.GetBundleResourceInfo(BUNDLE_NAME,
+    ret = client.GetBundleResourceInfo(BUNDLE_NAME,
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_LABEL), bundleResourceInfo2);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(bundleResourceInfo2.bundleName, info.bundleName_);
@@ -1544,7 +1544,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0084, Function | SmallTest
     EXPECT_EQ(bundleResourceInfo2.label, info.label_);
 
     BundleResourceInfo bundleResourceInfo3;
-    auto ret = client.GetBundleResourceInfo(BUNDLE_NAME,
+    ret = client.GetBundleResourceInfo(BUNDLE_NAME,
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON), bundleResourceInfo3);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(bundleResourceInfo3.bundleName, info.bundleName_);
@@ -1572,7 +1572,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0085, Function | SmallTest
     info.icon_ = "yyy";
 
     BundleResourceRdb resourceRdb;
-    bool ans = resourceRdb.AddResourceInfo(info)
+    bool ans = resourceRdb.AddResourceInfo(info);
     EXPECT_TRUE(ans);
 
     BundleResourceClient client;
@@ -1630,7 +1630,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0086, Function | SmallTest
     resourceInfos.emplace_back(info_2);
 
     BundleResourceRdb resourceRdb;
-    bool ans = resourceRdb.AddResourceInfos(resourceInfos)
+    bool ans = resourceRdb.AddResourceInfos(resourceInfos);
     EXPECT_TRUE(ans);
 
     BundleResourceClient client;
@@ -1675,7 +1675,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0087, Function | SmallTest
     resourceInfos.emplace_back(info_2);
 
     BundleResourceRdb resourceRdb;
-    bool ans = resourceRdb.AddResourceInfos(resourceInfos)
+    bool ans = resourceRdb.AddResourceInfos(resourceInfos);
     EXPECT_TRUE(ans);
 
     BundleResourceClient client;
