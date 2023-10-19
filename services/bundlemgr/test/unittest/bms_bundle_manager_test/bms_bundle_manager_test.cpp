@@ -5534,8 +5534,7 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0002, Function | SmallTest 
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     auto ret = dataMgr->GetBundleInfoV9(BUNDLE_BACKUP_NAME, flag, info, USERID);
     EXPECT_EQ(ret, ERR_OK);
-    auto pos = info.hapModuleInfos[0].fileManagerMenu.find(MENU_VALUE);
-    EXPECT_EQ(pos, std::string::npos);
+    EXPECT_TRUE(info.hapModuleInfos.empty());
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
