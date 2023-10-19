@@ -31,11 +31,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string COMPRESS_NATIVE_LIBS = "persist.bms.supportCompressNativeLibs";
-// const std::string PROFILE_PATH = "resources/base/profile/";
-// const std::string PROFILE_PREFIX = "$profile:";
-// const std::string JSON_SUFFIX = ".json";
 const int32_t THRESHOLD_VAL_LEN = 40;
-// const int32_t PROFILE_PREFIX_LENGTH = 9;
 bool IsSupportCompressNativeLibs()
 {
     char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
@@ -2097,25 +2093,6 @@ void SetInstallationFree(InnerModuleInfo &innerModuleInfo, BundleType bundleType
     }
 }
 
-// void ObtainMenuProfile(InnerModuleInfo &innerModuleInfo, const BundleExtractor &bundleExtractor)
-// {
-//     std::string menuProfile = innerModuleInfo.fileManagerMenu;
-//     if (menuProfile.empty()) {
-//         APP_LOGD("no menu file");
-//         return;
-//     }
-//     auto pos = menuProfile.find(PROFILE_PREFIX);
-//     if (pos == std::string::npos) {
-//         APP_LOGW("invalid menu profile");
-//         return;
-//     }
-//     std::string fileName = menuProfile.substr(pos + PROFILE_PREFIX_LENGTH);
-//     std::string filePath = PROFILE_PATH + fileName + JSON_SUFFIX;
-//     std::stringstream dest;
-//     bundleExtractor.ExtractByName(filePath, dest);
-//     innerModuleInfo.fileManagerMenu = dest.str();
-// }
-
 bool ToInnerBundleInfo(
     const Profile::ModuleJson &moduleJson,
     const BundleExtractor &bundleExtractor,
@@ -2151,7 +2128,6 @@ bool ToInnerBundleInfo(
 
     InnerModuleInfo innerModuleInfo;
     ToInnerModuleInfo(moduleJson, transformParam, overlayMsg, innerModuleInfo);
-    // ObtainMenuProfile(innerModuleInfo, bundleExtractor);
     SetInstallationFree(innerModuleInfo, applicationInfo.bundleType);
 
     BundleInfo bundleInfo;
