@@ -41,6 +41,8 @@ enum BundleFlag {
     GET_BUNDLE_WITH_EXTENSION_INFO = 0x00000020,
     // get bundle info include hash value
     GET_BUNDLE_WITH_HASH_VALUE = 0x00000030,
+    // get bundle info inlcude menu, only for dump usage
+    GET_BUNDLE_WITH_MENU = 0x00000040,
 };
 
 enum class GetBundleInfoFlag {
