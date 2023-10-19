@@ -28,6 +28,7 @@
 
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
 #include "bundle_resource_callback.h"
+#include "bundle_resource_client.h"
 #include "bundle_resource_configuration.h"
 #include "bundle_resource_event_subscriber.h"
 #include "bundle_resource_manager.h"
@@ -62,6 +63,7 @@ namespace {
 const int32_t USERID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
 const std::string BUNDLE_NAME = "com.example.bmsaccesstoken1";
+const std::string BUNDLE_NAME_NOT_EXIST = "com.example.not_exist";
 const std::string MODULE_NAME = "entry";
 const std::string ABILITY_NAME = "com.example.bmsaccesstoken1.MainAbility";
 const std::string HAP_FILE_PATH1 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest1.hap";
@@ -1431,6 +1433,263 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0079, Function | SmallTest
 
     ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
     EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0080
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetBundleResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0080, Function | SmallTest | Level0)
+{
+    BundleResourceClient client;
+    BundleResourceInfo bundleResourceInfo;
+    auto ret = client.GetBundleResourceInfo("",
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), bundleResourceInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    EXPECT_TRUE(bundleResourceInfo.bundleName.empty());
+    EXPECT_TRUE(bundleResourceInfo.icon.empty());
+    EXPECT_TRUE(bundleResourceInfo.label.empty());
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0081
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetBundleResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0081, Function | SmallTest | Level0)
+{
+    BundleResourceClient client;
+    BundleResourceInfo bundleResourceInfo;
+    auto ret = client.GetBundleResourceInfo(BUNDLE_NAME_NOT_EXIST,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), bundleResourceInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    EXPECT_TRUE(bundleResourceInfo.bundleName.empty());
+    EXPECT_TRUE(bundleResourceInfo.icon.empty());
+    EXPECT_TRUE(bundleResourceInfo.label.empty());
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0082
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetLauncherAbilityResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0082, Function | SmallTest | Level0)
+{
+    BundleResourceClient client;
+    std::vector<LauncherAbilityResourceInfo> infos;
+    auto ret = client.GetLauncherAbilityResourceInfo("",
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), infos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    EXPECT_TRUE(infos.empty());
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0083
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetLauncherAbilityResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0083, Function | SmallTest | Level0)
+{
+    BundleResourceClient client;
+    std::vector<LauncherAbilityResourceInfo> infos;
+    auto ret = client.GetLauncherAbilityResourceInfo(BUNDLE_NAME_NOT_EXIST,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), infos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    EXPECT_TRUE(infos.empty());
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0084
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetBundleResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0084, Function | SmallTest | Level0)
+{
+    ResourceInfo info;
+    info.bundleName_ = BUNDLE_NAME;
+    info.label_ = "aaa";
+    info.icon_ = "xxx";
+
+    BundleResourceRdb resourceRdb;
+    bool ans = resourceRdb.AddResourceInfo(info)
+    EXPECT_TRUE(ans);
+
+    BundleResourceClient client;
+    BundleResourceInfo bundleResourceInfo;
+    auto ret = client.GetBundleResourceInfo(BUNDLE_NAME,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), bundleResourceInfo);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(bundleResourceInfo.bundleName, info.bundleName_);
+    EXPECT_EQ(bundleResourceInfo.icon, info.icon_);
+    EXPECT_EQ(bundleResourceInfo.label, info.label_);
+
+
+    BundleResourceInfo bundleResourceInfo2;
+    auto ret = client.GetBundleResourceInfo(BUNDLE_NAME,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_LABEL), bundleResourceInfo2);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(bundleResourceInfo2.bundleName, info.bundleName_);
+    EXPECT_EQ(bundleResourceInfo2.icon, "");
+    EXPECT_EQ(bundleResourceInfo2.label, info.label_);
+
+    BundleResourceInfo bundleResourceInfo3;
+    auto ret = client.GetBundleResourceInfo(BUNDLE_NAME,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON), bundleResourceInfo3);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(bundleResourceInfo3.bundleName, info.bundleName_);
+    EXPECT_EQ(bundleResourceInfo3.icon, info.icon_);
+    EXPECT_EQ(bundleResourceInfo3.label, "");
+
+    ans = resourceRdb.DeleteResourceInfo(info.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0085
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetLauncherAbilityResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0085, Function | SmallTest | Level0)
+{
+    ResourceInfo info;
+    info.bundleName_ = BUNDLE_NAME;
+    info.moduleName_ = MODULE_NAME;
+    info.abilityName_ = ABILITY_NAME;
+    info.label_ = "bbb";
+    info.icon_ = "yyy";
+
+    BundleResourceRdb resourceRdb;
+    bool ans = resourceRdb.AddResourceInfo(info)
+    EXPECT_TRUE(ans);
+
+    BundleResourceClient client;
+    std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos;
+    auto ret = client.GetLauncherAbilityResourceInfo(BUNDLE_NAME,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), launcherAbilityResourceInfos);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(launcherAbilityResourceInfos.empty());
+    if (!launcherAbilityResourceInfos.empty()) {
+        EXPECT_EQ(launcherAbilityResourceInfos[0].bundleName, info.bundleName_);
+        EXPECT_EQ(launcherAbilityResourceInfos[0].moduleName, info.moduleName_);
+        EXPECT_EQ(launcherAbilityResourceInfos[0].abilityName, info.abilityName_);
+        EXPECT_EQ(launcherAbilityResourceInfos[0].icon, info.icon_);
+        EXPECT_EQ(launcherAbilityResourceInfos[0].label, info.label_);
+    }
+
+    std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos2;
+    ret = client.GetLauncherAbilityResourceInfo(BUNDLE_NAME,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON), launcherAbilityResourceInfos2);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(launcherAbilityResourceInfos2.empty());
+    if (!launcherAbilityResourceInfos2.empty()) {
+        EXPECT_EQ(launcherAbilityResourceInfos2[0].bundleName, info.bundleName_);
+        EXPECT_EQ(launcherAbilityResourceInfos2[0].moduleName, info.moduleName_);
+        EXPECT_EQ(launcherAbilityResourceInfos2[0].abilityName, info.abilityName_);
+        EXPECT_EQ(launcherAbilityResourceInfos2[0].icon, info.icon_);
+        EXPECT_EQ(launcherAbilityResourceInfos2[0].label, "");
+    }
+
+    ans = resourceRdb.DeleteResourceInfo(info.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0086
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetAllBundleResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0086, Function | SmallTest | Level0)
+{
+    ResourceInfo info_1;
+    info_1.bundleName_ = "bundle_test_1";
+    info_1.label_ = "bbb";
+    info_1.icon_ = "xxx";
+
+    ResourceInfo info_2;
+    info_2.bundleName_ = "bundle_test_2";
+    info_2.label_ = "aaa";
+    info_2.icon_ = "xxx";
+
+    std::vector<ResourceInfo> resourceInfos;
+    resourceInfos.emplace_back(info_1);
+    resourceInfos.emplace_back(info_2);
+
+    BundleResourceRdb resourceRdb;
+    bool ans = resourceRdb.AddResourceInfos(resourceInfos)
+    EXPECT_TRUE(ans);
+
+    BundleResourceClient client;
+    std::vector<BundleResourceInfo> bundleResourceInfos;
+    auto ret = client.GetAllBundleResourceInfo(
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL) &
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL), bundleResourceInfos);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(bundleResourceInfos.empty());
+
+    ans = resourceRdb.DeleteResourceInfo(info_1.GetKey());
+    EXPECT_TRUE(ans);
+    ans = resourceRdb.DeleteResourceInfo(info_2.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0087
+ * Function: BundleResourceClient
+ * @tc.name: test BundleResourceClient
+ * @tc.desc: 1. system running normally
+ *           2. test BundleResourceClient.GetAllLauncherAbilityResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0087, Function | SmallTest | Level0)
+{
+    ResourceInfo info_1;
+    info_1.bundleName_ = "bundle_test_1";
+    info_1.moduleName_ = "moduleName";
+    info_1.abilityName_ = "abilityName";
+    info_1.label_ = "bbb";
+    info_1.icon_ = "xxx";
+
+    ResourceInfo info_2;
+    info_2.bundleName_ = "bundle_test_2";
+    info_2.moduleName_ = "moduleName";
+    info_2.abilityName_ = "abilityName";
+    info_2.label_ = "aaa";
+    info_2.icon_ = "xxx";
+
+    std::vector<ResourceInfo> resourceInfos;
+    resourceInfos.emplace_back(info_1);
+    resourceInfos.emplace_back(info_2);
+
+    BundleResourceRdb resourceRdb;
+    bool ans = resourceRdb.AddResourceInfos(resourceInfos)
+    EXPECT_TRUE(ans);
+
+    BundleResourceClient client;
+    std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos;
+    auto ret = client.GetAllLauncherAbilityResourceInfo(
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL) &
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL), launcherAbilityResourceInfos);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(launcherAbilityResourceInfos.empty());
+
+    ans = resourceRdb.DeleteResourceInfo(info_1.GetKey());
+    EXPECT_TRUE(ans);
+    ans = resourceRdb.DeleteResourceInfo(info_2.GetKey());
+    EXPECT_TRUE(ans);
 }
 #endif
 } // OHOS
