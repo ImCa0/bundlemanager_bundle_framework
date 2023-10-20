@@ -29,7 +29,7 @@ ErrCode BundleResourceDataProcess::GetBundleResourceInfo(
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
         APP_LOGE("rdbStore is nullptr");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BundleResourceConstants::NAME, bundleName);
@@ -38,7 +38,7 @@ ErrCode BundleResourceDataProcess::GetBundleResourceInfo(
     auto absSharedResultSet = QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("failed due rdb QueryData failed");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
@@ -63,7 +63,7 @@ ErrCode BundleResourceDataProcess::GetLauncherAbilityResourceInfo(
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
         APP_LOGE("rdbStore is nullptr");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     absRdbPredicates.BeginsWith(BundleResourceConstants::NAME, bundleName + BundleResourceConstants::SEPARATOR);
@@ -72,7 +72,7 @@ ErrCode BundleResourceDataProcess::GetLauncherAbilityResourceInfo(
     auto absSharedResultSet = QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("GetBundleResourceInfo failed due rdb QueryData failed");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
@@ -104,7 +104,7 @@ ErrCode BundleResourceDataProcess::GetAllBundleResourceInfo(const uint32_t flags
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
         APP_LOGE("rdbStore is nullptr");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
@@ -112,7 +112,7 @@ ErrCode BundleResourceDataProcess::GetAllBundleResourceInfo(const uint32_t flags
     auto absSharedResultSet = QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("GetBundleResourceInfo failed due rdb QueryData failed");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
@@ -145,7 +145,7 @@ ErrCode BundleResourceDataProcess::GetAllLauncherAbilityResourceInfo(const uint3
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
         APP_LOGE("rdbStore is nullptr");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     absRdbPredicates.Contains(BundleResourceConstants::NAME, BundleResourceConstants::SEPARATOR);
@@ -154,7 +154,7 @@ ErrCode BundleResourceDataProcess::GetAllLauncherAbilityResourceInfo(const uint3
     auto absSharedResultSet = QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("GetBundleResourceInfo failed due rdb QueryData failed");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
