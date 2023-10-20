@@ -2076,8 +2076,10 @@ ErrCode BundleDataMgr::GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo
             continue;
         }
         BundleInfo bundleInfo;
-        info.GetBundleInfoV9(flags, bundleInfo, Constants::ALL_USERID);
-        bundleInfos.emplace_back(bundleInfo);
+        ErrCode ret = info.GetBundleInfoV9(flags, bundleInfo, Constants::ALL_USERID);
+        if (ret == ERR_OK) {
+            bundleInfos.emplace_back(bundleInfo);
+        }
     }
     return ERR_OK;
 }

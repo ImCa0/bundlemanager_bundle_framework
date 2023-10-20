@@ -474,6 +474,9 @@ constexpr const char* BUNDLE_TYPE_SHARED = "shared";
 constexpr const char* COMPILE_SDK_VERSION = "compileSdkVersion";
 constexpr const char* COMPILE_SDK_TYPE = "compileSdkType";
 constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+
+// moduleMenu
+constexpr const char* MODULE_FILE_MANAGER_MENU = "fileManagerMenu";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS
