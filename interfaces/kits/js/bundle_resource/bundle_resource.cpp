@@ -142,7 +142,7 @@ napi_value GetBundleResourceInfo(napi_env env, napi_callback_info info)
     }
     BundleResourceInfo resourceInfo;
     BundleResourceClient client;
-    auto ret = client.GetBundleResourceInfo(bundleName, flags, resourceInfo);
+    auto ret = CommonFunc::ConvertErrCode(client.GetBundleResourceInfo(bundleName, flags, resourceInfo));
     if (ret != ERR_OK) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_BUNDLE_RESOURCE_INFO, PERMISSION_GET_BUNDLE_RESOURCES);
@@ -182,7 +182,8 @@ napi_value GetLauncherAbilityResourceInfo(napi_env env, napi_callback_info info)
 
     std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos;
     BundleResourceClient client;
-    auto ret = client.GetLauncherAbilityResourceInfo(bundleName, flags, launcherAbilityResourceInfos);
+    auto ret = CommonFunc::ConvertErrCode(client.GetLauncherAbilityResourceInfo(bundleName,
+        flags, launcherAbilityResourceInfos));
     if (ret != ERR_OK) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_LAUNCHER_ABILITY_RESOURCE_INFO, PERMISSION_GET_BUNDLE_RESOURCES);
