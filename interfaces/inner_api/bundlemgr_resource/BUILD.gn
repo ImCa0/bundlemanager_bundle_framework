@@ -22,7 +22,7 @@ ohos_shared_library("bundlemgr_resource") {
   sources = [
     "src/bundle_resource_client.cpp",
     "src/bundle_resource_data_process.cpp",
-    "src/bundle_resource_rdb_callback.cpp"
+    "src/bundle_resource_rdb_callback.cpp",
   ]
 
   public_configs = [ ":bundlemgr_resource_config" ]
