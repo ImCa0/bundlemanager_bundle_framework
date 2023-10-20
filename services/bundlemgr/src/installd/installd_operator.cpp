@@ -22,7 +22,6 @@
 #include <cstdio>
 #include <dirent.h>
 #include <dlfcn.h>
-#include <dlfcn.h>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -44,7 +43,7 @@ static const char LIB_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib/libdiff_patch_sh
 static const char LIB64_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib64/libdiff_patch_shared.z.so";
 static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
 static std::string PREFIX_RESOURCE_PATH = "/resources/rawfile/";
-static std::string PREFIX_TARGET_PATH = "/data/service/el1/public/print_service/";
+static std::string PREFIX_TARGET_PATH = "/print_service/";
 using ApplyPatch = int32_t (*)(const std::string, const std::string, const std::string);
 
 static std::string HandleScanResult(
@@ -397,7 +396,7 @@ bool InstalldOperator::ChangeDirOwnerRecursively(const std::string &path, const 
 
         if (access(subPath.c_str(), F_OK) == 0) {
             if (!ChangeFileAttr(subPath, uid, gid)) {
-                APP_LOGE("Failed to ChangeFileAttr %{public}s", subPath.c_str());
+                APP_LOGE("Failed to ChangeFileAttr %{public}s, uid=%{public}d", subPath.c_str(), uid);
                 closedir(dir);
                 return false;
             }
@@ -408,7 +407,7 @@ bool InstalldOperator::ChangeDirOwnerRecursively(const std::string &path, const 
     std::string currentPath = OHOS::ExcludeTrailingPathDelimiter(path);
     if (access(currentPath.c_str(), F_OK) == 0) {
         if (!ChangeFileAttr(currentPath, uid, gid)) {
-            APP_LOGE("Failed to ChangeFileAttr %{public}s", currentPath.c_str());
+            APP_LOGE("Failed to ChangeFileAttr %{public}s, uid=%{public}d", currentPath.c_str(), uid);
             return false;
         }
     }
@@ -420,7 +419,7 @@ bool InstalldOperator::ChangeFileAttr(const std::string &filePath, const int uid
 {
     APP_LOGD("begin to change %{private}s file attribute", filePath.c_str());
     if (chown(filePath.c_str(), uid, gid) != 0) {
-        APP_LOGE("fail to change %{private}s ownership", filePath.c_str());
+        APP_LOGE("fail to change %{private}s ownership, uid=%{public}d", filePath.c_str(), uid);
         return false;
     }
     APP_LOGD("change %{private}s file attribute successfully", filePath.c_str());
@@ -1144,7 +1143,8 @@ bool InstalldOperator::ExtractDriverSoFiles(const std::string &srcPath,
             APP_LOGE("the innerOriginalDir %{public}s is not existed in the hap", innerOriginalDir.c_str());
             return false;
         }
-        if (!CopyDriverSoFiles(extractor, innerOriginalDir, destinedDir)) {
+        std::string systemServiceDir = Constants::SYSTEM_SERVICE_DIR;
+        if (!CopyDriverSoFiles(extractor, innerOriginalDir, systemServiceDir + destinedDir)) {
             APP_LOGE("CopyDriverSoFiles failed");
             return false;
         }

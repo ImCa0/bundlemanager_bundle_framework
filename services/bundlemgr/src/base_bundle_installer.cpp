@@ -162,7 +162,8 @@ ErrCode BaseBundleInstaller::InstallBundle(
             .resultCode = result,
             .type = GetNotifyType(),
             .uid = uid,
-            .accessTokenId = accessTokenId_
+            .accessTokenId = accessTokenId_,
+            .isModuleUpdate = isModuleUpdate_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -275,7 +276,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
             .uid = uid,
             .accessTokenId = accessTokenId_,
             .isAgingUninstall = installParam.isAgingUninstall,
-            .isBmsExtensionUninstalled = isUninstalledFromBmsExtension
+            .isBmsExtensionUninstalled = isUninstalledFromBmsExtension,
+            .appId = uninstallBundleAppId_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -443,7 +445,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             .uid = uid,
             .accessTokenId = accessTokenId_,
             .isAgingUninstall = installParam.isAgingUninstall,
-            .isBmsExtensionUninstalled = isUninstalledFromBmsExtension
+            .isBmsExtensionUninstalled = isUninstalledFromBmsExtension,
+            .appId = uninstallBundleAppId_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -645,6 +648,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         dataMgr_->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo);
         preInstallBundleInfo.SetAppType(newInfos.begin()->second.GetAppType());
         preInstallBundleInfo.SetVersionCode(newInfos.begin()->second.GetVersionCode());
+        preInstallBundleInfo.SetIsUninstalled(false);
         for (const auto &item : newInfos) {
             preInstallBundleInfo.AddBundlePath(item.first);
         }
@@ -764,6 +768,18 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     // update haps
     for (; it != newInfos.end(); ++it) {
+        // install entry module firstly
+        APP_LOGD("update module %{public}s, entry module packageName is %{public}s",
+            it->second.GetCurrentModulePackage().c_str(), entryModuleName_.c_str());
+        if ((result = InstallEntryMoudleFirst(newInfos, bundleInfo, innerBundleUserInfo,
+            installParam)) != ERR_OK) {
+            APP_LOGE("install entry module failed due to error %{public}d", result);
+            break;
+        }
+        if (it->second.GetCurrentModulePackage().compare(entryModuleName_) == 0) {
+            APP_LOGD("enrty has been installed");
+            continue;
+        }
         modulePath_ = it->first;
         InnerBundleInfo &newInfo = it->second;
         newInfo.AddInnerBundleUserInfo(innerBundleUserInfo);
@@ -853,6 +869,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
     result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
     CHECK_RESULT(result, "parse haps file failed %{public}d");
+    result = CheckInstallPermission(installParam, hapVerifyResults);
+    CHECK_RESULT(result, "check install permission failed %{public}d");
+    result = CheckInstallCondition(hapVerifyResults, newInfos);
+    CHECK_RESULT(result, "check install condition failed %{public}d");
     // check the dependencies whether or not exists
     result = CheckDependency(newInfos, sharedBundleInstaller);
     CHECK_RESULT(result, "check dependency failed %{public}d");
@@ -944,6 +964,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = sharedBundleInstaller.Install(sysEventInfo_);
     CHECK_RESULT_WITH_ROLLBACK(result, "install cross-app shared bundles failed %{public}d", newInfos, oldInfo);
 
+    std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
+    result = driverInstaller->CopyAllDriverFile(newInfos, oldInfo);
+    CHECK_RESULT_WITH_ROLLBACK(result, "copy driver files failed due to error %{public}d", newInfos, oldInfo);
+
     UpdateInstallerState(InstallerState::INSTALL_SUCCESS);                         // ---- 100%
     APP_LOGD("finish ProcessBundleInstall bundlePath install touch off aging");
     moduleName_ = GetModuleNames(newInfos);
@@ -988,6 +1012,13 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
             AccessToken::AccessTokenKitRet::RET_SUCCESS) {
             APP_LOGE("delete accessToken failed");
         }
+
+        // remove driver file
+        std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
+        for (const auto &info : newInfos) {
+            driverInstaller->RemoveDriverSoFile(info.second, "", false);
+        }
+
         // remove innerBundleInfo
         RemoveInfo(bundleName_, "");
         return;
@@ -1002,10 +1033,7 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
         RollBack(info.second, oldInfo);
     }
     // need delete definePermissions and requestPermissions
-    ErrCode ret = UpdateDefineAndRequestPermissions(preInfo, oldInfo);
-    if (ret != ERR_OK) {
-        return;
-    }
+    UpdateDefineAndRequestPermissions(preInfo, oldInfo);
     APP_LOGD("finish rollback due to install failed");
 }
 
@@ -1050,15 +1078,20 @@ ErrCode BaseBundleInstaller::UpdateDefineAndRequestPermissions(const InnerBundle
 void BaseBundleInstaller::RollBack(const InnerBundleInfo &info, InnerBundleInfo &oldInfo)
 {
     // rollback hap installed
-    if (installedModules_[info.GetCurrentModulePackage()]) {
+    std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
+    auto modulePackage = info.GetCurrentModulePackage();
+    if (installedModules_[modulePackage]) {
         std::string createModulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR +
-            info.GetCurrentModulePackage() + Constants::TMP_SUFFIX;
+            modulePackage + Constants::TMP_SUFFIX;
         RemoveModuleDir(createModulePath);
-        oldInfo.SetCurrentModulePackage(info.GetCurrentModulePackage());
+        oldInfo.SetCurrentModulePackage(modulePackage);
         RollBackModuleInfo(bundleName_, oldInfo);
+        // remove driver file of installed module
+        driverInstaller->RemoveDriverSoFile(info, info.GetModuleName(modulePackage), true);
     } else {
-        auto modulePackage = info.GetCurrentModulePackage();
         RemoveModuleDir(info.GetModuleDir(modulePackage));
+        // remove driver file
+        driverInstaller->RemoveDriverSoFile(info, info.GetModuleName(modulePackage), false);
         // remove module info
         RemoveInfo(bundleName_, modulePackage);
     }
@@ -1127,7 +1160,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGW("uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
-
+    uninstallBundleAppId_ = oldInfo.GetAppId();
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
     if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
@@ -1158,7 +1191,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (installParam.noSkipsKill) {
         // kill the bundle process during uninstall.
         if (!AbilityManagerHelper::UninstallApplicationProcesses(oldInfo.GetApplicationName(), uid)) {
-            APP_LOGE("can not kill process");
+            APP_LOGE("can not kill process, uid : %{public}d", uid);
             return ERR_APPEXECFWK_UNINSTALL_KILLING_APP_ERROR;
         }
     }
@@ -1221,7 +1254,10 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     // remove drive so file
     std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
-    driverInstaller->RemoveDriverSoFile(oldInfo);
+    driverInstaller->RemoveDriverSoFile(oldInfo, "", false);
+    if (oldInfo.IsPreInstallApp()) {
+        MarkPreInstallState(bundleName, true);
+    }
     return ERR_OK;
 }
 
@@ -1257,7 +1293,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGW("uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
-
+    uninstallBundleAppId_ = oldInfo.GetAppId();
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
     if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
@@ -1301,7 +1337,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (installParam.noSkipsKill) {
         // kill the bundle process during uninstall.
         if (!AbilityManagerHelper::UninstallApplicationProcesses(oldInfo.GetApplicationName(), uid)) {
-            APP_LOGE("can not kill process");
+            APP_LOGE("can not kill process, uid : %{public}d", uid);
             return ERR_APPEXECFWK_UNINSTALL_KILLING_APP_ERROR;
         }
     }
@@ -1343,6 +1379,10 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
                 return result;
             }
 
+            if (oldInfo.IsPreInstallApp()) {
+                MarkPreInstallState(bundleName, true);
+            }
+
             return ERR_OK;
         }
         return RemoveBundleUserData(oldInfo, installParam.isKeepData);
@@ -1369,9 +1409,27 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
-    driverInstaller->RemoveDriverSoFile(oldInfo, oldInfo.GetModuleName(modulePackage));
+    driverInstaller->RemoveDriverSoFile(oldInfo, oldInfo.GetModuleName(modulePackage), false);
     APP_LOGD("finish to process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
     return ERR_OK;
+}
+
+void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, bool isUninstalled)
+{
+    if (!dataMgr_) {
+        APP_LOGE("dataMgr is nullptr");
+        return;
+    }
+
+    PreInstallBundleInfo preInstallBundleInfo;
+    preInstallBundleInfo.SetBundleName(bundleName);
+    if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+        APP_LOGI("No PreInstallBundleInfo(%{public}s) in db", bundleName.c_str());
+        return;
+    }
+
+    preInstallBundleInfo.SetIsUninstalled(isUninstalled);
+    dataMgr_->SavePreInstallBundleInfo(bundleName, preInstallBundleInfo);
 }
 
 ErrCode BaseBundleInstaller::ProcessInstallBundleByBundleName(
@@ -1524,10 +1582,6 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
 
 ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid)
 {
-    if (!VerifyUriPrefix(info, userId_)) {
-        APP_LOGE("VerifyUriPrefix failed");
-        return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
-    }
     modulePackage_ = info.GetCurrentModulePackage();
     APP_LOGD("ProcessBundleInstallStatus with bundleName %{public}s and packageName %{public}s",
         bundleName_.c_str(), modulePackage_.c_str());
@@ -1611,15 +1665,13 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
         return result;
     }
 
-    APP_LOGD("ProcessBundleUpdateStatus with bundleName %{public}s and packageName %{public}s",
-        newInfo.GetBundleName().c_str(), modulePackage_.c_str());
+    APP_LOGD("bundleName %{public}s, packageName %{public}s", newInfo.GetBundleName().c_str(), modulePackage_.c_str());
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_START)) {
         APP_LOGE("update already start");
         return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
     }
 
-    if (oldInfo.GetProvisionId() != newInfo.GetProvisionId()) {
-        APP_LOGE("the signature of the new bundle is not the same as old one");
+    if (!CheckAppIdentifier(oldInfo, newInfo)) {
         return ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE;
     }
     APP_LOGD("ProcessBundleUpdateStatus noSkipsKill = %{public}d", noSkipsKill);
@@ -1627,6 +1679,9 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     // 1. bundle exist, hap exist, update hap
     // 2. bundle exist, install new hap
     bool isModuleExist = oldInfo.FindModule(modulePackage_);
+    if (isModuleExist) {
+        isModuleUpdate_ = true;
+    }
     newInfo.RestoreFromOldInfo(oldInfo);
     result = isModuleExist ? ProcessModuleUpdate(newInfo, oldInfo,
         isReplace, noSkipsKill) : ProcessNewModuleInstall(newInfo, oldInfo);
@@ -1639,24 +1694,32 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     return ERR_OK;
 }
 
+bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo) {
+    if (!otaInstall_ && oldInfo.GetVersionCode() == newInfo.GetVersionCode()) {
+        if (oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) {
+            APP_LOGE("same versionCode, appIdentifier is not same");
+            return false;
+        }
+    }
+
+    if (oldInfo.GetAppIdentifier().empty() || newInfo.GetAppIdentifier().empty()) {
+        if (oldInfo.GetProvisionId() != newInfo.GetProvisionId()) {
+            APP_LOGE("the signature of the new bundle is not the same as old one");
+            return false;
+        }
+        return true;
+    }
+    if (oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) {
+        APP_LOGE("the appIdentifier of the new bundle is not the same as old one");
+        return false;
+    }
+    return true;
+}
+
 ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
     APP_LOGD("ProcessNewModuleInstall %{public}s, userId: %{public}d.",
         newInfo.GetBundleName().c_str(), userId_);
-    bool isModifyEntryName = oldInfo.HasEntry() && newInfo.HasEntry();
-    APP_LOGD("isModifyEntryName : %{public}d", isModifyEntryName);
-    if (isModifyEntryName) {
-        if (!VerifyUriPrefix(newInfo, userId_, false, true, oldInfo.GetEntryModuleName())) {
-            APP_LOGE("VerifyUriPrefix failed");
-            return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
-        }
-    } else {
-        if (!VerifyUriPrefix(newInfo, userId_)) {
-            APP_LOGE("VerifyUriPrefix failed");
-            return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
-        }
-    }
-
     if ((!isFeatureNeedUninstall_ && !otaInstall_) && (newInfo.HasEntry() && oldInfo.HasEntry())) {
         APP_LOGE("install more than one entry module");
         return ERR_APPEXECFWK_INSTALL_ENTRY_ALREADY_EXIST;
@@ -1749,10 +1812,6 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 {
     APP_LOGD("ProcessModuleUpdate, bundleName : %{public}s, moduleName : %{public}s, userId: %{public}d.",
         newInfo.GetBundleName().c_str(), newInfo.GetCurrentModulePackage().c_str(), userId_);
-    if (!VerifyUriPrefix(newInfo, userId_, true)) {
-        APP_LOGE("VerifyUriPrefix failed");
-        return ERR_APPEXECFWK_INSTALL_URI_DUPLICATE;
-    }
     // update module type is forbidden
     if ((!isFeatureNeedUninstall_ && !otaInstall_) && (newInfo.HasEntry() && oldInfo.HasEntry())) {
         if (!oldInfo.IsEntryModule(modulePackage_)) {
@@ -1790,20 +1849,11 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         }
     }
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
-    if (newInfo.GetOverlayType() != NON_OVERLAY_TYPE) {
-        result = OverlayDataMgr::GetInstance()->RemoveOverlayModuleConnection(newInfo, oldInfo);
-        if (result != ERR_OK) {
-            APP_LOGE("remove overlay connection failed due to %{public}d", result);
-            return result;
-        }
-    }
-    // stage model to FA model
-    if (!newInfo.GetIsNewVersion() && oldInfo.GetIsNewVersion()) {
-        oldInfo.CleanAllOverlayModuleInfo();
-        oldInfo.CleanOverLayBundleInfo();
-    }
+    result = OverlayDataMgr::GetInstance()->UpdateOverlayModule(newInfo, oldInfo);
+    CHECK_RESULT(result, "UpdateOverlayModule failed %{public}d");
 #endif
-    APP_LOGE("ProcessModuleUpdate noSkipsKill = %{public}d", noSkipsKill);
+
+    APP_LOGD("ProcessModuleUpdate noSkipsKill = %{public}d", noSkipsKill);
     // reboot scan case will not kill the bundle
     if (noSkipsKill) {
         // kill the bundle process during updating
@@ -1821,13 +1871,10 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     }
 
     result = CheckArkProfileDir(newInfo, oldInfo);
-    if (result != ERR_OK) {
-        return result;
-    }
-    if ((result = ProcessAsanDirectory(newInfo)) != ERR_OK) {
-        APP_LOGE("process asan log directory failed!");
-        return result;
-    }
+    CHECK_RESULT(result, "CheckArkProfileDir failed %{public}d");
+
+    result = ProcessAsanDirectory(newInfo);
+    CHECK_RESULT(result, "process asan log directory failed %{public}d");
 
     moduleTmpDir_ = newInfo.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_ + Constants::TMP_SUFFIX;
     result = ExtractModule(newInfo, moduleTmpDir_);
@@ -1846,17 +1893,11 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
         APP_LOGE("update innerBundleInfo %{public}s failed", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-    ErrCode ret = UpdateDefineAndRequestPermissions(noUpdateInfo, oldInfo);
-    if (ret != ERR_OK) {
-        APP_LOGE("UpdateDefineAndRequestPermissions %{public}s failed", bundleName_.c_str());
-        return ret;
-    }
+    result = UpdateDefineAndRequestPermissions(noUpdateInfo, oldInfo);
+    CHECK_RESULT(result, "UpdateDefineAndRequestPermissions failed %{public}d");
 
-    ret = SetDirApl(oldInfo);
-    if (ret != ERR_OK) {
-        APP_LOGE("SetDirApl failed");
-        return ret;
-    }
+    result = SetDirApl(oldInfo);
+    CHECK_RESULT(result, "SetDirApl failed %{public}d");
 
     needDeleteQuickFixInfo_ = true;
     return ERR_OK;
@@ -2194,7 +2235,7 @@ static void SendToStorageQuota(const std::string &bundleName, const int uid,
 
     int err = proxy->SetBundleQuota(bundleName, uid, bundleDataDirPath, limitSizeMb);
     if (err != ERR_OK) {
-        APP_LOGW("SendToStorageQuota, SetBundleQuota error, err=%{public}d", err);
+        APP_LOGW("SendToStorageQuota, SetBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
     }
 #endif // STORAGE_SERVICE_ENABLE
 }
@@ -2454,9 +2495,6 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
     }
 
     ExtractResourceFiles(info, modulePath);
-    std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
-    result = driverInstaller->CopyDriverSoFile(info, modulePath_);
-    CHECK_RESULT(result, "copy driver so files failed due to error code %{public}d");
 
     if (info.IsPreInstallApp()) {
         info.SetModuleHapPath(modulePath_);
@@ -2767,31 +2805,7 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     }
     ProcessDataGroupInfo(bundlePaths, infos, installParam.userId, hapVerifyRes);
     isContainEntry_ = bundleInstallChecker_->IsContainEntry();
-    ret = bundleInstallChecker_->CheckDeviceType(infos);
-    if (ret != ERR_OK) {
-        APP_LOGE("CheckDeviceType failed due to errorCode : %{public}d", ret);
-        return ret;
-    }
-    ret = bundleInstallChecker_->CheckIsolationMode(infos);
-    if (ret != ERR_OK) {
-        APP_LOGE("CheckIsolationMode failed due to errorCode : %{public}d", ret);
-        return ret;
-    }
-    ret = bundleInstallChecker_->CheckAllowEnterpriseBundle(hapVerifyRes);
-    if (ret != ERR_OK) {
-        APP_LOGE("CheckAllowEnterpriseBundle failed due to errorCode : %{public}d", ret);
-        return ret;
-    }
-    if ((installParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installUpdateSelfBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
-        !bundleInstallChecker_->VaildInstallPermission(installParam, hapVerifyRes)) {
-        // need vaild permission
-        APP_LOGE("install permission denied");
-        ret = ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
-    }
+    
     return ret;
 }
 
@@ -2817,6 +2831,44 @@ void BaseBundleInstaller::ProcessDataGroupInfo(const std::vector<std::string> &b
         }
         dataMgr->GenerateDataGroupInfos(infos[bundlePaths[i]], dataGroupGids, userId);
     }
+}
+
+ErrCode BaseBundleInstaller::CheckInstallCondition(
+    std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+    std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    ErrCode ret = bundleInstallChecker_->CheckDeviceType(infos);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckDeviceType failed due to errorCode : %{public}d", ret);
+        return ret;
+    }
+    ret = bundleInstallChecker_->CheckIsolationMode(infos);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckIsolationMode failed due to errorCode : %{public}d", ret);
+        return ret;
+    }
+    ret = bundleInstallChecker_->CheckHspInstallCondition(hapVerifyRes);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckInstallCondition failed due to errorCode : %{public}d", ret);
+        return ret;
+    }
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CheckInstallPermission(const InstallParam &installParam,
+    std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+{
+    if ((installParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        installParam.installUpdateSelfBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
+        !bundleInstallChecker_->VaildInstallPermission(installParam, hapVerifyRes)) {
+        // need vaild permission
+        APP_LOGE("install permission denied");
+        return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
+    }
+    return ERR_OK;
 }
 
 ErrCode BaseBundleInstaller::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
@@ -3028,6 +3080,11 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
                 APP_LOGE("remove module dir failed");
                 return result;
             }
+
+            // remove driver file
+            std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
+            driverInstaller->RemoveDriverSoFile(info, info.GetModuleName(package), false);
+
             if (!dataMgr_->RemoveModuleInfo(bundleName_, package, info)) {
                 APP_LOGE("RemoveModuleInfo failed");
                 return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -3037,9 +3094,7 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     // need to delete lower version feature hap definePermissions and requestPermissions
     APP_LOGD("delete lower version feature hap definePermissions and requestPermissions");
     ErrCode ret = UpdateDefineAndRequestPermissions(oldInfo, info);
-    if (ret != ERR_OK) {
-        return ret;
-    }
+    CHECK_RESULT(ret, "UpdateDefineAndRequestPermissions failed %{public}d");
     needDeleteQuickFixInfo_ = true;
     APP_LOGD("finish to uninstall lower version feature hap");
     return ERR_OK;
@@ -3302,6 +3357,9 @@ ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const
     if (oldInfo.GetBaseApplicationInfo().debug != newInfo.GetBaseApplicationInfo().debug) {
         return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
     }
+    if (oldInfo.GetGwpAsanEnabled() != newInfo.GetGwpAsanEnabled()) {
+        return ERR_APPEXECFWK_INSTALL_GWP_ASAN_ENABLED_NOT_SAME;
+    }
     APP_LOGD("CheckAppLabel end");
     return ERR_OK;
 }
@@ -3349,61 +3407,6 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
     }
 
     return ERR_OK;
-}
-
-bool BaseBundleInstaller::VerifyUriPrefix(const InnerBundleInfo &info, int32_t userId, bool isUpdate,
-    bool isModifyEntryName, std::string oldEntryName) const
-{
-    // uriPrefix must be unique
-    // verify current module uriPrefix
-    std::vector<std::string> currentUriPrefixList;
-    info.GetUriPrefixList(currentUriPrefixList);
-    if (currentUriPrefixList.empty()) {
-        APP_LOGD("current module not include uri, verify uriPrefix success");
-        return true;
-    }
-    std::set<std::string> set;
-    for (const std::string &currentUriPrefix : currentUriPrefixList) {
-        if (currentUriPrefix == Constants::DATA_ABILITY_URI_PREFIX) {
-            APP_LOGE("uri format invalid");
-            return false;
-        }
-        if (!set.insert(currentUriPrefix).second) {
-            APP_LOGE("current module contains duplicate uriPrefix, verify uriPrefix failed");
-            APP_LOGE("bundleName : %{public}s, moduleName : %{public}s, uriPrefix : %{public}s",
-                info.GetBundleName().c_str(), info.GetCurrentModulePackage().c_str(), currentUriPrefix.c_str());
-            return false;
-        }
-    }
-    set.clear();
-    // verify exist bundle uriPrefix
-    if (dataMgr_ == nullptr) {
-        APP_LOGE("dataMgr_ is null, verify uriPrefix failed");
-        return false;
-    }
-    std::vector<std::string> uriPrefixList;
-    std::string excludeModule;
-    if (isUpdate) {
-        excludeModule.append(info.GetBundleName()).append(".").append(info.GetCurrentModulePackage()).append(".");
-    }
-    if (isModifyEntryName) {
-        excludeModule.append(info.GetBundleName()).append(".").append(oldEntryName).append(".");
-    }
-    dataMgr_->GetAllUriPrefix(uriPrefixList, userId, excludeModule);
-    if (uriPrefixList.empty()) {
-        APP_LOGD("uriPrefixList empty, verify uriPrefix success");
-        return true;
-    }
-    for (const std::string &currentUriPrefix : currentUriPrefixList) {
-        auto iter = std::find(uriPrefixList.cbegin(), uriPrefixList.cend(), currentUriPrefix);
-        if (iter != uriPrefixList.cend()) {
-            APP_LOGE("uriPrefix alread exist in device, uriPrefix : %{public}s", currentUriPrefix.c_str());
-            APP_LOGE("verify uriPrefix failed");
-            return false;
-        }
-    }
-    APP_LOGD("verify uriPrefix success");
-    return true;
 }
 
 ErrCode BaseBundleInstaller::CheckInstallationFree(const InnerBundleInfo &innerBundleInfo,
@@ -3500,6 +3503,8 @@ void BaseBundleInstaller::ResetInstallProperties()
     otaInstall_ = false;
     signatureFileMap_.clear();
     hapPathRecords_.clear();
+    uninstallBundleAppId_.clear();
+    isModuleUpdate_ = false;
 }
 
 void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
@@ -3624,67 +3629,25 @@ ErrCode BaseBundleInstaller::NotifyBundleStatus(const NotifyBundleEvents &instal
 ErrCode BaseBundleInstaller::CheckOverlayInstallation(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     int32_t userId)
 {
-    APP_LOGD("Start to check overlay installation");
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
-    bool isInternalOverlayExisted = false;
-    bool isExternalOverlayExisted = false;
-    for (auto &info : newInfos) {
-        info.second.SetUserId(userId);
-        if (info.second.GetOverlayType() == NON_OVERLAY_TYPE) {
-            APP_LOGW("the hap is not overlay hap");
-            continue;
-        }
-        if (isInternalOverlayExisted && isExternalOverlayExisted) {
-            return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_EXTERNAL_OVERLAY_EXISTED_SIMULTANEOUSLY;
-        }
-        std::shared_ptr<BundleOverlayInstallChecker> overlayChecker = std::make_shared<BundleOverlayInstallChecker>();
-        ErrCode result = ERR_OK;
-        if (info.second.GetOverlayType() == OVERLAY_INTERNAL_BUNDLE) {
-            isInternalOverlayExisted = true;
-            result = overlayChecker->CheckInternalBundle(newInfos, info.second);
-        }
-        if (info.second.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
-            isExternalOverlayExisted = true;
-            result = overlayChecker->CheckExternalBundle(info.second, userId);
-        }
-        if (result != ERR_OK) {
-            APP_LOGE("check overlay installation failed due to errcode %{public}d", result);
-            return result;
-        }
-    }
-    overlayType_ = (newInfos.begin()->second).GetOverlayType();
-    APP_LOGD("check overlay installation successfully and overlay type is %{public}d", overlayType_);
-#endif
+    std::shared_ptr<BundleOverlayInstallChecker> overlayChecker = std::make_shared<BundleOverlayInstallChecker>();
+    return overlayChecker->CheckOverlayInstallation(newInfos, userId, overlayType_);
+#else
+    APP_LOGD("overlay is not supported");
     return ERR_OK;
+#endif
 }
 
 ErrCode BaseBundleInstaller::CheckOverlayUpdate(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo,
     int32_t userId) const
 {
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
-    if (((newInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) &&
-        (oldInfo.GetOverlayType() != OVERLAY_EXTERNAL_BUNDLE)) ||
-        ((oldInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) &&
-        (newInfo.GetOverlayType() != OVERLAY_EXTERNAL_BUNDLE))) {
-        APP_LOGE("external overlay cannot update non-external overlay application");
-        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME;
-    }
-
-    std::string newModuleName = newInfo.GetCurrentModulePackage();
-    if (!oldInfo.FindModule(newModuleName)) {
-        return ERR_OK;
-    }
-    if ((newInfo.GetOverlayType() != NON_OVERLAY_TYPE) && (!oldInfo.isOverlayModule(newModuleName))) {
-        APP_LOGE("old module is non-overlay hap and new module is overlay hap");
-        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME;
-    }
-
-    if ((newInfo.GetOverlayType() == NON_OVERLAY_TYPE) && (oldInfo.isOverlayModule(newModuleName))) {
-        APP_LOGE("old module is overlay hap and new module is non-overlay hap");
-        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME;
-    }
-#endif
+    std::shared_ptr<BundleOverlayInstallChecker> overlayChecker = std::make_shared<BundleOverlayInstallChecker>();
+    return overlayChecker->CheckOverlayUpdate(oldInfo, newInfo, userId);
+#else
+    APP_LOGD("overlay is not supported");
     return ERR_OK;
+#endif
 }
 
 NotifyType BaseBundleInstaller::GetNotifyType()
@@ -4183,6 +4146,35 @@ void BaseBundleInstaller::RemoveTempSoDir(const std::string &tempSoDir)
     }
     std::string subTempSoDir = tempSoDir.substr(0, thirdPos);
     InstalldClient::GetInstance()->RemoveDir(subTempSoDir);
+}
+
+ErrCode BaseBundleInstaller::InstallEntryMoudleFirst(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+    InnerBundleInfo &bundleInfo, const InnerBundleUserInfo &innerBundleUserInfo, const InstallParam &installParam)
+{
+    APP_LOGD("start to install entry firstly");
+    if (!isAppExist_ || isEntryInstalled_) {
+        APP_LOGD("no need to install entry firstly");
+        return ERR_OK;
+    }
+    ErrCode result = ERR_OK;
+    for (auto &info : newInfos) {
+        if (info.second.HasEntry()) {
+            modulePath_ = info.first;
+            InnerBundleInfo &newInfo = info.second;
+            newInfo.AddInnerBundleUserInfo(innerBundleUserInfo);
+            bool isReplace = (installParam.installFlag == InstallFlag::REPLACE_EXISTING ||
+                installParam.installFlag == InstallFlag::FREE_INSTALL);
+            // app exist, but module may not
+            result = ProcessBundleUpdateStatus(bundleInfo, newInfo, isReplace, installParam.noSkipsKill);
+            if (result == ERR_OK) {
+                entryModuleName_ = info.second.GetCurrentModulePackage();
+                APP_LOGD("entry packageName is %{public}s", entryModuleName_.c_str());
+            }
+            break;
+        }
+    }
+    isEntryInstalled_ = true;
+    return result;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -29,6 +29,8 @@ namespace AppExecFwk {
 namespace {
 constexpr const char* ACCESS_TOKEN_ID = "accessTokenId";
 constexpr const char* IS_AGING_UNINSTALL = "isAgingUninstall";
+constexpr const char* APP_ID = "appId";
+constexpr const char* IS_MODULE_UPDATE = "isModuleUpdate";
 }
 
 BundleCommonEventMgr::BundleCommonEventMgr()
@@ -74,6 +76,8 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     want.SetParam(Constants::ABILITY_NAME, installResult.abilityName);
     want.SetParam(ACCESS_TOKEN_ID, static_cast<int32_t>(installResult.accessTokenId));
     want.SetParam(IS_AGING_UNINSTALL, installResult.isAgingUninstall);
+    want.SetParam(APP_ID, installResult.appId);
+    want.SetParam(IS_MODULE_UPDATE, installResult.isModuleUpdate);
     EventFwk::CommonEventData commonData { want };
     // trigger BundleEventCallback first
     if (dataMgr != nullptr) {
@@ -85,7 +89,7 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
             static_cast<uint8_t>(InstallType::UNINSTALL_CALLBACK) :
             static_cast<uint8_t>(InstallType::INSTALL_CALLBACK);
 
-    // trigger the status callback for status listenning
+    // trigger the status callback for status listening
     if (dataMgr != nullptr) {
         auto &callbackMutex = dataMgr->GetStatusCallbackMutex();
         std::shared_lock<std::shared_mutex> lock(callbackMutex);
@@ -125,6 +129,7 @@ ErrCode BundleCommonEventMgr::NotifySandboxAppStatus(const InnerBundleInfo &info
     want.SetParam(Constants::ABILITY_NAME, info.GetMainAbility());
     want.SetParam(Constants::SANDBOX_APP_INDEX, info.GetAppIndex());
     want.SetParam(ACCESS_TOKEN_ID, static_cast<int32_t>(info.GetAccessTokenId(userId)));
+    want.SetParam(APP_ID, info.GetAppId());
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventPublishInfo publishInfo;
     std::vector<std::string> permissionVec { Constants::LISTEN_BUNDLE_CHANGE };

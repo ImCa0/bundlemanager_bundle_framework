@@ -70,6 +70,12 @@ public:
      */
     static bool GetPreInstallCapability(PreBundleConfigInfo &preBundleConfigInfo);
     /**
+     * @brief Check extension type name in the configuration file.
+     * @param extensionTypeName Indicates the extensionTypeName to check in the configuration file.
+     * @return Returns true if the extensionTypeName is in the configuration file; returns false otherwise.
+     */
+    static bool CheckExtensionTypeInConfig(const std::string &extensionTypeName);
+    /**
      * @brief Has preInstall profile or not.
      * @return Returns result.
      */
@@ -435,6 +441,8 @@ private:
      */
     bool IsHotPatchApp(const std::string &bundleName);
 
+    void ProcessRebootQuickFixBundleInstall(const std::string &path, bool isOta);
+
     bool IsSystemUpgrade();
     bool IsTestSystemUpgrade();
     bool IsSystemFingerprintChanged();
@@ -442,6 +450,8 @@ private:
     std::string GetOldSystemFingerprint();
     bool GetSystemParameter(const std::string &key, std::string &value);
     void SaveSystemFingerprint();
+    void SavePreInstallException(const std::string &bundleDir);
+    void HandlePreInstallException();
 
     bool FetchInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
     void GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs);
@@ -455,11 +465,11 @@ private:
     void UpdateAllPrivilegeCapability();
     void UpdatePrivilegeCapability(const PreBundleConfigInfo &preBundleConfigInfo);
     bool MatchSignature(const PreBundleConfigInfo &configInfo, const std::string &signature);
+    bool MatchOldFingerprints(const std::string &bundleName, const std::vector<std::string> &appSignatures);
     void UpdateTrustedPrivilegeCapability(const PreBundleConfigInfo &preBundleConfigInfo);
 #endif
     void ListeningUserUnlocked() const;
     void RemoveUnreservedSandbox() const;
-    void StartBmsExtensionService() const;
     void HandleSceneBoard() const;
     void InnerProcessStockBundleProvisionInfo();
     void ProcessBundleProvisionInfo(const std::unordered_set<std::string> &allBundleNames);

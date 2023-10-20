@@ -76,6 +76,14 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
     result = bundleInstallChecker_->ParseHapFiles(bundlePaths, checkParam, hapVerifyResults, parsedBundles_);
     CHECK_RESULT(result, "parse haps file failed %{public}d");
 
+    // check install permission
+    result = bundleInstallChecker_->CheckInstallPermission(checkParam, hapVerifyResults);
+    CHECK_RESULT(result, "check install permission failed %{public}d");
+
+    // check hsp install condition
+    result = bundleInstallChecker_->CheckHspInstallCondition(hapVerifyResults);
+    CHECK_RESULT(result, "check hsp install condition failed %{public}d");
+
     // check device type
     result = bundleInstallChecker_->CheckDeviceType(parsedBundles_);
     CHECK_RESULT(result, "check device type failed %{public}d");
@@ -340,7 +348,9 @@ ErrCode InnerSharedBundleInstaller::SavePreInstallInfo(const InstallParam &insta
     }
 
     PreInstallBundleInfo preInstallBundleInfo;
-    dataMgr->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo);
+    if (!dataMgr->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo)) {
+        preInstallBundleInfo.SetBundleName(bundleName_);
+    }
     preInstallBundleInfo.SetVersionCode(newBundleInfo_.GetBaseBundleInfo().versionCode);
     for (const auto &item : parsedBundles_) {
         preInstallBundleInfo.AddBundlePath(item.first);

@@ -84,6 +84,7 @@ const std::string CURRENT_PATH = "/data/service/el2/100/hmdfs/account/data/test_
 const size_t NUMBER_ONE = 1;
 const int32_t INVAILD_CODE = -1;
 const int32_t ZERO_CODE = 0;
+const uint32_t COMPATIBLE_VERSION = 11;
 const std::string LOG = "log";
 const int32_t EDM_UID = 3057;
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
@@ -154,7 +155,8 @@ bool BmsBundleInstallerTest::InstallSystemBundle(const std::string &filePath) co
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
-    return installer->InstallSystemBundle(filePath, installParam, Constants::AppType::SYSTEM_APP);
+    return installer->InstallSystemBundle(
+        filePath, installParam, Constants::AppType::SYSTEM_APP) == ERR_OK;
 }
 
 bool BmsBundleInstallerTest::OTAInstallSystemBundle(const std::string &filePath) const
@@ -170,7 +172,8 @@ bool BmsBundleInstallerTest::OTAInstallSystemBundle(const std::string &filePath)
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
-    return installer->OTAInstallSystemBundle(filePaths, installParam, Constants::AppType::SYSTEM_APP);
+    return installer->OTAInstallSystemBundle(
+        filePaths, installParam, Constants::AppType::SYSTEM_APP) == ERR_OK;
 }
 
 ErrCode BmsBundleInstallerTest::InstallThirdPartyBundle(const std::string &filePath) const
@@ -252,6 +255,7 @@ void BmsBundleInstallerTest::SetUp()
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USERID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
 }
@@ -627,6 +631,7 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
         EXPECT_EQ(info.minCompatibleVersionCode, 1);
         EXPECT_EQ(info.apiCompatibleVersion, 8);
         EXPECT_EQ(info.apiTargetVersion, 8);
+        EXPECT_EQ(info.gwpAsanEnabled, false);
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = SYSTEMFIEID_NAME;
         abilityInfo.package = "module01";
@@ -1546,34 +1551,6 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_0600, Function | SmallTest 
 }
 
 /**
- * @tc.number: baseBundleInstaller_0700
- * @tc.name: test VerifyUriPrefix, InnerBundleInfo id is different
- * @tc.desc: 1.Test the VerifyUriPrefix of BaseBundleInstaller
-*/
-HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_0700, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    installer.dataMgr_ = GetBundleDataMgr();
-    InnerBundleInfo innerBundleInfo;
-    bool isUpdate = false;
-    bool ret = installer.VerifyUriPrefix(
-        innerBundleInfo, Constants::ALL_USERID, isUpdate);
-    EXPECT_EQ(ret, true);
-
-    AbilityInfo info;
-    info.uri = "dataability://";
-    innerBundleInfo.baseAbilityInfos_.emplace("key", info);
-    ret = installer.VerifyUriPrefix(
-        innerBundleInfo, Constants::ALL_USERID, isUpdate);
-    EXPECT_EQ(ret, false);
-
-    info.uri = "dataability://com.ohos.test";
-    ret = installer.VerifyUriPrefix(
-        innerBundleInfo, Constants::ALL_USERID, isUpdate);
-    EXPECT_EQ(ret, false);
-}
-
-/**
  * @tc.number: baseBundleInstaller_0800
  * @tc.name: test ProcessInstallBundleByBundleName
  * @tc.desc: 1.Test the ProcessInstallBundleByBundleName of BaseBundleInstaller
@@ -2124,24 +2101,6 @@ HWTEST_F(BmsBundleInstallerTest, BundleInstaller_3300, Function | SmallTest | Le
     EXPECT_EQ(installResult, ERR_OK);
 
     UnInstallBundle(BUNDLE_MODULEJSON_NAME);
-}
-
-/**
- * @tc.number: baseBundleInstaller_3500
- * @tc.name: test ProcessBundleInstallStatus
- * @tc.desc: 1.Test the ProcessBundleInstallStatus
-*/
-HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3500, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    InnerBundleInfo innerBundleInfo;
-    AbilityInfo info;
-    int32_t uid = 0;
-    info.uri = "dataability://";
-    innerBundleInfo.userId_ = Constants::ALL_USERID;
-    innerBundleInfo.baseAbilityInfos_.emplace("key", info);
-    ErrCode res = installer.ProcessBundleInstallStatus(innerBundleInfo, uid);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_URI_DUPLICATE);
 }
 
 /**
@@ -3088,6 +3047,84 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1900, Function | SmallTest | Lev
     hapVerifyRes.emplace_back(result);
     bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
     EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: InstallChecker_2000
+ * @tc.name: test the start function of ParseHapFiles
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_2000, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::vector<std::string> bundlePaths;
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    bundlePaths.push_back(bundlePath);
+
+    InstallCheckParam checkParam;
+
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+    Security::Verify::HapVerifyResult result;
+    Security::Verify::ProvisionInfo info;
+    info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
+    info.type = Security::Verify::ProvisionType::RELEASE;
+    info.bundleInfo.appFeature = "hos_system_app";
+    info.bundleInfo.bundleName = BUNDLE_BACKUP_NAME;
+    result.SetProvisionInfo(info);
+    hapVerifyRes.emplace_back(result);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_BACKUP_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "moduleName";
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("moduleName", innerBundleInfo));
+
+    auto ret = installChecker.ParseHapFiles(bundlePaths, checkParam, hapVerifyRes, infos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstallChecker_2100
+ * @tc.name: test the start function of ParseHapFiles
+ * @tc.desc: 1. BundleInstallChecker
+*/
+HWTEST_F(BmsBundleInstallerTest, InstallChecker_2100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::vector<std::string> bundlePaths;
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    bundlePaths.push_back(bundlePath);
+
+    InstallCheckParam checkParam;
+
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+    Security::Verify::HapVerifyResult result;
+    Security::Verify::ProvisionInfo info;
+    info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
+    info.type = Security::Verify::ProvisionType::RELEASE;
+    info.bundleInfo.appFeature = "hos_normal_app";
+    info.bundleInfo.bundleName = BUNDLE_BACKUP_NAME;
+    result.SetProvisionInfo(info);
+    hapVerifyRes.emplace_back(result);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_BACKUP_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "moduleName";
+    innerBundleInfo.innerModuleInfos_.insert(
+        pair<std::string, InnerModuleInfo>("moduleName", innerModuleInfo));
+    infos.insert(pair<std::string, InnerBundleInfo>("moduleName", innerBundleInfo));
+
+    auto ret = installChecker.ParseHapFiles(bundlePaths, checkParam, hapVerifyRes, infos);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
@@ -4255,26 +4292,6 @@ HWTEST_F(BmsBundleInstallerTest, InnerProcessBundleInstall_0020, TestSize.Level1
 }
 
 /**
- * @tc.number: ProcessModuleUpdate_0010
- * @tc.name: test ProcessBundleInstallStatus
- * @tc.desc: 1.Test the ProcessBundleInstallStatus
-*/
-HWTEST_F(BmsBundleInstallerTest, ProcessModuleUpdate_0010, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    InnerBundleInfo innerBundleInfo;
-    InnerBundleInfo oldInfo;
-    AbilityInfo info;
-    bool isReplace = false;
-    bool noSkipsKill = false;
-    info.uri = "dataability://";
-    innerBundleInfo.userId_ = Constants::ALL_USERID;
-    innerBundleInfo.baseAbilityInfos_.emplace("key", info);
-    ErrCode res = installer.ProcessModuleUpdate(innerBundleInfo, oldInfo, isReplace, noSkipsKill);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_URI_DUPLICATE);
-}
-
-/**
  * @tc.number: ProcessModuleUpdate_0020
  * @tc.name: test ProcessBundleInstallStatus
  * @tc.desc: 1.Test the ProcessBundleInstallStatus
@@ -4343,6 +4360,8 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0020, Function | SmallTest 
     EXPECT_NE(res, ERR_OK);
 
     ret3 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME_TEST, InstallState::UNINSTALL_START);
+    EXPECT_TRUE(ret3);
+    ret3 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME_TEST, InstallState::UNINSTALL_SUCCESS);
     EXPECT_TRUE(ret3);
 }
 
@@ -4417,27 +4436,6 @@ HWTEST_F(BmsBundleInstallerTest, CheckApiInfo_0010, Function | SmallTest | Level
 }
 
 /**
- * @tc.number: CheckApiInfo_0020
- * @tc.name: test CheckApiInfo
- * @tc.desc: 1.Test the CheckApiInfo
-*/
-HWTEST_F(BmsBundleInstallerTest, CheckApiInfo_0020, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    installer.singletonState_ = AppExecFwk::BaseBundleInstaller::SingletonState::NON_TO_SINGLETON;
-    bool noSkipsKill = false;
-    std::unordered_map<std::string, InnerBundleInfo> info;
-    InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.baseApplicationInfo_->compileSdkType = "OpenHarmony1";
-    innerBundleInfo.baseBundleInfo_->compatibleVersion = 40000 * 1000 + 10;
-    installer.OnSingletonChange(noSkipsKill);
-    info.try_emplace("OpenHarmony2", innerBundleInfo);
-
-    bool res = installer.CheckApiInfo(info);
-    EXPECT_EQ(res, true);
-}
-
-/**
  * @tc.number: CheckApiInfo_0030
  * @tc.name: test CheckApiInfo
  * @tc.desc: 1.Test the CheckApiInfo
@@ -4450,12 +4448,12 @@ HWTEST_F(BmsBundleInstallerTest, CheckApiInfo_0030, Function | SmallTest | Level
     std::unordered_map<std::string, InnerBundleInfo> info;
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.baseApplicationInfo_->compileSdkType = "OpenHarmony1";
-    innerBundleInfo.baseBundleInfo_->compatibleVersion = 40000 * 1000 + 100;
+    innerBundleInfo.baseBundleInfo_->compatibleVersion = COMPATIBLE_VERSION;
     installer.OnSingletonChange(noSkipsKill);
     info.try_emplace("OpenHarmony2", innerBundleInfo);
 
     bool res = installer.CheckApiInfo(info);
-    EXPECT_EQ(res, false);
+    EXPECT_EQ(res, true);
 }
 
 /**
@@ -4888,5 +4886,125 @@ HWTEST_F(BmsBundleInstallerTest, GetCallingEventInfo_0010, Function | SmallTest 
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
     bundleInstaller.GetCallingEventInfo(eventInfo);
     EXPECT_EQ(eventInfo.callingBundleName, EMPTY_STRING);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_0100
+ * @tc.name: test CheckAppIdentifier
+ * @tc.desc: 1.Test the CheckAppIdentifier
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0100, Function | SmallTest | Level0)
+{
+    BundleInfo oldBundleInfo;
+    oldBundleInfo.signatureInfo.appIdentifier = "appIdentifier";
+    InnerBundleInfo oldInfo;
+    oldInfo.SetBaseBundleInfo(oldBundleInfo);
+ 
+    BundleInfo newBundleInfo;
+    newBundleInfo.signatureInfo.appIdentifier = "appIdentifier";
+    InnerBundleInfo newInfo;
+    newInfo.SetBaseBundleInfo(newBundleInfo);
+
+    BaseBundleInstaller installer;
+    bool res = installer.CheckAppIdentifier(newInfo, oldInfo);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_0200
+ * @tc.name: test CheckAppIdentifier
+ * @tc.desc: 1.Test the CheckAppIdentifier
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0200, Function | SmallTest | Level0)
+{
+    BundleInfo oldBundleInfo;
+    oldBundleInfo.signatureInfo.appIdentifier = "oldappIdentifier";
+    InnerBundleInfo oldInfo;
+    oldInfo.SetBaseBundleInfo(oldBundleInfo);
+
+    BundleInfo newBundleInfo;
+    newBundleInfo.signatureInfo.appIdentifier = "newappIdentifier";
+    InnerBundleInfo newInfo;
+    newInfo.SetBaseBundleInfo(newBundleInfo);
+
+    BaseBundleInstaller installer;
+    bool res = installer.CheckAppIdentifier(newInfo, oldInfo);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_0300
+ * @tc.name: test CheckAppIdentifier
+ * @tc.desc: 1.Test the CheckAppIdentifier
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0300, Function | SmallTest | Level0)
+{
+    BundleInfo oldBundleInfo;
+    oldBundleInfo.name = "com.example.baseApplication";
+    oldBundleInfo.versionCode = 1000000;
+    InnerBundleInfo oldInfo;
+    oldInfo.SetBaseBundleInfo(oldBundleInfo);
+    oldInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080ED");
+
+    BundleInfo newBundleInfo;
+    newBundleInfo.signatureInfo.appIdentifier = "newappIdentifier";
+    newBundleInfo.versionCode = 2000000;
+    newBundleInfo.name = "com.example.baseApplication";
+    InnerBundleInfo newInfo;
+    newInfo.SetBaseBundleInfo(newBundleInfo);
+    newInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080ED");
+
+    BaseBundleInstaller installer;
+    bool res = installer.CheckAppIdentifier(newInfo, oldInfo);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: CheckAppIdentifier_0400
+ * @tc.name: test CheckAppIdentifier
+ * @tc.desc: 1.Test the CheckAppIdentifier
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0400, Function | SmallTest | Level0)
+{
+    BundleInfo oldBundleInfo;
+    oldBundleInfo.signatureInfo.appIdentifier = "oldappIdentifier";
+    oldBundleInfo.name = "com.example.baseApplication";
+    InnerBundleInfo oldInfo;
+    oldInfo.SetBaseBundleInfo(oldBundleInfo);
+    oldInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080ED");
+
+    BundleInfo newBundleInfo;
+    newBundleInfo.name = "com.example.baseApplication";
+    InnerBundleInfo newInfo;
+    newInfo.SetBaseBundleInfo(newBundleInfo);
+    newInfo.SetProvisionId("E64B13B84E6D2167F73B46530C6E02E323DA43C9C2DA251D7C64D20E091B936F");
+
+    BaseBundleInstaller installer;
+    bool res = installer.CheckAppIdentifier(newInfo, oldInfo);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: CheckAppIdentifier_0500
+ * @tc.name: test CheckAppIdentifier
+ * @tc.desc: 1.Test the CheckAppIdentifier
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0500, Function | SmallTest | Level0)
+{
+    BundleInfo oldBundleInfo;
+    oldBundleInfo.name = "com.example.baseApplication";
+    InnerBundleInfo oldInfo;
+    oldInfo.SetBaseBundleInfo(oldBundleInfo);
+    oldInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080ED");
+
+    BundleInfo newBundleInfo;
+    newBundleInfo.name = "com.example.baseApplication";
+    InnerBundleInfo newInfo;
+    newInfo.SetBaseBundleInfo(newBundleInfo);
+    newInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080ED");
+
+    BaseBundleInstaller installer;
+    bool res = installer.CheckAppIdentifier(newInfo, oldInfo);
+    EXPECT_TRUE(res);
 }
 } // OHOS

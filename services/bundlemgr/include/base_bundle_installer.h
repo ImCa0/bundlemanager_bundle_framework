@@ -350,6 +350,12 @@ private:
         const Constants::AppType appType,
         std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
         std::unordered_map<std::string, InnerBundleInfo> &infos);
+
+    ErrCode CheckInstallCondition(std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+        std::unordered_map<std::string, InnerBundleInfo> &infos);
+
+    ErrCode CheckInstallPermission(const InstallParam &installParam,
+        std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
     /**
      * @brief To check dependency whether or not exists.
      * @param infos Indicates all innerBundleInfo for all haps need to be installed.
@@ -464,9 +470,6 @@ private:
      */
     ErrCode CreateBundleUserData(InnerBundleInfo &innerBundleInfo);
 
-    bool VerifyUriPrefix(const InnerBundleInfo &info, int32_t userId, bool isUpdate = false,
-        bool isModifyEntryName = false, std::string oldEntryName = "") const;
-
     ErrCode CheckInstallationFree(const InnerBundleInfo &innerBundleInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
 
@@ -514,6 +517,7 @@ private:
     void SaveHapPathToRecords(
         bool isPreInstallApp, const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void OnSingletonChange(bool noSkipsKill);
+    void MarkPreInstallState(const std::string &bundleName, bool isUninstalled);
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     void SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
@@ -598,6 +602,9 @@ private:
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos, bool isAppExist);
     void ExtractResourceFiles(const InnerBundleInfo &info, const std::string &targetPath) const;
     void RemoveTempSoDir(const std::string &tempSoDir);
+    bool CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo);
+    ErrCode InstallEntryMoudleFirst(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+        InnerBundleInfo &bundleInfo, const InnerBundleUserInfo &innerBundleUserInfo, const InstallParam &installParam);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
@@ -638,6 +645,11 @@ private:
     std::vector<std::string> removeGroupDirs_;
     std::vector<std::string> bundlePaths_;
     std::unordered_map<std::string, std::string> signatureFileTmpMap_;
+    std::string uninstallBundleAppId_;
+    bool isModuleUpdate_ = false;
+    // utilize for install entry firstly from multi-installation
+    bool isEntryInstalled_ = false;
+    std::string entryModuleName_ = "";
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 

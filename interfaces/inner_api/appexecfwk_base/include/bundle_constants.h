@@ -33,6 +33,7 @@ constexpr const char* FILE_UNDERLINE = "_";
 const char FILE_SEPARATOR_CHAR = '/';
 constexpr const char* CURRENT_DEVICE_ID = "PHONE-001";
 constexpr const char* HAP_COPY_PATH = "/data/service/el1/public/bms/bundle_manager_service";
+constexpr const char* BUNDLE_RESOURCE = "/data/service/el1/public/bms/bundle_resources";
 constexpr const char* CACHE_DIR = "cache";
 constexpr const char* TMP_SUFFIX = "_tmp";
 constexpr const char* ASSETS_DIR = "assets";
@@ -174,7 +175,7 @@ constexpr const char* LIB_FOLDER_NAME = "libs";
 constexpr const char* RES_FOLDER_NAME = "resources";
 
 constexpr uint8_t MAX_LABLE_LEN = 30;
-constexpr uint8_t MAX_BUNDLE_NAME = 127;
+constexpr uint8_t MAX_BUNDLE_NAME = 128;
 constexpr uint8_t MIN_BUNDLE_NAME = 7;
 constexpr uint8_t MAX_VENDOR = 255;
 constexpr uint8_t EQUAL_ZERO = 0;
@@ -207,7 +208,6 @@ const char DATA_ABILITY_URI_SEPARATOR = '/';
 constexpr const char* PARAM_URI_SEPARATOR = ":///";
 constexpr uint32_t PARAM_URI_SEPARATOR_LEN = 4;
 constexpr const char* URI_SEPARATOR = "://";
-constexpr uint32_t URI_SEPARATOR_LEN = 3;
 constexpr const char* SEPARATOR = "/";
 
 constexpr int MAX_DIMENSION_SIZE = 10;
@@ -288,9 +288,12 @@ constexpr const char* SECURITY_SIGNATURE_FILE_PATH = "security_signature_files";
 // system param
 const std::string ALLOW_ENTERPRISE_BUNDLE = "const.bms.allowenterprisebundle";
 
+// sa id
+constexpr int32_t DOWNLOAD_SERVICE_SA_ID = 3706;
 // hmdfs and sharefs config
 constexpr const char* HMDFS_CONFIG_PATH = "/config/hmdfs/";
 constexpr const char* SHAREFS_CONFIG_PATH = "/config/sharefs/";
+constexpr const char* SYSTEM_SERVICE_DIR = "/data/service/el1/public";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -833,8 +833,24 @@ public:
 
     virtual bool QueryAppGalleryBundleName(std::string &bundleName) override;
 
+    /**
+     * @brief Query extension info with type name.
+     * @param Want Indicates the information of extension info.
+     * @param extensionTypeName Indicates the type of the extension.
+     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
+     * @param userId Indicates the userId in the system.
+     * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode QueryExtensionAbilityInfosWithTypeName(const Want &want, const std::string &extensionTypeName,
+        const int32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos) override;
+
     virtual ErrCode ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
         int32_t triggerMode) override;
+
+    virtual ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName,
+        const std::string &moduleName, std::string &profile) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.
@@ -893,6 +909,10 @@ private:
 
     template<typename T>
     ErrCode InnerGetParcelInfo(MessageParcel &reply, T &parcelInfo);
+
+    ErrCode GetBigString(BundleMgrInterfaceCode code, MessageParcel &data, std::string &result);
+
+    ErrCode InnerGetBigString(MessageParcel &reply, std::string &result);
 
     ErrCode GetMediaDataFromAshMem(MessageParcel &reply, std::unique_ptr<uint8_t[]> &mediaDataPtr, size_t &len);
     static inline BrokerDelegator<BundleMgrProxy> delegator_;

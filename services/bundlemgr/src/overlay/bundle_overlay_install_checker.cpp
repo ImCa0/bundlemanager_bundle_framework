@@ -24,11 +24,49 @@ namespace {
 const std::string SHARED_TYPE = "shared";
 } // namespace
 
+ErrCode BundleOverlayInstallChecker::CheckOverlayInstallation(
+    std::unordered_map<std::string, InnerBundleInfo> &newInfos, int32_t userId, int32_t &overlayType)
+{
+    APP_LOGD("Start to check overlay installation");
+#ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
+    bool isInternalOverlayExisted = false;
+    bool isExternalOverlayExisted = false;
+    for (auto &info : newInfos) {
+        info.second.SetUserId(userId);
+        if (info.second.GetOverlayType() == NON_OVERLAY_TYPE) {
+            APP_LOGW("the hap is not overlay hap");
+            continue;
+        }
+        if (isInternalOverlayExisted && isExternalOverlayExisted) {
+            return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_EXTERNAL_OVERLAY_EXISTED_SIMULTANEOUSLY;
+        }
+        ErrCode result = ERR_OK;
+        if (info.second.GetOverlayType() == OVERLAY_INTERNAL_BUNDLE) {
+            isInternalOverlayExisted = true;
+            result = CheckInternalBundle(newInfos, info.second);
+        }
+        if (info.second.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
+            isExternalOverlayExisted = true;
+            result = CheckExternalBundle(info.second, userId);
+        }
+        if (result != ERR_OK) {
+            APP_LOGE("check overlay installation failed due to errcode %{public}d", result);
+            return result;
+        }
+    }
+    overlayType = (newInfos.begin()->second).GetOverlayType();
+    APP_LOGD("check overlay installation successfully and overlay type is %{public}d", overlayType);
+#else
+    APP_LOGD("overlay is not supported");
+#endif
+    return ERR_OK;
+}
+
 ErrCode BundleOverlayInstallChecker::CheckInternalBundle(
     const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     const InnerBundleInfo &innerBundleInfo) const
 {
-    APP_LOGD("start to check internal overlay installation");
+    APP_LOGD("start");
     // 1. check hap type
     ErrCode result = CheckHapType(innerBundleInfo);
     if (result != ERR_OK) {
@@ -71,7 +109,7 @@ ErrCode BundleOverlayInstallChecker::CheckInternalBundle(
 
 ErrCode BundleOverlayInstallChecker::CheckExternalBundle(const InnerBundleInfo &innerBundleInfo, int32_t userId) const
 {
-    APP_LOGD("start to check external overlay installation");
+    APP_LOGD("start");
     // 1. check bundle type
     ErrCode result = CheckBundleType(innerBundleInfo);
     if (result != ERR_OK) {
@@ -153,7 +191,7 @@ ErrCode BundleOverlayInstallChecker::CheckBundleType(const InnerBundleInfo &info
 
 ErrCode BundleOverlayInstallChecker::CheckTargetPriority(int32_t priority) const
 {
-    APP_LOGD("start to check overlay priority");
+    APP_LOGD("start");
     if ((priority < Constants::OVERLAY_MINIMUM_PRIORITY) || (priority > Constants::OVERLAY_MAXIMUM_PRIORITY)) {
         APP_LOGE("overlay hap has invalid module priority %{public}d", priority);
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INVALID_PRIORITY;
@@ -189,7 +227,7 @@ ErrCode BundleOverlayInstallChecker::CheckVersionCode(
 ErrCode BundleOverlayInstallChecker::CheckTargetBundle(const std::string &targetBundleName,
     const std::string &targetModuleName, const std::string &fingerprint, int32_t userId) const
 {
-    APP_LOGD("start to check target bundle");
+    APP_LOGD("start");
     if (targetBundleName.empty()) {
         APP_LOGE("invalid target bundle name");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INVALID_BUNDLE_NAME;
@@ -245,6 +283,37 @@ ErrCode BundleOverlayInstallChecker::CheckTargetModule(const std::string &bundle
             return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_MODULE_IS_OVERLAY_MODULE;
         }
     }
+    return ERR_OK;
+}
+
+ErrCode BundleOverlayInstallChecker::CheckOverlayUpdate(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo,
+    int32_t userId) const
+{
+#ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
+    if (((newInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) &&
+        (oldInfo.GetOverlayType() != OVERLAY_EXTERNAL_BUNDLE)) ||
+        ((oldInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) &&
+        (newInfo.GetOverlayType() != OVERLAY_EXTERNAL_BUNDLE))) {
+        APP_LOGE("external overlay cannot update non-external overlay application");
+        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME;
+    }
+
+    std::string newModuleName = newInfo.GetCurrentModulePackage();
+    if (!oldInfo.FindModule(newModuleName)) {
+        return ERR_OK;
+    }
+    if ((newInfo.GetOverlayType() != NON_OVERLAY_TYPE) && (!oldInfo.isOverlayModule(newModuleName))) {
+        APP_LOGE("old module is non-overlay hap and new module is overlay hap");
+        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME;
+    }
+
+    if ((newInfo.GetOverlayType() == NON_OVERLAY_TYPE) && (oldInfo.isOverlayModule(newModuleName))) {
+        APP_LOGE("old module is overlay hap and new module is non-overlay hap");
+        return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME;
+    }
+#else
+    APP_LOGD("overlay is not supported");
+#endif
     return ERR_OK;
 }
 } // AppExecFwk

@@ -63,6 +63,9 @@ enum class ExtensionAbilityType {
     HMS_ACCOUNT = 257,
     APP_ACCOUNT_AUTHORIZATION = 258,
     ADS = 259,
+    REMOTE_NOTIFICATION = 260,
+    REMOTE_LOCATION = 261,
+    VOIP = 262,
     SYSDIALOG_USERAUTH = 300,
     SYSDIALOG_COMMON = 301,
     SYSDIALOG_ATOMICSERVICEPANEL = 302,
@@ -109,6 +112,7 @@ struct ExtensionAbilityInfo : public Parcelable {
     std::string writePermission;
     std::string uri;
     ExtensionAbilityType type = ExtensionAbilityType::UNSPECIFIED;
+    std::string extensionTypeName;
     bool visible = false;
     std::vector<Metadata> metadata;
     ApplicationInfo applicationInfo;

@@ -1033,6 +1033,7 @@ protected:
                     "moduleName": ""
                 },
                 "fingerprint":"",
+                "fingerprints":[],
                 "isCompressNativeLibs": true,
                 "isLauncherApp": true,
                 "isSystemApp": true,
@@ -1106,7 +1107,8 @@ protected:
                 "targetBundleName": "",
                 "targetPriority": 0,
                 "overlayState": 0,
-                "resourcesApply":[]
+                "resourcesApply":[],
+                "GWPAsanEnabled": false
             },
             "baseBundleInfo": {
                 "abilityInfos": [
@@ -1158,7 +1160,8 @@ protected:
                 ],
                 "signatureInfo": {
                     "appId": "",
-                    "fingerprint": ""
+                    "fingerprint": "",
+                    "appIdentifier": ""
                 },
                 "seInfo": "",
                 "singleton": false,

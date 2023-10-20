@@ -42,6 +42,12 @@ struct AsyncWorkData {
     napi_ref callback = nullptr;
 };
 
+struct BaseCallbackInfo: public AsyncWorkData {
+    explicit BaseCallbackInfo(napi_env napiEnv) : AsyncWorkData(napiEnv) {}
+    int32_t err = 0;
+    std::string message;
+};
+
 struct QueryParameter {
     int flags;
     std::string userId;
@@ -49,6 +55,46 @@ struct QueryParameter {
 
 struct BundleOptions {
     int32_t userId = Constants::UNSPECIFIED_USERID;
+};
+
+struct AbilityEnableCallbackInfo : public BaseCallbackInfo {
+    explicit AbilityEnableCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    AbilityInfo abilityInfo;
+    bool isEnable = false;
+};
+
+struct ApplicationEnableCallbackInfo : public BaseCallbackInfo {
+    explicit ApplicationEnableCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    bool isEnable = false;
+};
+
+struct LaunchWantCallbackInfo : public BaseCallbackInfo {
+    explicit LaunchWantCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    OHOS::AAFwk::Want want;
+    ErrCode ret = ERR_OK;
+};
+
+struct GetBundleArchiveInfoCallbackInfo : public BaseCallbackInfo {
+    explicit GetBundleArchiveInfoCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string hapFilePath;
+    int32_t flags = 0;
+    BundleInfo bundleInfo;
+    bool ret = false;
+};
+
+struct AbilityIconCallbackInfo : public BaseCallbackInfo {
+    explicit AbilityIconCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    std::string moduleName;
+    std::string abilityName;
+    bool hasModuleName = false;
+    ErrCode ret = ERR_OK;
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+#endif
 };
 
 struct AsyncAbilityInfoCallbackInfo : public AsyncWorkData {
@@ -148,7 +194,7 @@ struct AsyncInstallCallbackInfo : public AsyncWorkData {
     std::string param;
     OHOS::AppExecFwk::InstallParam installParam;
     InstallResult installResult;
-    int32_t err = 0;
+    int32_t errCode = 0;
 };
 
 struct AsyncGetBundleInstallerCallbackInfo : public AsyncWorkData {
@@ -271,18 +317,35 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value GetBundleInfos(napi_env env, napi_callback_info info);
 napi_value GetPermissionDef(napi_env env, napi_callback_info info);
+napi_value GetBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetNameForUid(napi_env env, napi_callback_info info);
+napi_value GetPermissionDef(napi_env env, napi_callback_info info);
 napi_value GetAllFormsInfo(napi_env env, napi_callback_info info);
 napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info);
 napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info);
 napi_value GetShortcutInfos(napi_env env, napi_callback_info info);
 napi_value UnregisterPermissionsChanged(napi_env env, napi_callback_info info);
 napi_value ClearBundleCache(napi_env env, napi_callback_info info);
-napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
+napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
+napi_value GetAbilityIcon(napi_env env, napi_callback_info info);
+napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info);
+napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
+napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
+napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value GetBundleGids(napi_env env, napi_callback_info info);
 napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info);
+<<<<<<< HEAD
+=======
+napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
+napi_value Install(napi_env env, napi_callback_info info);
+napi_value Recover(napi_env env, napi_callback_info info);
+napi_value Uninstall(napi_env env, napi_callback_info info);
+napi_value BundleInstallerConstructor(napi_env env, napi_callback_info info);
+>>>>>>> fd3fb37498f50577c90dfca1cd0edfae5ce3900e
 bool UnwrapAbilityInfo(napi_env env, napi_value param, OHOS::AppExecFwk::AbilityInfo& abilityInfo);
+void CreateInstallErrorCodeObject(napi_env env, napi_value value);
 
 napi_value CreateAbilityTypeObject(napi_env env);
 napi_value CreateAbilitySubTypeObject(napi_env env);
@@ -294,8 +357,9 @@ napi_value CreateModuleRemoveFlagObject(napi_env env);
 napi_value CreateSignatureCompareResultObject(napi_env env);
 napi_value CreateShortcutExistenceObject(napi_env env);
 napi_value CreateQueryShortCutFlagObject(napi_env env);
-napi_value CreateInstallErrorCodeObject(napi_env env);
 napi_value CreateBundleFlagObject(napi_env env);
+napi_value GetAllApplicationInfo(napi_env env, napi_callback_info info);
+napi_value GetApplicationInfo(napi_env env, napi_callback_info info);
 class JsBundleMgr {
 public:
     JsBundleMgr() = default;
@@ -342,6 +406,7 @@ public:
         bool ret = false;
         bool getCache = false;
     };
+<<<<<<< HEAD
     static void Finalizer(NativeEngine *engine, void *data, void *hint);
     static NativeValue* GetAllApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
     static NativeValue* GetApplicationInfo(NativeEngine *engine, NativeCallbackInfo *info);
@@ -430,6 +495,11 @@ private:
     NativeValue* CreateFormsInfo(NativeEngine &engine, const AbilityFormInfo &form);
     NativeValue* CreateExtensionAbilities(NativeEngine &engine, const OHOS::AppExecFwk::PackageModule &module);
     NativeValue* CreateExtensionAbility(NativeEngine &engine, const ExtensionAbilities &extensionAbility);
+=======
+    std::string errMessage_;
+
+private:
+>>>>>>> fd3fb37498f50577c90dfca1cd0edfae5ce3900e
 };
 
 class JsBundleInstall {
@@ -440,18 +510,7 @@ public:
         int32_t resCode = 0;
         std::string resMessage;
     };
-    static void Finalizer(NativeEngine *engine, void *data, void *hint);
-    static NativeValue* Install(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* Recover(NativeEngine *engine, NativeCallbackInfo *info);
-    static NativeValue* Uninstall(NativeEngine *engine, NativeCallbackInfo *info);
 private:
-    NativeValue* OnInstall(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnRecover(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* OnUninstall(NativeEngine &engine, NativeCallbackInfo &info);
-    NativeValue* CreateInstallStatus(NativeEngine &engine,
-        const std::shared_ptr<BundleInstallResult> bundleInstallResult);
-    bool GetStringsValue(NativeEngine &engine, NativeValue *object, std::vector<std::string> &strList);
-    static bool GetInstallParamValue(NativeEngine &engine, NativeValue *object, InstallParam &installParam);
     static void ConvertInstallResult(std::shared_ptr<BundleInstallResult> installResult);
 };
 

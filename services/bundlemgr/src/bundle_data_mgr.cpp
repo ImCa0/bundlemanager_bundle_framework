@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cinttypes>
+#include <sstream>
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #ifdef ACCOUNT_ENABLE
@@ -54,6 +55,7 @@
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
 #include "bundle_overlay_data_manager.h"
 #endif
+#include "bundle_extractor.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -67,6 +69,11 @@ constexpr const char* FREE_INSTALL_ACTION = "ohos.want.action.hapFreeInstall";
 // data share
 constexpr const char* DATA_PROXY_URI_PREFIX = "datashareproxy://";
 constexpr int32_t DATA_PROXY_URI_PREFIX_LEN = 17;
+// profile path
+constexpr const char* INTENT_PROFILE_PATH = "resources/base/profile/insight_intent.json";
+const std::map<ProfileType, std::string> PROFILE_TYPE_MAP = {
+    { ProfileType::INTENT_PROFILE, INTENT_PROFILE_PATH },
+};
 }
 
 BundleDataMgr::BundleDataMgr()
@@ -290,13 +297,19 @@ bool BundleDataMgr::AddNewModuleInfo(
     }
     if (statusItem->second == InstallState::UPDATING_SUCCESS) {
         APP_LOGD("save bundle:%{public}s info", bundleName.c_str());
-        if (!oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree() || newInfo.HasEntry()) {
+        if (IsUpdateInnerBundleInfoSatisified(oldInfo, newInfo)) {
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
             oldInfo.UpdateRemovable(
                 newInfo.IsPreInstallApp(), newInfo.IsRemovable());
         }
+        oldInfo.SetProvisionId(newInfo.GetProvisionId());
+        if (oldInfo.GetFingerprints().empty()) {
+            oldInfo.AddFingerprint(oldInfo.GetCertificateFingerprint());
+        }
         oldInfo.SetCertificateFingerprint(newInfo.GetCertificateFingerprint());
+        oldInfo.SetAppIdentifier(newInfo.GetAppIdentifier());
+        oldInfo.AddFingerprint(newInfo.GetCertificateFingerprint());
         oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
         oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
         oldInfo.UpdateNativeLibAttrs(newInfo.GetBaseApplicationInfo());
@@ -476,14 +489,13 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         APP_LOGD("begin to update, bundleName : %{public}s, moduleName : %{public}s",
             bundleName.c_str(), newInfo.GetCurrentModulePackage().c_str());
         bool needAppDetail = oldInfo.GetBaseApplicationInfo().needAppDetail;
-        bool isOldInfoHasEntry = oldInfo.HasEntry();
         if (newInfo.GetOverlayType() == NON_OVERLAY_TYPE) {
             oldInfo.KeepOldOverlayConnection(newInfo);
         }
         oldInfo.UpdateModuleInfo(newInfo);
         // 1.exist entry, update entry.
         // 2.only exist feature, update feature.
-        if (newInfo.HasEntry() || !isOldInfoHasEntry || oldInfo.GetEntryInstallationFree()) {
+        if (IsUpdateInnerBundleInfoSatisified(oldInfo, newInfo)) {
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo());
             oldInfo.UpdateRemovable(
@@ -491,7 +503,13 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             oldInfo.SetAppType(newInfo.GetAppType());
             oldInfo.SetAppFeature(newInfo.GetAppFeature());
         }
+        if (oldInfo.GetFingerprints().empty()) {
+            oldInfo.AddFingerprint(oldInfo.GetCertificateFingerprint());
+        }
         oldInfo.SetCertificateFingerprint(newInfo.GetCertificateFingerprint());
+        oldInfo.SetProvisionId(newInfo.GetProvisionId());
+        oldInfo.AddFingerprint(newInfo.GetCertificateFingerprint());
+        oldInfo.SetAppIdentifier(newInfo.GetAppIdentifier());
         oldInfo.SetAppPrivilegeLevel(newInfo.GetAppPrivilegeLevel());
         oldInfo.SetAllowedAcls(newInfo.GetAllowedAcls());
         oldInfo.UpdateAppDetailAbilityAttrs();
@@ -1288,6 +1306,7 @@ void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
     appDetailAbility.labelId = applicationInfo.labelId;
     if (!info.GetIsNewVersion()) {
         appDetailAbility.labelId = 0;
+        appDetailAbility.label = info.GetBundleName();
     }
     appDetailAbility.iconId = applicationInfo.iconId;
     if ((appDetailAbility.iconId == 0) || !info.GetIsNewVersion()) {
@@ -1303,6 +1322,11 @@ void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
     }
     // not show in the mission list
     appDetailAbility.removeMissionAfterTerminate = true;
+    // set hapPath, for label resource
+    auto hapModuleInfo = info.FindHapModuleInfo(appDetailAbility.package);
+    if (hapModuleInfo) {
+        appDetailAbility.hapPath = hapModuleInfo->hapPath;
+    }
 
     std::string keyName;
     keyName.append(appDetailAbility.bundleName).append(".")
@@ -2077,7 +2101,7 @@ bool BundleDataMgr::GetBundleNameForUid(const int uid, std::string &bundleName) 
 
 ErrCode BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &innerBundleInfo) const
 {
-    if (uid < baseAppUid_) {
+    if (uid < Constants::BASE_APP_UID) {
         APP_LOGD("the uid(%{public}d) is not an application.", uid);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -4157,22 +4181,6 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
     return false;
 }
 
-void BundleDataMgr::GetAllUriPrefix(std::vector<std::string> &uriPrefixList, int32_t userId,
-    const std::string &excludeModule) const
-{
-    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-    APP_LOGD("begin to GetAllUriPrefix, userId : %{public}d, excludeModule : %{public}s",
-        userId, excludeModule.c_str());
-    if (bundleInfos_.empty()) {
-        APP_LOGW("bundleInfos_ is empty");
-        return;
-    }
-    for (const auto &item : bundleInfos_) {
-        item.second.GetUriPrefixList(uriPrefixList, userId, excludeModule);
-        item.second.GetUriPrefixList(uriPrefixList, Constants::DEFAULT_USERID, excludeModule);
-    }
-}
-
 std::string BundleDataMgr::GetStringById(const std::string &bundleName, const std::string &moduleName,
     uint32_t resId, int32_t userId, const std::string &localeInfo)
 {
@@ -5199,6 +5207,78 @@ bool BundleDataMgr::QueryAppGalleryAbilityName(std::string &bundleName, std::str
     return true;
 }
 
+ErrCode BundleDataMgr::GetJsonProfile(ProfileType profileType, const std::string &bundleName,
+    const std::string &moduleName, std::string &profile, int32_t userId) const
+{
+    APP_LOGD("profileType: %{public}d, bundleName: %{public}s, moduleName: %{public}s",
+        profileType, bundleName.c_str(), moduleName.c_str());
+    auto mapItem = PROFILE_TYPE_MAP.find(profileType);
+    if (mapItem == PROFILE_TYPE_MAP.end()) {
+        APP_LOGE("profileType: %{public}d is invalid", profileType);
+        return ERR_BUNDLE_MANAGER_PROFILE_NOT_EXIST;
+    }
+    std::string profilePath = mapItem->second;
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    const auto &item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("bundleName: %{public}s is not found", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    const InnerBundleInfo &bundleInfo = item->second;
+    bool isEnabled = false;
+    int32_t responseUserId = bundleInfo.GetResponseUserId(userId);
+    ErrCode res = bundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled);
+    if (res != ERR_OK) {
+        APP_LOGE("check application enabled failed, bundleName: %{public}s", bundleName.c_str());
+        return res;
+    }
+    if (!isEnabled) {
+        APP_LOGE("bundleName: %{public}s is disabled", bundleInfo.GetBundleName().c_str());
+        return ERR_BUNDLE_MANAGER_APPLICATION_DISABLED;
+    }
+    std::string moduleNameTmp = moduleName;
+    if (moduleName.empty()) {
+        APP_LOGW("moduleName is empty, try to get profile from entry module");
+        std::map<std::string, InnerModuleInfo> moduleInfos = bundleInfo.GetInnerModuleInfos();
+        for (const auto &item : moduleInfos) {
+            if (item.second.isEntry) {
+                moduleNameTmp = item.first;
+                APP_LOGW("try to get profile from entry module: %{public}s", moduleNameTmp.c_str());
+                break;
+            }
+        }
+    }
+    auto moduleInfo = bundleInfo.GetInnerModuleInfoByModuleName(moduleNameTmp);
+    if (!moduleInfo) {
+        APP_LOGE("moduleName: %{public}s is not found", moduleNameTmp.c_str());
+        return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
+    }
+    std::string hapPath = moduleInfo->hapPath;
+    return GetJsonProfileByExtractor(hapPath, profilePath, profile);
+}
+
+ErrCode BundleDataMgr::GetJsonProfileByExtractor(const std::string &hapPath, const std::string &profilePath,
+    std::string &profile) const
+{
+    APP_LOGD("GetJsonProfileByExtractor called");
+    BundleExtractor bundleExtractor(hapPath);
+    if (!bundleExtractor.Init()) {
+        APP_LOGE("bundle extractor init failed");
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    if (!bundleExtractor.HasEntry(profilePath)) {
+        APP_LOGE("profile not exist");
+        return ERR_BUNDLE_MANAGER_PROFILE_NOT_EXIST;
+    }
+    std::stringstream profileStream;
+    if (!bundleExtractor.ExtractByName(profilePath, profileStream)) {
+        APP_LOGE("extract profile failed");
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    profile = profileStream.str();
+    return ERR_OK;
+}
+
 bool BundleDataMgr::QueryDataGroupInfos(const std::string &bundleName, int32_t userId,
     std::vector<DataGroupInfo> &infos) const
 {
@@ -5270,7 +5350,7 @@ bool BundleDataMgr::GetGroupDir(const std::string &dataGroupId, std::string &dir
     }
     dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId)
         + Constants::DATA_GROUP_PATH + uuid;
-    APP_LOGD("groupDir: %{public}s", dir.c_str());
+    APP_LOGD("groupDir: %{private}s", dir.c_str());
     return true;
 }
 
@@ -5353,200 +5433,21 @@ bool BundleDataMgr::IsShareDataGroupId(const std::string &dataGroupId, int32_t u
         if (iter == dataGroupInfos.end()) {
             continue;
         }
-        for (auto dataGroupInfo : iter->second) {
-            if (dataGroupInfo.userId == userId && ++count > 1) {
-                APP_LOGW("dataGroupId: %{public}s is shared", dataGroupId.c_str());
-                return true;
-            }
+
+        auto dataGroupIter = std::find_if(std::begin(iter->second), std::end(iter->second),
+            [userId](const DataGroupInfo &dataGroupInfo) {
+            return dataGroupInfo.userId == userId;
+        });
+        if (dataGroupIter == std::end(iter->second)) {
+            continue;
+        }
+        count++;
+        if (count > 1) {
+            APP_LOGW("dataGroupId: %{public}s is shared", dataGroupId.c_str());
+            return true;
         }
     }
     return false;
-}
-
-ErrCode BundleDataMgr::QueryLauncherAbilityFromBmsExtension(const Want &want, int32_t userId,
-    std::vector<AbilityInfo> &abilityInfos) const
-{
-    APP_LOGD("start to query launcher abilities from bms extension");
-    if (userId != Constants::ALL_USERID) {
-        int32_t requestUserId = GetUserId(userId);
-        if (requestUserId == Constants::INVALID_USERID) {
-            return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
-        }
-    }
-
-    {
-        std::string bundleName = want.GetElement().GetBundleName();
-        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-        if (!bundleName.empty() && bundleInfos_.find(bundleName) != bundleInfos_.end()) {
-            APP_LOGD("bundle %{public}s has been existed and does not need to find in bms extension",
-                bundleName.c_str());
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-        }
-    }
-
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    ErrCode res = bmsExtensionDataMgr.QueryAbilityInfos(want, userId, abilityInfos);
-    if (res != ERR_OK) {
-        APP_LOGD("query ability infos failed due to error code %{public}d", res);
-        return res;
-    }
-    for_each(abilityInfos.begin(), abilityInfos.end(), [this](auto &info) {
-        // if labelId and label of abilityInfo is 0 or empty, replacing them by utilizing the corresponding
-        // elements of applicationInfo
-        ModifyLauncherAbilityInfoFromBmsExtension(info);
-    });
-    return ERR_OK;
-}
-
-ErrCode BundleDataMgr::QueryAbilityInfosFromBmsExtension(const Want &want, int32_t flags, int32_t userId,
-    std::vector<AbilityInfo> &abilityInfos, bool isNewVersion) const
-{
-    APP_LOGD("start to query abilityInfos from bms extension");
-    if (userId != Constants::ALL_USERID) {
-        int32_t requestUserId = GetUserId(userId);
-        if (requestUserId == Constants::INVALID_USERID) {
-            return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
-        }
-    }
-
-    {
-        std::string bundleName = want.GetElement().GetBundleName();
-        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-        if (!bundleName.empty() && bundleInfos_.find(bundleName) != bundleInfos_.end()) {
-            APP_LOGD("bundle %{public}s has been existed and does not need to find in bms extension",
-                bundleName.c_str());
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-        }
-    }
-
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    ErrCode res = bmsExtensionDataMgr.QueryAbilityInfosWithFlag(want, flags, userId, abilityInfos, isNewVersion);
-    if (res != ERR_OK) {
-        APP_LOGD("query ability infos failed due to error code %{public}d", res);
-        return res;
-    }
-    if (abilityInfos.empty()) {
-        APP_LOGD("no ability info can be found from bms extension");
-        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
-    }
-    return ERR_OK;
-}
-
-ErrCode BundleDataMgr::QueryAbilityInfoFromBmsExtension(const Want &want, int32_t flags, int32_t userId,
-    AbilityInfo &abilityInfo, bool isNewVersion) const
-{
-    APP_LOGD("start to query abilityInfo from bms extension");
-    std::vector<AbilityInfo> abilityInfos;
-    ErrCode res = QueryAbilityInfosFromBmsExtension(want, flags, userId, abilityInfos, isNewVersion);
-    if (res != ERR_OK) {
-        APP_LOGD("query ability info failed due to error code %{public}d", res);
-        return res;
-    }
-    if (abilityInfos.empty()) {
-        APP_LOGD("no ability info can be found from bms extension");
-        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
-    }
-
-    abilityInfo = abilityInfos[0];
-    return ERR_OK;
-}
-
-ErrCode BundleDataMgr::GetBundleInfosFromBmsExtension(
-    int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId, bool isNewVersion) const
-{
-    APP_LOGD("start to query bundle infos from bms extension");
-    if (userId != Constants::ALL_USERID) {
-        int32_t requestUserId = GetUserId(userId);
-        if (requestUserId == Constants::INVALID_USERID) {
-            return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
-        }
-    }
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    ErrCode res = bmsExtensionDataMgr.GetBundleInfos(flags, bundleInfos, userId, isNewVersion);
-    if (res != ERR_OK) {
-        APP_LOGD("query bundle infos failed due to error code %{public}d", res);
-        return res;
-    }
-
-    return ERR_OK;
-}
-
-ErrCode BundleDataMgr::GetBundleInfoFromBmsExtension(const std::string &bundleName, int32_t flags,
-    BundleInfo &bundleInfo, int32_t userId, bool isNewVersion) const
-{
-    APP_LOGD("start to query bundle info from bms extension");
-    if (userId != Constants::ALL_USERID) {
-        int32_t requestUserId = GetUserId(userId);
-        if (requestUserId == Constants::INVALID_USERID) {
-            return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
-        }
-    }
-
-    {
-        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-        if (bundleInfos_.find(bundleName) != bundleInfos_.end()) {
-            APP_LOGD("bundle %{public}s has been existed and does not need to find in bms extension",
-                bundleName.c_str());
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-        }
-    }
-
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    ErrCode res = bmsExtensionDataMgr.GetBundleInfo(bundleName, flags, userId, bundleInfo, isNewVersion);
-    if (res != ERR_OK) {
-        APP_LOGD("query bundle info failed due to error code %{public}d", res);
-        return res;
-    }
-
-    return ERR_OK;
-}
-
-ErrCode BundleDataMgr::ImplicitQueryAbilityInfosFromBmsExtension(
-    const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, bool isNewVersion) const
-{
-    APP_LOGD("start to implicitly query ability info from bms extension");
-    if (userId != Constants::ALL_USERID) {
-        int32_t requestUserId = GetUserId(userId);
-        if (requestUserId == Constants::INVALID_USERID) {
-            return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
-        }
-    }
-
-    ElementName element = want.GetElement();
-    std::string bundleName = element.GetBundleName();
-    std::string abilityName = element.GetAbilityName();
-    // does not support explicit query
-    if (!bundleName.empty() && !abilityName.empty()) {
-        APP_LOGW("implicitly query failed due to bundleName:%{public}s, abilityName:%{public}s not empty",
-            bundleName.c_str(), abilityName.c_str());
-        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
-    }
-    ErrCode res = QueryAbilityInfosFromBmsExtension(want, flags, userId, abilityInfos, isNewVersion);
-    if (res != ERR_OK) {
-        APP_LOGE("query ability info failed due to error code %{public}d", res);
-        return res;
-    }
-    if (abilityInfos.empty()) {
-        APP_LOGE("no ability info can be found from bms extension");
-        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
-    }
-
-    return ERR_OK;
-}
-
-void BundleDataMgr::ModifyLauncherAbilityInfoFromBmsExtension(AbilityInfo &abilityInfo) const
-{
-    if (abilityInfo.labelId == 0) {
-        abilityInfo.labelId = abilityInfo.applicationInfo.labelId;
-    }
-
-    if (abilityInfo.label.empty()) {
-        abilityInfo.label = abilityInfo.applicationInfo.label;
-    }
-
-    if (abilityInfo.iconId == 0) {
-        abilityInfo.iconId = abilityInfo.applicationInfo.iconId;
-    }
 }
 
 ErrCode BundleDataMgr::FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo,
@@ -5717,5 +5618,27 @@ void BundleDataMgr::RemoveOverlayInfoAndConnection(const InnerBundleInfo &innerB
     }
 }
 #endif
+
+bool BundleDataMgr::GetFingerprints(const std::string &bundleName, std::vector<std::string> &fingerPrints) const
+{
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty.");
+        return false;
+    }
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto innerBundleInfo = bundleInfos_.find(bundleName);
+    if (innerBundleInfo == bundleInfos_.end()) {
+        APP_LOGE("can not find bundle %{public}s.", bundleName.c_str());
+        return false;
+    }
+    fingerPrints = innerBundleInfo->second.GetFingerprints();
+    return true;
+}
+
+bool BundleDataMgr::IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &oldInfo,
+    const InnerBundleInfo &newInfo) const
+{
+    return !oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree() || newInfo.HasEntry();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

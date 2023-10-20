@@ -2521,122 +2521,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0500, Function | MediumTest | 
 }
 
 /**
- * @tc.number: GetBundleNameForUid_0100
- * @tc.name: test query bundlenames
- * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
- *           2.install the hap
- *           3.query bundlename by uid
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleNameForUid_0100, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleNameForUid_0100" << std::endl;
-    bool result = false;
-    for (int i = 1; i <= stLevel_.BMSLevel; i++) {
-        std::vector<std::string> resvec;
-        std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-        std::string appName = BASE_BUNDLE_NAME + "1";
-        Install(hapFilePath, InstallFlag::NORMAL, resvec);
-
-        CommonTool commonTool;
-        std::string installResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installResult, "Success") << "install fail!";
-        sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        ASSERT_NE(bundleMgrProxy, nullptr);
-
-        BundleInfo bundleInfo;
-        bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
-        int uid = bundleInfo.uid;
-
-        std::string bundleName;
-        bool getInfoResult = bundleMgrProxy->GetBundleNameForUid(uid, bundleName);
-        EXPECT_TRUE(getInfoResult);
-        EXPECT_EQ(bundleName, appName);
-        resvec.clear();
-        Uninstall(appName, resvec);
-        std::string uninstallResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-
-        if (!getInfoResult) {
-            APP_LOGI("GetBundleNameForUid_0100 failed - cycle count: %{public}d", i);
-            break;
-        }
-        result = true;
-    }
-
-    if (result && stLevel_.BMSLevel > 1) {
-        APP_LOGI("GetBundleNameForUid_0100 success - cycle count: %{public}d", stLevel_.BMSLevel);
-    }
-    EXPECT_TRUE(result);
-    std::cout << "END GetBundleNameForUid_0100" << std::endl;
-}
-
-/**
- * @tc.number: GetBundleNameForUid_0200
- * @tc.name: test query bundlenames
- * @tc.desc: 1.query bundlename by uid
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleNameForUid_0200, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleNameForUid_0200" << std::endl;
-    CommonTool commonTool;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    BundleInfo bundleInfo;
-    bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
-    int uid = bundleInfo.uid;
-
-    std::string bundleName;
-    bool getInfoResult = bundleMgrProxy->GetBundleNameForUid(uid, bundleName);
-    EXPECT_TRUE(getInfoResult);
-    EXPECT_EQ(bundleName, appName);
-
-    resvec.clear();
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetBundleNameForUid_0200" << std::endl;
-}
-
-/**
- * @tc.number: GetBundleNameForUid_0300
- * @tc.name: test query bundlenames
- * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
- *           2.install the hap
- *           3.query bundlenames by wrong uid
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleNameForUid_0300, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleNameForUid_0300" << std::endl;
-    bool result = false;
-    for (int i = 1; i <= stLevel_.BMSLevel; i++) {
-        sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-        ASSERT_NE(bundleMgrProxy, nullptr);
-
-        int uid = Constants::INVALID_UID;
-        std::string bundleName;
-        bool getInfoResult = bundleMgrProxy->GetBundleNameForUid(uid, bundleName);
-        EXPECT_FALSE(getInfoResult);
-
-        if (getInfoResult) {
-            APP_LOGI("GetBundleNameForUid_0300 failed - cycle count: %{public}d", i);
-            break;
-        }
-        result = true;
-    }
-
-    if (result && stLevel_.BMSLevel > 1) {
-        APP_LOGI("GetBundleNameForUid_0300 success - cycle count: %{public}d", stLevel_.BMSLevel);
-    }
-    EXPECT_TRUE(result);
-    std::cout << "END GetBundleNameForUid_0300" << std::endl;
-}
-
-/**
  * @tc.number: GetAppType_0100
  * @tc.name: test GetAppType interface
  * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
@@ -7212,7 +7096,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetShortcutInfoV9_0100, Function | MediumTest | L
     bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
     int uid = bundleInfo.uid;
     std::string callingBundleName;
-    bundleMgrProxy->GetBundleNameForUid(uid, callingBundleName);
+    bundleMgrProxy->GetNameForUid(uid, callingBundleName);
     testRet = bundleMgrProxy->GetShortcutInfoV9(callingBundleName, shortcutInfos);
     EXPECT_EQ(testRet, ERR_OK);
 
@@ -8147,6 +8031,100 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAppGalleryBundleName_0100, Function | SmallT
     #else
     EXPECT_FALSE(ret);
     #endif
+}
+
+/**
+ * @tc.number: ResetAOTCompileStatus_0100
+ * @tc.name: ResetAOTCompileStatus testcase
+ * @tc.desc: 1.bundleName and moduleName exist, call ResetAOTCompileStatus
+ *           2.return ERR_OK
+ */
+HWTEST_F(ActsBmsKitSystemTest, ResetAOTCompileStatus_0100, Function | SmallTest | Level1)
+{
+    APP_LOGI("ResetAOTCompileStatus_0100 begin");
+    // install
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    Install(bundleFilePath, InstallFlag::NORMAL, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string bundleName = "com.example.ohosproject.hmservice";
+    std::string moduleName = "entry_phone";
+    int32_t triggerMode = 0;
+
+    int32_t originUid = geteuid();
+    int32_t uid = bundleMgrProxy->GetUidByBundleName(bundleName, USERID);
+    APP_LOGI("uid : %{public}d", uid);
+    seteuid(uid);
+    // success testcase
+    ErrCode ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, moduleName, triggerMode);
+    EXPECT_EQ(ret, ERR_OK);
+    // moduleName not exist testcase
+    moduleName = "notExistModuleName";
+    ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, moduleName, triggerMode);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
+    seteuid(originUid);
+    // uninstall
+    resvec.clear();
+    Uninstall(bundleName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    APP_LOGI("ResetAOTCompileStatus_0100 end");
+}
+
+/**
+ * @tc.number: ResetAOTCompileStatus_0200
+ * @tc.name: failed testcase, invalid param
+ * @tc.desc: 1.call ResetAOTCompileStatus
+ *           2.return ERR_BUNDLE_MANAGER_INVALID_PARAMETER
+ */
+HWTEST_F(ActsBmsKitSystemTest, ResetAOTCompileStatus_0200, Function | SmallTest | Level1)
+{
+    APP_LOGI("ResetAOTCompileStatus_0200 begin");
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    int32_t triggerMode = 0;
+
+    ErrCode ret = bundleMgrProxy->ResetAOTCompileStatus(Constants::EMPTY_STRING, moduleName, triggerMode);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+    ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, Constants::EMPTY_STRING, triggerMode);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+    APP_LOGI("ResetAOTCompileStatus_0200 end");
+}
+
+/**
+ * @tc.number: ResetAOTCompileStatus_0300
+ * @tc.name: failed testcase, invalid calling uid
+ * @tc.desc: 1.call ResetAOTCompileStatus
+ *           2.return ERR_BUNDLE_MANAGER_PERMISSION_DENIED
+ */
+HWTEST_F(ActsBmsKitSystemTest, ResetAOTCompileStatus_0300, Function | SmallTest | Level1)
+{
+    APP_LOGI("ResetAOTCompileStatus_0300 begin");
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    int32_t triggerMode = 0;
+    ErrCode ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, moduleName, triggerMode);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+
+    int32_t originUid = geteuid();
+    int32_t invalidUid = 1234567;
+    seteuid(invalidUid);
+
+    ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, moduleName, triggerMode);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+    seteuid(originUid);
+    APP_LOGI("ResetAOTCompileStatus_0300 end");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

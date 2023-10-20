@@ -79,6 +79,7 @@ struct ExtensionFormProfileInfo {
     std::vector<Metadata> metadata {};
     bool dataProxyEnabled = false;
     bool isDynamic = true;
+    bool transparencyEnabled = false;
 };
 
 struct ExtensionFormProfileInfoVec {
@@ -274,6 +275,14 @@ void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfo &exten
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ExtensionFormProfileReader::TRANSPARENCY_ENABLED,
+        extensionFormProfileInfo.transparencyEnabled,
+        JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfoVec &infos)
@@ -381,6 +390,7 @@ bool TransformToExtensionFormInfo(const ExtensionFormProfileInfo &form, Extensio
 
     info.dataProxyEnabled = form.dataProxyEnabled;
     info.isDynamic = form.isDynamic;
+    info.transparencyEnabled = form.transparencyEnabled;
     return true;
 }
 

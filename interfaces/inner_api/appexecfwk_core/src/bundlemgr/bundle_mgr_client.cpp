@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -40,15 +40,6 @@ ErrCode BundleMgrClient::GetNameForUid(const int uid, std::string &name)
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetNameForUid(uid, name);
-}
-
-bool BundleMgrClient::GetBundleNameForUid(const int uid, std::string &bundleName)
-{
-    if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
-        return false;
-    }
-    return impl_->GetBundleNameForUid(uid, bundleName);
 }
 
 bool BundleMgrClient::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo,

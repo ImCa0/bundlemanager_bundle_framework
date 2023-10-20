@@ -220,6 +220,7 @@ struct App {
     std::string bundleType = Profile::BUNDLE_TYPE_APP;
     std::string compileSdkVersion;
     std::string compileSdkType = Profile::COMPILE_SDK_TYPE_OPEN_HARMONY;
+    bool gwpAsanEnabled = false;
 };
 
 struct Module {
@@ -1143,6 +1144,14 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APP_GWP_ASAN_ENABLED,
+        app.gwpAsanEnabled,
+        JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1794,6 +1803,7 @@ bool ToApplicationInfo(
     }
     applicationInfo.compileSdkVersion = app.compileSdkVersion;
     applicationInfo.compileSdkType = app.compileSdkType;
+    applicationInfo.gwpAsanEnabled = app.gwpAsanEnabled;
     return true;
 }
 
@@ -1939,6 +1949,7 @@ bool ToExtensionInfo(
 {
     APP_LOGD("transform ModuleJson to ExtensionAbilityInfo");
     extensionInfo.type = ConvertToExtensionAbilityType(extension.type);
+    extensionInfo.extensionTypeName = extension.type;
     extensionInfo.name = extension.name;
     extensionInfo.srcEntrance = extension.srcEntrance;
     extensionInfo.icon = extension.icon;
@@ -1963,7 +1974,7 @@ bool ToExtensionInfo(
         extensionInfo.type != ExtensionAbilityType::DATASHARE) {
         extensionInfo.process = extensionInfo.bundleName;
         extensionInfo.process.append(":");
-        extensionInfo.process.append(ConvertToExtensionTypeName(extensionInfo.type));
+        extensionInfo.process.append(extensionInfo.extensionTypeName);
     }
 
     extensionInfo.compileMode = ConvertCompileMode(moduleJson.module.compileMode);
