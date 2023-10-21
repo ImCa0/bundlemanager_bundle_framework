@@ -54,6 +54,7 @@ static void ConvertBundleResourceInfo(
         NAPI_AUTO_LENGTH, &nLabel));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleResourceInfo, LABEL, nLabel));
 
+    APP_LOGW("wtt %{public}s", bundleResourceInfo.icon.c_str());
     napi_value nIcon;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, bundleResourceInfo.icon.c_str(),
@@ -94,6 +95,7 @@ static void ConvertLauncherAbilityResourceInfo(
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objLauncherAbilityResourceInfo,
         LABEL, nLabel));
 
+    APP_LOGW("wtt %{public}s", bundleResourceInfo.icon.c_str());
     napi_value nIcon;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, launcherAbilityResourceInfo.icon.c_str(),
