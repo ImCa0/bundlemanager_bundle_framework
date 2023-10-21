@@ -43,6 +43,7 @@ static void ConvertBundleResourceInfo(
     const BundleResourceInfo &bundleResourceInfo,
     napi_value objBundleResourceInfo)
 {
+    APP_LOGI("wtt ConvertBundleResourceInfo start");
     napi_value nBundleName;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, bundleResourceInfo.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
@@ -66,6 +67,7 @@ static void ConvertBundleResourceInfo(
         return;
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleResourceInfo, ICON, nIcon));
+    APP_LOGI("wtt ConvertBundleResourceInfo end");
 }
 
 static void ConvertLauncherAbilityResourceInfo(
