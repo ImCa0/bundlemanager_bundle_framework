@@ -95,7 +95,7 @@ static void ConvertLauncherAbilityResourceInfo(
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objLauncherAbilityResourceInfo,
         LABEL, nLabel));
 
-    APP_LOGW("wtt %{public}s", bundleResourceInfo.icon.c_str());
+    APP_LOGW("wtt %{public}s", launcherAbilityResourceInfo.icon.c_str());
     napi_value nIcon;
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, launcherAbilityResourceInfo.icon.c_str(),
