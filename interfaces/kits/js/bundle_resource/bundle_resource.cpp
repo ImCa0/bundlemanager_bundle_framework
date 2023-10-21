@@ -56,9 +56,15 @@ static void ConvertBundleResourceInfo(
 
     APP_LOGW("wtt %{public}s", bundleResourceInfo.icon.c_str());
     napi_value nIcon;
-    NAPI_CALL_RETURN_VOID(
+    /*NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, bundleResourceInfo.icon.c_str(),
-        NAPI_AUTO_LENGTH, &nIcon));
+        NAPI_AUTO_LENGTH, &nIcon));*/
+    auto ret = napi_create_string_utf8(env, bundleResourceInfo.icon.c_str(),
+        NAPI_AUTO_LENGTH, &nIcon);
+    if (ret != napi_ok) {
+        APP_LOGW("wtt crate icon failed, errCode: %{public}d", ret);
+        return;
+    }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleResourceInfo, ICON, nIcon));
 }
 
