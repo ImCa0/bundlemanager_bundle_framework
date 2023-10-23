@@ -14,6 +14,7 @@
 import("//build/test.gni")
 import("../../../../../appexecfwk.gni")
 import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
+import("../../../../../services/bundlemgr/test/tdd_appexecfwk_bundlemgr.gni")
 
 config("private_config") {
   include_dirs = [ "${services_path}/bundlemgr/test/mock/include" ]
@@ -31,7 +32,7 @@ ohos_unittest("BmsAbilityManagerHelperTest") {
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 

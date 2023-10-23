@@ -13,6 +13,7 @@
 import("//build/test.gni")
 import("../../../../../appexecfwk.gni")
 import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
+import("../../../../../services/bundlemgr/test/tdd_appexecfwk_bundlemgr.gni")
 
 module_output_path = "bundle_framework/bundlemgrservice"
 
@@ -38,7 +39,7 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
   ]
 
   defines = []
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
   if (bundle_framework_overlay_install) {
@@ -174,9 +175,9 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
     "${core_path}/src/overlay/overlay_manager_proxy.cpp",
   ]
 
-  sources += bundle_mgr_source
+  sources += tdd_bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -293,7 +294,7 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
   ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -401,7 +402,7 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
   ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -511,7 +512,7 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
   ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
