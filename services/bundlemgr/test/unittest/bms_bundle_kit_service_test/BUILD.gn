@@ -14,6 +14,7 @@
 import("//build/test.gni")
 import("../../../../../appexecfwk.gni")
 import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
+import("../../../../../services/bundlemgr/test/tdd_appexecfwk_bundlemgr.gni")
 
 module_output_path = "bundle_framework/bundlemgrservice"
 
@@ -39,7 +40,7 @@ ohos_unittest("BmsBundleDataMgrTest") {
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -175,7 +176,7 @@ ohos_unittest("BmsBundleKitServiceTest") {
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -310,7 +311,7 @@ ohos_unittest("BmsBundleGetWindowPropertiesTest") {
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 

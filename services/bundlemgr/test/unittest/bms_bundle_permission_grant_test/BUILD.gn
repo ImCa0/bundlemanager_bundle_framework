@@ -13,6 +13,7 @@
 import("//build/test.gni")
 import("../../../../../appexecfwk.gni")
 import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
+import("../../../../../services/bundlemgr/test/tdd_appexecfwk_bundlemgr.gni")
 
 module_output_path = "bundle_framework/bundlemgrservice"
 
@@ -42,7 +43,7 @@ ohos_unittest("BmsBundlePermissionDefListTest") {
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -187,7 +188,7 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -329,7 +330,7 @@ ohos_unittest("BmsBundlePermissionFalseTest") {
     "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -483,7 +484,7 @@ ohos_unittest("BmsBundlePermissionStartFullTest") {
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -626,7 +627,7 @@ ohos_unittest("BmsBundlePermissionSyetemAppFalseTest") {
     "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -772,7 +773,7 @@ ohos_unittest("BmsBundlePermissionTokenTest") {
     "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 
@@ -914,7 +915,7 @@ ohos_unittest("BmsBundlePermissionGetRequestTest") {
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
   ]
 
-  sources += bundle_install_sources
+  sources += tdd_bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
 

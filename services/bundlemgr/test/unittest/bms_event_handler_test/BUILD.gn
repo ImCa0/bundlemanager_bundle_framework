@@ -14,6 +14,7 @@
 import("//build/test.gni")
 import("../../../../../appexecfwk.gni")
 import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
+import("../../../../../services/bundlemgr/test/tdd_appexecfwk_bundlemgr.gni")
 
 module_output_path = "bundle_framework/bundlemgrservice"
 
@@ -23,7 +24,7 @@ ohos_unittest("BmsEventHandlerTest") {
   include_dirs = [ "//third_party/jsoncpp/include" ]
 
   sources = bundle_install_sources
-  sources += bundle_mgr_source
+  sources += tdd_bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_bundle_installer.cpp" ]
   sources += [ "bms_event_handler_test.cpp" ]
   sources += [ "mock_system_bundle_installer.cpp" ]
@@ -119,7 +120,7 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
   include_dirs = [ "//third_party/jsoncpp/include" ]
 
   sources = bundle_install_sources
-  sources += bundle_mgr_source
+  sources += tdd_bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/system_bundle_installer.cpp" ]
   sources += [ "bms_event_handler_unlocked_test.cpp" ]
   sources += [ "mock_system_bundle_installer.cpp" ]
