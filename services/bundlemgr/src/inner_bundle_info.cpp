@@ -136,6 +136,7 @@ const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
 const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const std::string DATA_GROUP_INFOS = "dataGroupInfos";
+const std::string MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 const int32_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
@@ -589,7 +590,8 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
         {Profile::LABEL, definePermission.label},
         {Profile::LABEL_ID, definePermission.labelId},
         {Profile::DESCRIPTION, definePermission.description},
-        {Profile::DESCRIPTION_ID, definePermission.descriptionId}
+        {Profile::DESCRIPTION_ID, definePermission.descriptionId},
+        {Profile::DEFINEPERMISSION_AVAILABLE_TYPE, definePermission.availableType}
     };
 }
 
@@ -663,6 +665,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
         {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
         {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
+        {MODULE_FILE_CONTEXT_MENU, info.fileContextMenu}
     };
 }
 
@@ -1197,6 +1200,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_FILE_CONTEXT_MENU,
+        info.fileContextMenu,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerModuleInfo from database error, error code : %{public}d", parseResult);
     }
@@ -1459,6 +1470,14 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
         Profile::DESCRIPTION_ID,
         definePermission.descriptionId,
         JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_AVAILABLE_TYPE,
+        definePermission.availableType,
+        JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1860,6 +1879,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.compressNativeLibs = it->second.compressNativeLibs;
     hapInfo.nativeLibraryFileNames = it->second.nativeLibraryFileNames;
     hapInfo.aotCompileStatus = it->second.aotCompileStatus;
+    hapInfo.fileContextMenu = it->second.fileContextMenu;
     return hapInfo;
 }
 
@@ -2022,7 +2042,8 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     }
 }
 
-void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo)
+void InnerBundleInfo::UpdateBaseApplicationInfo(
+    const ApplicationInfo &applicationInfo, bool isEntry)
 {
     baseApplicationInfo_->name = applicationInfo.name;
     baseApplicationInfo_->bundleName = applicationInfo.bundleName;
@@ -2055,7 +2076,6 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     }
 
     baseApplicationInfo_->apiReleaseType = applicationInfo.apiReleaseType;
-    baseApplicationInfo_->debug = applicationInfo.debug;
     baseApplicationInfo_->deviceId = applicationInfo.deviceId;
     baseApplicationInfo_->distributedNotificationEnabled = applicationInfo.distributedNotificationEnabled;
     baseApplicationInfo_->entityType = applicationInfo.entityType;
@@ -2073,6 +2093,11 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     baseApplicationInfo_->targetBundleName = applicationInfo.targetBundleName;
     baseApplicationInfo_->targetPriority = applicationInfo.targetPriority;
 #endif
+    if (isEntry) {
+        baseApplicationInfo_->debug = applicationInfo.debug;
+    } else if (!HasEntry() && applicationInfo.debug) {
+        baseApplicationInfo_->debug = applicationInfo.debug;
+    }
 }
 
 void InnerBundleInfo::UpdateAppDetailAbilityAttrs()

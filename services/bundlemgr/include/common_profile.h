@@ -412,6 +412,7 @@ constexpr const char* ABILITY_MIN_WINDOW_HEIGHT = "minWindowHeight";
 constexpr const char* ABILITY_EXCLUDE_FROM_MISSIONS = "excludeFromMissions";
 constexpr const char* ABILITY_UNCLEARABLE_MISSION = "unclearableMission";
 constexpr const char* ABILITY_RECOVERABLE = "recoverable";
+constexpr const char* ABILITY_SPECIFIED_PROCESS = "specifiedProcess";
 // extension ability
 constexpr const char* EXTENSION_ABILITY_NAME = "name";
 constexpr const char* EXTENSION_ABILITY_TYPE = "type";
@@ -433,6 +434,9 @@ constexpr const char* DEFINEPERMISSION_PROVISION_ENABLE = "provisionEnable";
 constexpr const char* DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE = "distributedSceneEnable";
 constexpr const char* DEFINEPERMISSION_GRANT_MODE_SYSTEM_GRANT = "system_grant";
 constexpr const char* DEFINEPERMISSION_AVAILABLE_LEVEL_DEFAULT_VALUE = "normal";
+constexpr const char* DEFINEPERMISSION_AVAILABLE_TYPE = "availableType";
+constexpr const char* DEFINEPERMISSION_AVAILABLE_TYPE_DEFAULT_VALUE = "normal";
+constexpr const char* DEFINEPERMISSION_AVAILABLE_TYPE_MDM = "MDM";
 // apl
 constexpr const char* AVAILABLELEVEL_NORMAL = "normal";
 constexpr const char* AVAILABLELEVEL_SYSTEM_BASIC = "system_basic";
@@ -474,6 +478,9 @@ constexpr const char* BUNDLE_TYPE_SHARED = "shared";
 constexpr const char* COMPILE_SDK_VERSION = "compileSdkVersion";
 constexpr const char* COMPILE_SDK_TYPE = "compileSdkType";
 constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+
+// moduleMenu
+constexpr const char* MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS
