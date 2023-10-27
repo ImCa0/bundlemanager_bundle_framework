@@ -64,6 +64,7 @@ declare_args() {
   dlp_permission_enable = true
   code_signature_enable = true
   ecologic_rule_mgr_enabled = true
+  code_encryption_enable = true
 
   if (defined(global_parts_info) &&
       !defined(global_parts_info.ability_ability_runtime)) {
