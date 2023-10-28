@@ -1,0 +1,14 @@
+{
+  "module": {
+    "deliveryWithInstall": true,
+    "dependencies": [],
+    "deviceTypes": [
+      "tablet",
+      "default"
+    ],
+    "installationFree": false,
+    "name": "hsp_C",
+    "pages": "$profile:main_pages",
+    "type": "shared",
+  }
+}
