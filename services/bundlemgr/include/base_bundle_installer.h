@@ -532,17 +532,6 @@ private:
     ErrCode CheckNativeSoWithOldInfo(
         const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     ErrCode NotifyBundleStatus(const NotifyBundleEvents &installRes);
-    void ProcessHqfInfo(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
-    ErrCode ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath,
-        const std::string &cpuAbi) const;
-    ErrCode ProcessDeployedHqfInfo(const std::string &nativeLibraryPath,
-        const std::string &cpuAbi, const InnerBundleInfo &newInfo, const AppQuickFix &appQuickFix) const;
-    ErrCode ProcessDeployingHqfInfo(
-        const std::string &nativeLibraryPath, const std::string &cpuAbi, const InnerBundleInfo &newInfo) const;
-    ErrCode UpdateLibAttrs(const InnerBundleInfo &newInfo,
-        const std::string &cpuAbi, const std::string &nativeLibraryPath, AppqfInfo &appQfInfo) const;
-    bool CheckHapLibsWithPatchLibs(
-        const std::string &nativeLibraryPath, const std::string &hqfLibraryPath) const;
     ErrCode ExtractArkNativeFile(InnerBundleInfo &info, const std::string &modulePath);
     ErrCode DeleteOldArkNativeFile(const InnerBundleInfo &oldInfo);
     int32_t GetConfirmUserId(
