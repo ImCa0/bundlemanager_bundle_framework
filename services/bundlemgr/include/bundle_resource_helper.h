@@ -18,6 +18,8 @@
 
 #include <string>
 
+#include "inner_bundle_info.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 class BundleResourceHelper {
@@ -30,6 +32,21 @@ public:
 
     // Register subscriber to monitor userId changes
     static void RegisterCommonEventSubscriber();
+
+    static void AddResourceInfo(const InnerBundleInfo &innerBundleInfo,
+        const int32_t userId, std::string hapPath = "");
+
+    static void AddResourceInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos,
+        const int32_t userId);
+
+    static void AddResourceInfoByBundleName(const std::string &bundleName,
+        const int32_t userId);
+
+    static void DeleteResourceInfo(const std::string &key);
+
+    static void DeleteAllResourceInfo();
+
+    static void AddAllResourceInfo(const int32_t userId);
 };
 } // AppExecFwk
 } // OHOS
