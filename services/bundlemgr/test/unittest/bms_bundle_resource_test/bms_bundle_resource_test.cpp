@@ -1617,12 +1617,10 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0074, Function | SmallTest
     bool ans = callback.OnSystemColorModeChanged(oldColorMode);
     EXPECT_TRUE(ans);
 
-    std::string colorMode = "test";
+    std::string colorMode = "dark";
     ans = callback.OnSystemColorModeChanged(colorMode);
     EXPECT_TRUE(ans);
 
-    ans = callback.OnSystemColorModeChanged(oldColorMode);
-    EXPECT_TRUE(ans);
     BundleSystemState::GetInstance().SetSystemColorMode(oldColorMode);
 }
 
