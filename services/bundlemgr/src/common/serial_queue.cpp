@@ -73,4 +73,4 @@ void SerialQueue::CancelDelayTask(const std::string &taskName)
     APP_LOGD("CancelDelayTask success");
 }
 }  // namespace AppExecFwk
-}  // namespace OHOS
+}  // namespace OHOS
