@@ -55,6 +55,7 @@ enum class InstalldInterfaceCode : uint32_t {
     VERIFY_CODE_SIGNATURE,
     MOVE_FILES,
     EXTRACT_DRIVER_SO_FILE,
+    EXTRACT_CODED_SO_FILE,
 };
 
 } // namespace AppExecFwk

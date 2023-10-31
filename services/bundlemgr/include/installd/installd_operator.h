@@ -29,6 +29,13 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+struct app_crypto_arg {
+    unsigned long long arg1_len;
+    unsigned long long arg2_len;
+    unsigned char *arg1;
+    unsigned char *arg2;
+};
+
 class InstalldOperator {
 public:
     /**
@@ -204,6 +211,20 @@ public:
     static bool CopyDriverSoFiles(const BundleExtractor &extractor, const std::string &originalDir,
         const std::string &destinedDir);
 
+#if defined(CODE_ENCRYPTION_ENABLE)
+    static ErrCode ExtractSoFilesToTmpHapPath(const std::string &hapPath, const std::string &cpuAbi,
+        const std::string &tmpSoPath, int32_t uid);
+
+    static ErrCode ExtractSoFilesToTmpSoPath(const std::string &hapPath, const std::string &realSoFilesPath,
+        const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid);
+
+    static ErrCode DecryptSoFile(const std::string &hapPath, const std::string &tmpHapPath, int32_t uid);
+
+    static ErrCode RemoveEncryptedKey(int32_t uid, const std::vector<std::string> &soList);
+
+    static int32_t CallIoctl(int32_t fd, int32_t flag, int32_t uid);
+#endif
+
 private:
     static bool OpenHandle(void **handle);
 
@@ -216,6 +237,12 @@ private:
         const std::string &newSoPath, std::vector<std::string> &oldSoFileNames,
         std::vector<std::string> &diffFileNames);
     static bool ExtractResourceFiles(const ExtractParam &extractParam, const BundleExtractor &extractor);
+
+    static ErrCode ExtractSoFilesToTmpHapPath(const std::string &hapPath, const std::string &cpuAbi,
+        const std::string &tmpSoPath);
+
+    static ErrCode ExtractSoFilesToTmpSoPath(const std::string &hapPath, const std::string &realSoFilesPath,
+        const std::string &cpuAbi, const std::string &tmpSoPath);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

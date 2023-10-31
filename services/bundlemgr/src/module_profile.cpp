@@ -252,7 +252,7 @@ struct Module {
     std::vector<ProxyData> proxyData;
     std::string buildHash;
     std::string isolationMode;
-    bool compressNativeLibs = true;
+    bool compressNativeiLbs = true;
     std::string fileContextMenu;
 };
 

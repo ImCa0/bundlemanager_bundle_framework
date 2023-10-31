@@ -312,6 +312,16 @@ ErrCode InstalldClient::ExtractDriverSoFiles(const std::string &srcPath,
     return CallService(&IInstalld::ExtractDriverSoFiles, srcPath, dirMap);
 }
 
+ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+    const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
+{
+    if (hapPath.empty() || tmpSoPath.empty() || cpuAbi.empty()) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::ExtractEncryptedSoFiles, hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid);
+}
+
 bool InstalldClient::StartInstalldService()
 {
     return GetInstalldProxy();
