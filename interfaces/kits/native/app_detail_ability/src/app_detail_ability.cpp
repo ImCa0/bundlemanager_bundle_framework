@@ -25,20 +25,35 @@ namespace AppExecFwk {
 namespace {
 constexpr const char* SETTINGS_ACTION = "action.settings.app.info";
 constexpr const char* SETTINGS_PARAM_BUNDLE_NAME = "settingsParamBundleName";
+constexpr const char* SETTINGS_BUNDLE_NAME = "com.huawei.hmos.settings";
+constexpr const char* SETTINGS_ABILITY_NAME = "com.huawei.hmos.settings.MianAbility";
+constexpr const char* SETTINGS_APP_INFO_URI = "application_info_entry";
+constexpr const char* SETTINGS_PARAM_PUSH = "pushParams";
 }
 
 void AppDetailAbility::OnStart(const Want &want, sptr<AAFwk::SessionInfo> sessionInfo)
 {
     std::string bundleName = want.GetBundle();
     APP_LOGD("AppDetailAbility::OnStart, bundleName: %{public}s", bundleName.c_str());
-    Want newWant;
     sessionInfo_ = sessionInfo;
-    newWant.SetAction(SETTINGS_ACTION);
-    newWant.SetParam(SETTINGS_PARAM_BUNDLE_NAME, bundleName);
+    Want newWant;
+    ElementName elementName("", SETTINGS_BUNDLE_NAME, SETTINGS_ABILITY_NAME);
+    newWant.SetElement(elementName);
+    newWant.SetUri(SETTINGS_APP_INFO_URI);
+    newWant.SetParam(SETTINGS_PARAM_PUSH, bundleName);
+
     ErrCode errCode = AbilityManagerClient::GetInstance()->StartAbility(newWant);
     if (errCode != ERR_OK) {
-        APP_LOGE("AppDetailAbility bundleName: %{public}s start ability failed, errCode: %{public}d",
+        APP_LOGW("AppDetailAbility bundleName: %{public}s start ability failed, errCode: %{public}d",
             want.GetBundle().c_str(), errCode);
+        Want actionWant;
+        actionWant.SetAction(SETTINGS_ACTION);
+        actionWant.SetParam(SETTINGS_PARAM_BUNDLE_NAME, bundleName);
+        errCode = AbilityManagerClient::GetInstance()->StartAbility(actionWant);
+        if (errCode != ERR_OK) {
+            APP_LOGW("AppDetailAbility bundleName: %{public}s start ability failed, errCode: %{public}d",
+                want.GetBundle().c_str(), errCode);
+        }
     }
     errCode = TerminateAbility();
     if (errCode != ERR_OK) {
