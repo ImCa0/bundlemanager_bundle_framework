@@ -33,7 +33,6 @@ group("bms_target") {
 
 group("test_target") {
   testonly = true
-
   deps = [
     "common/test:unittest",
     "interfaces/kits/js/zip/test:unittest",
