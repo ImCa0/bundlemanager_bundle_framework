@@ -615,8 +615,18 @@ ErrCode InstalldHostImpl::CopyFile(const std::string &oldPath, const std::string
     }
 
 #if defined(CODE_SIGNATURE_ENABLE)
-    Security::CodeSign::EntryMap entryMap = {{ Constants::CODE_SIGNATURE_HAP, newPath }};
-    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFilePath);
+    // Security::CodeSign::EntryMap entryMap;
+    // ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(newPath, entryMap, Security::CodeSign::FILE_SELF);
+    // if (ret != ERR_OK) {
+    //     APP_LOGE("hap or hsp code signature failed due to %{public}d", ret);
+    //     return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+    // }
+    std::ifstream file("/data/appid.txt");
+    std::string appid;
+    getline(file, appid);
+    APP_LOGE("get appid:%{public}s from /appid.txt", appid.c_str());
+    Security::CodeSign::EntryMap entryMap;
+    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForAppWithOwnerId(appid, newPath, entryMap, Security::CodeSign::FILE_SELF);
     if (ret != ERR_OK) {
         APP_LOGE("hap or hsp code signature failed due to %{public}d", ret);
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
