@@ -2558,6 +2558,11 @@ void CreateBundleFlagObject(napi_env env, napi_value value)
         GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU), &nGetBundleInfoWithMenu));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_INFO_WITH_MENU",
         nGetBundleInfoWithMenu));
+    napi_value nGetBundleInfoWithMenuOnly;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(
+        GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU_ONLY), &nGetBundleInfoWithMenuOnly));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_INFO_ONLY_MENU",
+        nGetBundleInfoWithMenuOnly));
 }
 
 static ErrCode InnerGetBundleInfo(const std::string &bundleName, int32_t flags,

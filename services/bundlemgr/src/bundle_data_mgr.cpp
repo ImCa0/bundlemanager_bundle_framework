@@ -1768,6 +1768,11 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
 
 ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, bool clearData) const
 {
+    bool getMenuFlag = ((static_cast<uint32_t>(flags) & GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU)
+        == GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
+    bool getMenuOnlyFlag = ((static_cast<uint32_t>(flags) & GetBundleInfoFlag::GET_BUNDLE_INFO_ONLY_MENU)
+        == GetBundleInfoFlag::GET_BUNDLE_INFO_ONLY_MENU);
+
     if (clearData) {
         if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
             != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
@@ -1780,6 +1785,19 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
                 hapModuleInfo.fileContextMenu = Constants::EMPTY_STRING;
             });
             return ERR_OK;
+        }
+        if (getMenuOnlyFlag) {
+            std::vector<HapModuleInfo>& hapModuleInfos = bundleInfo.hapModuleInfos;
+            hapModuleInfos.erase(std::remove_if(
+                hapModuleInfos.begin(), hapModuleInfos.end(), [](const auto& hapModuleInfo) {
+                    return hapModuleInfo.fileContextMenu.empty();
+                }), hapModuleInfos.end());
+            if (hapModuleInfos.empty()) {
+                APP_LOGW("getBundleInfo with menu flag, but no module has menu");
+                BundleInfo emptyInfo;
+                bundleInfo = emptyInfo;
+                return ERR_BUNDLE_MANAGER_QUERY_MENU_FAILED;
+            }
         }
     }
     for (auto &hapModuleInfo : bundleInfo.hapModuleInfos) {

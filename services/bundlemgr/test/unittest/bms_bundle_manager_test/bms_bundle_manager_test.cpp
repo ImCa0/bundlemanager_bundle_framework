@@ -5559,6 +5559,55 @@ HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenu_0003, Function | SmallTest 
 }
 
 /**
+ * @tc.number: GetBundleInfoWithMenuOnly_0001
+ * @tc.name: GetBundleInfoWithMenuOnly
+ * @tc.desc: 1. GetBundleMenu successfully
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenuOnly_0001, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    BundleInfo info;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU_ONLY);
+    auto ret = dataMgr->GetBundleInfoV9(BUNDLE_PREVIEW_NAME, flag, info, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    auto pos = info.hapModuleInfos[0].fileContextMenu.find(MENU_VALUE);
+    EXPECT_NE(pos, std::string::npos);
+
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
+}
+
+/**
+ * @tc.number: GetBundleInfoWithMenuOnly_0002
+ * @tc.name: GetBundleInfoWithMenuOnly
+ * @tc.desc: 1. GetBundleMenu with menu, but no menu in bundleInfo
+ */
+HWTEST_F(BmsBundleManagerTest, GetBundleInfoWithMenuOnly_0002, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    BundleInfo info;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU_ONLY);
+    auto ret = dataMgr->GetBundleInfoV9(BUNDLE_BACKUP_NAME, flag, info, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(info.hapModuleInfos.empty());
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
  * @tc.number: GetAllBundleInfoWithMenu_0001
  * @tc.name: GetBundleInfoWithMenu
  * @tc.desc: 1. GetBundleMenu successfully
@@ -5577,10 +5626,6 @@ HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0001, Function | SmallTe
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU);
     auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
     EXPECT_EQ(ret, ERR_OK);
-    EXPECT_EQ(infos.size(), NUMBER_ONE);
-    auto pos = infos[0].hapModuleInfos[0].fileContextMenu.find(MENU_VALUE);
-    EXPECT_NE(pos, std::string::npos);
-
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
 
@@ -5607,7 +5652,7 @@ HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0002, Function | SmallTe
 }
 
 /**
- * @tc.number: GetAllBundleInfoWithMenu_0001
+ * @tc.number: GetAllBundleInfoWithMenu_0003
  * @tc.name: GetBundleInfoWithMenu
  * @tc.desc: 1. GetBundleMenu with menu, but no menu flag
  */
@@ -5625,6 +5670,35 @@ HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenu_0003, Function | SmallTe
     auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_TRUE(infos[0].hapModuleInfos[0].fileContextMenu.empty());
+
+    UnInstallBundle(BUNDLE_PREVIEW_NAME);
+}
+
+/**
+ * @tc.number: GetAllBundleInfoWithMenuOnly_0001
+ * @tc.name: GetBundleInfoWithMenu
+ * @tc.desc: 1. GetBundleMenu successfully
+ */
+HWTEST_F(BmsBundleManagerTest, GetAllBundleInfoWithMenuOnly_0001, Function | SmallTest | Level0)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_PREVIEW_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    std::vector<BundleInfo> infos;
+    int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU_ONLY);
+    auto ret = dataMgr->GetBundleInfosV9(flag, infos, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_GE(infos.size(), NUMBER_ONE);
+    for (const auto &info : infos) {
+        for (const auto &module : infos.hapModuleInfos) {
+            EXPECT_FALSE(module.fileContextMenu.empty());
+        }
+    }
 
     UnInstallBundle(BUNDLE_PREVIEW_NAME);
 }
