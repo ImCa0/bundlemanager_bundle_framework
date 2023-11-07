@@ -96,6 +96,8 @@ const int32_t DESCRIPTION_ID = 16777217;
 const int32_t USER_ID = 100;
 const int32_t INVALID_USER_ID = 200;
 const int32_t WAIT_TIME = 5; // init mocked bms
+const char* DATA = "data";
+size_t DATA_SIZE = 4;
 }  // namespace
 
 class BmsBundleDefaultAppTest : public testing::Test {
@@ -1501,5 +1503,85 @@ HWTEST_F(BmsBundleDefaultAppTest, SetDefaultApplication_0100, Function | SmallTe
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
     auto res = impl.SetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_VIDEO_MP4, want);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: OnRemoteRequestTest_0100
+ * @tc.name: test true function of OnRemoteRequest
+ * @tc.desc: Obtain DefaultAppHost
+*/
+HWTEST_F(BmsBundleDefaultAppTest, OnRemoteRequestTest_0100, Function | SmallTest | Level0)
+{
+    uint32_t code = static_cast<uint32_t>(DefaultAppInterfaceCode::IS_DEFAULT_APPLICATION);
+    MessageParcel datas;
+    std::u16string descriptor = DefaultAppHost::GetDescriptor();
+    datas.WriteInterfaceToken(descriptor);
+    datas.WriteBuffer(DATA, DATA_SIZE);
+    datas.RewindRead(0);
+    MessageParcel reply;
+    MessageOption option;
+    DefaultAppHost host;
+    int res = host.OnRemoteRequest(code, datas, reply, option);
+    EXPECT_EQ(res, 0);
+}
+
+/**
+ * @tc.number: OnRemoteRequestTest_0200
+ * @tc.name: test true function of OnRemoteRequest
+ * @tc.desc: Obtain DefaultAppHost
+*/
+HWTEST_F(BmsBundleDefaultAppTest, OnRemoteRequestTest_0200, Function | SmallTest | Level0)
+{
+    uint32_t code = static_cast<uint32_t>(DefaultAppInterfaceCode::GET_DEFAULT_APPLICATION);
+    MessageParcel datas;
+    std::u16string descriptor = DefaultAppHost::GetDescriptor();
+    datas.WriteInterfaceToken(descriptor);
+    datas.WriteBuffer(DATA, DATA_SIZE);
+    datas.RewindRead(0);
+    MessageParcel reply;
+    MessageOption option;
+    DefaultAppHost host;
+    int res = host.OnRemoteRequest(code, datas, reply, option);
+    EXPECT_EQ(res, 0);
+}
+
+/**
+ * @tc.number: OnRemoteRequestTest_0300
+ * @tc.name: test true function of OnRemoteRequest
+ * @tc.desc: Obtain DefaultAppHost
+*/
+HWTEST_F(BmsBundleDefaultAppTest, OnRemoteRequestTest_0300, Function | SmallTest | Level0)
+{
+    uint32_t code = static_cast<uint32_t>(DefaultAppInterfaceCode::SET_DEFAULT_APPLICATION);
+    MessageParcel datas;
+    std::u16string descriptor = DefaultAppHost::GetDescriptor();
+    datas.WriteInterfaceToken(descriptor);
+    datas.WriteBuffer(DATA, DATA_SIZE);
+    datas.RewindRead(0);
+    MessageParcel reply;
+    MessageOption option;
+    DefaultAppHost host;
+    int res = host.OnRemoteRequest(code, datas, reply, option);
+    EXPECT_EQ(res, 0);
+}
+
+/**
+ * @tc.number: OnRemoteRequestTest_0400
+ * @tc.name: test true function of OnRemoteRequest
+ * @tc.desc: Obtain DefaultAppHost
+*/
+HWTEST_F(BmsBundleDefaultAppTest, OnRemoteRequestTest_0400, Function | SmallTest | Level0)
+{
+    uint32_t code = static_cast<uint32_t>(DefaultAppInterfaceCode::RESET_DEFAULT_APPLICATION);
+    MessageParcel datas;
+    std::u16string descriptor = DefaultAppHost::GetDescriptor();
+    datas.WriteInterfaceToken(descriptor);
+    datas.WriteBuffer(DATA, DATA_SIZE);
+    datas.RewindRead(0);
+    MessageParcel reply;
+    MessageOption option;
+    DefaultAppHost host;
+    int res = host.OnRemoteRequest(code, datas, reply, option);
+    EXPECT_EQ(res, 0);
 }
 } // OHOS
