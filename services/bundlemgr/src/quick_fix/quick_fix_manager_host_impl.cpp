@@ -34,7 +34,7 @@ QuickFixManagerHostImpl::~QuickFixManagerHostImpl()
 }
 
 ErrCode QuickFixManagerHostImpl::DeployQuickFix(const std::vector<std::string> &bundleFilePaths,
-    const sptr<IQuickFixStatusCallback> &statusCallback)
+    const sptr<IQuickFixStatusCallback> &statusCallback, bool isDebug)
 {
     APP_LOGI("QuickFixManagerHostImpl::DeployQuickFix start");
     if (bundleFilePaths.empty() || (statusCallback == nullptr)) {

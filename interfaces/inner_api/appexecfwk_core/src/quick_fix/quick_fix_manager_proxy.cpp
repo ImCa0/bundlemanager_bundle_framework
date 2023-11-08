@@ -43,7 +43,7 @@ QuickFixManagerProxy::~QuickFixManagerProxy()
 }
 
 ErrCode QuickFixManagerProxy::DeployQuickFix(const std::vector<std::string> &bundleFilePaths,
-    const sptr<IQuickFixStatusCallback> &statusCallback)
+    const sptr<IQuickFixStatusCallback> &statusCallback, bool isDebug)
 {
     APP_LOGI("begin to call DeployQuickFix.");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -66,7 +66,15 @@ ErrCode QuickFixManagerProxy::DeployQuickFix(const std::vector<std::string> &bun
         APP_LOGE("write parcel failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-
+    if(!data.WriteBool(isDebug)) {
+        APP_LOGE("write isdebug failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if(isDebug == true) {
+        APP_LOGI("isDebug is true");
+    } else {
+        APP_LOGI("isDebug is false");
+    }
     MessageParcel reply;
     if (!SendRequest(QuickFixManagerInterfaceCode::DEPLOY_QUICK_FIX, data, reply)) {
         APP_LOGE("SendRequest failed.");
