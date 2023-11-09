@@ -259,13 +259,13 @@ void DefaultAppMgr::HandleUninstallBundle(int32_t userId, const std::string& bun
         APP_LOGW("GetDefaultApplicationInfos failed");
         return;
     }
-    std::map<std::string, Element> newInfos;
     // if type exist in default_app.json, use it
+    std::map<std::string, Element> newInfos;
     for (const auto& item : currentInfos) {
         if (item.second.bundleName == bundleName) {
             Element element;
             if (defaultAppDb_->GetDefaultApplicationInfo(INITIAL_USER_ID, item.first, element)) {
-                APP_LOGD("set default application to preset");
+                APP_LOGD("set default application to preset, type : %{public}s", item.first.c_str());
                 newInfos.emplace(item.first, element);
             } else {
                 APP_LOGD("erase uninstalled default application, type : %{public}s", item.first.c_str());
