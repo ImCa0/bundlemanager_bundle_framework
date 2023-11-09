@@ -1509,6 +1509,61 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0027, Function | Smal
 }
 
 /**
+ * @tc.number: BundleConnectAbilityMgr_0028
+ * @tc.name: CheckIsModuleNeedUpdate
+ * @tc.desc: Check moduleName in want is empty
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0028, Function | SmallTest | Level0)
+{
+    auto connectAbilityMgr = GetBundleConnectAbilityMgr();
+    InnerBundleInfo innerBundleInfo;
+    Want want;
+    ElementName name;
+    sptr<IRemoteObject> callBack = nullptr;
+    bool ret = connectAbilityMgr->CheckIsModuleNeedUpdate(innerBundleInfo, want, OTHER_USERID, callBack);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: BundleConnectAbilityMgr_0029
+ * @tc.name: CheckIsModuleNeedUpdate
+ * @tc.desc: Check Is Module Need Update, ModuleName is not empty
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0029, Function | SmallTest | Level0)
+{
+    auto connectAbilityMgr = GetBundleConnectAbilityMgr();
+    InnerBundleInfo innerBundleInfo;
+    ElementName name;
+    name.SetAbilityName(ABILITY_NAME_TEST);
+    name.SetBundleName(BUNDLE_NAME);
+    name.SetModuleName(MODULE_NAME_TEST);
+    Want want;
+    want.SetElement(name);
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    sptr<IRemoteObject> callBack = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    bool res = connectAbilityMgr->CheckIsModuleNeedUpdate(innerBundleInfo, want, USERID, callBack);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: BundleConnectAbilityMgr_0030
+ * Function: BundleConnectAbilityMgr
+ * @tc.name: test CheckDependencies
+ * @tc.desc: test CheckDependencies success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0030, Function | SmallTest | Level0)
+{
+    auto connectAbilityMgr = GetBundleConnectAbilityMgr();
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = MODULE_NAME_TEST;
+    innerBundleInfo.InsertInnerModuleInfo(MODULE_NAME_TEST, innerModuleInfo);
+    bool ret = connectAbilityMgr->CheckDependencies(MODULE_NAME_TEST, innerBundleInfo);
+    EXPECT_EQ(ret, true);
+}
+
+/**
  * @tc.number: OnAbilityConnectDone_0001
  * Function: OnAbilityConnectDone
  * @tc.name: test OnAbilityConnectDone
