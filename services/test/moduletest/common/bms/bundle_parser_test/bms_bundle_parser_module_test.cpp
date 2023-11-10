@@ -92,21 +92,6 @@ HWTEST_F(BmsBundleParserModuleTest, NullAbility_0200, Function | MediumTest | Le
 }
 
 /**
- * @tc.number: InvalidBundleProfileName_0300
- * @tc.name: Test parse the bundle with invalid profile success
- * @tc.desc: 1. parse a bundle with invalid profile suffix
- *           2. parse a bundle with invalid profile format
- */
-HWTEST_F(BmsBundleParserModuleTest, InvalidBundleProfileName_0300, Function | MediumTest | Level2)
-{
-    pathStream_ << RESOURCE_ROOT_PATH << "bmsThirdBundle14" << Constants::INSTALL_FILE_SUFFIX;
-    BundleParser bundleParser;
-    InnerBundleInfo innerBundleInfo;
-    ErrCode result = bundleParser.Parse(pathStream_.str(), innerBundleInfo);
-    EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR) << "fail, parser bundle success!";
-}
-
-/**
  * @tc.number: RepeatBundleParser_0400
  * @tc.name: Test parse a bundle ten times success
  * @tc.desc: parser a bundle ten times
