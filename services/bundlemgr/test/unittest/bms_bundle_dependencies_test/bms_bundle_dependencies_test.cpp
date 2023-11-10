@@ -39,9 +39,9 @@ namespace {
 const std::string BUNDLE_NAME = "com.example.dependenciestest";
 const std::string HAP_FILE_PATH = "/data/test/resource/bms/dependencies/";
 const std::string HAP_NAME_ENTRY = "dependencies_entry.hap";
-const std::string HAP_NAME_ENTRY_A = "dependencies_entry_A.hap";
-const std::string HAP_NAME_ENTRY_B = "dependencies_entry_B.hap";
-const std::string HAP_NAME_ENTRY_C = "dependencies_entry_C.hap";
+const std::string HAP_NAME_ENTRY_A = "dependencies_entry_A-entry_A-entry-default-signed.hap";
+const std::string HAP_NAME_ENTRY_B = "dependencies_entry_B-entry_B-entry-default-signed.hap";
+const std::string HAP_NAME_ENTRY_C = "dependencies_entry_C-entry_C-entry-default-signed.hap";
 const std::string MODULE_NAME_ENTRY = "entry";
 const std::string MODULE_NAME_ENTRY_A = "entry_A";
 const std::string MODULE_NAME_ENTRY_B = "entry_B";

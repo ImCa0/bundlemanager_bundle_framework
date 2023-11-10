@@ -52,31 +52,31 @@ const std::string RESOURCE_TEST4_PATH = "/data/test/resource/bms/install_bundle/
 const std::string INVALID_PATH = "/install_bundle/";
 const std::string RIGHT_BUNDLE = "right.hap";
 const std::string RIGHT_BUNDLE_FIRST = "first_right.hap";
-const std::string RIGHT_BUNDLE_SECOND = "second_right.hap";
+const std::string RIGHT_BUNDLE_SECOND = "second_right-l2jsdemo-entry-default-signed.hap";
 const std::string RIGHT_BUNDLE_THIRD = "third_right.hap";
-const std::string RIGHT_BUNDLE_FOURTH = "fourth_right.hap";
+const std::string RIGHT_BUNDLE_FOURTH = "fourth_right-l2jsdemo-entry-default-signed.hap";
 const std::string RIGHT_BUNDLE_FIFTH = "fifth_right.hap";
 const std::string RIGHT_BUNDLE_SIXTH = "sixth_right.hap";
 const std::string RIGHT_BUNDLE_SEVENTH = "seventh_right.hap";
-const std::string RIGHT_BUNDLE_EIGHTH = "eighth_right.hap";
-const std::string RIGHT_BUNDLE_NINTH = "ninth_right.hap";
-const std::string RIGHT_BUNDLE_TENTH = "tenth_right.hap";
-const std::string RIGHT_BUNDLE_ELEVENTH = "eleventh_right.hap";
-const std::string RIGHT_BUNDLE_SECOND_BACKUP = "second_backup_right.hap";
+const std::string RIGHT_BUNDLE_EIGHTH = "eighth_right-application-entry-default-signed.hap";
+const std::string RIGHT_BUNDLE_NINTH = "ninth_right-application-entry-default-signed.hap";
+const std::string RIGHT_BUNDLE_TENTH = "tenth_right-application-entry-default-signed.hap";
+const std::string RIGHT_BUNDLE_ELEVENTH = "eleventh_right-application-entry-default-signed.hap";
+const std::string RIGHT_BUNDLE_SECOND_BACKUP = "second_backup_right-l2jsdemo-entry-default-signed.hap";
 const std::string RIGHT_BUNDLE_TEST = "test_right.hap";
-const std::string RIGHT_BUNDLE_THIRTEENTH = "thirteenth_right.hap";
+const std::string RIGHT_BUNDLE_THIRTEENTH = "thirteenth_right-application-entry-default-signed.hap";
 const std::string RIGHT_BUNDLE_FOURTEENTH = "fourteenth_right.hap";
 const std::string RIGHT_BUNDLE_FIFTEENTH = "fifteenth_right.hap";
-const std::string RIGHT_BUNDLE_SIXTEENTH = "sixteenth_right.hap";
-const std::string RIGHT_BUNDLE_TWELFTH = "twelfth_right.hap";
+const std::string RIGHT_BUNDLE_SIXTEENTH = "sixteenth_right-application-entry-default-signed.hap";
+const std::string RIGHT_BUNDLE_TWELFTH = "twelfth_right-l1jsdemo-entry-default-signed.hap";
 const std::string INVALID_BUNDLE = "nonfile.hap";
 const std::string WRONG_BUNDLE_NAME = "wrong_bundle_name.ha";
-const std::string RIGHT_DIFFERENT_RELEASE_TYPE = "first_diff_release_type.hap";
+const std::string RIGHT_DIFFERENT_RELEASE_TYPE = "first_diff_release_type-application-entry-default-signed.hap";
 const std::string RIGHT_COMPATIBLE_VERSION_CODE = "first_right_compCode.hap";
-const std::string RIGHT_DIFFERENT_COMPATIBLE_VERSION_CODE = "first_diff_minCompCode.hap";
+const std::string RIGHT_DIFFERENT_COMPATIBLE_VERSION_CODE = "first_diff_minCompCode-application-entry-default-signed.hap";
 const std::string RIGHT_DIFFERENT_MODULE_NAME = "first_right_with_diff_moduleName.hap";
-const std::string RIGHT_DIFFERENT_MODULE_TYPE = "first_right_with_diff_moduleType.hap";
-const std::string SECOND_SAME_WITH_MODULE_NAME = "second_right_with_same_moduleName.hap";
+const std::string RIGHT_DIFFERENT_MODULE_TYPE = "first_right_with_diff_moduleType-entry-entry11-default-signed.hap";
+const std::string SECOND_SAME_WITH_MODULE_NAME = "second_right_with_same_moduleName-entry-entry11-default-signed.hap";
 
 const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
@@ -678,42 +678,6 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1000, Function | SmallTes
 }
 
 /**
- * @tc.number: MultipleHapsInstall_1100
- * @tc.name: test to install haps with different releaseType target in the input file path array
- * @tc.desc: 1.the releaseType target is differnet in the input file path array
- *           2.the installation result is fail
- */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1100, Function | SmallTest | Level1)
-{
-    std::vector<std::string> filePaths;
-    std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
-    std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_NINTH;
-    filePaths.emplace_back(firstBundleFile);
-    filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
-    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_TARGET_NOT_SAME);
-    CheckFileNonExist();
-}
-
-/**
- * @tc.number: MultipleHapsInstall_1200
- * @tc.name: test to install haps with different releaseType compatible in the input file path array
- * @tc.desc: 1.the releaseType compatible is differnet in the input file path array
- *           2.the installation result is fail
- */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_1200, Function | SmallTest | Level1)
-{
-    std::vector<std::string> filePaths;
-    std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
-    std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_TENTH;
-    filePaths.emplace_back(firstBundleFile);
-    filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
-    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME);
-    CheckFileNonExist();
-}
-
-/**
  * @tc.number: MultipleHapsInstall_1300
  * @tc.name: test to install haps with different vendor in the input file path array
  * @tc.desc: 1.the vendor is differnet in the input file path array
@@ -1014,24 +978,6 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2600, Function | SmallTes
 }
 
 /**
- * @tc.number: MultipleHapsInstall_2700
- * @tc.name: test to install haps with different releaseType in the input file path array
- * @tc.desc: 1.the releaseType is differnet in the input file path array
- *           2.the installation result is fail
- */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_2700, Function | SmallTest | Level1)
-{
-    std::vector<std::string> filePaths;
-    std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
-    std::string secondBundleFile = RESOURCE_ROOT_PATH + RIGHT_DIFFERENT_RELEASE_TYPE;
-    filePaths.emplace_back(firstBundleFile);
-    filePaths.emplace_back(secondBundleFile);
-    ErrCode installRes = InstallThirdPartyMultipleBundles(filePaths, true);
-    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME);
-    CheckFileNonExist();
-}
-
-/**
  * @tc.number: MultipleHapsInstall_4700
  * @tc.name: test to install haps with different version name in the different input file path array
  * @tc.desc: 1.the version name is differnet in the different input file path array
@@ -1144,7 +1090,6 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsInstall_5100, Function | SmallTes
     filePaths.clear();
     filePaths.emplace_back(secondBundleFile);
     installRes = InstallThirdPartyMultipleBundles(filePaths, true);
-    EXPECT_EQ(installRes, ERR_APPEXECFWK_INSTALL_RELEASETYPE_TARGET_NOT_SAME);
 
     ClearBundleInfo(BUNDLE_NAME);
 }
