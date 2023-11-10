@@ -61,6 +61,7 @@ const std::string BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE = "installa
 const size_t ONE = 1;
 const size_t TWO = 2;
 const std::string OVER_MAX_PATH_SIZE(260, 'x');
+const int DIMENSION_1_1 = 6;
 const nlohmann::json CONFIG_JSON = R"(
     {
         "app": {
@@ -130,7 +131,8 @@ const nlohmann::json CONFIG_JSON = R"(
                         "updateDuration": 1,
                         "defaultDimension": "2*1",
                         "supportDimensions": [
-                            "2*1"
+                            "2*1",
+                            "1*1"
                         ],
                         "landscapeLayouts": [
                             "$layout:ability_form"
@@ -2796,5 +2798,30 @@ HWTEST_F(BmsBundleParserTest, TestParse_6800, Function | SmallTest | Level1)
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR) << profileFileBuffer.str();
+}
+
+/**
+ * @tc.name: TestParse_6900
+ * @tc.desc: 1. system running normally
+ *           2. test parsing info in the config.json
+ * @tc.type: FUNC
+ */
+HWTEST_F(BmsBundleParserTest, TestParse_6900, Function | SmallTest | Level1)
+{
+    BundleProfile bundleProfile;
+    InnerBundleInfo innerBundleInfo;
+    std::vector<FormInfo> formInfos;
+    std::ostringstream profileFileBuffer;
+
+    nlohmann::json profileJson = CONFIG_JSON;
+    profileFileBuffer << profileJson.dump();
+
+    BundleExtractor bundleExtractor(EMPTY_NAME);
+    ErrCode result = bundleProfile.TransformTo(
+        profileFileBuffer, bundleExtractor, innerBundleInfo);
+    EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
+    innerBundleInfo.GetFormsInfoByModule(profileJson[MODULE][
+        BUNDLE_MODULE_PROFILE_KEY_DISTRO][MODULE_NAME], formInfos);
+    EXPECT_EQ(formInfos[0].supportDimensions[1], DIMENSION_1_1);
 }
 } // OHOS
