@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "模块描述"
+    },
+    {
+      "name": "Entry_AAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "Entry_AAbility_label",
+      "value": "label"
+    }
+  ]
+}
