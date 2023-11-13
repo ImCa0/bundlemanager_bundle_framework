@@ -2056,6 +2056,7 @@ public:
     void SetMoudleIsEncrpted(const std::string &packageName, bool isEncrypted);
     bool IsEncryptedMoudle(const std::string &packageName) const;
     bool IsContainEncryptedModule() const;
+    void UpdateDebug(const ApplicationInfo &applicationInfo, bool isEntry);
 
 private:
     bool IsExistLauncherAbility() const;
