@@ -1,0 +1,46 @@
+diff --git a/services/bundlemgr/src/installd/installd_host_impl.cpp b/services/bundlemgr/src/installd/installd_host_impl.cpp
+index 1d06365f6..360d2feb9 100644
+--- a/services/bundlemgr/src/installd/installd_host_impl.cpp
++++ b/services/bundlemgr/src/installd/installd_host_impl.cpp
+@@ -612,8 +612,8 @@ ErrCode InstalldHostImpl::CopyFile(const std::string &oldPath, const std::string
+     }
+ 
+ #if defined(CODE_SIGNATURE_ENABLE)
+-    Security::CodeSign::EntryMap entryMap = {{ Constants::CODE_SIGNATURE_HAP, newPath }};
+-    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFilePath);
++    Security::CodeSign::EntryMap entryMap;
++    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(newPath, entryMap, Security::CodeSign::FILE_SELF);
+     if (ret != ERR_OK) {
+         APP_LOGE("hap or hsp code signature failed due to %{public}d", ret);
+         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+diff --git a/services/bundlemgr/src/installd/installd_operator.cpp b/services/bundlemgr/src/installd/installd_operator.cpp
+index a36d4d37b..544b5679d 100644
+--- a/services/bundlemgr/src/installd/installd_operator.cpp
++++ b/services/bundlemgr/src/installd/installd_operator.cpp
+@@ -940,10 +940,6 @@ bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const
+ {
+     APP_LOGD("process code signature of src path %{public}s, signature file path %{public}s", modulePath.c_str(),
+         signatureFileDir.c_str());
+-    if (signatureFileDir.empty()) {
+-        APP_LOGD("signature file dir is empty and does not need to verify code signature");
+-        return true;
+-    }
+ 
+     BundleExtractor extractor(modulePath);
+     if (!extractor.Init()) {
+@@ -975,7 +971,7 @@ bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const
+             APP_LOGD("VerifyCode the targetSoPath is %{public}s", (path + fileName).c_str());
+         });
+     }
+-    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFileDir);
++    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(modulePath, entryMap, Security::CodeSign::FILE_ENTRY_ONLY);
+     if (ret != ERR_OK) {
+         APP_LOGE("VerifyCode failed due to %{public}d", ret);
+         return false;
+@@ -1189,4 +1185,4 @@ bool InstalldOperator::CopyDriverSoFiles(const BundleExtractor &extractor, const
+     return true;
+ }
+ }  // namespace AppExecFwk
+-}  // namespace OHOS
+\ No newline at end of file
++}  // namespace OHOS
