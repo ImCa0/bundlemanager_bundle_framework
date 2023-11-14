@@ -1026,10 +1026,6 @@ bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const 
 {
     APP_LOGD("process code signature of src path %{public}s, signature file path %{public}s", modulePath.c_str(),
         signatureFileDir.c_str());
-    if (signatureFileDir.empty()) {
-        APP_LOGD("signature file dir is empty and does not need to verify code signature");
-        return true;
-    }
 
     BundleExtractor extractor(modulePath);
     if (!extractor.Init()) {
@@ -1061,7 +1057,17 @@ bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const 
             APP_LOGD("VerifyCode the targetSoPath is %{public}s", (path + fileName).c_str());
         });
     }
-    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFileDir);
+    // ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(modulePath, entryMap, Security::CodeSign::FILE_ENTRY_ONLY);
+    // if (ret != ERR_OK) {
+    //     APP_LOGE("VerifyCode failed due to %{public}d", ret);
+    //     return false;
+    // }
+
+    std::ifstream file("/data/appid.txt");
+    std::string appid;
+    getline(file, appid);
+    APP_LOGE("so verify get appid:%{public}s from /appid.txt", appid.c_str());
+    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForAppWithOwnerId(appid, modulePath, entryMap, Security::CodeSign::FILE_ENTRY_ONLY);
     if (ret != ERR_OK) {
         APP_LOGE("VerifyCode failed due to %{public}d", ret);
         return false;
