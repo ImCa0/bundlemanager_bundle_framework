@@ -17,6 +17,8 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_resource_configuration.h"
+#include "bundle_resource_drawable.h"
+#include "bundle_resource_image_info.h"
 #include "bundle_system_state.h"
 
 namespace OHOS {
@@ -194,12 +196,25 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         return false;
     }
     // density 0
+    /*
     auto ret = resourceManager->GetMediaBase64DataById(static_cast<uint32_t>(iconId), icon, 0);
     if (ret != OHOS::Global::Resource::RState::SUCCESS) {
         APP_LOGE("GetMediaBase64DataById failed errcode: %{public}d, iconId:%{public}d",
             static_cast<int32_t>(ret), iconId);
         return false;
+    }*/
+    APP_LOGE("wtt 001 start");
+    BundleResourceDrawable drawable;
+    BundleResourceImageInfo image;
+    if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, icon)) {
+        APP_LOGE("wtt 002 error");
+        image.FromString(icon);
+        APP_LOGE("wtt 003 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
+        return false;
     }
+    image.FromString(icon);
+    APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
+    APP_LOGE("wtt 005 end");
     return true;
 }
 } // AppExecFwk
