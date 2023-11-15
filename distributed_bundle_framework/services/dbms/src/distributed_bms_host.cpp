@@ -21,6 +21,7 @@
 #include "bundle_constants.h"
 #include "remote_ability_info.h"
 #include "ipc_skeleton.h"
+#include "tokenid_kit.h"
 
 namespace OHOS {
 namespace AppExecFwk {
