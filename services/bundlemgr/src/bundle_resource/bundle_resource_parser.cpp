@@ -203,7 +203,7 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
             static_cast<int32_t>(ret), iconId);
         return false;
     }*/
-    APP_LOGE("wtt 001 start");
+    /*APP_LOGE("wtt 001 start");
     BundleResourceDrawable drawable;
     BundleResourceImageInfo image;
     if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, icon)) {
@@ -214,7 +214,24 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
     }
     image.FromString(icon);
     APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
-    APP_LOGE("wtt 005 end");
+    APP_LOGE("wtt 005 end");*/
+
+    APP_LOGE("wtt 001 start");
+    BundleResourceDrawable drawable;
+    BundleResourceImageInfo image;
+    if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, image)) {
+        APP_LOGE("wtt 002 error");
+        APP_LOGE("wtt 003 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
+        return false;
+    }
+    icon = image.ToString();
+    APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
+        image.width, image.height, image.length, (int32_t)image.data.length());
+    BundleResourceImageInfo image2;
+    image2.FromString(icon);
+    APP_LOGE("wtt 005 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
+        image2.width, image2.height, image2.length, (int32_t)image2.data.length());
+    APP_LOGE("wtt 006 end");
     return true;
 }
 } // AppExecFwk

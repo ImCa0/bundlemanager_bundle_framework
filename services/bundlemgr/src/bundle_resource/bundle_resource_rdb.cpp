@@ -33,7 +33,7 @@ BundleResourceRdb::BundleResourceRdb()
     bmsRdbConfig.createTableSql = std::string(
         "CREATE TABLE IF NOT EXISTS "
         + std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME)
-        + "(NAME TEXT NOT NULL, UPDATE_TIME INTEGER, LABEL TEXT, ICON TEXT, "
+        + "(NAME TEXT NOT NULL, UPDATE_TIME INTEGER, LABEL TEXT, ICON BLOB, "
         + "SYSTEM_STATE TEXT NOT NULL, PRIMARY KEY (NAME, SYSTEM_STATE));");
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
@@ -53,7 +53,10 @@ bool BundleResourceRdb::AddResourceInfo(const ResourceInfo &resourceInfo)
     valuesBucket.PutString(BundleResourceConstants::NAME, resourceInfo.GetKey());
     valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, resourceInfo.updateTime_);
     valuesBucket.PutString(BundleResourceConstants::LABEL, resourceInfo.label_);
-    valuesBucket.PutString(BundleResourceConstants::ICON, resourceInfo.icon_);
+    // valuesBucket.PutString(BundleResourceConstants::ICON, resourceInfo.icon_);
+    std::vector<uint8_t> iconVector(resourceInfo.icon_.begin(), resourceInfo.icon_.end());
+    APP_LOGE("wtt 0010 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)resourceInfo.icon_.length());
+    valuesBucket.PutBlob(BundleResourceConstants::ICON, iconVector);
     valuesBucket.PutString(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
 
     return rdbDataManager_->InsertData(valuesBucket);
@@ -317,8 +320,13 @@ bool BundleResourceRdb::ConvertToBundleResourceInfo(
     bool getIcon = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON)) ==
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON);
     if (getAll || getIcon) {
-        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, bundleResourceInfo.icon);
+        std::vector<uint8_t> iconVector;
+        ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_ICON, iconVector);
         CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
+        std::string icon(iconVector.begin(), iconVector.end());
+        bundleResourceInfo.icon = icon;
+        APP_LOGE("wtt 0011 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)icon.length());
+        // ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, bundleResourceInfo.icon);
     }
     return true;
 }
@@ -352,8 +360,14 @@ bool BundleResourceRdb::ConvertToLauncherAbilityResourceInfo(
     bool getIcon = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON)) ==
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON);
     if (getAll || getIcon) {
-        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, launcherAbilityResourceInfo.icon);
+        std::vector<uint8_t> iconVector;
+        ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_ICON, iconVector);
         CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
+        std::string icon(iconVector.begin(), iconVector.end());
+        launcherAbilityResourceInfo.icon = icon;
+        APP_LOGE("wtt 0011 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)icon.length());
+        // ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, launcherAbilityResourceInfo.icon);
+        // CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
     }
     return true;
 }

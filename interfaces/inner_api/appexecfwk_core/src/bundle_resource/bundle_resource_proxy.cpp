@@ -80,8 +80,10 @@ ErrCode BundleResourceProxy::GetBundleResourceInfo(const std::string &bundleName
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    return GetParcelInfo<BundleResourceInfo>(
+    auto ret = GetParcelInfo<BundleResourceInfo>(
         BundleResourceInterfaceCode::GET_BUNDLE_RESOURCE_INFO, data, bundleResourceInfo);
+    APP_LOGE("wtt 102, icon size:%{public}d", (int32_t)bundleResourceInfo.icon.length());
+    return ret;
 }
 
 ErrCode BundleResourceProxy::GetLauncherAbilityResourceInfo(const std::string &bundleName,
@@ -164,6 +166,7 @@ ErrCode BundleResourceProxy::GetParcelInfo(BundleResourceInterfaceCode code, Mes
         return ret;
     }
     size_t dataSize = reply.ReadUint32();
+    APP_LOGE("wtt 102_1, icon size:%{public}d", (int32_t)dataSize);
     void *buffer = nullptr;
     if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
         APP_LOGE("GetData failed, dataSize : %{public}zu", dataSize);

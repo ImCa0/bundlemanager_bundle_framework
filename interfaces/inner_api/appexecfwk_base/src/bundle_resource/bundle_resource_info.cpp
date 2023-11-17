@@ -34,6 +34,7 @@ bool BundleResourceInfo::ReadFromParcel(Parcel &parcel)
     std::u16string iconVal;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, iconVal);
     icon = Str16ToStr8(iconVal);
+    APP_LOGE("wtt 301 size:%{public}d", (int32_t)icon.length());
     return true;
 }
 
@@ -42,6 +43,7 @@ bool BundleResourceInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(label));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(icon));
+    APP_LOGE("wtt 302 size:%{public}d", (int32_t)icon.length());
     return true;
 }
 

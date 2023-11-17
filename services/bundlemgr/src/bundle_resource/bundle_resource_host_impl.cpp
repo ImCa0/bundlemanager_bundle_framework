@@ -43,6 +43,7 @@ ErrCode BundleResourceHostImpl::GetBundleResourceInfo(const std::string &bundleN
         APP_LOGE("get resource failed, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
+    APP_LOGE("wtt 100, icon size:%{public}d", (int32_t)bundleResourceInfo.icon.length());
     return ERR_OK;
 }
 

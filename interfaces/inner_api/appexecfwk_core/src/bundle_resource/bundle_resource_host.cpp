@@ -76,6 +76,7 @@ ErrCode BundleResourceHost::HandleGetBundleResourceInfo(MessageParcel &data, Mes
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    APP_LOGE("wtt 101, icon size:%{public}d", (int32_t)bundleResourceInfo.icon.length());
     if (ret == ERR_OK) {
         return WriteParcelInfo<BundleResourceInfo>(bundleResourceInfo, reply);
     }

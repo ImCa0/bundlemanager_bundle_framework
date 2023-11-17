@@ -28,61 +28,70 @@ const std::string JSON_KEY_SRC_PIXEL_FORMAT = "srcPixelFormat";
 const std::string JSON_KEY_PIXEL_FORMAT = "pixelFormat";
 const std::string JSON_KEY_ALPHA_TYPE = "alphaType";
 const std::string JSON_KEY_LENGTH = "length";
-const std::string JSON_KEY_DATA = "data";
+const std::string JSON_KEY_DATA = "data:";
 }
 
 std::string BundleResourceImageInfo::ToString()
 {
     nlohmann::json jsonObject = nlohmann::json {
-        {JSON_KEY_WIDTH, bundleResourceImageInfo.width},
-        {JSON_KEY_HEIGHT, bundleResourceImageInfo.height},
-        {JSON_KEY_SRC_PIXEL_FORMAT, bundleResourceImageInfo.srcPixelFormat},
-        {JSON_KEY_PIXEL_FORMAT, bundleResourceImageInfo.pixelFormat},
-        {JSON_KEY_ALPHA_TYPE, bundleResourceImageInfo.alphaType},
-        {JSON_KEY_LENGTH, bundleResourceImageInfo.length},
-        {JSON_KEY_DATA, bundleResourceImageInfo.data},
+        {JSON_KEY_WIDTH, width},
+        {JSON_KEY_HEIGHT, height},
+        {JSON_KEY_SRC_PIXEL_FORMAT, srcPixelFormat},
+        {JSON_KEY_PIXEL_FORMAT, pixelFormat},
+        {JSON_KEY_ALPHA_TYPE, alphaType},
+        {JSON_KEY_LENGTH, length}
     };
-    return jsonObject.dump();
+    std::string imageInfo = jsonObject.dump();
+    imageInfo += JSON_KEY_DATA + data;
+    return imageInfo;
 }
 
 bool BundleResourceImageInfo::FromString(const std::string &imageInfo)
 {
-    nlohmann::json jsonObject = nlohmann::json::parse(imageInfo, nullptr, false);
+    auto pos = imageInfo.find(JSON_KEY_DATA);
+    if (pos == std::string::npos) {
+        APP_LOGE("pos is invalid");
+        return false;
+    }
+    data = imageInfo.substr(pos + JSON_KEY_DATA.length());
+    std::string newImageInfo = imageInfo.substr(0, pos);
+    APP_LOGE("wtt imageInfo %{public}s length:%{public}d", newImageInfo.c_str(), (int32_t)newImageInfo.length());
+    nlohmann::json jsonObject = nlohmann::json::parse(newImageInfo, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("failed to parse imageInfo");
+        APP_LOGE("wtt failed to parse imageInfo");
         return false;
     }
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd,
-        JSON_KEY_WIDTH, bundleResourceImageInfo.width,
+        JSON_KEY_WIDTH, width,
         JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
 
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd,
-        JSON_KEY_HEIGHT, bundleResourceImageInfo.height,
+        JSON_KEY_HEIGHT, height,
         JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
 
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd,
-        JSON_KEY_SRC_PIXEL_FORMAT, bundleResourceImageInfo.srcPixelFormat,
+        JSON_KEY_SRC_PIXEL_FORMAT, srcPixelFormat,
         JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
 
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd,
-        JSON_KEY_PIXEL_FORMAT, bundleResourceImageInfo.pixelFormat,
+        JSON_KEY_PIXEL_FORMAT, pixelFormat,
         JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
 
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd,
-        JSON_KEY_ALPHA_TYPE, bundleResourceImageInfo.alphaType,
+        JSON_KEY_ALPHA_TYPE, alphaType,
         JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
 
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd,
-        JSON_KEY_LENGTH, bundleResourceImageInfo.length,
+        JSON_KEY_LENGTH, length,
         JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
 
-    GetValueIfFindKey<std::string>>(jsonObject, jsonObjectEnd,
-        JSON_KEY_DATA, bundleResourceImageInfo.data,
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd,
+        JSON_KEY_DATA, data,
         JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read bundleResourceImageInfo from jsonObject error, error code : %{public}d", parseResult);
+        APP_LOGE("wtt read bundleResourceImageInfo from jsonObject error, error code : %{public}d", parseResult);
         return false;
     }
     return true;

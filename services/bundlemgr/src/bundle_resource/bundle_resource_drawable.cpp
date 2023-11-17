@@ -32,8 +32,8 @@ bool BundleResourceDrawable::GetIconResourceByDrawable(
     if ((drawableDescriptor == nullptr) || (state != Global::Resource::SUCCESS)) {
         return false;
     }
-    auto pixelMapPtr = drawableDescriptor->GetPixelMap();
-    if (pixelMapPtr == nullptr) {
+    auto pixelMap = drawableDescriptor->GetPixelMap();
+    if (pixelMap == nullptr) {
         return false;
     }
     BundleResourceImageInfo bundleResourceImageInfo;
@@ -43,11 +43,41 @@ bool BundleResourceDrawable::GetIconResourceByDrawable(
     bundleResourceImageInfo.pixelFormat = static_cast<int32_t>(pixelMap->GetPixelFormat());
     bundleResourceImageInfo.alphaType = static_cast<int32_t>(pixelMap->GetAlphaType());
     bundleResourceImageInfo.length = pixelMap->GetByteCount();
-    uint8_t *data = const_cast<uint8_t *>(pixelMap->GetPixels());
+    uint8_t *data = const_cast<uint8_t*>(pixelMap->GetPixels());
     if (data != nullptr) {
         bundleResourceImageInfo.data = std::string(reinterpret_cast<char*>(data), bundleResourceImageInfo.length);
     }
     imageInfo = bundleResourceImageInfo.ToString();
+    return true;
+}
+
+bool BundleResourceDrawable::GetIconResourceByDrawable(
+    const uint32_t iconId,
+    const int32_t density,
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
+    BundleResourceImageInfo &bundleResourceImageInfo)
+{
+    OHOS::Ace::Napi::DrawableDescriptor::DrawableType drawableType;
+    Global::Resource::RState state;
+    auto drawableDescriptor = Ace::Napi::DrawableDescriptorFactory::Create(
+        iconId, resourceManager, state, drawableType, 0);
+    if ((drawableDescriptor == nullptr) || (state != Global::Resource::SUCCESS)) {
+        return false;
+    }
+    auto pixelMap = drawableDescriptor->GetPixelMap();
+    if (pixelMap == nullptr) {
+        return false;
+    }
+    bundleResourceImageInfo.width = pixelMap->GetWidth();
+    bundleResourceImageInfo.height = pixelMap->GetHeight();
+    bundleResourceImageInfo.srcPixelFormat = static_cast<int32_t>(pixelMap->GetPixelFormat());
+    bundleResourceImageInfo.pixelFormat = static_cast<int32_t>(pixelMap->GetPixelFormat());
+    bundleResourceImageInfo.alphaType = static_cast<int32_t>(pixelMap->GetAlphaType());
+    bundleResourceImageInfo.length = pixelMap->GetByteCount();
+    uint8_t *data = const_cast<uint8_t*>(pixelMap->GetPixels());
+    if (data != nullptr) {
+        bundleResourceImageInfo.data = std::string(reinterpret_cast<char*>(data), bundleResourceImageInfo.length);
+    }
     return true;
 }
 } // AppExecFwk

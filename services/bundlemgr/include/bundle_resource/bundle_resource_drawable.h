@@ -19,6 +19,7 @@
 #include <string>
 
 #include "resource_manager.h"
+#include "bundle_resource_image_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -29,6 +30,12 @@ public:
         const int32_t density,
         std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         std::string &imageInfo);
+
+    bool GetIconResourceByDrawable(
+        const uint32_t iconId,
+        const int32_t density,
+        std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
+        BundleResourceImageInfo &imageInfo);
 };
 } // AppExecFwk
 } // OHOS
