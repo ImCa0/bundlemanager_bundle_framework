@@ -29,12 +29,6 @@ public:
         const uint32_t iconId,
         const int32_t density,
         std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
-        std::string &imageInfo);
-
-    bool GetIconResourceByDrawable(
-        const uint32_t iconId,
-        const int32_t density,
-        std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         BundleResourceImageInfo &imageInfo);
 };
 } // AppExecFwk

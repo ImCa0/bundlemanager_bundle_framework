@@ -18,6 +18,8 @@
 
 #include <string>
 
+#include "pixel_map.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 struct BundleResourceImageInfo {
@@ -30,6 +32,8 @@ struct BundleResourceImageInfo {
     std::string data;
     std::string ToString();
     bool FromString(const std::string &imageInfo);
+    std::shared_ptr<BundleResourceImageInfo> BundleResourceImageInfoToPixelMap();
+    bool PixelMapToBundleResourceImageInfo(const std::shared_ptr<BundleResourceImageInfo> pixelMap);
 };
 } // AppExecFwk
 } // OHOS

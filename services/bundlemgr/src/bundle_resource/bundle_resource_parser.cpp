@@ -83,7 +83,8 @@ bool BundleResourceParser::ParseResourceInfoWithDifferentHap(ResourceInfo &resou
         APP_LOGE("bundleName: %{public}s ParseLabelResource failed", resourceInfo.bundleName_.c_str());
         return false;
     }
-    if (!ParseIconResourceByPath(resourceInfo.defaultIconHapPath_, resourceInfo.iconId_, resourceInfo.icon_)) {
+    if (!ParseIconResourceByPath(resourceInfo.defaultIconHapPath_, resourceInfo.iconId_,
+        resourceInfo.icon_, resourceInfo.bundleResourceImageInfo_)) {
         APP_LOGE("bundleName: %{public}s ParseIconResource failed", resourceInfo.bundleName_.c_str());
         return false;
     }
@@ -118,7 +119,8 @@ bool BundleResourceParser::ParseLabelResourceByPath(
     return true;
 }
 
-bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId, std::string &icon)
+bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId,
+    std::string &icon, BundleResourceImageInfo &bundleResourceImageInfo)
 {
     if (hapPath.empty()) {
         APP_LOGE("hapPath is empty");
@@ -134,6 +136,10 @@ bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, c
         return false;
     }
     if (!ParseIconResourceByResourceManager(resourceManager, iconId, icon)) {
+        APP_LOGE("failed, iconId: %{public}d", iconId);
+        return false;
+    }
+    if (!ParseImageInfoByResourceManager(resourceManager, iconId, bundleResourceImageInfo)) {
         APP_LOGE("failed, iconId: %{public}d", iconId);
         return false;
     }
@@ -155,6 +161,11 @@ bool BundleResourceParser::ParseResourceInfoByResourceManager(
     }
 
     if (!ParseIconResourceByResourceManager(resourceManager, resourceInfo.iconId_, resourceInfo.icon_)) {
+        APP_LOGE("ParseIconResource failed, key: %{public}s", resourceInfo.GetKey().c_str());
+        return false;
+    }
+
+    if (!ParseImageInfoByResourceManager(resourceManager, resourceInfo.iconId_, resourceInfo.bundleResourceImageInfo_)) {
         APP_LOGE("ParseIconResource failed, key: %{public}s", resourceInfo.GetKey().c_str());
         return false;
     }
@@ -196,42 +207,40 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         return false;
     }
     // density 0
-    /*
     auto ret = resourceManager->GetMediaBase64DataById(static_cast<uint32_t>(iconId), icon, 0);
     if (ret != OHOS::Global::Resource::RState::SUCCESS) {
         APP_LOGE("GetMediaBase64DataById failed errcode: %{public}d, iconId:%{public}d",
             static_cast<int32_t>(ret), iconId);
         return false;
-    }*/
-    /*APP_LOGE("wtt 001 start");
-    BundleResourceDrawable drawable;
-    BundleResourceImageInfo image;
-    if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, icon)) {
-        APP_LOGE("wtt 002 error");
-        image.FromString(icon);
-        APP_LOGE("wtt 003 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
+    }
+    return true;
+}
+
+bool BundleResourceParser::ParseImageInfoByResourceManager(
+    const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
+    const int32_t iconId, BundleResourceImageInfo &bundleResourceImageInfo)
+{
+    if (resourceManager == nullptr) {
+        APP_LOGE("resourceManager is nullptr");
         return false;
     }
-    image.FromString(icon);
-    APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
-    APP_LOGE("wtt 005 end");*/
-
+    if (iconId <= 0) {
+        APP_LOGE("iconId is 0 or less than 0");
+        return false;
+    }
     APP_LOGE("wtt 001 start");
     BundleResourceDrawable drawable;
-    BundleResourceImageInfo image;
-    if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, image)) {
+    if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, bundleResourceImageInfo)) {
         APP_LOGE("wtt 002 error");
-        APP_LOGE("wtt 003 width:%{public}d, height:%{public}d, length:%{public}d", image.width, image.height, image.length);
         return false;
     }
-    icon = image.ToString();
-    APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
-        image.width, image.height, image.length, (int32_t)image.data.length());
+    APP_LOGE("wtt 003 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
+        bundleResourceImageInfo.width, bundleResourceImageInfo.height, bundleResourceImageInfo.length,
+        (int32_t)bundleResourceImageInfo.data.length());
     BundleResourceImageInfo image2;
-    image2.FromString(icon);
-    APP_LOGE("wtt 005 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
+    image2.FromString(bundleResourceImageInfo.ToString());
+    APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
         image2.width, image2.height, image2.length, (int32_t)image2.data.length());
-    APP_LOGE("wtt 006 end");
     return true;
 }
 } // AppExecFwk

@@ -46,7 +46,8 @@ private:
     bool ParseLabelResourceByPath(const std::string &hapPath, const int32_t labelId, std::string &label);
 
     // parse icon resource by hapPath
-    bool ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId, std::string &icon);
+    bool ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId,
+        std::string &icon, BundleResourceImageInfo &bundleResourceImageInfo);
 
     bool ParseResourceInfoByResourceManager(const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         ResourceInfo &resourceInfo);
@@ -58,6 +59,10 @@ private:
     // parse label resource by resourceManager
     bool ParseIconResourceByResourceManager(const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         const int32_t iconId, std::string &icon);
+
+    bool ParseImageInfoByResourceManager(
+        const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
+        const int32_t iconId, BundleResourceImageInfo &bundleResourceImageInfo);
 };
 } // AppExecFwk
 } // OHOS

@@ -34,6 +34,7 @@
 #include "bundle_resource_event_subscriber.h"
 #include "bundle_resource_helper.h"
 #include "bundle_resource_host_impl.h"
+#include "bundle_resource_image_info.h"
 #include "bundle_resource_info.h"
 #include "bundle_resource_manager.h"
 #include "bundle_resource_observer.h"
@@ -1401,17 +1402,18 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0065, Function | SmallTest
 HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0066, Function | SmallTest | Level0)
 {
     std::string icon;
+    BundleResourceImageInfo info;
     BundleResourceParser parser;
-    bool ans = parser.ParseIconResourceByPath("", 0, icon);
+    bool ans = parser.ParseIconResourceByPath("", 0, icon, info);
     EXPECT_FALSE(ans);
 
-    ans = parser.ParseIconResourceByPath(HAP_NOT_EXIST, 0, icon);
+    ans = parser.ParseIconResourceByPath(HAP_NOT_EXIST, 0, icon, info);
     EXPECT_FALSE(ans);
 
-    ans = parser.ParseIconResourceByPath(HAP_FILE_PATH1, 0, icon);
+    ans = parser.ParseIconResourceByPath(HAP_FILE_PATH1, 0, icon, info);
     EXPECT_FALSE(ans);
 
-    ans = parser.ParseIconResourceByPath(HAP_FILE_PATH1, 1, icon); // iconId not exist
+    ans = parser.ParseIconResourceByPath(HAP_FILE_PATH1, 1, icon, info); // iconId not exist
     EXPECT_FALSE(ans);
     EXPECT_EQ(icon, "");
 }
@@ -1464,7 +1466,8 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0068, Function | SmallTest
         EXPECT_FALSE(label.empty());
 
         std::string icon;
-        ans = parser.ParseIconResourceByPath(resourceInfos[0].hapPath_, resourceInfos[0].iconId_, icon);
+        BundleResourceImageInfo info;
+        ans = parser.ParseIconResourceByPath(resourceInfos[0].hapPath_, resourceInfos[0].iconId_, icon, info);
         EXPECT_TRUE(ans);
         EXPECT_FALSE(icon.empty());
     }

@@ -96,5 +96,32 @@ bool BundleResourceImageInfo::FromString(const std::string &imageInfo)
     }
     return true;
 }
+
+std::shared_ptr<BundleResourceImageInfo> BundleResourceImageInfo::BundleResourceImageInfoToPixelMap()
+{
+    return nullptr;
+}
+
+bool BundleResourceImageInfo::PixelMapToBundleResourceImageInfo(
+    const std::shared_ptr<BundleResourceImageInfo> pixelMap)
+{
+    if (pixelMap == nullptr) {
+        APP_LOGE("pixelMap is nullptr");
+        return false;
+    }
+    width = pixelMap->GetWidth();
+    height = pixelMap->GetHeight();
+    srcPixelFormat = static_cast<int32_t>(pixelMap->GetPixelFormat());
+    pixelFormat = static_cast<int32_t>(pixelMap->GetPixelFormat());
+    alphaType = static_cast<int32_t>(pixelMap->GetAlphaType());
+    length = pixelMap->GetByteCount();
+    uint8_t *imageData = const_cast<uint8_t*>(pixelMap->GetPixels());
+    if (imageData == nullptr) {
+        APP_LOGE("imageData is nullptr");
+        return false;
+    }
+    data = std::string(reinterpret_cast<char*>(imageData), length);
+    return true;
+}
 } // AppExecFwk
 } // OHOS

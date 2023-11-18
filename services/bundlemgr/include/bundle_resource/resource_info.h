@@ -18,6 +18,8 @@
 
 #include <string>
 
+#include "bundle_resource_image_info.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 class ResourceInfo {
@@ -41,6 +43,7 @@ public:
     // icon resource
     int32_t iconId_ = 0;
     std::string icon_;
+    BundleResourceImageInfo bundleResourceImageInfo_;
     // resource info update time
     int64_t updateTime_ = 0;
     // used for parse label and icon
