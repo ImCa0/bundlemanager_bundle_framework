@@ -39,7 +39,7 @@ struct BundleResourceInfo : Parcelable {
     std::string bundleName;
     std::string label;
     std::string icon;
-    std::shared_ptr<pixelMap> pixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
