@@ -31,7 +31,7 @@ const std::string JSON_KEY_LENGTH = "length";
 const std::string JSON_KEY_DATA = "data:";
 }
 
-std::string BundleResourceImageInfo::ToString()
+std::string BundleResourceImageInfo::ToString() const
 {
     nlohmann::json jsonObject = nlohmann::json {
         {JSON_KEY_WIDTH, width},
