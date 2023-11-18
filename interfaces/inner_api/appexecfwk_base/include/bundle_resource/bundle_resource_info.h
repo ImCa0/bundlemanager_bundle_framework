@@ -19,6 +19,8 @@
 #include <string>
 
 #include "parcel.h"
+#include "pixel_map.h"
+
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -37,6 +39,7 @@ struct BundleResourceInfo : Parcelable {
     std::string bundleName;
     std::string label;
     std::string icon;
+    std::shared_ptr<pixelMap> pixelMap = nullptr;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

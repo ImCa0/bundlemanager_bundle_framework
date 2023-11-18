@@ -228,18 +228,17 @@ bool BundleResourceParser::ParseImageInfoByResourceManager(
         APP_LOGE("iconId is 0 or less than 0");
         return false;
     }
-    APP_LOGE("wtt 001 start");
     BundleResourceDrawable drawable;
     if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, bundleResourceImageInfo)) {
-        APP_LOGE("wtt 002 error");
+        APP_LOGE("failed, iconId:%{public}d", iconId);
         return false;
     }
-    APP_LOGE("wtt 003 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
+    APP_LOGE("wtt 001 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
         bundleResourceImageInfo.width, bundleResourceImageInfo.height, bundleResourceImageInfo.length,
         (int32_t)bundleResourceImageInfo.data.length());
     BundleResourceImageInfo image2;
     image2.FromString(bundleResourceImageInfo.ToString());
-    APP_LOGE("wtt 004 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
+    APP_LOGE("wtt 002 width:%{public}d, height:%{public}d, length:%{public}d, size:%{public}d",
         image2.width, image2.height, image2.length, (int32_t)image2.data.length());
     return true;
 }

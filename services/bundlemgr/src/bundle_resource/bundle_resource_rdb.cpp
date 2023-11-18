@@ -59,7 +59,7 @@ bool BundleResourceRdb::AddResourceInfo(const ResourceInfo &resourceInfo)
     valuesBucket.PutString(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
     std::string imageInfo = resourceInfo.bundleResourceImageInfo_.ToString();
     std::vector<uint8_t> iconVector(imageInfo.begin(), imageInfo.end());
-    APP_LOGE("wtt 0010 vectorSize:%{public}d, string size:%{public}d",
+    APP_LOGE("wtt 100 vectorSize:%{public}d, string size:%{public}d",
         (int32_t)iconVector.size(), (int32_t)imageInfo.length());
     valuesBucket.PutBlob(BundleResourceConstants::PIXEL_MAP, iconVector);
 
@@ -331,7 +331,18 @@ bool BundleResourceRdb::ConvertToBundleResourceInfo(
         ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_PIXEL_MAP, iconVector);
         CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
         std::string icon(iconVector.begin(), iconVector.end());
-        APP_LOGE("wtt 0011 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)icon.length());
+        APP_LOGE("wtt 110 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)icon.length());
+        BundleResourceImageInfo imageInfo;
+        if (imageInfo.FromString(icon)) {
+            APP_LOGE("wtt 120 FromString succeed");
+        } else {
+            APP_LOGE("wtt 120 FromString succeed");
+        }
+        if (imageInfo.BundleResourceImageInfoToPixelMap(bundleResourceInfo.pixelMap)) {
+            APP_LOGE("wtt 130 ToPixelMap succeed, length:%{public}d", bundleResourceInfo.pixelMap->GetByteCount());
+        } else {
+            APP_LOGE("wtt 130 ToPixelMap failed");
+        }
     }
     return true;
 }
@@ -372,7 +383,7 @@ bool BundleResourceRdb::ConvertToLauncherAbilityResourceInfo(
         ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_PIXEL_MAP, iconVector);
         CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
         std::string icon(iconVector.begin(), iconVector.end());
-        APP_LOGE("wtt 0011 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)icon.length());
+        APP_LOGE("wtt 120 vectorSize:%{public}d, string size:%{public}d", (int32_t)iconVector.size(), (int32_t)icon.length());
     }
     return true;
 }

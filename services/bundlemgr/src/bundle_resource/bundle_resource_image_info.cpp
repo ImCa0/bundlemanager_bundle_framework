@@ -55,7 +55,6 @@ bool BundleResourceImageInfo::FromString(const std::string &imageInfo)
     }
     data = imageInfo.substr(pos + JSON_KEY_DATA.length());
     std::string newImageInfo = imageInfo.substr(0, pos);
-    APP_LOGE("wtt imageInfo %{public}s length:%{public}d", newImageInfo.c_str(), (int32_t)newImageInfo.length());
     nlohmann::json jsonObject = nlohmann::json::parse(newImageInfo, nullptr, false);
     if (jsonObject.is_discarded()) {
         APP_LOGE("wtt failed to parse imageInfo");
@@ -91,15 +90,33 @@ bool BundleResourceImageInfo::FromString(const std::string &imageInfo)
         JSON_KEY_DATA, data,
         JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("wtt read bundleResourceImageInfo from jsonObject error, error code : %{public}d", parseResult);
+        APP_LOGE("read from jsonObject failed, error: %{public}d", parseResult);
         return false;
     }
     return true;
 }
 
-std::shared_ptr<Media::PixelMap> BundleResourceImageInfo::BundleResourceImageInfoToPixelMap()
+bool BundleResourceImageInfo::BundleResourceImageInfoToPixelMap(
+    std::shared_ptr<Media::PixelMap> &PixelMap)
 {
-    return nullptr;
+    // to create pixelMap
+    APP_LOGE("wtt Create pixelMap start");
+    Media::InitializationOptions option;
+    option.size.width = width;
+    option.size.height = height;
+    option.srcPixelFormat = static_cast<Media::PixelFormat>(srcPixelFormat);
+    option.pixelFormat = static_cast<Media::PixelFormat>(pixelFormat);
+    option.alphaType = static_cast<Media::AlphaType>(alphaType);
+    char *str = const_cast<char*>(data.c_str());
+    uint32_t *addr = static_cast<uint32_t *>(str);
+    std::unique_ptr<Media::PixelMap> pixelMapPtr = Media::PixelMap::Create(addr, length, option);
+    if (pixelMapPtr == nullptr) {
+        APP_LOGE("wtt Create pixelMap failed");
+        return false;
+    }
+    PixelMap = std::move(pixelMapPtr);
+    APP_LOGE("wtt Create pixelMap end");
+    return true;
 }
 
 bool BundleResourceImageInfo::PixelMapToBundleResourceImageInfo(
