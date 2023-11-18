@@ -32,7 +32,7 @@ struct BundleResourceImageInfo {
     std::string data;
     std::string ToString() const;
     bool FromString(const std::string &imageInfo);
-    bool BundleResourceImageInfoToPixelMap(std::shared_ptr<Media::PixelMap> pixelMap);
+    bool BundleResourceImageInfoToPixelMap(std::shared_ptr<Media::PixelMap> &pixelMap);
     bool PixelMapToBundleResourceImageInfo(const std::shared_ptr<Media::PixelMap> pixelMap);
 };
 } // AppExecFwk
