@@ -108,7 +108,7 @@ bool BundleResourceImageInfo::BundleResourceImageInfoToPixelMap(
     option.pixelFormat = static_cast<Media::PixelFormat>(pixelFormat);
     option.alphaType = static_cast<Media::AlphaType>(alphaType);
     char *str = const_cast<char*>(data.c_str());
-    uint32_t *addr = static_cast<uint32_t *>(str);
+    uint32_t *addr = reinterpret_cast<uint32_t *>(str);
     std::unique_ptr<Media::PixelMap> pixelMapPtr = Media::PixelMap::Create(addr, length, option);
     if (pixelMapPtr == nullptr) {
         APP_LOGE("wtt Create pixelMap failed");
