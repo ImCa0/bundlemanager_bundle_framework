@@ -97,13 +97,13 @@ bool BundleResourceImageInfo::FromString(const std::string &imageInfo)
     return true;
 }
 
-std::shared_ptr<BundleResourceImageInfo> BundleResourceImageInfo::BundleResourceImageInfoToPixelMap()
+std::shared_ptr<PixelMap> BundleResourceImageInfo::BundleResourceImageInfoToPixelMap()
 {
     return nullptr;
 }
 
 bool BundleResourceImageInfo::PixelMapToBundleResourceImageInfo(
-    const std::shared_ptr<BundleResourceImageInfo> pixelMap)
+    const std::shared_ptr<PixelMap> pixelMap)
 {
     if (pixelMap == nullptr) {
         APP_LOGE("pixelMap is nullptr");
