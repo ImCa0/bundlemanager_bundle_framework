@@ -55,7 +55,7 @@ bool BundleResourceRdb::AddResourceInfo(const ResourceInfo &resourceInfo)
     valuesBucket.PutString(BundleResourceConstants::NAME, resourceInfo.GetKey());
     valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, resourceInfo.updateTime_);
     valuesBucket.PutString(BundleResourceConstants::LABEL, resourceInfo.label_);
-    valuesBucket.PutBlob(BundleResourceConstants::ICON, resourceInfo.icon_);
+    valuesBucket.PutString(BundleResourceConstants::ICON, resourceInfo.icon_);
     valuesBucket.PutString(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
     std::string imageInfo = resourceInfo.bundleResourceImageInfo_.ToString();
     std::vector<uint8_t> iconVector(imageInfo.begin(), imageInfo.end());
