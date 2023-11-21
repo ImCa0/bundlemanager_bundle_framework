@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -109,6 +109,168 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
+
+    /**
+     * @brief Obtains an array of all group IDs associated with the given bundle name and UID.
+     * @param bundleName Indicates the bundle name.
+     * @param uid Indicates the uid.
+     * @param gids Indicates the group IDs associated with the specified bundle.
+     * @return Returns true if the gids is successfully obtained; returns false otherwise.
+     */
+    bool GetBundleGidsByUid(const std::string &bundleName, const int32_t uid, std::vector<int> &gids);
+
+    /**
+     * @brief Register the specific bundle event callback.
+     * @param bundleEventCallback Indicates the callback to be invoked for returning the bundle event changed result.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool RegisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
+
+    /**
+     * @brief Obtains the QuickFixManager object.
+     * @return Returns IQuickFixManager.
+     */
+    sptr<IQuickFixManager> GetQuickFixManagerProxy();
+
+    /**
+     * @brief The process Preload.
+     * @param want Indicates the information of the ability.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool ProcessPreload(const Want &want);
+
+    /**
+     * @brief Query extension info.
+     * @param Want Indicates the information of extension info.
+     * @param extensionType Indicates the type of the extension.
+     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
+     * @param userId Indicates the userId in the system.
+     * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool QueryExtensionAbilityInfos(const Want &want, const ExtensionAbilityType &extensionType, const int32_t flag,
+        const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos);
+
+    /**
+     * @brief Obtains the AppControlMgr object.
+     * @return Returns IAppControlMgr.
+     */
+    sptr<IAppControlMgr> GetAppControlProxy();
+
+    /**
+     * @brief Obtains the ApplicationInfo based on a given bundle name.
+     * @param appName Indicates the application bundle name to be queried.
+     * @param flag Indicates the flag used to specify information contained
+     *             in the ApplicationInfo object that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfo Indicates the obtained ApplicationInfo object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    bool GetApplicationInfo(
+        const std::string &appName, const ApplicationFlag flag, const int userId, ApplicationInfo &appInfo);
+
+    /**
+     * @brief Obtains the ApplicationInfo based on a given bundle name.
+     * @param appName Indicates the application bundle name to be queried.
+     * @param flags Indicates the flag used to specify information contained
+     *             in the ApplicationInfo object that will be returned.
+     * @param userId Indicates the user ID.
+     * @param appInfo Indicates the obtained ApplicationInfo object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    bool GetApplicationInfo(const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo);
+
+    /**
+     * @brief Unregister bundle event callback.
+     * @param bundleEventCallback Indicates the bundleEventCallback object.
+     * @return Returns true if the application is successfully obtained; returns false otherwise.
+     */
+    bool UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback);
+
+    /**
+     * @brief Query extension ability info by Uri.
+     * @param uri Indicates the uri.
+     * @param userId Indicates the userId in the system.
+     * @param extensionAbilityInfo Indicates the obtained extensions of ability.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool QueryExtensionAbilityInfoByUri(
+        const std::string &uri, int32_t userId, ExtensionAbilityInfo &extensionAbilityInfo);
+
+    /**
+     * @brief Query the AbilityInfo by ability.uri in config.json.
+     * @param abilityUri Indicates the uri of the ability.
+     * @param userId Indicates the user ID.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @return Returns true if the AbilityInfo is successfully obtained; returns false otherwise.
+     */
+    bool QueryAbilityInfoByUri(const std::string &abilityUri, int32_t userId, AbilityInfo &abilityInfo);
+
+    /**
+     * @brief Implicit query information by priority.
+     * @param want Indicates the information of extension info.
+     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
+     * @param userId Indicates the userId in the system.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool ImplicitQueryInfoByPriority(
+        const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo);
+
+    /**
+     * @brief Obtains BundleInfo of all bundles available in the system.
+     * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @param userId Indicates the user ID.
+     * @return Returns true if the BundleInfos is successfully obtained; returns false otherwise.
+     */
+    bool GetBundleInfos(
+        const BundleFlag flag, std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
+
+    /**
+     * @brief Obtains BundleInfo of all bundles available in the system.
+     * @param flags Indicates the flag used to specify information contained in the BundleInfo that will be returned.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @param userId Indicates the user ID.
+     * @return Returns true if the BundleInfos is successfully obtained; returns false otherwise.
+     */
+    bool GetBundleInfos(
+        int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID);
+
+    /**
+     * @brief Query extension info.
+     * @param Want Indicates the information of extension info.
+     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
+     * @param userId Indicates the userId in the system.
+     * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns true if this function is successfully called; returns false otherwise.
+     */
+    bool QueryExtensionAbilityInfos(const Want &want, const int32_t flag, const int32_t userId,
+        std::vector<ExtensionAbilityInfo> &extensionInfos);
+
+    /**
+     * @brief Obtains the application UID based on the given bundle name and user ID.
+     * @param bundleName Indicates the bundle name of the application.
+     * @param userId Indicates the user ID.
+     * @return Returns the uid if successfully obtained; returns -1 otherwise.
+     */
+    int GetUidByBundleName(const std::string &bundleName, const int32_t userId);
+
+    /**
+     * @brief Obtains the default app proxy.
+     * @return Returns IDefaultApp.
+     */
+    sptr<IDefaultApp> GetDefaultAppProxy();
+
+    /**
+     * @brief Obtain the HAP module info of a specific ability.
+     * @param abilityInfo Indicates the ability.
+     * @param userId Indicates the userId.
+     * @param hapModuleInfo Indicates the obtained HapModuleInfo object.
+     * @return Returns true if the HapModuleInfo is successfully obtained; returns false otherwise.
+     */
+    bool GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t userId, HapModuleInfo &hapModuleInfo);
 
 private:
     std::shared_ptr<BundleMgrClientImpl> impl_;
