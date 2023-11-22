@@ -19,13 +19,19 @@
 #if defined(CODE_SIGNATURE_ENABLE)
 #include "code_sign_utils.h"
 #endif
+#if defined(CODE_ENCRYPTION_ENABLE)
+#include "code_crypto_metadata_process.h"
+#include "linux/code_decrypt.h"
+#endif
 #include <cstdio>
 #include <dirent.h>
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <fstream>
 #include <map>
 #include <sstream>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -44,6 +50,14 @@ static const char LIB64_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib64/libdiff_patc
 static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
 static std::string PREFIX_RESOURCE_PATH = "/resources/rawfile/";
 static std::string PREFIX_TARGET_PATH = "/print_service/";
+#if defined(CODE_SIGNATURE_ENABLE)
+using namespace OHOS::Security::CodeSign;
+#endif
+#if defined(CODE_ENCRYPTION_ENABLE)
+static std::string CODE_DECRYPT = "/dev/code_decrypt";
+static int32_t INVALID_RETURN_VALUE = -1;
+static int32_t INVALID_FILE_DESCRIPTOR = -1;
+#endif
 using ApplyPatch = int32_t (*)(const std::string, const std::string, const std::string);
 
 static std::string HandleScanResult(
@@ -58,7 +72,15 @@ static std::string HandleScanResult(
 
 static bool StartsWith(const std::string &sourceString, const std::string &targetPrefix)
 {
-    return sourceString.rfind(targetPrefix, 0) == 0;
+    return sourceString.find(targetPrefix) == 0;
+}
+
+static bool EndsWith(const std::string &sourceString, const std::string &targetSuffix)
+{
+    if (sourceString.length() < targetSuffix.length()) {
+        return false;
+    }
+    return sourceString.rfind(targetSuffix) == (sourceString.length() - targetSuffix.length());
 }
 } // namespace
 
@@ -221,14 +243,14 @@ bool InstalldOperator::IsNativeFile(
         }
     }
 
-    if (entryName.find(prefix) == std::string::npos) {
+    if (!StartsWith(entryName, prefix)) {
         APP_LOGD("entryName not start with %{public}s", prefix.c_str());
         return false;
     }
 
     bool checkSuffix = false;
     for (const auto &suffix : suffixs) {
-        if (entryName.find(suffix) != std::string::npos) {
+        if (EndsWith(entryName, suffix)) {
             checkSuffix = true;
             break;
         }
@@ -252,7 +274,7 @@ bool InstalldOperator::IsNativeSo(const std::string &entryName, const std::strin
         APP_LOGD("entryName not start with %{public}s", prefix.c_str());
         return false;
     }
-    if (entryName.find(Constants::SO_SUFFIX) == std::string::npos) {
+    if (!EndsWith(entryName, Constants::SO_SUFFIX)) {
         APP_LOGD("file name not so format.");
         return false;
     }
@@ -269,11 +291,11 @@ bool InstalldOperator::IsDiffFiles(const std::string &entryName,
         return false;
     }
     std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
-    if (entryName.find(prefix) == std::string::npos) {
+    if (!StartsWith(entryName, prefix)) {
         APP_LOGD("entryName not start with %{public}s", prefix.c_str());
         return false;
     }
-    if (entryName.find(Constants::DIFF_SUFFIX) == std::string::npos) {
+    if (!EndsWith(entryName, Constants::DIFF_SUFFIX)) {
         APP_LOGD("file name not diff format.");
         return false;
     }
@@ -293,22 +315,9 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
     }
 
     std::string prefix;
-    switch (extractFileType) {
-        case ExtractFileType::SO: {
-            prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
-            break;
-        }
-        case ExtractFileType::AN: {
-            prefix = Constants::AN + cpuAbi + Constants::PATH_SEPARATOR;
-            break;
-        }
-        case ExtractFileType::AP: {
-            prefix = Constants::AP;
-            break;
-        }
-        default: {
-            return;
-        }
+    if (!DeterminePrefix(extractFileType, cpuAbi, prefix)) {
+        APP_LOGE("determine prefix failed");
+        return;
     }
     std::string targetName = entryName.substr(prefix.length());
     std::string path = targetPath;
@@ -316,6 +325,13 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
         path += Constants::FILE_SEPARATOR_CHAR;
     }
     path += targetName;
+    if (targetName.find(Constants::PATH_SEPARATOR) != std::string::npos) {
+        std::string dir = GetPathDir(path);
+        if (!IsExistDir(dir) && !MkRecursiveDir(dir, true)) {
+            APP_LOGE("create dir %{private}s failed", dir.c_str());
+            return;
+        }
+    }
     bool ret = extractor.ExtractFile(entryName, path);
     if (!ret) {
         APP_LOGE("extract file failed, entryName : %{public}s", entryName.c_str());
@@ -334,6 +350,29 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
         return;
     }
     APP_LOGD("extract file success, path : %{private}s", path.c_str());
+}
+
+bool InstalldOperator::DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,
+    std::string &prefix)
+{
+    switch (extractFileType) {
+        case ExtractFileType::SO: {
+            prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+            break;
+        }
+        case ExtractFileType::AN: {
+            prefix = Constants::AN + cpuAbi + Constants::PATH_SEPARATOR;
+            break;
+        }
+        case ExtractFileType::AP: {
+            prefix = Constants::AP;
+            break;
+        }
+        default: {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool InstalldOperator::RenameDir(const std::string &oldPath, const std::string &newPath)
@@ -647,6 +686,54 @@ bool InstalldOperator::ScanDir(
     return true;
 }
 
+bool InstalldOperator::ScanSoFiles(const std::string &newSoPath, const std::string &originPath,
+    const std::string &currentPath, std::vector<std::string> &paths)
+{
+    if (currentPath.empty() || (currentPath.size() > Constants::PATH_MAX_SIZE)) {
+        APP_LOGE("ScanSoFiles current path invalid");
+        return false;
+    }
+    std::string filePath = "";
+    if (!PathToRealPath(currentPath, filePath)) {
+        APP_LOGE("file is not real path, file path: %{private}s", currentPath.c_str());
+        return false;
+    }
+    DIR* dir = opendir(filePath.c_str());
+    if (dir == nullptr) {
+        APP_LOGE("ScanSoFiles open dir(%{private}s) fail", filePath.c_str());
+        return false;
+    }
+    if (filePath.back() != Constants::FILE_SEPARATOR_CHAR) {
+        filePath.push_back(Constants::FILE_SEPARATOR_CHAR);
+    }
+    struct dirent *ptr = nullptr;
+    while ((ptr = readdir(dir)) != nullptr) {
+        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
+            continue;
+        }
+        if (ptr->d_type == DT_DIR) {
+            std::string currentDir = filePath + std::string(ptr->d_name);
+            if (!ScanSoFiles(newSoPath, originPath, currentDir, paths)) {
+                closedir(dir);
+                return false;
+            }
+        }
+        if (ptr->d_type == DT_REG) {
+            std::string currentFile = filePath + std::string(ptr->d_name);
+            std::string relativePath = currentFile.substr(originPath.size() + 1);
+            paths.emplace_back(relativePath);
+            std::string subNewSoPath = GetPathDir(newSoPath + Constants::PATH_SEPARATOR + relativePath);
+            if (!IsExistDir(subNewSoPath) && !MkRecursiveDir(subNewSoPath, true)) {
+                APP_LOGE("ScanSoFiles create subNewSoPath (%{private}s) failed", filePath.c_str());
+                closedir(dir);
+                return false;
+            }
+        }
+    }
+    closedir(dir);
+    return true;
+}
+
 bool InstalldOperator::CopyFile(
     const std::string &sourceFile, const std::string &destinationFile)
 {
@@ -746,13 +833,13 @@ bool InstalldOperator::ProcessApplyDiffPatchPath(
         return false;
     }
 
-    if (!ScanDir(oldSoPath, ScanMode::SUB_FILE_FILE, ResultMode::RELATIVE_PATH, oldSoFileNames)) {
-        APP_LOGE("ProcessApplyDiffPatchPath ScanDir oldSoPath failed");
+    if (!ScanSoFiles(newSoPath, oldSoPath, oldSoPath, oldSoFileNames)) {
+        APP_LOGE("ProcessApplyDiffPatchPath ScanSoFiles oldSoPath failed");
         return false;
     }
 
-    if (!ScanDir(diffFilePath, ScanMode::SUB_FILE_FILE, ResultMode::RELATIVE_PATH, diffFileNames)) {
-        APP_LOGE("ProcessApplyDiffPatchPath ScanDir diffFilePath failed");
+    if (!ScanSoFiles(newSoPath, diffFilePath, diffFilePath, diffFileNames)) {
+        APP_LOGE("ProcessApplyDiffPatchPath ScanSoFiles diffFilePath failed");
         return false;
     }
 
@@ -773,7 +860,7 @@ bool InstalldOperator::ProcessApplyDiffPatchPath(
 }
 
 bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-    const std::string &newSoPath)
+    const std::string &newSoPath, int32_t uid)
 {
     APP_LOGI("ApplyDiffPatch start");
     std::vector<std::string> oldSoFileNames;
@@ -824,6 +911,9 @@ bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::s
         }
     }
     CloseHandle(&handle);
+#if defined(CODE_ENCRYPTION_ENABLE)
+    RemoveEncryptedKey(uid, newSoList);
+#endif
     APP_LOGI("ApplyDiffPatch end");
     return true;
 }
@@ -926,8 +1016,7 @@ bool InstalldOperator::GetNativeLibraryFileNames(const std::string &filePath, co
     }
     std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
     for (const auto &entryName : entryNames) {
-        if ((entryName.find(prefix) == 0) &&
-            (entryName.find(Constants::SO_SUFFIX) != std::string::npos)) {
+        if (StartsWith(entryName, prefix) && EndsWith(entryName, Constants::SO_SUFFIX)) {
             fileNames.push_back(entryName.substr(prefix.length(), entryName.length()));
         }
     }
@@ -935,17 +1024,76 @@ bool InstalldOperator::GetNativeLibraryFileNames(const std::string &filePath, co
     return true;
 }
 
-bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
-    const std::string &targetSoPath, const std::string &signatureFileDir)
+bool InstalldOperator::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
 {
-    APP_LOGD("process code signature of src path %{public}s, signature file path %{public}s", modulePath.c_str(),
-        signatureFileDir.c_str());
-    if (signatureFileDir.empty()) {
-        APP_LOGD("signature file dir is empty and does not need to verify code signature");
+    BundleExtractor extractor(codeSignatureParam.modulePath);
+    if (!extractor.Init()) {
+        return false;
+    }
+
+    std::vector<std::string> soEntryFiles;
+    if (!ObtainNativeSoFile(extractor, codeSignatureParam.cpuAbi, soEntryFiles)) {
+        return false;
+    }
+
+    if (soEntryFiles.empty()) {
         return true;
     }
 
-    BundleExtractor extractor(modulePath);
+#if defined(CODE_SIGNATURE_ENABLE)
+    Security::CodeSign::EntryMap entryMap;
+    if (!codeSignatureParam.targetSoPath.empty()) {
+        const std::string prefix = Constants::LIBS + codeSignatureParam.cpuAbi + Constants::PATH_SEPARATOR;
+        for_each(soEntryFiles.begin(), soEntryFiles.end(),
+            [&entryMap, &prefix, &codeSignatureParam](const auto &entry) {
+            std::string fileName = entry.substr(prefix.length());
+            std::string path = codeSignatureParam.targetSoPath;
+            if (path.back() != Constants::FILE_SEPARATOR_CHAR) {
+                path += Constants::FILE_SEPARATOR_CHAR;
+            }
+            entryMap.emplace(entry, path + fileName);
+            APP_LOGD("VerifyCode the targetSoPath is %{public}s", (path + fileName).c_str());
+        });
+    }
+    ErrCode ret = ERR_OK;
+    if (codeSignatureParam.signatureFileDir.empty()) {
+        if (codeSignatureParam.isEnterpriseBundle) {
+            APP_LOGD("Verify code signature for enterprise bundle");
+            ret = CodeSignUtils::EnforceCodeSignForAppWithOwnerId(
+                codeSignatureParam.appIdentifier, codeSignatureParam.modulePath, entryMap, FILE_ENTRY_ONLY);
+        } else {
+            APP_LOGD("Verify code signature for non-enterprise bundle");
+            ret = CodeSignUtils::EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, FILE_ENTRY_ONLY);
+        }
+    } else {
+        ret = CodeSignUtils::EnforceCodeSignForApp(entryMap, codeSignatureParam.signatureFileDir);
+    }
+    if (ret == VerifyErrCode::CS_CODE_SIGN_NOT_EXISTS) {
+        APP_LOGW("no code sign file in the bundle");
+        return true;
+    }
+    if (ret != ERR_OK) {
+        APP_LOGE("VerifyCode failed due to %{public}d", ret);
+        return false;
+    }
+#endif
+    return true;
+}
+
+bool InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
+{
+    APP_LOGD("process check encryption of src path %{public}s", checkEncryptionParam.modulePath.c_str());
+    if (checkEncryptionParam.cpuAbi.empty() && checkEncryptionParam.targetSoPath.empty()) {
+        return CheckHapEncryption(checkEncryptionParam, isEncryption);
+    }
+    const std::string cpuAbi = checkEncryptionParam.cpuAbi;
+    const int32_t bundleId = checkEncryptionParam.bundleId;
+    InstallBundleType installBundleType = checkEncryptionParam.installBundleType;
+    const bool isCompressNativeLibrary = checkEncryptionParam.isCompressNativeLibrary;
+    APP_LOGD("CheckEncryption: bundleId %{public}d, installBundleType %{public}d, isCompressNativeLibrary %{public}d",
+        bundleId, installBundleType, isCompressNativeLibrary);
+
+    BundleExtractor extractor(checkEncryptionParam.modulePath);
     if (!extractor.Init()) {
         return false;
     }
@@ -957,12 +1105,14 @@ bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const 
     }
 
     if (soEntryFiles.empty()) {
-        APP_LOGD("no so file in installation file %{public}s", modulePath.c_str());
+        APP_LOGD("no so file in installation file %{public}s", checkEncryptionParam.modulePath.c_str());
         return true;
     }
 
-#if defined(CODE_SIGNATURE_ENABLE)
+#if defined(CODE_ENCRYPTION_ENABLE)
+    const std::string targetSoPath = checkEncryptionParam.targetSoPath;
     Security::CodeSign::EntryMap entryMap;
+    entryMap.emplace(Constants::CODE_SIGNATURE_HAP, checkEncryptionParam.modulePath);
     if (!targetSoPath.empty()) {
         const std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
         for_each(soEntryFiles.begin(), soEntryFiles.end(), [&entryMap, &prefix, &targetSoPath](const auto &entry) {
@@ -972,12 +1122,37 @@ bool InstalldOperator::VerifyCodeSignature(const std::string &modulePath, const 
                 path += Constants::FILE_SEPARATOR_CHAR;
             }
             entryMap.emplace(entry, path + fileName);
-            APP_LOGD("VerifyCode the targetSoPath is %{public}s", (path + fileName).c_str());
+            APP_LOGD("CheckEncryption the targetSoPath is %{public}s", (path + fileName).c_str());
         });
     }
-    ErrCode ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, signatureFileDir);
+    ErrCode ret = Security::CodeCrypto::CodeCryptoUtils::EnforceMetadataProcessForApp(entryMap, bundleId,
+        isEncryption, static_cast<Security::CodeCrypto::CodeCryptoUtils::InstallBundleType>(installBundleType),
+        isCompressNativeLibrary);
     if (ret != ERR_OK) {
-        APP_LOGE("VerifyCode failed due to %{public}d", ret);
+        APP_LOGE("CheckEncryption failed due to %{public}d", ret);
+        return false;
+    }
+#endif
+    return true;
+}
+
+bool InstalldOperator::CheckHapEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
+{
+    const std::string hapPath = checkEncryptionParam.modulePath;
+    const int32_t bundleId = checkEncryptionParam.bundleId;
+    InstallBundleType installBundleType = checkEncryptionParam.installBundleType;
+    const bool isCompressNativeLibrary = checkEncryptionParam.isCompressNativeLibrary;
+    APP_LOGD("CheckHapEncryption the hapPath is %{public}s, installBundleType is %{public}d, "
+        "bundleId is %{public}d, isCompressNativeLibrary is %{public}d", hapPath.c_str(),
+        installBundleType, bundleId, isCompressNativeLibrary);
+#if defined(CODE_ENCRYPTION_ENABLE)
+    Security::CodeSign::EntryMap entryMap;
+    entryMap.emplace(Constants::CODE_SIGNATURE_HAP, hapPath);
+    ErrCode ret = Security::CodeCrypto::CodeCryptoUtils::EnforceMetadataProcessForApp(entryMap, bundleId,
+        isEncryption, static_cast<Security::CodeCrypto::CodeCryptoUtils::InstallBundleType>(installBundleType),
+        isCompressNativeLibrary);
+    if (ret != ERR_OK) {
+        APP_LOGE("CheckEncryption failed due to %{public}d", ret);
         return false;
     }
 #endif
@@ -989,9 +1164,11 @@ bool InstalldOperator::ObtainNativeSoFile(const BundleExtractor &extractor, cons
 {
     std::vector<std::string> entryNames;
     if (!extractor.GetZipFileNames(entryNames)) {
+        APP_LOGE("GetZipFileNames failed");
         return false;
     }
     if (entryNames.empty()) {
+        APP_LOGE("entryNames is empty");
         return false;
     }
 
@@ -1008,6 +1185,10 @@ bool InstalldOperator::ObtainNativeSoFile(const BundleExtractor &extractor, cons
             soEntryFiles.emplace_back(entryName);
             continue;
         }
+    }
+
+    if (soEntryFiles.empty()) {
+        APP_LOGD("no so file in installation file");
     }
     return true;
 }
@@ -1092,7 +1273,7 @@ bool InstalldOperator::ExtractResourceFiles(const ExtractParam &extractParam, co
         std::string filePath = targetDir + entryName;
         if (!extractor.ExtractFile(entryName, filePath)) {
             APP_LOGE("ExtractFile failed");
-            return false;
+            continue;
         }
         mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
         if (!OHOS::ChangeModeFile(filePath, mode)) {
@@ -1188,5 +1369,265 @@ bool InstalldOperator::CopyDriverSoFiles(const BundleExtractor &extractor, const
     APP_LOGD("CopyDriverSoFiles end");
     return true;
 }
+
+#if defined(CODE_ENCRYPTION_ENABLE)
+ErrCode InstalldOperator::ExtractSoFilesToTmpHapPath(const std::string &hapPath, const std::string &cpuAbi,
+    const std::string &tmpSoPath, int32_t uid)
+{
+    APP_LOGD("start to obtain decoded so files from hapPath %{public}s", hapPath.c_str());
+    BundleExtractor extractor(hapPath);
+    if (!extractor.Init()) {
+        APP_LOGE("init bundle extractor failed");
+        return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+    }
+
+    /* obtain the so list in the hap */
+    std::vector<std::string> soEntryFiles;
+    if (!ObtainNativeSoFile(extractor, cpuAbi, soEntryFiles)) {
+        APP_LOGE("ExtractFiles obtain native so file entryName failed");
+        return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+    }
+
+    std::string innerTmpSoPath = tmpSoPath;
+    if (innerTmpSoPath.back() != Constants::PATH_SEPARATOR[0]) {
+        innerTmpSoPath += Constants::PATH_SEPARATOR;
+    }
+
+    /* create innerTmpSoPath */
+    if (!IsExistDir(innerTmpSoPath)) {
+        if (!MkRecursiveDir(innerTmpSoPath, true)) {
+            APP_LOGE("create innerTmpSoPath %{private}s failed", innerTmpSoPath.c_str());
+            return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+        }
+    }
+
+    for (const auto &entry : soEntryFiles) {
+        APP_LOGD("entryName is %{public}s", entry.c_str());
+        auto pos = entry.rfind(Constants::PATH_SEPARATOR[0]);
+        if (pos == std::string::npos) {
+            APP_LOGW("invalid so entry %{private}s", entry.c_str());
+            continue;
+        }
+        std::string soFileName = entry.substr(pos + 1);
+        if (soFileName.empty()) {
+            APP_LOGW("invalid so entry %{private}s", entry.c_str());
+            continue;
+        }
+        APP_LOGD("so file is %{public}s", soFileName.c_str());
+        uint32_t offset = 0;
+        uint32_t length = 0;
+        if (!extractor.GetFileInfo(entry, offset, length) || length == 0) {
+            APP_LOGW("GetFileInfo failed or invalid so file");
+            continue;
+        }
+        APP_LOGD("so file %{public}s has offset %{public}d and file size %{public}d", entry.c_str(), offset, length);
+
+        /* mmap so to ram and write so file to temp path */
+        ErrCode res = ERR_OK;
+        if ((res = DecryptSoFile(hapPath, innerTmpSoPath + soFileName, uid, length, offset)) != ERR_OK) {
+            APP_LOGE("decrypt file failed, srcPath is %{private}s and destPath is %{private}s", hapPath.c_str(),
+                (innerTmpSoPath + soFileName).c_str());
+            return res;
+        }
+    }
+
+    return ERR_OK;
+}
+
+ErrCode InstalldOperator::ExtractSoFilesToTmpSoPath(const std::string &hapPath, const std::string &realSoFilesPath,
+    const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
+{
+    APP_LOGD("start to obtain decoded so files from so path");
+    if (realSoFilesPath.empty()) {
+        APP_LOGE("real so file path is empty");
+        return ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH;
+    }
+    BundleExtractor extractor(hapPath);
+    if (!extractor.Init()) {
+        APP_LOGE("init bundle extractor failed");
+        return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+    }
+    /* obtain the so list in the hap */
+    std::vector<std::string> soEntryFiles;
+    if (!ObtainNativeSoFile(extractor, cpuAbi, soEntryFiles)) {
+        APP_LOGE("ExtractFiles obtain native so file entryName failed");
+        return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+    }
+
+    std::string innerTmpSoPath = tmpSoPath;
+    if (innerTmpSoPath.back() != Constants::PATH_SEPARATOR[0]) {
+        innerTmpSoPath += Constants::PATH_SEPARATOR;
+    }
+    // create innerTmpSoPath
+    if (!IsExistDir(innerTmpSoPath)) {
+        if (!MkRecursiveDir(innerTmpSoPath, true)) {
+            APP_LOGE("create innerTmpSoPath %{private}s failed", innerTmpSoPath.c_str());
+            return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+        }
+    }
+
+    for (const auto &entry : soEntryFiles) {
+        auto pos = entry.rfind(Constants::PATH_SEPARATOR[0]);
+        if (pos == std::string::npos) {
+            APP_LOGW("invalid so entry %{private}s", entry.c_str());
+            continue;
+        }
+        std::string soFileName = entry.substr(pos + 1);
+        if (soFileName.empty()) {
+            APP_LOGW("invalid so entry %{private}s", entry.c_str());
+            continue;
+        }
+
+        std::string soPath = realSoFilesPath + soFileName;
+        APP_LOGD("real path of the so file %{public}s is %{public}s", soFileName.c_str(), soPath.c_str());
+
+        if (IsExistFile(soPath)) {
+            /* mmap so file to ram and write to innerTmpSoPath */
+            ErrCode res = ERR_OK;
+            APP_LOGD("tmp so path is %{public}s", (innerTmpSoPath + soFileName).c_str());
+            if ((res = DecryptSoFile(soPath, innerTmpSoPath + soFileName, uid, 0, 0)) != ERR_OK) {
+                APP_LOGE("decrypt file failed, srcPath is %{private}s and destPath is %{private}s", soPath.c_str(),
+                    (innerTmpSoPath + soFileName).c_str());
+                return res;
+            }
+        } else {
+            APP_LOGW("so file %{private}s is not existed", soPath.c_str());
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::string &tmpPath, int32_t uid,
+    uint32_t fileSize, uint32_t offset)
+{
+    APP_LOGD("src file is %{public}s, temp path is %{public}s, bundle uid is %{public}d", filePath.c_str(),
+        tmpPath.c_str(), uid);
+    ErrCode result = ERR_BUNDLEMANAGER_QUICK_FIX_DECRYPTO_SO_FAILED;
+
+    /* call CallIoctl */
+    int32_t dev_fd = INVALID_FILE_DESCRIPTOR;
+    auto ret = CallIoctl(CODE_DECRYPT_CMD_SET_KEY, CODE_DECRYPT_CMD_SET_ASSOCIATE_KEY, uid, dev_fd);
+    if (ret != 0) {
+        APP_LOGE("CallIoctl failed");
+        return result;
+    }
+
+    /* mmap hap or so file to ram */
+    std::string newfilePath;
+    if (!PathToRealPath(filePath, newfilePath)) {
+        APP_LOGE("file is not real path, file path: %{private}s", filePath.c_str());
+        return result;
+    }
+    auto fd = open(newfilePath.c_str(), O_RDONLY);
+    if (fd < 0) {
+        APP_LOGE("open hap failed");
+        close(dev_fd);
+        return result;
+    }
+    struct stat st;
+    if (fstat(fd, &st) == INVALID_RETURN_VALUE) {
+        APP_LOGE("obtain hap file status faield");
+        close(dev_fd);
+        close(fd);
+        return result;
+    }
+    off_t innerFileSize = fileSize;
+    if (fileSize == 0) {
+        innerFileSize = st.st_size;
+    }
+    void *addr = mmap(NULL, innerFileSize, PROT_READ, MAP_PRIVATE, fd, offset);
+    if (addr == MAP_FAILED) {
+        APP_LOGE("mmap hap file status faield");
+        close(dev_fd);
+        close(fd);
+        return result;
+    }
+
+    /* write hap file to the temp path */
+    auto outPutFd = BundleUtil::CreateFileDescriptor(tmpPath, 0);
+    if (outPutFd < 0) {
+        APP_LOGE("create fd for tmp hap file failed");
+        close(dev_fd);
+        close(fd);
+        munmap(addr, innerFileSize);
+        return result;
+    }
+    if (write(outPutFd, addr, innerFileSize) != INVALID_RETURN_VALUE) {
+        result = ERR_OK;
+        APP_LOGD("write hap to temp path successfully");
+    }
+    close(dev_fd);
+    close(fd);
+    close(outPutFd);
+    munmap(addr, innerFileSize);
+    return result;
+}
+
+ErrCode InstalldOperator::RemoveEncryptedKey(int32_t uid, const std::vector<std::string> &soList)
+{
+    if (uid == Constants::INVALID_UID) {
+        APP_LOGD("invalid uid and no need to remove encrypted key");
+        return ERR_OK;
+    }
+    if (soList.empty()) {
+        APP_LOGD("no new so generated and no need to remove encrypted key");
+        return ERR_OK;
+    }
+    ErrCode result = ERR_BUNDLEMANAGER_QUICK_FIX_DECRYPTO_SO_FAILED;
+
+    /* call CallIoctl */
+    int32_t dev_fd = INVALID_FILE_DESCRIPTOR;
+    auto ret = CallIoctl(CODE_DECRYPT_CMD_REMOVE_KEY, CODE_DECRYPT_CMD_REMOVE_KEY, uid, dev_fd);
+    if (ret == 0) {
+        APP_LOGD("ioctl successfully");
+        result = ERR_OK;
+    }
+    close(dev_fd);
+    return result;
+}
+
+int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_t uid, int32_t &fd)
+{
+    int32_t installdUid = static_cast<int32_t>(getuid());
+    int32_t bundleUid = uid;
+    APP_LOGD("current process uid is %{public}d and bundle uid is %{public}d", installdUid, bundleUid);
+
+    /* open CODE_DECRYPT */
+    std::string newCodeDecrypt;
+    if (!PathToRealPath(CODE_DECRYPT, newCodeDecrypt)) {
+        APP_LOGE("file is not real path, file path: %{private}s", CODE_DECRYPT.c_str());
+        return INVALID_RETURN_VALUE;
+    }
+    fd = open(newCodeDecrypt.c_str(), O_RDONLY);
+    if (fd < 0) {
+        APP_LOGE("call open failed");
+        return INVALID_RETURN_VALUE;
+    }
+
+    /* build ioctl args to set key or remove key*/
+    struct code_decrypt_arg firstArg;
+    firstArg.arg1_len = sizeof(bundleUid);
+    firstArg.arg1 = reinterpret_cast<void *>(&bundleUid);
+    auto ret = ioctl(fd, flag, &firstArg);
+    if (ret != 0) {
+        APP_LOGE("call ioctl failed");
+        close(fd);
+    }
+
+    struct code_decrypt_arg secondArg;
+    secondArg.arg1_len = sizeof(installdUid);
+    secondArg.arg1 = reinterpret_cast<void *>(&installdUid);
+    if (associatedFlag == CODE_DECRYPT_CMD_SET_ASSOCIATE_KEY) {
+        secondArg.arg2_len = sizeof(bundleUid);
+        secondArg.arg2 = reinterpret_cast<void *>(&bundleUid);
+    }
+    ret = ioctl(fd, associatedFlag, &secondArg);
+    if (ret != 0) {
+        APP_LOGE("call ioctl failed");
+        close(fd);
+    }
+    return ret;
+}
+#endif
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -15,6 +15,8 @@
 
 #include "bundle_resource_process.h"
 
+#include <mutex>
+
 #include "ability_info.h"
 #include "account_helper.h"
 #include "app_log_wrapper.h"
@@ -25,9 +27,13 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+std::mutex g_systemResLock;
 constexpr const char* GLOBAL_RESOURCE_BUNDLE_NAME = "ohos.global.systemres";
 const std::string INNER_UNDER_LINE = "_";
 }
+std::string BundleResourceProcess::systemResourceHap_ = "";
+int32_t BundleResourceProcess::defaultIconId_ = 0;
+
 bool BundleResourceProcess::GetLauncherAbilityResourceInfo(const InnerBundleInfo &innerBundleInfo,
     const int32_t userId,
     std::vector<ResourceInfo> &resourceInfos)
@@ -64,7 +70,7 @@ bool BundleResourceProcess::GetLauncherAbilityResourceInfo(const InnerBundleInfo
     dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, time, userId);
 
     if (abilityInfos.empty()) {
-        APP_LOGE("abilityInfos is empty");
+        APP_LOGW("bundleName: %{public}s no launcher ability Info", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
 
@@ -99,9 +105,9 @@ bool BundleResourceProcess::GetResourceInfo(
     const int32_t userId,
     std::vector<ResourceInfo> &resourceInfo)
 {
-    if (userId != Constants::DEFAULT_USERID && userId != Constants::START_USERID) {
+    if (userId != Constants::DEFAULT_USERID) {
         int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if ((currentUserId <= 0) && (currentUserId != userId)) {
+        if ((currentUserId > 0) && (currentUserId != userId)) {
             APP_LOGW("userId not same, userId: %{public}d, currentUserId :%{public}d", userId, currentUserId);
             return false;
         }
@@ -276,7 +282,6 @@ bool BundleResourceProcess::IsBundleExist(const InnerBundleInfo &innerBundleInfo
 {
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
     return responseUserId != Constants::INVALID_USERID;
-    // get installTime from innerBundleUserInfo
 }
 
 int64_t BundleResourceProcess::GetUpdateTime(const InnerBundleInfo &innerBundleInfo, const int32_t userId)
@@ -330,7 +335,6 @@ ResourceInfo BundleResourceProcess::ConvertToBundleResourceInfo(
         resourceInfo.label_ = innerBundleInfo.GetBundleName();
     }
     resourceInfo.iconId_ = innerBundleInfo.GetBaseApplicationInfo().iconResource.id;
-    resourceInfo.icon_ = innerBundleInfo.GetBaseApplicationInfo().icon;
     resourceInfo.updateTime_ = GetUpdateTime(innerBundleInfo, userId);
     if (resourceInfo.iconId_ == 0) {
         if (!GetDefaultIconResource(resourceInfo.iconId_, resourceInfo.defaultIconHapPath_)) {
@@ -350,6 +354,12 @@ ResourceInfo BundleResourceProcess::ConvertToBundleResourceInfo(
 
 bool BundleResourceProcess::GetDefaultIconResource(int32_t &iconId, std::string &hapPath)
 {
+    std::lock_guard<std::mutex> lock(g_systemResLock);
+    if (!systemResourceHap_.empty() && defaultIconId_ != 0) {
+        iconId = defaultIconId_;
+        hapPath = systemResourceHap_;
+        return true;
+    }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         return false;
@@ -365,6 +375,8 @@ bool BundleResourceProcess::GetDefaultIconResource(int32_t &iconId, std::string 
     if (!info.hapModuleInfos.empty()) {
         iconId = info.applicationInfo.iconResource.id;
         hapPath = info.hapModuleInfos[0].hapPath;
+        defaultIconId_ = iconId;
+        systemResourceHap_ = hapPath;
         return true;
     }
     APP_LOGE("hapModuleInfos is empty");

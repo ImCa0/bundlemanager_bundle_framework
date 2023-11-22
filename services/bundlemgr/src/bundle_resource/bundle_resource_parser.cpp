@@ -18,9 +18,14 @@
 #include "app_log_wrapper.h"
 #include "bundle_resource_configuration.h"
 #include "bundle_system_state.h"
+#include "bundle_resource_drawable.h"
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const std::string IMAGE_JSON = "data:image/json";
+}
+
 BundleResourceParser::BundleResourceParser()
 {
 }
@@ -43,13 +48,14 @@ bool BundleResourceParser::ParseResourceInfos(std::vector<ResourceInfo> &resourc
         APP_LOGE("resourceInfos is empty");
         return false;
     }
+    bool result = true;
     for (auto &info : resourceInfos) {
         if (!ParseResourceInfo(info)) {
-            APP_LOGE("ParseResource failed, key: %{public}s", info.GetKey().c_str());
-            return false;
+            APP_LOGW("ParseResource failed, key: %{public}s", info.GetKey().c_str());
+            result = false;
         }
     }
-    return true;
+    return result;
 }
 
 bool BundleResourceParser::ParseResourceInfoWithSameHap(ResourceInfo &resourceInfo)
@@ -93,6 +99,11 @@ bool BundleResourceParser::ParseLabelResourceByPath(
     if (hapPath.empty()) {
         APP_LOGE("hapPath is empty");
         return false;
+    }
+    // allow label resource parse failed, then label is bundleName
+    if (labelId <= 0) {
+        APP_LOGW("labelId is 0");
+        return true;
     }
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
     if (resourceManager == nullptr) {
@@ -193,6 +204,13 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         APP_LOGE("GetMediaBase64DataById failed errcode: %{public}d, iconId:%{public}d",
             static_cast<int32_t>(ret), iconId);
         return false;
+    }
+    if (icon.substr(0, IMAGE_JSON.size()) == IMAGE_JSON) {
+        BundleResourceDrawable drawable;
+        if (!drawable.GetIconResourceByDrawable(iconId, 0, resourceManager, icon)) {
+            APP_LOGE("parse layered-image failed");
+            return false;
+        }
     }
     return true;
 }

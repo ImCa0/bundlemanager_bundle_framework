@@ -48,6 +48,10 @@
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
 #include "bundle_overlay_manager_host_impl.h"
 #endif
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+#include "bundle_resource_host_impl.h"
+#endif
+#include "verify_manager_host_impl.h"
 namespace OHOS {
 namespace AppExecFwk {
 class BundleMgrService : public SystemAbility {
@@ -92,6 +96,11 @@ public:
      * @return Returns the pointer of IBundleUserMgr object.
      */
     sptr<BundleUserMgrHostImpl> GetBundleUserMgr() const;
+    /**
+     * @brief Get a IVerifyManager object for IPC
+     * @return Returns the pointer of IVerifyManager object.
+     */
+    sptr<IVerifyManager> GetVerifyManager() const;
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     sptr<IDefaultApp> GetDefaultAppProxy() const;
@@ -103,6 +112,9 @@ public:
 
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     sptr<QuickFixManagerHostImpl> GetQuickFixManagerProxy() const;
+#endif
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    sptr<IBundleResource> GetBundleResourceProxy() const;
 #endif
     /**
      * @brief Check all user.
@@ -151,6 +163,7 @@ private:
     bool InitBundleInstaller();
     void InitBundleDataMgr();
     bool InitBundleUserMgr();
+    bool InitVerifyManager();
     bool InitBundleEventHandler();
     void InitHidumpHelper();
     void InitFreeInstall();
@@ -159,6 +172,7 @@ private:
     bool InitQuickFixManager();
     bool InitOverlayManager();
     void CreateBmsServiceDir();
+    bool InitBundleResourceMgr();
 
 private:
     bool ready_ = false;
@@ -177,6 +191,7 @@ private:
     sptr<BundleMgrHostImpl> host_;
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
+    sptr<IVerifyManager> verifyManager_;
     std::shared_ptr<BmsParam> bmsParam_;
     std::shared_ptr<PreInstallExceptionMgr> preInstallExceptionMgr_;
 
@@ -194,6 +209,10 @@ private:
 
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
     sptr<OverlayManagerHostImpl>  overlayManagerHostImpl_;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    sptr<BundleResourceHostImpl> bundleResourceHostImpl_;
 #endif
 
 #define CHECK_INIT_RESULT(result, errmsg)                                         \

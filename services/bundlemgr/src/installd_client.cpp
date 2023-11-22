@@ -293,12 +293,12 @@ ErrCode InstalldClient::ExtractDiffFiles(const std::string &filePath, const std:
 }
 
 ErrCode InstalldClient::ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-    const std::string &newSoPath)
+    const std::string &newSoPath, int32_t uid)
 {
     if (oldSoPath.empty() || diffFilePath.empty() || newSoPath.empty()) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::ApplyDiffPatch, oldSoPath, diffFilePath, newSoPath);
+    return CallService(&IInstalld::ApplyDiffPatch, oldSoPath, diffFilePath, newSoPath, uid);
 }
 
 ErrCode InstalldClient::IsExistDir(const std::string &dir, bool &isExist)
@@ -332,14 +332,20 @@ ErrCode InstalldClient::GetNativeLibraryFileNames(const std::string &filePath, c
     return CallService(&IInstalld::GetNativeLibraryFileNames, filePath, cpuAbi, fileNames);
 }
 
-ErrCode InstalldClient::VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
-    const std::string &targetSoPath, const std::string &signatureFileDir)
+ErrCode InstalldClient::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
 {
-    if (modulePath.empty()) {
+    if (codeSignatureParam.modulePath.empty()) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::VerifyCodeSignature, modulePath, cpuAbi, targetSoPath,
-        signatureFileDir);
+    return CallService(&IInstalld::VerifyCodeSignature, codeSignatureParam);
+}
+
+ErrCode InstalldClient::CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
+{
+    if (checkEncryptionParam.modulePath.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::CheckEncryption, checkEncryptionParam, isEncryption);
 }
 
 ErrCode InstalldClient::MoveFiles(const std::string &srcDir, const std::string &desDir)
@@ -358,6 +364,32 @@ ErrCode InstalldClient::ExtractDriverSoFiles(const std::string &srcPath,
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::ExtractDriverSoFiles, srcPath, dirMap);
+}
+
+ErrCode InstalldClient::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
+    bool isEnterpriseBundle)
+{
+    if (realHapPath.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::VerifyCodeSignatureForHap, realHapPath, appIdentifier, isEnterpriseBundle);
+}
+
+ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
+    const unsigned char *profileBlock)
+{
+    if (bundleName.empty() || profileBlock == nullptr) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::DeliverySignProfile, bundleName, profileBlockLength, profileBlock);
+}
+
+ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
+{
+    if (bundleName.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::RemoveSignProfile, bundleName);
 }
 
 void InstalldClient::OnLoadSystemAbilitySuccess(const sptr<IRemoteObject> &remoteObject)
@@ -391,6 +423,16 @@ void InstalldClient::OnLoadSystemAbilityFail()
 bool InstalldClient::StartInstalldService()
 {
     return GetInstalldProxy();
+}
+
+ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+    const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
+{
+    if (hapPath.empty() || tmpSoPath.empty() || cpuAbi.empty()) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::ExtractEncryptedSoFiles, hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

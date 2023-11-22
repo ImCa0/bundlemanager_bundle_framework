@@ -31,13 +31,16 @@
 #include "common_event_info.h"
 #include "data_group_info.h"
 #include "../app_control/app_control_interface.h"
+#include "../bundle_resource/bundle_resource_interface.h"
 #include "../default_app/default_app_interface.h"
 #include "../overlay/overlay_manager_interface.h"
 #include "../quick_fix/quick_fix_manager_interface.h"
+#include "../verify/verify_manager_interface.h"
 #include "distributed_bundle_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "permission_define.h"
+#include "recoverable_application_info.h"
 #include "shared/base_shared_bundle_info.h"
 #include "shared/shared_bundle_info.h"
 #include "shortcut_info.h"
@@ -840,6 +843,14 @@ public:
         return nullptr;
     }
     /**
+     * @brief Obtains the VerifyManager.
+     * @return Returns a pointer to VerifyManager class if exist; returns nullptr otherwise.
+     */
+    virtual sptr<IVerifyManager> GetVerifyManager()
+    {
+        return nullptr;
+    }
+    /**
      * @brief Obtains the DistributedBundleInfo based on a given bundle name and networkId.
      * @param networkId Indicates the networkId of remote device.
      * @param bundleName Indicates the application bundle name to be queried.
@@ -1228,7 +1239,27 @@ public:
     }
 
     virtual ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName,
-        const std::string &moduleName, std::string &profile)
+        const std::string &moduleName, std::string &profile, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual sptr<IBundleResource> GetBundleResourceProxy()
+    {
+        return nullptr;
+    }
+
+    virtual ErrCode GetRecoverableApplicationInfo(std::vector<RecoverableApplicationInfo> &recoverableApplications)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetUninstalledBundleInfo(const std::string bundleName, BundleInfo &bundleInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

@@ -553,6 +553,11 @@ public:
      */
     virtual sptr<IBundleUserMgr> GetBundleUserMgr() override;
     /**
+     * @brief Obtains the VerifyManager.
+     * @return Returns a pointer to VerifyManager class if exist; returns nullptr otherwise.
+     */
+    virtual sptr<IVerifyManager> GetVerifyManager() override;
+    /**
      * @brief  Obtains the FormInfo objects provided by all applications on the device.
      * @param  formInfos List of FormInfo objects if obtained; returns an empty List if no FormInfo is available on the
      * device.
@@ -849,7 +854,16 @@ public:
         int32_t triggerMode) override;
 
     virtual ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName,
-        const std::string &moduleName, std::string &profile) override;
+        const std::string &moduleName, std::string &profile, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    virtual sptr<IBundleResource> GetBundleResourceProxy() override;
+
+    virtual ErrCode GetRecoverableApplicationInfo(
+        std::vector<RecoverableApplicationInfo> &recoverableApplications) override;
+
+    virtual ErrCode GetUninstalledBundleInfo(const std::string bundleName, BundleInfo &bundleInfo) override;
+
+    virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo) override;
 
 private:
     /**

@@ -26,7 +26,7 @@ namespace Constants {
 constexpr const char* TYPE_ONLY_MATCH_WILDCARD = "reserved/wildcard";
 const std::string EMPTY_STRING = "";
 constexpr const char* INSTALL_FILE_SUFFIX = ".hap";
-constexpr const char* INSTALL_SHARED_FILE_SUFFIX = ".hsp";
+constexpr const char* HSP_FILE_SUFFIX = ".hsp";
 constexpr const char* QUICK_FIX_FILE_SUFFIX = ".hqf";
 const std::string PATH_SEPARATOR = "/";
 constexpr const char* FILE_UNDERLINE = "_";
@@ -53,7 +53,11 @@ constexpr const char* SECURITY_STREAM_INSTALL_PATH = "security_stream_install";
 constexpr const char* QUICK_FIX_PATH = "quick_fix";
 constexpr const char* SECURITY_QUICK_FIX_PATH = "security_quick_fix";
 constexpr const char* BUNDLE_ASAN_LOG_DIR = "/data/local/app-logs";
-const std::vector<std::string> BUNDLE_EL = {"el1", "el2"};
+constexpr const char* DIR_EL1 = "el1";
+constexpr const char* DIR_EL2 = "el2";
+constexpr const char* DIR_EL3 = "el3";
+constexpr const char* DIR_EL4 = "el4";
+const std::vector<std::string> BUNDLE_EL = {DIR_EL1, DIR_EL2};
 constexpr int START_USERID = 100;
 constexpr int DEFAULT_USERID = 0;
 constexpr int INVALID_USERID = -1;
@@ -155,6 +159,8 @@ constexpr const char* PERMISSION_GET_INSTALLED_BUNDLE_LIST = "ohos.permission.GE
 constexpr const char* PERMISSION_INSTALL_SELF_BUNDLE = "ohos.permission.INSTALL_SELF_BUNDLE";
 constexpr const char* PERMISSION_UNINSTALL_BUNDLE = "ohos.permission.UNINSTALL_BUNDLE";
 constexpr const char* PERMISSION_RECOVER_BUNDLE = "ohos.permission.RECOVER_BUNDLE";
+constexpr const char* PERMISSION_GET_BUNDLE_RESOURCES = "ohos.permission.GET_BUNDLE_RESOURCES";
+constexpr const char* PERMISSION_RUN_DYN_CODE = "ohos.permission.RUN_DYN_CODE";
 // install list permissions file
 constexpr const char* INSTALL_LIST_PERMISSIONS_FILE_PATH = "/system/etc/app/install_list_permissions.json";
 
@@ -200,6 +206,7 @@ constexpr const char* BUNDLE_NAME = "bundleName";
 constexpr const char* MODULE_NAME = "moduleName";
 constexpr const char* ABILITY_NAME = "abilityName";
 constexpr const char* HAP_PATH = "hapPath";
+constexpr const char* APP_ID = "appId";
 constexpr int32_t MAX_LIMIT_SIZE = 4;
 
 constexpr const char* DATA_ABILITY_URI_PREFIX = "dataability://";
@@ -230,6 +237,7 @@ const int32_t BUNDLE_RDB_VERSION = 1;
 constexpr int32_t ASHMEM_THRESHOLD  = 200 * 1024; // 200K
 constexpr int32_t CAPACITY_SIZE = 1 * 1024 * 1000; // 1M
 constexpr int32_t MAX_CAPACITY_BUNDLES = 5 * 1024 * 1000; // 5M
+constexpr int32_t MAX_PARCEL_CAPACITY = 100 * 1024 * 1024; // 100M
 
 // file size
 constexpr int32_t INVALID_FILE_SIZE = -1;
@@ -284,6 +292,14 @@ constexpr const char* CODE_SIGNATURE_FILE_SUFFIX = ".sig";
 constexpr const char* CODE_SIGNATURE_HAP = "Hap";
 constexpr const char* SIGNATURE_FILE_PATH = "signature_files";
 constexpr const char* SECURITY_SIGNATURE_FILE_PATH = "security_signature_files";
+
+//pgo file
+constexpr const char* PGO_FILE_SUFFIX = ".ap";
+constexpr const char* PGO_FILE_PATH = "pgo_files";
+
+//abc file
+constexpr const char* ABC_FILE_SUFFIX = ".abc";
+constexpr const char* ABC_FILE_PATH = "abc_files";
 
 // system param
 const std::string ALLOW_ENTERPRISE_BUNDLE = "const.bms.allowenterprisebundle";

@@ -46,6 +46,7 @@
 #include "bundle_mgr_service.h"
 #include "bundle_sandbox_app_helper.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_resource_helper.h"
 #include "bundle_util.h"
 #include "data_group_info.h"
 #include "datetime_ex.h"
@@ -78,6 +79,7 @@ const std::string LOG = "log";
 const std::string HSP_VERSION_PREFIX = "v";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
 const std::string APP_INSTALL_PATH = "/data/app/el1/bundle";
+const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 constexpr int32_t DATA_GROUP_DIR_MODE = 02770;
 
 #ifdef STORAGE_SERVICE_ENABLE
@@ -91,6 +93,9 @@ const int32_t STORAGE_MANAGER_MANAGER_ID = 5003;
 const int32_t ATOMIC_SERVICE_DATASIZE_THRESHOLD_MB_PRESET = 50;
 const int32_t SINGLE_HSP_VERSION = 1;
 const char* BMS_KEY_SHELL_UID = "const.product.shell.uid";
+const std::set<std::string> SINGLETON_WHITE_LIST = {
+    "com.ohos.sceneboard"
+};
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
@@ -98,7 +103,7 @@ std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleNam
     auto moduleInfo = info.GetInnerModuleInfoByModuleName(moduleName);
     if (moduleInfo && moduleInfo->distro.moduleType == Profile::MODULE_TYPE_SHARED) {
         APP_LOGD("The module(%{public}s) is shared.", moduleName.c_str());
-        fileSuffix = Constants::INSTALL_SHARED_FILE_SUFFIX;
+        fileSuffix = Constants::HSP_FILE_SUFFIX;
     }
 
     return info.GetAppCodePath() + Constants::PATH_SEPARATOR + moduleName + fileSuffix;
@@ -168,6 +173,10 @@ ErrCode BaseBundleInstaller::InstallBundle(
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
         }
+    }
+
+    if (result == ERR_OK) {
+        OnSingletonChange(installParam.noSkipsKill);
     }
 
     if (!bundleName_.empty()) {
@@ -279,7 +288,10 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
             .isBmsExtensionUninstalled = isUninstalledFromBmsExtension,
             .appId = uninstallBundleAppId_
         };
-        if (NotifyBundleStatus(installRes) != ERR_OK) {
+
+        if (installParam.isRemoveUser) {
+            AddNotifyBundleEvents(installRes);
+        } else if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
         }
     }
@@ -303,6 +315,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
 
 ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallParam &uninstallParam)
 {
+    APP_LOGD("begin to process cross-app bundle %{public}s uninstall", uninstallParam.bundleName.c_str());
     std::string bundleName = uninstallParam.bundleName;
     int32_t versionCode = uninstallParam.versionCode;
     if (bundleName.empty()) {
@@ -354,6 +367,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
 
 ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName)
 {
+    APP_LOGD("begin to process hsp bundle %{public}s uninstall", bundleName.c_str());
     // remove bundle dir first, then delete data in bundle data manager
     ErrCode errCode;
      // delete bundle bunlde in data
@@ -382,11 +396,14 @@ ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const
         sysEventInfo_.preBundleScene,
         errCode);
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
+    /* remove sign profile from code signature for cross-app hsp */
+    RemoveProfileFromCodeSign(bundleName);
     return ERR_OK;
 }
 
 ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int32_t versionCode, InnerBundleInfo &info)
 {
+    APP_LOGD("begin to process hsp bundle %{public}s uninstall", info.GetBundleName().c_str());
     // remove bundle dir first, then delete data in innerBundleInfo
     ErrCode errCode;
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::UNINSTALL_START)) {
@@ -660,24 +677,22 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         dataMgr_->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo);
     }
 
-    // singleton app can only be installed in U0 and U0 can only install singleton app.
-    bool isSingleton = newInfos.begin()->second.IsSingleton();
-    if ((isSingleton && (userId_ != Constants::DEFAULT_USERID)) ||
-        (!isSingleton && (userId_ == Constants::DEFAULT_USERID))) {
-        APP_LOGW("singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched.",
-            isSingleton, bundleName_.c_str(), userId_);
-        return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
-    }
-
     // try to get the bundle info to decide use install or update. Always keep other exceptions below this line.
     if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     APP_LOGI("flag:%{public}d, userId:%{public}d, isAppExist:%{public}d",
         installParam.installFlag, userId_, isAppExist_);
+
+    ErrCode result = ERR_OK;
+    result = CheckAppService(newInfos.begin()->second, oldInfo, isAppExist_);
+    CHECK_RESULT(result, "Check appService failed %{public}d");
+
+    result = CheckSingleton(newInfos.begin()->second, userId_);
+    CHECK_RESULT(result, "Check singleton failed %{public}d");
+
     bool isFreeInstallFlag = (installParam.installFlag == InstallFlag::FREE_INSTALL);
     CheckEnableRemovable(newInfos, oldInfo, userId_, isFreeInstallFlag, isAppExist_);
-    ErrCode result = ERR_OK;
     // check MDM self update
     result = CheckMDMUpdateBundleForSelf(installParam, oldInfo, newInfos, isAppExist_);
     CHECK_RESULT(result, "update MDM app failed %{public}d");
@@ -697,6 +712,13 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         result = CheckNativeFileWithOldInfo(oldInfo, newInfos);
         CHECK_RESULT(result, "Check native so between oldInfo and newInfos failed %{public}d");
 
+        for (auto &info : newInfos) {
+            std::string packageName = info.second.GetCurrentModulePackage();
+            if (oldInfo.FindModule(packageName)) {
+                installedModules_[packageName] = true;
+            }
+        }
+
         hasInstalledInUser_ = oldInfo.HasInnerBundleUserInfo(userId_);
         if (!hasInstalledInUser_) {
             APP_LOGD("new userInfo with bundleName %{public}s and userId %{public}d",
@@ -715,18 +737,13 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             result = CreateBundleUserData(oldInfo);
             CHECK_RESULT(result, "CreateBundleUserData failed %{public}d");
 
-            // extract ap file
-            result = ExtractAllArkProfileFile(oldInfo);
-            CHECK_RESULT(result, "ExtractAllArkProfileFile failed %{public}d");
+            if (!isFeatureNeedUninstall_) {
+                // extract ap file in old haps
+                result = ExtractAllArkProfileFile(oldInfo, true);
+                CHECK_RESULT(result, "ExtractAllArkProfileFile failed %{public}d");
+            }
 
             userGuard.Dismiss();
-        }
-
-        for (auto &info : newInfos) {
-            std::string packageName = info.second.GetCurrentModulePackage();
-            if (oldInfo.FindModule(packageName)) {
-                installedModules_[packageName] = true;
-            }
         }
     }
 
@@ -799,6 +816,48 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     uid = bundleInfo.GetUid(userId_);
     mainAbility_ = bundleInfo.GetMainAbility();
     return result;
+}
+
+ErrCode BaseBundleInstaller::CheckAppService(
+    const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo, bool isAppExist)
+{
+    if ((newInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK) && !isAppExist) {
+        APP_LOGW("Not alloweded instal appService hap(%{public}s) due to the hsp does not exist.",
+            newInfo.GetBundleName().c_str());
+        return ERR_APP_SERVICE_FWK_INSTALL_TYPE_FAILED;
+    }
+
+    if (isAppExist) {
+        if (oldInfo.GetApplicationBundleType() != newInfo.GetApplicationBundleType()) {
+            APP_LOGW("Bundle(%{public}s) type is not same.", newInfo.GetBundleName().c_str());
+            return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
+        }
+
+        isAppService_ = oldInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK;
+    }
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const int32_t userId)
+{
+    if (isAppService_) {
+        if (userId != Constants::DEFAULT_USERID) {
+            APP_LOGW("appService(%{public}s) only install U0.", info.GetBundleName().c_str());
+            return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
+        }
+
+        return ERR_OK;
+    }
+    // singleton app can only be installed in U0 and U0 can only install singleton app.
+    bool isSingleton = info.IsSingleton();
+    if ((isSingleton && (userId != Constants::DEFAULT_USERID)) ||
+        (!isSingleton && (userId == Constants::DEFAULT_USERID))) {
+        APP_LOGW("singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched.",
+            isSingleton, info.GetBundleName().c_str(), userId);
+        return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
+    }
+
+    return ERR_OK;
 }
 
 Security::AccessToken::AccessTokenIDEx BaseBundleInstaller::CreateAccessTokenIdEx(const InnerBundleInfo &info)
@@ -876,6 +935,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // check the dependencies whether or not exists
     result = CheckDependency(newInfos, sharedBundleInstaller);
     CHECK_RESULT(result, "check dependency failed %{public}d");
+    // hapVerifyResults at here will not be empty
+    verifyRes_ = hapVerifyResults[0];
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
     userId_ = GetConfirmUserId(userId_, newInfos);
@@ -928,6 +989,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 
     InnerBundleInfo oldInfo;
     verifyCodeParams_ = installParam.verifyCodeParams;
+    pgoParams_ = installParam.pgoParams;
     result = InnerProcessBundleInstall(newInfos, oldInfo, installParam, uid);
     CHECK_RESULT_WITH_ROLLBACK(result, "internal processing failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_INFO_SAVED);                      // ---- 80%
@@ -989,15 +1051,17 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         quickFixDeleter->Execute();
     }
 #endif
-    OnSingletonChange(installParam.noSkipsKill);
     GetInstallEventInfo(sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
     ProcessOldNativeLibraryPath(newInfos, oldInfo.GetVersionCode(), oldInfo.GetNativeLibraryPath());
-    sync();
     ProcessAOT(installParam.isOTA, newInfos);
     UpdateAppInstallControlled(userId_);
     groupDirGuard.Dismiss();
     RemoveOldGroupDirs();
+    /* process quick fix when install new moudle */
+    ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
+    BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
+    sync();
     return result;
 }
 
@@ -1018,7 +1082,8 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
         for (const auto &info : newInfos) {
             driverInstaller->RemoveDriverSoFile(info.second, "", false);
         }
-
+        // remove profile from code signature
+        RemoveProfileFromCodeSign(bundleName_);
         // remove innerBundleInfo
         RemoveInfo(bundleName_, "");
         return;
@@ -1201,6 +1266,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         APP_LOGD("only delete userinfo %{public}d", userId_);
+        BundleResourceHelper::DeleteResourceInfo(bundleName, userId_);
         return RemoveBundleUserData(oldInfo, installParam.isKeepData);
     }
 
@@ -1250,6 +1316,13 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(bundleName)) {
         APP_LOGW("bundleName: %{public}s delete appProvisionInfo failed.", bundleName.c_str());
     }
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
+    std::shared_ptr<AppControlManager> appControlMgr = DelayedSingleton<AppControlManager>::GetInstance();
+    if (appControlMgr != nullptr) {
+        APP_LOGD("Delete disposed rule when bundleName :%{public}s uninstall", bundleName.c_str());
+        appControlMgr->DeleteAllDisposedRuleByBundle(oldInfo.GetAppId(), userId_);
+    }
+#endif
     APP_LOGD("finish to process %{public}s bundle uninstall", bundleName.c_str());
 
     // remove drive so file
@@ -1258,6 +1331,9 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (oldInfo.IsPreInstallApp()) {
         MarkPreInstallState(bundleName, true);
     }
+    BundleResourceHelper::DeleteResourceInfo(bundleName);
+    // remove profile from code signature
+    RemoveProfileFromCodeSign(bundleName);
     return ERR_OK;
 }
 
@@ -1361,6 +1437,8 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
                 APP_LOGE("remove bundle failed");
                 return result;
             }
+            // remove profile from code signature
+            RemoveProfileFromCodeSign(bundleName);
 
             result = DeleteOldArkNativeFile(oldInfo);
             if (result != ERR_OK) {
@@ -1479,6 +1557,11 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             }
 
             versionCode_ = oldInfo.GetVersionCode();
+            if (oldInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK) {
+                APP_LOGD("Appservice (%{public}s) only install in U0", bundleName.c_str());
+                return ERR_OK;
+            }
+
             if (oldInfo.HasInnerBundleUserInfo(userId_)) {
                 APP_LOGE("App is exist in user(%{public}d).", userId_);
                 return ERR_APPEXECFWK_INSTALL_ALREADY_EXIST;
@@ -1490,13 +1573,8 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
                 return ret;
             }
 
-            bool isSingleton = oldInfo.IsSingleton();
-            if ((isSingleton && (userId_ != Constants::DEFAULT_USERID)) ||
-                (!isSingleton && (userId_ == Constants::DEFAULT_USERID))) {
-                APP_LOGW("singleton(%{public}d) app(%{public}s) and user(%{public}d) are not matched.",
-                    isSingleton, bundleName.c_str(), userId_);
-                return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
-            }
+            ret = CheckSingleton(oldInfo, userId_);
+            CHECK_RESULT(ret, "Check singleton failed %{public}d");
 
             InnerBundleUserInfo curInnerBundleUserInfo;
             curInnerBundleUserInfo.bundleUserInfo.userId = userId_;
@@ -1601,6 +1679,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         return result;
     }
 
+    // delivery sign profile to code signature
+    result = DeliveryProfileToCodeSign();
+    CHECK_RESULT(result, "delivery profile failed %{public}d");
+
     ScopeGuard bundleGuard([&] { RemoveBundleAndDataDir(info, false); });
     std::string modulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_;
     result = ExtractModule(info, modulePath);
@@ -1633,6 +1715,11 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     return ERR_OK;
 }
 
+bool BaseBundleInstaller::AllowSingletonChange(const std::string &bundleName)
+{
+    return SINGLETON_WHITE_LIST.find(bundleName) != SINGLETON_WHITE_LIST.end();
+}
+
 ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo, bool isReplace, bool noSkipsKill)
 {
@@ -1646,18 +1733,16 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
         uninstallModuleVec_.emplace_back(modulePackage_);
     }
 
-#ifdef USE_PRE_BUNDLE_PROFILE
     if (oldInfo.IsSingleton() != newInfo.IsSingleton()) {
-        APP_LOGE("Singleton not allow changed");
-        return ERR_APPEXECFWK_INSTALL_SINGLETON_INCOMPATIBLE;
+        if ((oldInfo.IsSingleton() && !newInfo.IsSingleton()) && newInfo.IsPreInstallApp()
+            && AllowSingletonChange(newInfo.GetBundleName())) {
+            APP_LOGI("Singleton %{public}s changed", newInfo.GetBundleName().c_str());
+            singletonState_ = SingletonState::SINGLETON_TO_NON;
+        } else {
+            APP_LOGE("Singleton not allow changed");
+            return ERR_APPEXECFWK_INSTALL_SINGLETON_INCOMPATIBLE;
+        }
     }
-#else
-    if (oldInfo.IsSingleton() && !newInfo.IsSingleton()) {
-        singletonState_ = SingletonState::SINGLETON_TO_NON;
-    } else if (!oldInfo.IsSingleton() && newInfo.IsSingleton()) {
-        singletonState_ = SingletonState::NON_TO_SINGLETON;
-    }
-#endif
 
     auto result = CheckOverlayUpdate(oldInfo, newInfo, userId_);
     if (result != ERR_OK) {
@@ -1694,10 +1779,12 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     return ERR_OK;
 }
 
-bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo) {
+bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo)
+{
     if (!otaInstall_ && oldInfo.GetVersionCode() == newInfo.GetVersionCode()) {
-        if (oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) {
-            APP_LOGE("same versionCode, appIdentifier is not same");
+        if ((oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) ||
+            (oldInfo.GetProvisionId() != newInfo.GetProvisionId())) {
+            APP_LOGE("same versionCode, appIdentifier or appId is not same");
             return false;
         }
     }
@@ -1800,10 +1887,6 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     moduleGuard.Dismiss();
-#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
-    // hqf extract diff file or apply diff patch failed does not affect the hap installation
-    ProcessHqfInfo(oldInfo, newInfo);
-#endif
     return ERR_OK;
 }
 
@@ -1901,6 +1984,29 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 
     needDeleteQuickFixInfo_ = true;
     return ERR_OK;
+}
+
+void BaseBundleInstaller::ProcessQuickFixWhenInstallNewModule(const InstallParam &installParam,
+    const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+{
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+    // hqf extract diff file or apply diff patch failed does not affect the hap installation
+    InnerBundleInfo bundleInfo;
+    bool isBundleExist = false;
+    if (!GetInnerBundleInfo(bundleInfo, isBundleExist) || !isBundleExist) {
+        return;
+    }
+    for (auto &info : newInfos) {
+        modulePackage_ = info.second.GetCurrentModulePackage();
+        if (!installedModules_[modulePackage_]) {
+            modulePath_ = info.first;
+            if (bundleInfo.IsEncryptedMoudle(modulePackage_) && installParam.copyHapToInstallPath) {
+                modulePath_ = GetHapPath(info.second);
+            }
+            ProcessHqfInfo(bundleInfo, info.second);
+        }
+    }
+#endif
 }
 
 void BaseBundleInstaller::ProcessHqfInfo(
@@ -2103,6 +2209,30 @@ bool BaseBundleInstaller::ExtractSoFiles(const std::string &soPath, const std::s
     return true;
 }
 
+bool BaseBundleInstaller::ExtractEncryptedSoFiles(const InnerBundleInfo &info,
+    const std::string &tmpSoPath, int32_t uid) const
+{
+    APP_LOGD("start to extract decoded so files to tmp path");
+    std::string cpuAbi = "";
+    std::string nativeLibraryPath = "";
+    bool isSoExisted = info.FetchNativeSoAttrs(info.GetCurrentModulePackage(), cpuAbi, nativeLibraryPath);
+    if (!isSoExisted) {
+        APP_LOGD("so is not existed");
+        return true;
+    }
+    std::string realSoFilesPath;
+    if (info.IsCompressNativeLibs(info.GetCurModuleName())) {
+        realSoFilesPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
+            .append(bundleName_).append(Constants::PATH_SEPARATOR).append(nativeLibraryPath);
+        if (realSoFilesPath.back() != Constants::PATH_SEPARATOR[0]) {
+            realSoFilesPath += Constants::PATH_SEPARATOR;
+        }
+    }
+    APP_LOGD("real so files path is %{public}s, tmpSoPath is %{public}s", realSoFilesPath.c_str(), tmpSoPath.c_str());
+    return InstalldClient::GetInstance()->ExtractEncryptedSoFiles(modulePath_, realSoFilesPath, cpuAbi,
+        tmpSoPath, uid) == ERR_OK;
+}
+
 ErrCode BaseBundleInstaller::ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath,
     const std::string &cpuAbi) const
 {
@@ -2116,8 +2246,29 @@ ErrCode BaseBundleInstaller::ProcessDiffFiles(const AppqfInfo &appQfInfo, const 
         std::string oldSoPath = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
             bundleName_ + Constants::TMP_SUFFIX + Constants::LIBS;
         ScopeGuard guardRemoveOldSoPath([oldSoPath] {InstalldClient::GetInstance()->RemoveDir(oldSoPath);});
-        if (!ExtractSoFiles(oldSoPath, cpuAbi)) {
-            return ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED;
+
+        InnerBundleInfo innerBundleInfo;
+        if (dataMgr_ == nullptr || !dataMgr_->FetchInnerBundleInfo(bundleName_, innerBundleInfo)) {
+            APP_LOGE("Fetch bundleInfo(%{public}s) failed.", bundleName_.c_str());
+            return ERR_BUNDLEMANAGER_QUICK_FIX_BUNDLE_NAME_NOT_EXIST;
+        }
+
+        int32_t bundleUid = Constants::INVALID_UID;
+        if (innerBundleInfo.IsEncryptedMoudle(modulePackage_)) {
+            InnerBundleUserInfo innerBundleUserInfo;
+            if (!innerBundleInfo.GetInnerBundleUserInfo(Constants::ALL_USERID, innerBundleUserInfo)) {
+                APP_LOGE("no user info of bundle %{public}s", bundleName_.c_str());
+                return ERR_BUNDLEMANAGER_QUICK_FIX_BUNDLE_NAME_NOT_EXIST;
+            }
+            bundleUid = innerBundleUserInfo.uid;
+            if (!ExtractEncryptedSoFiles(innerBundleInfo, oldSoPath, bundleUid)) {
+                APP_LOGW("module:%{public}s has no so file", moduleName.c_str());
+                return ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED;
+            }
+        } else {
+            if (!ExtractSoFiles(oldSoPath, cpuAbi)) {
+                return ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED;
+            }
         }
 
         const std::string tempDiffPath = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
@@ -2132,7 +2283,7 @@ ErrCode BaseBundleInstaller::ProcessDiffFiles(const AppqfInfo &appQfInfo, const 
         std::string newSoPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName_ +
             Constants::PATH_SEPARATOR + Constants::PATCH_PATH +
             std::to_string(appQfInfo.versionCode) + Constants::PATH_SEPARATOR + nativeLibraryPath;
-        ret = InstalldClient::GetInstance()->ApplyDiffPatch(oldSoPath, tempDiffPath, newSoPath);
+        ret = InstalldClient::GetInstance()->ApplyDiffPatch(oldSoPath, tempDiffPath, newSoPath, bundleUid);
         if (ret != ERR_OK) {
             APP_LOGE("error: ApplyDiffPatch failed errcode :%{public}d", ret);
             return ERR_BUNDLEMANAGER_QUICK_FIX_APPLY_DIFF_PATCH_FAILED;
@@ -2487,9 +2638,9 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         return result;
     }
     if (info.GetIsNewVersion()) {
-        result = ExtractArkProfileFile(modulePath_, info.GetBundleName(), userId_);
+        result = CopyPgoFileToArkProfileDir(modulePackage_, modulePath_, info.GetBundleName(), userId_);
         if (result != ERR_OK) {
-            APP_LOGE("fail to ExtractArkProfileFile, error is %{public}d", result);
+            APP_LOGE("fail to CopyPgoFileToArkProfileDir, error is %{public}d", result);
             return result;
         }
     }
@@ -2565,7 +2716,7 @@ ErrCode BaseBundleInstaller::ExtractArkNativeFile(InnerBundleInfo &info, const s
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::ExtractAllArkProfileFile(const InnerBundleInfo &oldInfo) const
+ErrCode BaseBundleInstaller::ExtractAllArkProfileFile(const InnerBundleInfo &oldInfo, bool checkRepeat) const
 {
     if (!oldInfo.GetIsNewVersion()) {
         return ERR_OK;
@@ -2574,12 +2725,48 @@ ErrCode BaseBundleInstaller::ExtractAllArkProfileFile(const InnerBundleInfo &old
     APP_LOGD("Begin to ExtractAllArkProfileFile, bundleName : %{public}s", bundleName.c_str());
     const auto &innerModuleInfos = oldInfo.GetInnerModuleInfos();
     for (auto iter = innerModuleInfos.cbegin(); iter != innerModuleInfos.cend(); ++iter) {
-        ErrCode ret = ExtractArkProfileFile(iter->second.hapPath, bundleName, userId_);
+        if (checkRepeat && installedModules_.find(iter->first) != installedModules_.end()) {
+            continue;
+        }
+
+        ErrCode ret = CopyPgoFileToArkProfileDir(iter->second.name, iter->second.hapPath, bundleName, userId_);
         if (ret != ERR_OK) {
+            APP_LOGE("fail to CopyPgoFileToArkProfileDir, error is %{public}d", ret);
             return ret;
         }
     }
     APP_LOGD("ExtractAllArkProfileFile succeed, bundleName : %{public}s", bundleName.c_str());
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CopyPgoFileToArkProfileDir(
+    const std::string &moduleName,
+    const std::string &modulePath,
+    const std::string &bundleName,
+    int32_t userId) const
+{
+    auto it = pgoParams_.find(moduleName);
+    if (it != pgoParams_.end()) {
+        return CopyPgoFile(moduleName, it->second, bundleName, userId);
+    }
+    return ExtractArkProfileFile(modulePath, bundleName, userId);
+}
+
+ErrCode BaseBundleInstaller::CopyPgoFile(
+    const std::string &moduleName,
+    const std::string &pgoPath,
+    const std::string &bundleName,
+    int32_t userId) const
+{
+    std::string targetPath;
+    targetPath.append(ARK_PROFILE_PATH).append(std::to_string(userId))
+        .append(Constants::PATH_SEPARATOR).append(bundleName)
+        .append(Constants::PATH_SEPARATOR).append(moduleName)
+        .append(Constants::AP_SUFFIX);
+    if (InstalldClient::GetInstance()->CopyFile(pgoPath, targetPath) != ERR_OK) {
+        APP_LOGE("copy file from %{public}s to %{public}s failed", pgoPath.c_str(), targetPath.c_str());
+        return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
+    }
     return ERR_OK;
 }
 
@@ -2805,7 +2992,10 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     }
     ProcessDataGroupInfo(bundlePaths, infos, installParam.userId, hapVerifyRes);
     isContainEntry_ = bundleInstallChecker_->IsContainEntry();
-    
+    /* At this place, hapVerifyRes cannot be empty and unnecessary to check it */
+    isEnterpriseBundle_ = bundleInstallChecker_->CheckEnterpriseBundle(hapVerifyRes[0]);
+    appIdentifier_ = (hapVerifyRes[0].GetProvisionInfo().type == Security::Verify::ProvisionType::DEBUG) ?
+        DEBUG_APP_IDENTIFIER : hapVerifyRes[0].GetProvisionInfo().bundleInfo.appIdentifier;
     return ret;
 }
 
@@ -3354,13 +3544,38 @@ ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const
     if (oldInfo.GetApplicationBundleType() != newInfo.GetApplicationBundleType()) {
         return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
     }
-    if (oldInfo.GetBaseApplicationInfo().debug != newInfo.GetBaseApplicationInfo().debug) {
-        return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
-    }
     if (oldInfo.GetGwpAsanEnabled() != newInfo.GetGwpAsanEnabled()) {
         return ERR_APPEXECFWK_INSTALL_GWP_ASAN_ENABLED_NOT_SAME;
     }
+
+    ErrCode ret = CheckDebugType(oldInfo, newInfo);
     APP_LOGD("CheckAppLabel end");
+    return ret;
+}
+
+ErrCode BaseBundleInstaller::CheckDebugType(
+    const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
+{
+    if (!oldInfo.HasEntry() && !newInfo.HasEntry()) {
+        return ERR_OK;
+    }
+
+    if (oldInfo.HasEntry() && newInfo.HasEntry()) {
+        if (oldInfo.GetBaseApplicationInfo().debug != newInfo.GetBaseApplicationInfo().debug) {
+            return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
+        }
+
+        return ERR_OK;
+    }
+
+    if (oldInfo.HasEntry() && !oldInfo.GetBaseApplicationInfo().debug && newInfo.GetBaseApplicationInfo().debug) {
+        return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
+    }
+
+    if (newInfo.HasEntry() && !newInfo.GetBaseApplicationInfo().debug && oldInfo.GetBaseApplicationInfo().debug) {
+        return ERR_APPEXECFWK_INSTALL_DEBUG_NOT_SAME;
+    }
+
     return ERR_OK;
 }
 
@@ -3472,11 +3687,21 @@ ErrCode BaseBundleInstaller::SaveHapToInstallPath(const std::unordered_map<std::
                 APP_LOGE("Copy hap to install path failed");
                 return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
             }
+            if (VerifyCodeSignatureForHap(infos, hapPathRecord.first, hapPathRecord.second) != ERR_OK) {
+                APP_LOGE("enable code signature failed");
+                return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+            }
         }
     }
     APP_LOGD("copy hap to install path success");
 
-    // 2. move file from temp dir to real installation dir
+    // 2. check encryption of hap
+    if ((result = CheckHapEncryption(infos)) != ERR_OK) {
+        APP_LOGE("check encryption of hap failed %{public}d", result);
+        return result;
+    }
+
+    // 3. move file from temp dir to real installation dir
     if ((result = MoveFileToRealInstallationDir(infos)) != ERR_OK) {
         APP_LOGE("move file to real installation path failed %{public}d", result);
         return result;
@@ -3500,11 +3725,16 @@ void BaseBundleInstaller::ResetInstallProperties()
     sysEventInfo_.Reset();
     moduleName_.clear();
     verifyCodeParams_.clear();
+    pgoParams_.clear();
     otaInstall_ = false;
     signatureFileMap_.clear();
     hapPathRecords_.clear();
     uninstallBundleAppId_.clear();
     isModuleUpdate_ = false;
+    isEntryInstalled_ = false;
+    entryModuleName_.clear();
+    isEnterpriseBundle_ = false;
+    appIdentifier_.clear();
 }
 
 void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
@@ -3525,14 +3755,14 @@ void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
     installParam.forceExecuted = true;
     installParam.noSkipsKill = noSkipsKill;
     if (singletonState_ == SingletonState::SINGLETON_TO_NON) {
-        APP_LOGD("Bundle changes from singleton app to non singleton app");
+        APP_LOGI("Bundle changes from singleton app to non singleton app");
         installParam.userId = Constants::DEFAULT_USERID;
         UninstallBundle(bundleName_, installParam);
         return;
     }
 
     if (singletonState_ == SingletonState::NON_TO_SINGLETON) {
-        APP_LOGD("Bundle changes from non singleton app to singleton app");
+        APP_LOGI("Bundle changes from non singleton app to singleton app");
         for (auto infoItem : info.GetInnerBundleUserInfos()) {
             int32_t installedUserId = infoItem.second.bundleUserInfo.userId;
             if (installedUserId == Constants::DEFAULT_USERID) {
@@ -3624,6 +3854,17 @@ ErrCode BaseBundleInstaller::NotifyBundleStatus(const NotifyBundleEvents &instal
     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
     commonEventMgr->NotifyBundleStatus(installRes, dataMgr_);
     return ERR_OK;
+}
+
+void BaseBundleInstaller::AddNotifyBundleEvents(const NotifyBundleEvents &notifyBundleEvents)
+{
+    auto userMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
+    if (userMgr == nullptr) {
+        APP_LOGE("userMgr is null");
+        return;
+    }
+
+    userMgr->AddNotifyBundleEvents(notifyBundleEvents);
 }
 
 ErrCode BaseBundleInstaller::CheckOverlayInstallation(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
@@ -3804,9 +4045,13 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
         auto result = ExtractModuleFiles(info, modulePath, targetSoPath, cpuAbi);
         CHECK_RESULT(result, "fail to extract module dir, error is %{public}d");
         // verify hap or hsp code signature for compressed so files
-        result = InstalldClient::GetInstance()->VerifyCodeSignature(modulePath_, cpuAbi, targetSoPath,
-            signatureFileDir);
+        const std::string compileSdkType = info.GetBaseApplicationInfo().compileSdkType;
+        result = VerifyCodeSignatureForNativeFiles(compileSdkType, cpuAbi, targetSoPath, signatureFileDir,
+            info.IsPreInstallApp());
         CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
+        // check whether the hap or hsp is encrypted
+        result = CheckSoEncryption(info, cpuAbi, targetSoPath);
+        CHECK_RESULT(result, "fail to CheckSoEncryption, error is %{public}d");
     } else {
         auto result = InstalldClient::GetInstance()->CreateBundleDir(modulePath);
         CHECK_RESULT(result, "fail to create temp bundle dir, error is %{public}d");
@@ -3814,6 +4059,69 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
         result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(modulePath_, cpuAbi, fileNames);
         CHECK_RESULT(result, "fail to GetNativeLibraryFileNames, error is %{public}d");
         info.SetNativeLibraryFileNames(modulePackage_, fileNames);
+    }
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::VerifyCodeSignatureForNativeFiles(const std::string &compileSdkType,
+    const std::string &cpuAbi, const std::string &targetSoPath, const std::string &signatureFileDir,
+    bool isPreInstalledBundle) const
+{
+    APP_LOGD("begin to verify code signature for native files");
+    if (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY) {
+        APP_LOGD("code signature is not supported");
+        return ERR_OK;
+    }
+    if (isPreInstalledBundle) {
+        APP_LOGD("code signature is not supported for pre-installed bundle");
+        return ERR_OK;
+    }
+    CodeSignatureParam codeSignatureParam;
+    codeSignatureParam.modulePath = modulePath_;
+    codeSignatureParam.cpuAbi = cpuAbi;
+    codeSignatureParam.targetSoPath = targetSoPath;
+    codeSignatureParam.signatureFileDir = signatureFileDir;
+    codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle_;
+    codeSignatureParam.appIdentifier = appIdentifier_;
+    return InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam);
+}
+
+ErrCode BaseBundleInstaller::VerifyCodeSignatureForHap(const std::unordered_map<std::string, InnerBundleInfo> &infos,
+    const std::string &srcHapPath, const std::string &realHapPath) const
+{
+    APP_LOGD("begin to verify code signature for hap or internal hsp");
+    auto iter = infos.find(srcHapPath);
+    if (iter == infos.end()) {
+        return ERR_OK;
+    }
+    const std::string compileSdkType = (iter->second).GetBaseApplicationInfo().compileSdkType;
+    if (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY) {
+        APP_LOGD("code signature is not supported");
+        return ERR_OK;
+    }
+    return InstalldClient::GetInstance()->VerifyCodeSignatureForHap(realHapPath, appIdentifier_, isEnterpriseBundle_);
+}
+
+ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std::string &cpuAbi,
+    const std::string &targetSoPath)
+{
+    APP_LOGD("begin to check so encryption");
+    CheckEncryptionParam param;
+    param.modulePath = modulePath_;
+    param.cpuAbi = cpuAbi;
+    param.targetSoPath = targetSoPath;
+    int uid = info.GetUid(userId_);
+    param.bundleId = uid - userId_ * Constants::BASE_USER_RANGE;
+    param.isCompressNativeLibrary = info.IsCompressNativeLibs(info.GetCurModuleName());
+    if (info.GetModuleTypeByPackage(modulePackage_) == Profile::MODULE_TYPE_SHARED) {
+        param.installBundleType = InstallBundleType::INTER_APP_HSP;
+    }
+    bool isEncrypted = false;
+    ErrCode result = InstalldClient::GetInstance()->CheckEncryption(param, isEncrypted);
+    CHECK_RESULT(result, "fail to CheckSoEncryption, error is %{public}d");
+    if (isEncrypted) {
+        APP_LOGD("module %{public}s is encrypted", modulePath_.c_str());
+        info.SetApplicationReservedFlag(static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION));
     }
     return ERR_OK;
 }
@@ -3950,7 +4258,7 @@ std::string BaseBundleInstaller::GetTempHapPath(const InnerBundleInfo &info)
 {
     std::string hapPath = GetHapPath(info);
     if (hapPath.empty() || (!BundleUtil::EndWith(hapPath, Constants::INSTALL_FILE_SUFFIX) &&
-        !BundleUtil::EndWith(hapPath, Constants::INSTALL_SHARED_FILE_SUFFIX))) {
+        !BundleUtil::EndWith(hapPath, Constants::HSP_FILE_SUFFIX))) {
         APP_LOGE("invalid hapPath %{public}s", hapPath.c_str());
         return "";
     }
@@ -3965,6 +4273,48 @@ std::string BaseBundleInstaller::GetTempHapPath(const InnerBundleInfo &info)
     }
 
     return tempDir.append(hapPath.substr(posOfPathSep));
+}
+
+ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    APP_LOGD("begin to check hap encryption");
+    InnerBundleInfo oldInfo;
+    bool isExist = false;
+    if (!GetInnerBundleInfo(oldInfo, isExist) || !isExist) {
+        APP_LOGE("Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    for (const auto &info : infos) {
+        if (hapPathRecords_.find(info.first) == hapPathRecords_.end()) {
+            APP_LOGE("path %{public}s cannot be found in hapPathRecord", info.first.c_str());
+            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+        }
+        std::string hapPath = hapPathRecords_.at(info.first);
+        CheckEncryptionParam param;
+        param.modulePath = hapPath;
+        int uid = info.second.GetUid(userId_);
+        param.bundleId = uid - userId_ * Constants::BASE_USER_RANGE;
+        param.isCompressNativeLibrary = info.second.IsCompressNativeLibs(info.second.GetCurModuleName());
+        if (info.second.GetModuleTypeByPackage(modulePackage_) == Profile::MODULE_TYPE_SHARED) {
+            param.installBundleType = InstallBundleType::INTER_APP_HSP;
+        }
+        bool isEncrypted = false;
+        ErrCode result = InstalldClient::GetInstance()->CheckEncryption(param, isEncrypted);
+        CHECK_RESULT(result, "fail to CheckHapEncryption, error is %{public}d");
+        oldInfo.SetMoudleIsEncrpted(info.second.GetCurrentModulePackage(), isEncrypted);
+    }
+    if (oldInfo.IsContainEncryptedModule()) {
+        APP_LOGD("application contains encrypted module");
+        oldInfo.SetApplicationReservedFlag(static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION));
+    } else {
+        APP_LOGD("application does not contain encrypted module");
+        oldInfo.ClearApplicationReservedFlag(static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION));
+    }
+    if (!dataMgr_->UpdateInnerBundleInfo(oldInfo)) {
+        APP_LOGE("save UpdateInnerBundleInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    return ERR_OK;
 }
 
 ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
@@ -4175,6 +4525,30 @@ ErrCode BaseBundleInstaller::InstallEntryMoudleFirst(std::unordered_map<std::str
     }
     isEntryInstalled_ = true;
     return result;
+}
+
+ErrCode BaseBundleInstaller::DeliveryProfileToCodeSign() const
+{
+    APP_LOGD("start to delivery sign profile to code signature");
+    Security::Verify::ProvisionInfo provisionInfo = verifyRes_.GetProvisionInfo();
+    if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE ||
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM ||
+        provisionInfo.type == Security::Verify::ProvisionType::DEBUG) {
+        if (provisionInfo.profileBlockLength == 0 || provisionInfo.profileBlock == nullptr) {
+            APP_LOGE("invalid sign profile");
+            return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
+        }
+        return InstalldClient::GetInstance()->DeliverySignProfile(provisionInfo.bundleInfo.bundleName,
+            provisionInfo.profileBlockLength, provisionInfo.profileBlock.get());
+    }
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::RemoveProfileFromCodeSign(const std::string &bundleName) const
+{
+    APP_LOGD("start to remove sign profile of bundle %{public}s from code signature", bundleName.c_str());
+    return InstalldClient::GetInstance()->RemoveSignProfile(bundleName);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

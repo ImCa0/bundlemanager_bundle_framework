@@ -2133,6 +2133,32 @@ sptr<IBundleUserMgr> BundleMgrProxy::GetBundleUserMgr()
     return bundleUserMgr;
 }
 
+sptr<IVerifyManager> BundleMgrProxy::GetVerifyManager()
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to get VerifyManager due to write InterfaceToken fail");
+        return nullptr;
+    }
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_VERIFY_MANAGER, data, reply)) {
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    if (object == nullptr) {
+        APP_LOGE("read failed");
+        return nullptr;
+    }
+    sptr<IVerifyManager> verifyManager = iface_cast<IVerifyManager>(object);
+    if (verifyManager == nullptr) {
+        APP_LOGE("VerifyManager is nullptr");
+    }
+
+    return verifyManager;
+}
+
 bool BundleMgrProxy::GetAllFormsInfo(std::vector<FormInfo> &formInfos)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -3723,7 +3749,7 @@ ErrCode BundleMgrProxy::ResetAOTCompileStatus(const std::string &bundleName, con
 }
 
 ErrCode BundleMgrProxy::GetJsonProfile(ProfileType profileType, const std::string &bundleName,
-    const std::string &moduleName, std::string &profile)
+    const std::string &moduleName, std::string &profile, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetJsonProfile");
@@ -3749,8 +3775,111 @@ ErrCode BundleMgrProxy::GetJsonProfile(ProfileType profileType, const std::strin
         APP_LOGE("fail to GetJsonProfile due to write moduleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetBundleInfo due to write userId fail");
+        return false;
+    }
 
     return GetBigString(BundleMgrInterfaceCode::GET_JSON_PROFILE, data, profile);
+}
+
+sptr<IBundleResource> BundleMgrProxy::GetBundleResourceProxy()
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write InterfaceToken failed.");
+        return nullptr;
+    }
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_BUNDLE_RESOURCE_PROXY, data, reply)) {
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    if (object == nullptr) {
+        APP_LOGE("reply failed.");
+        return nullptr;
+    }
+    sptr<IBundleResource> bundleResourceProxy = iface_cast<IBundleResource>(object);
+    if (bundleResourceProxy == nullptr) {
+        APP_LOGE("bundleResourceProxy is nullptr.");
+    }
+
+    return bundleResourceProxy;
+}
+
+ErrCode BundleMgrProxy::GetRecoverableApplicationInfo(
+    std::vector<RecoverableApplicationInfo> &recoverableApplications)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to GetRecoverableApplicationInfo");
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetRecoverableApplicationInfo due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return GetParcelableInfosWithErrCode<RecoverableApplicationInfo>(
+        BundleMgrInterfaceCode::GET_RECOVERABLE_APPLICATION_INFO, data, recoverableApplications);
+}
+
+ErrCode BundleMgrProxy::GetUninstalledBundleInfo(const std::string bundleName, BundleInfo &bundleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to GetUninstalledBundleInfo of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("fail to GetUninstalledBundleInfo due to params empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetUninstalledBundleInfo due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetUninstalledBundleInfo due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    auto res = GetParcelableInfoWithErrCode<BundleInfo>(
+        BundleMgrInterfaceCode::GET_UNINSTALLED_BUNDLE_INFO, data, bundleInfo);
+    if (res != ERR_OK) {
+        APP_LOGE("fail to GetUninstalledBundleInfo from server, error code: %{public}d", res);
+        return res;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrProxy::SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("Called. BundleName : %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("Invalid param");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interfaceToken failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("Write bundleName failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(additionalInfo)) {
+        APP_LOGE("Write additionalInfo failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::SET_ADDITIONAL_INFO, data, reply)) {
+        APP_LOGE("Call failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return reply.ReadInt32();
 }
 
 template<typename T>

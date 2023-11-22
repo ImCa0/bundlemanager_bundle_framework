@@ -135,7 +135,7 @@ public:
         const std::string &cpuAbi) override;
 
     virtual ErrCode ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-        const std::string &newSoPath) override;
+        const std::string &newSoPath, int32_t uid) override;
 
     virtual ErrCode IsExistDir(const std::string &dir, bool &isExist) override;
 
@@ -150,16 +150,29 @@ public:
     virtual ErrCode GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
         std::vector<std::string> &fileNames) override;
 
-    virtual ErrCode VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
-        const std::string &targetSoPath, const std::string &signatureFileDir) override;
+    virtual ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam) override;
+
+    virtual ErrCode CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption) override;
 
     virtual ErrCode MoveFiles(const std::string &srcDir, const std::string &desDir) override;
 
     virtual ErrCode ExtractDriverSoFiles(const std::string &srcPath,
         const std::unordered_multimap<std::string, std::string> &dirMap) override;
 
+    virtual ErrCode ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+        const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid) override;
+
+    virtual ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
+        bool isEnterpriseBundle) override;
+
+    virtual ErrCode DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
+        const unsigned char *profileBlock) override;
+
+    virtual ErrCode RemoveSignProfile(const std::string &bundleName) override;
+
 private:
     std::string GetBundleDataDir(const std::string &el, const int userid) const;
+    bool CheckPathValid(const std::string &path, const std::string &prefix);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

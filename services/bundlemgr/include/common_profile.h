@@ -143,6 +143,8 @@ constexpr const char* BUNDLE_MODULE_PROFILE_KEY_PATHSTARTWITH = "pathStartWith";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_PATHREGX = "pathRegx";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_PATHREGEX = "pathRegex";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_TYPE = "type";
+constexpr const char* BUNDLE_MODULE_PROFILE_KEY_UTD = "utd";
+constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MAX_FILE_SUPPORTED = "maxFileSupported";
 // sub BUNDLE_MODULE_PROFILE_KEY_META_DATA
 constexpr const char* BUNDLE_MODULE_META_KEY_CUSTOMIZE_DATA = "customizeData";
 constexpr const char* BUNDLE_MODULE_META_KEY_NAME = "name";
@@ -412,6 +414,7 @@ constexpr const char* ABILITY_MIN_WINDOW_HEIGHT = "minWindowHeight";
 constexpr const char* ABILITY_EXCLUDE_FROM_MISSIONS = "excludeFromMissions";
 constexpr const char* ABILITY_UNCLEARABLE_MISSION = "unclearableMission";
 constexpr const char* ABILITY_RECOVERABLE = "recoverable";
+constexpr const char* ABILITY_ISOLATION_PROCESS = "isolationProcess";
 // extension ability
 constexpr const char* EXTENSION_ABILITY_NAME = "name";
 constexpr const char* EXTENSION_ABILITY_TYPE = "type";
@@ -433,6 +436,9 @@ constexpr const char* DEFINEPERMISSION_PROVISION_ENABLE = "provisionEnable";
 constexpr const char* DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE = "distributedSceneEnable";
 constexpr const char* DEFINEPERMISSION_GRANT_MODE_SYSTEM_GRANT = "system_grant";
 constexpr const char* DEFINEPERMISSION_AVAILABLE_LEVEL_DEFAULT_VALUE = "normal";
+constexpr const char* DEFINEPERMISSION_AVAILABLE_TYPE = "availableType";
+constexpr const char* DEFINEPERMISSION_AVAILABLE_TYPE_DEFAULT_VALUE = "normal";
+constexpr const char* DEFINEPERMISSION_AVAILABLE_TYPE_MDM = "MDM";
 // apl
 constexpr const char* AVAILABLELEVEL_NORMAL = "normal";
 constexpr const char* AVAILABLELEVEL_SYSTEM_BASIC = "system_basic";
@@ -469,11 +475,15 @@ constexpr const char* PRELOADS_MODULE_NAME = "moduleName";
 constexpr const char* BUNDLE_TYPE_APP = "app";
 constexpr const char* BUNDLE_TYPE_ATOMIC_SERVICE = "atomicService";
 constexpr const char* BUNDLE_TYPE_SHARED = "shared";
+constexpr const char* BUNDLE_TYPE_APP_SERVICE_FWK = "appService";
 
 // compileSdkType
 constexpr const char* COMPILE_SDK_VERSION = "compileSdkVersion";
 constexpr const char* COMPILE_SDK_TYPE = "compileSdkType";
 constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+
+// moduleMenu
+constexpr const char* MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 }  // namespace Profile
 }  // namespace AppExecFwk
 }  // namespace OHOS

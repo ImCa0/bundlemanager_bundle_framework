@@ -422,6 +422,13 @@ private:
      */
     ErrCode HandleGetBundleUserMgr(MessageParcel &data, MessageParcel &reply);
     /**
+     * @brief Handles the GetVerifyManager function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleGetVerifyManager(MessageParcel &data, MessageParcel &reply);
+    /**
      * @brief Handles the IsApplicationEnabled function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -667,6 +674,13 @@ private:
     ErrCode HandleResetAOTCompileStatus(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetJsonProfile(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetBundleResourceProxy(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleSetAdditionalInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetRecoverableApplicationInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetUninstalledBundleInfo(MessageParcel &data, MessageParcel &reply);
 
 private:
     /**

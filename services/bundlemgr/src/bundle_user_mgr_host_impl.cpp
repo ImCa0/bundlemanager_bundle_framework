@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -38,6 +38,8 @@ namespace AppExecFwk {
 std::atomic_uint g_installedHapNum = 0;
 const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
 const std::string LAUNCHER_BUNDLE_NAME = "com.ohos.launcher";
+const uint32_t FACTOR = 8;
+const uint32_t INTERVAL = 6;
 
 class UserReceiverImpl : public StatusReceiverHost {
 public:
@@ -90,7 +92,7 @@ private:
     bool needReInstall_ = false;
 };
 
-ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
+ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<std::string> &disallowList)
 {
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
@@ -101,7 +103,7 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId)
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     BeforeCreateNewUser(userId);
-    OnCreateNewUser(userId);
+    OnCreateNewUser(userId, disallowList);
     AfterCreateNewUser(userId);
     EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
     APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
@@ -115,7 +117,7 @@ void BundleUserMgrHostImpl::BeforeCreateNewUser(int32_t userId)
     }
 }
 
-void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
+void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<std::string> &disallowList)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -137,6 +139,14 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId)
     dataMgr->AddUserId(userId);
     // Scan preset applications and parse package information.
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
+    for (auto iter = preInstallBundleInfos.begin(); iter != preInstallBundleInfos.end();) {
+        if (std::find(disallowList.begin(), disallowList.end(), iter->GetBundleName()) != disallowList.end()) {
+            APP_LOGD("BundleName is same as black list %{public}s", iter->GetBundleName().c_str());
+            iter = preInstallBundleInfos.erase(iter);
+            continue;
+        }
+        iter++;
+    }
     g_installedHapNum = 0;
     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
     int32_t totalHapNum = static_cast<int32_t>(preInstallBundleInfos.size());
@@ -207,6 +217,11 @@ ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)
         return ERR_OK;
     }
 
+    {
+        std::lock_guard<std::mutex> uninstallEventLock(uninstallEventMgrMutex_);
+        uninstallEvents_.clear();
+    }
+
     InnerUninstallBundle(userId, bundleInfos);
 
     RemoveArkProfile(userId);
@@ -216,6 +231,7 @@ ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)
     DefaultAppMgr::GetInstance().HandleRemoveUser(userId);
 #endif
     EventReport::SendUserSysEvent(UserEventType::REMOVE_END, userId);
+    HandleNotifyBundleEventsAsync();
     APP_LOGD("RemoveUser end userId: (%{public}d)", userId);
     return ERR_OK;
 }
@@ -282,6 +298,7 @@ void BundleUserMgrHostImpl::InnerUninstallBundle(
         InstallParam installParam;
         installParam.userId = userId;
         installParam.forceExecuted = true;
+        installParam.isRemoveUser = true;
         installParam.isPreInstallApp = info.isPreInstallApp;
         installParam.installFlag = InstallFlag::NORMAL;
         sptr<UserReceiverImpl> userReceiverImpl(
@@ -295,6 +312,42 @@ void BundleUserMgrHostImpl::InnerUninstallBundle(
     }
     IPCSkeleton::SetCallingIdentity(identity);
     APP_LOGD("InnerUninstallBundle for userId: %{public}d end", userId);
+}
+
+void BundleUserMgrHostImpl::AddNotifyBundleEvents(const NotifyBundleEvents &notifyBundleEvents)
+{
+    std::lock_guard<std::mutex> lock(uninstallEventMgrMutex_);
+    uninstallEvents_.emplace_back(notifyBundleEvents);
+}
+
+void BundleUserMgrHostImpl::HandleNotifyBundleEventsAsync()
+{
+    auto task = [this] {
+        HandleNotifyBundleEvents();
+    };
+    std::thread taskThread(task);
+    taskThread.detach();
+}
+
+void BundleUserMgrHostImpl::HandleNotifyBundleEvents()
+{
+    APP_LOGI("HandleNotifyBundleEvents");
+    std::lock_guard<std::mutex> lock(uninstallEventMgrMutex_);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+
+    std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
+    for (size_t i = 0; i < uninstallEvents_.size(); ++i) {
+        commonEventMgr->NotifyBundleStatus(uninstallEvents_[i], dataMgr);
+        if ((i != 0) && (i % FACTOR == 0)) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(INTERVAL));
+        }
+    }
+
+    uninstallEvents_.clear();
 }
 
 void BundleUserMgrHostImpl::HandleSceneBoard(int32_t userId) const

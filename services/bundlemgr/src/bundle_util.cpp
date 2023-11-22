@@ -60,7 +60,7 @@ ErrCode BundleUtil::CheckFilePath(const std::string &bundlePath, std::string &re
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
     if (!CheckFileType(bundlePath, Constants::INSTALL_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, Constants::INSTALL_SHARED_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, Constants::HSP_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, Constants::QUICK_FIX_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, Constants::CODE_SIGNATURE_FILE_SUFFIX)) {
         APP_LOGE("file is not hap, hsp, hqf or sig");
@@ -359,6 +359,10 @@ std::string BundleUtil::CreateInstallTempDir(uint32_t installerId, const DirType
         tempDir += Constants::PATH_SEPARATOR + Constants::QUICK_FIX_PATH;
     } else if (type == DirType::SIG_FILE_DIR) {
         tempDir += Constants::PATH_SEPARATOR + Constants::SIGNATURE_FILE_PATH;
+    } else if (type == DirType::PGO_FILE_DIR) {
+        tempDir += Constants::PATH_SEPARATOR + Constants::PGO_FILE_PATH;
+    } else if (type == DirType::ABC_FILE_DIR) {
+        tempDir += Constants::PATH_SEPARATOR + Constants::ABC_FILE_PATH;
     } else {
         return "";
     }

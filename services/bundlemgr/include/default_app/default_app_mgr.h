@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,8 @@
 #ifndef FOUNDATION_DEFAULT_APPLICATION_FRAMEWORK_DEFAULT_APP_MGR
 #define FOUNDATION_DEFAULT_APPLICATION_FRAMEWORK_DEFAULT_APP_MGR
 
-#include<set>
+#include <mutex>
+#include <set>
 
 #include "default_app_db_interface.h"
 #include "nocopyable.h"
@@ -34,6 +35,9 @@ public:
     void HandleUninstallBundle(int32_t userId, const std::string& bundleName) const;
     void HandleCreateUser(int32_t userId) const;
     void HandleRemoveUser(int32_t userId) const;
+
+    bool GetDefaultApplication(const AAFwk::Want& want, const int32_t userId,
+        std::vector<AbilityInfo>& abilityInfos, std::vector<ExtensionAbilityInfo>& extensionInfos) const;
 private:
     DefaultAppMgr();
     ~DefaultAppMgr();
@@ -53,17 +57,13 @@ private:
     bool IsUserIdExist(int32_t userId) const;
     ErrCode VerifyUserIdAndType(int32_t userId, const std::string& type) const;
     bool IsBrowserSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsImageSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsAudioSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsVideoSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsPdfSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsWordSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsExcelSkillsValid(const std::vector<Skill>& skills) const;
-    bool IsPptSkillsValid(const std::vector<Skill>& skills) const;
-    void ConvertTypeBySuffix(std::string &suffix) const;
+    void ConvertTypeBySuffix(std::string& suffix) const;
+    bool IsBrowserWant(const AAFwk::Want& want) const;
+    std::string GetType(const AAFwk::Want& want) const;
+    bool MatchActionAndType(const std::string& action, const std::string& type, const std::vector<Skill>& skills) const;
 
     std::shared_ptr<IDefaultAppDb> defaultAppDb_;
-    static std::set<std::string> supportAppTypes;
+    mutable std::mutex mutex_;
 };
 }
 }

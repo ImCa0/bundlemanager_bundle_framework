@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,9 +13,24 @@
  * limitations under the License.
  */
 
-#ifndef TEST_FUZZTEST_GETBUNDLENAMEFORUID_FUZZER_H
-#define TEST_FUZZTEST_GETBUNDLENAMEFORUID_FUZZER_H
+#include "verify_util.h"
 
-#define FUZZ_PROJECT_NAME "getbundlenameforuid_fuzzer"
-
+#include "app_log_wrapper.h"
+#ifdef VERIFY_ABC_ENABLED
+#include "verify.h"
 #endif
+
+namespace OHOS {
+namespace AppExecFwk {
+bool VerifyUtil::VerifyAbc(const std::string &abcPath)
+{
+#ifdef VERIFY_ABC_ENABLED
+    APP_LOGD("Verify %{private}s", abcPath.c_str());
+    return Verify(abcPath);
+#else
+    APP_LOGI("VERIFY_ABC_ENABLED is false");
+    return false;
+#endif
+}
+} // AppExecFwk
+} // namespace OHOS

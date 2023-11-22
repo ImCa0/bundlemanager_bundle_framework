@@ -67,10 +67,27 @@ public:
      */
     bool AddResourceInfoByColorModeChanged(const int32_t userId);
 
+    bool GetBundleResourceInfo(const std::string &bundleName, const uint32_t flags,
+        BundleResourceInfo &bundleResourceInfo);
+
+    bool GetLauncherAbilityResourceInfo(const std::string &bundleName, const uint32_t flags,
+        std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo);
+
+    bool GetAllBundleResourceInfo(const uint32_t flags, std::vector<BundleResourceInfo> &bundleResourceInfos);
+
+    bool GetAllLauncherAbilityResourceInfo(const uint32_t flags,
+        std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos);
+
 private:
     bool AddResourceInfo(ResourceInfo &resourceInfo);
 
     bool AddResourceInfos(std::vector<ResourceInfo> &resourceInfos);
+
+    void ProcessResourceInfoWhenParseFailed(ResourceInfo &resourceInfo);
+
+    std::string GetDefaultIcon();
+
+    uint32_t CheckResourceFlags(const uint32_t flags);
 
     std::shared_ptr<BundleResourceRdb> bundleResourceRdb_;
 };

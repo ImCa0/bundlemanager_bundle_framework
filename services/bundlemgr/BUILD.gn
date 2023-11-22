@@ -20,6 +20,7 @@ config("bundlemgr_common_config") {
     "include",
     "include/aot",
     "include/app_provision_info",
+    "include/app_service_fwk",
     "include/bundlemgr",
     "include/bms_extension",
     "include/bundle_resource",
@@ -33,6 +34,7 @@ config("bundlemgr_common_config") {
     "include/sandbox_app",
     "include/shared",
     "include/quick_fix/state/include",
+    "include/verify",
     "../../interfaces/inner_api/appexecfwk_base/include",
     "../../interfaces/inner_api/bundlemgr_extension/include",
   ]
@@ -179,6 +181,14 @@ group("bms_target") {
 }
 
 ohos_shared_library("libbms") {
+  branch_protector_ret = "pac_ret"
+
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    debug = false
+  }
+
   use_exceptions = true
   visibility = [
     "//base/*",
@@ -373,11 +383,33 @@ ohos_shared_library("libbms") {
   if (bundle_framework_bundle_resource) {
     defines += [ "BUNDLE_FRAMEWORK_BUNDLE_RESOURCE" ]
     external_deps += [ "ability_base:configuration" ]
+    if (bundle_framework_graphics) {
+      defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
+      external_deps += [
+        "ace_engine:drawable_descriptor",
+        "image_framework:image_native",
+      ]
+    }
+
     sources += bundle_resource
   }
 
   if (build_variant == "root") {
     defines += [ "QUOTA_PARAM_SET_ENABLE" ]
+  }
+
+  if (verify_abc_enabled) {
+    defines += [ "VERIFY_ABC_ENABLED" ]
+    external_deps += [ "runtime_core:libarkverifier" ]
+  }
+
+  if (check_eldir_enabled) {
+    defines += [ "CHECK_ELDIR_ENABLED" ]
+  }
+
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:udmf_client" ]
   }
 
   subsystem_name = "bundlemanager"
@@ -423,6 +455,13 @@ ohos_shared_library("installs") {
   if (code_signature_enable) {
     external_deps += [ "code_signature:libcode_sign_utils" ]
     defines += [ "CODE_SIGNATURE_ENABLE" ]
+  }
+
+  if (code_signature_enable && code_encryption_enable) {
+    external_deps += [ "ability_base:extractortool" ]
+    external_deps +=
+        [ "code_crypto_metadata_process:libcode_crypto_metadata_process_utils" ]
+    defines += [ "CODE_ENCRYPTION_ENABLE" ]
   }
 
   if (build_selinux) {
