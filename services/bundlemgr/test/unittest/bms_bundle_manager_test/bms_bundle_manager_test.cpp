@@ -207,9 +207,7 @@ void BmsBundleManagerTest::SetUpTestCase()
 }
 
 void BmsBundleManagerTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleManagerTest::SetUp()
 {

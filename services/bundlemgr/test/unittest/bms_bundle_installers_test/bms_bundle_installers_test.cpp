@@ -64,9 +64,7 @@ void BmsBundleInstallersTest::SetUpTestCase()
 {}
 
 void BmsBundleInstallersTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleInstallersTest::SetUp()
 {

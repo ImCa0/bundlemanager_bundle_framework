@@ -64,9 +64,7 @@ void BmsBundleInstallDeviceTypeTest::SetUpTestCase()
 }
 
 void BmsBundleInstallDeviceTypeTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleInstallDeviceTypeTest::SetUp()
 {

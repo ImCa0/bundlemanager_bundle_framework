@@ -135,9 +135,7 @@ void BmsBundleQuickFixTest::SetUpTestCase()
 {}
 
 void BmsBundleQuickFixTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleQuickFixTest::SetUp()
 {

@@ -279,9 +279,7 @@ void BmsBundleDataMgrTest::SetUpTestCase()
 {}
 
 void BmsBundleDataMgrTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleDataMgrTest::SetUp()
 {

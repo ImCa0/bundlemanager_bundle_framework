@@ -84,9 +84,7 @@ void BmsBundleSharedLibraryUninstallTest::SetUpTestCase()
 {}
 
 void BmsBundleSharedLibraryUninstallTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleSharedLibraryUninstallTest::SetUp()
 {

@@ -88,9 +88,7 @@ void BmsBundlePermissionFalseTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionFalseTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundlePermissionFalseTest::SetUp()
 {

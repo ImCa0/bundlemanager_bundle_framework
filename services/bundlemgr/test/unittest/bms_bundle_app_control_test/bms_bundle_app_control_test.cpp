@@ -99,9 +99,7 @@ void BmsBundleAppControlTest::SetUpTestCase()
 {}
 
 void BmsBundleAppControlTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleAppControlTest::SetUp()
 {

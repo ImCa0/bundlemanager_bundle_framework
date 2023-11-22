@@ -140,9 +140,7 @@ void BmsBundleDefaultAppTest::SetUpTestCase()
 {}
 
 void BmsBundleDefaultAppTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleDefaultAppTest::SetUp()
 {

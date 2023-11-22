@@ -75,9 +75,7 @@ void BmsBundleSetOverlayEnabledTest::SetUpTestCase()
 {}
 
 void BmsBundleSetOverlayEnabledTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleSetOverlayEnabledTest::SetUp()
 {

@@ -84,9 +84,7 @@ void BmsBundleGetOverlayModuleInfoTest::SetUpTestCase()
 {}
 
 void BmsBundleGetOverlayModuleInfoTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 void BmsBundleGetOverlayModuleInfoTest::SetUp()
 {
     if (!bundleMgrService_->IsServiceReady()) {

@@ -88,9 +88,7 @@ void BmsDataMgrTest::SetUpTestCase()
 {}
 
 void BmsDataMgrTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 
 void BmsDataMgrTest::SetUp()
