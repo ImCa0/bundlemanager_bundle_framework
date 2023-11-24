@@ -1,6 +1,6 @@
 {
     "app": {
-        "apiReleaseType": "Release",
+        "apiReleaseType": "Canary1",
         "bundleName": "com.example.hspsotest",
         "debug": true,
         "icon": "$media:app_icon",

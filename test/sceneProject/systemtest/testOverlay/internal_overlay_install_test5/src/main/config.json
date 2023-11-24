@@ -9,8 +9,7 @@
         },
         "apiVersion": {
             "compatible": 3,
-            "target": 3,
-            "releaseType": "Release"
+            "target": 3
         }
     },
     "deviceConfig": {
