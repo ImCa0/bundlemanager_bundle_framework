@@ -37,7 +37,6 @@ namespace {
 // ark compile option parameter key
 constexpr const char* COMPILE_INSTALL_PARAM_KEY = "persist.bm.install.arkopt";
 constexpr const char* COMPILE_IDLE_PARA_KEY = "persist.bm.idle.arkopt";
-const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 }
 
 AOTHandler& AOTHandler::GetInstance()
@@ -122,8 +121,8 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
     }
     aotArgs.bundleUid = static_cast<uint32_t>(newInnerBundleUserInfo.uid);
     aotArgs.isEncryptedBundle = installedInfo.IsEncryptedMoudle(moduleName) ? 1 : 0;
-    aotArgs.appIdentifier = (info.GetAppProvisionType() == Constants::APP_PROVISION_TYPE_DEBUG) ?
-        DEBUG_APP_IDENTIFIER : info.GetAppIdentifier();
+    aotArgs.appIdentifier = info.GetAppIdentifier();
+
     APP_LOGD("args : %{public}s", aotArgs.ToString().c_str());
     return aotArgs;
 }
