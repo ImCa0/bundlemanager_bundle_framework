@@ -1679,9 +1679,11 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         return result;
     }
 
+#ifndef X86_EMULATOR_MODE
     // delivery sign profile to code signature
     result = DeliveryProfileToCodeSign();
     CHECK_RESULT(result, "delivery profile failed %{public}d");
+#endif
 
     ScopeGuard bundleGuard([&] { RemoveBundleAndDataDir(info, false); });
     std::string modulePath = info.GetAppCodePath() + Constants::PATH_SEPARATOR + modulePackage_;
@@ -1756,9 +1758,11 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
         return ERR_APPEXECFWK_INSTALL_STATE_ERROR;
     }
 
+#ifndef X86_EMULATOR_MODE
     if (!CheckAppIdentifier(oldInfo, newInfo)) {
         return ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE;
     }
+#endif
     APP_LOGD("ProcessBundleUpdateStatus noSkipsKill = %{public}d", noSkipsKill);
     // now there are two cases for updating:
     // 1. bundle exist, hap exist, update hap
