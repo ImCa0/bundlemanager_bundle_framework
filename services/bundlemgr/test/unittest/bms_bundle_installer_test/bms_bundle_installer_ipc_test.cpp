@@ -82,9 +82,7 @@ void BmsBundleInstallerIPCTest::SetUpTestCase()
 }
 
 void BmsBundleInstallerIPCTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 void BmsBundleInstallerIPCTest::SetUp()
 {}
 

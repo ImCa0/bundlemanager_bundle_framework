@@ -60,9 +60,7 @@ void BmsBundleCommonTest::SetUpTestCase()
 {}
 
 void BmsBundleCommonTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleCommonTest::SetUp()
 {}

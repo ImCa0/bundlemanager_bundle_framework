@@ -73,9 +73,7 @@ void BmsEventHandlerTest::SetUpTestCase()
 {}
 
 void BmsEventHandlerTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsEventHandlerTest::SetUp()
 {}

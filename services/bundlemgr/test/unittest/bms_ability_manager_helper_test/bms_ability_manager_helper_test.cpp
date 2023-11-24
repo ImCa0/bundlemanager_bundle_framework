@@ -53,9 +53,7 @@ void BmsAbilityManagerHelperTest::SetUpTestCase()
 {}
 
 void BmsAbilityManagerHelperTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsAbilityManagerHelperTest::SetUp()
 {}

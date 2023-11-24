@@ -105,9 +105,7 @@ void BmsBundleUninstallerTest::SetUpTestCase()
 }
 
 void BmsBundleUninstallerTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleUninstallerTest::SetUp()
 {
