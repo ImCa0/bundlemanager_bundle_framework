@@ -198,7 +198,9 @@ void BmsMultipleInstallerTest::SetUpTestCase()
 }
 
 void BmsMultipleInstallerTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsMultipleInstallerTest::SetUp()
 {

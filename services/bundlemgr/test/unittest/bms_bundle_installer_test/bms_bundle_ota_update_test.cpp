@@ -161,7 +161,9 @@ void BmsBundleOtaUpdateTest::SetUpTestCase()
 }
 
 void BmsBundleOtaUpdateTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleOtaUpdateTest::SetUp()
 {

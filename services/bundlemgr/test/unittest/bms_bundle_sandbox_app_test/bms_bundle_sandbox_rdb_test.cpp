@@ -70,7 +70,9 @@ void BmsSandboxRdbTest::SetUpTestCase()
 }
 
 void BmsSandboxRdbTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsSandboxRdbTest::SetUp()
 {

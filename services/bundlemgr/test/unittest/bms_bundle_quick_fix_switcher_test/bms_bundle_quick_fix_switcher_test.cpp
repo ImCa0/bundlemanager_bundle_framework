@@ -84,7 +84,9 @@ void BmsBundleQuickFixSwitcherTest::SetUpTestCase()
 {}
 
 void BmsBundleQuickFixSwitcherTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleQuickFixSwitcherTest::SetUp()
 {

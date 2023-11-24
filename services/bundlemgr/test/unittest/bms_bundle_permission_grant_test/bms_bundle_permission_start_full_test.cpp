@@ -76,7 +76,9 @@ void BmsBundlePermissionStartFullTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionStartFullTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundlePermissionStartFullTest::SetUp()
 {

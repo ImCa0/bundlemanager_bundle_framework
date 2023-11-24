@@ -67,7 +67,9 @@ void BmsBundleManagerIpcTest::SetUpTestCase()
 {}
 
 void BmsBundleManagerIpcTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleManagerIpcTest::SetUp()
 {

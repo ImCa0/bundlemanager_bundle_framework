@@ -77,7 +77,9 @@ void BmsBundleQuickFixDeleterTest::SetUpTestCase()
 {}
 
 void BmsBundleQuickFixDeleterTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleQuickFixDeleterTest::SetUp()
 {

@@ -97,7 +97,9 @@ void BmsBundleSharedLibraryInstallTest::SetUpTestCase()
 {}
 
 void BmsBundleSharedLibraryInstallTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleSharedLibraryInstallTest::SetUp()
 {

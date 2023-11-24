@@ -74,7 +74,9 @@ void BmsSyscapToolTest::SetUpTestCase()
 {}
 
 void BmsSyscapToolTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsSyscapToolTest::SetUp()
 {}

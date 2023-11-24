@@ -75,7 +75,9 @@ void BmsBundleHapVerifyTest::SetUp()
 }
 
 void BmsBundleHapVerifyTest::TearDown()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 /**
  * @tc.number: BmsGetVersion_0100

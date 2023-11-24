@@ -56,7 +56,9 @@ void BmsEventHandlerUnLockedTest::SetUpTestCase()
 {}
 
 void BmsEventHandlerUnLockedTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsEventHandlerUnLockedTest::SetUp()
 {}

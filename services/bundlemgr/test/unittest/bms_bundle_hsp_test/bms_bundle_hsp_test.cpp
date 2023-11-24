@@ -91,7 +91,9 @@ void BmsBundleHspTest::SetUpTestCase()
 {}
 
 void BmsBundleHspTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleHspTest::SetUp()
 {

@@ -84,7 +84,9 @@ void BmsBundlePermissionTokenTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionTokenTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundlePermissionTokenTest::SetUp()
 {

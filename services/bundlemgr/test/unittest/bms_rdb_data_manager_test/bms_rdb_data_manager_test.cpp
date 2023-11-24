@@ -69,7 +69,9 @@ void BmsRdbDataManagerTest::SetUpTestCase()
 {}
 
 void BmsRdbDataManagerTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsRdbDataManagerTest::SetUp()
 {}

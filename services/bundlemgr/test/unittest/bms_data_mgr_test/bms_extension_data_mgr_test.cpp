@@ -117,7 +117,9 @@ void BmsExtensionDataMgrTest::SetUpTestCase()
 {}
 
 void BmsExtensionDataMgrTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsExtensionDataMgrTest::SetUp()
 {}

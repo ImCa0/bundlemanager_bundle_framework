@@ -184,7 +184,9 @@ void BmsDriverInstallerTest::SetUpTestCase()
 }
 
 void BmsDriverInstallerTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsDriverInstallerTest::SetUp()
 {

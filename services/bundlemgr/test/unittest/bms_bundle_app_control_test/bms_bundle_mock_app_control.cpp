@@ -72,7 +72,9 @@ void BmsBundleMockAppControlTest::SetUpTestCase()
 {}
 
 void BmsBundleMockAppControlTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleMockAppControlTest::SetUp()
 {

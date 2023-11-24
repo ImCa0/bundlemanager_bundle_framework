@@ -88,7 +88,9 @@ void BmsBundlePermissionSyetemAppFalseTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionSyetemAppFalseTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundlePermissionSyetemAppFalseTest::SetUp()
 {

@@ -106,7 +106,9 @@ void BmsBundleAccessTokenIdTest::SetUpTestCase()
 {}
 
 void BmsBundleAccessTokenIdTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleAccessTokenIdTest::SetUp()
 {

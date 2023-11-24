@@ -214,7 +214,9 @@ void BmsBundleQuickFixMgrRdbTest::SetUpTestCase()
 {}
 
 void BmsBundleQuickFixMgrRdbTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleQuickFixMgrRdbTest::SetUp()
 {

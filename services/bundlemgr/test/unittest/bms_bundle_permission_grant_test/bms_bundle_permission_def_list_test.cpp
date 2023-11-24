@@ -80,7 +80,9 @@ void BmsBundlePermissionDefListTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionDefListTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundlePermissionDefListTest::SetUp()
 {

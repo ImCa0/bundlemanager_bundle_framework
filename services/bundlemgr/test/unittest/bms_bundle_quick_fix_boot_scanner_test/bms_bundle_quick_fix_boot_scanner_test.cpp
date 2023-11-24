@@ -100,7 +100,9 @@ void BmsBundleQuickFixBootScannerTest::SetUpTestCase()
 {}
 
 void BmsBundleQuickFixBootScannerTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleQuickFixBootScannerTest::SetUp()
 {

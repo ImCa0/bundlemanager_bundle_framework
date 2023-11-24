@@ -109,7 +109,9 @@ void BmsBundleGetWindowPropertiesTest::SetUpTestCase()
 {}
 
 void BmsBundleGetWindowPropertiesTest::TearDownTestCase()
-{}
+{
+    bundleMgrService_->OnStop();
+}
 
 void BmsBundleGetWindowPropertiesTest::SetUp()
 {
