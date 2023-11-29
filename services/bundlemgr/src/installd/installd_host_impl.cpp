@@ -238,13 +238,14 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
             return ERR_OK;
         }
         bundleDataDir += createDirParam.bundleName;
-        if (!InstalldOperator::MkOwnerDir(bundleDataDir, S_IRWXU, createDirParam.uid, createDirParam.gid)) {
+        if (!InstalldOperator::MkOwnerDir(bundleDataDir, S_IRWXU | S_IXGRP | S_IXOTH,
+            createDirParam.uid, createDirParam.gid)) {
             APP_LOGE("CreateBundledatadir MkOwnerDir failed");
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
         if (el == Constants::BUNDLE_EL[1]) {
             for (const auto &dir : BUNDLE_DATA_DIR) {
-                if (!InstalldOperator::MkOwnerDir(bundleDataDir + dir, S_IRWXU,
+                if (!InstalldOperator::MkOwnerDir(bundleDataDir + dir, S_IRWXU | S_IXGRP | S_IXOTH,
                     createDirParam.uid, createDirParam.gid)) {
                     APP_LOGE("CreateBundledatadir MkOwnerDir el2 failed");
                     return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
