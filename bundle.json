@@ -79,6 +79,7 @@
                 "ace_engine"
             ],
             "third_party": [
+                "e2fsprogs",
                 "json",
                 "libuv",
                 "node",
