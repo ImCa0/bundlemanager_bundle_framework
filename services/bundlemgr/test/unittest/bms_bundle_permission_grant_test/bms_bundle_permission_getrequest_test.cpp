@@ -62,9 +62,7 @@ void BmsBundlePermissionGetRequestTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionGetRequestTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundlePermissionGetRequestTest::SetUp()
 {}

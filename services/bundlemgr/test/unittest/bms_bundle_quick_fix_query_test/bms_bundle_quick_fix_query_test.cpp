@@ -85,9 +85,7 @@ void BmsBundleQuickFixQueryTest::SetUpTestCase()
 {}
 
 void BmsBundleQuickFixQueryTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleQuickFixQueryTest::SetUp()
 {

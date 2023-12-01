@@ -83,9 +83,7 @@ void BmsBundleCrowdtestingTest::SetUpTestCase()
 {}
 
 void BmsBundleCrowdtestingTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleCrowdtestingTest::SetUp()
 {

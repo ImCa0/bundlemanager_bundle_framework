@@ -78,9 +78,7 @@ void BmsBundleFreeInstallBaseTest::SetUpTestCase()
 {}
 
 void BmsBundleFreeInstallBaseTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundleFreeInstallBaseTest::SetUp()
 {}

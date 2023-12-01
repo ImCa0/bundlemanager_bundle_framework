@@ -82,9 +82,7 @@ void BmsAOTMgrTest::SetUpTestCase()
 {}
 
 void BmsAOTMgrTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsAOTMgrTest::SetUp()
 {

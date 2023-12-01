@@ -122,9 +122,7 @@ void BmsSandboxAppTest::SetUpTestCase()
 }
 
 void BmsSandboxAppTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsSandboxAppTest::SetUp()
 {

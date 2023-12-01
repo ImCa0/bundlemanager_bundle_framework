@@ -77,9 +77,7 @@ void BmsBundlePermissionGrantTest::SetUpTestCase()
 {}
 
 void BmsBundlePermissionGrantTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsBundlePermissionGrantTest::SetUp()
 {

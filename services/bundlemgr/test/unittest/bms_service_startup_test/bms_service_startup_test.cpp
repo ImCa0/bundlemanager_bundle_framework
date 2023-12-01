@@ -57,9 +57,7 @@ void BmsServiceStartupTest::SetUpTestCase()
 {}
 
 void BmsServiceStartupTest::TearDownTestCase()
-{
-    bundleMgrService_->OnStop();
-}
+{}
 
 void BmsServiceStartupTest::SetUp()
 {
