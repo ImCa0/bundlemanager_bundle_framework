@@ -25,6 +25,8 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <linux/capability.h>
+#include <sys/capability.h>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -200,9 +202,54 @@ void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
         APP_LOGE("fork process failed : %{public}s", strerror(errno));
         ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     } else if (pid == 0) {
+        DropDacOverride();
         ExecuteInChildProcess(completeArgs);
     } else {
         ExecuteInParentProcess(pid, ret);
+    }
+}
+
+void AOTExecutor::DropDacOverride() const
+{
+    struct __user_cap_header_struct beforeCapHeader;
+    if (memset_s(&beforeCapHeader, sizeof(beforeCapHeader), 0, sizeof(beforeCapHeader)) != EOK) {
+        APP_LOGE("fail memset beforeCapHeader : %{public}s", strerror(errno));
+        return;
+    }
+    beforeCapHeader.version = _LINUX_CAPABILITY_VERSION_3;
+    beforeCapHeader.pid = 0;
+    struct __user_cap_data_struct beforeCapData[2];
+    if (capget(&beforeCapHeader, &beforeCapData[0]) == -1) {
+        APP_LOGE("fail capget beforeCapData : %{public}s", strerror(errno));
+        return;
+    }
+
+    struct __user_cap_header_struct capHeader;
+    if (memset_s(&capHeader, sizeof(capHeader), 0, sizeof(capHeader)) != EOK) {
+        APP_LOGE("fail memset capHeader : %{public}s", strerror(errno));
+        return;
+    }
+    capHeader.version = _LINUX_CAPABILITY_VERSION_3;
+    capHeader.pid = 0;
+    struct __user_cap_data_struct capData[2];
+    if (memset_s(&capData, sizeof(capData), 0, sizeof(capData)) != EOK) {
+        APP_LOGE("fail memset capData : %{public}s", strerror(errno));
+        return;
+    }
+    // now have (0x11) DAC_OVERRIDE, CHOWN, FOWNER, drop DAC_OVERRIDE
+    const uint64_t inheritable = beforeCapHeader[0].inheritable ^ DROP_DAC_OVERRIDE;
+    const uint64_t permitted = beforeCapHeader[0].permitted ^ DROP_DAC_OVERRIDE;
+    const uint64_t effective = beforeCapHeader[0].effective ^ DROP_DAC_OVERRIDE;
+
+    capData[0].inheritable = (__u32)(inheritable);
+    capData[0].permitted = (__u32)(permitted);
+    capData[0].effective = (__u32)(effective);
+    capData[1].inheritable = (__u32)(inheritable >> BIGLEN32);
+    capData[1].permitted = (__u32)(permitted >> BIGLEN32);
+    capData[1].effective = (__u32)(effective >> BIGLEN32);
+    if (capset(&capHeader, &capData[0]) == -1) {
+        APP_LOGE("fail DropDacOverride capset : %{public}s", strerror(errno));
+        return;
     }
 }
 }  // namespace AppExecFwk

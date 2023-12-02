@@ -25,6 +25,8 @@
 namespace OHOS {
 namespace AppExecFwk {
 class AOTExecutor final {
+#define BIGLEN32 32
+#define DROP_DAC_OVERRIDE 0x2
 public:
     static AOTExecutor& GetInstance();
     void ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const;
@@ -39,6 +41,7 @@ private:
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
     void ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const;
+    void DropDacOverride() const;
 private:
     mutable std::mutex mutex_;
 };
