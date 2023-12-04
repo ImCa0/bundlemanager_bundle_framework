@@ -13,10 +13,10 @@
 
 import("//build/ohos.gni")
 
-grep("bms_etc") {
-    deps = {
-        ":bms.para.dac"
-    }
+group("bms_etc") {
+    deps = [
+        ":bms.para.dac",
+    ]
 }
 
 ohos_prebuilt_etc("bms.para.dac") {
