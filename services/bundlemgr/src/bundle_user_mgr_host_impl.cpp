@@ -73,7 +73,7 @@ public:
     virtual void OnStatusNotify(const int progress) override {}
     virtual void OnFinished(const int32_t resultCode, const std::string &resultMsg) override
     {
-        if (bundleName.find("SceneBoard") != std::string::npos) {
+        if (bundleName.find("sceneboard") != std::string::npos) {
             if (resultCode != ERR_OK) {
                 SetParameter("persist.bms.bootdetector", "false");
             } else {
