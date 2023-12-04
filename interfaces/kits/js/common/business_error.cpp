@@ -103,7 +103,7 @@ constexpr const char* ERR_MSG_CODE_SIGNATURE_FAILED =
     "The specified code-signature file or corresponding module are incorrect.";
 constexpr const char* ERR_MSG_SELF_UPDATE_NOT_MDM =
     "Failed to install the HAP because the distribution type of caller application is not enterprise_mdm.";
-constexpr const char* ERR_MSG_SELF_UPDATE_BUNDLENAME_NOT_SAME =
+constexpr const char* ERR_MSG_SELF_UPDATE_BUNDLE_NAME_NOT_SAME =
     "Failed to install the HAP because the bundleName is different from the bundleName of the caller application.";
 constexpr const char* ERR_MSG_ENTERPRISE_BUNDLE_NOT_ALLOWED =
     "Failed to install the HAP because enterprise normal/mdm bundle cannot be installed on non-enterprise device.";
@@ -163,7 +163,7 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERR_ZLIB_SRC_FILE_FORMAT_ERROR_OR_DAMAGED, ERR_ZLIB_SRC_FILE_FORMAT_ERROR_OR_DAMAGED_MSG },
     { ERROR_INSTALL_CODE_SIGNATURE_FAILED, ERR_MSG_CODE_SIGNATURE_FAILED },
     { ERROR_INSTALL_SELF_UPDATE_NOT_MDM, ERR_MSG_SELF_UPDATE_NOT_MDM},
-    { ERROR_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME, ERR_MSG_SELF_UPDATE_BUNDLENAME_NOT_SAME},
+    { ERROR_INSTALL_SELF_UPDATE_BUNDLE_NAME_NOT_SAME, ERR_MSG_SELF_UPDATE_BUNDLE_NAME_NOT_SAME},
     { ERROR_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED, ERR_MSG_ENTERPRISE_BUNDLE_NOT_ALLOWED },
     { ERROR_INSTALL_DEBUG_BUNDLE_NOT_ALLOWED, ERR_MSG_DEBUG_BUNDLE_NOT_ALLOWED},
     { ERROR_VERIFY_ABC, ERR_MSG_ERROR_VERIFY_ABC},

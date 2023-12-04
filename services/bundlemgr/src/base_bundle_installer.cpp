@@ -3155,7 +3155,7 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
     }
     if (!isAppExist) {
         APP_LOGE("not self update");
-        return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME;
+        return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLE_NAME_NOT_SAME;
     }
     std::string appDistributionType = oldInfo.GetAppDistributionType();
     if (appDistributionType != Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM) {
@@ -3166,7 +3166,7 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
     for (const auto &info : newInfos) {
         if (bundleName != info.second.GetBundleName()) {
             APP_LOGE("bundleName %{public}s not same", info.second.GetBundleName().c_str());
-            return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLENAME_NOT_SAME;
+            return ERR_APPEXECFWK_INSTALL_SELF_UPDATE_BUNDLE_NAME_NOT_SAME;
         }
     }
     return ERR_OK;
