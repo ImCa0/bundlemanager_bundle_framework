@@ -25,6 +25,7 @@
 #include "installd_client.h"
 #include "rdb_data_manager.h"
 #include "status_receiver_host.h"
+#include "parameter.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
@@ -45,6 +46,7 @@ public:
     UserReceiverImpl(const std::string &bundleName, bool needReInstall)
         : bundleName_(bundleName), needReInstall_(needReInstall) {};
     virtual ~UserReceiverImpl() override = default;
+    std::string bundleName;
 
     void SetBundlePromise(const std::shared_ptr<BundlePromise>& bundlePromise)
     {
@@ -71,6 +73,13 @@ public:
     virtual void OnStatusNotify(const int progress) override {}
     virtual void OnFinished(const int32_t resultCode, const std::string &resultMsg) override
     {
+        if (bundleName.find("SceneBoard") != std::string::npos) {
+            if (resultCode != ERR_OK) {
+                SetParameter("persist.bms.bootdetector", "false");
+            } else {
+                SetParameter("persist.bms.bootdetector", "true");
+            }
+        }
         g_installedHapNum++;
         APP_LOGI("OnFinished, resultCode : %{public}d, resultMsg : %{public}s, count : %{public}u",
             resultCode, resultMsg.c_str(), g_installedHapNum.load());
@@ -161,6 +170,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
             new (std::nothrow) UserReceiverImpl(info.GetBundleName(), needReinstall));
         userReceiverImpl->SetBundlePromise(bundlePromise);
         userReceiverImpl->SetTotalHapNum(totalHapNum);
+        userReceiverImpl->bundleName = info.GetBundleName();
         installer->InstallByBundleName(info.GetBundleName(), installParam, userReceiverImpl);
     }
     if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
