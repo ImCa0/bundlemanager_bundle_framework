@@ -933,6 +933,13 @@ void BMSEventHandler::ProcessSystemBundleInstall(
     if (ret != ERR_OK && ret != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON) {
         APP_LOGW("Install System app:%{public}s error", preScanInfo.bundleDir.c_str());
         SavePreInstallException(preScanInfo.bundleDir);
+        if (preScanInfo.bundleDir.find("SceneBoard") != std::string::npos) {
+            SetParameter("persist.bms.bootdetector", false);
+        }
+    } else {
+        if (preScanInfo.bundleDir.find("SceneBoard") != std::string::npos) {
+            SetParameter("persist.bms.bootdetector", true);
+        }
     }
 }
 
