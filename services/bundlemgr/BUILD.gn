@@ -237,8 +237,8 @@ ohos_shared_library("libbms") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${extension_path}:bundlemgr_extension",
-    "//third_party/zlib:shared_libz",
     "etc:bms_etc",
+    "//third_party/zlib:shared_libz",
   ]
 
   version_script = "libbms.map"
