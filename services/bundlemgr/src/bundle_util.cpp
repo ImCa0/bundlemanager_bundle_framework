@@ -683,7 +683,7 @@ std::string BundleUtil::GenerateDataGroupDirName()
             timestampString += static_cast<char>(START_CHAR + i);
         }
     } else {
-        timestampString = timestampString.substr(ZERO, ORIGIN_STRING_LENGTH);
+        timestampString.resize(ORIGIN_STRING_LENGTH, 'a');
     }
 
     for (int32_t index : SEPARATOR_POSITIONS) {
