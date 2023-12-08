@@ -73,10 +73,6 @@ int DistributedBmsHost::OnRemoteRequest(uint32_t code, MessageParcel &data, Mess
 int DistributedBmsHost::HandleGetRemoteAbilityInfo(Parcel &data, Parcel &reply)
 {
     APP_LOGI("DistributedBmsHost handle get remote ability info");
-    if (!VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("verify GET_BUNDLE_INFO_PRIVILEGED failed");
-        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
-    }
     std::unique_ptr<ElementName> elementName(data.ReadParcelable<ElementName>());
     if (!elementName) {
         APP_LOGE("ReadParcelable<elementName> failed");
@@ -103,10 +99,6 @@ int DistributedBmsHost::HandleGetRemoteAbilityInfo(Parcel &data, Parcel &reply)
 int DistributedBmsHost::HandleGetRemoteAbilityInfos(Parcel &data, Parcel &reply)
 {
     APP_LOGI("DistributedBmsHost handle get remote ability infos");
-    if (!VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("verify GET_BUNDLE_INFO_PRIVILEGED failed");
-        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
-    }
     std::vector<ElementName> elementNames;
     if (!GetParcelableInfos<ElementName>(data, elementNames)) {
         APP_LOGE("GetRemoteAbilityInfos get parcelable infos failed");
