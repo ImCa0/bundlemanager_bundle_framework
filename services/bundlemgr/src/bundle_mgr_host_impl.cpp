@@ -459,8 +459,8 @@ ErrCode BundleMgrHostImpl::GetNameForUid(const int uid, std::string &name)
             return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
         }
     } else {
-        if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO) &&
-            !BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO) &&
+            !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
             APP_LOGE("verify query permission failed");
             return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
         }
