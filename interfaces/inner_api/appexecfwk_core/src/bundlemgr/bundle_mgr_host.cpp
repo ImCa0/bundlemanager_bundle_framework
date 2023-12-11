@@ -1129,11 +1129,13 @@ ErrCode BundleMgrHost::HandleGetBundleArchiveInfo(MessageParcel &data, MessagePa
 ErrCode BundleMgrHost::HandleGetBundleArchiveInfoWithIntFlags(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    StartTrace(HITRACE_TAG_APP, "zhouwenzhi_3");
     std::string hapFilePath = data.ReadString();
     int32_t flags = data.ReadInt32();
     APP_LOGD("hapFilePath %{private}s, flagS %{public}d", hapFilePath.c_str(), flags);
-
+    FinishTrace(HITRACE_TAG_APP);
     BundleInfo info;
+    StartTrace(HITRACE_TAG_APP, "zhouwenzhi_3");
     bool ret = GetBundleArchiveInfo(hapFilePath, flags, info);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
@@ -1145,17 +1147,20 @@ ErrCode BundleMgrHost::HandleGetBundleArchiveInfoWithIntFlags(MessageParcel &dat
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
+    FinishTrace(HITRACE_TAG_APP);
     return ERR_OK;
 }
 
 ErrCode BundleMgrHost::HandleGetBundleArchiveInfoWithIntFlagsV9(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    StartTrace(HITRACE_TAG_APP, "zhouwenzhi_1");
     std::string hapFilePath = data.ReadString();
     int32_t flags = data.ReadInt32();
     APP_LOGD("hapFilePath %{private}s, flags %{public}d", hapFilePath.c_str(), flags);
 
     BundleInfo info;
+    FinishTrace(HITRACE_TAG_APP);
     ErrCode ret = GetBundleArchiveInfoV9(hapFilePath, flags, info);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
