@@ -5607,7 +5607,7 @@ bool BundleDataMgr::GetGroupDir(const std::string &dataGroupId, std::string &dir
         userId = AccountHelper::GetCurrentActiveUserId();
     }
     std::string uuid;
-    if (BundlePermissionMgr::VerifyCallingUid()) {
+    if (BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         for (const auto &item : bundleInfos_) {
             const auto &dataGroupInfos = item.second.GetDataGroupInfos();
