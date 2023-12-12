@@ -102,6 +102,7 @@ const std::string JOSN_KEY_UNCLEARABLE_MISSION = "unclearableMission";
 const std::string JSON_KEY_RECOVERABLE = "recoverable";
 const std::string JSON_KEY_SUPPORT_EXT_NAMES = "supportExtNames";
 const std::string JSON_KEY_SUPPORT_MIME_TYPES = "supportMimeTypes";
+const std::string JSON_KEY_ISOLATION_PROCESS = "isolationProcess";
 const size_t ABILITY_CAPACITY = 10240; // 10K
 }  // namespace
 
@@ -278,8 +279,11 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
         stctUri.pathStartWith = Str16ToStr8(parcel.ReadString16());
         stctUri.pathRegex = Str16ToStr8(parcel.ReadString16());
         stctUri.type = Str16ToStr8(parcel.ReadString16());
+        stctUri.utd = Str16ToStr8(parcel.ReadString16());
+        stctUri.maxFileSupported = parcel.ReadInt32();
         skillUri.emplace_back(stctUri);
     }
+    isolationProcess = parcel.ReadBool();
     return true;
 }
 
@@ -429,7 +433,10 @@ bool AbilityInfo::Marshalling(Parcel &parcel) const
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathStartWith));
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathRegex));
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.type));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.utd));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uri.maxFileSupported);
     }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isolationProcess);
     return true;
 }
 
@@ -556,6 +563,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_RECOVERABLE, abilityInfo.recoverable},
         {JSON_KEY_SUPPORT_EXT_NAMES, abilityInfo.supportExtNames},
         {JSON_KEY_SUPPORT_MIME_TYPES, abilityInfo.supportMimeTypes},
+        {JSON_KEY_ISOLATION_PROCESS, abilityInfo.isolationProcess},
     };
     if (abilityInfo.maxWindowRatio == 0) {
         // maxWindowRatio in json string will be 0 instead of 0.0
@@ -1205,6 +1213,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_ISOLATION_PROCESS,
+        abilityInfo.isolationProcess,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("AbilityInfo from_json error, error code : %{public}d", parseResult);
     }

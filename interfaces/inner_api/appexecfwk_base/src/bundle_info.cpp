@@ -76,6 +76,8 @@ const std::string BUNDLE_INFO_APP_INDEX = "appIndex";
 const std::string BUNDLE_INFO_SIGNATURE_INFO = "signatureInfo";
 const std::string OVERLAY_TYPE = "overlayType";
 const std::string OVERLAY_BUNDLE_INFO = "overlayBundleInfos";
+const std::string APP_IDENTIFIER = "appIdentifier";
+const std::string BUNDLE_INFO_OLD_APPIDS = "oldAppIds";
 const size_t BUNDLE_CAPACITY = 20480; // 20K
 }
 
@@ -152,6 +154,7 @@ bool SignatureInfo::ReadFromParcel(Parcel &parcel)
 {
     appId = Str16ToStr8(parcel.ReadString16());
     fingerprint = Str16ToStr8(parcel.ReadString16());
+    appIdentifier = Str16ToStr8(parcel.ReadString16());
     return true;
 }
 
@@ -159,6 +162,7 @@ bool SignatureInfo::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(appId));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(fingerprint));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(appIdentifier));
     return true;
 }
 
@@ -339,6 +343,12 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
         }
         overlayBundleInfos.emplace_back(*overlayBundleInfo);
     }
+    int32_t oldAppIdsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, oldAppIdsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, oldAppIdsSize, &oldAppIds);
+    for (auto i = 0; i < oldAppIdsSize; i++) {
+        oldAppIds.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
     return true;
 }
 
@@ -449,6 +459,10 @@ bool BundleInfo::Marshalling(Parcel &parcel) const
     for (auto &overlayBundleInfo : overlayBundleInfos) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &overlayBundleInfo);
     }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, oldAppIds.size());
+    for (auto &oldAppId : oldAppIds) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(oldAppId));
+    }
     return true;
 }
 
@@ -486,7 +500,8 @@ void to_json(nlohmann::json &jsonObject, const SignatureInfo &signatureInfo)
 {
     jsonObject = nlohmann::json {
         {SIGNATUREINFO_APPID, signatureInfo.appId},
-        {SIGNATUREINFO_FINGERPRINT, signatureInfo.fingerprint}
+        {SIGNATUREINFO_FINGERPRINT, signatureInfo.fingerprint},
+        {APP_IDENTIFIER, signatureInfo.appIdentifier}
     };
 }
 
@@ -592,6 +607,14 @@ void from_json(const nlohmann::json &jsonObject, SignatureInfo &signatureInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APP_IDENTIFIER,
+        signatureInfo.appIdentifier,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read SignatureInfo from database error, error code : %{public}d", parseResult);
     }
@@ -643,7 +666,8 @@ void to_json(nlohmann::json &jsonObject, const BundleInfo &bundleInfo)
         {BUNDLE_INFO_APP_INDEX, bundleInfo.appIndex},
         {BUNDLE_INFO_SIGNATURE_INFO, bundleInfo.signatureInfo},
         {OVERLAY_TYPE, bundleInfo.overlayType},
-        {OVERLAY_BUNDLE_INFO, bundleInfo.overlayBundleInfos}
+        {OVERLAY_BUNDLE_INFO, bundleInfo.overlayBundleInfos},
+        {BUNDLE_INFO_OLD_APPIDS, bundleInfo.oldAppIds}
     };
 }
 
@@ -1003,6 +1027,14 @@ void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_INFO_OLD_APPIDS,
+        bundleInfo.oldAppIds,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
     if (parseResult != ERR_OK) {
         APP_LOGE("BundleInfo from_json error, error code : %{public}d", parseResult);
     }

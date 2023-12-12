@@ -26,6 +26,8 @@ ohos_unittest("BmsDataMgrTest") {
   module_out_path = module_output_path
   include_dirs = [ "//third_party/jsoncpp/include" ]
   sources = bundle_mgr_source
+  sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
+  sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += [
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
@@ -93,11 +95,6 @@ ohos_unittest("BmsDataMgrTest") {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]
     external_deps += [ "resource_management:global_resmgr" ]
   }
-  if (ecologic_rule_mgr_enabled) {
-    external_deps += [ "ecological_rule_manager:erms_client" ]
-    defines += [ "SUPPORT_ERMS" ]
-    include_dirs += [ "${ecological_rule_mgr_path}" ]
-  }
   if (hicollie_enable) {
     external_deps += [ "hicollie:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
@@ -133,6 +130,10 @@ ohos_unittest("BmsDataMgrTest") {
     "${services_path}/bundlemgr/src/rdb/rdb_data_manager.cpp",
     "${services_path}/bundlemgr/test/mock/src/bundle_data_storage_rdb.cpp",
   ]
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:udmf_client" ]
+  }
 }
 
 ohos_unittest("BmsExtensionDataMgrTest") {
@@ -140,6 +141,8 @@ ohos_unittest("BmsExtensionDataMgrTest") {
   module_out_path = module_output_path
   include_dirs = [ "//third_party/jsoncpp/include" ]
   sources = bundle_mgr_source
+  sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
+  sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += [
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
@@ -207,11 +210,6 @@ ohos_unittest("BmsExtensionDataMgrTest") {
     ]
     defines += [ "BUNDLE_FRAMEWORK_FREE_INSTALL" ]
   }
-  if (ecologic_rule_mgr_enabled) {
-    external_deps += [ "ecological_rule_manager:erms_client" ]
-    defines += [ "SUPPORT_ERMS" ]
-    include_dirs += [ "${ecological_rule_mgr_path}" ]
-  }
   if (global_resmgr_enable) {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]
     external_deps += [ "resource_management:global_resmgr" ]
@@ -256,6 +254,10 @@ ohos_unittest("BmsExtensionDataMgrTest") {
     "${services_path}/bundlemgr/src/rdb/rdb_data_manager.cpp",
     "${services_path}/bundlemgr/test/mock/src/bundle_data_storage_rdb.cpp",
   ]
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:udmf_client" ]
+  }
 }
 
 group("unittest") {

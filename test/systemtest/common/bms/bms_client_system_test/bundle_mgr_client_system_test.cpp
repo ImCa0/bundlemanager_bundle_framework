@@ -36,6 +36,7 @@
 #include "iservice_registry.h"
 #include "status_receiver_host.h"
 #include "system_ability_definition.h"
+#include "verify_manager_proxy.h"
 
 using namespace testing::ext;
 
@@ -226,7 +227,7 @@ bool BundleMgrClientSystemTest::GetResConfigFile(Args&&...args)
 {
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -243,7 +244,7 @@ bool BundleMgrClientSystemTest::GetProfileFromAbility(const AbilityInfo &info,
 {
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -260,7 +261,7 @@ bool BundleMgrClientSystemTest::GetProfileFromExtension(const ExtensionAbilityIn
 {
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -421,8 +422,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_006, TestSize.Level1)
 
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_006" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -456,7 +456,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_007, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
     std::cout << "END GetResourceConfigFile_007" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -493,8 +492,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_008, TestSize.Level1)
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
     EXPECT_EQ(profileInfo.size(), 2);
-    std::cout << profileInfo[0] << std::endl;
-    std::cout << profileInfo[1] << std::endl;
 
     std::cout << "END GetResourceConfigFile_008" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
@@ -524,8 +521,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_009, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_009" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -561,8 +557,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_010, TestSize.Level1)
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
     EXPECT_EQ(profileInfo.size(), 2);
-    std::cout << profileInfo[0] << std::endl;
-    std::cout << profileInfo[1] << std::endl;
 
     std::cout << "END GetResourceConfigFile_010" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
@@ -832,8 +826,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_020, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_020" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -869,8 +862,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_021, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_021" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -907,8 +899,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_022, TestSize.Level1)
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
     EXPECT_EQ(profileInfo.size(), 2);
-    std::cout << profileInfo[0] << std::endl;
-    std::cout << profileInfo[1] << std::endl;
 
     std::cout << "END GetResourceConfigFile_022" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
@@ -938,8 +928,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_023, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_023" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -975,8 +964,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_024, TestSize.Level1)
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
     EXPECT_EQ(profileInfo.size(), 2);
-    std::cout << profileInfo[0] << std::endl;
-    std::cout << profileInfo[1] << std::endl;
 
     std::cout << "END GetResourceConfigFile_024" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
@@ -1246,8 +1233,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_034, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_034" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -1283,8 +1269,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_035, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_035" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -1321,8 +1306,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_036, TestSize.Level1)
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
     EXPECT_EQ(profileInfo.size(), 2);
-    std::cout << profileInfo[0] << std::endl;
-    std::cout << profileInfo[1] << std::endl;
 
     std::cout << "END GetResourceConfigFile_036" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
@@ -1351,8 +1334,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_037, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    std::cout << profileInfo[0] << std::endl;
-
+    
     std::cout << "END GetResourceConfigFile_037" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -1388,8 +1370,6 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_038, TestSize.Level1)
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
     EXPECT_EQ(profileInfo.size(), 2);
-    std::cout << profileInfo[0] << std::endl;
-    std::cout << profileInfo[1] << std::endl;
 
     std::cout << "END GetResourceConfigFile_038" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
@@ -1770,7 +1750,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfos_0001, TestSize.Le
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::vector<ExtensionAbilityInfo> infos;
@@ -1803,7 +1783,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0001, TestSize.
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::vector<ExtensionAbilityInfo> infos;
@@ -1850,7 +1830,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0003, TestSize.
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     std::vector<ExtensionAbilityInfo> infos;
@@ -1884,7 +1864,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetProfileFromHap001, TestSize.Level1)
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -1913,7 +1893,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetProfileFromHap002, TestSize.Level1)
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -1947,7 +1927,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetHapModuleInfo001, TestSize.Level1)
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -1976,7 +1956,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetBundlePackInfo001, TestSize.Level1)
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     BundleMgrClient bundleMgrClient;
@@ -2008,7 +1988,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetNameForUid001, TestSize.Level1)
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
     std::string installMsg;
-    InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    InstallBundle(bundleFilePath, InstallFlag::REPLACE_EXISTING, installMsg);
     EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
 
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
@@ -2042,6 +2022,31 @@ HWTEST_F(BundleMgrClientSystemTest, CreateNewUser_001, Function | SmallTest | Le
     auto bundleUserMgrProxy = iface_cast<BundleUserMgrProxy>(remoteObject);
     ApplicationInfo appInfo;
     bundleUserMgrProxy->CreateNewUser(userId);
+    bool ret = GetBundleMgrProxy()->GetApplicationInfo(BUNDLE_NAME,
+        ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
+    EXPECT_FALSE(ret);
+    bundleUserMgrProxy->RemoveUser(userId);
+    ret = GetBundleMgrProxy()->GetApplicationInfo(BUNDLE_NAME,
+        ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: CreateNewUser_002
+ * @tc.name: CreateNewUser
+ * @tc.desc: 1.Test CreateNewUser and then remove it
+ */
+HWTEST_F(BundleMgrClientSystemTest, CreateNewUser_002, Function | SmallTest | Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    APP_LOGI("get bundle usermgr proxy success.");
+    constexpr int userId = 10001;
+    const std::vector<std::string> &disallowList = {"com.example.actsregisterjserrorrely"};
+    auto bundleUserMgrProxy = iface_cast<BundleUserMgrProxy>(remoteObject);
+    ApplicationInfo appInfo;
+    bundleUserMgrProxy->CreateNewUser(userId, disallowList);
     bool ret = GetBundleMgrProxy()->GetApplicationInfo(BUNDLE_NAME,
         ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
     EXPECT_FALSE(ret);
@@ -2248,20 +2253,6 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_009, TestSize.Level1)
     impl.OnDeath();
 }
 
-/**
- * @tc.number: BundleMgrClientImpl_0010
- * @tc.name: GetBundleNameForUid
- * @tc.desc: 1.Test the interface of GetBundleNameForUid
- */
-HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_0010, TestSize.Level1)
-{
-    BundleMgrClient client;
-    std::string bundleName;
-    auto impl = client.impl_;
-    EXPECT_NE(impl, nullptr);
-    ErrCode ret = impl->GetBundleNameForUid(DEFAULT_USERID, bundleName);
-    EXPECT_EQ(ret, ERR_OK);
-}
 
 /**
  * @tc.number: BundleMgrClientImpl_0011
@@ -2291,11 +2282,8 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImplIsNull_0400, Function | M
     auto ret = client.GetNameForUid(DEFAULT_USERID, bundleName);
     EXPECT_NE(ret, ERR_OK);
 
-    auto res = client.GetBundleNameForUid(DEFAULT_USERID, bundleName);
-    EXPECT_FALSE(res);
-
     BundleInfo bundleInfo;
-    res = client.GetBundleInfo(BUNDLE_NAME, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, DEFAULT_USERID);
+    auto res = client.GetBundleInfo(BUNDLE_NAME, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, DEFAULT_USERID);
     EXPECT_FALSE(res);
 
     BundlePackInfo bundlePackInfo;
@@ -2352,6 +2340,92 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImplIsNull_0400, Function | M
     res1 = client.GetSandboxHapModuleInfo(abilityInfo, appIndex, DEFAULT_USERID, hapModuleInfo);
     EXPECT_NE(res1, ERR_OK);
     std::cout << "test bundle_installer_0700 done" << std::endl;
+}
+
+/**
+ * @tc.number: VerifyManagerProxy_0100
+ * @tc.name: Verify
+ * @tc.desc: 1.Test the interface of Verify
+ */
+HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0100, TestSize.Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_NE(systemAbilityManager, nullptr);
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    VerifyManagerProxy verifyManagerProxy(remoteObject);
+    std::vector<std::string> abcPaths;
+    std::vector<std::string> abcNames;
+    ErrCode ret = verifyManagerProxy.Verify(abcPaths, abcNames, true);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR);
+    abcPaths.push_back(HAP_PATH);
+    ret = verifyManagerProxy.Verify(abcPaths, abcNames, true);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_VERIFY_SEND_REQUEST_FAILED);
+}
+
+/**
+ * @tc.number: VerifyManagerProxy_0200
+ * @tc.name: CreateFd
+ * @tc.desc: 1.Test the interface of CreateFd
+ */
+HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0200, TestSize.Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_NE(systemAbilityManager, nullptr);
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    VerifyManagerProxy verifyManagerProxy(remoteObject);
+    int32_t fd = 4;
+    std::string path;
+    ErrCode ret = verifyManagerProxy.CreateFd("", fd, path);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR);
+    ret = verifyManagerProxy.CreateFd(BUNDLE_NAME, fd, path);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: VerifyManagerProxy_0300
+ * @tc.name: RemoveFiles
+ * @tc.desc: 1.Test the interface of RemoveFiles
+ */
+HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0300, TestSize.Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_NE(systemAbilityManager, nullptr);
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    VerifyManagerProxy verifyManagerProxy(remoteObject);
+    std::vector<std::string> abcPaths;
+    std::string abcPath = HAP_PATH;
+    abcPaths.push_back(abcPath);
+    ErrCode ret = verifyManagerProxy.RemoveFiles(abcPaths);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: VerifyManagerProxy_0400
+ * @tc.name: CopyFiles
+ * @tc.desc: 1.Test the interface of CopyFiles
+ */
+HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0400, TestSize.Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    EXPECT_NE(systemAbilityManager, nullptr);
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    VerifyManagerProxy verifyManagerProxy(remoteObject);
+    std::vector<std::string> sourceFiles;
+    std::vector<std::string> destFiles;
+    ErrCode ret = verifyManagerProxy.CopyFiles(sourceFiles, destFiles);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR);
+
+    sourceFiles.push_back(HAP_PATH);
+    ret = verifyManagerProxy.CopyFiles(sourceFiles, destFiles);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -59,6 +59,7 @@ struct DefinePermission {
     int32_t labelId = 0;
     std::string description;
     int32_t descriptionId = 0;
+    std::string availableType;
 };
 
 struct InnerModuleInfo {
@@ -124,6 +125,8 @@ struct InnerModuleInfo {
     bool compressNativeLibs = true;
     std::vector<std::string> nativeLibraryFileNames;
     AOTCompileStatus aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
+    std::string fileContextMenu;
+    bool isEncrypted = false;
 };
 
 struct SkillUri {
@@ -134,6 +137,8 @@ struct SkillUri {
     std::string pathStartWith;
     std::string pathRegex;
     std::string type;
+    std::string utd;
+    int32_t maxFileSupported = 0;
 };
 
 struct Skill {
@@ -144,6 +149,7 @@ public:
     bool Match(const OHOS::AAFwk::Want &want) const;
     bool MatchLauncher(const OHOS::AAFwk::Want &want) const;
     bool MatchType(const std::string &type, const std::string &skillUriType) const;
+    bool MatchUtd(const std::string &utd, int32_t count) const;
 private:
     bool MatchAction(const std::string &action) const;
     bool MatchEntities(const std::vector<std::string> &paramEntities) const;
@@ -151,6 +157,7 @@ private:
     bool MatchUri(const std::string &uriString, const SkillUri &skillUri) const;
     bool StartsWith(const std::string &sourceString, const std::string &targetPrefix) const;
     bool MatchMimeType(const std::string &uriString) const;
+    bool MatchUtd(const OHOS::AAFwk::Want &want);
     std::string GetOptParamUri(const std::string &uriString) const;
 };
 
@@ -476,8 +483,9 @@ public:
     /**
      * @brief Update baseApplicationInfo.
      * @param applicationInfo Indicates the ApplicationInfo object.
+     * @param isEntry Indicates the isEntry.
      */
-    void UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo);
+    void UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo, bool isEntry);
     /**
      * @brief Get application enabled.
      * @param userId Indicates the user ID.
@@ -1944,6 +1952,31 @@ public:
         }
     }
 
+    void SetGwpAsanEnabled(bool gwpAsanEnabled)
+    {
+        baseApplicationInfo_->gwpAsanEnabled = gwpAsanEnabled;
+    }
+
+    bool GetGwpAsanEnabled() const
+    {
+        return baseApplicationInfo_->gwpAsanEnabled;
+    }
+
+    void SetApplicationReservedFlag(uint32_t flag)
+    {
+        baseApplicationInfo_->applicationReservedFlag |= flag;
+    }
+
+    void ClearApplicationReservedFlag(uint32_t flag)
+    {
+        baseApplicationInfo_->applicationReservedFlag &= ~flag;
+    }
+
+    uint32_t GetApplicationReservedFlag() const
+    {
+        return baseApplicationInfo_->applicationReservedFlag;
+    }
+
     void SetAppDistributionType(const std::string &appDistributionType);
 
     std::string GetAppDistributionType() const;
@@ -2020,6 +2053,14 @@ public:
     ErrCode DelExtName(const std::string &moduleName, const std::string &abilityName, const std::string extName);
     ErrCode DelMimeType(const std::string &moduleName, const std::string &abilityName, const std::string extName);
     void SetResourcesApply(const std::vector<int32_t> &resourcesApply);
+    void SetAppIdentifier(const std::string &appIdentifier);
+    std::string GetAppIdentifier() const;
+    void AddOldAppId(const std::string &appId);
+    std::vector<std::string> GetOldAppIds() const;
+    void SetMoudleIsEncrpted(const std::string &packageName, bool isEncrypted);
+    bool IsEncryptedMoudle(const std::string &packageName) const;
+    bool IsContainEncryptedModule() const;
+    void UpdateDebug(bool debug, bool isEntry);
 
 private:
     bool IsExistLauncherAbility() const;

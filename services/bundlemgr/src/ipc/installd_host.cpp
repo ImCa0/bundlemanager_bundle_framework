@@ -86,11 +86,23 @@ void InstalldHost::Init()
         &InstalldHost::HandGetNativeLibraryFileNames);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::EXECUTE_AOT), &InstalldHost::HandleExecuteAOT);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::IS_EXIST_FILE), &InstalldHost::HandleIsExistFile);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::IS_EXIST_AP_FILE),
+        &InstalldHost::HandleIsExistApFile);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::VERIFY_CODE_SIGNATURE),
         &InstalldHost::HandVerifyCodeSignature);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CHECK_ENCRYPTION),
+        &InstalldHost::HandleCheckEncryption);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::MOVE_FILES), &InstalldHost::HandMoveFiles);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::EXTRACT_DRIVER_SO_FILE),
         &InstalldHost::HandExtractDriverSoFiles);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::EXTRACT_CODED_SO_FILE),
+        &InstalldHost::HandExtractEncryptedSoFiles);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::VERIFY_CODE_SIGNATURE_FOR_HAP),
+        &InstalldHost::HandVerifyCodeSignatureForHap);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::DELIVERY_SIGN_PROFILE),
+        &InstalldHost::HandDeliverySignProfile);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::REMOVE_SIGN_PROFILE),
+        &InstalldHost::HandRemoveSignProfile);
 }
 
 int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -349,7 +361,9 @@ bool InstalldHost::HandleApplyDiffPatch(MessageParcel &data, MessageParcel &repl
     std::string oldSoPath = Str16ToStr8(data.ReadString16());
     std::string diffFilePath = Str16ToStr8(data.ReadString16());
     std::string newSoPath = Str16ToStr8(data.ReadString16());
-    ErrCode result = ApplyDiffPatch(oldSoPath, diffFilePath, newSoPath);
+    int32_t uid = data.ReadInt32();
+
+    ErrCode result = ApplyDiffPatch(oldSoPath, diffFilePath, newSoPath, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
@@ -375,6 +389,19 @@ bool InstalldHost::HandleIsExistFile(MessageParcel &data, MessageParcel &reply)
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteBool(isExist)) {
         APP_LOGE("fail to IsExistFile from reply");
+        return false;
+    }
+    return true;
+}
+
+bool InstalldHost::HandleIsExistApFile(MessageParcel &data, MessageParcel &reply)
+{
+    std::string path = Str16ToStr8(data.ReadString16());
+    bool isExist = false;
+    ErrCode result = IsExistApFile(path, isExist);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (!reply.WriteBool(isExist)) {
+        APP_LOGE("fail to IsExistApFile from reply");
         return false;
     }
     return true;
@@ -432,13 +459,32 @@ bool InstalldHost::HandGetNativeLibraryFileNames(MessageParcel &data, MessagePar
 
 bool InstalldHost::HandVerifyCodeSignature(MessageParcel &data, MessageParcel &reply)
 {
-    std::string modulePath = Str16ToStr8(data.ReadString16());
-    std::string cpuAbi = Str16ToStr8(data.ReadString16());
-    std::string targetSoPath = Str16ToStr8(data.ReadString16());
-    std::string signatureFileDir = Str16ToStr8(data.ReadString16());
+    std::unique_ptr<CodeSignatureParam> info(data.ReadParcelable<CodeSignatureParam>());
+    if (info == nullptr) {
+        APP_LOGE("readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
 
-    ErrCode result = VerifyCodeSignature(modulePath, cpuAbi, targetSoPath, signatureFileDir);
+    ErrCode result = VerifyCodeSignature(*info);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleCheckEncryption(MessageParcel &data, MessageParcel &reply)
+{
+    std::unique_ptr<CheckEncryptionParam> info(data.ReadParcelable<CheckEncryptionParam>());
+    if (info == nullptr) {
+        APP_LOGE("readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+
+    bool isEncryption = false;
+    ErrCode result = CheckEncryption(*info, isEncryption);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (!reply.WriteBool(isEncryption)) {
+        APP_LOGE("write isEncryption failed");
+        return false;
+    }
     return true;
 }
 
@@ -458,6 +504,7 @@ bool InstalldHost::HandExtractDriverSoFiles(MessageParcel &data, MessageParcel &
     std::string srcPath = Str16ToStr8(data.ReadString16());
     int32_t size = data.ReadInt32();
     std::unordered_multimap<std::string, std::string> dirMap;
+    CONTAINER_SECURITY_VERIFY(data, size, &dirMap);
     for (int32_t index = 0; index < size; ++index) {
         std::string originalDir = Str16ToStr8(data.ReadString16());
         std::string destinedDir = Str16ToStr8(data.ReadString16());
@@ -465,6 +512,58 @@ bool InstalldHost::HandExtractDriverSoFiles(MessageParcel &data, MessageParcel &
     }
 
     ErrCode result = ExtractDriverSoFiles(srcPath, dirMap);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandExtractEncryptedSoFiles(MessageParcel &data, MessageParcel &reply)
+{
+    std::string hapPath = Str16ToStr8(data.ReadString16());
+    std::string realSoFilesPath = Str16ToStr8(data.ReadString16());
+    std::string cpuAbi = Str16ToStr8(data.ReadString16());
+    std::string tmpSoPath = Str16ToStr8(data.ReadString16());
+    int32_t uid = data.ReadInt32();
+
+    ErrCode result = ExtractEncryptedSoFiles(hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandVerifyCodeSignatureForHap(MessageParcel &data, MessageParcel &reply)
+{
+    std::string realHapPath = Str16ToStr8(data.ReadString16());
+    std::string appIdentifier = Str16ToStr8(data.ReadString16());
+    bool isEnterpriseBundle = data.ReadBool();
+    bool isCompileSdkOpenHarmony = data.ReadBool();
+
+    ErrCode result = VerifyCodeSignatureForHap(realHapPath, appIdentifier, isEnterpriseBundle, isCompileSdkOpenHarmony);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandDeliverySignProfile(MessageParcel &data, MessageParcel &reply)
+{
+    std::string bundleName = Str16ToStr8(data.ReadString16());
+    int32_t profileBlockLength = data.ReadInt32();
+    if (profileBlockLength == 0 || profileBlockLength > Constants::MAX_PARCEL_CAPACITY) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
+        return false;
+    }
+    const unsigned char *profileBlock = reinterpret_cast<const unsigned char *>(data.ReadRawData(profileBlockLength));
+    if (profileBlock == nullptr) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
+        return false;
+    }
+    ErrCode result = DeliverySignProfile(bundleName, profileBlockLength, profileBlock);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandRemoveSignProfile(MessageParcel &data, MessageParcel &reply)
+{
+    std::string bundleName = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = RemoveSignProfile(bundleName);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

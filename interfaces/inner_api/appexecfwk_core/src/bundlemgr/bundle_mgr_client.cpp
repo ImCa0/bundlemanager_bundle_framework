@@ -22,10 +22,11 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+std::shared_ptr<BundleMgrClientImpl> BundleMgrClient::impl_ = std::make_shared<BundleMgrClientImpl>();
+
 BundleMgrClient::BundleMgrClient()
 {
     APP_LOGD("create BundleMgrClient");
-    impl_ = std::make_shared<BundleMgrClientImpl>();
 }
 
 BundleMgrClient::~BundleMgrClient()
@@ -40,15 +41,6 @@ ErrCode BundleMgrClient::GetNameForUid(const int uid, std::string &name)
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetNameForUid(uid, name);
-}
-
-bool BundleMgrClient::GetBundleNameForUid(const int uid, std::string &bundleName)
-{
-    if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
-        return false;
-    }
-    return impl_->GetBundleNameForUid(uid, bundleName);
 }
 
 bool BundleMgrClient::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo,

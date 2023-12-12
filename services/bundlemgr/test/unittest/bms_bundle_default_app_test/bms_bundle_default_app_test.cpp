@@ -52,6 +52,7 @@ const std::string DEFAULT_APP_BROWSER = "BROWSER";
 const std::string DEFAULT_APP_AUDIO = "AUDIO";
 const std::string DEFAULT_APP_PDF = "PDF";
 const std::string DEFAULT_APP_WORD = "WORD";
+const std::string DEFAULT_FILE_TYPE_WORD = "application/msword";
 const std::string DEFAULT_APP_EXCEL = "EXCEL";
 const std::string DEFAULT_APP_PPT = "PPT";
 const std::string ABILITY_VIDEO = "VIDEO";
@@ -224,6 +225,7 @@ void BmsBundleDefaultAppTest::StartBundleService()
 {
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USER_ID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
 }
@@ -414,18 +416,18 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_0700, Function | SmallTest
     auto defaultAppProxy = GetDefaultAppProxy();
     EXPECT_NE(defaultAppProxy, nullptr);
     AAFwk::Want want;
-    ErrCode result = defaultAppProxy->SetDefaultApplication(USER_ID, DEFAULT_APP_VIDEO, want);
+    ErrCode result = defaultAppProxy->SetDefaultApplication(USER_ID, DEFAULT_APP_WORD, want);
     EXPECT_EQ(result, ERR_OK);
-    result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_FILE_TYPE_VIDEO_MP4, ABILITY_VIDEO_MP4);
+    result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_FILE_TYPE_WORD, DEFAULT_APP_WORD);
     EXPECT_EQ(result, ERR_OK);
     BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_VIDEO_MP4, bundleInfo);
+    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_WORD, bundleInfo);
     EXPECT_EQ(result, ERR_OK);
     EXPECT_EQ(bundleInfo.name, BUNDLE_NAME);
 
-    result = defaultAppProxy->ResetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_VIDEO_MP4);
+    result = defaultAppProxy->ResetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_WORD);
     EXPECT_EQ(result, ERR_OK);
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_VIDEO_MP4, bundleInfo);
+    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_WORD, bundleInfo);
     EXPECT_NE(result, ERR_OK);
 }
 
@@ -1135,7 +1137,8 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_5100, Function | SmallTest
     int32_t flags = 0;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    auto ret = dataMgr->ImplicitQueryInfos(want, flags, USER_ID, true, abilityInfos, extensionInfos);
+    bool findDefaultApp = false;
+    auto ret = dataMgr->ImplicitQueryInfos(want, flags, USER_ID, true, abilityInfos, extensionInfos, findDefaultApp);
     EXPECT_EQ(ret, true);
 }
 
@@ -1253,8 +1256,9 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_5600, Function | SmallTest
 
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
+    bool findDefaultApp = false;
     bool testRet = dataMgr->ImplicitQueryInfos(
-        want, 1, USER_ID, true, abilityInfos, extensionInfos);
+        want, 1, USER_ID, true, abilityInfos, extensionInfos, findDefaultApp);
     EXPECT_EQ(testRet, true);
 }
 
@@ -1429,126 +1433,6 @@ HWTEST_F(BmsBundleDefaultAppTest, IsElementValid_0100, Function | MediumTest | L
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
     ret = DefaultAppMgr::GetInstance().IsElementValid(USER_ID, "", element);
     EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: IsWordSkillsValid_0100
- * @tc.name: test IsWordSkillsValid
- * @tc.desc: 1.IsWordSkillsValid is false
- */
-HWTEST_F(BmsBundleDefaultAppTest, IsWordSkillsValid_0100, Function | SmallTest | Level1)
-{
-    std::vector<Skill> skills;
-    Skill skill;
-    skill.actions.clear();;
-
-    SkillUri uris;
-    uris.type = "application/msword";
-    skill.uris.push_back(uris);
-
-    skills.push_back(skill);
-    bool res = DefaultAppMgr::GetInstance().IsWordSkillsValid(skills);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.number: IsWordSkillsValid_0200
- * @tc.name: test IsWordSkillsValid
- * @tc.desc: 1.IsWordSkillsValid is true
- */
-HWTEST_F(BmsBundleDefaultAppTest, IsWordSkillsValid_0200, Function | SmallTest | Level1)
-{
-    std::vector<Skill> skills;
-    Skill skill;
-    skill.actions.push_back(Constants::ACTION_VIEW_DATA);
-
-    SkillUri uris;
-    uris.type = "application/msword";
-    skill.uris.push_back(uris);
-
-    skills.push_back(skill);
-    bool res = DefaultAppMgr::GetInstance().IsWordSkillsValid(skills);
-    EXPECT_EQ(res, true);
-}
-
-/**
- * @tc.number: IsWordSkillsValid_0300
- * @tc.name: test IsWordSkillsValid
- * @tc.desc: 1.IsWordSkillsValid is true
- */
-HWTEST_F(BmsBundleDefaultAppTest, IsWordSkillsValid_0300, Function | SmallTest | Level1)
-{
-    std::vector<Skill> skills;
-    Skill skill;
-    skill.actions.push_back(Constants::ACTION_VIEW_DATA);
-
-    SkillUri uris;
-    uris.type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    skill.uris.push_back(uris);
-
-    skills.push_back(skill);
-    bool res = DefaultAppMgr::GetInstance().IsWordSkillsValid(skills);
-    EXPECT_EQ(res, true);
-}
-
-/**
- * @tc.number: IsPptSkillsValid_0100
- * @tc.name: test IsPptSkillsValid
- * @tc.desc: 1.IsPptSkillsValid is false
- */
-HWTEST_F(BmsBundleDefaultAppTest, IsPptSkillsValid_0100, Function | SmallTest | Level1)
-{
-    std::vector<Skill> skills;
-    Skill skill;
-    skill.actions.clear();
-
-    SkillUri uris;
-    uris.type = "application/msword";
-    skill.uris.push_back(uris);
-
-    skills.push_back(skill);
-    bool res = DefaultAppMgr::GetInstance().IsPptSkillsValid(skills);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.number: IsPptSkillsValid_0200
- * @tc.name: test IsPptSkillsValid
- * @tc.desc: 1.IsPptSkillsValid is true
- */
-HWTEST_F(BmsBundleDefaultAppTest, IsPptSkillsValid_0200, Function | SmallTest | Level1)
-{
-    std::vector<Skill> skills;
-    Skill skill;
-    skill.actions.push_back(Constants::ACTION_VIEW_DATA);
-
-    SkillUri uris;
-    uris.type = "application/vnd.ms-powerpoint";
-    skill.uris.push_back(uris);
-
-    skills.push_back(skill);
-    bool res = DefaultAppMgr::GetInstance().IsPptSkillsValid(skills);
-    EXPECT_EQ(res, true);
-}
-
-/**
- * @tc.number: IsPptSkillsValid_0300
- * @tc.name: test IsPptSkillsValid
- * @tc.desc: 1.IsPptSkillsValid is true
- */
-HWTEST_F(BmsBundleDefaultAppTest, IsPptSkillsValid_0300, Function | SmallTest | Level1)
-{
-    std::vector<Skill> skills;
-    Skill skill;
-    skill.actions.push_back(Constants::ACTION_VIEW_DATA);
-
-    SkillUri uris;
-    uris.type = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-    skill.uris.push_back(uris);
-
-    skills.push_back(skill);
-    bool res = DefaultAppMgr::GetInstance().IsPptSkillsValid(skills);
-    EXPECT_EQ(res, true);
 }
 
 /**

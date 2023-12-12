@@ -27,7 +27,7 @@ using testing::_;
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const int32_t FUNCTION_SIZE_OF_STREAM_INSTALL_HOST = 4;
+const int32_t FUNCTION_SIZE_OF_STREAM_INSTALL_HOST = 5;
 const std::string TEST_FILE_NAME = "/data/test/test.hap";
 } // namespace
 
@@ -53,8 +53,8 @@ public:
     BundleUserMgrHostMock() = default;
     virtual ~BundleUserMgrHostMock() = default;
 
-    MOCK_METHOD1(CreateNewUser, int(int32_t userId));
     MOCK_METHOD1(RemoveUser, int(int32_t userId));
+    MOCK_METHOD2(CreateNewUser, int(int32_t userId, const std::vector<std::string> &disallowList));
 };
 
 class BmsStreamInstallerHostTest : public testing::Test {
@@ -209,7 +209,7 @@ HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_007, TestSize.Level1)
     MessageOption option;
 
     auto result = streamInstallerHost_->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(result, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+    EXPECT_EQ(result, ERR_OK);
 }
 
 /**
@@ -260,7 +260,7 @@ HWTEST_F(BmsStreamInstallerHostTest, UserMgrHost_003, TestSize.Level1)
     MessageParcel reply;
     MessageOption option;
 
-    EXPECT_CALL(*userMgrHost_, CreateNewUser(_)).Times(1);
+    EXPECT_CALL(*userMgrHost_, CreateNewUser(_, _)).Times(1);
     auto result = userMgrHost_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(result, NO_ERROR);
 }

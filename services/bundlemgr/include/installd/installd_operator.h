@@ -23,7 +23,10 @@
 #include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
 #include "bundle_extractor.h"
+#include "code_sign_helper.h"
 #include "installd/installd_constants.h"
+#include "ipc/check_encryption_param.h"
+#include "ipc/code_signature_param.h"
 #include "ipc/extract_param.h"
 #include "nocopyable.h"
 
@@ -37,6 +40,12 @@ public:
      * @return Returns true if the file exist; returns false otherwise.
      */
     static bool IsExistFile(const std::string &path);
+    /**
+     * @brief Check whether an AP file exists in the current directory of the file.
+     * @param path Indicates the file path to be checked.
+     * @return Returns true if the file exist; returns false otherwise.
+     */
+    static bool IsExistApFile(const std::string &path);
     /**
      * @brief Check whether a directory exist.
      * @param path Indicates the directory path to be checked.
@@ -81,6 +90,12 @@ public:
         const std::string &targetPath,
         const std::string &cpuAbi,
         const ExtractFileType &extractFileType = ExtractFileType::SO);
+
+    static bool DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,
+        std::string &prefix);
+
+    static bool DetermineSuffix(const ExtractFileType &extractFileType, std::vector<std::string> &suffixes);
+
     static bool IsNativeFile(
         const std::string &entryName, const ExtractParam &extractParam);
 
@@ -173,6 +188,9 @@ public:
     static bool ScanDir(
         const std::string &dirPath, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths);
 
+    static bool ScanSoFiles(const std::string &newSoPath, const std::string &originPath,
+        const std::string &currentPath, std::vector<std::string> &paths);
+
     static bool CopyFile(const std::string &sourceFile, const std::string &destinationFile);
 
     static bool ChangeDirOwnerRecursively(const std::string &path, const int uid, const int gid);
@@ -184,7 +202,7 @@ public:
         const std::string &cpuAbi);
 
     static bool ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-        const std::string &newSoPath);
+        const std::string &newSoPath, int32_t uid);
 
     static bool ObtainQuickFixFileDir(const std::string &dir, std::vector<std::string> &fileVec);
 
@@ -193,16 +211,46 @@ public:
     static bool GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
         std::vector<std::string> &fileNames);
 
-    static bool VerifyCodeSignature(const std::string &modulePath, const std::string &prefix,
-        const std::string &targetSoPath, const std::string &signatureFileDir);
+#if defined(CODE_SIGNATURE_ENABLE)
+    static bool PrepareEntryMap(const CodeSignatureParam &codeSignatureParam,
+        const std::vector<std::string> &soEntryFiles, Security::CodeSign::EntryMap &entryMap);
+    static ErrCode PerformCodeSignatureCheck(const CodeSignatureParam &codeSignatureParam,
+        std::shared_ptr<CodeSignHelper> &codeSignHelper, const Security::CodeSign::EntryMap &entryMap);
+#endif
 
-    static bool MoveFiles(const std::string &srcDir, const std::string &desDir);
+    static bool VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam,
+        std::shared_ptr<CodeSignHelper>& codeSignHelper);
+
+    static bool CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption);
+
+    static bool CheckHapEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption);
+
+    static bool MoveFiles(const std::string &srcDir, const std::string &desDir, bool isDesDirNeedCreated = false);
+
+    static bool MoveFileOrDir(const std::string &srcPath, const std::string &destPath, mode_t mode);
+
+    static bool MoveFile(const std::string &srcPath, const std::string &destPath);
 
     static bool ExtractDriverSoFiles(const std::string &srcPath,
         const std::unordered_multimap<std::string, std::string> &dirMap);
 
     static bool CopyDriverSoFiles(const BundleExtractor &extractor, const std::string &originalDir,
         const std::string &destinedDir);
+
+#if defined(CODE_ENCRYPTION_ENABLE)
+    static ErrCode ExtractSoFilesToTmpHapPath(const std::string &hapPath, const std::string &cpuAbi,
+        const std::string &tmpSoPath, int32_t uid);
+
+    static ErrCode ExtractSoFilesToTmpSoPath(const std::string &hapPath, const std::string &realSoFilesPath,
+        const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid);
+
+    static ErrCode DecryptSoFile(const std::string &hapPath, const std::string &tmpHapPath, int32_t uid,
+        uint32_t fileSize, uint32_t offset);
+
+    static ErrCode RemoveEncryptedKey(int32_t uid, const std::vector<std::string> &soList);
+
+    static int32_t CallIoctl(int32_t flag, int32_t associatedFlag, int32_t uid, int32_t &fd);
+#endif
 
 private:
     static bool OpenHandle(void **handle);

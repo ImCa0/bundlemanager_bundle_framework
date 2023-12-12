@@ -350,6 +350,12 @@ private:
         const Constants::AppType appType,
         std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
         std::unordered_map<std::string, InnerBundleInfo> &infos);
+
+    ErrCode CheckInstallCondition(std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+        std::unordered_map<std::string, InnerBundleInfo> &infos);
+
+    ErrCode CheckInstallPermission(const InstallParam &installParam,
+        std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
     /**
      * @brief To check dependency whether or not exists.
      * @param infos Indicates all innerBundleInfo for all haps need to be installed.
@@ -511,8 +517,11 @@ private:
     void SaveHapPathToRecords(
         bool isPreInstallApp, const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void OnSingletonChange(bool noSkipsKill);
+    bool AllowSingletonChange(const std::string &bundleName);
+    void MarkPreInstallState(const std::string &bundleName, bool isUninstalled);
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
+    ErrCode CheckDebugType(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     void SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
         const InstallParam &installParam, InstallScene preBundleScene, ErrCode errCode);
     ErrCode CheckNativeFileWithOldInfo(
@@ -524,6 +533,7 @@ private:
     ErrCode CheckNativeSoWithOldInfo(
         const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     ErrCode NotifyBundleStatus(const NotifyBundleEvents &installRes);
+    void AddNotifyBundleEvents(const NotifyBundleEvents &notifyBundleEvents);
     void ProcessHqfInfo(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     ErrCode ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath,
         const std::string &cpuAbi) const;
@@ -545,10 +555,17 @@ private:
     ErrCode DeleteArkProfile(const std::string &bundleName, int32_t userId) const;
     ErrCode ExtractArkProfileFile(const std::string &modulePath, const std::string &bundleName,
         int32_t userId) const;
-    ErrCode ExtractAllArkProfileFile(const InnerBundleInfo &oldInfo) const;
+    ErrCode ExtractAllArkProfileFile(const InnerBundleInfo &oldInfo, bool checkRepeat = false) const;
+    ErrCode CopyPgoFileToArkProfileDir(const std::string &moduleName, const std::string &modulePath,
+        const std::string &bundleName, int32_t userId) const;
+    ErrCode CopyPgoFile(const std::string &moduleName, const std::string &pgoPath,
+        const std::string &bundleName, int32_t userId) const;
     ErrCode CheckOverlayInstallation(std::unordered_map<std::string, InnerBundleInfo> &newInfos, int32_t userId);
     ErrCode CheckOverlayUpdate(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo, int32_t userId) const;
     NotifyType GetNotifyType();
+    ErrCode CheckAppService(
+        const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo, bool isAppExist);
+    ErrCode CheckSingleton(const InnerBundleInfo &newInfo, const int32_t userId);
     void GetCallingEventInfo(EventInfo &eventInfo);
     void GetInstallEventInfo(EventInfo &eventInfo);
     void GetInstallEventInfo(const InnerBundleInfo &bundleInfo, EventInfo &eventInfo);
@@ -565,6 +582,7 @@ private:
     bool CheckDuplicateProxyData(const std::vector<ProxyData> &proxyDatas);
     bool CheckApiInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     ErrCode InnerProcessNativeLibs(InnerBundleInfo &info, const std::string &modulePath);
+    ErrCode CheckSoEncryption(InnerBundleInfo &info, const std::string &cpuAbi, const std::string &targetSoPath);
     bool ExtractSoFiles(const std::string &soPath, const std::string &cpuAbi) const;
     void ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const;
@@ -575,6 +593,7 @@ private:
     ErrCode MoveFileToRealInstallationDir(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     std::string GetTempHapPath(const InnerBundleInfo &info);
     ErrCode SaveHapToInstallPath(const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    ErrCode CheckHapEncryption(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void UpdateAppInstallControlled(int32_t userId);
     ErrCode MoveSoFileToRealInstallationDir(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void ProcessDataGroupInfo(const std::vector<std::string> &bundlePaths,
@@ -595,6 +614,19 @@ private:
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos, bool isAppExist);
     void ExtractResourceFiles(const InnerBundleInfo &info, const std::string &targetPath) const;
     void RemoveTempSoDir(const std::string &tempSoDir);
+    bool CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo);
+    ErrCode InstallEntryMoudleFirst(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+        InnerBundleInfo &bundleInfo, const InnerBundleUserInfo &innerBundleUserInfo, const InstallParam &installParam);
+    void ProcessQuickFixWhenInstallNewModule(const InstallParam &installParam,
+        const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    bool ExtractEncryptedSoFiles(const InnerBundleInfo &info, const std::string &tmpSoPath, int32_t uid) const;
+    ErrCode VerifyCodeSignatureForNativeFiles(const std::string &compileSdkType, const std::string &cpuAbi,
+        const std::string &targetSoPath, const std::string &signatureFileDir, bool isPreInstalledBundle) const;
+    ErrCode VerifyCodeSignatureForHap(const std::unordered_map<std::string, InnerBundleInfo> &infos,
+    const std::string &srcHapPath, const std::string &realHapPath) const;
+    ErrCode DeliveryProfileToCodeSign() const;
+    ErrCode RemoveProfileFromCodeSign(const std::string &bundleName) const;
+    ErrCode ExtractResFileDir(const std::string &modulePath) const;
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
@@ -610,6 +642,7 @@ private:
     bool isContainEntry_ = false;
     uint32_t versionCode_ = 0;
     uint32_t accessTokenId_ = 0;
+    bool isAppService_ = false;
     // value is packageName for uninstalling
     bool isFeatureNeedUninstall_ = false;
     std::vector<std::string> uninstallModuleVec_;
@@ -636,6 +669,14 @@ private:
     std::vector<std::string> bundlePaths_;
     std::unordered_map<std::string, std::string> signatureFileTmpMap_;
     std::string uninstallBundleAppId_;
+    bool isModuleUpdate_ = false;
+    // utilize for install entry firstly from multi-installation
+    bool isEntryInstalled_ = false;
+    std::string entryModuleName_ = "";
+    std::map<std::string, std::string> pgoParams_;
+    bool isEnterpriseBundle_ = false;
+    std::string appIdentifier_ = "";
+    Security::Verify::HapVerifyResult verifyRes_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 

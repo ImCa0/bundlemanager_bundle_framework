@@ -63,7 +63,10 @@ declare_args() {
   window_enable = true
   dlp_permission_enable = true
   code_signature_enable = true
-  ecologic_rule_mgr_enabled = true
+  code_encryption_enable = true
+  verify_abc_enabled = true
+  check_eldir_enabled = true
+  udmf_enabled = true
 
   if (defined(global_parts_info) &&
       !defined(global_parts_info.ability_ability_runtime)) {
@@ -143,13 +146,22 @@ declare_args() {
   }
 
   if (defined(global_parts_info) &&
-      !defined(global_parts_info.bundlemanager_ecological_rule_manager)) {
-    ecologic_rule_mgr_enabled = false
+      !defined(global_parts_info.security_code_crypto_metadata_process)) {
+    code_encryption_enable = false
   }
 
   if (defined(global_parts_info) &&
       !defined(global_parts_info.multimedia_image_framework)) {
     bundle_framework_graphics = false
+  }
+
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.arkcompiler_runtime_core)) {
+    verify_abc_enabled = false
+  }
+  if (defined(global_parts_info) &&
+      !defined(global_parts_info.distributeddatamgr_udmf)) {
+    udmf_enabled = false
   }
 }
 
@@ -174,3 +186,4 @@ print(
     "bundle_framework_overlay_install = " + "$bundle_framework_overlay_install")
 print(
     "bundle_framework_bundle_resource = " + "$bundle_framework_bundle_resource")
+print("verify_abc_enabled = " + "$verify_abc_enabled")

@@ -24,6 +24,8 @@ ohos_unittest("BmsEventHandlerTest") {
 
   sources = bundle_install_sources
   sources += bundle_mgr_source
+  sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
+  sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
   sources -= [ "${services_path}/bundlemgr/src/system_bundle_installer.cpp" ]
   sources += [ "bms_event_handler_test.cpp" ]
   sources += [ "mock_system_bundle_installer.cpp" ]
@@ -75,11 +77,6 @@ ohos_unittest("BmsEventHandlerTest") {
     ]
     defines += [ "BUNDLE_FRAMEWORK_FREE_INSTALL" ]
   }
-  if (ecologic_rule_mgr_enabled) {
-    external_deps += [ "ecological_rule_manager:erms_client" ]
-    defines += [ "SUPPORT_ERMS" ]
-    include_dirs += [ "${ecological_rule_mgr_path}" ]
-  }
   if (hicollie_enable) {
     external_deps += [ "hicollie:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
@@ -99,6 +96,9 @@ ohos_unittest("BmsEventHandlerTest") {
   if (current_cpu == "arm64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
+  if (use_pre_bundle_profile) {
+    defines += [ "USE_PRE_BUNDLE_PROFILE" ]
+  }
   if (bundle_framework_app_control) {
     defines += [ "BUNDLE_FRAMEWORK_APP_CONTROL" ]
     sources += [
@@ -111,6 +111,10 @@ ohos_unittest("BmsEventHandlerTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:udmf_client" ]
+  }
 }
 
 ohos_unittest("BmsEventHandlerUnLockedTest") {
@@ -120,6 +124,8 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
 
   sources = bundle_install_sources
   sources += bundle_mgr_source
+  sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
+  sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
   sources -= [ "${services_path}/bundlemgr/src/system_bundle_installer.cpp" ]
   sources += [ "bms_event_handler_unlocked_test.cpp" ]
   sources += [ "mock_system_bundle_installer.cpp" ]
@@ -172,11 +178,6 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
     ]
     defines += [ "BUNDLE_FRAMEWORK_FREE_INSTALL" ]
   }
-  if (ecologic_rule_mgr_enabled) {
-    external_deps += [ "ecological_rule_manager:erms_client" ]
-    defines += [ "SUPPORT_ERMS" ]
-    include_dirs += [ "${ecological_rule_mgr_path}" ]
-  }
   if (hicollie_enable) {
     external_deps += [ "hicollie:libhicollie" ]
     defines += [ "HICOLLIE_ENABLE" ]
@@ -204,6 +205,10 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
     ]
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
+  }
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:udmf_client" ]
   }
 }
 

@@ -25,6 +25,7 @@
 #include "singleton.h"
 
 #include "appexecfwk_errors.h"
+#include "bundle_constants.h"
 #include "ipc/installd_interface.h"
 
 namespace OHOS {
@@ -138,11 +139,13 @@ public:
         const std::string &cpuAbi);
 
     ErrCode ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-        const std::string &newSoPath);
+        const std::string &newSoPath, int32_t uid = Constants::INVALID_UID);
 
     ErrCode IsExistDir(const std::string &dir, bool &isExist);
 
     ErrCode IsExistFile(const std::string &path, bool &isExist);
+
+    ErrCode IsExistApFile(const std::string &path, bool &isExist);
 
     ErrCode IsDirEmpty(const std::string &dir, bool &isDirEmpty);
 
@@ -157,8 +160,12 @@ public:
 
     ErrCode ExecuteAOT(const AOTArgs &aotArgs);
 
-    ErrCode VerifyCodeSignature(const std::string &modulePath, const std::string &prefix,
-        const std::string &targetSoPath, const std::string &signatureFileDir);
+    ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
+
+    ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
+        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony);
+
+    ErrCode CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption);
 
     ErrCode MoveFiles(const std::string &srcDir, const std::string &desDir);
 
@@ -170,6 +177,14 @@ public:
     void OnLoadSystemAbilityFail();
 
     bool StartInstalldService();
+
+    ErrCode ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+        const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid);
+
+    ErrCode DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
+        const unsigned char *profileBlock);
+
+    ErrCode RemoveSignProfile(const std::string &bundleName);
 
 private:
     /**

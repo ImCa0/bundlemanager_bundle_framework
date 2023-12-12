@@ -116,7 +116,7 @@ private:
     std::shared_ptr<QuickFixDeployer> deployer_ = nullptr;
     std::shared_ptr<QuickFixDeleter> deleter_ = nullptr;
     std::shared_ptr<QuickFixSwitcher> switcher_ = nullptr;
-    std::shared_ptr<QuickFixDataMgr> quickFixDataMgr_ = DelayedSingleton<QuickFixDataMgr>::GetInstance();
+    static std::shared_ptr<QuickFixDataMgr> quickFixDataMgr_;
 };
 
 std::shared_ptr<BundleMgrService> BmsBundleQuickFixTest::bundleMgrService_ =
@@ -124,6 +124,9 @@ std::shared_ptr<BundleMgrService> BmsBundleQuickFixTest::bundleMgrService_ =
 
 std::shared_ptr<InstalldService> BmsBundleQuickFixTest::installdService_ =
     std::make_shared<InstalldService>();
+
+std::shared_ptr<QuickFixDataMgr> BmsBundleQuickFixTest::quickFixDataMgr_ =
+    DelayedSingleton<QuickFixDataMgr>::GetInstance();
 
 BmsBundleQuickFixTest::BmsBundleQuickFixTest()
 {}
@@ -306,6 +309,7 @@ void BmsBundleQuickFixTest::StartBundleService()
 {
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USERID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
 }
@@ -2666,6 +2670,119 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0100, Function | SmallTest
     deployedAppqfInfo.type = QuickFixType::HOT_RELOAD;
     bool res = patchProfile.DefaultNativeSo(patchExtractor, isSystemLib64Exist, deployedAppqfInfo);
     EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: BmsBundleQuickFixTest_0101
+ * Function: ProcessPatchDeployEnd
+ * @tc.name: test ProcessPatchDeployEnd
+ * @tc.require: issueI5N7AD
+ * @tc.desc: ProcessPatchDeployEnd isDebug is true, provisionType is release
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0101, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME);
+    std::vector<std::string> bundleFilePaths;
+    auto deployer = std::make_shared<QuickFixDeployer>(bundleFilePaths, true);
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        AppQuickFix appQuickFix = CreateAppQuickFix();
+        appQuickFix.deployingAppqfInfo.type = QuickFixType::PATCH;
+        appQuickFix.deployingAppqfInfo.hqfInfos[0].type = QuickFixType::PATCH;
+        appQuickFix.deployingAppqfInfo.nativeLibraryPath = "";
+        std::string patchPath = "data/test";
+        ErrCode ret = deployer->ProcessPatchDeployEnd(appQuickFix, patchPath);
+        EXPECT_EQ(ret, ERR_OK);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleQuickFixTest_0102
+ * Function: ProcessPatchDeployEnd
+ * @tc.name: test ProcessPatchDeployEnd
+ * @tc.require: issueI5N7AD
+ * @tc.desc: ProcessPatchDeployEnd isDebug is true, provisionType is debug
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0102, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME, PROVISION_TYPE_DEBUG);
+    std::vector<std::string> bundleFilePaths;
+    auto deployer = std::make_shared<QuickFixDeployer>(bundleFilePaths, true);
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        AppQuickFix appQuickFix = CreateAppQuickFix();
+        appQuickFix.deployingAppqfInfo.type = QuickFixType::PATCH;
+        appQuickFix.deployingAppqfInfo.hqfInfos[0].type = QuickFixType::PATCH;
+        appQuickFix.deployingAppqfInfo.nativeLibraryPath = "";
+        std::string patchPath = "data/test";
+        ErrCode ret = deployer->ProcessPatchDeployEnd(appQuickFix, patchPath);
+        EXPECT_EQ(ret, ERR_OK);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleQuickFixTest_0103
+ * Function: ProcessPatchDeployEnd
+ * @tc.name: test ProcessPatchDeployEnd
+ * @tc.require: issueI5N7AD
+ * @tc.desc: ProcessPatchDeployEnd isDebug is true, provisionType is release
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0103, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME);
+    std::vector<std::string> bundleFilePaths;
+    auto deployer = std::make_shared<QuickFixDeployer>(bundleFilePaths, true);
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        AppQuickFix appQuickFix = CreateAppQuickFix();
+        appQuickFix.deployingAppqfInfo.type = QuickFixType::PATCH;
+        appQuickFix.deployingAppqfInfo.hqfInfos[0].type = QuickFixType::PATCH;
+        appQuickFix.deployingAppqfInfo.nativeLibraryPath = "";
+        std::string patchPath = "data/test";
+        ErrCode ret = deployer->ProcessPatchDeployEnd(appQuickFix, patchPath);
+        EXPECT_EQ(ret, ERR_OK);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: BmsBundleQuickFixTest_0104
+ * Function: ExtractQuickFixSoFile
+ * @tc.name: test ExtractQuickFixSoFile
+ * @tc.require: issueI5N7AD
+ * @tc.desc: ExtractQuickFixSoFile
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0104, Function | SmallTest | Level0)
+{
+    AddInnerBundleInfo(BUNDLE_NAME);
+    auto deployer = GetQuickFixDeployer();
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        AppQuickFix appQuickFix;
+        std::string patchPath = "data/test";
+        BundleInfo bundleInfo;
+        auto ret = deployer->ExtractQuickFixSoFile(appQuickFix, patchPath, bundleInfo);
+        EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PROFILE_PARSE_FAILED);
+
+        appQuickFix = CreateAppQuickFix();
+        // moduleName not exist
+        ret = deployer->ExtractQuickFixSoFile(appQuickFix, patchPath, bundleInfo);
+        EXPECT_EQ(ret, ERR_OK);
+
+        HapModuleInfo info;
+        info.moduleName = "entry";
+        bundleInfo.hapModuleInfos.emplace_back(info);
+        // moduleName exist, so not exist
+        ret = deployer->ExtractQuickFixSoFile(appQuickFix, patchPath, bundleInfo);
+        EXPECT_EQ(ret, ERR_OK);
+        // so exist
+        appQuickFix.deployingAppqfInfo.nativeLibraryPath = QUICK_FIX_SO_PATH;
+        ret = deployer->ExtractQuickFixSoFile(appQuickFix, patchPath, bundleInfo);
+        EXPECT_EQ(ret, ERR_OK);
+    }
+    UninstallBundleInfo(BUNDLE_NAME);
 }
 
 /**

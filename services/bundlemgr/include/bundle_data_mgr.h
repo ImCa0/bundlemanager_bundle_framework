@@ -659,6 +659,17 @@ public:
      */
     ErrCode QueryExtensionAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex = 0) const;
+
+    /**
+     * @brief Query a ExtensionAbilityInfo without want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param extensionInfos Indicates the obtained ExtensionAbilityInfo of list.
+     * @return Returns ERR_OK if the ExtensionAbilityInfo is successfully obtained; returns errCode otherwise.
+     */
+    ErrCode QueryExtensionAbilityInfos(uint32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex = 0) const;
     /**
      * @brief Obtains the PreInstallBundleInfo objects in Cache.
      * @return Returns PreInstallBundleInfos.
@@ -686,10 +697,11 @@ public:
     bool RemoveInnerBundleUserInfo(const std::string &bundleName, int32_t userId);
 
     bool ImplicitQueryInfoByPriority(const Want &want, int32_t flags, int32_t userId,
-        AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo);
+        AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo) const;
 
     bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
-        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos);
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
+        bool &findDefaultApp);
 
     /**
      * @brief Sets whether to enable isRemovable based on given bundle name, module name and isEnable.
@@ -824,6 +836,7 @@ public:
     ErrCode ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
         int32_t triggerMode);
     std::vector<std::string> GetAllBundleName() const;
+    bool IsBundleExist(const std::string &bundleName) const;
     bool QueryInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info) const;
     std::vector<int32_t> GetUserIds(const std::string &bundleName) const;
     ErrCode SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
@@ -840,22 +853,15 @@ public:
         const std::vector<std::string> &dataGroupIdList, int32_t userId) const;
     void GetDataGroupIndexMap(std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap) const;
     bool IsShareDataGroupId(const std::string &dataGroupId, int32_t userId) const;
-    ErrCode GetBundleInfoFromBmsExtension(const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo,
-        int32_t userId, bool isNewVersion = false) const;
-    ErrCode GetBundleInfosFromBmsExtension(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId,
-        bool isNewVersion = false) const;
-    ErrCode QueryAbilityInfosFromBmsExtension(const Want &want, int32_t flags, int32_t userId,
-        std::vector<AbilityInfo> &abilityInfos, bool isNewVersion = false) const;
-    ErrCode QueryAbilityInfoFromBmsExtension(const Want &want, int32_t flags, int32_t userId,
-        AbilityInfo &abilityInfo, bool isNewVersion = false) const;
-    ErrCode ImplicitQueryAbilityInfosFromBmsExtension(const Want &want, int32_t flags, int32_t userId,
-        std::vector<AbilityInfo> &abilityInfos, bool isNewVersion) const;
-    ErrCode QueryLauncherAbilityFromBmsExtension(const Want &want, int32_t userId,
-        std::vector<AbilityInfo> &abilityInfos) const;
     ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName, const std::string &moduleName,
         std::string &profile, int32_t userId) const;
     ErrCode GetJsonProfileByExtractor(const std::string &hapPath, const std::string &profilePath,
         std::string &profile) const;
+    bool GetOldAppIds(const std::string &bundleName, std::vector<std::string> &appIds) const;
+    ErrCode GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &innerBundleInfo) const;
+    std::string GetModuleNameByBundleAndAbility(const std::string& bundleName, const std::string& abilityName);
+    const std::vector<PreInstallBundleInfo> GetRecoverablePreInstallBundleInfos();
+    ErrCode SetAdditionalInfo(const std::string& bundleName, const std::string& additionalInfo) const;
 
 private:
     /**
@@ -912,7 +918,6 @@ private:
         int32_t appIndex = 0) const;
     bool GenerateBundleId(const std::string &bundleName, int32_t &bundleId);
     int32_t GetUserIdByUid(int32_t uid) const;
-    ErrCode GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &innerBundleInfo) const;
     bool GetAllBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos) const;
     ErrCode GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo> &bundleInfos) const;
     bool ExplicitQueryExtensionInfo(const Want &want, int32_t flags, int32_t userId,
@@ -927,6 +932,8 @@ private:
     void GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &einfos) const;
     void GetMatchExtensionInfosV9(const Want &want, int32_t flags, int32_t userId, const InnerBundleInfo &info,
+        std::vector<ExtensionAbilityInfo> &infos) const;
+    void GetAllExtensionInfos(uint32_t flags, int32_t userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &infos) const;
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(const std::string &bundleName,
@@ -959,6 +966,8 @@ private:
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
     void ImplicitQueryAllExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
+    ErrCode ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
     ErrCode CheckInnerBundleInfoWithFlags(
         const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId) const;
     void AddAppDetailAbilityInfo(InnerBundleInfo &info) const;
@@ -969,7 +978,6 @@ private:
     void ModifyLauncherAbilityInfo(bool isStage, AbilityInfo &abilityInfo) const;
     bool MatchPrivateType(const Want &want, const std::vector<std::string> &supportExtNames,
         const std::vector<std::string> &supportMimeTypes) const;
-    void ModifyLauncherAbilityInfoFromBmsExtension(AbilityInfo &abilityInfo) const;
     bool UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
     void ResetExternalOverlayModuleState(const std::string &bundleName, const std::string &modulePackage);
     void BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo, int32_t userId);
@@ -977,6 +985,15 @@ private:
     ErrCode FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo, const std::string &moduleName,
         const std::string &abilityName, AbilityInfo &abilityInfo) const;
     void RestoreSandboxUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
+    bool IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
+    ErrCode ProcessBundleMenu(BundleInfo& bundleInfo, int32_t flag, bool clearData) const;
+    bool MatchShare(const Want &want, const std::vector<Skill> &skills) const;
+    bool HandlePreview(const Want &want, const int32_t flags, const int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos) const;
+    void EmplaceExtensionInfo(const InnerBundleInfo &info, ExtensionAbilityInfo &extensionInfo,
+        int32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &infos) const;
+    void EmplaceAbilityInfo(const InnerBundleInfo &info, AbilityInfo &abilityInfo,
+        int32_t flags, int32_t userId, std::vector<AbilityInfo> &infos) const;
 
 private:
     mutable std::shared_mutex bundleInfoMutex_;

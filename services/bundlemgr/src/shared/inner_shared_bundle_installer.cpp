@@ -28,6 +28,8 @@ using namespace OHOS::Security;
 namespace {
 const std::string HSP_VERSION_PREFIX = "v";
 const int32_t MAX_FILE_NUMBER = 2;
+const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 }
 
 InnerSharedBundleInstaller::InnerSharedBundleInstaller(const std::string &path)
@@ -76,6 +78,14 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
     result = bundleInstallChecker_->ParseHapFiles(bundlePaths, checkParam, hapVerifyResults, parsedBundles_);
     CHECK_RESULT(result, "parse haps file failed %{public}d");
 
+    // check install permission
+    result = bundleInstallChecker_->CheckInstallPermission(checkParam, hapVerifyResults);
+    CHECK_RESULT(result, "check install permission failed %{public}d");
+
+    // check hsp install condition
+    result = bundleInstallChecker_->CheckHspInstallCondition(hapVerifyResults);
+    CHECK_RESULT(result, "check hsp install condition failed %{public}d");
+
     // check device type
     result = bundleInstallChecker_->CheckDeviceType(parsedBundles_);
     CHECK_RESULT(result, "check device type failed %{public}d");
@@ -84,10 +94,21 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
     result = CheckAppLabelInfo();
     CHECK_RESULT(result, "check label info failed %{public}d");
 
+    // delivery sign profile to code signature
+    result = DeliveryProfileToCodeSign(hapVerifyResults);
+    CHECK_RESULT(result, "delivery sign profile failed %{public}d");
+
     // check native file
     result = bundleInstallChecker_->CheckMultiNativeFile(parsedBundles_);
     CHECK_RESULT(result, "native so is incompatible in all haps %{public}d");
 
+    // check enterprise bundle
+    /* At this place, hapVerifyResults cannot be empty and unnecessary to check it */
+    isEnterpriseBundle_ = bundleInstallChecker_->CheckEnterpriseBundle(hapVerifyResults[0]);
+    appIdentifier_ = (hapVerifyResults[0].GetProvisionInfo().type == Security::Verify::ProvisionType::DEBUG) ?
+        DEBUG_APP_IDENTIFIER : hapVerifyResults[0].GetProvisionInfo().bundleInfo.appIdentifier;
+    compileSdkType_ = parsedBundles_.empty() ? COMPILE_SDK_TYPE_OPEN_HARMONY :
+        (parsedBundles_.begin()->second).GetBaseApplicationInfo().compileSdkType;
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo());
     return result;
 }
@@ -282,7 +303,7 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
     } else {
         // save hsp and so files to installation dir
         std::string realHspPath = moduleDir + Constants::PATH_SEPARATOR + moduleName +
-            Constants::INSTALL_SHARED_FILE_SUFFIX;
+            Constants::HSP_FILE_SUFFIX;
         result = SaveHspToRealInstallationDir(bundlePath, moduleDir, moduleName, realHspPath);
         CHECK_RESULT(result, "save hsp file failed %{public}d");
         newInfo.SetModuleHapPath(realHspPath);
@@ -318,7 +339,7 @@ void InnerSharedBundleInstaller::MergeBundleInfos()
         // update version
         if (newBundleInfo_.GetBaseBundleInfo().versionCode < currentBundle.GetBaseBundleInfo().versionCode) {
             newBundleInfo_.UpdateBaseBundleInfo(currentBundle.GetBaseBundleInfo(), false);
-            newBundleInfo_.UpdateBaseApplicationInfo(currentBundle.GetBaseApplicationInfo());
+            newBundleInfo_.UpdateBaseApplicationInfo(currentBundle.GetBaseApplicationInfo(), false);
         }
     }
 
@@ -340,7 +361,9 @@ ErrCode InnerSharedBundleInstaller::SavePreInstallInfo(const InstallParam &insta
     }
 
     PreInstallBundleInfo preInstallBundleInfo;
-    dataMgr->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo);
+    if (!dataMgr->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo)) {
+        preInstallBundleInfo.SetBundleName(bundleName_);
+    }
     preInstallBundleInfo.SetVersionCode(newBundleInfo_.GetBaseBundleInfo().versionCode);
     for (const auto &item : parsedBundles_) {
         preInstallBundleInfo.AddBundlePath(item.first);
@@ -451,7 +474,7 @@ ErrCode InnerSharedBundleInstaller::ObtainHspFileAndSignatureFilePath(const std:
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
     if (inBundlePaths.size() == 1) {
-        if (!BundleUtil::EndWith(inBundlePaths[0], Constants::INSTALL_SHARED_FILE_SUFFIX)) {
+        if (!BundleUtil::EndWith(inBundlePaths[0], Constants::HSP_FILE_SUFFIX)) {
             APP_LOGE("invalid file in shared bundle dir");
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
@@ -461,12 +484,12 @@ ErrCode InnerSharedBundleInstaller::ObtainHspFileAndSignatureFilePath(const std:
     int32_t numberOfHsp = 0;
     int32_t numberOfSignatureFile = 0;
     for (const auto &path : inBundlePaths) {
-        if ((path.find(Constants::INSTALL_SHARED_FILE_SUFFIX) == std::string::npos) &&
+        if ((path.find(Constants::HSP_FILE_SUFFIX) == std::string::npos) &&
             (path.find(Constants::CODE_SIGNATURE_FILE_SUFFIX) == std::string::npos)) {
             APP_LOGE("only hsp or sig file can be contained in shared bundle dir");
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
-        if (BundleUtil::EndWith(path, Constants::INSTALL_SHARED_FILE_SUFFIX)) {
+        if (BundleUtil::EndWith(path, Constants::HSP_FILE_SUFFIX)) {
             numberOfHsp++;
             bundlePaths.emplace_back(path);
         }
@@ -496,8 +519,16 @@ ErrCode InnerSharedBundleInstaller::SaveHspToRealInstallationDir(const std::stri
 
     // 2. copy hsp to installation dir, and then to verify code signature of hsp
     std::string tempHspPath = tempHspDir + Constants::PATH_SEPARATOR + moduleName +
-        Constants::INSTALL_SHARED_FILE_SUFFIX;
-    result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath, signatureFileDir_);
+        Constants::HSP_FILE_SUFFIX;
+    if (!signatureFileDir_.empty()) {
+        result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath, signatureFileDir_);
+    } else {
+        result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath);
+        CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
+        bool isCompileSdkOpenHarmony = (compileSdkType_ == COMPILE_SDK_TYPE_OPEN_HARMONY);
+        result = InstalldClient::GetInstance()->VerifyCodeSignatureForHap(tempHspPath, appIdentifier_,
+            isEnterpriseBundle_, isCompileSdkOpenHarmony);
+    }
     CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
 
     // 3. move hsp to real installation dir
@@ -583,10 +614,11 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
             tempSoPath.c_str(), cpuAbi.c_str(), bundlePath.c_str());
         auto result = InstalldClient::GetInstance()->ExtractModuleFiles(bundlePath, moduleDir, tempSoPath, cpuAbi);
         CHECK_RESULT(result, "extract module files failed %{public}d");
-        // verify hap or hsp code signature for compressed so files
-        result = InstalldClient::GetInstance()->VerifyCodeSignature(bundlePath, cpuAbi, tempSoPath,
-            signatureFileDir_);
-        CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
+        if (!newInfo.IsPreInstallApp()) {
+            // verify hap or hsp code signature for compressed so files
+            result = VerifyCodeSignatureForNativeFiles(bundlePath, cpuAbi, tempSoPath, signatureFileDir_);
+            CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
+        }
         // move so to real path
         result = MoveSoToRealPath(moduleName, versionDir);
         CHECK_RESULT(result, "move so to real path failed %{public}d");
@@ -595,6 +627,50 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
         auto result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(bundlePath, cpuAbi, fileNames);
         CHECK_RESULT(result, "fail to GetNativeLibraryFileNames, error is %{public}d");
         newInfo.SetNativeLibraryFileNames(moduleName, fileNames);
+    }
+    return ERR_OK;
+}
+
+ErrCode InnerSharedBundleInstaller::VerifyCodeSignatureForNativeFiles(const std::string &bundlePath,
+    const std::string &cpuAbi, const std::string &targetSoPath, const std::string &signatureFileDir) const
+{
+    APP_LOGD("begin to verify code signature for hsp native files");
+    bool isCompileSdkOpenHarmony = (compileSdkType_ == COMPILE_SDK_TYPE_OPEN_HARMONY);
+    CodeSignatureParam codeSignatureParam;
+    codeSignatureParam.modulePath = bundlePath;
+    codeSignatureParam.cpuAbi = cpuAbi;
+    codeSignatureParam.targetSoPath = targetSoPath;
+    codeSignatureParam.signatureFileDir = signatureFileDir;
+    codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle_;
+    codeSignatureParam.appIdentifier = appIdentifier_;
+    codeSignatureParam.isCompileSdkOpenHarmony = isCompileSdkOpenHarmony;
+    return InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam);
+}
+
+ErrCode InnerSharedBundleInstaller::DeliveryProfileToCodeSign(
+    std::vector<Security::Verify::HapVerifyResult> &hapVerifyResults) const
+{
+    if (isBundleExist_) {
+        APP_LOGD("shared bundle %{public}s has been installed and unnecessary to delivery sign profile",
+            bundleName_.c_str());
+        return ERR_OK;
+    }
+    if (hapVerifyResults.empty()) {
+        APP_LOGE("no sign info in the all haps!");
+        return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
+    }
+
+    Security::Verify::ProvisionInfo provisionInfo = hapVerifyResults[0].GetProvisionInfo();
+    if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE ||
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM ||
+        provisionInfo.type == Security::Verify::ProvisionType::DEBUG) {
+        if (provisionInfo.profileBlockLength == 0 || provisionInfo.profileBlock == nullptr) {
+            APP_LOGE("invalid sign profile");
+            return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
+        }
+        return InstalldClient::GetInstance()->DeliverySignProfile(provisionInfo.bundleInfo.bundleName,
+            provisionInfo.profileBlockLength, provisionInfo.profileBlock.get());
     }
     return ERR_OK;
 }

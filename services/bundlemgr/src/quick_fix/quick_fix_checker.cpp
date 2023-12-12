@@ -230,18 +230,30 @@ ErrCode QuickFixChecker::CheckModuleNameExist(const BundleInfo &bundleInfo,
 ErrCode QuickFixChecker::CheckSignatureInfo(const BundleInfo &bundleInfo,
     const Security::Verify::ProvisionInfo &provisionInfo)
 {
+#ifndef X86_EMULATOR_MODE
     std::string quickFixAppId = bundleInfo.name + Constants::FILE_UNDERLINE + provisionInfo.appId;
-    if ((bundleInfo.appId != quickFixAppId) ||
-        (bundleInfo.applicationInfo.appPrivilegeLevel != provisionInfo.bundleInfo.apl)) {
+    if (bundleInfo.applicationInfo.appPrivilegeLevel != provisionInfo.bundleInfo.apl) {
+        APP_LOGE("Quick fix signature info is different with installed bundle : %{public}s",
+            bundleInfo.name.c_str());
+        return ERR_BUNDLEMANAGER_QUICK_FIX_SIGNATURE_INFO_NOT_SAME;
+    }
+    if (bundleInfo.signatureInfo.appIdentifier.empty() || provisionInfo.bundleInfo.appIdentifier.empty()) {
+        if (bundleInfo.appId != quickFixAppId) {
             APP_LOGE("Quick fix signature info is different with installed bundle : %{public}s",
                 bundleInfo.name.c_str());
             return ERR_BUNDLEMANAGER_QUICK_FIX_SIGNATURE_INFO_NOT_SAME;
+        }
+    } else if (bundleInfo.signatureInfo.appIdentifier != provisionInfo.bundleInfo.appIdentifier) {
+        APP_LOGE("Quick fix appIdentifier info is different with installed bundle : %{public}s",
+            bundleInfo.name.c_str());
+        return ERR_BUNDLEMANAGER_QUICK_FIX_SIGNATURE_INFO_NOT_SAME;
     }
     if (bundleInfo.name != provisionInfo.bundleInfo.bundleName) {
         APP_LOGE("CheckSignatureInfo failed provisionBundleName:%{public}s, bundleName:%{public}s",
             provisionInfo.bundleInfo.bundleName.c_str(), bundleInfo.name.c_str());
         return ERR_BUNDLEMANAGER_QUICK_FIX_SIGNATURE_INFO_NOT_SAME;
     }
+#endif
     return ERR_OK;
 }
 

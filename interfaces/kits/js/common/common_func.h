@@ -21,6 +21,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_mgr_interface.h"
+#include "iremote_object.h"
 #include "launcher_ability_info.h"
 #include "napi/native_api.h"
 #include "napi/native_common.h"
@@ -51,6 +52,8 @@ static sptr<IBundleMgr> GetBundleMgr();
 
 static sptr<IBundleInstaller> GetBundleInstaller();
 
+static sptr<IVerifyManager> GetVerifyManager();
+
 static bool ParsePropertyArray(napi_env env, napi_value args, const std::string &propertyName,
     std::vector<napi_value> &valueVec);
 
@@ -69,6 +72,8 @@ static napi_value ParseStringArray(napi_env env, std::vector<std::string> &strin
 static void ConvertWantInfo(napi_env env, napi_value objWantInfo, const Want &want);
 
 static bool ParseElementName(napi_env env, napi_value args, Want &want);
+
+static bool ParseElementName(napi_env env, napi_value args, ElementName &elementName);
 
 static void ConvertElementName(napi_env env, napi_value elementInfo, const OHOS::AppExecFwk::ElementName &elementName);
 
@@ -151,6 +156,14 @@ static void ConvertSharedModuleInfo(napi_env env, napi_value value, const Shared
 static void ConvertSharedBundleInfo(napi_env env, napi_value value, const SharedBundleInfo &bundleInfo);
 static void ConvertAllSharedBundleInfo(napi_env env, napi_value value,
     const std::vector<SharedBundleInfo> &sharedBundles);
+static void ConvertRecoverableApplicationInfo(
+    napi_env env, napi_value value, const RecoverableApplicationInfo &recoverableApplication);
+static void ConvertRecoverableApplicationInfos(napi_env env, napi_value value,
+    const std::vector<RecoverableApplicationInfo> &recoverableApplications);
+
+class BundleMgrCommonDeathRecipient : public IRemoteObject::DeathRecipient {
+    void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote) override;
+};
 
 template<typename T>
 static napi_value AsyncCallNativeMethod(napi_env env,
@@ -207,6 +220,7 @@ static void NapiReturnDeferred(napi_env env, T *asyncCallbackInfo, napi_value re
 private:
     static sptr<IBundleMgr> bundleMgr_;
     static std::mutex bundleMgrMutex_;
+    static sptr<IRemoteObject::DeathRecipient> deathRecipient_;
 };
 
 #define PARSE_PROPERTY(env, property, funcType, value)                                        \

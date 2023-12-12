@@ -86,6 +86,7 @@ void BundlePermissionMgr::ConvertPermissionDef(
     permissionDef.labelId = permDef.labelId;
     permissionDef.description = permDef.description;
     permissionDef.descriptionId = permDef.descriptionId;
+    permissionDef.availableType = permDef.availableType;
 }
 
 // Convert from the struct DefinePermission that parsed from config.json
@@ -109,6 +110,16 @@ void BundlePermissionMgr::ConvertPermissionDef(
     permDef.labelId = definePermission.labelId;
     permDef.description = definePermission.description;
     permDef.descriptionId = definePermission.descriptionId;
+    permDef.availableType = GetAvailableType(definePermission.availableType);
+}
+
+AccessToken::ATokenAvailableTypeEnum BundlePermissionMgr::GetAvailableType(
+    const std::string &availableType)
+{
+    if (availableType == Profile::DEFINEPERMISSION_AVAILABLE_TYPE_MDM) {
+        return AccessToken::ATokenAvailableTypeEnum::MDM;
+    }
+    return AccessToken::ATokenAvailableTypeEnum::NORMAL;
 }
 
 AccessToken::ATokenAplEnum BundlePermissionMgr::GetTokenApl(const std::string &apl)
@@ -395,34 +406,25 @@ bool BundlePermissionMgr::GrantPermission(
     return true;
 }
 
-bool BundlePermissionMgr::InnerGrantRequestPermissions(Security::AccessToken::AccessTokenID tokenId,
-    const std::vector<RequestPermission> &reqPermissions,
-    const InnerBundleInfo &innerBundleInfo)
+bool BundlePermissionMgr::CheckPermissionAvailableType(
+    const std::string &appDistributionType, const Security::AccessToken::PermissionDef &permDef)
+{
+    if (appDistributionType != Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM &&
+        permDef.availableType == Security::AccessToken::ATokenAvailableTypeEnum::MDM) {
+        APP_LOGE("%{public}s is a mdm permission, which is not available for not mdm application",
+            permDef.permissionName.c_str());
+        return false;
+    }
+    return true;
+}
+
+bool BundlePermissionMgr::InnerGrantRequestPermissions(
+    Security::AccessToken::AccessTokenID tokenId,
+    const InnerBundleInfo &innerBundleInfo,
+    std::vector<std::string> systemGrantPermList,
+    std::vector<std::string> userGrantPermList)
 {
     std::string bundleName = innerBundleInfo.GetBundleName();
-    APP_LOGD("InnerGrantRequestPermissions start, bundleName:%{public}s", bundleName.c_str());
-    std::string apl = innerBundleInfo.GetAppPrivilegeLevel();
-    std::vector<std::string> acls = innerBundleInfo.GetAllowedAcls();
-    std::vector<std::string> systemGrantPermList;
-    std::vector<std::string> userGrantPermList;
-    for (const auto &reqPermission : reqPermissions) {
-        APP_LOGD("InnerGrantRequestPermissions add request permission %{public}s", reqPermission.name.c_str());
-        AccessToken::PermissionDef permDef;
-        int32_t ret = AccessToken::AccessTokenKit::GetDefPermission(reqPermission.name, permDef);
-        if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-            APP_LOGE("get permission def failed, request permission name: %{public}s", reqPermission.name.c_str());
-            continue;
-        }
-        if (CheckGrantPermission(permDef, apl, acls)) {
-            if (permDef.grantMode == AccessToken::GrantMode::SYSTEM_GRANT) {
-                systemGrantPermList.emplace_back(reqPermission.name);
-            } else {
-                userGrantPermList.emplace_back(reqPermission.name);
-            }
-        } else {
-            return false;
-        }
-    }
     APP_LOGD("bundleName:%{public}s, add system_grant permission: %{public}zu, add user_grant permission: %{public}zu",
         bundleName.c_str(), systemGrantPermList.size(), userGrantPermList.size());
     for (const auto &perm : systemGrantPermList) {
@@ -439,7 +441,10 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(Security::AccessToken::Ac
             }
 
 #ifdef USE_PRE_BUNDLE_PROFILE
-            if (!MatchSignature(permission, innerBundleInfo.GetCertificateFingerprint())) {
+            if (!MatchSignature(permission, innerBundleInfo.GetCertificateFingerprint()) &&
+                !MatchSignature(permission, innerBundleInfo.GetAppId()) &&
+                !MatchSignature(permission, innerBundleInfo.GetAppIdentifier()) &&
+                !MatchSignature(permission, innerBundleInfo.GetOldAppIds())) {
                 continue;
             }
 #endif
@@ -462,25 +467,44 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(Security::AccessToken::Ac
 bool BundlePermissionMgr::GrantRequestPermissions(const InnerBundleInfo &innerBundleInfo,
     const AccessToken::AccessTokenID tokenId)
 {
-    std::vector<RequestPermission> reqPermissions = innerBundleInfo.GetAllRequestPermissions();
-    return InnerGrantRequestPermissions(tokenId, reqPermissions, innerBundleInfo);
+    // check all request permission when first install
+    std::vector<std::string> systemGrantPermList;
+    std::vector<std::string> userGrantPermList;
+    if (!InnerFilterRequestPermissions(innerBundleInfo, systemGrantPermList, userGrantPermList)) {
+        APP_LOGE("filer permission failed");
+        return false;
+    }
+    return InnerGrantRequestPermissions(tokenId, innerBundleInfo, systemGrantPermList, userGrantPermList);
 }
 
 bool BundlePermissionMgr::GrantRequestPermissions(const InnerBundleInfo &innerBundleInfo,
     const std::vector<std::string> &requestPermName,
     const AccessToken::AccessTokenID tokenId)
 {
-    std::vector<RequestPermission> reqPermissions = innerBundleInfo.GetAllRequestPermissions();
-    std::vector<RequestPermission> newRequestPermissions;
-    for (const auto &name : requestPermName) {
-        auto iter = find_if(reqPermissions.begin(), reqPermissions.end(), [&name](const auto &req) {
-            return name == req.name;
-        });
-        if (iter != reqPermissions.end()) {
-            newRequestPermissions.emplace_back(*iter);
+    // check all request permission when update
+    std::vector<std::string> systemGrantPermList;
+    std::vector<std::string> userGrantPermList;
+    if (!InnerFilterRequestPermissions(innerBundleInfo, systemGrantPermList, userGrantPermList)) {
+        APP_LOGE("filer permission failed");
+        return false;
+    }
+    for (auto iter = systemGrantPermList.begin(); iter != systemGrantPermList.end();) {
+        if (find(requestPermName.begin(), requestPermName.end(), *iter) == requestPermName.end()) {
+            iter = systemGrantPermList.erase(iter);
+        } else {
+            ++iter;
         }
     }
-    return InnerGrantRequestPermissions(tokenId, newRequestPermissions, innerBundleInfo);
+
+    for (auto iter = userGrantPermList.begin(); iter != userGrantPermList.end();) {
+        if (find(requestPermName.begin(), requestPermName.end(), *iter) == requestPermName.end()) {
+            iter = userGrantPermList.erase(iter);
+        } else {
+            ++iter;
+        }
+    }
+
+    return InnerGrantRequestPermissions(tokenId, innerBundleInfo, systemGrantPermList, userGrantPermList);
 }
 
 bool BundlePermissionMgr::GetAllReqPermissionStateFull(AccessToken::AccessTokenID tokenId,
@@ -665,15 +689,30 @@ bool BundlePermissionMgr::GetDefaultPermission(
 }
 
 bool BundlePermissionMgr::MatchSignature(
-    const DefaultPermission &permission, const std::string &signature)
+    const DefaultPermission &permission, const std::vector<std::string> &signatures)
 {
     if (permission.appSignature.empty()) {
         APP_LOGW("appSignature is empty");
         return false;
     }
+    for (const auto &signature : permission.appSignature) {
+        if (std::find(signatures.begin(), signatures.end(), signature) != signatures.end()) {
+            return true;
+        }
+    }
 
-    return std::find(permission.appSignature.begin(),
-        permission.appSignature.end(), signature) != permission.appSignature.end();
+    return false;
+}
+
+bool BundlePermissionMgr::MatchSignature(
+    const DefaultPermission &permission, const std::string &signature)
+{
+    if (permission.appSignature.empty() || signature.empty()) {
+        APP_LOGW("appSignature or signature is empty");
+        return false;
+    }
+    return std::find(permission.appSignature.begin(), permission.appSignature.end(),
+        signature) != permission.appSignature.end();
 }
 
 int32_t BundlePermissionMgr::GetHapApiVersion()
@@ -689,7 +728,7 @@ int32_t BundlePermissionMgr::GetHapApiVersion()
     }
     auto ret = dataMgr->GetBundleNameForUid(uid, bundleName);
     if (!ret) {
-        APP_LOGE("getBundleName failed");
+        APP_LOGE("getBundleName failed, uid : %{public}d", uid);
         return Constants::INVALID_API_VERSION;
     }
     ApplicationInfo applicationInfo;
@@ -735,6 +774,25 @@ bool BundlePermissionMgr::VerifySystemApp(int32_t beginSystemApiVersion)
             APP_LOGI("previous app calling, verify success");
             return true;
         }
+    }
+    APP_LOGE("system app verification failed");
+    return false;
+}
+
+bool BundlePermissionMgr::IsSystemApp()
+{
+    APP_LOGD("verifying systemApp");
+    uint64_t accessTokenIdEx = IPCSkeleton::GetCallingFullTokenID();
+    if (Security::AccessToken::TokenIdKit::IsSystemAppByFullTokenID(accessTokenIdEx)) {
+        return true;
+    }
+    AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+    APP_LOGD("tokenType is %{private}d", tokenType);
+    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE ||
+        tokenType == AccessToken::ATokenTypeEnum::TOKEN_SHELL) {
+        APP_LOGD("caller tokenType is native or shell, ignore");
+        return true;
     }
     APP_LOGE("system app verification failed");
     return false;
@@ -789,7 +847,7 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
     }
     auto ret = dataMgr->GetBundleNameForUid(uid, callingBundleName);
     if (!ret) {
-        APP_LOGE("getBundleName failed");
+        APP_LOGE("getBundleName failed, uid : %{public}d", uid);
         return false;
     }
     std::string bundleName = want.GetElement().GetBundleName();
@@ -893,6 +951,41 @@ void BundlePermissionMgr::AddPermissionUsedRecord(
     if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_HAP) {
         AccessToken::PrivacyKit::AddPermissionUsedRecord(callerToken, permission, successCount, failCount);
     }
+}
+
+bool BundlePermissionMgr::InnerFilterRequestPermissions(
+    const InnerBundleInfo &innerBundleInfo,
+    std::vector<std::string> &systemGrantPermList,
+    std::vector<std::string> &userGrantPermList)
+{
+    APP_LOGD("start, bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
+    std::vector<RequestPermission> reqPermissions = innerBundleInfo.GetAllRequestPermissions();
+    std::string apl = innerBundleInfo.GetAppPrivilegeLevel();
+    std::vector<std::string> acls = innerBundleInfo.GetAllowedAcls();
+    for (const auto &reqPermission : reqPermissions) {
+        APP_LOGD("add request permission %{public}s", reqPermission.name.c_str());
+        AccessToken::PermissionDef permDef;
+        int32_t ret = AccessToken::AccessTokenKit::GetDefPermission(reqPermission.name, permDef);
+        if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+            APP_LOGE("get permission def failed, request permission name: %{public}s", reqPermission.name.c_str());
+            continue;
+        }
+        if (CheckGrantPermission(permDef, apl, acls)) {
+            if (permDef.grantMode == AccessToken::GrantMode::SYSTEM_GRANT) {
+                systemGrantPermList.emplace_back(reqPermission.name);
+            } else {
+                userGrantPermList.emplace_back(reqPermission.name);
+            }
+        } else {
+            return false;
+        }
+        if (!CheckPermissionAvailableType(innerBundleInfo.GetBaseApplicationInfo().appDistributionType, permDef)) {
+            APP_LOGE("CheckPermissionAvailableType failed, request permission name: %{public}s",
+                reqPermission.name.c_str());
+            return false;
+        }
+    }
+    return true;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

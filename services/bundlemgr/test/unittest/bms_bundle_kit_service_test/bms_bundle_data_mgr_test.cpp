@@ -25,6 +25,7 @@
 #include "ability_info.h"
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
+#include "bms_extension_client.h"
 #include "bundle_data_mgr.h"
 #include "bundle_info.h"
 #include "bundle_permission_mgr.h"
@@ -206,6 +207,7 @@ const int32_t WAIT_TIME = 5; // init mocked bms
 const int32_t ICON_ID = 16777258;
 const int32_t LABEL_ID = 16777257;
 const int32_t SPACE_SIZE = 0;
+const std::vector<std::string> &DISALLOWLIST = {"com.example.actsregisterjserrorrely"};
 }  // namespace
 
 class BmsBundleDataMgrTest : public testing::Test {
@@ -296,6 +298,7 @@ void BmsBundleDataMgrTest::SetUp()
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USERID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
 }
@@ -1300,7 +1303,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfos_0300, Function | SmallTest | Le
     OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
-    subscriberPtr->UpdateAppDataDirSelinuxLabel(Constants::ALL_USERID);
+    UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(Constants::ALL_USERID);
 
     bool res = GetBundleDataMgr()->GetAllBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
     EXPECT_EQ(res, true);
@@ -1330,7 +1333,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfos_0400, Function | SmallTest | Le
     OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
-    subscriberPtr->UpdateAppDataDirSelinuxLabel(Constants::ALL_USERID);
+    UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(Constants::ALL_USERID);
 
     bool res = GetBundleDataMgr()->GetAllBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
     EXPECT_EQ(res, true);
@@ -3263,97 +3266,74 @@ HWTEST_F(BmsBundleDataMgrTest, QueryAppGalleryBundleName_0002, Function | Medium
 }
 
 /**
- * @tc.number: QueryAbilityInfosFromBmsExtension_0001
- * @tc.name: test BundleDataMgr::QueryAbilityInfosFromBmsExtension
+ * @tc.number: QueryAbilityInfos_0001
+ * @tc.name: test BundleDataMgr::QueryAbilityInfos
  * @tc.desc: 1. system run normally
  *           2. enter if (res != ERR_OK)
  */
-HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfosFromBmsExtension_0001, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfos_0001, Function | MediumTest | Level1)
 {
     Want want;
     int32_t flags = 0;
     int32_t userId = USERID;
     std::vector<AbilityInfo> abilityInfos;
-    ErrCode ret = GetBundleDataMgr()->QueryAbilityInfosFromBmsExtension(want, flags, userId, abilityInfos);
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    EXPECT_NE(bmsExtensionClient, nullptr);
+    ErrCode ret = bmsExtensionClient->QueryAbilityInfos(want, flags, userId, abilityInfos);
     EXPECT_NE(ret, ERR_OK);
 }
 
 /**
- * @tc.number: QueryAbilityInfoFromBmsExtension_0001
- * @tc.name: test BundleDataMgr::QueryAbilityInfoFromBmsExtension
+ * @tc.number: QueryAbilityInfo_0001
+ * @tc.name: test BundleDataMgr::QueryAbilityInfo
  * @tc.desc: 1. system run normally
  *           2. enter if (res != ERR_OK)
  */
-HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfoFromBmsExtension_0001, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, QueryAbilityInfo_0001, Function | MediumTest | Level1)
 {
     Want want;
     int32_t flags = 0;
     int32_t userId = USERID;
     AbilityInfo abilityInfo;
-    ErrCode ret = GetBundleDataMgr()->QueryAbilityInfoFromBmsExtension(want, flags, userId, abilityInfo);
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    EXPECT_NE(bmsExtensionClient, nullptr);
+    ErrCode ret = bmsExtensionClient->QueryAbilityInfo(want, flags, userId, abilityInfo);
     EXPECT_NE(ret, ERR_OK);
 }
 
 /**
- * @tc.number: GetBundleInfosFromBmsExtension_0001
- * @tc.name: test BundleDataMgr::GetBundleInfosFromBmsExtension
+ * @tc.number: GetBundleInfos_0001
+ * @tc.name: test BundleDataMgr::GetBundleInfos
  * @tc.desc: 1. system run normally
  *           2. enter if (res != ERR_OK)
  */
-HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosFromBmsExtension_0001, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, GetBundleInfos_0001, Function | MediumTest | Level1)
 {
     int32_t flags = 0;
     int32_t userId = USERID;
     std::vector<BundleInfo> bundleInfos;
-    ErrCode ret = GetBundleDataMgr()->GetBundleInfosFromBmsExtension(flags, bundleInfos, userId);
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    EXPECT_NE(bmsExtensionClient, nullptr);
+    ErrCode ret = bmsExtensionClient->GetBundleInfos(flags, bundleInfos, userId);
     EXPECT_NE(ret, ERR_OK);
 }
 
 /**
- * @tc.number: GetBundleInfoFromBmsExtension_0001
- * @tc.name: test BundleDataMgr::GetBundleInfoFromBmsExtension
+ * @tc.number: GetBundleInfo_0001
+ * @tc.name: test BundleDataMgr::GetBundleInfo
  * @tc.desc: 1. system run normally
  *           2. enter if (res != ERR_OK)
  */
-HWTEST_F(BmsBundleDataMgrTest, GetBundleInfoFromBmsExtension_0001, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, GetBundleInfo_0001, Function | MediumTest | Level1)
 {
     std::string bundleName;
     int32_t flags = 0;
     int32_t userId = 0;
     BundleInfo bundleInfo;
-    ErrCode ret = GetBundleDataMgr()->GetBundleInfoFromBmsExtension(bundleName, flags, bundleInfo, userId);
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    EXPECT_NE(bmsExtensionClient, nullptr);
+    ErrCode ret = bmsExtensionClient->GetBundleInfo(bundleName, flags, bundleInfo, userId);
     EXPECT_NE(ret, ERR_OK);
-}
-
-/**
- * @tc.number: GetBigParcelableInfo_0001
- * @tc.name: GetBigParcelableInfo
- * @tc.desc: 1. GetBigParcelableInfo
- */
-HWTEST_F(BmsBundleDataMgrTest, GetBigParcelableInfo_0001, Function | SmallTest | Level0)
-{
-    auto bundleMgrProxy = GetBundleMgrProxy();
-    MessageParcel reply;
-    size_t len = 10;
-    sptr<Ashmem> ashMem = Ashmem::CreateAshmem((__func__ + std::to_string(TEST_UID)).c_str(), len);
-    reply.WriteAshmem(ashMem);
-    BundleInfo bundleInfo;
-    auto res = bundleMgrProxy->GetParcelableFromAshmem<BundleInfo>(reply, bundleInfo);
-    EXPECT_EQ(res, false);
-}
-
-/**
- * @tc.number: GetBigParcelableInfo_0002
- * @tc.name: GetBigParcelableInfo
- * @tc.desc: 1. GetBigParcelableInfo
- */
-HWTEST_F(BmsBundleDataMgrTest, GetBigParcelableInfo_0002, Function | SmallTest | Level0)
-{
-    auto bundleMgrProxy = GetBundleMgrProxy();
-    MessageParcel reply;
-    BundleInfo bundleInfo;
-    auto res = bundleMgrProxy->GetParcelableFromAshmem<BundleInfo>(reply, bundleInfo);
-    EXPECT_EQ(res, false);
 }
 
 /**
@@ -3562,6 +3542,22 @@ HWTEST_F(BmsBundleDataMgrTest, BundleUserMgrHostImpl_0001, Function | SmallTest 
 }
 
 /**
+ * @tc.number: BundleUserMgrHostImpl_0002
+ * Function: BundleUserMgrHostImpl
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser and RemoveUser
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleUserMgrHostImpl_0002, Function | SmallTest | Level1)
+{
+    auto bundleInstaller = DelayedSingleton<BundleMgrService>::GetInstance()->installer_;
+    DelayedSingleton<BundleMgrService>::GetInstance()->installer_ = nullptr;
+    bundleUserMgrHostImpl_->OnCreateNewUser(USERID, DISALLOWLIST);
+    bundleUserMgrHostImpl_->RemoveUser(USERID);
+    ASSERT_NE(bundleInstaller, nullptr);
+    DelayedSingleton<BundleMgrService>::GetInstance()->installer_ = bundleInstaller;
+}
+
+/**
  * @tc.number: BundleExceptionHandler_0100
  * Function: BundleExceptionHandler
  * @tc.name: test HandleInvalidBundle
@@ -3672,6 +3668,33 @@ HWTEST_F(BmsBundleDataMgrTest, ExplicitQueryAbilityInfoV9_0300, Function | Small
 }
 
 /**
+ * @tc.number: GetModuleNameByBundleAndAbility_0100
+ * @tc.name: GetModuleNameByBundleAndAbility
+ * @tc.desc: GetModuleNameByBundleAndAbility
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetModuleNameByBundleAndAbility_0100, Function | SmallTest | Level0)
+{
+    std::string moduleName = GetBundleDataMgr()->GetModuleNameByBundleAndAbility("", ABILITY_NAME_TEST);
+    EXPECT_TRUE(moduleName.empty());
+
+    moduleName = GetBundleDataMgr()->GetModuleNameByBundleAndAbility(BUNDLE_NAME_TEST, "");
+    EXPECT_TRUE(moduleName.empty());
+
+    moduleName = GetBundleDataMgr()->GetModuleNameByBundleAndAbility(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
+    EXPECT_TRUE(moduleName.empty());
+
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    moduleName = GetBundleDataMgr()->GetModuleNameByBundleAndAbility(BUNDLE_NAME_TEST, MODULE_NAME_TEST);
+    EXPECT_TRUE(moduleName.empty());
+
+    moduleName = GetBundleDataMgr()->GetModuleNameByBundleAndAbility(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
+    EXPECT_EQ(moduleName, MODULE_NAME_TEST);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
  * @tc.number: FilterAbilityInfosByModuleName_0100
  * @tc.name: test FilterAbilityInfosByModuleName
  * @tc.desc: 1.test FilterAbilityInfosByModuleName
@@ -3775,5 +3798,98 @@ HWTEST_F(BmsBundleDataMgrTest, GetGroupDir_0002, Function | SmallTest | Level0)
     EXPECT_EQ(res, false);
     EXPECT_EQ(dir, EMPTY_STRING);
     MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetOldAppIds_0100
+ * @tc.name: GetOldAppIds
+ * @tc.desc: GetOldAppIds
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetOldAppIds_0100, Function | SmallTest | Level0)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    std::vector<std::string> oldAppIds;
+    auto res = GetBundleDataMgr()->GetOldAppIds(BUNDLE_NAME_TEST, oldAppIds);
+    EXPECT_TRUE(res);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: GetOldAppIds_0200
+ * @tc.name: GetOldAppIds
+ * @tc.desc: GetOldAppIds
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetOldAppIds_0200, Function | SmallTest | Level0)
+{
+    std::vector<std::string> oldAppIds;
+    auto res = GetBundleDataMgr()->GetOldAppIds("com.example.baseApplication", oldAppIds);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: GetOldAppIds_0300
+ * @tc.name: GetOldAppIds
+ * @tc.desc: GetOldAppIds
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetOldAppIds_0300, Function | SmallTest | Level0)
+{
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+    std::vector<std::string> oldAppIds;
+    auto res = GetBundleDataMgr()->GetOldAppIds("", oldAppIds);
+    EXPECT_FALSE(res);
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: SetAdditionalInfo_0100
+ * @tc.name: test SetAdditionalInfo
+ * @tc.desc: SetAdditionalInfo bundleName does not exist.
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetAdditionalInfo_0100, Function | SmallTest | Level1)
+{
+    std::string additionalInfo = "additionalInfoTest";
+    GetBundleDataMgr()->bundleInfos_.clear();
+    ErrCode res = GetBundleDataMgr()->SetAdditionalInfo(BUNDLE_TEST1, additionalInfo);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: SetAdditionalInfo_0200
+ * @tc.name: test SetAdditionalInfo
+ * @tc.desc: SetAdditionalInfo bundleName does not exist in current userId.
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetAdditionalInfo_0200, Function | SmallTest | Level1)
+{
+    std::string additionalInfo = "additionalInfoTest";
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_TEST1;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetApplicationBundleType(BundleType::APP);
+    innerBundleInfo.innerBundleUserInfos_.clear();
+    GetBundleDataMgr()->bundleInfos_.clear();
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->SetAdditionalInfo(BUNDLE_TEST1, additionalInfo);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: SetAdditionalInfo_0300
+ * @tc.name: test SetAdditionalInfo
+ * @tc.desc: SetAdditionalInfo system run normally
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetAdditionalInfo_0300, Function | SmallTest | Level1)
+{
+    std::string additionalInfo = "additionalInfoTest";
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_TEST1;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetApplicationBundleType(BundleType::SHARED);
+    innerBundleInfo.innerBundleUserInfos_.clear();
+    GetBundleDataMgr()->bundleInfos_.clear();
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->SetAdditionalInfo(BUNDLE_TEST1, additionalInfo);
+    EXPECT_EQ(res, ERR_OK);
 }
 }

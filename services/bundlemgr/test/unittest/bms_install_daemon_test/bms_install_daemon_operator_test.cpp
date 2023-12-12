@@ -44,6 +44,7 @@ const std::string TEST_PATH = "/test/test/";
 const std::string TEST_LIB_SO = "libs/arm64/test.so";
 const std::string TEST_LIB_AN = "an/arm64/test.an";
 const std::string TEST_LIB_AP = "ap/test.ap";
+const std::string TEST_RES_FILE = "resources/resfile/test.txt";
 const std::string TEST_FILE_PATH = "/system/etc";
 const std::string TEST_ERROR_PATH = "/system/abc";
 const std::string TEST_ZIP_PATH = "/system/etc/graphic/bootpic.zip";
@@ -487,6 +488,10 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2600, Function | Sma
     extractParam.extractFileType = ExtractFileType::AP;
     ret = InstalldOperator::IsNativeFile(TEST_LIB_AP, extractParam);
     EXPECT_TRUE(ret);
+
+    extractParam.extractFileType = ExtractFileType::RES_FILE;
+    ret = InstalldOperator::IsNativeFile(TEST_RES_FILE, extractParam);
+    EXPECT_TRUE(ret);
 }
 
 /**
@@ -656,10 +661,10 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_3700, Function | Sma
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_3800, Function | SmallTest | Level0)
 {
     bool ret = InstalldOperator::ApplyDiffPatch(
-        TEST_QUICK_FIX_FILE_PATH_FIRST, TEST_QUICK_FIX_FILE_PATH_SECOND, TEST_PATH);
+        TEST_QUICK_FIX_FILE_PATH_FIRST, TEST_QUICK_FIX_FILE_PATH_SECOND, TEST_PATH, 0);
     EXPECT_EQ(ret, false);
     ret = InstalldOperator::ApplyDiffPatch(
-        TEST_STRING, TEST_STRING, TEST_STRING);
+        TEST_STRING, TEST_STRING, TEST_STRING, 0);
     EXPECT_EQ(ret, true);
 }
 
@@ -671,7 +676,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_3800, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_3900, Function | SmallTest | Level0)
 {
-    bool ret = InstalldOperator::ApplyDiffPatch("", "", TEST_PATH);
+    bool ret = InstalldOperator::ApplyDiffPatch("", "", TEST_PATH, 0);
     EXPECT_EQ(ret, true);
 }
 
@@ -684,7 +689,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_3900, Function | Sma
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_4000, Function | SmallTest | Level0)
 {
     bool ret = InstalldOperator::ApplyDiffPatch(
-        TEST_QUICK_FIX_FILE_PATH_FIRST, TEST_QUICK_FIX_FILE_PATH_SECOND, TEST_PATH);
+        TEST_QUICK_FIX_FILE_PATH_FIRST, TEST_QUICK_FIX_FILE_PATH_SECOND, TEST_PATH, 0);
     EXPECT_EQ(ret, false);
 }
 
@@ -887,6 +892,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5300, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5400, Function | SmallTest | Level0)
 {
+    DeleteQuickFileDir(TEST_DIR_PATH);
     CreateQuickFileDir(TEST_DIR_PATH);
     
     std::vector<std::string> oldSoFileNames;
@@ -939,11 +945,11 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5600, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5700, Function | SmallTest | Level0)
 {
-    bool ret = InstalldOperator::ApplyDiffPatch(TEST_FILE_PATH, TEST_FILE_PATH, TEST_FILE_PATH);
+    bool ret = InstalldOperator::ApplyDiffPatch(TEST_FILE_PATH, TEST_FILE_PATH, TEST_FILE_PATH, 0);
     EXPECT_FALSE(ret);
-    ret = InstalldOperator::ApplyDiffPatch(TEST_FILE_PATH, TEST_FILE_PATH, "");
+    ret = InstalldOperator::ApplyDiffPatch(TEST_FILE_PATH, TEST_FILE_PATH, "", 0);
     EXPECT_FALSE(ret);
-    ret = InstalldOperator::ApplyDiffPatch(TEST_FILE_PATH, TEST_FILE_PATH, TEST_FILE_PATH);
+    ret = InstalldOperator::ApplyDiffPatch(TEST_FILE_PATH, TEST_FILE_PATH, TEST_FILE_PATH, 0);
     EXPECT_FALSE(ret);
 }
 
@@ -971,8 +977,16 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5800, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5900, Function | SmallTest | Level0)
 {
-    auto ret = InstalldOperator::VerifyCodeSignature(TEST_STRING, TEST_STRING, TEST_STRING, "");
-    EXPECT_TRUE(ret);
+    CodeSignatureParam codeSignatureParam;
+    codeSignatureParam.modulePath = TEST_STRING;
+    codeSignatureParam.cpuAbi = TEST_STRING;
+    codeSignatureParam.targetSoPath = TEST_STRING;
+    codeSignatureParam.signatureFileDir = "";
+    codeSignatureParam.isEnterpriseBundle = false;
+    codeSignatureParam.appIdentifier = TEST_STRING;
+    std::shared_ptr<CodeSignHelper> codeSignHelper = nullptr;
+    auto ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam, codeSignHelper);
+    EXPECT_FALSE(ret);
 }
 
 /**
@@ -1090,8 +1104,10 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_6800, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_6900, Function | SmallTest | Level0)
 {
-    bool res = InstalldOperator::VerifyCodeSignature("", "", "", "");
-    EXPECT_EQ(res, true);
+    CodeSignatureParam codeSignatureParam;
+    std::shared_ptr<CodeSignHelper> codeSignHelper = nullptr;
+    bool res = InstalldOperator::VerifyCodeSignature(codeSignatureParam, codeSignHelper);
+    EXPECT_FALSE(res);
 }
 
 /**
@@ -1101,7 +1117,105 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_6900, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7000, Function | SmallTest | Level0)
 {
-    bool res = InstalldOperator::VerifyCodeSignature("", "", "", "/");
+    CodeSignatureParam codeSignatureParam;
+    codeSignatureParam.signatureFileDir = "/";
+    std::shared_ptr<CodeSignHelper> codeSignHelper = nullptr;
+    bool res = InstalldOperator::VerifyCodeSignature(codeSignatureParam, codeSignHelper);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7100
+ * @tc.name: test function of CheckEncryption
+ * @tc.desc: 1. calling CheckEncryption
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7100, Function | SmallTest | Level0)
+{
+    CheckEncryptionParam checkEncryptionParam;
+    checkEncryptionParam.modulePath = "";
+    checkEncryptionParam.cpuAbi = TEST_STRING;
+    checkEncryptionParam.targetSoPath = TEST_STRING;
+    checkEncryptionParam.bundleId = -1;
+    bool isEncrypted = false;
+    bool res = InstalldOperator::CheckEncryption(checkEncryptionParam, isEncrypted);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7200
+ * @tc.name: test function of ExtractDriverSoFiles
+ * @tc.desc: 1. calling ExtractDriverSoFiles
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7200, Function | SmallTest | Level0)
+{
+    std::string srcPath = "";
+    std::unordered_multimap<std::string, std::string> dirMap;
+    bool res = InstalldOperator::ExtractDriverSoFiles(srcPath, dirMap);
+    EXPECT_EQ(res, false);
+
+    srcPath = "invalid";
+    res = InstalldOperator::ExtractDriverSoFiles(srcPath, dirMap);
+    EXPECT_EQ(res, false);
+
+    srcPath = "";
+    dirMap.emplace(srcPath, srcPath);
+    res = InstalldOperator::ExtractDriverSoFiles(srcPath, dirMap);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7300
+ * @tc.name: test function of ExtractDriverSoFiles
+ * @tc.desc: 1. calling ExtractDriverSoFiles
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7300, Function | SmallTest | Level0)
+{
+    std::string srcPath = "invalid";
+    std::unordered_multimap<std::string, std::string> dirMap;
+    dirMap.emplace(srcPath, srcPath);
+    bool res = InstalldOperator::ExtractDriverSoFiles(srcPath, dirMap);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7400
+ * @tc.name: test function of ExtractDriverSoFiles
+ * @tc.desc: 1. calling ExtractDriverSoFiles
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7400, Function | SmallTest | Level0)
+{
+    std::string srcPath = "data/test";
+    std::unordered_multimap<std::string, std::string> dirMap;
+    dirMap.emplace(srcPath, srcPath);
+    bool res = InstalldOperator::ExtractDriverSoFiles(srcPath, dirMap);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7500
+ * @tc.name: test function of CopyDriverSoFiles
+ * @tc.desc: 1. calling CopyDriverSoFiles
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7500, Function | SmallTest | Level0)
+{
+    std::string destinedDir = "invalid";
+    std::string originalDir = "invalid";
+    BundleExtractor extractor("");
+    bool res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    EXPECT_EQ(res, false);
+
+    destinedDir = "invalid/";
+    res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    EXPECT_EQ(res, false);
+
+    destinedDir = "invalid/test";
+    originalDir = "invalid/test";
+    res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    EXPECT_EQ(res, false);
+
+    destinedDir = "data/test";
+    originalDir = "data/test";
+    res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
     EXPECT_EQ(res, false);
 }
 } // OHOS

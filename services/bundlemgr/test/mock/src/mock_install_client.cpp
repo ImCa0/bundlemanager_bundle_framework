@@ -135,7 +135,7 @@ ErrCode InstalldClient::ExtractDiffFiles(
 }
 
 ErrCode InstalldClient::ApplyDiffPatch(
-    const std::string &oldSoPath, const std::string &diffFilePath, const std::string &newSoPath)
+    const std::string &oldSoPath, const std::string &diffFilePath, const std::string &newSoPath, int32_t uid)
 {
     return 0;
 }
@@ -146,6 +146,11 @@ ErrCode InstalldClient::IsExistDir(const std::string &dir, bool &isExist)
 }
 
 ErrCode InstalldClient::IsExistFile(const std::string &path, bool &isExist)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::IsExistApFile(const std::string &path, bool &isExist)
 {
     return 0;
 }
@@ -171,8 +176,12 @@ ErrCode InstalldClient::GetNativeLibraryFileNames(const std::string &filePath, c
     return 0;
 }
 
-ErrCode InstalldClient::VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
-    const std::string &targetSoPath, const std::string &signatureFileDir)
+ErrCode InstalldClient::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
 {
     return ERR_OK;
 }
@@ -189,6 +198,29 @@ bool InstalldClient::StartInstalldService()
 
 ErrCode InstalldClient::ExtractDriverSoFiles(const std::string &srcPath,
     const std::unordered_multimap<std::string, std::string> &dirMap)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+    const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
+    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
+    const unsigned char *profileBlock)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 {
     return ERR_OK;
 }

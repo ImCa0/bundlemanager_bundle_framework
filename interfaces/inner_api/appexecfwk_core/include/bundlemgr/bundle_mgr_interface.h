@@ -31,13 +31,16 @@
 #include "common_event_info.h"
 #include "data_group_info.h"
 #include "../app_control/app_control_interface.h"
+#include "../bundle_resource/bundle_resource_interface.h"
 #include "../default_app/default_app_interface.h"
 #include "../overlay/overlay_manager_interface.h"
 #include "../quick_fix/quick_fix_manager_interface.h"
+#include "../verify/verify_manager_interface.h"
 #include "distributed_bundle_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "permission_define.h"
+#include "recoverable_application_info.h"
 #include "shared/base_shared_bundle_info.h"
 #include "shared/shared_bundle_info.h"
 #include "shortcut_info.h"
@@ -628,7 +631,7 @@ public:
      * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
      */
     virtual ErrCode CleanBundleCacheFiles(
-        const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback,
+        const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
         int32_t userId = Constants::UNSPECIFIED_USERID)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
@@ -836,6 +839,14 @@ public:
      * @return Returns a pointer to IBundleUserMgr class if exist; returns nullptr otherwise.
      */
     virtual sptr<IBundleUserMgr> GetBundleUserMgr()
+    {
+        return nullptr;
+    }
+    /**
+     * @brief Obtains the VerifyManager.
+     * @return Returns a pointer to VerifyManager class if exist; returns nullptr otherwise.
+     */
+    virtual sptr<IVerifyManager> GetVerifyManager()
     {
         return nullptr;
     }
@@ -1206,6 +1217,20 @@ public:
         return false;
     }
 
+    /**
+     * @brief Query extension info only with type name.
+     * @param extensionTypeName Indicates the type of the extension.
+     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
+     * @param userId Indicates the userId in the system.
+     * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode QueryExtensionAbilityInfosOnlyWithTypeName(const std::string &extensionTypeName,
+        const uint32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
     virtual ErrCode ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
         int32_t triggerMode)
     {
@@ -1213,7 +1238,27 @@ public:
     }
 
     virtual ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName,
-        const std::string &moduleName, std::string &profile)
+        const std::string &moduleName, std::string &profile, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual sptr<IBundleResource> GetBundleResourceProxy()
+    {
+        return nullptr;
+    }
+
+    virtual ErrCode GetRecoverableApplicationInfo(std::vector<RecoverableApplicationInfo> &recoverableApplications)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetUninstalledBundleInfo(const std::string bundleName, BundleInfo &bundleInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

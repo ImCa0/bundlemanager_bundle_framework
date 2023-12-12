@@ -146,6 +146,8 @@ private:
 
     bool HandleIsExistFile(MessageParcel &data, MessageParcel &reply);
 
+    bool HandleIsExistApFile(MessageParcel &data, MessageParcel &reply);
+
     bool HandleIsDirEmpty(MessageParcel &data, MessageParcel &reply);
 
     bool HandObtainQuickFixFileDir(MessageParcel &data, MessageParcel &reply);
@@ -156,9 +158,19 @@ private:
 
     bool HandVerifyCodeSignature(MessageParcel &data, MessageParcel &reply);
 
+    bool HandleCheckEncryption(MessageParcel &data, MessageParcel &reply);
+
     bool HandMoveFiles(MessageParcel &data, MessageParcel &reply);
 
     bool HandExtractDriverSoFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandExtractEncryptedSoFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandVerifyCodeSignatureForHap(MessageParcel &data, MessageParcel &reply);
+
+    bool HandDeliverySignProfile(MessageParcel &data, MessageParcel &reply);
+
+    bool HandRemoveSignProfile(MessageParcel &data, MessageParcel &reply);
 
     void AddCloseInstalldTask();
 

@@ -36,6 +36,11 @@ enum class ResultCode {
     SYSTEM_ERROR,
 };
 
+enum OTAFlag {
+    CHECK_ELDIR = 0x00000001,
+    CHECK_LOG_DIR = 0x00000010,
+};
+
 enum class ScanResultCode {
     SCAN_HAS_DATA_PARSE_SUCCESS,
     SCAN_HAS_DATA_PARSE_FAILED,
@@ -442,6 +447,13 @@ private:
     bool IsHotPatchApp(const std::string &bundleName);
 
     void ProcessRebootQuickFixBundleInstall(const std::string &path, bool isOta);
+    bool CheckOtaFlag(OTAFlag flag, bool &result);
+    bool UpdateOtaFlag(OTAFlag flag);
+    void ProcessCheckAppDataDir();
+    void InnerProcessCheckAppDataDir();
+
+    void ProcessCheckAppLogDir();
+    void InnerProcessCheckAppLogDir();
 
     bool IsSystemUpgrade();
     bool IsTestSystemUpgrade();
@@ -450,10 +462,15 @@ private:
     std::string GetOldSystemFingerprint();
     bool GetSystemParameter(const std::string &key, std::string &value);
     void SaveSystemFingerprint();
+    void SavePreInstallException(const std::string &bundleDir);
+    void HandlePreInstallException();
 
     bool FetchInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
     void GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs);
     void GetPreInstallDirFromScan(std::vector<std::string> &bundleDirs);
+
+    void InnerProcessBootSystemHspInstall();
+    void ProcessSystemHspInstall(const PreScanInfo &preScanInfo);
 
     void AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath);
     void UpdateAppDataSelinuxLabel(const std::string &bundleName, const std::string &apl,
@@ -463,6 +480,7 @@ private:
     void UpdateAllPrivilegeCapability();
     void UpdatePrivilegeCapability(const PreBundleConfigInfo &preBundleConfigInfo);
     bool MatchSignature(const PreBundleConfigInfo &configInfo, const std::string &signature);
+    bool MatchOldSignatures(const PreBundleConfigInfo &configInfo, const std::vector<std::string> &appSignatures);
     void UpdateTrustedPrivilegeCapability(const PreBundleConfigInfo &preBundleConfigInfo);
 #endif
     void ListeningUserUnlocked() const;
@@ -473,6 +491,8 @@ private:
     void ProcessSharedBundleProvisionInfo(const std::unordered_set<std::string> &allBundleNames);
     bool UpdateModuleByHash(const BundleInfo &oldBundleInfo, const InnerBundleInfo &newInfo) const;
     bool IsNeedToUpdateSharedAppByHash(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
+    // Used to add bundle resource Info that does not exist in rdb when OTA.
+    void ProcessBundleResourceInfo();
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
     // Used to save application information that already exists in the Db.

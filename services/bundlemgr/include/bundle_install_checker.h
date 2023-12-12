@@ -127,6 +127,11 @@ public:
         return isContainEntry_;
     }
 
+    ErrCode CheckHspInstallCondition(std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+
+    ErrCode CheckInstallPermission(const InstallCheckParam &checkParam,
+        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+
     bool VaildInstallPermission(const InstallParam &installParam,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
 
@@ -155,7 +160,11 @@ public:
 
     ErrCode CheckSignatureFileDir(const std::string &signatureFileDir) const;
 
+    ErrCode CheckDeveloperMode(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
+
     ErrCode CheckAllowEnterpriseBundle(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
+
+    bool CheckEnterpriseBundle(Security::Verify::HapVerifyResult &hapVerifyRes) const;
 
 private:
 
@@ -221,6 +230,7 @@ private:
         InnerBundleInfo &newInfo);
 
     bool CheckProxyPermissionLevel(const std::string &permissionName) const;
+    bool MatchOldSignatures(const std::string &bundleName, const std::vector<std::string> &appSignatures);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

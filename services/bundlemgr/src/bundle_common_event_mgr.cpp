@@ -15,6 +15,7 @@
 
 #include "bundle_common_event_mgr.h"
 
+#include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_common_event.h"
@@ -30,6 +31,8 @@ namespace {
 constexpr const char* ACCESS_TOKEN_ID = "accessTokenId";
 constexpr const char* IS_AGING_UNINSTALL = "isAgingUninstall";
 constexpr const char* APP_ID = "appId";
+constexpr const char* IS_MODULE_UPDATE = "isModuleUpdate";
+const std::string BUNDLE_RESOURCES_CHANGED = "usual.event.BUNDLE_RESOURCES_CHANGED";
 }
 
 BundleCommonEventMgr::BundleCommonEventMgr()
@@ -51,6 +54,8 @@ void BundleCommonEventMgr::Init()
         { NotifyType::BUNDLE_CACHE_CLEARED, EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CACHE_CLEARED },
         { NotifyType::OVERLAY_INSTALL, OVERLAY_ADD_ACTION},
         { NotifyType::OVERLAY_UPDATE, OVERLAY_CHANGED_ACTION},
+        { NotifyType::DISPOSED_RULE_ADDED, DISPOSED_RULE_ADDED},
+        { NotifyType::DISPOSED_RULE_DELETED, DISPOSED_RULE_DELETED},
     };
 }
 
@@ -71,11 +76,13 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     element.SetAbilityName(installResult.abilityName);
     want.SetElement(element);
     want.SetParam(Constants::UID, installResult.uid);
-    want.SetParam(Constants::USER_ID, BundleUtil::GetUserIdByUid(installResult.uid));
+    int32_t bundleUserId = BundleUtil::GetUserIdByUid(installResult.uid);
+    want.SetParam(Constants::USER_ID, bundleUserId);
     want.SetParam(Constants::ABILITY_NAME, installResult.abilityName);
     want.SetParam(ACCESS_TOKEN_ID, static_cast<int32_t>(installResult.accessTokenId));
     want.SetParam(IS_AGING_UNINSTALL, installResult.isAgingUninstall);
     want.SetParam(APP_ID, installResult.appId);
+    want.SetParam(IS_MODULE_UPDATE, installResult.isModuleUpdate);
     EventFwk::CommonEventData commonData { want };
     // trigger BundleEventCallback first
     if (dataMgr != nullptr) {
@@ -104,7 +111,10 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     if (installResult.resultCode != ERR_OK || installResult.isBmsExtensionUninstalled) {
         return;
     }
-    EventFwk::CommonEventManager::PublishCommonEvent(commonData);
+
+    int32_t publishUserId = (bundleUserId == Constants::DEFAULT_USERID) ?
+        AccountHelper::GetCurrentActiveUserId() : bundleUserId;
+    EventFwk::CommonEventManager::PublishCommonEventAsUser(commonData, publishUserId);
 }
 
 ErrCode BundleCommonEventMgr::NotifySandboxAppStatus(const InnerBundleInfo &info, int32_t uid, int32_t userId,
@@ -163,6 +173,47 @@ std::string BundleCommonEventMgr::GetCommonEventData(const NotifyType &type)
         return EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_CHANGED;
     }
     return iter->second;
+}
+
+void BundleCommonEventMgr::NotifySetDiposedRule(
+    const std::string &appId, int32_t userId, const std::string &data)
+{
+    OHOS::AAFwk::Want want;
+    want.SetAction(DISPOSED_RULE_ADDED);
+
+    want.SetParam(Constants::USER_ID, userId);
+    want.SetParam(Constants::APP_ID, appId);
+    EventFwk::CommonEventData commonData { want };
+    commonData.SetData(data);
+    EventFwk::CommonEventPublishInfo publishInfo;
+    std::vector<std::string> permissionVec { Constants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
+    publishInfo.SetSubscriberPermissions(permissionVec);
+    EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
+}
+
+void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int32_t userId)
+{
+    OHOS::AAFwk::Want want;
+    want.SetAction(DISPOSED_RULE_DELETED);
+    want.SetParam(Constants::USER_ID, userId);
+    want.SetParam(Constants::APP_ID, appId);
+    EventFwk::CommonEventData commonData { want };
+    EventFwk::CommonEventPublishInfo publishInfo;
+    std::vector<std::string> permissionVec { Constants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
+    publishInfo.SetSubscriberPermissions(permissionVec);
+    EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
+}
+
+void BundleCommonEventMgr::NotifyBundleResourcesChanged(int32_t userId)
+{
+    OHOS::AAFwk::Want want;
+    want.SetAction(BUNDLE_RESOURCES_CHANGED);
+    want.SetParam(Constants::USER_ID, userId);
+    EventFwk::CommonEventData commonData { want };
+    EventFwk::CommonEventPublishInfo publishInfo;
+    std::vector<std::string> permissionVec { Constants::PERMISSION_GET_BUNDLE_RESOURCES };
+    publishInfo.SetSubscriberPermissions(permissionVec);
+    EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }
 } // AppExecFwk
 } // OHOS

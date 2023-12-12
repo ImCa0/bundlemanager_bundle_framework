@@ -58,6 +58,7 @@ enum class ExtensionAbilityType {
     PUSH = 17,
     DRIVER = 18,
     ACTION = 19,
+    ADS_SERVICE = 20,
     UNSPECIFIED = 255,
     UI = 256,
     HMS_ACCOUNT = 257,
@@ -77,12 +78,20 @@ enum class ExtensionAbilityType {
     SYSPICKER_SHARE = 401,
     SYSPICKER_MEETIMECONTACT = 402,
     SYSPICKER_MEETIMECALLLOG = 403,
-    SYS_COMMON_UI = 500
+    SYS_COMMON_UI = 500,
+    AUTO_FILL_PASSWORD = 501
 };
 
 enum class CompileMode {
     JS_BUNDLE = 0,
     ES_MODULE,
+};
+
+enum class ExtensionProcessMode {
+    UNDEFINED = -1,
+    INSTANCE = 0,
+    TYPE = 1,
+    BUNDLE = 2,
 };
 
 struct SkillUriForAbilityAndExtension {
@@ -93,6 +102,8 @@ struct SkillUriForAbilityAndExtension {
     std::string pathStartWith;
     std::string pathRegex;
     std::string type;
+    std::string utd;
+    int32_t maxFileSupported = 0;
 };
 
 struct ExtensionAbilityInfo : public Parcelable {
@@ -116,6 +127,7 @@ struct ExtensionAbilityInfo : public Parcelable {
     bool visible = false;
     std::vector<Metadata> metadata;
     ApplicationInfo applicationInfo;
+    ExtensionProcessMode extensionProcessMode = ExtensionProcessMode::UNDEFINED;
     // set when install
     std::string resourcePath;
     std::string hapPath;
@@ -135,6 +147,7 @@ struct ExtensionAbilityInfo : public Parcelable {
 
 ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type);
 std::string ConvertToExtensionTypeName(ExtensionAbilityType type);
+ExtensionProcessMode ConvertToExtensionProcessMode(const std::string &extensionProcessMode);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_EXTENSION_INFO_H

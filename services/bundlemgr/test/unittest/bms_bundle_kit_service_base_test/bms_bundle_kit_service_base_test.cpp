@@ -148,6 +148,7 @@ void BmsBundleKitServiceBaseTest::SetUp()
     }
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(DEFAULT_USERID);
     }
 }
 
@@ -856,7 +857,11 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_1900, Function | 
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     auto ret = mgr.QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
+#ifdef USE_ARM64
+    EXPECT_TRUE(ret);
+#else
     EXPECT_FALSE(ret);
+#endif
     sleep(1);
 }
 
@@ -878,7 +883,11 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2000, Function | 
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     auto ret = mgr.QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
+#ifdef USE_ARM64
+    EXPECT_TRUE(ret);
+#else
     EXPECT_FALSE(ret);
+#endif
     sleep(1);
 }
 
@@ -894,7 +903,11 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2100, Function | 
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     auto ret = mgr.QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
+#ifdef USE_ARM64
+    EXPECT_TRUE(ret);
+#else
     EXPECT_FALSE(ret);
+#endif
     sleep(1);
 }
 

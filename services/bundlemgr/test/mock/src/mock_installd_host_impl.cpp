@@ -127,7 +127,7 @@ ErrCode InstalldHostImpl::ExtractDiffFiles(const std::string &filePath, const st
 }
 
 ErrCode InstalldHostImpl::ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-    const std::string &newSoPath)
+    const std::string &newSoPath, int32_t uid)
 {
     return ERR_OK;
 }
@@ -138,6 +138,11 @@ ErrCode InstalldHostImpl::IsExistDir(const std::string &dir, bool &isExist)
 }
 
 ErrCode InstalldHostImpl::IsExistFile(const std::string &path, bool &isExist)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::IsExistApFile(const std::string &path, bool &isExist)
 {
     return ERR_OK;
 }
@@ -173,8 +178,12 @@ ErrCode InstalldHostImpl::GetNativeLibraryFileNames(const std::string &filePath,
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
-    const std::string &targetSoPath, const std::string &signatureFileDir)
+ErrCode InstalldHostImpl::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
 {
     return ERR_OK;
 }
@@ -186,6 +195,29 @@ ErrCode InstalldHostImpl::MoveFiles(const std::string &srcDir, const std::string
 
 ErrCode InstalldHostImpl::ExtractDriverSoFiles(const std::string &srcPath,
     const std::unordered_multimap<std::string, std::string> &dirMap)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+    const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
+    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
+    const unsigned char *profileBlock)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::RemoveSignProfile(const std::string &bundleName)
 {
     return ERR_OK;
 }

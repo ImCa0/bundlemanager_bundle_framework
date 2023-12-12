@@ -136,6 +136,8 @@ const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
 const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const std::string DATA_GROUP_INFOS = "dataGroupInfos";
+const std::string MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
+const std::string MODULE_IS_ENCRYPTED = "isEncrypted";
 const int32_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
@@ -497,6 +499,26 @@ bool Skill::MatchMimeType(const std::string & uriString) const
     return false;
 }
 
+bool Skill::MatchUtd(const std::string &utd, int32_t count) const
+{
+    for (const SkillUri &skillUri : uris) {
+        if (skillUri.maxFileSupported < count) {
+            APP_LOGD("exceeds limit");
+            continue;
+        }
+        if (!skillUri.utd.empty()) {
+            if (MimeTypeMgr::MatchUtd(skillUri.utd, utd)) {
+                return true;
+            }
+        } else {
+            if (MimeTypeMgr::MatchTypeWithUtd(skillUri.type, utd)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 InnerBundleInfo::InnerBundleInfo()
 {
     baseApplicationInfo_ = std::make_shared<ApplicationInfo>();
@@ -589,7 +611,8 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
         {Profile::LABEL, definePermission.label},
         {Profile::LABEL_ID, definePermission.labelId},
         {Profile::DESCRIPTION, definePermission.description},
-        {Profile::DESCRIPTION_ID, definePermission.descriptionId}
+        {Profile::DESCRIPTION_ID, definePermission.descriptionId},
+        {Profile::DEFINEPERMISSION_AVAILABLE_TYPE, definePermission.availableType}
     };
 }
 
@@ -663,6 +686,8 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
         {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
         {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
+        {MODULE_FILE_CONTEXT_MENU, info.fileContextMenu},
+        {MODULE_IS_ENCRYPTED, info.isEncrypted},
     };
 }
 
@@ -675,7 +700,9 @@ void to_json(nlohmann::json &jsonObject, const SkillUri &uri)
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_PATH, uri.path},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_PATHSTARTWITH, uri.pathStartWith},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_PATHREGEX, uri.pathRegex},
-        {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_TYPE, uri.type}
+        {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_TYPE, uri.type},
+        {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_UTD, uri.utd},
+        {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MAX_FILE_SUPPORTED, uri.maxFileSupported},
     };
 }
 
@@ -1197,6 +1224,22 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_FILE_CONTEXT_MENU,
+        info.fileContextMenu,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_ENCRYPTED,
+        info.isEncrypted,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerModuleInfo from database error, error code : %{public}d", parseResult);
     }
@@ -1269,6 +1312,22 @@ void from_json(const nlohmann::json &jsonObject, SkillUri &uri)
         ProfileReader::BUNDLE_MODULE_PROFILE_KEY_TYPE,
         uri.type,
         JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_UTD,
+        uri.utd,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MAX_FILE_SUPPORTED,
+        uri.maxFileSupported,
+        JsonType::NUMBER,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1459,6 +1518,14 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
         Profile::DESCRIPTION_ID,
         definePermission.descriptionId,
         JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_AVAILABLE_TYPE,
+        definePermission.availableType,
+        JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1860,6 +1927,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.compressNativeLibs = it->second.compressNativeLibs;
     hapInfo.nativeLibraryFileNames = it->second.nativeLibraryFileNames;
     hapInfo.aotCompileStatus = it->second.aotCompileStatus;
+    hapInfo.fileContextMenu = it->second.fileContextMenu;
     return hapInfo;
 }
 
@@ -2022,7 +2090,8 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     }
 }
 
-void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicationInfo)
+void InnerBundleInfo::UpdateBaseApplicationInfo(
+    const ApplicationInfo &applicationInfo, bool isEntry)
 {
     baseApplicationInfo_->name = applicationInfo.name;
     baseApplicationInfo_->bundleName = applicationInfo.bundleName;
@@ -2055,7 +2124,6 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     }
 
     baseApplicationInfo_->apiReleaseType = applicationInfo.apiReleaseType;
-    baseApplicationInfo_->debug = applicationInfo.debug;
     baseApplicationInfo_->deviceId = applicationInfo.deviceId;
     baseApplicationInfo_->distributedNotificationEnabled = applicationInfo.distributedNotificationEnabled;
     baseApplicationInfo_->entityType = applicationInfo.entityType;
@@ -2073,6 +2141,8 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const ApplicationInfo &applicati
     baseApplicationInfo_->targetBundleName = applicationInfo.targetBundleName;
     baseApplicationInfo_->targetPriority = applicationInfo.targetPriority;
 #endif
+    UpdateDebug(applicationInfo.debug, isEntry);
+    baseApplicationInfo_->gwpAsanEnabled = applicationInfo.gwpAsanEnabled;
 }
 
 void InnerBundleInfo::UpdateAppDetailAbilityAttrs()
@@ -2524,15 +2594,15 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
             appInfo.entryDir = info.second.modulePath;
         }
         if ((static_cast<uint32_t>(flags) &
-            static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)) ==
-            static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)) {
+            static_cast<uint32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)) ==
+            static_cast<uint32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION)) {
             for (const auto &item : info.second.requestPermissions) {
                 appInfo.permissions.push_back(item.name);
             }
         }
         if ((static_cast<uint32_t>(flags) &
-            static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA)) ==
-            static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA)) {
+            static_cast<uint32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA)) ==
+            static_cast<uint32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA)) {
             bool isModuleJson = info.second.isModuleJson;
             if (!isModuleJson && info.second.metaData.customizeData.size() > 0) {
                 appInfo.metaData[info.second.moduleName] = info.second.metaData.customizeData;
@@ -2657,10 +2727,10 @@ bool InnerBundleInfo::GetSharedBundleInfo(int32_t flags, BundleInfo &bundleInfo)
 void InnerBundleInfo::ProcessBundleFlags(
     int32_t flags, int32_t userId, BundleInfo &bundleInfo) const
 {
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION))
-        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION)) {
-        if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
-            == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
+    if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION))
+        == static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION)) {
+        if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
+            == static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
             GetApplicationInfoV9(static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_METADATA), userId,
                 bundleInfo.applicationInfo);
         } else {
@@ -2670,8 +2740,8 @@ void InnerBundleInfo::ProcessBundleFlags(
     }
     GetBundleWithReqPermissionsV9(flags, userId, bundleInfo);
     ProcessBundleWithHapModuleInfoFlag(flags, bundleInfo, userId);
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO))
-        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO)) {
+    if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO))
+        == static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO)) {
         bundleInfo.signatureInfo.appId = baseBundleInfo_->appId;
         bundleInfo.signatureInfo.fingerprint = baseApplicationInfo_->fingerprint;
     }
@@ -2680,8 +2750,8 @@ void InnerBundleInfo::ProcessBundleFlags(
 void InnerBundleInfo::GetBundleWithReqPermissionsV9(int32_t flags, int32_t userId, BundleInfo &bundleInfo) const
 {
     if ((static_cast<uint32_t>(flags) &
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION))
-        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION)) {
+        static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION)) {
         return;
     }
     for (const auto &info : innerModuleInfos_) {
@@ -2729,8 +2799,8 @@ void InnerBundleInfo::GetModuleWithHashValue(
 
 void InnerBundleInfo::ProcessBundleWithHapModuleInfoFlag(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
-        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
+    if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
         bundleInfo.hapModuleInfos.clear();
         return;
     }
@@ -2747,8 +2817,8 @@ void InnerBundleInfo::ProcessBundleWithHapModuleInfoFlag(int32_t flags, BundleIn
             if (hapModuleInfo.hapPath.empty()) {
                 hapModuleInfo.moduleSourceDir = info.second.modulePath;
             }
-            if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
-                != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
+            if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
+                != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
                 hapModuleInfo.metadata.clear();
             }
 
@@ -2762,8 +2832,8 @@ void InnerBundleInfo::ProcessBundleWithHapModuleInfoFlag(int32_t flags, BundleIn
 void InnerBundleInfo::GetBundleWithAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo, int32_t userId) const
 {
     hapModuleInfo.abilityInfos.clear();
-    if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY))
-        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY)) {
+    if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY)) {
         return;
     }
     APP_LOGD("Get bundleInfo with abilities.");
@@ -2773,7 +2843,7 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(int32_t flags, HapModuleInfo &hap
             continue;
         }
         bool isEnabled = IsAbilityEnabled(ability.second, userId);
-        if (!(static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE))
+        if (!(static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE))
             && !isEnabled) {
             APP_LOGW("%{public}s is disabled,", ability.second.name.c_str());
             continue;
@@ -2781,8 +2851,8 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(int32_t flags, HapModuleInfo &hap
         AbilityInfo abilityInfo = ability.second;
         abilityInfo.enabled = isEnabled;
 
-        if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
-            != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
+        if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
+            != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
             abilityInfo.metaData.customizeData.clear();
             abilityInfo.metadata.clear();
         }
@@ -2794,8 +2864,8 @@ void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModule
 {
     hapModuleInfo.extensionInfos.clear();
     if ((static_cast<uint32_t>(flags) &
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY))
-        != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY)) {
+        static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY)) {
         return;
     }
     APP_LOGD("Get bundleInfo with extensionAbilities.");
@@ -2805,8 +2875,8 @@ void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModule
         }
         ExtensionAbilityInfo info = extensionInfo.second;
 
-        if ((static_cast<uint32_t>(flags) & static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
-            != static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
+        if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
+            != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
             info.metadata.clear();
         }
         hapModuleInfo.extensionInfos.emplace_back(info);
@@ -4057,6 +4127,66 @@ std::string InnerBundleInfo::GetEntryModuleName() const
         }
     }
     return Constants::EMPTY_STRING;
+}
+
+void InnerBundleInfo::SetMoudleIsEncrpted(const std::string &packageName, bool isEncrypted)
+{
+    auto it = innerModuleInfos_.find(packageName);
+    if (it == innerModuleInfos_.end()) {
+        return;
+    }
+    it->second.isEncrypted = isEncrypted;
+}
+
+bool InnerBundleInfo::IsEncryptedMoudle(const std::string &packageName) const
+{
+    auto it = innerModuleInfos_.find(packageName);
+    if (it == innerModuleInfos_.end()) {
+        return false;
+    }
+    return it->second.isEncrypted;
+}
+
+bool InnerBundleInfo::IsContainEncryptedModule() const
+{
+    for (const auto &info : innerModuleInfos_) {
+        if (info.second.isEncrypted) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string InnerBundleInfo::GetAppIdentifier() const
+{
+    return baseBundleInfo_->signatureInfo.appIdentifier;
+}
+
+void InnerBundleInfo::SetAppIdentifier(const std::string &appIdentifier)
+{
+    baseBundleInfo_->signatureInfo.appIdentifier = appIdentifier;
+}
+
+void InnerBundleInfo::UpdateDebug(bool debug, bool isEntry)
+{
+    if (isEntry) {
+        baseApplicationInfo_->debug = debug;
+    } else if (!HasEntry() && debug) {
+        baseApplicationInfo_->debug = debug;
+    }
+}
+
+void InnerBundleInfo::AddOldAppId(const std::string &appId)
+{
+    auto appIds = baseBundleInfo_->oldAppIds;
+    if (std::find(appIds.begin(), appIds.end(), appId) == appIds.end()) {
+        baseBundleInfo_->oldAppIds.emplace_back(appId);
+    }
+}
+
+std::vector<std::string> InnerBundleInfo::GetOldAppIds() const
+{
+    return baseBundleInfo_->oldAppIds;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

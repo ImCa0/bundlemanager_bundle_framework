@@ -17,42 +17,25 @@
 
 #include "app_log_wrapper.h"
 #include "bms_rdb_config.h"
+#include "bundle_resource_constants.h"
 #include "bundle_system_state.h"
 #include "scope_guard.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-// resource database name
-const std::string BUNDLE_RESOURCE_RDB_NAME = "/bundleResource.db";
-// need to create resource rdb path
-const std::string BUNDLE_RESOURCE_RDB_PATH = "/data/service/el1/public/bms/bundle_manager_service";
-// resource table name
-const std::string BUNDLE_RESOURCE_RDB_TABLE_NAME = "bundleResource";
-// bundle resource info table key
-const std::string NAME = "NAME";
-const std::string UPDATE_TIME = "UPDATE_TIME";
-const std::string LABEL = "LABEL";
-const std::string ICON = "ICON";
-const std::string SYSTEM_STATE = "SYSTEM_STATE";
-
-const int32_t INDEX_NAME = 0;
-const int32_t INDEX_UPDATE_TIME = 1;
-const int32_t INDEX_LABEL = 2;
-const int32_t INDEX_ICON = 3;
-const int32_t INDEX_SYSTEM_STATE = 4;
+const std::string IMAGE_PNG = "data:image/png";
 }
-
 BundleResourceRdb::BundleResourceRdb()
 {
     APP_LOGI("create");
     BmsRdbConfig bmsRdbConfig;
-    bmsRdbConfig.dbName = BUNDLE_RESOURCE_RDB_NAME;
-    bmsRdbConfig.dbPath = BUNDLE_RESOURCE_RDB_PATH;
-    bmsRdbConfig.tableName = BUNDLE_RESOURCE_RDB_TABLE_NAME;
+    bmsRdbConfig.dbName = BundleResourceConstants::BUNDLE_RESOURCE_RDB_NAME;
+    bmsRdbConfig.dbPath = BundleResourceConstants::BUNDLE_RESOURCE_RDB_PATH;
+    bmsRdbConfig.tableName = BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME;
     bmsRdbConfig.createTableSql = std::string(
         "CREATE TABLE IF NOT EXISTS "
-        + BUNDLE_RESOURCE_RDB_TABLE_NAME
+        + std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME)
         + "(NAME TEXT NOT NULL, UPDATE_TIME INTEGER, LABEL TEXT, ICON TEXT, "
         + "SYSTEM_STATE TEXT NOT NULL, PRIMARY KEY (NAME, SYSTEM_STATE));");
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
@@ -70,11 +53,11 @@ bool BundleResourceRdb::AddResourceInfo(const ResourceInfo &resourceInfo)
         return false;
     }
     NativeRdb::ValuesBucket valuesBucket;
-    valuesBucket.PutString(NAME, resourceInfo.GetKey());
-    valuesBucket.PutLong(UPDATE_TIME, resourceInfo.updateTime_);
-    valuesBucket.PutString(LABEL, resourceInfo.label_);
-    valuesBucket.PutString(ICON, resourceInfo.icon_);
-    valuesBucket.PutString(SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+    valuesBucket.PutString(BundleResourceConstants::NAME, resourceInfo.GetKey());
+    valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, resourceInfo.updateTime_);
+    valuesBucket.PutString(BundleResourceConstants::LABEL, resourceInfo.label_);
+    valuesBucket.PutString(BundleResourceConstants::ICON, resourceInfo.icon_);
+    valuesBucket.PutString(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
 
     return rdbDataManager_->InsertData(valuesBucket);
 }
@@ -85,13 +68,14 @@ bool BundleResourceRdb::AddResourceInfos(const std::vector<ResourceInfo> &resour
         APP_LOGE("failed, resourceInfos is empty");
         return false;
     }
+    bool ret = true;
     for (const auto &info : resourceInfos) {
         if (!AddResourceInfo(info)) {
             APP_LOGE("failed, key:%{public}s", info.GetKey().c_str());
-            return false;
+            ret = false;
         }
     }
-    return true;
+    return ret;
 }
 
 bool BundleResourceRdb::DeleteResourceInfo(const std::string &key)
@@ -100,20 +84,29 @@ bool BundleResourceRdb::DeleteResourceInfo(const std::string &key)
         APP_LOGE("failed, key is empty");
         return false;
     }
-    NativeRdb::AbsRdbPredicates absRdbPredicates(BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    APP_LOGD("need delete resource info, key: %{public}s", key.c_str());
     /**
      * begin with bundle name, like:
      * 1. bundleName
      * 2. bundleName/moduleName/abilityName
      */
-    absRdbPredicates.BeginsWith(NAME, key);
+    if (key.find(Constants::SEPARATOR) == std::string::npos) {
+        NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+        // need delete both bundle resource and launcher ability resource
+        absRdbPredicates.BeginsWith(BundleResourceConstants::NAME, key + Constants::SEPARATOR);
+        if (!rdbDataManager_->DeleteData(absRdbPredicates)) {
+            APP_LOGW("delete key:%{public}s failed", key.c_str());
+        }
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BundleResourceConstants::NAME, key);
     return rdbDataManager_->DeleteData(absRdbPredicates);
 }
 
 bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
 {
-    NativeRdb::AbsRdbPredicates absRdbPredicates(BUNDLE_RESOURCE_RDB_TABLE_NAME);
-    absRdbPredicates.EqualTo(SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("QueryData failed");
@@ -128,10 +121,21 @@ bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
     }
     do {
         std::string name;
-        ret = absSharedResultSet->GetString(INDEX_NAME, name);
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_NAME, name);
         if (ret != NativeRdb::E_OK) {
             APP_LOGE("GetString name failed, ret: %{public}d", ret);
             return false;
+        }
+        // icon is invalid, need add again
+        std::string icon;
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, icon);
+        if (ret != NativeRdb::E_OK) {
+            APP_LOGE("GetString icon failed, ret: %{public}d", ret);
+            return false;
+        }
+        if (icon.substr(0, IMAGE_PNG.size()) != IMAGE_PNG) {
+            APP_LOGW("keyName:%{public}s icon is invalid, need add again", name.c_str());
+            continue;
         }
         keyNames.push_back(name);
     } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
@@ -140,8 +144,8 @@ bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
 
 bool BundleResourceRdb::IsCurrentColorModeExist()
 {
-    NativeRdb::AbsRdbPredicates absRdbPredicates(BUNDLE_RESOURCE_RDB_TABLE_NAME);
-    absRdbPredicates.EqualTo(SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("QueryData failed");
@@ -158,9 +162,225 @@ bool BundleResourceRdb::IsCurrentColorModeExist()
 
 bool BundleResourceRdb::DeleteAllResourceInfo()
 {
-    NativeRdb::AbsRdbPredicates absRdbPredicates(BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     // delete all resource info
     return rdbDataManager_->DeleteData(absRdbPredicates);
+}
+
+bool BundleResourceRdb::GetBundleResourceInfo(
+    const std::string &bundleName,
+    const uint32_t flags,
+    BundleResourceInfo &bundleResourceInfo)
+{
+    APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return false;
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BundleResourceConstants::NAME, bundleName);
+    absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("bundleName:%{public}s failed due rdb QueryData failed", bundleName.c_str());
+        return false;
+    }
+
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
+    auto ret = absSharedResultSet->GoToFirstRow();
+    CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "failed, ret: %{public}d");
+
+    return ConvertToBundleResourceInfo(absSharedResultSet, flags, bundleResourceInfo);
+}
+
+bool BundleResourceRdb::GetLauncherAbilityResourceInfo(
+    const std::string &bundleName,
+    const uint32_t flags,
+    std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos)
+{
+    APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return false;
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.BeginsWith(BundleResourceConstants::NAME, bundleName + BundleResourceConstants::SEPARATOR);
+    absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("bundleName:%{public}s failed due rdb QueryData failed", bundleName.c_str());
+        return false;
+    }
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
+    auto ret = absSharedResultSet->GoToFirstRow();
+    CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "failed, ret: %{public}d");
+
+    do {
+        LauncherAbilityResourceInfo resourceInfo;
+        if (ConvertToLauncherAbilityResourceInfo(absSharedResultSet, flags, resourceInfo)) {
+            launcherAbilityResourceInfos.push_back(resourceInfo);
+        }
+    } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
+
+    if ((flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL)) {
+        APP_LOGD("need sort by label");
+        std::sort(launcherAbilityResourceInfos.begin(), launcherAbilityResourceInfos.end(),
+            [](LauncherAbilityResourceInfo &resourceA, LauncherAbilityResourceInfo &resourceB) {
+                return resourceA.label < resourceB.label;
+            });
+    }
+    return !launcherAbilityResourceInfos.empty();
+}
+
+bool BundleResourceRdb::GetAllBundleResourceInfo(const uint32_t flags,
+    std::vector<BundleResourceInfo> &bundleResourceInfos)
+{
+    APP_LOGD("start");
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is nullptr");
+        return false;
+    }
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
+    auto ret = absSharedResultSet->GoToFirstRow();
+    CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "failed, ret: %{public}d");
+    do {
+        BundleResourceInfo resourceInfo;
+        if (ConvertToBundleResourceInfo(absSharedResultSet, flags, resourceInfo)) {
+            bundleResourceInfos.push_back(resourceInfo);
+        }
+    } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
+
+    if ((flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL)) {
+        APP_LOGD("need sort by label");
+        std::sort(bundleResourceInfos.begin(), bundleResourceInfos.end(),
+            [](BundleResourceInfo &resourceA, BundleResourceInfo &resourceB) {
+                return resourceA.label < resourceB.label;
+            });
+    }
+    return !bundleResourceInfos.empty();
+}
+
+bool BundleResourceRdb::GetAllLauncherAbilityResourceInfo(const uint32_t flags,
+    std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos)
+{
+    APP_LOGD("start");
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.Contains(BundleResourceConstants::NAME, BundleResourceConstants::SEPARATOR);
+    absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is nullptr");
+        return false;
+    }
+
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
+    auto ret = absSharedResultSet->GoToFirstRow();
+    CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "failed, ret: %{public}d");
+
+    do {
+        LauncherAbilityResourceInfo resourceInfo;
+        if (ConvertToLauncherAbilityResourceInfo(absSharedResultSet, flags, resourceInfo)) {
+            launcherAbilityResourceInfos.push_back(resourceInfo);
+        }
+    } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
+
+    if ((flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL)) {
+        std::sort(launcherAbilityResourceInfos.begin(), launcherAbilityResourceInfos.end(),
+            [](LauncherAbilityResourceInfo &resourceA, LauncherAbilityResourceInfo &resourceB) {
+                return resourceA.label < resourceB.label;
+            });
+    }
+    return !launcherAbilityResourceInfos.empty();
+}
+
+bool BundleResourceRdb::ConvertToBundleResourceInfo(
+    const std::shared_ptr<NativeRdb::AbsSharedResultSet> &absSharedResultSet,
+    const uint32_t flags,
+    BundleResourceInfo &bundleResourceInfo)
+{
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is nullptr");
+        return false;
+    }
+    auto ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_NAME, bundleResourceInfo.bundleName);
+    CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString name failed, ret: %{public}d");
+    if (bundleResourceInfo.bundleName.find_first_of(BundleResourceConstants::SEPARATOR) != std::string::npos) {
+        APP_LOGD("key:%{public}s not bundle resource info, continue", bundleResourceInfo.bundleName.c_str());
+        return false;
+    }
+
+    bool getAll = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL);
+
+    bool getLabel = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_LABEL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_LABEL);
+    if (getAll || getLabel) {
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_LABEL, bundleResourceInfo.label);
+        CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label failed, ret: %{public}d");
+    }
+
+    bool getIcon = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON);
+    if (getAll || getIcon) {
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, bundleResourceInfo.icon);
+        CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
+    }
+    return true;
+}
+
+bool BundleResourceRdb::ConvertToLauncherAbilityResourceInfo(
+    const std::shared_ptr<NativeRdb::AbsSharedResultSet> &absSharedResultSet,
+    const uint32_t flags,
+    LauncherAbilityResourceInfo &launcherAbilityResourceInfo)
+{
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is nullptr");
+        return false;
+    }
+    std::string key;
+    auto ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_NAME, key);
+    CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString name failed, ret: %{public}d");
+    ParseKey(key, launcherAbilityResourceInfo);
+    if (launcherAbilityResourceInfo.moduleName.empty() || launcherAbilityResourceInfo.abilityName.empty()) {
+        APP_LOGW("key:%{public}s not launcher ability resource info", key.c_str());
+        return false;
+    }
+    bool getAll = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL);
+    bool getLabel = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_LABEL)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_LABEL);
+    if (getAll || getLabel) {
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_LABEL, launcherAbilityResourceInfo.label);
+        CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label failed, ret: %{public}d");
+    }
+
+    bool getIcon = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON)) ==
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON);
+    if (getAll || getIcon) {
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, launcherAbilityResourceInfo.icon);
+        CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetString label icon, ret: %{public}d");
+    }
+    return true;
+}
+
+void BundleResourceRdb::ParseKey(const std::string &key,
+    LauncherAbilityResourceInfo &launcherAbilityResourceInfo)
+{
+    ResourceInfo info;
+    info.ParseKey(key);
+    launcherAbilityResourceInfo.bundleName = info.bundleName_;
+    launcherAbilityResourceInfo.moduleName = info.moduleName_;
+    launcherAbilityResourceInfo.abilityName = info.abilityName_;
 }
 } // AppExecFwk
 } // OHOS

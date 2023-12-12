@@ -464,7 +464,7 @@ public:
      * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
      */
     virtual ErrCode CleanBundleCacheFiles(
-        const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback,
+        const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
      * @brief Clears application running data of a specified application.
@@ -549,6 +549,11 @@ public:
      * @return Returns a pointer to IBundleUserMgr class if exist; returns nullptr otherwise.
      */
     virtual sptr<IBundleUserMgr> GetBundleUserMgr() override;
+    /**
+     * @brief Obtains the IVerifyManager.
+     * @return Returns a pointer to IVerifyManager class if exist; returns nullptr otherwise.
+     */
+    virtual sptr<IVerifyManager> GetVerifyManager() override;
     /**
      * @brief Obtains the FormInfo objects provided by all applications on the device.
      * @param formInfos List of FormInfo objects if obtained; returns an empty List if no FormInfo is available on the
@@ -800,8 +805,28 @@ public:
     virtual ErrCode ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
         int32_t triggerMode) override;
     void SetBrokerServiceStatus(bool isServiceExisted);
+    /**
+     * @brief Query extension info only with type name.
+     * @param extensionTypeName Indicates the type of the extension.
+     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
+     * @param userId Indicates the userId in the system.
+     * @param extensionInfos Indicates the obtained extensions.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode QueryExtensionAbilityInfosOnlyWithTypeName(const std::string &extensionTypeName,
+        const uint32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos) override;
+
     virtual ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName,
-        const std::string &moduleName, std::string &profile) override;
+        const std::string &moduleName, std::string &profile, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    virtual sptr<IBundleResource> GetBundleResourceProxy() override;
+
+    virtual ErrCode GetRecoverableApplicationInfo(
+        std::vector<RecoverableApplicationInfo> &recoverableApplicaitons) override;
+    
+    virtual ErrCode GetUninstalledBundleInfo(const std::string bundleName, BundleInfo &bundleInfo) override;
+
+    virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
@@ -825,12 +850,17 @@ private:
     bool VerifyQueryPermission(const std::string &queryBundleName);
     bool VerifyPrivilegedPermission(const std::string &queryBundleName);
     bool VerifyDependency(const std::string &sharedBundleName);
-    void CleanBundleCacheTask(const std::string &bundleName, const sptr<ICleanCacheCallback> &cleanCacheCallback,
+    void CleanBundleCacheTask(const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
         const std::shared_ptr<BundleDataMgr> &dataMgr, int32_t userId);
     void NotifyBundleStatus(const NotifyBundleEvents &installRes);
     ErrCode GetBundleArchiveInfoBySandBoxPath(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo, bool fromV9 = false);
     bool IsPreInstallApp(const std::string &bundleName);
+    bool GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths,
+        BundleInfo &bundleInfo);
+    bool IsBundleExist(const std::string &bundleName);
+    ErrCode ClearCache(const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
+        int32_t userId);
 
     bool isBrokerServiceExisted_ = false;
 };

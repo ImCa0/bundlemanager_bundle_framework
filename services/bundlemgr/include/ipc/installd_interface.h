@@ -23,6 +23,8 @@
 
 #include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
+#include "ipc/check_encryption_param.h"
+#include "ipc/code_signature_param.h"
 #include "ipc/create_dir_param.h"
 #include "ipc/extract_param.h"
 #include "ipc/file_stat.h"
@@ -235,7 +237,7 @@ public:
     }
 
     virtual ErrCode ApplyDiffPatch(const std::string &oldSoPath, const std::string &diffFilePath,
-    const std::string &newSoPath)
+    const std::string &newSoPath, int32_t uid)
     {
         return ERR_OK;
     }
@@ -246,6 +248,11 @@ public:
     }
 
     virtual ErrCode IsExistFile(const std::string &path, bool &isExist)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode IsExistApFile(const std::string &path, bool &isExist)
     {
         return ERR_OK;
     }
@@ -271,8 +278,12 @@ public:
         return ERR_OK;
     }
 
-    virtual ErrCode VerifyCodeSignature(const std::string &modulePath, const std::string &cpuAbi,
-        const std::string &targetSoPath, const std::string &signatureFileDir)
+    virtual ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
     {
         return ERR_OK;
     }
@@ -284,6 +295,29 @@ public:
 
     virtual ErrCode ExtractDriverSoFiles(const std::string &srcPath,
         const std::unordered_multimap<std::string, std::string> &dirMap)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
+        const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
+        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
+        const unsigned char *profileBlock)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode RemoveSignProfile(const std::string &bundleName)
     {
         return ERR_OK;
     }

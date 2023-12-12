@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -42,6 +43,11 @@ constexpr const char* PKG_PATH = "pkgPath";
 constexpr const char* ABC_NAME = "abcName";
 constexpr const char* ABC_OFFSET = "abcOffset";
 constexpr const char* ABC_SIZE = "abcSize";
+constexpr const char* PROCESS_UID = "processUid";
+constexpr const char* BUNDLE_UID = "bundleUid";
+constexpr const char* APP_IDENTIFIER = "appIdentifier";
+constexpr const char* IS_ENCRYPTED_BUNDLE = "isEncryptedBundle";
+constexpr const char* PGO_DIR = "pgoDir";
 }
 
 AOTExecutor& AOTExecutor::GetInstance()
@@ -111,6 +117,11 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
 void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
 {
     APP_LOGD("ExecuteInChildProcess, args : %{public}s", aotArgs.ToString().c_str());
+
+    /* obtain the uid of current process */
+    int32_t currentProcessUid = static_cast<int32_t>(getuid());
+
+    std::filesystem::path filePath(aotArgs.arkProfilePath);
     nlohmann::json subject;
     subject[BUNDLE_NAME] = aotArgs.bundleName;
     subject[MODULE_NAME] = aotArgs.moduleName;
@@ -118,6 +129,11 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
     subject[ABC_NAME] = ABC_RELATIVE_PATH;
     subject[ABC_OFFSET] = DecToHex(aotArgs.offset);
     subject[ABC_SIZE] = DecToHex(aotArgs.length);
+    subject[PROCESS_UID] = DecToHex(currentProcessUid);
+    subject[BUNDLE_UID] = DecToHex(aotArgs.bundleUid);
+    subject[APP_IDENTIFIER] = aotArgs.appIdentifier;
+    subject[IS_ENCRYPTED_BUNDLE] = DecToHex(aotArgs.isEncryptedBundle);
+    subject[PGO_DIR] = filePath.parent_path().string();
 
     nlohmann::json objectArray = nlohmann::json::array();
     for (const auto &hspInfo : aotArgs.hspVector) {
@@ -138,9 +154,6 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
         "--compiler-pkg-info=" + subject.dump(),
         "--compiler-external-pkg-info=" + objectArray.dump(),
     };
-    if (aotArgs.compileMode == Constants::COMPILE_PARTIAL) {
-        tmpVector.emplace_back("--compiler-pgo-profiler-path=" + aotArgs.arkProfilePath);
-    }
     tmpVector.emplace_back(aotArgs.hapPath + Constants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
 
     std::vector<const char*> argv;

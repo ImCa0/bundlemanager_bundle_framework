@@ -24,6 +24,7 @@
 #include "bundle_distributed_manager.h"
 #include "bundle_memory_guard.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_resource_helper.h"
 #include "common_event_data.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
@@ -111,10 +112,12 @@ bool BundleMgrService::Init()
     APP_LOGI("BundleMgrService Init begin");
     CreateBmsServiceDir();
     InitBmsParam();
+    InitPreInstallExceptionMgr();
     CHECK_INIT_RESULT(InitBundleMgrHost(), "Init bundleMgr fail");
     CHECK_INIT_RESULT(InitBundleInstaller(), "Init bundleInstaller fail");
     InitBundleDataMgr();
     CHECK_INIT_RESULT(InitBundleUserMgr(), "Init bundleUserMgr fail");
+    CHECK_INIT_RESULT(InitVerifyManager(), "Init verifyManager fail");
     CHECK_INIT_RESULT(InitBundleEventHandler(), "Init bundleEventHandler fail");
     InitHidumpHelper();
     InitFreeInstall();
@@ -122,6 +125,8 @@ bool BundleMgrService::Init()
     CHECK_INIT_RESULT(InitAppControl(), "Init appControl fail");
     CHECK_INIT_RESULT(InitQuickFixManager(), "Init quickFixManager fail");
     CHECK_INIT_RESULT(InitOverlayManager(), "Init overlayManager fail");
+    CHECK_INIT_RESULT(InitBundleResourceMgr(), "Init BundleResourceMgr fail");
+    BundleResourceHelper::BundleSystemStateInit();
     ready_ = true;
     APP_LOGI("BundleMgrService Init success");
     return true;
@@ -130,6 +135,11 @@ bool BundleMgrService::Init()
 void BundleMgrService::InitBmsParam()
 {
     bmsParam_ = std::make_shared<BmsParam>();
+}
+
+void BundleMgrService::InitPreInstallExceptionMgr()
+{
+    preInstallExceptionMgr_ = std::make_shared<PreInstallExceptionMgr>();
 }
 
 bool BundleMgrService::InitBundleMgrHost()
@@ -170,6 +180,15 @@ bool BundleMgrService::InitBundleUserMgr()
     }
 
     return userMgrHost_ != nullptr;
+}
+
+bool BundleMgrService::InitVerifyManager()
+{
+    if (verifyManager_ == nullptr) {
+        verifyManager_ = new (std::nothrow) VerifyManagerHostImpl();
+    }
+
+    return verifyManager_ != nullptr;
 }
 
 bool BundleMgrService::InitBundleEventHandler()
@@ -278,6 +297,20 @@ void BundleMgrService::CreateBmsServiceDir()
     }
 }
 
+bool BundleMgrService::InitBundleResourceMgr()
+{
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    if (bundleResourceHostImpl_ == nullptr) {
+        bundleResourceHostImpl_ = new (std::nothrow) BundleResourceHostImpl();
+        if (bundleResourceHostImpl_ == nullptr) {
+            APP_LOGE("create bundleResourceHostImpl failed.");
+            return false;
+        }
+    }
+#endif
+    return true;
+}
+
 sptr<IBundleInstaller> BundleMgrService::GetBundleInstaller() const
 {
     return installer_;
@@ -333,9 +366,19 @@ sptr<BundleUserMgrHostImpl> BundleMgrService::GetBundleUserMgr() const
     return userMgrHost_;
 }
 
+sptr<IVerifyManager> BundleMgrService::GetVerifyManager() const
+{
+    return verifyManager_;
+}
+
 const std::shared_ptr<BmsParam> BundleMgrService::GetBmsParam() const
 {
     return bmsParam_;
+}
+
+const std::shared_ptr<PreInstallExceptionMgr> BundleMgrService::GetPreInstallExceptionMgr() const
+{
+    return preInstallExceptionMgr_;
 }
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
@@ -363,6 +406,13 @@ sptr<QuickFixManagerHostImpl> BundleMgrService::GetQuickFixManagerProxy() const
 sptr<IOverlayManager> BundleMgrService::GetOverlayManagerProxy() const
 {
     return overlayManagerHostImpl_;
+}
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+sptr<IBundleResource> BundleMgrService::GetBundleResourceProxy() const
+{
+    return bundleResourceHostImpl_;
 }
 #endif
 

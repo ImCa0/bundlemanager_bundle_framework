@@ -39,6 +39,7 @@ using OHOS::AAFwk::Want;
 namespace OHOS {
 namespace {
 const uint32_t SDK_VERSION = 10;
+const uint32_t COMPATIBLE_VERSION = 11;
 const std::string BMS_EXTENSION_PATH = "/system/etc/app/bms-extensions.json";
 const std::string BMS_DATA_PATH = "data/data";
 const std::string BUNDLE_EXT_NAME = "bundleExtName";
@@ -46,7 +47,7 @@ const nlohmann::json EXTENSIONS_JSON_1 = R"(
 {
     "bms-extensions": {
         "bundle-mgr": {
-            "extension-name": "HMOSBundleMgrExt",
+            "extension-name": "BundleMgrExt",
             "libpath":"system/lib/libappexecfwk_test.z.so",
             "lib64path":"system/lib64/libappexecfwk_test.z.so"
         }
@@ -57,7 +58,7 @@ const nlohmann::json EXTENSIONS_JSON_3 = R"(
 {
     "no_extensions": {
         "bundle-mgr": {
-            "extension-name": "HMOSBundleMgrExt",
+            "extension-name": "BundleMgrExt",
             "libpath":"system/lib/libappexecfwk_test.z.so",
             "lib64path":"system/lib64/libappexecfwk_test.z.so"
         }
@@ -147,13 +148,17 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0001, Function | SmallTest
 {
     BmsExtensionDataMgr bmsExtensionDataMgr;
     BundleInfo bundleInfo;
-    bundleInfo.compatibleVersion = 40000 * 1000 + 100;
+    bundleInfo.compatibleVersion = COMPATIBLE_VERSION;
     bool res = bmsExtensionDataMgr.CheckApiInfo(bundleInfo, SDK_VERSION);
+#ifdef USE_EXTENSION_DATA
+    EXPECT_EQ(res, true);
+#else
     EXPECT_EQ(res, false);
+#endif
 }
 
 /**
- * @tc.number: BmsExtensionDataMgr_0001
+ * @tc.number: BmsExtensionDataMgr_0002
  * @tc.name: CheckApiInfo
  * @tc.desc: CheckApiInfo
  */
@@ -169,20 +174,6 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0002, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsExtensionDataMgr_0003
- * @tc.name: CheckApiInfo
- * @tc.desc: CheckApiInfo
- */
-HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0003, Function | SmallTest | Level0)
-{
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    BundleInfo bundleInfo;
-    bundleInfo.compatibleVersion = 40000 * 1000 + 10;
-    bool res = bmsExtensionDataMgr.CheckApiInfo(bundleInfo, SDK_VERSION);
-    EXPECT_EQ(res, true);
-}
-
-/**
  * @tc.number: BmsExtensionDataMgr_0004
  * @tc.name: QueryAbilityInfosWithFlag
  * @tc.desc: QueryAbilityInfosWithFlag
@@ -195,7 +186,7 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0004, Function | SmallTest
     std::vector<AbilityInfo> abilityInfos;
     ErrCode res = bmsExtensionDataMgr.QueryAbilityInfos(want, userId, abilityInfos);
     #ifdef USE_EXTENSION_DATA
-    EXPECT_EQ(res, BMS_BROKER_ERR_UNINSTALL_FAILED);
+    EXPECT_NE(res, ERR_OK);
     #else
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED);
     #endif
@@ -215,7 +206,7 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0005, Function | SmallTest
     std::vector<AbilityInfo> abilityInfos;
     ErrCode res = bmsExtensionDataMgr.QueryAbilityInfosWithFlag(want, flags, userId, abilityInfos);
     #ifdef USE_EXTENSION_DATA
-    EXPECT_EQ(res, BMS_BROKER_ERR_UNINSTALL_FAILED);
+    EXPECT_NE(res, ERR_OK);
     #else
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED);
     #endif
@@ -234,7 +225,7 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0006, Function | SmallTest
     std::vector<BundleInfo> bundleInfos;
     ErrCode res = bmsExtensionDataMgr.GetBundleInfos(flags, bundleInfos, userId);
     #ifdef USE_EXTENSION_DATA
-    EXPECT_EQ(res, BMS_BROKER_ERR_UNINSTALL_FAILED);
+    EXPECT_NE(res, ERR_OK);
     #else
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED);
     #endif
@@ -254,7 +245,7 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0007, Function | SmallTest
     BundleInfo bundleInfo;
     ErrCode res = bmsExtensionDataMgr.GetBundleInfo(bundleName, flags, userId, bundleInfo);
     #ifdef USE_EXTENSION_DATA
-    EXPECT_EQ(res, BMS_BROKER_ERR_INSTALL_FAILED);
+    EXPECT_NE(res, ERR_OK);
     #else
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED);
     #endif
@@ -288,7 +279,7 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0009, Function | SmallTest
     BmsExtensionDataMgr bmsExtensionDataMgr;
     ErrCode res = bmsExtensionDataMgr.Uninstall("");
     #ifdef USE_EXTENSION_DATA
-    EXPECT_EQ(res, BMS_BROKER_ERR_INSTALL_FAILED);
+    EXPECT_NE(res, ERR_OK);
     #else
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED);
     #endif
