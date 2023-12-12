@@ -96,6 +96,8 @@ public:
 
     static bool VerifySystemApp(int32_t beginApiVersion = Constants::INVALID_API_VERSION);
 
+    static bool IsSystemApp();
+
     static int32_t GetHapApiVersion();
 
     static bool IsNativeTokenType();
@@ -113,6 +115,8 @@ public:
     static bool VerifyRecoverPermission();
 
     static void AddPermissionUsedRecord(const std::string &permission, int32_t successCount, int32_t failCount);
+
+    static bool IsBundleSelfCalling(const std::string &bundleName);
 
 private:
     static std::vector<Security::AccessToken::PermissionDef> GetPermissionDefList(
