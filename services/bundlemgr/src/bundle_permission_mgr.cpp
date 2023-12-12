@@ -835,9 +835,6 @@ bool BundlePermissionMgr::VerifyCallingUid()
 
 bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
 {
-    if (VerifyCallingUid()) {
-        return true;
-    }
     std::string callingBundleName;
     auto uid = IPCSkeleton::GetCallingUid();
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
@@ -847,8 +844,7 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
     }
     auto ret = dataMgr->GetBundleNameForUid(uid, callingBundleName);
     if (!ret) {
-        APP_LOGE("getBundleName failed, uid : %{public}d", uid);
-        return false;
+        return BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
     std::string bundleName = want.GetElement().GetBundleName();
     return bundleName == callingBundleName || callingBundleName == SCENEBOARD_BUNDLE_NAME;
@@ -986,6 +982,63 @@ bool BundlePermissionMgr::InnerFilterRequestPermissions(
         }
     }
     return true;
+}
+
+bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGD("start, callingUid: %{public}d", callingUid);
+    std::string callingBundleName;
+    if (dataMgr->GetNameForUid(callingUid, callingBundleName) != ERR_OK) {
+        return false;
+    }
+    APP_LOGD("bundleName :%{public}s, callingBundleName : %{public}s",
+        bundleName.c_str(), callingBundleName.c_str());
+    if (bundleName != callingBundleName) {
+        APP_LOGW("failed, callingUid: %{public}d", callingUid);
+        return false;
+    }
+    APP_LOGD("end, verify success");
+    return false;
+}
+
+bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGD("start, callingUid: %{public}d", callingUid);
+    std::string callingBundleName;
+    if (dataMgr->GetNameForUid(callingUid, callingBundleName) != ERR_OK) {
+        return false;
+    }
+    auto userId = callingUid / Constants::BASE_USER_RANGE;
+    ApplicationInfo applicationInfo;
+    auto res = dataMgr->GetApplicationInfoV9(callingBundleName,
+        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), userId, applicationInfo);
+    if (res != ERR_OK) {
+        APP_LOGE("getApplicationInfo failed, callingBundleName:%{public}s", callingBundleName.c_str());
+        return false;
+    }
+    auto systemApiVersion = GetSdkApiVersion();
+    auto appApiVersion = applicationInfo.apiTargetVersion;
+    // api version is the minimum value of {appApiVersion, systemApiVersion}
+    appApiVersion = systemApiVersion < appApiVersion ? systemApiVersion : appApiVersion;
+    APP_LOGD("appApiVersion: %{public}d", appApiVersion);
+
+    if (appApiVersion < beginApiVersion) {
+        APP_LOGI("previous app calling, verify success");
+        return true;
+    }
+    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
