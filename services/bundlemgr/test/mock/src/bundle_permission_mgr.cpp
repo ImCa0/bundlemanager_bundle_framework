@@ -216,8 +216,20 @@ bool BundlePermissionMgr::VerifySystemApp(int32_t beginApiVersion)
 {
     return false;
 }
+
+// for old api
+bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
+{
+    return false;
+}
 #else
 bool BundlePermissionMgr::VerifySystemApp(int32_t beginApiVersion)
+{
+    return true;
+}
+
+// for old api
+bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
 {
     return true;
 }
