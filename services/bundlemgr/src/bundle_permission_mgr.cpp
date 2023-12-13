@@ -987,5 +987,28 @@ bool BundlePermissionMgr::InnerFilterRequestPermissions(
     }
     return true;
 }
+
+bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGD("start, callingUid: %{public}d", callingUid);
+    std::string callingBundleName;
+    if (dataMgr->GetNameForUid(callingUid, callingBundleName) != ERR_OK) {
+        return false;
+    }
+    APP_LOGD("bundleName :%{public}s, callingBundleName : %{public}s",
+        bundleName.c_str(), callingBundleName.c_str());
+    if (bundleName != callingBundleName) {
+        APP_LOGW("failed, callingUid: %{public}d", callingUid);
+        return false;
+    }
+    APP_LOGD("end, verify success");
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
