@@ -1037,9 +1037,10 @@ bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
     APP_LOGD("appApiVersion: %{public}d", appApiVersion);
 
     if (appApiVersion < beginApiVersion) {
-        APP_LOGI("previous app calling, verify success");
+        APP_LOGD("previous app calling, verify success");
         return true;
     }
+    APP_LOGE("failed, not previous app calling");
     return false;
 }
 }  // namespace AppExecFwk
