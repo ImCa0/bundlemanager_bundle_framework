@@ -499,6 +499,10 @@ bool BundleMgrHostImpl::GetBundleGidsByUid(const std::string &bundleName, const 
 bool BundleMgrHostImpl::CheckIsSystemAppByUid(const int uid)
 {
     APP_LOGD("start CheckIsSystemAppByUid, uid : %{public}d", uid);
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return false;
+    }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
