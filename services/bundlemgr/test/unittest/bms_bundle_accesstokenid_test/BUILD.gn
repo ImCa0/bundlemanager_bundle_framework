@@ -75,6 +75,7 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:libprivacy_sdk",
     "access_token:libaccesstoken_sdk",
     "access_token:libnativetoken",
     "access_token:libtoken_setproc",
@@ -85,7 +86,6 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
-    "ipc:ipc_single",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
@@ -118,11 +118,6 @@ ohos_unittest("BmsBundleAccessTokenIdTest") {
       "syscap_codec:syscap_interface_shared",
     ]
     defines += [ "BUNDLE_FRAMEWORK_FREE_INSTALL" ]
-  }
-  if (ecologic_rule_mgr_enabled) {
-    external_deps += [ "ecological_rule_manager:erms_client" ]
-    defines += [ "SUPPORT_ERMS" ]
-    include_dirs += [ "${ecological_rule_mgr_path}" ]
   }
   if (global_resmgr_enable) {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]

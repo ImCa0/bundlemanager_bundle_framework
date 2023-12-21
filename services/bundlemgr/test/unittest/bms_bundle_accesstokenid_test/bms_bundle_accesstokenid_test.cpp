@@ -13,15 +13,10 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
-#include <cstdlib>
-#include <iostream>
-#include <mutex>
-#include <map>
 #include <fstream>
+#include <gtest/gtest.h>
 #include <sstream>
 #include <string>
-#include <thread>
 
 #include "application_info.h"
 #include "accesstoken_kit.h"
@@ -33,7 +28,6 @@
 #include "inner_bundle_info.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
-#include "ipc_skeleton.h"
 #include "mock_status_receiver.h"
 #include "nativetoken_kit.h"
 #include "parameter.h"
@@ -242,7 +236,6 @@ void BmsBundleAccessTokenIdTest::SetNativeToken(bool flag)
         infoInstance.processName = "SetUpTestCase";
         tokenId = GetAccessTokenId(&infoInstance);
         SetSelfTokenID(tokenId);
-        AccessTokenKit::ReloadNativeTokenInfo();
     } else {
         uint64_t tokenId;
         NativeTokenInfoParams infoInstance = {
@@ -258,7 +251,6 @@ void BmsBundleAccessTokenIdTest::SetNativeToken(bool flag)
         infoInstance.processName = "SetUpTestCase";
         tokenId = GetAccessTokenId(&infoInstance);
         SetSelfTokenID(tokenId);
-        AccessTokenKit::ReloadNativeTokenInfo();
     }
 }
 
