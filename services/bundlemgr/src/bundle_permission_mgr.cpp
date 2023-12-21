@@ -433,23 +433,19 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(
             return false;
         }
     }
-    if (innerBundleInfo.IsPreInstallApp()) {
+    DefaultPermission permission;
+    if (GetDefaultPermission(bundleName, permission)) {
+#ifdef USE_PRE_BUNDLE_PROFILE
+        if (!MatchSignature(permission, innerBundleInfo.GetCertificateFingerprint()) &&
+            !MatchSignature(permission, innerBundleInfo.GetAppId()) &&
+            !MatchSignature(permission, innerBundleInfo.GetAppIdentifier()) &&
+            !MatchSignature(permission, innerBundleInfo.GetOldAppIds())) {
+            APP_LOGW("bundleName: %{public}s appSignature is not same", bundleName.c_str());
+            return true;
+        }
+#endif
         for (const auto &perm: userGrantPermList) {
             bool userCancellable = false;
-            DefaultPermission permission;
-            if (!GetDefaultPermission(bundleName, permission)) {
-                continue;
-            }
-
-#ifdef USE_PRE_BUNDLE_PROFILE
-            if (!MatchSignature(permission, innerBundleInfo.GetCertificateFingerprint()) &&
-                !MatchSignature(permission, innerBundleInfo.GetAppId()) &&
-                !MatchSignature(permission, innerBundleInfo.GetAppIdentifier()) &&
-                !MatchSignature(permission, innerBundleInfo.GetOldAppIds())) {
-                continue;
-            }
-#endif
-
             if (!CheckPermissionInDefaultPermissions(permission, perm, userCancellable)) {
                 continue;
             }
