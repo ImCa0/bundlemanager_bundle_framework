@@ -147,6 +147,7 @@ void from_json(const nlohmann::json &jsonObject, ElementName &elementName)
 void to_json(nlohmann::json &jsonObject, const DisposedRule &disposedRule)
 {
     std::string wantString = disposedRule.want->ToString();
+    APP_LOGE("xsz before toString, want is %{public}s", wantString.c_str());
     jsonObject = nlohmann::json {
         {WANT, wantString},
         {COMPONENT_TYPE, disposedRule.componentType},
@@ -163,6 +164,7 @@ void from_json(const nlohmann::json &jsonObject, DisposedRule &disposedRule)
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
     std::string wantString;
+    APP_LOGE("xsz before fromString, want is %{public}s", wantString.c_str());
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         WANT,
