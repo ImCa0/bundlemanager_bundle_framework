@@ -19,6 +19,7 @@
 #include <string>
 
 #include "application_info.h"
+#include "accesstoken_kit.h"
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
@@ -28,10 +29,12 @@
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "mock_status_receiver.h"
+#include "nativetoken_kit.h"
 #include "parameter.h"
 #include "permission_define.h"
 #include "remote_ability_info.h"
 #include "scope_guard.h"
+#include "token_setproc.h"
 
 using namespace testing::ext;
 using namespace std::chrono_literals;
@@ -77,6 +80,7 @@ public:
     ~BmsBundleAccessTokenIdTest();
     static void SetUpTestCase();
     static void TearDownTestCase();
+    static sptr<BundleMgrProxy> GetBundleMgrProxy();
     void SetUp();
     void TearDown();
     ErrCode InstallBundle(const std::string &bundlePath) const;
@@ -85,6 +89,7 @@ public:
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
     void StartInstalldService() const;
     void StartBundleService();
+    void SetNativeToken(bool flag);
 
 private:
     static std::shared_ptr<InstalldService> installdService_;
@@ -205,6 +210,67 @@ void BmsBundleAccessTokenIdTest::StartBundleService()
         bundleMgrService_->GetDataMgr()->AddUserId(USERID);
         std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
     }
+}
+
+void BmsBundleAccessTokenIdTest::SetNativeToken(bool flag)
+{
+    if (flag) {
+        uint64_t tokenId;
+        const char* perms[] = {
+            "ohos.permission.GET_BUNDLE_INFO_PRIVILEGED",
+            "ohos.permission.GET_INSTALLED_BUNDLE_LIST",
+            "ohos.permission.LISTEN_BUNDLE_CHANGE",
+            "ohos.permission.REMOVE_CACHE_FILES"
+        };
+
+        NativeTokenInfoParams infoInstance = {
+            .dcapsNum = 0,
+            .permsNum = static_cast<int32_t>(sizeof(perms)/sizeof(perms[0])),
+            .aclsNum = 0,
+            .dcaps = nullptr,
+            .perms = perms,
+            .acls = nullptr,
+            .aplStr = "system_core",
+        };
+
+        infoInstance.processName = "SetUpTestCase";
+        tokenId = GetAccessTokenId(&infoInstance);
+        SetSelfTokenID(tokenId);
+    } else {
+        uint64_t tokenId;
+        NativeTokenInfoParams infoInstance = {
+            .dcapsNum = 0,
+            .permsNum = 0,
+            .aclsNum = 0,
+            .dcaps = nullptr,
+            .perms = nullptr,
+            .acls = nullptr,
+            .aplStr = "system_core",
+        };
+
+        infoInstance.processName = "SetUpTestCase";
+        tokenId = GetAccessTokenId(&infoInstance);
+        SetSelfTokenID(tokenId);
+    }
+}
+
+sptr<BundleMgrProxy> BmsBundleAccessTokenIdTest::GetBundleMgrProxy()
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (!systemAbilityManager) {
+        APP_LOGE("fail to get system ability mgr.");
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (!remoteObject) {
+        APP_LOGE("fail to get bundle manager proxy.");
+        return nullptr;
+    }
+
+    APP_LOGI("get bundle manager proxy success.");
+    return iface_cast<BundleMgrProxy>(remoteObject);
 }
 
 const std::shared_ptr<BundleDataMgr> BmsBundleAccessTokenIdTest::GetBundleDataMgr() const
@@ -997,5 +1063,45 @@ HWTEST_F(BmsBundleAccessTokenIdTest, BmsBundleInstallWithSoTest_0005, Function |
 
     ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME_WITH_LIBS);
     EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: SaPermissionTest_0001
+ * Function: GetBundleInfos
+ * @tc.name: test GetBundleInfos
+ * @tc.desc: 1. system running normally
+ *           2. permission with ohos.permission.GET_BUNDLE_INFO_PRIVILEGED
+ */
+HWTEST_F(BmsBundleAccessTokenIdTest, SaPermissionTest_0001, Function | SmallTest | Level0)
+{
+    std::cout << "==AllowPermission==========================================" << std::endl;
+    SetNativeToken(true);
+    std::cout << "Check native token" << std::endl;
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode ret = bundleMgrProxy->GetBundleInfos(flags, bundleInfos, USERID);
+    EXPECT_NE(ret, ERR_OK);
+    std::cout << "===========================================================" << std::endl;
+}
+
+/**
+ * @tc.number: SaPermissionTest_0002
+ * Function: GetBundleInfos
+ * @tc.name: test GetBundleInfos
+ * @tc.desc: 1. system running normally
+ *           2. permission not ohos.permission.GET_BUNDLE_INFO_PRIVILEGED
+ */
+HWTEST_F(BmsBundleAccessTokenIdTest, SaPermissionTest_0002, Function | SmallTest | Level0)
+{
+    std::cout << "==AllowPermission==========================================" << std::endl;
+    SetNativeToken(false);
+    std::cout << "Check native token" << std::endl;
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode ret = bundleMgrProxy->GetBundleInfos(flags, bundleInfos, USERID);
+    EXPECT_NE(ret, ERR_OK);
+    std::cout << "===========================================================" << std::endl;
 }
 } // OHOS
