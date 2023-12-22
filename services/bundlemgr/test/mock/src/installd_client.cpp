@@ -119,6 +119,17 @@ ErrCode InstalldClient::CleanBundleDataDir(const std::string &bundleDir)
     return CallService(&IInstalld::CleanBundleDataDir, bundleDir);
 }
 
+ErrCode InstalldClient::CleanBundleDataDirByName(
+    const std::string &bundleName, const int userid)
+{
+    if (bundleName.empty() || userid < 0) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return CallService(&IInstalld::CleanBundleDataDirByName, bundleName, userid);
+}
+
 ErrCode InstalldClient::GetBundleStats(
     const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats)
 {
@@ -334,12 +345,13 @@ ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, cons
 }
 
 ErrCode InstalldClient::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-    bool isEnterpriseBundle)
+    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
 {
     if (realHapPath.empty()) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::VerifyCodeSignatureForHap, realHapPath, appIdentifier, isEnterpriseBundle);
+    return CallService(&IInstalld::VerifyCodeSignatureForHap, realHapPath, appIdentifier, isEnterpriseBundle,
+        isCompileSdkOpenHarmony);
 }
 
 ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
@@ -362,6 +374,17 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 bool InstalldClient::StartInstalldService()
 {
     return GetInstalldProxy();
+}
+
+ErrCode InstalldClient::GetObsoleteBundleTempPath(
+    const std::vector<std::string> &dirs, std::vector<std::string> &tempPath)
+{
+    if (dirs.empty()) {
+        APP_LOGE("Params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return CallService(&IInstalld::GetObsoleteBundleTempPath, dirs, tempPath);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

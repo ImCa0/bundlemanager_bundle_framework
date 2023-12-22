@@ -334,7 +334,6 @@ bool BundleDataMgr::AddNewModuleInfo(
         oldInfo.UpdateNativeLibAttrs(newInfo.GetBaseApplicationInfo());
         oldInfo.UpdateArkNativeAttrs(newInfo.GetBaseApplicationInfo());
         oldInfo.SetAsanLogPath(newInfo.GetAsanLogPath());
-        oldInfo.SetAsanEnabled(newInfo.GetAsanEnabled());
         oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         oldInfo.AddModuleInfo(newInfo);
         oldInfo.UpdateAppDetailAbilityAttrs();
@@ -539,7 +538,6 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
         oldInfo.UpdateNativeLibAttrs(newInfo.GetBaseApplicationInfo());
         oldInfo.UpdateArkNativeAttrs(newInfo.GetBaseApplicationInfo());
         oldInfo.SetAsanLogPath(newInfo.GetAsanLogPath());
-        oldInfo.SetAsanEnabled(newInfo.GetAsanEnabled());
         oldInfo.SetAppCrowdtestDeadline(newInfo.GetAppCrowdtestDeadline());
         oldInfo.SetBundlePackInfo(newInfo.GetBundlePackInfo());
         // clear apply quick fix frequency
@@ -1227,6 +1225,10 @@ void BundleDataMgr::GetMatchAbilityInfosV9(const Want &want, int32_t flags,
         }
         bool isPrivateType = MatchPrivateType(
             want, abilityInfoPair.second.supportExtNames, abilityInfoPair.second.supportMimeTypes);
+        if (isPrivateType) {
+            EmplaceAbilityInfo(info, abilityinfo, flags, userId, abilityInfos);
+            continue;
+        }
         if (want.GetAction() == SHARE_ACTION) {
             if (!MatchShare(want, skillsPair->second)) {
                 continue;
@@ -1235,11 +1237,12 @@ void BundleDataMgr::GetMatchAbilityInfosV9(const Want &want, int32_t flags,
             continue;
         }
         for (const Skill &skill : skillsPair->second) {
-            if (isPrivateType || skill.Match(want)) {
+            if (skill.Match(want)) {
                 if (abilityinfo.name == Constants::APP_DETAIL_ABILITY) {
                     continue;
                 }
                 EmplaceAbilityInfo(info, abilityinfo, flags, userId, abilityInfos);
+                break;
             }
         }
     }
@@ -4607,7 +4610,7 @@ bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t 
         ImplicitQueryExtensionInfos(want, flags, userId, extensionInfos) && (extensionInfos.size() > 0);
     APP_LOGD("extensionRet: %{public}d, extensionInfos size: %{public}zu", extensionRet, extensionInfos.size());
     // step3 : handle preview, if preview exist, only return preview
-    if (withDefault) {
+    if (want.GetElement().GetBundleName().empty() && withDefault) {
         findDefaultApp = HandlePreview(want, flags, userId, abilityInfos, extensionInfos);
     }
     return abilityRet || extensionRet;
@@ -5607,7 +5610,8 @@ bool BundleDataMgr::GetGroupDir(const std::string &dataGroupId, std::string &dir
         userId = AccountHelper::GetCurrentActiveUserId();
     }
     std::string uuid;
-    if (BundlePermissionMgr::VerifyCallingUid()) {
+    if (BundlePermissionMgr::IsSystemApp() &&
+        BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         for (const auto &item : bundleInfos_) {
             const auto &dataGroupInfos = item.second.GetDataGroupInfos();
@@ -5938,7 +5942,8 @@ bool BundleDataMgr::GetOldAppIds(const std::string &bundleName, std::vector<std:
 bool BundleDataMgr::IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &oldInfo,
     const InnerBundleInfo &newInfo) const
 {
-    return !oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree() || newInfo.HasEntry();
+    return newInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK ||
+        !oldInfo.HasEntry() || oldInfo.GetEntryInstallationFree() || newInfo.HasEntry();
 }
 
 std::string BundleDataMgr::GetModuleNameByBundleAndAbility(

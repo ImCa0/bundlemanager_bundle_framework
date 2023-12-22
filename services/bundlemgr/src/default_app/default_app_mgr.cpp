@@ -141,11 +141,12 @@ ErrCode DefaultAppMgr::GetDefaultApplication(int32_t userId, const std::string& 
         APP_LOGW("VerifyUserIdAndType failed.");
         return errCode;
     }
-    if (!BundlePermissionMgr::VerifySystemApp()) {
+    if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_DEFAULT_APPLICATION)) {
+    if (!BundlePermissionMgr::IsSelfCalling() &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_DEFAULT_APPLICATION)) {
         APP_LOGW("verify permission ohos.permission.GET_DEFAULT_APPLICATION failed.");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
@@ -171,11 +172,12 @@ ErrCode DefaultAppMgr::SetDefaultApplication(int32_t userId, const std::string& 
         APP_LOGW("VerifyUserIdAndType failed.");
         return errCode;
     }
-    if (!BundlePermissionMgr::VerifySystemApp()) {
+    if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
+    if (!BundlePermissionMgr::IsSelfCalling() &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
         APP_LOGW("verify permission ohos.permission.SET_DEFAULT_APPLICATION failed.");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
@@ -217,11 +219,12 @@ ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string
         APP_LOGW("VerifyUserIdAndType failed.");
         return errCode;
     }
-    if (!BundlePermissionMgr::VerifySystemApp()) {
+    if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
+    if (!BundlePermissionMgr::IsSelfCalling() &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
         APP_LOGW("verify permission ohos.permission.SET_DEFAULT_APPLICATION failed.");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
@@ -304,19 +307,8 @@ bool DefaultAppMgr::IsBrowserWant(const Want& want) const
         APP_LOGD("Action does not match, not browser want");
         return false;
     }
-    bool matchEntity = false;
-    for (const auto& entity : want.GetEntities()) {
-        if (entity == ENTITY_BROWSER) {
-            matchEntity = true;
-            break;
-        }
-    }
-    if (!matchEntity) {
-        APP_LOGD("Entity does not match, not browser want");
-        return false;
-    }
     std::string uri = want.GetUriString();
-    bool matchUri = uri.rfind(HTTP_SCHEME, 0) == 0 || uri.rfind(HTTPS_SCHEME, 0);
+    bool matchUri = uri.rfind(HTTP_SCHEME, 0) == 0 || uri.rfind(HTTPS_SCHEME, 0) == 0;
     if (!matchUri) {
         APP_LOGD("Uri does not match, not browser want");
         return false;
@@ -365,6 +357,14 @@ bool DefaultAppMgr::GetDefaultApplication(const Want& want, const int32_t userId
         APP_LOGE("GetDefaultApplication failed");
         return false;
     }
+
+    std::string bundleName = want.GetElement().GetBundleName();
+    if (!bundleName.empty() && bundleName != bundleInfo.name) {
+        APP_LOGD("request bundleName : %{public}s, default bundleName : %{public}s",
+            bundleName.c_str(), bundleInfo.name.c_str());
+        return false;
+    }
+
     if (bundleInfo.abilityInfos.size() == 1) {
         abilityInfos = bundleInfo.abilityInfos;
         APP_LOGD("find default ability");

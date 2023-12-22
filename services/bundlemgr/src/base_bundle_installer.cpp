@@ -659,6 +659,17 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("InnerProcessBundleInstall with bundleName %{public}s, userId is %{public}d", bundleName_.c_str(),
         userId_);
+    // try to get the bundle info to decide use install or update. Always keep other exceptions below this line.
+    if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+    APP_LOGI("flag:%{public}d, userId:%{public}d, isAppExist:%{public}d",
+        installParam.installFlag, userId_, isAppExist_);
+
+    ErrCode result = ERR_OK;
+    result = CheckAppService(newInfos.begin()->second, oldInfo, isAppExist_);
+    CHECK_RESULT(result, "Check appService failed %{public}d");
+
     if (installParam.needSavePreInstallInfo) {
         PreInstallBundleInfo preInstallBundleInfo;
         preInstallBundleInfo.SetBundleName(bundleName_);
@@ -670,23 +681,12 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             preInstallBundleInfo.AddBundlePath(item.first);
         }
 #ifdef USE_PRE_BUNDLE_PROFILE
-    preInstallBundleInfo.SetRemovable(installParam.removable);
+        preInstallBundleInfo.SetRemovable(installParam.removable);
 #else
-    preInstallBundleInfo.SetRemovable(newInfos.begin()->second.IsRemovable());
+        preInstallBundleInfo.SetRemovable(newInfos.begin()->second.IsRemovable());
 #endif
         dataMgr_->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo);
     }
-
-    // try to get the bundle info to decide use install or update. Always keep other exceptions below this line.
-    if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
-        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
-    }
-    APP_LOGI("flag:%{public}d, userId:%{public}d, isAppExist:%{public}d",
-        installParam.installFlag, userId_, isAppExist_);
-
-    ErrCode result = ERR_OK;
-    result = CheckAppService(newInfos.begin()->second, oldInfo, isAppExist_);
-    CHECK_RESULT(result, "Check appService failed %{public}d");
 
     result = CheckSingleton(newInfos.begin()->second, userId_);
     CHECK_RESULT(result, "Check singleton failed %{public}d");
@@ -2647,6 +2647,12 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
 
     ExtractResourceFiles(info, modulePath);
 
+    result = ExtractResFileDir(modulePath);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to ExtractResFileDir, error is %{public}d", result);
+        return result;
+    }
+
     if (info.IsPreInstallApp()) {
         info.SetModuleHapPath(modulePath_);
     } else {
@@ -2674,6 +2680,23 @@ void BaseBundleInstaller::ExtractResourceFiles(const InnerBundleInfo &info, cons
     extractParam.extractFileType = ExtractFileType::RESOURCE;
     ErrCode ret = InstalldClient::GetInstance()->ExtractFiles(extractParam);
     APP_LOGD("ExtractResourceFiles ret : %{public}d", ret);
+}
+
+ErrCode BaseBundleInstaller::ExtractResFileDir(const std::string &modulePath) const
+{
+    APP_LOGD("ExtractResFileDir begin");
+    ExtractParam extractParam;
+    extractParam.srcPath = modulePath_;
+    extractParam.targetPath = modulePath + Constants::PATH_SEPARATOR + Constants::RES_FILE_PATH;
+    APP_LOGD("ExtractResFileDir targetPath: %{public}s", extractParam.targetPath.c_str());
+    extractParam.extractFileType = ExtractFileType::RES_FILE;
+    ErrCode ret = InstalldClient::GetInstance()->ExtractFiles(extractParam);
+    if (ret != ERR_OK) {
+        APP_LOGE("ExtractResFileDir ExtractFiles failed, error is %{public}d", ret);
+        return ret;
+    }
+    APP_LOGD("ExtractResFileDir end");
+    return ret;
 }
 
 ErrCode BaseBundleInstaller::ExtractArkNativeFile(InnerBundleInfo &info, const std::string &modulePath)
@@ -3217,6 +3240,11 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibilityForApplication(const Inner
     }
 
     if (versionCode_ > oldInfo.GetVersionCode()) {
+        if (oldInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK) {
+            APP_LOGE("Not alloweded instal appService hap(%{public}s) due to the hsp does not exist.",
+                oldInfo.GetBundleName().c_str());
+            return ERR_APP_SERVICE_FWK_INSTALL_TYPE_FAILED;
+        }
         APP_LOGD("need to uninstall lower version feature hap");
         isFeatureNeedUninstall_ = true;
     }
@@ -3537,15 +3565,8 @@ ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_PRIORITY_NOT_SAME;
     }
 #endif
-    if (oldInfo.GetAsanEnabled() != newInfo.GetAsanEnabled()) {
-        APP_LOGE("asanEnabled is not same");
-        return ERR_APPEXECFWK_INSTALL_ASAN_ENABLED_NOT_SAME;
-    }
     if (oldInfo.GetApplicationBundleType() != newInfo.GetApplicationBundleType()) {
         return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
-    }
-    if (oldInfo.GetGwpAsanEnabled() != newInfo.GetGwpAsanEnabled()) {
-        return ERR_APPEXECFWK_INSTALL_GWP_ASAN_ENABLED_NOT_SAME;
     }
 
     ErrCode ret = CheckDebugType(oldInfo, newInfo);
@@ -4068,10 +4089,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForNativeFiles(const std::string
     bool isPreInstalledBundle) const
 {
     APP_LOGD("begin to verify code signature for native files");
-    if (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY) {
-        APP_LOGD("code signature is not supported");
-        return ERR_OK;
-    }
+    bool isCompileSdkOpenHarmony = (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY);
     CodeSignatureParam codeSignatureParam;
     codeSignatureParam.modulePath = modulePath_;
     codeSignatureParam.cpuAbi = cpuAbi;
@@ -4080,6 +4098,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForNativeFiles(const std::string
     codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle_;
     codeSignatureParam.appIdentifier = appIdentifier_;
     codeSignatureParam.isPreInstalledBundle = isPreInstalledBundle;
+    codeSignatureParam.isCompileSdkOpenHarmony = isCompileSdkOpenHarmony;
     return InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam);
 }
 
@@ -4092,11 +4111,9 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForHap(const std::unordered_map<
         return ERR_OK;
     }
     const std::string compileSdkType = (iter->second).GetBaseApplicationInfo().compileSdkType;
-    if (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY) {
-        APP_LOGD("code signature is not supported");
-        return ERR_OK;
-    }
-    return InstalldClient::GetInstance()->VerifyCodeSignatureForHap(realHapPath, appIdentifier_, isEnterpriseBundle_);
+    bool isCompileSdkOpenHarmony = (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY);
+    return InstalldClient::GetInstance()->VerifyCodeSignatureForHap(realHapPath, appIdentifier_,
+        isEnterpriseBundle_, isCompileSdkOpenHarmony);
 }
 
 ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std::string &cpuAbi,

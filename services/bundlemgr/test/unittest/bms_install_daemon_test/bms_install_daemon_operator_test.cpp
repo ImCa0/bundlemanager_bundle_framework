@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -42,8 +42,12 @@ const std::string TEST_CPU_ABI = "arm64";
 const std::string TEST_CPU_ARM = "arm";
 const std::string TEST_PATH = "/test/test/";
 const std::string TEST_LIB_SO = "libs/arm64/test.so";
+const std::string TEST_LIB_SO_X = "libs/arm64/test.so.9";
+const std::string TEST_LIB_SO_XX = "libs/arm64/test.so.11";
+const std::string TEST_LIB_SO_ERROR = "libs/arm64/test.so.a";
 const std::string TEST_LIB_AN = "an/arm64/test.an";
 const std::string TEST_LIB_AP = "ap/test.ap";
+const std::string TEST_RES_FILE = "resources/resfile/test.txt";
 const std::string TEST_FILE_PATH = "/system/etc";
 const std::string TEST_ERROR_PATH = "/system/abc";
 const std::string TEST_ZIP_PATH = "/system/etc/graphic/bootpic.zip";
@@ -467,6 +471,12 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2600, Function | Sma
     extractParam.extractFileType = ExtractFileType::SO;
     ret = InstalldOperator::IsNativeFile(TEST_LIB_SO, extractParam);
     EXPECT_TRUE(ret);
+    ret = InstalldOperator::IsNativeFile(TEST_LIB_SO_X, extractParam);
+    EXPECT_TRUE(ret);
+    ret = InstalldOperator::IsNativeFile(TEST_LIB_SO_XX, extractParam);
+    EXPECT_TRUE(ret);
+    ret = InstalldOperator::IsNativeFile(TEST_LIB_SO_ERROR, extractParam);
+    EXPECT_FALSE(ret);
 
     extractParam.extractFileType = ExtractFileType::PATCH;
     ret = InstalldOperator::IsNativeFile(TEST_LIB_SO, extractParam);
@@ -486,6 +496,10 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2600, Function | Sma
 
     extractParam.extractFileType = ExtractFileType::AP;
     ret = InstalldOperator::IsNativeFile(TEST_LIB_AP, extractParam);
+    EXPECT_TRUE(ret);
+
+    extractParam.extractFileType = ExtractFileType::RES_FILE;
+    ret = InstalldOperator::IsNativeFile(TEST_RES_FILE, extractParam);
     EXPECT_TRUE(ret);
 }
 
@@ -1212,5 +1226,19 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7500, Function | Sma
     originalDir = "data/test";
     res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
     EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7600
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling TraverseObsoleteTempDirectory of InstalldOperator
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7600, Function | SmallTest | Level1)
+{
+    std::vector<std::string> cacheDirs;
+    InstalldOperator::TraverseObsoleteTempDirectory("", cacheDirs);
+    EXPECT_EQ(cacheDirs.size(), 0);
+    InstalldOperator::TraverseObsoleteTempDirectory(OVER_MAX_PATH_SIZE, cacheDirs);
+    EXPECT_EQ(cacheDirs.size(), 0);
 }
 } // OHOS

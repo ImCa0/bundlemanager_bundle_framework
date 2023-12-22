@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -60,10 +60,15 @@ const std::vector<std::string> BUNDLE_DATA_DIR = {
     "/haps"
 };
 const std::string CLOUD_FILE_PATH = "/data/service/el2/%/hmdfs/cloud/data/";
-const std::string BUNDLE_BACKUP_HOME_PATH  = "/data/service/el2/%/backup/bundles/";
+const std::string BUNDLE_BACKUP_HOME_PATH_EL2 = "/data/service/el2/%/backup/bundles/";
 const std::string DISTRIBUTED_FILE = "/data/service/el2/%/hmdfs/account/data/";
 const std::string SHARE_FILE_PATH = "/data/service/el2/%/share/";
+const std::string BUNDLE_BACKUP_HOME_PATH_EL1 = "/data/service/el1/%/backup/bundles/";
 const std::string DISTRIBUTED_FILE_NON_ACCOUNT = "/data/service/el2/%/hmdfs/non_account/data/";
+enum class DirType {
+    DIR_EL1,
+    DIR_EL2,
+};
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
 #endif
@@ -177,11 +182,30 @@ ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std:
     return ERR_OK;
 }
 
-static void CreateBackupExtHomeDir(const std::string &bundleName, const int32_t userid, const int32_t uid,
-    std::string &bundleBackupDir)
+static void GetBackupExtDirByType(std::string &bundleBackupDir, const std::string &bundleName, const DirType dirType)
 {
+    switch (dirType) {
+        case DirType::DIR_EL1:
+            bundleBackupDir = BUNDLE_BACKUP_HOME_PATH_EL1 + bundleName;
+            break;
+        case DirType::DIR_EL2:
+            bundleBackupDir = BUNDLE_BACKUP_HOME_PATH_EL2 + bundleName;
+            break;
+        default:
+            break;
+    }
+}
+
+static void CreateBackupExtHomeDir(const std::string &bundleName, const int32_t userid, const int32_t uid,
+    std::string &bundleBackupDir, const DirType dirType)
+{
+    GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
+    APP_LOGD("CreateBackupExtHomeDir begin, type %{public}d, path %{public}s.", dirType, bundleBackupDir.c_str());
+    if (bundleBackupDir.empty()) {
+        APP_LOGW("CreateBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
+        return;
+    }
     // Setup BackupExtensionAbility's home directory in a harmless way
-    bundleBackupDir = BUNDLE_BACKUP_HOME_PATH + bundleName;
     bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
     if (!InstalldOperator::MkOwnerDir(bundleBackupDir, S_IRWXU | S_IRWXG | S_ISGID, uid, Constants::BACKU_HOME_GID)) {
         static std::once_flag logOnce;
@@ -293,11 +317,20 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     }
 
     std::string bundleBackupDir;
-    CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, bundleBackupDir);
+    CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, bundleBackupDir,
+        DirType::DIR_EL2);
     ErrCode ret = SetDirApl(bundleBackupDir, createDirParam.bundleName, createDirParam.apl,
         createDirParam.isPreInstallApp, createDirParam.debug);
     if (ret != ERR_OK) {
-        APP_LOGE("CreateBackupExtHomeDir SetDirApl failed, errno is %{public}d", ret);
+        APP_LOGE("CreateBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
+    }
+ 
+    CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, bundleBackupDir,
+        DirType::DIR_EL1);
+    ret = SetDirApl(bundleBackupDir, createDirParam.bundleName, createDirParam.apl,
+        createDirParam.isPreInstallApp, createDirParam.debug);
+    if (ret != ERR_OK) {
+        APP_LOGE("CreateBackupExtHomeDir DIR_EL1 SetDirApl failed, errno is %{public}d", ret);
     }
 
     CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
@@ -305,15 +338,36 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     return ERR_OK;
 }
 
-static ErrCode RemoveBackupExtHomeDir(const std::string &bundleName, const int userid)
+static ErrCode RemoveBackupExtHomeDir(const std::string &bundleName, const int userid, DirType dirType)
 {
-    std::string bundleBackupDir = BUNDLE_BACKUP_HOME_PATH + bundleName;
+    std::string bundleBackupDir;
+    GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
+    APP_LOGD("RemoveBackupExtHomeDir begin, type %{public}d, path %{public}s.", dirType, bundleBackupDir.c_str());
+    if (bundleBackupDir.empty()) {
+        APP_LOGW("RemoveBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
     bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
     if (!InstalldOperator::DeleteDir(bundleBackupDir)) {
         APP_LOGE("remove dir %{public}s failed, errno is %{public}d", bundleBackupDir.c_str(), errno);
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     return ERR_OK;
+}
+
+static void CleanBackupExtHomeDir(const std::string &bundleName, const int userid, DirType dirType)
+{
+    std::string bundleBackupDir;
+    GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
+    APP_LOGD("CleanBackupExtHomeDir begin, type %{public}d, path %{public}s.", dirType, bundleBackupDir.c_str());
+    if (bundleBackupDir.empty()) {
+        APP_LOGW("CleanBackupExtHomeDir backup dir empty, type %{public}d.", dirType);
+        return;
+    }
+    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(bundleBackupDir)) {
+        APP_LOGW("clean dir %{public}s failed, errno is %{public}d", bundleBackupDir.c_str(), errno);
+    }
 }
 
 static ErrCode RemoveDistributedDir(const std::string &bundleName, const int userid)
@@ -333,6 +387,20 @@ static ErrCode RemoveDistributedDir(const std::string &bundleName, const int use
     return ERR_OK;
 }
 
+static void CleanDistributedDir(const std::string &bundleName, const int userid)
+{
+    std::string distributedFile = DISTRIBUTED_FILE + bundleName;
+    distributedFile = distributedFile.replace(distributedFile.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(distributedFile)) {
+        APP_LOGW("clean dir %{public}s failed, errno is %{public}d", distributedFile.c_str(), errno);
+    }
+    std::string fileNonAccount = DISTRIBUTED_FILE_NON_ACCOUNT + bundleName;
+    fileNonAccount = fileNonAccount.replace(fileNonAccount.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(fileNonAccount)) {
+        APP_LOGW("clean dir %{public}s failed, errno is %{public}d", fileNonAccount.c_str(), errno);
+    }
+}
+
 static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
 {
     std::string shareFileDir = SHARE_FILE_PATH + bundleName;
@@ -344,6 +412,15 @@ static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
     return ERR_OK;
 }
 
+static void CleanShareDir(const std::string &bundleName, const int userid)
+{
+    std::string shareFileDir = SHARE_FILE_PATH + bundleName;
+    shareFileDir = shareFileDir.replace(shareFileDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(shareFileDir)) {
+        APP_LOGW("clean dir %{public}s failed", shareFileDir.c_str());
+    }
+}
+
 static ErrCode RemoveCloudDir(const std::string &bundleName, const int userid)
 {
     std::string cloudFileDir = CLOUD_FILE_PATH + bundleName;
@@ -353,6 +430,39 @@ static ErrCode RemoveCloudDir(const std::string &bundleName, const int userid)
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     return ERR_OK;
+}
+
+static void CleanCloudDir(const std::string &bundleName, const int userid)
+{
+    std::string cloudFileDir = CLOUD_FILE_PATH + bundleName;
+    cloudFileDir = cloudFileDir.replace(cloudFileDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(cloudFileDir)) {
+        APP_LOGW("clean dir %{public}s failed", cloudFileDir.c_str());
+    }
+}
+
+static void CleanBundleDataForEl2(const std::string &bundleName, const int userid)
+{
+    std::string dataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
+        Constants::PATH_SEPARATOR + std::to_string(userid);
+    std::string databaseDir = dataDir + Constants::DATABASE + bundleName;
+    if (!InstalldOperator::DeleteFiles(databaseDir)) {
+        APP_LOGW("clean dir %{public}s failed", databaseDir.c_str());
+    }
+    std::string logDir = dataDir + Constants::LOG + bundleName;
+    if (!InstalldOperator::DeleteFiles(logDir)) {
+        APP_LOGW("clean dir %{public}s failed", logDir.c_str());
+    }
+    std::string bundleDataDir = dataDir + Constants::BASE + bundleName;
+    for (const auto &dir : BUNDLE_DATA_DIR) {
+        std::string subDir = bundleDataDir + dir;
+        if (!InstalldOperator::DeleteFiles(subDir)) {
+            APP_LOGW("clean dir %{public}s failed", subDir.c_str());
+        }
+    }
+    if (!InstalldOperator::DeleteFilesExceptDirs(bundleDataDir, BUNDLE_DATA_DIR)) {
+        APP_LOGW("clean dir %{public}s failed", bundleDataDir.c_str());
+    }
 }
 
 ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userid)
@@ -393,7 +503,8 @@ ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, con
         APP_LOGE("failed to remove cloud dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
-    if (RemoveBackupExtHomeDir(bundleName, userid) != ERR_OK) {
+    if (RemoveBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2) != ERR_OK ||
+        RemoveBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1) != ERR_OK) {
         APP_LOGE("failed to remove backup ext home dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
@@ -459,6 +570,39 @@ ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
         APP_LOGE("CleanBundleDataDir delete files failed");
         return ERR_APPEXECFWK_INSTALLD_CLEAN_DIR_FAILED;
     }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+{
+    APP_LOGD("InstalldHostImpl::CleanBundleDataDirByName bundleName:%{public}s", bundleName.c_str());
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (bundleName.empty() || userid < 0) {
+        APP_LOGE("Calling the function CleanBundleDataDirByName with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    for (const auto &el : Constants::BUNDLE_EL) {
+        if (el == Constants::BUNDLE_EL[1]) {
+            CleanBundleDataForEl2(bundleName, userid);
+            continue;
+        }
+        std::string bundleDataDir = GetBundleDataDir(el, userid) + Constants::BASE + bundleName;
+        if (!InstalldOperator::DeleteFiles(bundleDataDir)) {
+            APP_LOGW("clean dir %{public}s failed", bundleDataDir.c_str());
+        }
+        std::string databaseDir = GetBundleDataDir(el, userid) + Constants::DATABASE + bundleName;
+        if (!InstalldOperator::DeleteFiles(databaseDir)) {
+            APP_LOGW("clean dir %{public}s failed", databaseDir.c_str());
+        }
+    }
+    CleanShareDir(bundleName, userid);
+    CleanCloudDir(bundleName, userid);
+    CleanBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2);
+    CleanBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1);
+    CleanDistributedDir(bundleName, userid);
     return ERR_OK;
 }
 
@@ -578,6 +722,32 @@ ErrCode InstalldHostImpl::GetBundleCachePath(const std::string &dir, std::vector
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     InstalldOperator::TraverseCacheDirectory(dir, cachePath);
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::GetObsoleteBundleTempPath(
+    const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
+{
+    APP_LOGD("Called.");
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("Installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+
+    if (dirs.empty()) {
+        APP_LOGE("Input param is invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    for (const auto &dir : dirs) {
+        if (dir.empty()) {
+            APP_LOGE("Input param is invalid");
+            return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+        }
+        std::vector<std::string> temp;
+        InstalldOperator::TraverseObsoleteTempDirectory(dir, temp);
+        std::copy(temp.begin(), temp.end(), std::back_inserter(tempPaths));
+    }
     return ERR_OK;
 }
 
@@ -908,7 +1078,7 @@ ErrCode InstalldHostImpl::ExtractEncryptedSoFiles(const std::string &hapPath, co
 }
 
 ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-    bool isEnterpriseBundle)
+    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
 {
     APP_LOGD("start to enable code signature for hap or hsp");
 #if defined(CODE_SIGNATURE_ENABLE)
@@ -923,6 +1093,10 @@ ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const std::string &realHapPa
 
     Security::CodeSign::EntryMap entryMap;
     ErrCode ret = ERR_OK;
+    if (isCompileSdkOpenHarmony && !Security::CodeSign::CodeSignUtils::isSupportOHCodeSign()) {
+        APP_LOGD("code signature is not supported");
+        return ret;
+    }
     if (codeSignHelper_ == nullptr || codeSignHelper_->IsHapChecked()) {
         codeSignHelper_ = std::make_shared<CodeSignHelper>();
     }
