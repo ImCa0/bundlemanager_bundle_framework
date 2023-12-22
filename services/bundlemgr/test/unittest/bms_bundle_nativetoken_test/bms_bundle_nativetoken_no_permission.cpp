@@ -32,6 +32,8 @@
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "mock_native_token.h"
+#include "nativetoken_kit.h"
+#include "token_setproc.h"
 
 using namespace testing::ext;
 using namespace OHOS;
@@ -44,15 +46,16 @@ const int32_t USERID = 100;
 const int32_t WAIT_TIME = 5; // init mocked bms
 }  // namespace
 
-class BmsBundleNativeTokenTest : public testing::Test {
+class BmsBundleNativeTokenNoPermissionTest : public testing::Test {
 public:
-    BmsBundleNativeTokenTest();
-    ~BmsBundleNativeTokenTest();
+    BmsBundleNativeTokenNoPermissionTest();
+    ~BmsBundleNativeTokenNoPermissionTest();
     static void SetUpTestCase();
     static void TearDownTestCase();
     static sptr<BundleMgrProxy> GetBundleMgrProxy();
     void SetUp();
     void TearDown();
+    void StartProcess();
     void StartInstalldService() const;
     void StartBundleService();
 private:
@@ -60,45 +63,62 @@ private:
     static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
 
-std::shared_ptr<BundleMgrService> BmsBundleNativeTokenTest::bundleMgrService_ =
+std::shared_ptr<BundleMgrService> BmsBundleNativeTokenNoPermissionTest::bundleMgrService_ =
     DelayedSingleton<BundleMgrService>::GetInstance();
 
-std::shared_ptr<InstalldService> BmsBundleNativeTokenTest::installdService_ =
+std::shared_ptr<InstalldService> BmsBundleNativeTokenNoPermissionTest::installdService_ =
     std::make_shared<InstalldService>();
 
-BmsBundleNativeTokenTest::BmsBundleNativeTokenTest()
+BmsBundleNativeTokenNoPermissionTest::BmsBundleNativeTokenNoPermissionTest()
 {}
 
-BmsBundleNativeTokenTest::~BmsBundleNativeTokenTest()
+BmsBundleNativeTokenNoPermissionTest::~BmsBundleNativeTokenNoPermissionTest()
 {}
 
-void BmsBundleNativeTokenTest::SetUpTestCase()
+void BmsBundleNativeTokenNoPermissionTest::SetUpTestCase()
 {
-    MockNativeToken::SetNativeToken(true);
+    
 }
 
-void BmsBundleNativeTokenTest::TearDownTestCase()
+void BmsBundleNativeTokenNoPermissionTest::TearDownTestCase()
 {
     bundleMgrService_->OnStop();
 }
 
-void BmsBundleNativeTokenTest::SetUp()
+void BmsBundleNativeTokenNoPermissionTest::SetUp()
 {
     StartInstalldService();
     StartBundleService();
 }
 
-void BmsBundleNativeTokenTest::TearDown()
+void BmsBundleNativeTokenNoPermissionTest::TearDown()
 {}
 
-void BmsBundleNativeTokenTest::StartInstalldService() const
+void BmsBundleNativeTokenNoPermissionTest::StartProcess()
+{
+    uint64_t tokenId;
+    NativeTokenInfoParams infoInstance = {
+        .dcapsNum = 0,
+        .permsNum = 0,
+        .aclsNum = 0,
+        .dcaps = nullptr,
+        .perms = nullptr,
+        .acls = nullptr,
+        .aplStr = "system_core",
+    };
+    infoInstance.processName = "bms_bundle_nativetoken_no_permission";
+    tokenId = GetAccessTokenId(&infoInstance);
+    SetSelfTokenID(tokenId);
+}
+
+void BmsBundleNativeTokenNoPermissionTest::StartInstalldService() const
 {
     if (!installdService_->IsServiceReady()) {
         installdService_->Start();
     }
 }
 
-void BmsBundleNativeTokenTest::StartBundleService()
+void BmsBundleNativeTokenNoPermissionTest::StartBundleService()
 {
     if (!bundleMgrService_->IsServiceReady()) {
         bundleMgrService_->OnStart();
@@ -107,7 +127,7 @@ void BmsBundleNativeTokenTest::StartBundleService()
     }
 }
 
-sptr<BundleMgrProxy> BmsBundleNativeTokenTest::GetBundleMgrProxy()
+sptr<BundleMgrProxy> BmsBundleNativeTokenNoPermissionTest::GetBundleMgrProxy()
 {
     sptr<ISystemAbilityManager> systemAbilityManager =
         SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -133,7 +153,7 @@ sptr<BundleMgrProxy> BmsBundleNativeTokenTest::GetBundleMgrProxy()
  * @tc.desc: 1. system running normally
  *           2. permission with ohos.permission.GET_BUNDLE_INFO_PRIVILEGED
  */
-HWTEST_F(BmsBundleNativeTokenTest, SaPermissionTest_0001, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleNativeTokenNoPermissionTest, SaPermissionTest_0001, Function | SmallTest | Level0)
 {
     std::cout << "==AllowPermission==========================================" << std::endl;
     MockNativeToken::SetNativeToken(false);
@@ -142,10 +162,7 @@ HWTEST_F(BmsBundleNativeTokenTest, SaPermissionTest_0001, Function | SmallTest |
     std::vector<BundleInfo> bundleInfos;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ErrCode ret = bundleMgrProxy->GetBundleInfos(flags, bundleInfos, USERID);
-    EXPECT_EQ(ret, ERR_OK);
-    MockNativeToken::SetNativeToken(true);
-    ret = bundleMgrProxy->GetBundleInfos(flags, bundleInfos, USERID);
     EXPECT_NE(ret, ERR_OK);
-    std::cout << "===========================================================" << std::endl;
 }
+
 } // OHOS
