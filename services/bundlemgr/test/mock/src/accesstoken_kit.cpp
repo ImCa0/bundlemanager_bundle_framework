@@ -84,7 +84,7 @@ int AccessTokenKit::GrantPermission(AccessTokenID tokenID, const std::string& pe
     return 1;
 }
 
-int AccessTokenKit::VerifyAccessToken(AccessTokenID tokenID, const std::string& permissionName)
+int AccessTokenKit::VerifyAccessToken(AccessTokenID tokenID, const std::string& permissionName, bool crossIpc)
 {
 #ifdef BUNDLE_PERMISSION_DEF_TRUE
     if (permissionName == "testName") {
@@ -118,7 +118,7 @@ int AccessTokenKit::GrantPermission(AccessTokenID tokenID, const std::string& pe
     return 0;
 }
 
-int AccessTokenKit::VerifyAccessToken(AccessTokenID tokenID, const std::string& permissionName)
+int AccessTokenKit::VerifyAccessToken(AccessTokenID tokenID, const std::string& permissionName, bool crossIpc)
 {
     return 0;
 }
@@ -139,7 +139,7 @@ ATokenTypeEnum AccessTokenKit::GetTokenTypeFlag(AccessTokenID tokenID)
 #endif
 
 int AccessTokenKit::VerifyAccessToken(
-    AccessTokenID callerTokenID, AccessTokenID firstTokenID, const std::string& permissionName)
+    AccessTokenID callerTokenID, AccessTokenID firstTokenID, const std::string& permissionName, bool crossIpc)
 {
     return 0;
 }
