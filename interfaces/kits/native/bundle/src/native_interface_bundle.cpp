@@ -28,7 +28,7 @@ namespace {
     const size_t CHAR_MAX_LENGTH = 10240;
 }
 
-OH_NativeBundle_ApplicationInfo OH_NativeBundle_GetCurrentApplicationInfo()
+struct OH_NativeBundle_ApplicationInfo OH_NativeBundle_GetCurrentApplicationInfo()
 {
     OH_NativeBundle_ApplicationInfo nativeApplicationInfo;
     OHOS::AppExecFwk::BundleMgrProxyNative bundleMgrProxyNative;
