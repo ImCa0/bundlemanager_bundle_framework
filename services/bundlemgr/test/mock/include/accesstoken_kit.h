@@ -34,9 +34,9 @@ public:
     static ATokenTypeEnum GetTokenType(AccessTokenID tokenID);
     /* Get token type from flag in tokenId, which doesn't depend on ATM service */
     static ATokenTypeEnum GetTokenTypeFlag(AccessTokenID tokenID);
-    static int VerifyAccessToken(AccessTokenID tokenID, const std::string& permissionName);
-    static int VerifyAccessToken(
-        AccessTokenID callerTokenID, AccessTokenID firstTokenID, const std::string& permissionName);
+    static int VerifyAccessToken(AccessTokenID tokenID, const std::string& permissionName, bool crossIpc = false);
+    static int VerifyAccessToken(AccessTokenID callerTokenID, AccessTokenID firstTokenID,
+        const std::string& permissionName, bool crossIpc = false);
     static int GetDefPermission(const std::string& permissionName, PermissionDef& permissionDefResult);
     static int GetDefPermissions(AccessTokenID tokenID, std::vector<PermissionDef>& permList);
     static int GetReqPermissions(
