@@ -16,7 +16,7 @@
 
 #include <fcntl.h>
 #include <list>
-#include <stdio.h>
+#include <cstdio>
 #include <string>
 #include <unistd.h>
 #include <vector>

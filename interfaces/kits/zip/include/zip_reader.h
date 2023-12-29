@@ -15,13 +15,13 @@
 #ifndef FOUNDATION_APPEXECFWK_STANDARD_TOOLS_ZIP_READER_H_
 #define FOUNDATION_APPEXECFWK_STANDARD_TOOLS_ZIP_READER_H_
 
-#include <stddef.h>
+#include <cstddef>
 #include <stdint.h>
 #include <functional>
 #include <memory>
 #include <string>
-#include <time.h>
-#include <stdio.h>
+#include <ctime>
+#include <cstdio>
 #include "file_path.h"
 #include "zip_utils.h"
 #include "contrib/minizip/unzip.h"

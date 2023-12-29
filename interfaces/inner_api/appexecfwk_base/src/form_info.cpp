@@ -17,7 +17,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
-#include <string.h>
+#include <cstring>
 #include <unistd.h>
 
 #include "app_log_wrapper.h"

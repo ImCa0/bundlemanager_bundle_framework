@@ -15,7 +15,7 @@
  */
 #include "zip_writer.h"
 
-#include <stdio.h>
+#include <cstdio>
 
 #include "app_log_wrapper.h"
 #include "contrib/minizip/zip.h"

@@ -15,8 +15,8 @@
 
 #include "zip_reader.h"
 
-#include <stdio.h>
-#include <time.h>
+#include <cstdio>
+#include <ctime>
 #include <unistd.h>
 #include <utility>
 

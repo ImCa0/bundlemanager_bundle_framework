@@ -19,7 +19,7 @@
 #include <ratio>
 #include <string>
 #include <errno.h>
-#include <stddef.h>
+#include <cstddef>
 #include <functional>
 
 #include "event_handler.h"
