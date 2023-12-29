@@ -52,7 +52,7 @@
                 "type": "preview"
             }
         ],
-        "fileContextMenu": "$profile:menu",
+        "fileContextMenuConfig": "$profile:menu",
         "installationFree": false,
         "mainElement": "MainAbility",
         "name": "entry",
