@@ -17,7 +17,7 @@
 
 #include <chrono>
 #include <errno.h>
-#include <string.h>
+#include <cstring>
 #include <sys/stat.h>
 #include <thread>
 

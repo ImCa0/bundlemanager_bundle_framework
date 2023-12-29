@@ -22,7 +22,7 @@
 #include <fstream>
 #include <map>
 #include <sstream>
-#include <string.h>
+#include <cstring>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>

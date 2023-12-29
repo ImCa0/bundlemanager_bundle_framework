@@ -17,7 +17,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
-#include <string.h>
+#include <cstring>
 #include <set>
 #include <unistd.h>
 

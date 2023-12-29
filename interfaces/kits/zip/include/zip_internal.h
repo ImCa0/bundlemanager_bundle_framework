@@ -17,7 +17,7 @@
 #define FOUNDATION_APPEXECFWK_STANDARD_TOOLS_ZIP_INTERNAL_H
 
 #include <string>
-#include <time.h>
+#include <ctime>
 #include "contrib/minizip/unzip.h"
 #include "contrib/minizip/zip.h"
 #include "zip_utils.h"

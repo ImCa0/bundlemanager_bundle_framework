@@ -19,7 +19,7 @@
 #include <functional>
 #include <iostream>
 #include <memory>
-#include <time.h>
+#include <ctime>
 #include "file_path.h"
 #include "zip_utils.h"
 #include "zlib_callback_info.h"

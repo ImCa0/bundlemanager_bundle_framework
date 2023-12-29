@@ -15,7 +15,7 @@
 #include "zip_internal.h"
 
 #include <algorithm>
-#include <stddef.h>
+#include <cstddef>
 #include <unistd.h>
 
 #include "app_log_wrapper.h"
