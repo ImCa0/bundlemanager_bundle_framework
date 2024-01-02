@@ -63,6 +63,7 @@ private:
     static bool CheckConnectService();
 
     static mutex instanceLock_;
+    static mutex proxyLock_;
     static sptr<BmsEcologicalRuleMgrServiceClient> instance_;
     static sptr<IBmsEcologicalRuleMgrService> bmsEcologicalRuleMgrServiceProxy_;
     static sptr<BmsEcologicalRuleMgrServiceDeathRecipient> deathRecipient_;
