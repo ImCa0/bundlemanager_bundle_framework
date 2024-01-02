@@ -434,7 +434,7 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(
         }
     }
     DefaultPermission permission;
-    if (GetDefaultPermission(bundleName, permission)) {
+    if (!userGrantPermList.empty() && GetDefaultPermission(bundleName, permission)) {
 #ifdef USE_PRE_BUNDLE_PROFILE
         if (!MatchSignature(permission, innerBundleInfo.GetCertificateFingerprint()) &&
             !MatchSignature(permission, innerBundleInfo.GetAppId()) &&
