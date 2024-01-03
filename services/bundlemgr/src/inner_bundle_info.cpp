@@ -594,7 +594,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(const std::strin
     hapInfo.compressNativeLibs = it->second.compressNativeLibs;
     hapInfo.nativeLibraryFileNames = it->second.nativeLibraryFileNames;
     hapInfo.aotCompileStatus = it->second.aotCompileStatus;
-    hapInfo.fileContextMenuConfig = it->second.fileContextMenuConfig;
+    hapInfo.fileContextMenu = it->second.fileContextMenu;
     return hapInfo;
 }
 

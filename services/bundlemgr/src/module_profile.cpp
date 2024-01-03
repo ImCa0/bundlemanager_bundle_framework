@@ -254,7 +254,7 @@ struct Module {
     std::string buildHash;
     std::string isolationMode;
     bool compressNativeLibs = true;
-    std::string fileContextMenuConfig;
+    std::string fileContextMenu;
 };
 
 struct ModuleJson {
@@ -1410,8 +1410,8 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
     }
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        MODULE_FILE_CONTEXT_MENU_CONFIG,
-        module.fileContextMenuConfig,
+        MODULE_FILE_CONTEXT_MENU,
+        module.fileContextMenu,
         JsonType::STRING,
         false,
         g_parseResult,
@@ -2109,7 +2109,7 @@ bool ToInnerModuleInfo(
     innerModuleInfo.buildHash = moduleJson.module.buildHash;
     innerModuleInfo.isolationMode = moduleJson.module.isolationMode;
     innerModuleInfo.compressNativeLibs = moduleJson.module.compressNativeLibs;
-    innerModuleInfo.fileContextMenuConfig = moduleJson.module.fileContextMenuConfig;
+    innerModuleInfo.fileContextMenu = moduleJson.module.fileContextMenu;
     // abilities and fileContextMenu store in InnerBundleInfo
     return true;
 }

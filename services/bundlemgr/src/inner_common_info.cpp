@@ -90,7 +90,7 @@ const std::string MODULE_ISOLATION_MODE = "isolationMode";
 const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
 const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
-const std::string MODULE_FILE_CONTEXT_MENU_CONFIG = "fileContextMenuConfig";
+const std::string MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 const std::string MODULE_IS_ENCRYPTED = "isEncrypted";
 const std::string STR_PHONE = "phone";
 const std::string STR_DEFAULT = "default";
@@ -488,7 +488,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
         {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
         {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
-        {MODULE_FILE_CONTEXT_MENU_CONFIG, info.fileContextMenuConfig},
+        {MODULE_FILE_CONTEXT_MENU, info.fileContextMenu},
         {MODULE_IS_ENCRYPTED, info.isEncrypted},
     };
 }
@@ -997,8 +997,8 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        MODULE_FILE_CONTEXT_MENU_CONFIG,
-        info.fileContextMenuConfig,
+        MODULE_FILE_CONTEXT_MENU,
+        info.fileContextMenu,
         JsonType::STRING,
         false,
         parseResult,
