@@ -27,9 +27,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string HSP_VERSION_PREFIX = "v";
 const std::string HSP_PATH = ", path: ";
 const std::string SHARED_MODULE_TYPE = "shared";
+const std::string SERVICE_HSP_LIBS_PATH = "/service_hsp/";
 
 std::string ObtainTempSoPath(
     const std::string &moduleName, const std::string &nativeLibPath)
@@ -324,16 +324,18 @@ ErrCode AppServiceFwkInstaller::ExtractModule(
         AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::Constants::PATH_SEPARATOR + bundleName_;
     result = MkdirIfNotExist(bundleDir);
     CHECK_RESULT(result, "Check bundle dir failed %{public}d");
-
     newInfo.SetAppCodePath(bundleDir);
-    uint32_t versionCode = newInfo.GetVersionCode();
-    std::string versionDir = bundleDir
-        + AppExecFwk::Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
+
+    std::string serviceHspLibsPath = AppExecFwk::Constants::BUNDLE_CODE_DIR + SERVICE_HSP_LIBS_PATH;
+    result = MkdirIfNotExist(serviceHspLibsPath);
+    CHECK_RESULT(result, "Check serviceHspLibsPath dir failed %{public}d");
+
+    std::string versionDir = serviceHspLibsPath + bundleName_;
     result = MkdirIfNotExist(versionDir);
     CHECK_RESULT(result, "Check version dir failed %{public}d");
 
     auto &moduleName = newInfo.GetInnerModuleInfos().begin()->second.moduleName;
-    std::string moduleDir = versionDir + AppExecFwk::Constants::PATH_SEPARATOR + moduleName;
+    std::string moduleDir = bundleDir + AppExecFwk::Constants::PATH_SEPARATOR + moduleName;
     result = MkdirIfNotExist(moduleDir);
     CHECK_RESULT(result, "Check module dir failed %{public}d");
 
@@ -355,16 +357,18 @@ ErrCode AppServiceFwkInstaller::ExtractModule(InnerBundleInfo &oldInfo,
         AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::Constants::PATH_SEPARATOR + bundleName_;
     result = MkdirIfNotExist(bundleDir);
     CHECK_RESULT(result, "Check bundle dir failed %{public}d");
-
     oldInfo.SetAppCodePath(bundleDir);
-    uint32_t versionCode = newInfo.GetVersionCode();
-    std::string versionDir = bundleDir
-        + AppExecFwk::Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
+
+    std::string serviceHspLibsPath = AppExecFwk::Constants::BUNDLE_CODE_DIR + SERVICE_HSP_LIBS_PATH;
+    result = MkdirIfNotExist(serviceHspLibsPath);
+    CHECK_RESULT(result, "Check serviceHspLibsPath dir failed %{public}d");
+
+    std::string versionDir = serviceHspLibsPath + bundleName_;
     result = MkdirIfNotExist(versionDir);
     CHECK_RESULT(result, "Check version dir failed %{public}d");
 
     auto &moduleName = newInfo.GetInnerModuleInfos().begin()->second.moduleName;
-    std::string moduleDir = versionDir + AppExecFwk::Constants::PATH_SEPARATOR + moduleName;
+    std::string moduleDir = bundleDir + AppExecFwk::Constants::PATH_SEPARATOR + moduleName;
     result = MkdirIfNotExist(moduleDir);
     CHECK_RESULT(result, "Check module dir failed %{public}d");
 
