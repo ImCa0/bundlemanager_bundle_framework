@@ -46,6 +46,7 @@ struct AOTArgs : public Parcelable {
     uint32_t length = 0;
     std::vector<HspInfo> hspVector;
     uint32_t bundleUid = 0;
+    uint32_t bundleGid = 0;
     std::string appIdentifier;
     uint32_t isEncryptedBundle = 0;
 

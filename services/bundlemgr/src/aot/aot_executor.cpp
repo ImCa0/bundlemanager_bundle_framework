@@ -31,6 +31,8 @@
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
 #include <nlohmann/json.hpp>
+#include <linux/capability.h>
+#include <sys/capability.h>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -201,9 +203,41 @@ void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
         APP_LOGE("fork process failed : %{public}s", strerror(errno));
         ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     } else if (pid == 0) {
+        DropCapabilities(completeArgs);
         ExecuteInChildProcess(completeArgs);
     } else {
         ExecuteInParentProcess(pid, ret);
+    }
+}
+
+void AOTExecutor::DropCapabilities(const AOTArgs &aotArgs) const
+{
+    uint32_t bundleUid = aotArgs.bundleUid;
+    uint32_t bundleGid = aotArgs.bundleGid;
+    if (setuid(bundleUid)) {
+        APP_LOGE("DropCapabilities setuid failed : %{public}s", strerror(errno));
+        exit(-1);
+    }
+    if (setgid(bundleGid)) {
+        APP_LOGE("DropCapabilities setgid failed : %{public}s", strerror(errno));
+        exit(-1);
+    }
+    struct __user_cap_header_struct capHeader;
+    if (memset_s(&capHeader, sizeof(capHeader), 0, sizeof(capHeader)) != EOK) {
+        APP_LOGE("memset_s capHeader failed : %{public}s", strerror(errno))
+        exit(-1);
+    }
+    capHeader.version = _LINUX_CAPABILITY_VERSION_3;
+    capHeader.pid = 0;
+
+    struct __user_cap_data_struct capData[2];
+    if (memset_s(&capData, sizeof(capData), 0, sizeof(capData)) != EOK) {
+        APP_LOGE("memset_s capData failed : %{public}s", strerror(errno))
+        exit(-1);
+    }
+    if (capset(&capHeader, capData) != 0) {
+        APP_LOGE("capset failed : %{public}s", strerror(errno))
+        exit(-1);
     }
 }
 }  // namespace AppExecFwk

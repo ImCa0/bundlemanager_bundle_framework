@@ -38,6 +38,7 @@ private:
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
+    void DropCapabilities(const AOTArgs &aotArgs) const;
     void ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const;
 private:
     mutable std::mutex mutex_;
