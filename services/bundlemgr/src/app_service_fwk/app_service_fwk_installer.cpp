@@ -69,6 +69,10 @@ void BuildCheckParam(
 AppServiceFwkInstaller::AppServiceFwkInstaller()
     : bundleInstallChecker_(std::make_unique<BundleInstallChecker>())
 {
+    dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr_ == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+    }
     APP_LOGI("AppServiceFwk installer instance is created");
 }
 
