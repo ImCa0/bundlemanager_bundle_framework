@@ -577,6 +577,40 @@ bool InstalldOperator::DeleteFiles(const std::string &dataPath)
     return ret;
 }
 
+bool InstalldOperator::DeleteFilesExceptDirs(const std::string &dataPath, const std::vector<std::string> &dirsToKeep)
+{
+    APP_LOGD("InstalldOperator::DeleteFilesExceptBundleDataDirs start");
+    std::string filePath;
+    DIR *dir = opendir(dataPath.c_str());
+    if (dir == nullptr) {
+        return false;
+    }
+    bool ret = true;
+    while (true) {
+        struct dirent *ptr = readdir(dir);
+        if (ptr == nullptr) {
+            break;
+        }
+        std::string dirName = Constants::PATH_SEPARATOR + std::string(ptr->d_name);
+        if (std::find(dirsToKeep.begin(), dirsToKeep.end(), dirName) != dirsToKeep.end()) {
+            continue;
+        }
+        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
+            continue;
+        }
+        filePath = OHOS::IncludeTrailingPathDelimiter(dataPath) + std::string(ptr->d_name);
+        if (ptr->d_type == DT_DIR) {
+            ret = OHOS::ForceRemoveDirectory(filePath);
+        } else {
+            if (access(filePath.c_str(), F_OK) == 0) {
+                ret = OHOS::RemoveFile(filePath);
+            }
+        }
+    }
+    closedir(dir);
+    return ret;
+}
+
 bool InstalldOperator::MkOwnerDir(const std::string &path, bool isReadByOthers, const int uid, const int gid)
 {
     if (!MkRecursiveDir(path, isReadByOthers)) {
@@ -1142,7 +1176,7 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
 {
     ErrCode ret = ERR_OK;
     if (codeSignatureParam.isCompileSdkOpenHarmony &&
-        !Security::CodeSign::CodeSignUtils::isSupportOHCodeSign()) {
+        !Security::CodeSign::CodeSignUtils::IsSupportOHCodeSign()) {
         APP_LOGD("code signature is not supported");
         return ret;
     }
@@ -1154,11 +1188,12 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
             FILE_ENTRY_ONLY : FILE_ENTRY_ADD;
         if (codeSignatureParam.isEnterpriseBundle) {
             APP_LOGD("Verify code signature for enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(
-                codeSignatureParam.appIdentifier, codeSignatureParam.modulePath, entryMap, fileType);
+            ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
+                codeSignatureParam.modulePath, entryMap, fileType, codeSignatureParam.moduleName);
         } else {
             APP_LOGD("Verify code signature for non-enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, fileType);
+            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap,
+                fileType, codeSignatureParam.moduleName);
         }
     } else {
         ret = CodeSignUtils::EnforceCodeSignForApp(entryMap, codeSignatureParam.signatureFileDir);
@@ -1238,7 +1273,7 @@ bool InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncrypti
     entryMap.emplace(Constants::CODE_SIGNATURE_HAP, checkEncryptionParam.modulePath);
     if (!targetSoPath.empty()) {
         const std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
-        for_each(soEntryFiles.begin(), soEntryFiles.end(), [&entryMap, &prefix, &targetSoPath](const auto &entry) {
+        std::for_each(soEntryFiles.begin(), soEntryFiles.end(), [&entryMap, &prefix, &targetSoPath](const auto &entry) {
             std::string fileName = entry.substr(prefix.length());
             std::string path = targetSoPath;
             if (path.back() != Constants::FILE_SEPARATOR_CHAR) {

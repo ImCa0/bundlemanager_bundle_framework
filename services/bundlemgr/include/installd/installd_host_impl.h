@@ -91,6 +91,13 @@ public:
      */
     virtual ErrCode CleanBundleDataDir(const std::string &bundleDir) override;
     /**
+     * @brief Clean a bundle data directory.
+     * @param bundleName Indicates the bundleName data directory path that to be cleaned.
+     * @param userid Indicates userid to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
+     */
+    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid) override;
+    /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
      * @param userId Indicates the user Id.
@@ -174,8 +181,7 @@ public:
     virtual ErrCode ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
         const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid) override;
 
-    virtual ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony) override;
+    virtual ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam) override;
 
     virtual ErrCode DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
         const unsigned char *profileBlock) override;

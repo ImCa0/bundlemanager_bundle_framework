@@ -70,6 +70,11 @@ ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::GetObsoleteBundleTempPath(
     const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
 {
@@ -211,8 +216,7 @@ ErrCode InstalldHostImpl::ExtractEncryptedSoFiles(const std::string &hapPath, co
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam)
 {
     return ERR_OK;
 }

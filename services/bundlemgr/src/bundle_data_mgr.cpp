@@ -137,6 +137,7 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
     for (const auto &item : bundleInfos_) {
         std::lock_guard<std::mutex> stateLock(stateMutex_);
         installStates_.emplace(item.first, InstallState::INSTALL_SUCCESS);
+        AddAppHspBundleName(item.second.GetApplicationBundleType(), item.first);
     }
 
     RestoreUidAndGid();
@@ -293,6 +294,7 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
         if (dataStorage_->SaveStorageBundleInfo(info)) {
             APP_LOGD("write storage success bundle:%{public}s", bundleName.c_str());
             bundleInfos_.emplace(bundleName, info);
+            AddAppHspBundleName(info.GetApplicationBundleType(), bundleName);
             return true;
         }
     }
@@ -320,7 +322,7 @@ bool BundleDataMgr::AddNewModuleInfo(
         if (IsUpdateInnerBundleInfoSatisified(oldInfo, newInfo)) {
             oldInfo.UpdateBaseBundleInfo(newInfo.GetBaseBundleInfo(), newInfo.HasEntry());
             oldInfo.UpdateBaseApplicationInfo(newInfo.GetBaseApplicationInfo(), newInfo.HasEntry());
-            oldInfo.UpdateRemovable(newInfo.IsPreInstallApp(), newInfo.IsRemovable());
+            oldInfo.UpdateRemovable(newInfo.GetIsPreInstallApp(), newInfo.GetRemovable());
         }
         if (oldInfo.GetOldAppIds().empty()) {
             oldInfo.AddOldAppId(oldInfo.GetAppId());
@@ -517,7 +519,7 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             oldInfo.UpdateBaseApplicationInfo(
                 newInfo.GetBaseApplicationInfo(), newInfo.HasEntry());
             oldInfo.UpdateRemovable(
-                newInfo.IsPreInstallApp(), newInfo.IsRemovable());
+                newInfo.GetIsPreInstallApp(), newInfo.GetRemovable());
             oldInfo.SetAppType(newInfo.GetAppType());
             oldInfo.SetAppFeature(newInfo.GetAppFeature());
         }
@@ -1322,6 +1324,9 @@ void BundleDataMgr::GetMatchLauncherAbilityInfos(const Want& want,
         return;
     }
     int32_t responseUserId = info.GetResponseUserId(requestUserId);
+    if (responseUserId == Constants::INVALID_USERID) {
+        return;
+    }
     bool isExist = false;
     bool isStage = info.GetIsNewVersion();
     std::map<std::string, std::vector<Skill>> skillInfos = info.GetInnerSkillInfos();
@@ -1873,20 +1878,40 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
 }
 
 ErrCode BundleDataMgr::GetBaseSharedBundleInfos(const std::string &bundleName,
-    std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const
+    std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos, GetDependentBundleInfoFlag flag) const
 {
-    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
-        APP_LOGW("GetBaseSharedBundleInfos get bundleInfo failed, bundleName:%{public}s", bundleName.c_str());
-        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    if ((flag == GetDependentBundleInfoFlag::GET_APP_SERVICE_HSP_BUNDLE_INFO) ||
+        (flag == GetDependentBundleInfoFlag::GET_ALL_DEPENDENT_BUNDLE_INFO)) {
+        // for app service hsp
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        std::lock_guard<std::mutex> hspLock(hspBundleNameMutex_);
+        for (const std::string &hspName : appServiceHspBundleName_) {
+            APP_LOGD("get hspBundleName: %{public}s", hspName.c_str());
+            auto infoItem = bundleInfos_.find(hspName);
+            if (infoItem == bundleInfos_.end()) {
+                APP_LOGW("get hsp bundleInfo failed, hspName:%{public}s", hspName.c_str());
+                continue;
+            }
+            ConvertServiceHspToSharedBundleInfo(infoItem->second, baseSharedBundleInfos);
+        }
     }
-    const InnerBundleInfo &innerBundleInfo = infoItem->second;
-    std::vector<Dependency> dependencies = innerBundleInfo.GetDependencies();
-    for (const auto &item : dependencies) {
-        BaseSharedBundleInfo baseSharedBundleInfo;
-        if (GetBaseSharedBundleInfo(item, baseSharedBundleInfo)) {
-            baseSharedBundleInfos.emplace_back(baseSharedBundleInfo);
+    if (flag == GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO ||
+        flag == GetDependentBundleInfoFlag::GET_ALL_DEPENDENT_BUNDLE_INFO) {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        auto infoItem = bundleInfos_.find(bundleName);
+        if (infoItem == bundleInfos_.end()) {
+            APP_LOGW("GetBaseSharedBundleInfos get bundleInfo failed, bundleName:%{public}s", bundleName.c_str());
+            return (flag == GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO) ?
+                ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST : ERR_OK;
+        }
+        const InnerBundleInfo &innerBundleInfo = infoItem->second;
+        std::vector<Dependency> dependencies = innerBundleInfo.GetDependencies();
+        for (const auto &item : dependencies) {
+            BaseSharedBundleInfo baseSharedBundleInfo;
+            if (GetBaseSharedBundleInfo(item, baseSharedBundleInfo)) {
+                baseSharedBundleInfos.emplace_back(baseSharedBundleInfo);
+            }
         }
     }
     APP_LOGD("GetBaseSharedBundleInfos(%{public}s) successfully", bundleName.c_str());
@@ -2276,7 +2301,7 @@ const std::vector<PreInstallBundleInfo> BundleDataMgr::GetRecoverablePreInstallB
     }
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = GetAllPreInstallBundleInfos();
     for (auto preInstallBundleInfo: preInstallBundleInfos) {
-        if (!preInstallBundleInfo.IsRemovable()) {
+        if (!preInstallBundleInfo.GetRemovable()) {
             continue;
         }
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -2323,7 +2348,7 @@ bool BundleDataMgr::GetBundleStats(
         APP_LOGW("bundle%{public}s GetBundleStats failed ", bundleName.c_str());
         return false;
     }
-    if (infoItem->second.IsPreInstallApp() && !bundleStats.empty()) {
+    if (infoItem->second.GetIsPreInstallApp() && !bundleStats.empty()) {
         for (const auto &innerModuleInfo : infoItem->second.GetInnerModuleInfos()) {
             bundleStats[0] += BundleUtil::GetFileSize(innerModuleInfo.second.hapPath);
         }
@@ -2689,6 +2714,10 @@ void BundleDataMgr::DeleteBundleInfo(const std::string &bundleName, const Instal
         APP_LOGW("delete storage error name:%{public}s", bundleName.c_str());
     }
     bundleInfos_.erase(bundleName);
+    std::lock_guard<std::mutex> hspLock(hspBundleNameMutex_);
+    if (appServiceHspBundleName_.find(bundleName) != appServiceHspBundleName_.end()) {
+        appServiceHspBundleName_.erase(bundleName);
+    }
 }
 
 bool BundleDataMgr::IsAppOrAbilityInstalled(const std::string &bundleName) const
@@ -3812,6 +3841,7 @@ ErrCode BundleDataMgr::QueryExtensionAbilityInfos(uint32_t flags, int32_t userId
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     ErrCode ret = ImplicitQueryAllExtensionInfos(flags, requestUserId, extensionInfos, appIndex);
     if (ret != ERR_OK) {
         APP_LOGD("QueryExtensionAbilityInfos error");
@@ -4600,8 +4630,15 @@ bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t 
         findDefaultApp = true;
         return true;
     }
+    // step2 : find backup default infos
+    if (withDefault &&
+        DefaultAppMgr::GetInstance().GetDefaultApplication(want, userId, abilityInfos, extensionInfos, true)) {
+        APP_LOGD("find target backup default application");
+        findDefaultApp = true;
+        return true;
+    }
 #endif
-    // step2 : implicit query infos
+    // step3 : implicit query infos
     bool abilityRet =
         ImplicitQueryAbilityInfos(want, flags, userId, abilityInfos) && (abilityInfos.size() > 0);
     APP_LOGD("abilityRet: %{public}d, abilityInfos size: %{public}zu", abilityRet, abilityInfos.size());
@@ -4609,7 +4646,7 @@ bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t 
     bool extensionRet =
         ImplicitQueryExtensionInfos(want, flags, userId, extensionInfos) && (extensionInfos.size() > 0);
     APP_LOGD("extensionRet: %{public}d, extensionInfos size: %{public}zu", extensionRet, extensionInfos.size());
-    // step3 : handle preview, if preview exist, only return preview
+    // step4 : handle preview, if preview exist, only return preview
     if (want.GetElement().GetBundleName().empty() && withDefault) {
         findDefaultApp = HandlePreview(want, flags, userId, abilityInfos, extensionInfos);
     }
@@ -4695,7 +4732,7 @@ void BundleDataMgr::UpdateRemovable(
         return;
     }
 
-    if (infoItem->second.IsRemovable() != removable) {
+    if (infoItem->second.GetRemovable() != removable) {
         infoItem->second.UpdateRemovable(true, removable);
         SaveInnerBundleInfo(infoItem->second);
     }
@@ -5177,7 +5214,7 @@ bool BundleDataMgr::IsPreInstallApp(const std::string &bundleName)
             bundleName.c_str());
         return false;
     }
-    return item->second.IsPreInstallApp();
+    return item->second.GetIsPreInstallApp();
 }
 
 ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
@@ -5830,7 +5867,7 @@ void BundleDataMgr::BuildExternalOverlayConnection(const std::string &moduleName
             continue;
         }
         // check target bundle is preInstall application
-        if (!oldInfo.IsPreInstallApp()) {
+        if (!oldInfo.GetIsPreInstallApp()) {
             APP_LOGW("target bundle is not preInstall application");
             return;
         }
@@ -6006,6 +6043,60 @@ ErrCode BundleDataMgr::SetAdditionalInfo(const std::string& bundleName, const st
     EventFwk::CommonEventData commonData { want };
     NotifyBundleEventCallback(commonData);
     return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetAppServiceHspBundleInfo(const std::string &bundleName, BundleInfo &bundleInfo)
+{
+    APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGD("can not find bundle %{public}s", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+    if (innerBundleInfo.GetAppServiceHspInfo(bundleInfo) != ERR_OK) {
+        APP_LOGD("failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    return ERR_OK;
+}
+
+void BundleDataMgr::ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
+    std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const
+{
+    APP_LOGD("start");
+    BundleInfo bundleInfo;
+    if (innerBundleInfo.GetAppServiceHspInfo(bundleInfo) == ERR_OK) {
+        APP_LOGD("get app service hsp bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
+        for (const auto &hapModule : bundleInfo.hapModuleInfos) {
+            BaseSharedBundleInfo baseSharedBundleInfo;
+            baseSharedBundleInfo.bundleName = bundleInfo.name;
+            baseSharedBundleInfo.moduleName = hapModule.moduleName;
+            baseSharedBundleInfo.versionCode = bundleInfo.versionCode;
+            baseSharedBundleInfo.nativeLibraryPath = hapModule.nativeLibraryPath;
+            baseSharedBundleInfo.hapPath = hapModule.hapPath;
+            baseSharedBundleInfo.compressNativeLibs = hapModule.compressNativeLibs;
+            baseSharedBundleInfo.nativeLibraryFileNames = hapModule.nativeLibraryFileNames;
+            baseSharedBundleInfos.emplace_back(baseSharedBundleInfo);
+        }
+        return;
+    }
+    APP_LOGW("GetAppServiceHspInfo failed, bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
+}
+
+void BundleDataMgr::AddAppHspBundleName(const BundleType type, const std::string &bundleName)
+{
+    if (type == BundleType::APP_SERVICE_FWK) {
+        APP_LOGD("add app hsp bundleName:%{pubcli}s", bundleName.c_str());
+        std::lock_guard<std::mutex> hspLock(hspBundleNameMutex_);
+        appServiceHspBundleName_.insert(bundleName);
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

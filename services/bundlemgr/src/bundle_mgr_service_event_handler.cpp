@@ -1230,7 +1230,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         BundleInfo hasInstalledInfo;
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
             bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
-        if (!hasBundleInstalled && mapIter->second.IsUninstalled()) {
+        if (!hasBundleInstalled && mapIter->second.GetIsUninstalled()) {
             APP_LOGW("app(%{public}s) has been uninstalled and do not OTA install.",
                 bundleName.c_str());
             if (!removable) {
@@ -1307,7 +1307,15 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
 
                 APP_LOGI("OTA install module(%{public}s) by path(%{private}s)",
                     parserModuleNames[0].c_str(), item.first.c_str());
-                filePaths.emplace_back(item.first);
+                updateBundle = true;
+                break;
+            }
+
+            if (hasInstalledInfo.versionCode > hapVersionCode) {
+                APP_LOGE("bundleName: %{public}s update failed, versionCode(%{public}d) is lower than "
+                    "installed bundle(%{public}d)", bundleName.c_str(), hapVersionCode, hasInstalledInfo.versionCode);
+                SendBundleUpdateFailedEvent(hasInstalledInfo);
+                break;
             }
         }
 
@@ -1357,7 +1365,7 @@ bool BMSEventHandler::UpdateModuleByHash(const BundleInfo &oldBundleInfo, const 
 void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
     const std::list<std::string> &scanPathList, Constants::AppType appType)
 {
-    APP_LOGD("InnerProcessRebootSharedBundleInstall");
+    APP_LOGI("InnerProcessRebootSharedBundleInstall");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -1817,7 +1825,7 @@ void BMSEventHandler::HandlePreInstallException()
 
         const auto &preInstallBundleInfo = iter->second;
         if (!OTAInstallSystemBundle(preInstallBundleInfo.GetBundlePaths(),
-            Constants::AppType::SYSTEM_APP, preInstallBundleInfo.IsRemovable())) {
+            Constants::AppType::SYSTEM_APP, preInstallBundleInfo.GetRemovable())) {
             APP_LOGW("HandlePreInstallException bundleName(%{public}s) error.", bundleNameIter.c_str());
         }
 
@@ -2416,6 +2424,18 @@ void BMSEventHandler::ProcessBundleResourceInfo()
         }
     }
     APP_LOGI("end");
+}
+
+void BMSEventHandler::SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo)
+{
+    APP_LOGI("start, bundleName:%{public}s", bundleInfo.name.c_str());
+    EventInfo eventInfo;
+    eventInfo.userId = Constants::ANY_USERID;
+    eventInfo.bundleName = bundleInfo.name;
+    eventInfo.versionCode = bundleInfo.versionCode;
+    eventInfo.errCode = ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE;
+    eventInfo.isPreInstallApp = bundleInfo.isPreInstallApp;
+    EventReport::SendBundleSystemEvent(BundleEventType::UPDATE, eventInfo);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

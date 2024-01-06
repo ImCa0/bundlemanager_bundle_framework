@@ -69,7 +69,7 @@ public:
 
 private:
     bool FindDependencyInInstalledBundles(const Dependency &dependency) const;
-    void SendBundleSystemEvent(const EventInfo &eventTemplate);
+    void SendBundleSystemEvent(const EventInfo &eventTemplate, ErrCode errCode);
     void GetCallingEventInfo(EventInfo &eventInfo);
 
     InstallParam installParam_;
@@ -81,7 +81,7 @@ private:
 
 #define CHECK_RESULT(errcode, errmsg)                                              \
     do {                                                                           \
-        if (errcode != ERR_OK) {                                                   \
+        if ((errcode) != ERR_OK) {                                                   \
             APP_LOGE(errmsg, errcode);                                             \
             return errcode;                                                        \
         }                                                                          \
