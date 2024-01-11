@@ -449,6 +449,8 @@ ErrCode AppControlManagerRdb::SetDisposedRule(const std::string &callingName,
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     int64_t timeStamp = BundleUtil::GetCurrentTime();
+    std::string wantString = rule.want->ToString();
+    APP_LOGE("xsz before toRdb, want is %{public}s", wantString.c_str());
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(CALLING_NAME, callingName);
     valuesBucket.PutString(APP_CONTROL_LIST, DISPOSED_RULE);
@@ -535,6 +537,9 @@ ErrCode AppControlManagerRdb::GetDisposedRule(const std::string &callingName,
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     DisposedRule::FromString(ruleString, rule);
+    std::string wantString = rule.want->ToString();
+    APP_LOGE("xsz get fromRdb, want is %{public}s", wantString.c_str());
+
     return ERR_OK;
 }
 
