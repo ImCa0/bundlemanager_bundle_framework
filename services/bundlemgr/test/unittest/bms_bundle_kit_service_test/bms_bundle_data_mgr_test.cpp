@@ -3906,4 +3906,93 @@ HWTEST_F(BmsBundleDataMgrTest, CleanObsoleteBundleTempFiles_0100, Function | Sma
     ErrCode ret = bundleMgrHostImpl_->CleanObsoleteBundleTempFiles();
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
+
+/**
+ * @tc.number: CleanObsoleteBundleTempFiles_0200
+ * @tc.name: CleanObsoleteBundleTempFiles
+ * @tc.desc: CleanObsoleteBundleTempFiles when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, CleanObsoleteBundleTempFiles_0200, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode ret = bundleMgrProxy->CleanObsoleteBundleTempFiles();
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: GetVerifyManager_0100
+ * @tc.name: GetVerifyManager
+ * @tc.desc: GetVerifyManager when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetVerifyManager_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode ret = bundleMgrProxy->GetVerifyManager();
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0100
+ * @tc.name: SetExtNameOrMIMEToApp
+ * @tc.desc: SetExtNameOrMIMEToApp when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode ret = bundleMgrProxy->SetExtNameOrMIMEToApp("", "", "", "", "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0100
+ * @tc.name: DelExtNameOrMIMEToApp
+ * @tc.desc: DelExtNameOrMIMEToApp when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetExtNameOrMIMEToApp_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode ret = bundleMgrProxy->DelExtNameOrMIMEToApp("", "", "", "", "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: QueryExtensionAbilityInfosOnlyWithTypeName_0100
+ * @tc.name: QueryExtensionAbilityInfosOnlyWithTypeName
+ * @tc.desc: QueryExtensionAbilityInfosOnlyWithTypeName when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfosOnlyWithTypeName_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    ErrCode ret = bundleMgrProxy->QueryExtensionAbilityInfosOnlyWithTypeName(
+        "", GET_ABILITY_INFO_DEFAULT, USERID, extensionInfos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: GetRecoverableApplicationInfo_0100
+ * @tc.name: GetRecoverableApplicationInfo
+ * @tc.desc: GetRecoverableApplicationInfo when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetRecoverableApplicationInfo_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<RecoverableApplicationInfo> recoverableApplications;
+    ErrCode ret = bundleMgrProxy->GetRecoverableApplicationInfo(recoverableApplications);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: GetUninstalledBundleInfo_0100
+ * @tc.name: GetUninstalledBundleInfo
+ * @tc.desc: GetUninstalledBundleInfo when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetUninstalledBundleInfo_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    BundleInfo bundleInfo;
+    ErrCode ret = bundleMgrProxy->GetUninstalledBundleInfo("", bundleInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
 }
