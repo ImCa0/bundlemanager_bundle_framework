@@ -5597,7 +5597,7 @@ ErrCode BundleDataMgr::GetJsonProfile(ProfileType profileType, const std::string
     return GetJsonProfileByExtractor(moduleInfo->hapPath, profilePath, profile);
 }
 
-ErrCode __attribute__((no_sanitize("cfi"))) BundleDataMgr::GetJsonProfileByExtractor(const std::string &hapPath,
+ErrCode BundleDataMgr::GetJsonProfileByExtractor(const std::string &hapPath,
     const std::string &profilePath, std::string &profile) const
 {
     APP_LOGD("GetJsonProfileByExtractor called");
