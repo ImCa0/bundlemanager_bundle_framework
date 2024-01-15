@@ -1025,7 +1025,7 @@ bool ParamsExtensionTypeSync(napi_env env, napi_valuetype valueType, napi_value 
     ExtensionCallbackInfo* asyncCallbackInfo)
 {
     if (valueType == napi_number) {
-        int extensionAbilityType;
+        int32_t extensionAbilityType;
         auto result = CommonFunc::ParseInt(env, args, extensionAbilityType);
         ExtensionAbilityType type = static_cast<ExtensionAbilityType>(extensionAbilityType);
         if (result) {
