@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -147,6 +147,13 @@ public:
      */
     static bool DeleteFiles(const std::string &dataPath);
     /**
+     * @brief Delete files in a directory except the directories to be kept.
+     * @param dataPath Indicates the directory path of the files to be deleted.
+     * @param dirsToKeep Indicates the directories to be kept.
+     * @return Returns true if the files deleted successfully; returns false otherwise
+     */
+    static bool DeleteFilesExceptDirs(const std::string &dataPath, const std::vector<std::string> &dirsToKeep);
+    /**
      * @brief Make a directory and change the owner and group ID of it.
      * @param path Indicates the directory path to be made.
      * @param isReadByOthers Indicates the directory whether read by other users.
@@ -178,6 +185,15 @@ public:
      * @return Returns true if successfully; returns false otherwise.
      */
     static void TraverseCacheDirectory(const std::string &currentPath, std::vector<std::string> &cacheDirs);
+
+    /**
+     * @brief Traverse all obsolete temp directories.
+     * @param currentPath Indicates the current path.
+     * @param tempDirs Indicates the temp directories.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    static void TraverseObsoleteTempDirectory(const std::string &currentPath, std::vector<std::string> &tempDirs);
+
     /**
      * @brief Get disk usage from path.
      * @param path Indicates the current path.

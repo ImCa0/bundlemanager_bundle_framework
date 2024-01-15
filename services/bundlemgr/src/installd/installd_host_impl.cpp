@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -238,6 +238,23 @@ static void CreateCloudDir(const std::string &bundleName, const int32_t userid, 
         });
     }
 }
+ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    ErrCode res = ERR_OK;
+    for (const auto &item : createDirParams) {
+        auto result = CreateBundleDataDir(item);
+        if (result != ERR_OK) {
+            APP_LOGE("CreateBundleDataDir failed in %{public}s, errCode is %{public}d",
+                item.bundleName.c_str(), result);
+            res = result;
+        }
+    }
+    return res;
+}
 
 ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirParam)
 {
@@ -258,7 +275,8 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
 
         std::string bundleDataDir = GetBundleDataDir(el, createDirParam.userId) + Constants::BASE;
         if (access(bundleDataDir.c_str(), F_OK) != 0) {
-            APP_LOGW("Base directory %{public}s does not existed.", bundleDataDir.c_str());
+            APP_LOGW("Base directory %{public}s does not existed, bundleName:%{public}s",
+                bundleDataDir.c_str(), createDirParam.bundleName.c_str());
             return ERR_OK;
         }
         bundleDataDir += createDirParam.bundleName;
@@ -324,7 +342,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         APP_LOGE("CreateBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
- 
+
     CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, bundleBackupDir,
         DirType::DIR_EL1);
     ret = SetDirApl(bundleBackupDir, createDirParam.bundleName, createDirParam.apl,
@@ -355,6 +373,21 @@ static ErrCode RemoveBackupExtHomeDir(const std::string &bundleName, const int u
     return ERR_OK;
 }
 
+static void CleanBackupExtHomeDir(const std::string &bundleName, const int userid, DirType dirType)
+{
+    std::string bundleBackupDir;
+    GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
+    APP_LOGD("CleanBackupExtHomeDir begin, type %{public}d, path %{public}s.", dirType, bundleBackupDir.c_str());
+    if (bundleBackupDir.empty()) {
+        APP_LOGW("CleanBackupExtHomeDir backup dir empty, type %{public}d.", dirType);
+        return;
+    }
+    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(bundleBackupDir)) {
+        APP_LOGW("clean dir %{public}s failed, errno is %{public}d", bundleBackupDir.c_str(), errno);
+    }
+}
+
 static ErrCode RemoveDistributedDir(const std::string &bundleName, const int userid)
 {
     std::string distributedFile = DISTRIBUTED_FILE + bundleName;
@@ -372,6 +405,20 @@ static ErrCode RemoveDistributedDir(const std::string &bundleName, const int use
     return ERR_OK;
 }
 
+static void CleanDistributedDir(const std::string &bundleName, const int userid)
+{
+    std::string distributedFile = DISTRIBUTED_FILE + bundleName;
+    distributedFile = distributedFile.replace(distributedFile.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(distributedFile)) {
+        APP_LOGW("clean dir %{public}s failed, errno is %{public}d", distributedFile.c_str(), errno);
+    }
+    std::string fileNonAccount = DISTRIBUTED_FILE_NON_ACCOUNT + bundleName;
+    fileNonAccount = fileNonAccount.replace(fileNonAccount.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(fileNonAccount)) {
+        APP_LOGW("clean dir %{public}s failed, errno is %{public}d", fileNonAccount.c_str(), errno);
+    }
+}
+
 static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
 {
     std::string shareFileDir = SHARE_FILE_PATH + bundleName;
@@ -383,6 +430,15 @@ static ErrCode RemoveShareDir(const std::string &bundleName, const int userid)
     return ERR_OK;
 }
 
+static void CleanShareDir(const std::string &bundleName, const int userid)
+{
+    std::string shareFileDir = SHARE_FILE_PATH + bundleName;
+    shareFileDir = shareFileDir.replace(shareFileDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(shareFileDir)) {
+        APP_LOGW("clean dir %{public}s failed", shareFileDir.c_str());
+    }
+}
+
 static ErrCode RemoveCloudDir(const std::string &bundleName, const int userid)
 {
     std::string cloudFileDir = CLOUD_FILE_PATH + bundleName;
@@ -392,6 +448,39 @@ static ErrCode RemoveCloudDir(const std::string &bundleName, const int userid)
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     return ERR_OK;
+}
+
+static void CleanCloudDir(const std::string &bundleName, const int userid)
+{
+    std::string cloudFileDir = CLOUD_FILE_PATH + bundleName;
+    cloudFileDir = cloudFileDir.replace(cloudFileDir.find("%"), 1, std::to_string(userid));
+    if (!InstalldOperator::DeleteFiles(cloudFileDir)) {
+        APP_LOGW("clean dir %{public}s failed", cloudFileDir.c_str());
+    }
+}
+
+static void CleanBundleDataForEl2(const std::string &bundleName, const int userid)
+{
+    std::string dataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
+        Constants::PATH_SEPARATOR + std::to_string(userid);
+    std::string databaseDir = dataDir + Constants::DATABASE + bundleName;
+    if (!InstalldOperator::DeleteFiles(databaseDir)) {
+        APP_LOGW("clean dir %{public}s failed", databaseDir.c_str());
+    }
+    std::string logDir = dataDir + Constants::LOG + bundleName;
+    if (!InstalldOperator::DeleteFiles(logDir)) {
+        APP_LOGW("clean dir %{public}s failed", logDir.c_str());
+    }
+    std::string bundleDataDir = dataDir + Constants::BASE + bundleName;
+    for (const auto &dir : BUNDLE_DATA_DIR) {
+        std::string subDir = bundleDataDir + dir;
+        if (!InstalldOperator::DeleteFiles(subDir)) {
+            APP_LOGW("clean dir %{public}s failed", subDir.c_str());
+        }
+    }
+    if (!InstalldOperator::DeleteFilesExceptDirs(bundleDataDir, BUNDLE_DATA_DIR)) {
+        APP_LOGW("clean dir %{public}s failed", bundleDataDir.c_str());
+    }
 }
 
 ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userid)
@@ -499,6 +588,39 @@ ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
         APP_LOGE("CleanBundleDataDir delete files failed");
         return ERR_APPEXECFWK_INSTALLD_CLEAN_DIR_FAILED;
     }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+{
+    APP_LOGD("InstalldHostImpl::CleanBundleDataDirByName bundleName:%{public}s", bundleName.c_str());
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (bundleName.empty() || userid < 0) {
+        APP_LOGE("Calling the function CleanBundleDataDirByName with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    for (const auto &el : Constants::BUNDLE_EL) {
+        if (el == Constants::BUNDLE_EL[1]) {
+            CleanBundleDataForEl2(bundleName, userid);
+            continue;
+        }
+        std::string bundleDataDir = GetBundleDataDir(el, userid) + Constants::BASE + bundleName;
+        if (!InstalldOperator::DeleteFiles(bundleDataDir)) {
+            APP_LOGW("clean dir %{public}s failed", bundleDataDir.c_str());
+        }
+        std::string databaseDir = GetBundleDataDir(el, userid) + Constants::DATABASE + bundleName;
+        if (!InstalldOperator::DeleteFiles(databaseDir)) {
+            APP_LOGW("clean dir %{public}s failed", databaseDir.c_str());
+        }
+    }
+    CleanShareDir(bundleName, userid);
+    CleanCloudDir(bundleName, userid);
+    CleanBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2);
+    CleanBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1);
+    CleanDistributedDir(bundleName, userid);
     return ERR_OK;
 }
 
@@ -618,6 +740,32 @@ ErrCode InstalldHostImpl::GetBundleCachePath(const std::string &dir, std::vector
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     InstalldOperator::TraverseCacheDirectory(dir, cachePath);
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::GetObsoleteBundleTempPath(
+    const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
+{
+    APP_LOGD("Called.");
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("Installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+
+    if (dirs.empty()) {
+        APP_LOGE("Input param is invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    for (const auto &dir : dirs) {
+        if (dir.empty()) {
+            APP_LOGE("Input param is invalid");
+            return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+        }
+        std::vector<std::string> temp;
+        InstalldOperator::TraverseObsoleteTempDirectory(dir, temp);
+        std::copy(temp.begin(), temp.end(), std::back_inserter(tempPaths));
+    }
     return ERR_OK;
 }
 
@@ -947,37 +1095,74 @@ ErrCode InstalldHostImpl::ExtractEncryptedSoFiles(const std::string &hapPath, co
 #endif
 }
 
-ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+#if defined(CODE_SIGNATURE_ENABLE)
+ErrCode InstalldHostImpl::PrepareEntryMap(const CodeSignatureParam &codeSignatureParam,
+    Security::CodeSign::EntryMap &entryMap)
 {
-    APP_LOGD("start to enable code signature for hap or hsp");
+    APP_LOGD("PrepareEntryMap target so path is %{public}s", codeSignatureParam.targetSoPath.c_str());
+    if (codeSignatureParam.modulePath.empty()) {
+        APP_LOGE("real path of the installed hap is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    if (codeSignatureParam.targetSoPath.empty()) {
+        APP_LOGW("target so path is empty");
+        return ERR_OK;
+    }
+    std::vector<std::string> fileNames;
+    if (!InstalldOperator::GetNativeLibraryFileNames(
+        codeSignatureParam.modulePath, codeSignatureParam.cpuAbi, fileNames)) {
+        APP_LOGE("get native library file names failed");
+        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+    }
+    const std::string prefix = Constants::LIBS + codeSignatureParam.cpuAbi + Constants::PATH_SEPARATOR;
+    for (const auto &fileName : fileNames) {
+        std::string entryName = prefix + fileName;
+        std::string path = codeSignatureParam.targetSoPath;
+        if (path.back() != Constants::FILE_SEPARATOR_CHAR) {
+            path += Constants::FILE_SEPARATOR_CHAR;
+        }
+        entryMap.emplace(entryName, path + fileName);
+        APP_LOGD("entryMap add soEntry %{public}s: %{public}s", entryName.c_str(), (path + fileName).c_str());
+    }
+    return ERR_OK;
+}
+#endif
+
+ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam)
+{
+    APP_LOGD("code sign param is %{public}s", codeSignatureParam.ToString().c_str());
 #if defined(CODE_SIGNATURE_ENABLE)
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (realHapPath.empty()) {
-        APP_LOGE("real path of the installed hap is empty");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-
-    Security::CodeSign::EntryMap entryMap;
     ErrCode ret = ERR_OK;
-    if (isCompileSdkOpenHarmony && !Security::CodeSign::CodeSignUtils::isSupportOHCodeSign()) {
+    if (codeSignatureParam.isCompileSdkOpenHarmony && !Security::CodeSign::CodeSignUtils::IsSupportOHCodeSign()) {
         APP_LOGD("code signature is not supported");
         return ret;
     }
-    if (codeSignHelper_ == nullptr || codeSignHelper_->IsHapChecked()) {
-        codeSignHelper_ = std::make_shared<CodeSignHelper>();
+    Security::CodeSign::EntryMap entryMap;
+    if ((ret = PrepareEntryMap(codeSignatureParam, entryMap)) != ERR_OK) {
+        APP_LOGE("prepare entry map failed");
+        return ret;
     }
-    if (isEnterpriseBundle) {
-        APP_LOGD("Verify code signature for enterprise bundle");
-        ret = codeSignHelper_->EnforceCodeSignForAppWithOwnerId(appIdentifier, realHapPath, entryMap, FILE_ALL);
+    if (codeSignatureParam.signatureFileDir.empty()) {
+        std::shared_ptr<CodeSignHelper> codeSignHelper = std::make_shared<CodeSignHelper>();
+        Security::CodeSign::FileType fileType = codeSignatureParam.isPreInstalledBundle ?
+            FILE_ENTRY_ONLY : FILE_ALL;
+        if (codeSignatureParam.isEnterpriseBundle) {
+            APP_LOGD("Verify code signature for enterprise bundle");
+            ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
+                codeSignatureParam.modulePath, entryMap, fileType, codeSignatureParam.moduleName);
+        } else {
+            APP_LOGD("Verify code signature for non-enterprise bundle");
+            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, fileType,
+                codeSignatureParam.moduleName);
+        }
     } else {
-        APP_LOGD("Verify code signature for non-enterprise bundle");
-        ret = codeSignHelper_->EnforceCodeSignForApp(realHapPath, entryMap, FILE_ALL);
+        APP_LOGD("Verify code signature with: %{public}s", codeSignatureParam.signatureFileDir.c_str());
+        ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, codeSignatureParam.signatureFileDir);
     }
-    codeSignHelper_->SetHapChecked(true);
     if (ret == VerifyErrCode::CS_CODE_SIGN_NOT_EXISTS) {
         APP_LOGW("no code sign file in the bundle");
         return ERR_OK;

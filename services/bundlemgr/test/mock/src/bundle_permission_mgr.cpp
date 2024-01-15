@@ -48,6 +48,11 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
     return false;
 }
 
+bool BundlePermissionMgr::IsCallingUidValid(int32_t uid)
+{
+    return false;
+}
+
 bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permissionName)
 {
     return false;
@@ -64,6 +69,11 @@ bool BundlePermissionMgr::VerifyRecoverPermission()
 }
 
 bool BundlePermissionMgr::VerifyUninstallPermission()
+{
+    return false;
+}
+
+bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
 {
     return false;
 }
@@ -96,6 +106,11 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
     return true;
 }
 
+bool BundlePermissionMgr::IsCallingUidValid(int32_t uid)
+{
+    return true;
+}
+
 bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permissionName)
 {
     return true;
@@ -112,6 +127,11 @@ bool BundlePermissionMgr::VerifyRecoverPermission()
 }
 
 bool BundlePermissionMgr::VerifyUninstallPermission()
+{
+    return true;
+}
+
+bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
 {
     return true;
 }
@@ -221,6 +241,12 @@ bool BundlePermissionMgr::IsSystemApp()
 {
     return false;
 }
+
+// for old api
+bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
+{
+    return false;
+}
 #else
 bool BundlePermissionMgr::VerifySystemApp(int32_t beginApiVersion)
 {
@@ -228,6 +254,12 @@ bool BundlePermissionMgr::VerifySystemApp(int32_t beginApiVersion)
 }
 
 bool BundlePermissionMgr::IsSystemApp()
+{
+    return true;
+}
+
+// for old api
+bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
 {
     return true;
 }

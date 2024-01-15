@@ -148,6 +148,10 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetPermissionDef);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CLEAN_BUNDLE_CACHE_FILES),
         &BundleMgrHost::HandleCleanBundleCacheFiles);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CLEAN_OBSOLETE_BUNDLE_TEMP_FILES),
+        &BundleMgrHost::HandleCleanObsoleteBundleTempFiles);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CREATE_BUNDLE_DATA_DIR),
+        &BundleMgrHost::HandleCreateBundleDataDir);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CLEAN_BUNDLE_DATA_FILES),
         &BundleMgrHost::HandleCleanBundleDataFiles);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::REGISTER_BUNDLE_STATUS_CALLBACK),
@@ -328,6 +332,10 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetUninstalledBundleInfo);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::SET_ADDITIONAL_INFO),
         &BundleMgrHost::HandleSetAdditionalInfo);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::COMPILE_PROCESSAOT),
+        &BundleMgrHost::HandleCompileProcessAOT);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::COMPILE_RESET),
+        &BundleMgrHost::HandleCompileReset);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -521,10 +529,11 @@ ErrCode BundleMgrHost::HandleGetDependentBundleInfo(MessageParcel &data, Message
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string name = data.ReadString();
+    GetDependentBundleInfoFlag flag = static_cast<GetDependentBundleInfoFlag>(data.ReadUint32());
     APP_LOGD("GetDependentBundleInfo, bundle %{public}s", name.c_str());
     BundleInfo info;
     reply.SetDataCapacity(Constants::CAPACITY_SIZE);
-    auto ret = GetDependentBundleInfo(name, info);
+    auto ret = GetDependentBundleInfo(name, info, flag);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1264,7 +1273,7 @@ ErrCode BundleMgrHost::HandleCleanBundleCacheFiles(MessageParcel &data, MessageP
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1275,6 +1284,17 @@ ErrCode BundleMgrHost::HandleCleanBundleCacheFiles(MessageParcel &data, MessageP
     ErrCode ret = CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleCleanObsoleteBundleTempFiles(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    ErrCode ret = CleanObsoleteBundleTempFiles();
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("Write failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1298,7 +1318,7 @@ ErrCode BundleMgrHost::HandleRegisterBundleStatusCallback(MessageParcel &data, M
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1322,7 +1342,7 @@ ErrCode BundleMgrHost::HandleRegisterBundleStatusCallback(MessageParcel &data, M
 ErrCode BundleMgrHost::HandleRegisterBundleEventCallback(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read IRemoteObject failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1343,7 +1363,7 @@ ErrCode BundleMgrHost::HandleRegisterBundleEventCallback(MessageParcel &data, Me
 ErrCode BundleMgrHost::HandleUnregisterBundleEventCallback(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read IRemoteObject failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1361,7 +1381,7 @@ ErrCode BundleMgrHost::HandleUnregisterBundleEventCallback(MessageParcel &data, 
 ErrCode BundleMgrHost::HandleClearBundleStatusCallback(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1382,6 +1402,37 @@ ErrCode BundleMgrHost::HandleUnregisterBundleStatusCallback(MessageParcel &data,
     bool ret = UnregisterBundleStatusCallback();
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleCompileProcessAOT(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string compileMode = data.ReadString();
+    bool isAllBundle = data.ReadBool();
+
+    APP_LOGI("compile info name %{public}s", bundleName.c_str());
+    ErrCode ret = CompileProcessAOT(bundleName, compileMode, isAllBundle);
+    APP_LOGI("ret is %{public}d", ret);
+    if (!reply.WriteInt32(ret)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleCompileReset(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    bool isAllBundle = data.ReadBool();
+
+    APP_LOGI("reset info name %{public}s", bundleName.c_str());
+    ErrCode ret = CompileReset(bundleName, isAllBundle);
+    APP_LOGI("ret is %{public}d", ret);
+    if (!reply.WriteInt32(ret)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1549,7 +1600,7 @@ ErrCode BundleMgrHost::HandleGetBundleUserMgr(MessageParcel &data, MessageParcel
         return ERR_APPEXECFWK_INSTALL_HOST_INSTALLER_FAILED;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(bundleUserMgr->AsObject())) {
+    if (!reply.WriteRemoteObject(bundleUserMgr->AsObject())) {
         APP_LOGE("failed to reply bundle installer to client, for write MessageParcel error");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -1565,7 +1616,7 @@ ErrCode BundleMgrHost::HandleGetVerifyManager(MessageParcel &data, MessageParcel
         return ERR_BUNDLE_MANAGER_VERIFY_GET_VERIFY_MGR_FAILED;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(verifyManager->AsObject())) {
+    if (!reply.WriteRemoteObject(verifyManager->AsObject())) {
         APP_LOGE("failed to reply bundle installer to client, for write MessageParcel error");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -2112,7 +2163,7 @@ ErrCode BundleMgrHost::HandleCheckAbilityEnableInstall(MessageParcel &data, Mess
     }
     int32_t missionId = data.ReadInt32();
     int32_t userId = data.ReadInt32();
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
 
     auto ret = CheckAbilityEnableInstall(*want, missionId, userId, object);
     if (!reply.WriteBool(ret)) {
@@ -2177,8 +2228,8 @@ ErrCode BundleMgrHost::HandleGetDefaultAppProxy(MessageParcel &data, MessageParc
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(defaultAppProxy->AsObject())) {
-        APP_LOGE("WriteObject failed.");
+    if (!reply.WriteRemoteObject(defaultAppProxy->AsObject())) {
+        APP_LOGE("WriteRemoteObject failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -2195,8 +2246,8 @@ ErrCode BundleMgrHost::HandleGetAppControlProxy(MessageParcel &data, MessageParc
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(appControlProxy->AsObject())) {
-        APP_LOGE("WriteObject failed.");
+    if (!reply.WriteRemoteObject(appControlProxy->AsObject())) {
+        APP_LOGE("WriteRemoteObject failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -2285,8 +2336,8 @@ ErrCode BundleMgrHost::HandleGetQuickFixManagerProxy(MessageParcel &data, Messag
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(quickFixManagerProxy->AsObject())) {
-        APP_LOGE("WriteObject failed.");
+    if (!reply.WriteRemoteObject(quickFixManagerProxy->AsObject())) {
+        APP_LOGE("WriteRemoteObject failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -2369,7 +2420,7 @@ ErrCode BundleMgrHost::HandleQueryAbilityInfoWithCallback(MessageParcel &data, M
     }
     int32_t flags = data.ReadInt32();
     int32_t userId = data.ReadInt32();
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     AbilityInfo info;
     bool ret = QueryAbilityInfo(*want, flags, userId, info, object);
     if (!reply.WriteBool(ret)) {
@@ -2394,7 +2445,7 @@ ErrCode BundleMgrHost::HandleSilentInstall(MessageParcel &data, MessageParcel &r
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     int32_t userId = data.ReadInt32();
-    sptr<IRemoteObject> object = data.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = data.ReadRemoteObject();
     bool ret = SilentInstall(*want, userId, object);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write ret failed");
@@ -2508,8 +2559,8 @@ ErrCode BundleMgrHost::HandleGetOverlayManagerProxy(MessageParcel &data, Message
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(overlayManagerProxy->AsObject())) {
-        APP_LOGE("WriteObject failed.");
+    if (!reply.WriteRemoteObject(overlayManagerProxy->AsObject())) {
+        APP_LOGE("WriteRemoteObject failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -2580,9 +2631,10 @@ ErrCode BundleMgrHost::HandleGetBaseSharedBundleInfos(MessageParcel &data, Messa
     APP_LOGD("start to process HandleGetBaseSharedBundleInfos message");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
+    GetDependentBundleInfoFlag flag = static_cast<GetDependentBundleInfoFlag>(data.ReadUint32());
 
     std::vector<BaseSharedBundleInfo> infos;
-    ErrCode ret = GetBaseSharedBundleInfos(bundleName, infos);
+    ErrCode ret = GetBaseSharedBundleInfos(bundleName, infos, flag);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -2892,8 +2944,8 @@ ErrCode BundleMgrHost::HandleGetBundleResourceProxy(MessageParcel &data, Message
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!reply.WriteObject<IRemoteObject>(bundleResourceProxy->AsObject())) {
-        APP_LOGE("WriteObject failed.");
+    if (!reply.WriteRemoteObject(bundleResourceProxy->AsObject())) {
+        APP_LOGE("WriteRemoteObject failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -2943,6 +2995,19 @@ ErrCode BundleMgrHost::HandleSetAdditionalInfo(MessageParcel &data, MessageParce
     std::string bundleName = data.ReadString();
     std::string additionalInfo = data.ReadString();
     ErrCode ret = SetAdditionalInfo(bundleName, additionalInfo);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("Write reply failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleCreateBundleDataDir(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("CreateBundleDataDir called");
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = CreateBundleDataDir(userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("Write reply failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

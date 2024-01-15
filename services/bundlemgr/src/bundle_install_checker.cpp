@@ -197,17 +197,14 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
         APP_LOGE("check hap sign info failed due to empty bundlePaths!");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
-
     for (const std::string &bundlePath : bundlePaths) {
         Security::Verify::HapVerifyResult hapVerifyResult;
-#ifndef X86_EMULATOR_MODE
         auto verifyRes = BundleVerifyMgr::HapVerify(bundlePath, hapVerifyResult);
+#ifndef X86_EMULATOR_MODE
         if (verifyRes != ERR_OK) {
             APP_LOGE("hap file verify failed");
             return verifyRes;
         }
-#else
-        BundleVerifyMgr::ParseHapProfile(bundlePath, hapVerifyResult);
 #endif
         hapVerifyRes.emplace_back(hapVerifyResult);
     }
@@ -217,7 +214,25 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
     }
 
+    if (!CheckProvisionInfoIsValid(hapVerifyRes)) {
 #ifndef X86_EMULATOR_MODE
+        return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
+#else
+        // on emulator if check signature failed clear appid
+        for (auto &verifyRes : hapVerifyRes) {
+            Security::Verify::ProvisionInfo provisionInfo = verifyRes.GetProvisionInfo();
+            provisionInfo.appId = Constants::EMPTY_STRING;
+            verifyRes.SetProvisionInfo(provisionInfo);
+        }
+#endif
+    }
+    APP_LOGD("finish check multiple haps signInfo");
+    return ERR_OK;
+}
+
+bool BundleInstallChecker::CheckProvisionInfoIsValid(
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+{
     auto appId = hapVerifyRes[0].GetProvisionInfo().appId;
     auto appIdentifier = hapVerifyRes[0].GetProvisionInfo().bundleInfo.appIdentifier;
     auto apl = hapVerifyRes[0].GetProvisionInfo().bundleInfo.apl;
@@ -247,12 +262,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
             }
         return false;
     });
-    if (isInvalid) {
-        return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
-    }
-#endif
-    APP_LOGD("finish check multiple haps signInfo");
-    return ERR_OK;
+    return !isInvalid;
 }
 
 bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installParam,
@@ -876,14 +886,12 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
     bool isStage = (infos.begin()->second).GetIsNewVersion();
     const std::string targetBundleName = (infos.begin()->second).GetTargetBundleName();
     int32_t targetPriority = (infos.begin()->second).GetTargetPriority();
-    bool asanEnabled = (infos.begin()->second).GetAsanEnabled();
     BundleType bundleType = (infos.begin()->second).GetApplicationBundleType();
     bool isHmService = (infos.begin()->second).GetEntryInstallationFree();
     bool debug = (infos.begin()->second).GetBaseApplicationInfo().debug;
     bool hasEntry = (infos.begin()->second).HasEntry();
     bool isSameDebugType = true;
     bool entryDebug = hasEntry ? debug : false;
-    bool gwpAsanEnabled = (infos.begin()->second).GetGwpAsanEnabled();
 
     for (const auto &info : infos) {
         // check bundleName
@@ -933,11 +941,6 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
         if (targetPriority != info.second.GetTargetPriority()) {
             return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_PRIORITY_NOT_SAME;
         }
-        // check asanEnabled
-        if (asanEnabled != info.second.GetAsanEnabled()) {
-            APP_LOGE("asanEnabled is not same");
-            return ERR_APPEXECFWK_INSTALL_ASAN_ENABLED_NOT_SAME;
-        }
         if (bundleType != info.second.GetApplicationBundleType()) {
             return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
         }
@@ -951,9 +954,6 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
         if (!hasEntry) {
             hasEntry = info.second.HasEntry();
             entryDebug = info.second.GetBaseApplicationInfo().debug;
-        }
-        if (gwpAsanEnabled != info.second.GetGwpAsanEnabled()) {
-            return ERR_APPEXECFWK_INSTALL_GWP_ASAN_ENABLED_NOT_SAME;
         }
     }
 

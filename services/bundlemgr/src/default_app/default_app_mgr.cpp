@@ -130,8 +130,10 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
     return ERR_OK;
 }
 
-ErrCode DefaultAppMgr::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo) const
+ErrCode DefaultAppMgr::GetDefaultApplication(
+    int32_t userId, const std::string& type, BundleInfo& bundleInfo, bool backup) const
 {
+    APP_LOGD("begin, backup(bool) : %{public}d", backup);
     std::lock_guard<std::mutex> lock(mutex_);
     std::string mimeType = type;
     ConvertTypeBySuffix(mimeType);
@@ -141,19 +143,20 @@ ErrCode DefaultAppMgr::GetDefaultApplication(int32_t userId, const std::string& 
         APP_LOGW("VerifyUserIdAndType failed.");
         return errCode;
     }
-    if (!BundlePermissionMgr::VerifySystemApp()) {
+    if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_DEFAULT_APPLICATION)) {
+    if (!BundlePermissionMgr::IsSelfCalling() &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_DEFAULT_APPLICATION)) {
         APP_LOGW("verify permission ohos.permission.GET_DEFAULT_APPLICATION failed.");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
 
     if (IsAppType(mimeType)) {
-        return GetBundleInfoByAppType(userId, mimeType, bundleInfo);
+        return GetBundleInfoByAppType(userId, mimeType, bundleInfo, backup);
     } else if (IsFileType(mimeType)) {
-        return GetBundleInfoByFileType(userId, mimeType, bundleInfo);
+        return GetBundleInfoByFileType(userId, mimeType, bundleInfo, backup);
     } else {
         APP_LOGW("invalid type, not app type or file type.");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
@@ -171,11 +174,12 @@ ErrCode DefaultAppMgr::SetDefaultApplication(int32_t userId, const std::string& 
         APP_LOGW("VerifyUserIdAndType failed.");
         return errCode;
     }
-    if (!BundlePermissionMgr::VerifySystemApp()) {
+    if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
+    if (!BundlePermissionMgr::IsSelfCalling() &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
         APP_LOGW("verify permission ohos.permission.SET_DEFAULT_APPLICATION failed.");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
@@ -217,11 +221,12 @@ ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string
         APP_LOGW("VerifyUserIdAndType failed.");
         return errCode;
     }
-    if (!BundlePermissionMgr::VerifySystemApp()) {
+    if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
+    if (!BundlePermissionMgr::IsSelfCalling() &&
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_SET_DEFAULT_APPLICATION)) {
         APP_LOGW("verify permission ohos.permission.SET_DEFAULT_APPLICATION failed.");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
@@ -304,17 +309,6 @@ bool DefaultAppMgr::IsBrowserWant(const Want& want) const
         APP_LOGD("Action does not match, not browser want");
         return false;
     }
-    bool matchEntity = false;
-    for (const auto& entity : want.GetEntities()) {
-        if (entity == ENTITY_BROWSER) {
-            matchEntity = true;
-            break;
-        }
-    }
-    if (!matchEntity) {
-        APP_LOGD("Entity does not match, not browser want");
-        return false;
-    }
     std::string uri = want.GetUriString();
     bool matchUri = uri.rfind(HTTP_SCHEME, 0) == 0 || uri.rfind(HTTPS_SCHEME, 0) == 0;
     if (!matchUri) {
@@ -350,9 +344,9 @@ std::string DefaultAppMgr::GetType(const Want& want) const
 }
 
 bool DefaultAppMgr::GetDefaultApplication(const Want& want, const int32_t userId,
-    std::vector<AbilityInfo>& abilityInfos, std::vector<ExtensionAbilityInfo>& extensionInfos) const
+    std::vector<AbilityInfo>& abilityInfos, std::vector<ExtensionAbilityInfo>& extensionInfos, bool backup) const
 {
-    APP_LOGD("begin");
+    APP_LOGD("begin, backup(bool) : %{public}d", backup);
     std::string type = GetType(want);
     APP_LOGD("type : %{public}s", type.c_str());
     if (type.empty()) {
@@ -360,7 +354,7 @@ bool DefaultAppMgr::GetDefaultApplication(const Want& want, const int32_t userId
         return false;
     }
     BundleInfo bundleInfo;
-    ErrCode ret = GetDefaultApplication(userId, type, bundleInfo);
+    ErrCode ret = GetDefaultApplication(userId, type, bundleInfo, backup);
     if (ret != ERR_OK) {
         APP_LOGE("GetDefaultApplication failed");
         return false;
@@ -387,10 +381,12 @@ bool DefaultAppMgr::GetDefaultApplication(const Want& want, const int32_t userId
     }
 }
 
-ErrCode DefaultAppMgr::GetBundleInfoByAppType(int32_t userId, const std::string& type, BundleInfo& bundleInfo) const
+ErrCode DefaultAppMgr::GetBundleInfoByAppType(
+    int32_t userId, const std::string& type, BundleInfo& bundleInfo, bool backup) const
 {
+    int32_t key = backup ? Constants::BACKUP_DEFAULT_APP_KEY : userId;
     Element element;
-    bool ret = defaultAppDb_->GetDefaultApplicationInfo(userId, type, element);
+    bool ret = defaultAppDb_->GetDefaultApplicationInfo(key, type, element);
     if (!ret) {
         APP_LOGW("GetDefaultApplicationInfo failed.");
         return ERR_BUNDLE_MANAGER_DEFAULT_APP_NOT_EXIST;
@@ -404,10 +400,12 @@ ErrCode DefaultAppMgr::GetBundleInfoByAppType(int32_t userId, const std::string&
     return ERR_OK;
 }
 
-ErrCode DefaultAppMgr::GetBundleInfoByFileType(int32_t userId, const std::string& type, BundleInfo& bundleInfo) const
+ErrCode DefaultAppMgr::GetBundleInfoByFileType(
+    int32_t userId, const std::string& type, BundleInfo& bundleInfo, bool backup) const
 {
+    int32_t key = backup ? Constants::BACKUP_DEFAULT_APP_KEY : userId;
     std::map<std::string, Element> infos;
-    bool ret = defaultAppDb_->GetDefaultApplicationInfos(userId, infos);
+    bool ret = defaultAppDb_->GetDefaultApplicationInfos(key, infos);
     if (!ret) {
         APP_LOGW("GetDefaultApplicationInfos failed.");
         return ERR_BUNDLE_MANAGER_DEFAULT_APP_NOT_EXIST;

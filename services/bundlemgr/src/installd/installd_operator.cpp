@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -54,6 +54,8 @@ static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
 static std::string PREFIX_RESOURCE_PATH = "/resources/rawfile/";
 static std::string PREFIX_TARGET_PATH = "/print_service/";
 static const std::string SO_SUFFIX_REGEX = "\\.so\\.[0-9][0-9]*$";
+static const char MARK_TEMP_DIR[] = "temp_useless";
+static constexpr size_t MARK_TEMP_LEN = 12;
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
 #endif
@@ -110,14 +112,21 @@ bool InstalldOperator::IsExistFile(const std::string &path)
 
 bool InstalldOperator::IsExistApFile(const std::string &path)
 {
-    if (path.empty()) {
+    std::string realPath;
+    std::filesystem::path apFilePath(path);
+    std::string apDir = apFilePath.parent_path().string();
+    if (path.empty() || !PathToRealPath(apDir, realPath)) {
         return false;
     }
 
-    std::filesystem::path ApFilePath(path);
-    std::string directory = ApFilePath.parent_path().string();
-    
-    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+    std::error_code errorCode;
+    std::filesystem::directory_iterator iter(realPath, errorCode);
+
+    if (errorCode) {
+        APP_LOGE("Error occurred while opening apDir: %{public}s", errorCode.message().c_str());
+        return false;
+    }
+    for (const auto& entry : iter) {
         if (entry.path().extension() == Constants::AP_SUFFIX) {
             return true;
         }
@@ -568,6 +577,40 @@ bool InstalldOperator::DeleteFiles(const std::string &dataPath)
     return ret;
 }
 
+bool InstalldOperator::DeleteFilesExceptDirs(const std::string &dataPath, const std::vector<std::string> &dirsToKeep)
+{
+    APP_LOGD("InstalldOperator::DeleteFilesExceptBundleDataDirs start");
+    std::string filePath;
+    DIR *dir = opendir(dataPath.c_str());
+    if (dir == nullptr) {
+        return false;
+    }
+    bool ret = true;
+    while (true) {
+        struct dirent *ptr = readdir(dir);
+        if (ptr == nullptr) {
+            break;
+        }
+        std::string dirName = Constants::PATH_SEPARATOR + std::string(ptr->d_name);
+        if (std::find(dirsToKeep.begin(), dirsToKeep.end(), dirName) != dirsToKeep.end()) {
+            continue;
+        }
+        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
+            continue;
+        }
+        filePath = OHOS::IncludeTrailingPathDelimiter(dataPath) + std::string(ptr->d_name);
+        if (ptr->d_type == DT_DIR) {
+            ret = OHOS::ForceRemoveDirectory(filePath);
+        } else {
+            if (access(filePath.c_str(), F_OK) == 0) {
+                ret = OHOS::RemoveFile(filePath);
+            }
+        }
+    }
+    closedir(dir);
+    return ret;
+}
+
 bool InstalldOperator::MkOwnerDir(const std::string &path, bool isReadByOthers, const int uid, const int gid)
 {
     if (!MkRecursiveDir(path, isReadByOthers)) {
@@ -631,6 +674,43 @@ int64_t InstalldOperator::GetDiskUsage(const std::string &dir)
     }
     closedir(dirPtr);
     return size;
+}
+
+void InstalldOperator::TraverseObsoleteTempDirectory(
+    const std::string &currentPath, std::vector<std::string> &tempDirs)
+{
+    if (currentPath.empty() || (currentPath.size() > Constants::PATH_MAX_SIZE)) {
+        APP_LOGE("Traverse temp directory current path invaild");
+        return;
+    }
+    std::string filePath = "";
+    if (!PathToRealPath(currentPath, filePath)) {
+        APP_LOGE("File is not real path, file path: %{private}s", currentPath.c_str());
+        return;
+    }
+    DIR* dir = opendir(filePath.c_str());
+    if (dir == nullptr) {
+        return;
+    }
+    if (filePath.back() != Constants::FILE_SEPARATOR_CHAR) {
+        filePath.push_back(Constants::FILE_SEPARATOR_CHAR);
+    }
+    struct dirent *ptr = nullptr;
+    while ((ptr = readdir(dir)) != nullptr) {
+        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
+            continue;
+        }
+        if (ptr->d_type == DT_DIR && strncmp(ptr->d_name, MARK_TEMP_DIR, MARK_TEMP_LEN) == 0) {
+            std::string tempDir = filePath + std::string(ptr->d_name);
+            tempDirs.emplace_back(tempDir);
+            continue;
+        }
+        if (ptr->d_type == DT_DIR) {
+            std::string currentDir = filePath + std::string(ptr->d_name);
+            TraverseObsoleteTempDirectory(currentDir, tempDirs);
+        }
+    }
+    closedir(dir);
 }
 
 void InstalldOperator::TraverseCacheDirectory(const std::string &currentPath, std::vector<std::string> &cacheDirs)
@@ -1096,23 +1176,22 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
 {
     ErrCode ret = ERR_OK;
     if (codeSignatureParam.isCompileSdkOpenHarmony &&
-        !Security::CodeSign::CodeSignUtils::isSupportOHCodeSign()) {
+        !Security::CodeSign::CodeSignUtils::IsSupportOHCodeSign()) {
         APP_LOGD("code signature is not supported");
         return ret;
     }
     if (codeSignatureParam.signatureFileDir.empty()) {
-        if (codeSignHelper == nullptr || codeSignHelper->IsHapChecked()) {
-            codeSignHelper = std::make_shared<CodeSignHelper>();
-        }
+        std::shared_ptr<CodeSignHelper> codeSign = std::make_shared<CodeSignHelper>();
         Security::CodeSign::FileType fileType = codeSignatureParam.isPreInstalledBundle ?
             FILE_ENTRY_ONLY : FILE_ENTRY_ADD;
         if (codeSignatureParam.isEnterpriseBundle) {
             APP_LOGD("Verify code signature for enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(
-                codeSignatureParam.appIdentifier, codeSignatureParam.modulePath, entryMap, fileType);
+            ret = codeSign->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
+                codeSignatureParam.modulePath, entryMap, fileType, codeSignatureParam.moduleName);
         } else {
             APP_LOGD("Verify code signature for non-enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, fileType);
+            ret = codeSign->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap,
+                fileType, codeSignatureParam.moduleName);
         }
     } else {
         ret = CodeSignUtils::EnforceCodeSignForApp(entryMap, codeSignatureParam.signatureFileDir);
@@ -1192,7 +1271,7 @@ bool InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncrypti
     entryMap.emplace(Constants::CODE_SIGNATURE_HAP, checkEncryptionParam.modulePath);
     if (!targetSoPath.empty()) {
         const std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
-        for_each(soEntryFiles.begin(), soEntryFiles.end(), [&entryMap, &prefix, &targetSoPath](const auto &entry) {
+        std::for_each(soEntryFiles.begin(), soEntryFiles.end(), [&entryMap, &prefix, &targetSoPath](const auto &entry) {
             std::string fileName = entry.substr(prefix.length());
             std::string path = targetSoPath;
             if (path.back() != Constants::FILE_SEPARATOR_CHAR) {

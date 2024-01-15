@@ -85,7 +85,8 @@ struct InstallParam : public Parcelable {
     std::string additionalInfo = "";
     // for AOT
     bool isOTA = false;
-    bool isRemoveUser = false;
+    bool concentrateSendEvent = false;
+    bool allUser = false;
     // utilizing for code-signature
     std::map<std::string, std::string> verifyCodeParams;
     // for MDM self update

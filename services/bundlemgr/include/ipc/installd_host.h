@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -72,6 +72,8 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleCreateBundleDataDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleCreateBundleDataDirWithVector(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the RemoveBundleDataDir function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
@@ -101,6 +103,13 @@ private:
      */
     bool HandleCleanBundleDataDir(MessageParcel &data, MessageParcel &reply);
     /**
+     * @brief Handles the CleanBundleDataDirByName function called from a IInstalld proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns true if called successfully; returns false otherwise.
+     */
+    bool HandleCleanBundleDataDirByName(MessageParcel &data, MessageParcel &reply);
+    /**
      * @brief Handles the CleanBundleDataDir function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -127,6 +136,14 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleGetBundleCachePath(MessageParcel &data, MessageParcel &reply);
+
+    /**
+     * @brief Handles the all GetObsoleteBundleTempPath function.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns true if called successfully; returns false otherwise.
+     */
+    bool HandleGetObsoleteBundleTempPath(MessageParcel &data, MessageParcel &reply);
 
     bool HandleScanDir(MessageParcel &data, MessageParcel &reply);
 

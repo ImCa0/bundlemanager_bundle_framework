@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -90,6 +90,11 @@ public:
     {
         return ERR_OK;
     }
+
+    virtual ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
+    {
+        return ERR_OK;
+    }
     /**
      * @brief Remove a bundle data directory.
      * @param bundleDir Indicates the bundle data directory path that to be created.
@@ -129,6 +134,16 @@ public:
         return ERR_OK;
     }
     /**
+     * @brief Clean a bundle data directory.
+     * @param bundleName Indicates the bundleName data directory path that to be cleaned.
+     * @param userid Indicates userid to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
+     */
+    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+    {
+        return ERR_OK;
+    }
+    /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
      * @param userId Indicates the user Id.
@@ -161,6 +176,17 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath)
+    {
+        return ERR_OK;
+    }
+    /**
+     * @brief Get all obsolete temp file path.
+     * @param dirs Indicates the data dir list.
+     * @param tempPaths Indicates the temp file path to clear.
+     * @return Returns ERR_OK if get temp file path successfully; returns error code otherwise.
+     */
+    virtual ErrCode GetObsoleteBundleTempPath(
+        const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
     {
         return ERR_OK;
     }
@@ -305,8 +331,7 @@ public:
         return ERR_OK;
     }
 
-    virtual ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+    virtual ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam)
     {
         return ERR_OK;
     }

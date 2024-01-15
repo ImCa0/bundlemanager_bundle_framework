@@ -369,6 +369,13 @@ private:
      */
     ErrCode HandleCleanBundleCacheFiles(MessageParcel &data, MessageParcel &reply);
     /**
+     * @brief Handles the CleanObsoleteBundleTempFiles function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleCleanObsoleteBundleTempFiles(MessageParcel &data, MessageParcel &reply);
+    /**
      * @brief Handles the CleanBundleDataFiles function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -407,6 +414,20 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleDumpInfos(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the CompileProcessAOT function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleCompileProcessAOT(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the CompileReset function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleCompileReset(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the GetBundleInstaller function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -689,6 +710,8 @@ private:
     ErrCode HandleGetRecoverableApplicationInfo(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetUninstalledBundleInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleCreateBundleDataDir(MessageParcel &data, MessageParcel &reply);
 
 private:
     /**

@@ -29,6 +29,7 @@ namespace {
 // pre bundle profile
 constexpr const char* INSTALL_LIST_PERMISSIONS_CONFIG = "/etc/app/install_list_permissions.json";
 constexpr const char* SCENEBOARD_BUNDLE_NAME = "com.ohos.sceneboard";
+const int32_t BASE_API_VERSION = 1000;
 }
 
 using namespace OHOS::Security;
@@ -432,7 +433,7 @@ bool BundlePermissionMgr::InnerGrantRequestPermissions(
             return false;
         }
     }
-    if (innerBundleInfo.IsPreInstallApp()) {
+    if (innerBundleInfo.GetIsPreInstallApp()) {
         for (const auto &perm: userGrantPermList) {
             bool userCancellable = false;
             DefaultPermission permission;
@@ -626,11 +627,12 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
 bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permissionName)
 {
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
-    APP_LOGD("VerifyCallingPermission permission %{public}s, callerToken : %{private}u",
+    APP_LOGD("VerifyCallingPermission permission %{public}s, callerToken : %{public}u",
         permissionName.c_str(), callerToken);
     if (AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName) ==
         AccessToken::PermissionState::PERMISSION_DENIED) {
-        APP_LOGE("permission %{public}s denied", permissionName.c_str());
+        APP_LOGE("permission %{public}s denied, callerToken : %{public}u", permissionName.c_str(),
+            callerToken);
         return false;
     }
     return true;
@@ -788,14 +790,12 @@ bool BundlePermissionMgr::IsSystemApp()
     }
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
     AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
-    APP_LOGD("tokenType is %{private}d", tokenType);
-    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_NATIVE ||
-        tokenType == AccessToken::ATokenTypeEnum::TOKEN_SHELL) {
-        APP_LOGD("caller tokenType is native or shell, ignore");
-        return true;
+    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_HAP) {
+        APP_LOGE("system app verification failed");
+        return false;
     }
-    APP_LOGE("system app verification failed");
-    return false;
+    APP_LOGD("caller tokenType is not hap, ignore");
+    return true;
 }
 
 bool BundlePermissionMgr::IsNativeTokenType()
@@ -835,9 +835,6 @@ bool BundlePermissionMgr::VerifyCallingUid()
 
 bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
 {
-    if (VerifyCallingUid()) {
-        return true;
-    }
     std::string callingBundleName;
     auto uid = IPCSkeleton::GetCallingUid();
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
@@ -847,8 +844,7 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
     }
     auto ret = dataMgr->GetBundleNameForUid(uid, callingBundleName);
     if (!ret) {
-        APP_LOGE("getBundleName failed, uid : %{public}d", uid);
-        return false;
+        return BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
     std::string bundleName = want.GetElement().GetBundleName();
     return bundleName == callingBundleName || callingBundleName == SCENEBOARD_BUNDLE_NAME;
@@ -877,6 +873,16 @@ bool BundlePermissionMgr::InnerUpdateDefinePermission(
         }
     }
     return true;
+}
+
+bool BundlePermissionMgr::IsCallingUidValid(int32_t uid)
+{
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (callingUid == uid) {
+        return true;
+    }
+    APP_LOGE("IsCallingUidValid failed, uid = %{public}d, calling uid = %{public}d", uid, callingUid);
+    return false;
 }
 
 bool BundlePermissionMgr::InnerUpdateRequestPermission(
@@ -986,6 +992,63 @@ bool BundlePermissionMgr::InnerFilterRequestPermissions(
         }
     }
     return true;
+}
+
+bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGD("start, callingUid: %{public}d", callingUid);
+    std::string callingBundleName;
+    if (dataMgr->GetNameForUid(callingUid, callingBundleName) != ERR_OK) {
+        return false;
+    }
+    APP_LOGD("bundleName :%{public}s, callingBundleName : %{public}s",
+        bundleName.c_str(), callingBundleName.c_str());
+    if (bundleName != callingBundleName) {
+        APP_LOGW("failed, callingUid: %{public}d", callingUid);
+        return false;
+    }
+    APP_LOGD("end, verify success");
+    return true;
+}
+
+bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGD("start, callingUid: %{public}d", callingUid);
+    std::string callingBundleName;
+    if (dataMgr->GetNameForUid(callingUid, callingBundleName) != ERR_OK) {
+        return false;
+    }
+    auto userId = callingUid / Constants::BASE_USER_RANGE;
+    ApplicationInfo applicationInfo;
+    auto res = dataMgr->GetApplicationInfoV9(callingBundleName,
+        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), userId, applicationInfo);
+    if (res != ERR_OK) {
+        APP_LOGE("getApplicationInfo failed, callingBundleName:%{public}s", callingBundleName.c_str());
+        return false;
+    }
+    auto systemApiVersion = GetSdkApiVersion();
+    auto appApiVersion = applicationInfo.apiTargetVersion;
+    // api version is the minimum value of {appApiVersion, systemApiVersion}
+    appApiVersion = systemApiVersion < appApiVersion ? systemApiVersion : appApiVersion;
+    APP_LOGD("appApiVersion: %{public}d", appApiVersion);
+
+    if ((appApiVersion % BASE_API_VERSION) < beginApiVersion) {
+        APP_LOGI("previous app calling, verify success");
+        return true;
+    }
+    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

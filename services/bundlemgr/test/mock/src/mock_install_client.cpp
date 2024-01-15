@@ -48,6 +48,11 @@ ErrCode InstalldClient::CreateBundleDataDir(const CreateDirParam &createDirParam
     return 0;
 }
 
+ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldClient::RemoveBundleDataDir(const std::string &bundleName, const int userid)
 {
     if (bundleName.empty()) {
@@ -71,6 +76,14 @@ ErrCode InstalldClient::RemoveDir(const std::string &dir)
 
 ErrCode InstalldClient::CleanBundleDataDir(const std::string &bundleDir)
 {
+    return 0;
+}
+
+ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+{
+    if (bundleName.empty()) {
+        return -1;
+    }
     return 0;
 }
 
@@ -208,8 +221,7 @@ ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, cons
     return ERR_OK;
 }
 
-ErrCode InstalldClient::VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-    bool isEnterpriseBundle, bool isCompileSdkOpenHarmony)
+ErrCode InstalldClient::VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam)
 {
     return ERR_OK;
 }
@@ -221,6 +233,12 @@ ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32
 }
 
 ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::GetObsoleteBundleTempPath(
+    const std::vector<std::string> &dirs, std::vector<std::string> &tempPath)
 {
     return ERR_OK;
 }

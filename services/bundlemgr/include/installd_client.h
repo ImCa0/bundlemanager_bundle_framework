@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -61,6 +61,9 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     ErrCode CreateBundleDataDir(const CreateDirParam &createDirParam);
+
+    ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams);
+
     /**
      * @brief Remove a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be created.
@@ -87,6 +90,13 @@ public:
      * @return Returns ERR_OK if the data directory cleaned successfully; returns error code otherwise.
      */
     ErrCode CleanBundleDataDir(const std::string &bundleDir);
+    /**
+     * @brief Clean a bundle data directory.
+     * @param bundleName Indicates the bundleName data directory path that to be cleaned.
+     * @param userid Indicates userid to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
+     */
+    ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid);
     /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
@@ -121,6 +131,14 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath);
+
+    /**
+     * @brief Get all obsolete temp file path.
+     * @param dirs Indicates the data dir list.
+     * @param tempPath Indicates the cache file path.
+     * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
+     */
+    ErrCode GetObsoleteBundleTempPath(const std::vector<std::string> &dirs, std::vector<std::string> &tempPath);
 
     ErrCode ScanDir(
         const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths);
@@ -162,8 +180,7 @@ public:
 
     ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
 
-    ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony);
+    ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam);
 
     ErrCode CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption);
 

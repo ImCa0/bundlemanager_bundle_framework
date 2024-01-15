@@ -28,9 +28,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-    static const std::string AVAILABLELEVEL_NORMAL = "normal";
-    static const std::string DEFAULT_ENTITY_TYPE = "unspecified";
-    static const std::string DEFAULT_COMPILE_SDK_TYPE = "OpenHarmony";
+    constexpr const char* AVAILABLELEVEL_NORMAL = "normal";
+    constexpr const char* DEFAULT_ENTITY_TYPE = "unspecified";
+    constexpr const char* DEFAULT_COMPILE_SDK_TYPE = "OpenHarmony";
 }
 enum ApplicationFlag {
     GET_BASIC_APPLICATION_INFO = 0x00000000,
@@ -46,6 +46,12 @@ enum class GetApplicationFlag {
     GET_APPLICATION_INFO_WITH_PERMISSION = 0x00000001,
     GET_APPLICATION_INFO_WITH_METADATA = 0x00000002,
     GET_APPLICATION_INFO_WITH_DISABLE = 0x00000004,
+};
+
+enum class GetDependentBundleInfoFlag {
+    GET_APP_CROSS_HSP_BUNDLE_INFO = 0x00000000,
+    GET_APP_SERVICE_HSP_BUNDLE_INFO = 0x00000001,
+    GET_ALL_DEPENDENT_BUNDLE_INFO = 0x00000002,
 };
 
 enum class BundleType {

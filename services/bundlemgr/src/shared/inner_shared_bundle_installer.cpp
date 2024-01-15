@@ -231,11 +231,10 @@ ErrCode InnerSharedBundleInstaller::CheckAppLabelInfo()
         }
     }
 
-    ErrCode result = bundleInstallChecker_->CheckAppLabelInfo(parsedBundles_);
     if (isBundleExist_) {
         parsedBundles_.erase(bundleName_);
     }
-    return result;
+    return ERR_OK;
 }
 
 ErrCode InnerSharedBundleInstaller::CheckBundleTypeWithInstalledVersion()
@@ -297,7 +296,7 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
     result = ProcessNativeLibrary(bundlePath, moduleDir, moduleName, versionDir, newInfo);
     CHECK_RESULT(result, "ProcessNativeLibrary failed %{public}d");
 
-    if (newInfo.IsPreInstallApp()) {
+    if (newInfo.GetIsPreInstallApp()) {
         // preInstallApp does not need to copy hsp
         newInfo.SetModuleHapPath(bundlePath);
     } else {
@@ -307,6 +306,11 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
         result = SaveHspToRealInstallationDir(bundlePath, moduleDir, moduleName, realHspPath);
         CHECK_RESULT(result, "save hsp file failed %{public}d");
         newInfo.SetModuleHapPath(realHspPath);
+    }
+    if (newInfo.IsCompressNativeLibs(moduleName)) {
+        // move so to real path
+        result = MoveSoToRealPath(moduleName, versionDir);
+        CHECK_RESULT(result, "move so to real path failed %{public}d");
     }
     newInfo.AddModuleSrcDir(moduleDir);
     newInfo.AddModuleResPath(moduleDir);
@@ -371,7 +375,7 @@ ErrCode InnerSharedBundleInstaller::SavePreInstallInfo(const InstallParam &insta
 #ifdef USE_PRE_BUNDLE_PROFILE
     preInstallBundleInfo.SetRemovable(installParam.removable);
 #else
-    preInstallBundleInfo.SetRemovable(newBundleInfo_.IsRemovable());
+    preInstallBundleInfo.SetRemovable(newBundleInfo_.GetRemovable());
 #endif
     dataMgr->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo);
 
@@ -526,8 +530,8 @@ ErrCode InnerSharedBundleInstaller::SaveHspToRealInstallationDir(const std::stri
         result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath);
         CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
         bool isCompileSdkOpenHarmony = (compileSdkType_ == COMPILE_SDK_TYPE_OPEN_HARMONY);
-        result = InstalldClient::GetInstance()->VerifyCodeSignatureForHap(tempHspPath, appIdentifier_,
-            isEnterpriseBundle_, isCompileSdkOpenHarmony);
+        result = VerifyCodeSignatureForHsp(tempHspPath, appIdentifier_, isEnterpriseBundle_,
+            isCompileSdkOpenHarmony, bundleName_);
     }
     CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
 
@@ -614,14 +618,13 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
             tempSoPath.c_str(), cpuAbi.c_str(), bundlePath.c_str());
         auto result = InstalldClient::GetInstance()->ExtractModuleFiles(bundlePath, moduleDir, tempSoPath, cpuAbi);
         CHECK_RESULT(result, "extract module files failed %{public}d");
-        if (!newInfo.IsPreInstallApp()) {
-            // verify hap or hsp code signature for compressed so files
-            result = VerifyCodeSignatureForNativeFiles(bundlePath, cpuAbi, tempSoPath, signatureFileDir_);
-            CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
-        }
-        // move so to real path
-        result = MoveSoToRealPath(moduleName, versionDir);
-        CHECK_RESULT(result, "move so to real path failed %{public}d");
+        // verify hap or hsp code signature for compressed so files
+        result = VerifyCodeSignatureForNativeFiles(
+            bundlePath, cpuAbi, tempSoPath, signatureFileDir_, newInfo.GetIsPreInstallApp());
+        CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
+        cpuAbi_ = cpuAbi;
+        tempSoPath_ = tempSoPath;
+        isPreInstalledBundle_ = newInfo.GetIsPreInstallApp();
     } else {
         std::vector<std::string> fileNames;
         auto result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(bundlePath, cpuAbi, fileNames);
@@ -632,8 +635,13 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
 }
 
 ErrCode InnerSharedBundleInstaller::VerifyCodeSignatureForNativeFiles(const std::string &bundlePath,
-    const std::string &cpuAbi, const std::string &targetSoPath, const std::string &signatureFileDir) const
+    const std::string &cpuAbi, const std::string &targetSoPath, const std::string &signatureFileDir,
+    bool isPreInstalledBundle) const
 {
+    if (!isPreInstalledBundle) {
+        APP_LOGD("not pre-install app, skip verify code signature for native files");
+        return ERR_OK;
+    }
     APP_LOGD("begin to verify code signature for hsp native files");
     bool isCompileSdkOpenHarmony = (compileSdkType_ == COMPILE_SDK_TYPE_OPEN_HARMONY);
     CodeSignatureParam codeSignatureParam;
@@ -644,7 +652,27 @@ ErrCode InnerSharedBundleInstaller::VerifyCodeSignatureForNativeFiles(const std:
     codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle_;
     codeSignatureParam.appIdentifier = appIdentifier_;
     codeSignatureParam.isCompileSdkOpenHarmony = isCompileSdkOpenHarmony;
+    codeSignatureParam.isPreInstalledBundle = isPreInstalledBundle;
+    codeSignatureParam.moduleName = bundleName_;
     return InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam);
+}
+
+ErrCode InnerSharedBundleInstaller::VerifyCodeSignatureForHsp(const std::string &tempHspPath,
+    const std::string &appIdentifier, bool isEnterpriseBundle, bool isCompileSdkOpenHarmony,
+    const std::string &bundleName) const
+{
+    APP_LOGD("begin to verify code signature for hsp");
+    CodeSignatureParam codeSignatureParam;
+    codeSignatureParam.modulePath = tempHspPath;
+    codeSignatureParam.cpuAbi = cpuAbi_;
+    codeSignatureParam.targetSoPath = tempSoPath_;
+    codeSignatureParam.appIdentifier = appIdentifier;
+    codeSignatureParam.signatureFileDir = signatureFileDir_;
+    codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle;
+    codeSignatureParam.isCompileSdkOpenHarmony = isCompileSdkOpenHarmony;
+    codeSignatureParam.moduleName = bundleName;
+    codeSignatureParam.isPreInstalledBundle = isPreInstalledBundle_;
+    return InstalldClient::GetInstance()->VerifyCodeSignatureForHap(codeSignatureParam);
 }
 
 ErrCode InnerSharedBundleInstaller::DeliveryProfileToCodeSign(

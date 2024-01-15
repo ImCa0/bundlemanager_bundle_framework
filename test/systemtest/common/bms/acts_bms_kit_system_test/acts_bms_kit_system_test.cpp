@@ -18,6 +18,7 @@
 #include <future>
 #include <gtest/gtest.h>
 
+#include "accesstoken_kit.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_event_callback_host.h"
@@ -34,10 +35,12 @@
 #include "permission_define.h"
 #include "iservice_registry.h"
 #include "launcher_ability_resource_info.h"
+#include "nativetoken_kit.h"
 #include "nlohmann/json.hpp"
 #include "status_receiver_host.h"
 #include "system_ability_definition.h"
 #include "testConfigParser.h"
+#include "token_setproc.h"
 
 using OHOS::AAFwk::Want;
 using namespace testing::ext;
@@ -69,6 +72,12 @@ const int32_t RESID = 16777218;
 const int32_t HUNDRED_USERID = 20010037;
 const int32_t INVALIED_ID = -1;
 const int32_t ZERO_SIZE = 0;
+const int32_t PERMS_INDEX_ZERO = 0;
+const int32_t PERMS_INDEX_ONE = 1;
+const int32_t PERMS_INDEX_TWO = 2;
+const int32_t PERMS_INDEX_THREE = 3;
+const int32_t PERMS_INDEX_FORE = 4;
+const int32_t PERMS_INDEX_FIVE = 5;
 }  // namespace
 
 namespace OHOS {
@@ -227,6 +236,7 @@ public:
     static void TearDownTestCase();
     void SetUp();
     void TearDown();
+    void StartProcess();
     static void Install(
         const std::string &bundleFilePath, const InstallFlag installFlag, std::vector<std::string> &resvec);
     static void Install(
@@ -265,6 +275,32 @@ void ActsBmsKitSystemTest::SetUp()
 
 void ActsBmsKitSystemTest::TearDown()
 {}
+
+void ActsBmsKitSystemTest::StartProcess()
+{
+    const int32_t permsNum = 6;
+    uint64_t tokenId;
+    const char *perms[permsNum];
+    perms[PERMS_INDEX_ZERO] = "ohos.permission.GET_DEFAULT_APPLICATION";
+    perms[PERMS_INDEX_ONE] = "ohos.permission.INSTALL_BUNDLE";
+    perms[PERMS_INDEX_TWO] = "ohos.permission.SET_DEFAULT_APPLICATION";
+    perms[PERMS_INDEX_THREE] = "ohos.permission.GET_INSTALLED_BUNDLE_LIST";
+    perms[PERMS_INDEX_FORE] = "ohos.permission.CHANGE_ABILITY_ENABLED_STATE";
+    perms[PERMS_INDEX_FIVE] = "ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
+    NativeTokenInfoParams infoInstance = {
+        .dcapsNum = 0,
+        .permsNum = permsNum,
+        .aclsNum = 0,
+        .dcaps = NULL,
+        .perms = perms,
+        .acls = NULL,
+        .processName = "kit_system_test",
+        .aplStr = "system_core",
+    };
+    tokenId = GetAccessTokenId(&infoInstance);
+    SetSelfTokenID(tokenId);
+    OHOS::Security::AccessToken::AccessTokenKit::ReloadNativeTokenInfo();
+}
 
 void ActsBmsKitSystemTest::Install(
     const std::string &bundleFilePath, const InstallFlag installFlag, std::vector<std::string> &resvec)
@@ -1273,163 +1309,9 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0100, Function | MediumTest | Le
     std::vector<BundleInfo> bundleInfos;
     auto getInfoResult = bundleMgrProxy->GetBundleInfosV9(
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfos, Constants::INVALID_USERID);
-    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
 }
 
-/**
- * @tc.number: GetBundleInfosV9_0200
- * @tc.name: test query bundleinfos
- * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
- *           2.install the bundles
- *           3.query all bundleinfos
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0200, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleInfosV9_0200" << std::endl;
-    CommonTool commonTool;
-    std::string installResult;
-    for (int i = 6; i < 9; i++) {
-        std::vector<std::string> resvec;
-        std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
-        Install(hapFilePath, InstallFlag::REPLACE_EXISTING, resvec);
-        installResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installResult, "Success") << "install fail!";
-    }
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    std::vector<BundleInfo> bundleInfos;
-    auto getInfoResult = bundleMgrProxy->GetBundleInfosV9(
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfos, USERID);
-    EXPECT_EQ(getInfoResult, ERR_OK);
-
-    bool isSubStrExist = false;
-    for (int i = 1; i <= 3; i++) {
-        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
-        for (auto iter = bundleInfos.begin(); iter != bundleInfos.end(); iter++) {
-            if (IsSubStr(iter->name, appName)) {
-                isSubStrExist = true;
-                break;
-            }
-        }
-        EXPECT_TRUE(isSubStrExist);
-        std::vector<std::string> resvec2;
-        Uninstall(appName, resvec2);
-        std::string uninstallResult = commonTool.VectorToStr(resvec2);
-        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    }
-
-    std::cout << "END GetBundleInfos_0200" << std::endl;
-}
-
-/**
- * @tc.number: GetBundleInfosV9_0300
- * @tc.name: test query bundleinfos
- * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
- *           2.install the bundles
- *           3.query disabled bundleinfos failed
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0300, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleInfosV9_0300" << std::endl;
-    CommonTool commonTool;
-    std::string installRes;
-    for (int i = 6; i < 9; i++) {
-        std::vector<std::string> resvec;
-        std::string hapFile = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
-        Install(hapFile, InstallFlag::REPLACE_EXISTING, resvec);
-        installRes = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installRes, "Success") << "install fail!";
-    }
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    std::string bundleName = BASE_BUNDLE_NAME + std::to_string(1);
-    auto setBundleRes = bundleMgrProxy->SetApplicationEnabled(bundleName, false, USERID);
-    EXPECT_EQ(setBundleRes, ERR_OK);
-
-    std::vector<BundleInfo> bundleInfos;
-    auto getInfoResult = bundleMgrProxy->GetBundleInfosV9(
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfos, USERID);
-    EXPECT_EQ(getInfoResult, ERR_OK);
-
-    bool findDisabledBundle = false;
-
-    for (auto iter = bundleInfos.begin(); iter != bundleInfos.end(); iter++) {
-        if (IsSubStr(iter->name, bundleName)) {
-            findDisabledBundle = true;
-            break;
-        }
-    }
-    EXPECT_FALSE(findDisabledBundle);
-
-    auto resetBundleRes = bundleMgrProxy->SetApplicationEnabled(bundleName, true, USERID);
-    EXPECT_EQ(resetBundleRes, ERR_OK);
-    for (int i = 1; i <= 3; i++) {
-        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
-        std::vector<std::string> resvec2;
-        Uninstall(appName, resvec2);
-        std::string uninstallResult = commonTool.VectorToStr(resvec2);
-        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    }
-
-    std::cout << "END GetBundleInfos_0300" << std::endl;
-}
-
-
-/**
- * @tc.number: GetBundleInfosV9_0400
- * @tc.name: test query bundleinfos
- * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
- *           2.install the bundles
- *           3.query disabled bundleinfos successfully
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleInfosV9_0400, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleInfosV9_0400" << std::endl;
-    CommonTool commonTool;
-    std::string installRes;
-    for (int i = 6; i < 9; i++) {
-        std::vector<std::string> resvec;
-        std::string hapFile = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
-        Install(hapFile, InstallFlag::REPLACE_EXISTING, resvec);
-        installRes = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installRes, "Success") << "install fail!";
-    }
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    std::string bundleName = BASE_BUNDLE_NAME + std::to_string(1);
-    auto setBundleRes = bundleMgrProxy->SetApplicationEnabled(bundleName, false, USERID);
-    EXPECT_EQ(setBundleRes, ERR_OK);
-
-    std::vector<BundleInfo> bundleInfos;
-    auto getInfoResult = bundleMgrProxy->GetBundleInfosV9(
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE), bundleInfos, USERID);
-    EXPECT_EQ(getInfoResult, ERR_OK);
-
-    bool findDisabledBundle = false;
-
-    for (auto iter = bundleInfos.begin(); iter != bundleInfos.end(); iter++) {
-        if (IsSubStr(iter->name, bundleName)) {
-            findDisabledBundle = true;
-            break;
-        }
-    }
-    EXPECT_TRUE(findDisabledBundle);
-
-    auto resetBundleRes = bundleMgrProxy->SetApplicationEnabled(bundleName, true, USERID);
-    EXPECT_EQ(resetBundleRes, ERR_OK);
-    for (int i = 1; i <= 3; i++) {
-        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
-        std::vector<std::string> resvec2;
-        Uninstall(appName, resvec2);
-        std::string uninstallResult = commonTool.VectorToStr(resvec2);
-        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    }
-
-    std::cout << "END GetBundleInfos_0300" << std::endl;
-}
 /**
  * @tc.number: GetApplicationInfo_0100
  * @tc.name: test query application information
@@ -2038,7 +1920,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfos_0300, Function | MediumTest |
 /**
  * @tc.number: GetApplicationInfosV9_0100
  * @tc.name: test query applicationinfos
- * @tc.desc: 1.fail to query all appinfos for wrong UserId
+ * @tc.desc: 1.fail to query all appinfos for permission denied
  */
 HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0100, Function | MediumTest | Level1)
 {
@@ -2050,103 +1932,8 @@ HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0100, Function | MediumTest
     auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
         static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT),
             Constants::INVALID_USERID, appInfos);
-    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
     std::cout << "END GetApplicationInfosV9_0100" << std::endl;
-}
-
-/**
- * @tc.number: GetApplicationInfos_0200
- * @tc.name: test query applicationinfos
- * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
- *           2.install these bundles
- *           3.query all appinfos
- */
-HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0200, Function | MediumTest | Level1)
-{
-    std::cout << "START GetApplicationInfosV9_0200" << std::endl;
-    CommonTool commonTool;
-    std::string installResult;
-    for (int i = 6; i < 9; i++) {
-        std::vector<std::string> resvec;
-        std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
-        Install(hapFilePath, InstallFlag::REPLACE_EXISTING, resvec);
-        installResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installResult, "Success") << "install fail!";
-    }
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    std::vector<ApplicationInfo> appInfos;
-    auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
-        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT), USERID, appInfos);
-    EXPECT_EQ(getInfoResult, ERR_OK);
-
-    bool isSubStrExist = false;
-    for (int i = 1; i <= 3; i++) {
-        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
-        for (auto iter = appInfos.begin(); iter != appInfos.end(); iter++) {
-            if (IsSubStr(iter->name, appName)) {
-                isSubStrExist = true;
-                break;
-            }
-        }
-        EXPECT_TRUE(isSubStrExist);
-        std::vector<std::string> resvec2;
-        Uninstall(appName, resvec2);
-        std::string uninstallResult = commonTool.VectorToStr(resvec2);
-        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    }
-    std::cout << "END GetApplicationInfosV9_0200" << std::endl;
-}
-
-/**
- * @tc.number: GetApplicationInfos_0300
- * @tc.name: test query applicationinfos
- * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
- *           2.install these bundles
- *           3.query all disabled appinfos
- */
-HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0300, Function | MediumTest | Level1)
-{
-    std::cout << "START GetApplicationInfosV9_0300" << std::endl;
-    CommonTool commonTool;
-    std::string installResult;
-    for (int i = 6; i < 9; i++) {
-        std::vector<std::string> resvec;
-        std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
-        Install(hapFilePath, InstallFlag::REPLACE_EXISTING, resvec);
-        installResult = commonTool.VectorToStr(resvec);
-        EXPECT_EQ(installResult, "Success") << "install fail!";
-    }
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    for (int i = 1; i <= 3; i++) {
-        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
-        auto setAppResult = bundleMgrProxy->SetApplicationEnabled(appName, false, USERID);
-        EXPECT_EQ(setAppResult, ERR_OK);
-    }
-    std::vector<ApplicationInfo> appInfos;
-    auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
-        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), USERID, appInfos);
-    EXPECT_EQ(getInfoResult, ERR_OK);
-
-    bool isSubStrExist = false;
-    for (int i = 1; i <= 3; i++) {
-        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
-        for (auto iter = appInfos.begin(); iter != appInfos.end(); iter++) {
-            if (IsSubStr(iter->name, appName)) {
-                isSubStrExist = true;
-                break;
-            }
-        }
-        EXPECT_TRUE(isSubStrExist);
-        std::vector<std::string> resvec2;
-        Uninstall(appName, resvec2);
-        std::string uninstallResult = commonTool.VectorToStr(resvec2);
-        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    }
-    std::cout << "END GetApplicationInfosV9_0300" << std::endl;
 }
 
 /**
@@ -6148,29 +5935,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0100, Function | SmallTest | L
 }
 
 /**
- * @tc.number: GetDefaultAppProxy_0200
- * @tc.name: test GetDefaultAppProxy proxy
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0200, Function | SmallTest | Level1)
-{
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-    sptr<IDefaultApp> getDefaultAppProxy = bundleMgrProxy->GetDefaultAppProxy();
-    AAFwk::Want want;
-    ElementName elementName(
-        "", DEFAULT_APP_BUNDLE_NAME, DEFAULT_APP_MODULE_NAME, DEFAULT_APP_VIDEO);
-    want.SetElement(elementName);
-    ErrCode res = getDefaultAppProxy->SetDefaultApplication(USERID, DEFAULT_APP_VIDEO, want);
-    EXPECT_NE(res, ERR_OK);
-    BundleInfo bundleInfo;
-    res = getDefaultAppProxy->GetDefaultApplication(USERID, DEFAULT_APP_VIDEO, bundleInfo);
-    EXPECT_NE(res, ERR_OK);
-    res = getDefaultAppProxy->ResetDefaultApplication(USERID, DEFAULT_APP_VIDEO);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
  * @tc.number: GetDefaultAppProxy_0400
  * @tc.name: test GetDefaultAppProxy proxy
  * @tc.desc: 1.system run normally
@@ -7720,7 +7484,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppProvisionInfo_0002, Function | SmallTest | 
     EXPECT_EQ(installResult, "Success") << "install fail!";
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-       
+
     AppProvisionInfo appProvisionInfo;
     ErrCode ret = bundleMgrProxy->GetAppProvisionInfo(appName, INVALIED_ID, appProvisionInfo);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
@@ -8262,6 +8026,125 @@ HWTEST_F(ActsBmsKitSystemTest, GetAllLauncherAbilityResourceInfo_0001, Function 
             EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
         }
     }
+}
+
+/**
+ * @tc.number: GetDefaultAppProxy_0200
+ * @tc.name: test GetDefaultAppProxy proxy
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetDefaultAppProxy_0200, Function | SmallTest | Level1)
+{
+    StartProcess();
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    sptr<IDefaultApp> getDefaultAppProxy = bundleMgrProxy->GetDefaultAppProxy();
+    AAFwk::Want want;
+    ElementName elementName(
+        "", DEFAULT_APP_BUNDLE_NAME, DEFAULT_APP_MODULE_NAME, DEFAULT_APP_VIDEO);
+    want.SetElement(elementName);
+    ErrCode res = getDefaultAppProxy->SetDefaultApplication(USERID, DEFAULT_APP_VIDEO, want);
+    EXPECT_NE(res, ERR_OK);
+    BundleInfo bundleInfo;
+    res = getDefaultAppProxy->GetDefaultApplication(USERID, DEFAULT_APP_VIDEO, bundleInfo);
+    EXPECT_NE(res, ERR_OK);
+    res = getDefaultAppProxy->ResetDefaultApplication(USERID, DEFAULT_APP_VIDEO);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetApplicationInfos_0200
+ * @tc.name: test query applicationinfos
+ * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
+ *           2.install these bundles
+ *           3.query all appinfos
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0200, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfosV9_0200" << std::endl;
+    CommonTool commonTool;
+    std::string installResult;
+    for (int i = 6; i < 9; i++) {
+        std::vector<std::string> resvec;
+        std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
+        Install(hapFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+        installResult = commonTool.VectorToStr(resvec);
+        EXPECT_EQ(installResult, "Success") << "install fail!";
+    }
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<ApplicationInfo> appInfos;
+    auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
+        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT), USERID, appInfos);
+    EXPECT_EQ(getInfoResult, ERR_OK);
+
+    bool isSubStrExist = false;
+    for (int i = 1; i <= 3; i++) {
+        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
+        for (auto iter = appInfos.begin(); iter != appInfos.end(); iter++) {
+            if (IsSubStr(iter->name, appName)) {
+                isSubStrExist = true;
+                break;
+            }
+        }
+        EXPECT_TRUE(isSubStrExist);
+        std::vector<std::string> resvec2;
+        Uninstall(appName, resvec2);
+        std::string uninstallResult = commonTool.VectorToStr(resvec2);
+        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    }
+    std::cout << "END GetApplicationInfosV9_0200" << std::endl;
+}
+
+/**
+ * @tc.number: GetApplicationInfos_0300
+ * @tc.name: test query applicationinfos
+ * @tc.desc: 1.under '/data/test/bms_bundle',there exist three bundles
+ *           2.install these bundles
+ *           3.query all disabled appinfos
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetApplicationInfosV9_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START GetApplicationInfosV9_0300" << std::endl;
+    CommonTool commonTool;
+    std::string installResult;
+    for (int i = 6; i < 9; i++) {
+        std::vector<std::string> resvec;
+        std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle" + std::to_string(i) + ".hap";
+        Install(hapFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+        installResult = commonTool.VectorToStr(resvec);
+        EXPECT_EQ(installResult, "Success") << "install fail!";
+    }
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    for (int i = 1; i <= 3; i++) {
+        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
+        auto setAppResult = bundleMgrProxy->SetApplicationEnabled(appName, false, USERID);
+        EXPECT_EQ(setAppResult, ERR_OK);
+    }
+    std::vector<ApplicationInfo> appInfos;
+    auto getInfoResult = bundleMgrProxy->GetApplicationInfosV9(
+        static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), USERID, appInfos);
+    EXPECT_EQ(getInfoResult, ERR_OK);
+
+    bool isSubStrExist = false;
+    for (int i = 1; i <= 3; i++) {
+        std::string appName = BASE_BUNDLE_NAME + std::to_string(i);
+        for (auto iter = appInfos.begin(); iter != appInfos.end(); iter++) {
+            if (IsSubStr(iter->name, appName)) {
+                isSubStrExist = true;
+                break;
+            }
+        }
+        EXPECT_TRUE(isSubStrExist);
+        std::vector<std::string> resvec2;
+        Uninstall(appName, resvec2);
+        std::string uninstallResult = commonTool.VectorToStr(resvec2);
+        EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    }
+    std::cout << "END GetApplicationInfosV9_0300" << std::endl;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

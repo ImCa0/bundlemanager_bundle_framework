@@ -195,9 +195,11 @@ public:
      * @brief Obtains the BundleInfo based on a given bundle name, which the calling app depends on.
      * @param sharedBundleName Indicates the bundle name to be queried.
      * @param sharedBundleInfo Indicates the obtained BundleInfo object.
+     * @param flag Indicates the flag, GetDependentBundleInfoFlag.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
-    virtual ErrCode GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo)
+    virtual ErrCode GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo,
+        GetDependentBundleInfoFlag flag = GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -637,6 +639,14 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     /**
+     * @brief Clears obsolete temp data of a specified application.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode CleanObsoleteBundleTempFiles()
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    /**
      * @brief Clears application running data of a specified application.
      * @param bundleName Indicates the bundle name of the application whose data is to be cleared.
      * @param userId Indicates the user id.
@@ -720,6 +730,28 @@ public:
         const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
     {
         return false;
+    }
+    /**
+     * @brief Compile the bundle informations with specific flags.
+     * @param bundleName Indicates the bundle name if needed.
+     * @param compileMode Indicates the mode name.
+     * @param isAllBundle Does it represent all bundlenames.
+     * @return Returns true if the compile result is successfully obtained; returns false otherwise.
+     */
+    virtual ErrCode CompileProcessAOT(
+        const std::string &bundleName, const std::string &compileMode, bool isAllBundle)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    /**
+     * @brief Reset the bundle informations with specific flags.
+     * @param bundleName Indicates the bundle name if needed.
+     * @param isAllBundle Does it represent all bundlenames.
+     * @return Returns true if the reset result is successfully obtained; returns false otherwise.
+     */
+    virtual ErrCode CompileReset(const std::string &bundleName, bool isAllBundle)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     /**
      * @brief Checks whether a specified application is enabled.
@@ -1141,7 +1173,8 @@ public:
     }
 
     virtual ErrCode GetBaseSharedBundleInfos(const std::string &bundleName,
-        std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos)
+        std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos,
+        GetDependentBundleInfoFlag flag = GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -1259,6 +1292,11 @@ public:
     }
 
     virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode CreateBundleDataDir(int32_t userId)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

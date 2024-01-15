@@ -166,6 +166,8 @@ protected:
             isBootScene ? InstallScene::BOOT : InstallScene::REBOOT;
     }
 
+    bool NotifyAllBundleStatus();
+
 private:
     /**
      * @brief The real procedure for system and normal bundle install.
@@ -313,11 +315,10 @@ private:
      * @param bundleName Indicates the bundleName the application to install.
      * @param installParam Indicates the install parameters.
      * @param uid Indicates the uid of the application.
-     * @param recoverMode Indicates the recoverMode or not.
      * @return Returns ERR_OK if the bundle install successfully; returns error code otherwise.
      */
     ErrCode InnerProcessInstallByPreInstallInfo(
-        const std::string &bundleName, const InstallParam &installParam, int32_t &uid, bool recoverMode);
+        const std::string &bundleName, const InstallParam &installParam, int32_t &uid);
     /**
      * @brief Check syscap.
      * @param bundlePaths Indicates the file paths of all HAP packages.
@@ -469,7 +470,7 @@ private:
      * @return Returns ERR_OK if result is ok; returns error code otherwise.
      */
     ErrCode CreateBundleUserData(InnerBundleInfo &innerBundleInfo);
-
+    void AddBundleStatus(const NotifyBundleEvents &installRes);
     ErrCode CheckInstallationFree(const InnerBundleInfo &innerBundleInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
 
@@ -608,6 +609,9 @@ private:
     void DeleteGroupDirsForException() const;
     ErrCode CreateDataGroupDirs(
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
+    bool NeedDeleteOldNativeLib(
+        std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+        const InnerBundleInfo &oldInfo);
     ErrCode UninstallBundleFromBmsExtension(const std::string &bundleName);
     ErrCode CheckBundleInBmsExtension(const std::string &bundleName, int32_t userId);
     ErrCode CheckMDMUpdateBundleForSelf(const InstallParam &installParam, InnerBundleInfo &oldInfo,
@@ -620,13 +624,15 @@ private:
     void ProcessQuickFixWhenInstallNewModule(const InstallParam &installParam,
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     bool ExtractEncryptedSoFiles(const InnerBundleInfo &info, const std::string &tmpSoPath, int32_t uid) const;
-    ErrCode VerifyCodeSignatureForNativeFiles(const std::string &compileSdkType, const std::string &cpuAbi,
-        const std::string &targetSoPath, const std::string &signatureFileDir, bool isPreInstalledBundle) const;
+    ErrCode VerifyCodeSignatureForNativeFiles(InnerBundleInfo &info, const std::string &cpuAbi,
+        const std::string &targetSoPath, const std::string &signatureFileDir) const;
     ErrCode VerifyCodeSignatureForHap(const std::unordered_map<std::string, InnerBundleInfo> &infos,
-    const std::string &srcHapPath, const std::string &realHapPath) const;
+        const std::string &srcHapPath, const std::string &realHapPath, bool lastHap);
     ErrCode DeliveryProfileToCodeSign() const;
     ErrCode RemoveProfileFromCodeSign(const std::string &bundleName) const;
     ErrCode ExtractResFileDir(const std::string &modulePath) const;
+    void DeleteOldNativeLibraryPath() const;
+    void RemoveTempPathOnlyUsedForSo(const InnerBundleInfo &innerBundleInfo) const;
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
@@ -661,6 +667,7 @@ private:
     // utilizing for code-signature
     std::map<std::string, std::string> verifyCodeParams_;
     std::vector<std::string> toDeleteTempHapPath_;
+    std::vector<NotifyBundleEvents> bundleEvents_;
     // key is the temp path of hap or hsp
     // value is the signature file path
     std::map<std::string, std::string> signatureFileMap_;
@@ -677,12 +684,13 @@ private:
     bool isEnterpriseBundle_ = false;
     std::string appIdentifier_ = "";
     Security::Verify::HapVerifyResult verifyRes_;
+    std::map<std::string, std::string> targetSoPathMap_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 
 #define CHECK_RESULT(errcode, errmsg)                                              \
     do {                                                                           \
-        if (errcode != ERR_OK) {                                                   \
+        if ((errcode) != ERR_OK) {                                                   \
             APP_LOGE(errmsg, errcode);                                             \
             return errcode;                                                        \
         }                                                                          \
@@ -696,7 +704,7 @@ private:
             return errcode;                                                        \
         }                                                                          \
                                                                                    \
-        if (errcode != ERR_OK) {                                                   \
+        if ((errcode) != ERR_OK) {                                                   \
             APP_LOGE(errmsg, errcode);                                             \
             RollBack(newInfos, oldInfo);                                           \
             return errcode;                                                        \

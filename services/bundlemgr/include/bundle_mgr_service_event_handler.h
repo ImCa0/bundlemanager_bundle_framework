@@ -90,6 +90,9 @@ public:
      * @return
      */
     void BmsStartEvent();
+
+    static void ProcessRebootQuickFixBundleInstall(const std::string &path, bool isOta);
+
 private:
     /**
      * @brief Before Bms start.
@@ -332,6 +335,12 @@ private:
      */
     void InnerProcessRebootSharedBundleInstall(const std::list<std::string> &bundleList, Constants::AppType appType);
     /**
+     * @brief Process reboot install system hsp by bundleList.
+     * @param scanPathList Indicates store bundle list.
+     * @return
+     */
+    void InnerProcessRebootSystemHspInstall(const std::list<std::string> &scanPathList);
+    /**
      * @brief Reboot uninstall system and system vendor bundles.
      * @return
      */
@@ -348,7 +357,7 @@ private:
      * @param bundleDirs Indicates the return bundleDirs.
      * @return
      */
-    void ProcessScanDir(const std::string &dir, std::list<std::string> &bundleDirs);
+    static void ProcessScanDir(const std::string &dir, std::list<std::string> &bundleDirs);
     /**
      * @brief Process parse pre bundle profile.
      * @param dir Indicates the dir.
@@ -375,7 +384,7 @@ private:
      * @param infos Indicates the obtained BundleInfo object.
      * @return Returns true if the BundleInfo is successfully obtained; returns false otherwise.
      */
-    bool ParseHapFiles(
+    static bool ParseHapFiles(
         const std::string &hapFilePath,
         std::unordered_map<std::string, InnerBundleInfo> &infos);
     /**
@@ -400,6 +409,19 @@ private:
         const std::vector<std::string> &filePaths,
         Constants::AppType appType,
         bool removable);
+    /**
+     * @brief OTA Install system hsp.
+     * @param filePaths Indicates the filePaths.
+     * @return Returns ERR_OK if this function called successfully; returns false otherwise.
+     */
+    ErrCode OTAInstallSystemHsp(const std::vector<std::string> &filePaths);
+    /**
+     * @brief version is the same, determine whether to update based on the buildHash
+     * @param oldInfo Indicates the old innerBundleInfo.
+     * @param newInfo Indicates the new innerBundleInfo.
+     * @return Returns true if need to update.
+     */
+    bool IsNeedToUpdateSharedHspByHash(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     /**
      * @brief Used to determine whether the module has been installed. If the installation has
      *        been uninstalled, OTA install and upgrade will not be allowed.
@@ -446,7 +468,6 @@ private:
      */
     bool IsHotPatchApp(const std::string &bundleName);
 
-    void ProcessRebootQuickFixBundleInstall(const std::string &path, bool isOta);
     bool CheckOtaFlag(OTAFlag flag, bool &result);
     bool UpdateOtaFlag(OTAFlag flag);
     void ProcessCheckAppDataDir();
@@ -493,6 +514,8 @@ private:
     bool IsNeedToUpdateSharedAppByHash(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     // Used to add bundle resource Info that does not exist in rdb when OTA.
     void ProcessBundleResourceInfo();
+    // Used to send update failed event
+    void SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo);
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
     // Used to save application information that already exists in the Db.

@@ -99,6 +99,9 @@ const std::unordered_map<ExtensionAbilityType, std::string> EXTENSION_TYPE_MAP =
     { ExtensionAbilityType::SYSPICKER_MEETIMECALLLOG, "sysPicker/meetimeCallLog" },
     { ExtensionAbilityType::SYS_COMMON_UI, "sys/commonUI" }
 };
+const std::string PARAM_EXTENSION_ABILITY_TYPE_EMPTY_ERROR =
+    "BusinessError 401: Parameter error.Parameter extensionAbilityType is empty.";
+
 napi_value SetApplicationEnabledSync(napi_env env, napi_callback_info info)
 {
     APP_LOGD("NAPI SetApplicationEnabledSync called");
@@ -357,6 +360,11 @@ ErrCode ParamsProcessQueryExtensionInfosOnlyWithTypeNameSync(napi_env env, napi_
             BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
             return ERROR_PARAM_CHECK_ERROR;
         }
+    }
+    if (extensionParamInfo.extensionTypeName.empty()) {
+        APP_LOGE("The input extensionAbilityType is empty.");
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_EXTENSION_ABILITY_TYPE_EMPTY_ERROR);
+        return ERROR_PARAM_CHECK_ERROR;
     }
     if (extensionParamInfo.userId == Constants::UNSPECIFIED_USERID) {
         extensionParamInfo.userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;

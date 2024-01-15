@@ -103,7 +103,9 @@ private:
         const std::string &moduleDir, const std::string &moduleName, const std::string &versionDir,
         InnerBundleInfo &newInfo);
     ErrCode VerifyCodeSignatureForNativeFiles(const std::string &bundlePath, const std::string &cpuAbi,
-        const std::string &targetSoPath, const std::string &signatureFileDir) const;
+        const std::string &targetSoPath, const std::string &signatureFileDir, bool isPreInstalledBundle) const;
+    ErrCode VerifyCodeSignatureForHsp(const std::string &tempHspPath, const std::string &appIdentifier,
+        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony, const std::string &bundleName) const;
 
     // the real path or the parent directory of hsp files to be installed.
     std::string sharedBundlePath_;
@@ -122,12 +124,15 @@ private:
     bool isEnterpriseBundle_ = false;
     std::string appIdentifier_;
     std::string compileSdkType_;
+    std::string cpuAbi_;
+    std::string tempSoPath_;
+    bool isPreInstalledBundle_ = false;
 
     DISALLOW_COPY_AND_MOVE(InnerSharedBundleInstaller);
 
 #define CHECK_RESULT(errcode, errmsg)                                              \
     do {                                                                           \
-        if (errcode != ERR_OK) {                                                   \
+        if ((errcode) != ERR_OK) {                                                   \
             APP_LOGE(errmsg, errcode);                                             \
             return errcode;                                                        \
         }                                                                          \

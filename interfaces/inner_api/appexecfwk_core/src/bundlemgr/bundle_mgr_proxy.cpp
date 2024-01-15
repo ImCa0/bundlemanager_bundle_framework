@@ -418,7 +418,8 @@ ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleIn
     return ERR_OK;
 }
 
-ErrCode BundleMgrProxy::GetDependentBundleInfo(const std::string &bundleName, BundleInfo &bundleInfo)
+ErrCode BundleMgrProxy::GetDependentBundleInfo(const std::string &bundleName, BundleInfo &bundleInfo,
+    GetDependentBundleInfoFlag flag)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get dependent bundle info");
@@ -429,6 +430,10 @@ ErrCode BundleMgrProxy::GetDependentBundleInfo(const std::string &bundleName, Bu
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("fail to GetDependentBundleInfo due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteUint32(static_cast<uint32_t>(flag))) {
+        APP_LOGE("fail to GetDependentBundleInfo due to write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     auto res = GetParcelableInfoWithErrCode<BundleInfo>(
@@ -946,7 +951,7 @@ bool BundleMgrProxy::QueryAbilityInfo(const Want &want, int32_t flags, int32_t u
         return false;
     }
 
-    if (!data.WriteObject(callBack)) {
+    if (!data.WriteRemoteObject(callBack)) {
         APP_LOGE("fail to callBack, for write parcel");
         return false;
     }
@@ -979,7 +984,7 @@ bool BundleMgrProxy::SilentInstall(const Want &want, int32_t userId, const sptr<
         return false;
     }
 
-    if (!data.WriteObject(callBack)) {
+    if (!data.WriteRemoteObject(callBack)) {
         APP_LOGE("fail to SilentInstall due to write callBack");
         return false;
     }
@@ -1521,7 +1526,7 @@ ErrCode BundleMgrProxy::CleanBundleCacheFiles(
         APP_LOGE("fail to CleanBundleCacheFiles due to write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!data.WriteObject<IRemoteObject>(cleanCacheCallback->AsObject())) {
+    if (!data.WriteRemoteObject(cleanCacheCallback->AsObject())) {
         APP_LOGE("fail to CleanBundleCacheFiles, for write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -1533,6 +1538,25 @@ ErrCode BundleMgrProxy::CleanBundleCacheFiles(
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::CLEAN_BUNDLE_CACHE_FILES, data, reply)) {
         APP_LOGE("fail to CleanBundleCacheFiles from server");
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    return reply.ReadInt32();
+}
+
+ErrCode BundleMgrProxy::CleanObsoleteBundleTempFiles()
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("Begin to clean bundle temp files.");
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interface token fail.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::CLEAN_OBSOLETE_BUNDLE_TEMP_FILES, data, reply)) {
+        APP_LOGE("Fail to clean bundle temp files from server.");
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
     return reply.ReadInt32();
@@ -1587,7 +1611,7 @@ bool BundleMgrProxy::RegisterBundleStatusCallback(const sptr<IBundleStatusCallba
         APP_LOGE("fail to RegisterBundleStatusCallback due to write bundleName fail");
         return false;
     }
-    if (!data.WriteObject<IRemoteObject>(bundleStatusCallback->AsObject())) {
+    if (!data.WriteRemoteObject(bundleStatusCallback->AsObject())) {
         APP_LOGE("fail to RegisterBundleStatusCallback, for write parcel failed");
         return false;
     }
@@ -1614,7 +1638,7 @@ bool BundleMgrProxy::RegisterBundleEventCallback(const sptr<IBundleEventCallback
         APP_LOGE("fail to RegisterBundleEventCallback due to write InterfaceToken fail");
         return false;
     }
-    if (!data.WriteObject<IRemoteObject>(bundleEventCallback->AsObject())) {
+    if (!data.WriteRemoteObject(bundleEventCallback->AsObject())) {
         APP_LOGE("write BundleEventCallback failed");
         return false;
     }
@@ -1641,7 +1665,7 @@ bool BundleMgrProxy::UnregisterBundleEventCallback(const sptr<IBundleEventCallba
         APP_LOGE("fail to UnregisterBundleEventCallback due to write InterfaceToken fail");
         return false;
     }
-    if (!data.WriteObject<IRemoteObject>(bundleEventCallback->AsObject())) {
+    if (!data.WriteRemoteObject(bundleEventCallback->AsObject())) {
         APP_LOGE("fail to UnregisterBundleEventCallback, for write parcel failed");
         return false;
     }
@@ -1668,7 +1692,7 @@ bool BundleMgrProxy::ClearBundleStatusCallback(const sptr<IBundleStatusCallback>
         APP_LOGE("fail to ClearBundleStatusCallback due to write InterfaceToken fail");
         return false;
     }
-    if (!data.WriteObject<IRemoteObject>(bundleStatusCallback->AsObject())) {
+    if (!data.WriteRemoteObject(bundleStatusCallback->AsObject())) {
         APP_LOGE("fail to ClearBundleStatusCallback, for write parcel failed");
         return false;
     }
@@ -2121,7 +2145,7 @@ sptr<IBundleUserMgr> BundleMgrProxy::GetBundleUserMgr()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read failed");
         return nullptr;
@@ -2147,7 +2171,7 @@ sptr<IVerifyManager> BundleMgrProxy::GetVerifyManager()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("read failed");
         return nullptr;
@@ -2936,7 +2960,7 @@ sptr<IDefaultApp> BundleMgrProxy::GetDefaultAppProxy()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("reply failed.");
         return nullptr;
@@ -2964,7 +2988,7 @@ sptr<IAppControlMgr> BundleMgrProxy::GetAppControlProxy()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("reply failed.");
         return nullptr;
@@ -3168,7 +3192,7 @@ sptr<IQuickFixManager> BundleMgrProxy::GetQuickFixManagerProxy()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("reply failed.");
         return nullptr;
@@ -3264,7 +3288,7 @@ sptr<IOverlayManager> BundleMgrProxy::GetOverlayManagerProxy()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("reply failed.");
         return nullptr;
@@ -3305,7 +3329,7 @@ ErrCode BundleMgrProxy::GetAppProvisionInfo(const std::string &bundleName, int32
 }
 
 ErrCode BundleMgrProxy::GetBaseSharedBundleInfos(const std::string &bundleName,
-    std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos)
+    std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos, GetDependentBundleInfoFlag flag)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get base shared package infos");
@@ -3320,6 +3344,10 @@ ErrCode BundleMgrProxy::GetBaseSharedBundleInfos(const std::string &bundleName,
     }
     if (!data.WriteString(bundleName)) {
         APP_LOGE("fail to GetBaseSharedBundleInfos due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteUint32(static_cast<uint32_t>(flag))) {
+        APP_LOGE("fail to GetBaseSharedBundleInfos due to write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return GetParcelableInfosWithErrCode<BaseSharedBundleInfo>(BundleMgrInterfaceCode::GET_BASE_SHARED_BUNDLE_INFOS,
@@ -3775,7 +3803,7 @@ ErrCode BundleMgrProxy::GetJsonProfile(ProfileType profileType, const std::strin
     }
     if (!data.WriteInt32(userId)) {
         APP_LOGE("fail to GetBundleInfo due to write userId fail");
-        return false;
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     return GetBigString(BundleMgrInterfaceCode::GET_JSON_PROFILE, data, profile);
@@ -3794,7 +3822,7 @@ sptr<IBundleResource> BundleMgrProxy::GetBundleResourceProxy()
         return nullptr;
     }
 
-    sptr<IRemoteObject> object = reply.ReadObject<IRemoteObject>();
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
         APP_LOGE("reply failed.");
         return nullptr;
@@ -3874,6 +3902,28 @@ ErrCode BundleMgrProxy::SetAdditionalInfo(const std::string &bundleName, const s
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::SET_ADDITIONAL_INFO, data, reply)) {
+        APP_LOGE("Call failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return reply.ReadInt32();
+}
+
+ErrCode BundleMgrProxy::CreateBundleDataDir(int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("CreateBundleDataDir Called. userId: %{public}d", userId);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interfaceToken failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to CreateBundleDataDir due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::CREATE_BUNDLE_DATA_DIR, data, reply)) {
         APP_LOGE("Call failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -4105,6 +4155,8 @@ bool BundleMgrProxy::SendTransactCmd(BundleMgrInterfaceCode code, MessageParcel 
         APP_LOGE("fail to send transact cmd %{public}d due to remote object", code);
         return false;
     }
+    APP_LOGI("SendTransactCmd SendRequest before sptrRefCount: %{public}d wptrRefCount: %{public}d",
+        remote->GetSptrRefCount(), remote->GetWptrRefCount());
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
         APP_LOGE("receive error transact code %{public}d in transact cmd %{public}d", result, code);
@@ -4203,6 +4255,63 @@ ErrCode BundleMgrProxy::InnerGetBigString(MessageParcel &reply, std::string &res
     }
     result = data;
     APP_LOGD("InnerGetBigString success");
+    return ERR_OK;
+}
+
+ErrCode BundleMgrProxy::CompileProcessAOT(
+    const std::string &bundleName, const std::string &compileMode, bool isAllBundle)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to compile");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to compile due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to compile due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(compileMode)) {
+        APP_LOGE("fail to compile due to write compileMode fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteBool(isAllBundle)) {
+        APP_LOGE("fail to compile due to write isAllBundle fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::COMPILE_PROCESSAOT, data, reply)) {
+        APP_LOGE("fail to compile from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrProxy::CompileReset(const std::string &bundleName, bool isAllBundle)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to reset");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to reset due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to reset due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteBool(isAllBundle)) {
+        APP_LOGE("fail to reset due to write isAllBundle fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::COMPILE_RESET, data, reply)) {
+        APP_LOGE("fail to reset from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
     return ERR_OK;
 }
 }  // namespace AppExecFwk

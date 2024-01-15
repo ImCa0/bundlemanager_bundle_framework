@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -63,6 +63,8 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     virtual ErrCode CreateBundleDataDir(const CreateDirParam &createDirParam) override;
+    
+    virtual ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams) override;
     /**
      * @brief Remove a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be created.
@@ -91,6 +93,13 @@ public:
      */
     virtual ErrCode CleanBundleDataDir(const std::string &bundleDir) override;
     /**
+     * @brief Clean a bundle data directory.
+     * @param bundleName Indicates the bundleName data directory path that to be cleaned.
+     * @param userid Indicates userid to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
+     */
+    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid) override;
+    /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
      * @param userId Indicates the user Id.
@@ -118,6 +127,15 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath) override;
+
+    /**
+     * @brief Get all obsolete temp file path.
+     * @param dirs Indicates the data dir list.
+     * @param tempPaths Indicates the temp file path to clear.
+     * @return Returns ERR_OK if get temp file path successfully; returns error code otherwise.
+     */
+    virtual ErrCode GetObsoleteBundleTempPath(
+        const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths) override;
 
     virtual ErrCode ScanDir(
         const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths) override;
@@ -165,8 +183,11 @@ public:
     virtual ErrCode ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
         const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid) override;
 
-    virtual ErrCode VerifyCodeSignatureForHap(const std::string &realHapPath, const std::string &appIdentifier,
-        bool isEnterpriseBundle, bool isCompileSdkOpenHarmony) override;
+#if defined(CODE_SIGNATURE_ENABLE)
+    ErrCode PrepareEntryMap(const CodeSignatureParam &codeSignatureParam, Security::CodeSign::EntryMap &entryMap);
+#endif
+
+    virtual ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam) override;
 
     virtual ErrCode DeliverySignProfile(const std::string &bundleName, int32_t profileBlockLength,
         const unsigned char *profileBlock) override;

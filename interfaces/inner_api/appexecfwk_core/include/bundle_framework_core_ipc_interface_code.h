@@ -153,6 +153,10 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_UNINSTALLED_BUNDLE_INFO,
     SET_ADDITIONAL_INFO,
     QUERY_EXTENSION_ABILITY_INFO_ONLY_WITH_TYPE_NAME,
+    CLEAN_OBSOLETE_BUNDLE_TEMP_FILES,
+    COMPILE_PROCESSAOT,
+    COMPILE_RESET,
+    CREATE_BUNDLE_DATA_DIR,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
@@ -278,6 +282,7 @@ enum class BundleResourceInterfaceCode : uint32_t {
 enum class VerifyManagerInterfaceCode : uint32_t {
     VERIFY = 0,
     CREATE_FD = 1,
+    DELETE_ABC = 2,
 };
 } // namespace AppExecFwk
 } // namespace OHOS

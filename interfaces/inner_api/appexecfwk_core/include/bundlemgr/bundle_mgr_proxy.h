@@ -139,9 +139,11 @@ public:
      * @brief Obtains the BundleInfo based on a given bundle name, which the calling app depends on.
      * @param sharedBundleName Indicates the bundle name to be queried.
      * @param sharedBundleInfo Indicates the obtained BundleInfo object.
+     * @param flag Indicates the flag, GetDependentBundleInfoFlag.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
-    virtual ErrCode GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo) override;
+    virtual ErrCode GetDependentBundleInfo(const std::string &sharedBundleName, BundleInfo &sharedBundleInfo,
+        GetDependentBundleInfoFlag flag = GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO) override;
     /**
      * @brief Obtains the BundlePackInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
@@ -471,6 +473,11 @@ public:
         const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
     /**
+     * @brief Clears obsolete temp data of a specified application through the proxy object.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode CleanObsoleteBundleTempFiles() override;
+    /**
      * @brief Clears application running data of a specified application through the proxy object.
      * @param bundleName Indicates the bundle name of the application whose data is to be cleared.
      * @param userId Indicates the user id.
@@ -508,6 +515,22 @@ public:
      */
     virtual bool DumpInfos(
         const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result) override;
+    /**
+     * @brief Compile the bundle informations with specific flags through the proxy object.
+     * @param bundleName Indicates the bundle name if needed.
+     * @param compileMode Indicates the mode name.
+     * @param isAllBundle Does it represent all bundlenames.
+     * @return Returns result of the operation.
+     */
+    virtual ErrCode CompileProcessAOT(
+        const std::string &bundleName, const std::string &compileMode, bool isAllBundle) override;
+    /**
+     * @brief Reset the bundle informations with specific flags through the proxy object.
+     * @param bundleName Indicates the bundle name if needed.
+     * @param isAllBundle Does it represent all bundlenames.
+     * @return Returns result of the operation.
+     */
+    virtual ErrCode CompileReset(const std::string &bundleName, bool isAllBundle) override;
     /**
      * @brief Checks whether a specified application is enabled through the proxy object.
      * @param bundleName Indicates the bundle name of the application.
@@ -805,7 +828,8 @@ public:
     virtual sptr<IOverlayManager> GetOverlayManagerProxy() override;
 
     virtual ErrCode GetBaseSharedBundleInfos(const std::string &bundleName,
-        std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) override;
+        std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos,
+        GetDependentBundleInfoFlag flag = GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO) override;
 
     virtual ErrCode GetSharedBundleInfoBySelf(const std::string &bundleName,
         SharedBundleInfo &sharedBundleInfo) override;
@@ -863,6 +887,8 @@ public:
     virtual ErrCode GetUninstalledBundleInfo(const std::string bundleName, BundleInfo &bundleInfo) override;
 
     virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo) override;
+
+    virtual ErrCode CreateBundleDataDir(int32_t userId) override;
 
 private:
     /**
