@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -408,7 +408,7 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0100, Function | SmallTest 
 /**
  * @tc.number: BmsSandboxAppInstallTest_0200
  * @tc.name: test anormal input parameters
- * @tc.desc: 1.the input dlp type is anormal
+ * @tc.desc: 1.the input dlp type is anormal INVALID_DLP_TYPE
  *           2.the sandbox app install failed
  */
 HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_0200, Function | SmallTest | Level0)
@@ -1842,9 +1842,7 @@ HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0100, Function | SmallTest |
 /**
  * @tc.number: GetSandboxHapModuleInfo_0100
  * @tc.name: Get Sandbox Hap Module Info
- * @tc.desc: 1. install a hap successfully
- *           2. the sandbox app install successfully
- *           3. get sandbox app bundleInfo information failed by empty bundlename
+ * @tc.desc: By different appIndex，Get SandboxHap ModuleInfo
  */
 HWTEST_F(BmsSandboxAppTest, GetSandboxHapModuleInfo_0200, Function | SmallTest | Level1)
 {

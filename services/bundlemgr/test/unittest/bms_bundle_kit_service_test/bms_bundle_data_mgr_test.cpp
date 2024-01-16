@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1698,6 +1698,7 @@ HWTEST_F(BmsBundleDataMgrTest, GenerateUidAndGid_0100, Function | SmallTest | Le
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GenerateUidAndGid(innerBundleUserInfo);
     EXPECT_EQ(res, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1710,11 +1711,11 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllFormsInfo_0100, Function | SmallTest | Leve
 {
     std::vector<FormInfo> formInfos;
     InnerBundleInfo innerBundleInfo;
-    GetBundleDataMgr()->bundleInfos_.clear();
     innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetAllFormsInfo(formInfos);
     EXPECT_EQ(res, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1727,11 +1728,11 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllFormsInfo_0200, Function | SmallTest | Leve
 {
     std::vector<FormInfo> formInfos;
     InnerBundleInfo innerBundleInfo;
-    GetBundleDataMgr()->bundleInfos_.clear();
     innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetAllFormsInfo(formInfos);
     EXPECT_EQ(res, true);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1748,6 +1749,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetFormsInfoByModule_0100, Function | SmallTest |
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetFormsInfoByModule(BUNDLE_NAME_TEST, BUNDLE_NAME_TEST, formInfos);
     EXPECT_EQ(res, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1760,7 +1762,6 @@ HWTEST_F(BmsBundleDataMgrTest, GetFormsInfoByApp_0100, Function | SmallTest | Le
 {
     std::vector<FormInfo> formInfos;
     InnerBundleInfo innerBundleInfo;
-    GetBundleDataMgr()->bundleInfos_.clear();
     innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetFormsInfoByApp(BUNDLE_NAME_TEST, formInfos);
@@ -1963,6 +1964,7 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0300, Function | S
     bool testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
         want, GET_ABILITY_INFO_DEFAULT, USERID, infos, appIndex);
     EXPECT_EQ(testRet, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1973,8 +1975,6 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0300, Function | S
  */
 HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0400, Function | SmallTest | Level1)
 {
-    GetBundleDataMgr()->bundleInfos_.clear();
-
     Want want;
     std::vector<ExtensionAbilityInfo> infos;
     int32_t appIndex = 0;
