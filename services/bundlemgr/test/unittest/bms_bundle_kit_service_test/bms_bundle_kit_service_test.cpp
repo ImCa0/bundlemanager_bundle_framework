@@ -1812,7 +1812,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0400, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, EMPTY_STRING, ABILITY_NAME_DEMO, testRet);
-#ifdef GLOBAL_RESMGR_ENABLE#ifdef GLOBAL_RESMGR_ENABLE
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_NE(0, ret);
     EXPECT_EQ(EMPTY_STRING, testRet);
 #else
