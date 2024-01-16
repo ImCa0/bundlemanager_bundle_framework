@@ -1236,8 +1236,6 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7500, Function | Sma
 HWTEST_F(BmsInstallDaemonOperatorTest, MoveFiles_0100, Function | SmallTest | Level1)
 {
     InstalldOperator installdOperator;
-    std::string srcDir;
-    std::string desDir;
     bool ret = installdOperator.MoveFiles(TEST_FILE_PATH, TEST_ERROR_PATH, true);
     EXPECT_EQ(ret, true);
 }
