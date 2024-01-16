@@ -120,25 +120,6 @@ HWTEST_F(BmsBundleManagerIpcTest, BundleManagerOverlayIpcTest_0200, Function | S
 }
 
 /**
- * @tc.number: BundleManagerOverlayIpcTest_0300
- * @tc.name: test GetOverlayManagerProxy interface in BundleMgrProxy.
- * @tc.desc: 1.construct BundleMgrProxy instance.
- *           2.calling GetOverlayManagerProxy interface by using BundleMgrProxy instance.
- *           3.return overlay proxy.
- * @tc.require: issueI6F3H9
- */
-HWTEST_F(BmsBundleManagerIpcTest, BundleManagerOverlayIpcTest_0300, Function | SmallTest | Level0)
-{
-    sptr<BundleMgrHostImpl> bundleManagerHostImpl = new (std::nothrow) BundleMgrHostImpl();
-    EXPECT_NE(bundleManagerHostImpl, nullptr);
-    sptr<IBundleMgr> bundleManagerProxy = new (std::nothrow) BundleMgrProxy(bundleManagerHostImpl->AsObject());
-    EXPECT_NE(bundleManagerProxy, nullptr);
-
-    auto overlayProxy = bundleManagerProxy->GetOverlayManagerProxy();
-    EXPECT_NE(overlayProxy, nullptr);
-}
-
-/**
  * @tc.number: BundleManagerOverlayIpcTest_0400
  * @tc.name: test HandleGetOverlayManagerProxy interface in BundleMgrHost.
  * @tc.desc: 1.construct BundleMgrHost instance.

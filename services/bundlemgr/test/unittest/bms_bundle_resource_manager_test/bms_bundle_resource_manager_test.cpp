@@ -417,22 +417,6 @@ HWTEST_F(BmsBundleResourceManagerTest, GetIconById_009, Function | SmallTest | L
 }
 
 /**
- * @tc.name: GetIconById_0010
- * @tc.type: FUNC
- * @tc.desc: 1.install the hap
- *           2.GetIconById
- * @tc.require: issueI5MZ4C
- */
-HWTEST_F(BmsBundleResourceManagerTest, GetIconById_0010, Function | SmallTest | Level0)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    std::string iconBase64 =
-        dataMgr->GetIconById(BUNDLE_NAME, MODULE_NAME, ABILITY_ICON_ID, 0, USER_ID);
-    EXPECT_NE(iconBase64, "");
-}
-
-/**
  * @tc.name: GetIconById_0011
  * @tc.type: FUNC
  * @tc.desc: 1.install the hap

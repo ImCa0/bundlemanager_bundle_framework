@@ -765,21 +765,6 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_4800, Functi
 }
 
 /**
- * @tc.number: BmsBundlePermissionFalseTest_4900
- * @tc.name: test QueryExtensionAbilityInfos of BundleMgrHostImpl
- * @tc.desc: 1. system running normally
- *           2. QueryExtensionAbilityInfos false by no permission
- */
-HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_4900, Function | SmallTest | Level0)
-{
-    Want want;
-    std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrHostImpl_->QueryExtensionAbilityInfos(
-        want, ExtensionAbilityType::FORM, FLAGS, USERID, extensionInfos);
-    EXPECT_EQ(ret, false);
-}
-
-/**
  * @tc.number: BmsBundlePermissionFalseTest_5000
  * @tc.name: test QueryExtensionAbilityInfos of BundleMgrHostImpl
  * @tc.desc: 1. system running normally
@@ -1426,22 +1411,6 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9400, Functi
  *           2. Uninstall false by no permission
  */
 HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9500, Function | SmallTest | Level0)
-{
-    InstallParam installParam;
-    sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();
-    EXPECT_NE(statusReceiver, nullptr);
-    bundleInstallerHost_->Init();
-    bool ret = bundleInstallerHost_->Uninstall(BUNDLE_NAME, installParam, statusReceiver);
-    EXPECT_EQ(ret, false);
-}
-
-/**
- * @tc.number: BmsBundlePermissionFalseTest_9600
- * @tc.name: test Uninstall of BundleInstallerHost
- * @tc.desc: 1. system running normally
- *           2. Uninstall false by no permission
- */
-HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_9600, Function | SmallTest | Level0)
 {
     InstallParam installParam;
     sptr<IStatusReceiver> statusReceiver = new (std::nothrow) MockStatusReceiver();

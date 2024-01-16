@@ -54,20 +54,5 @@ HWTEST_F(BmsBundleMgrServiceDeathRecipientTest, BundleMgrServiceDeathRecipient_0
     bundleMgrServiceDeathRecipient.OnRemoteDied(object);
     EXPECT_EQ(bundleMgrServiceDeathRecipient.deathCallback_, nullptr);
 }
-
-/**
- * @tc.number: BundleMgrServiceDeathRecipient_002
- * @tc.name: OnRemoteDied
- * @tc.desc: When deathCallback_ is empty, Successful case of verifying OnRemoteDied.
- */
-HWTEST_F(BmsBundleMgrServiceDeathRecipientTest, BundleMgrServiceDeathRecipient_002, TestSize.Level1)
-{
-    const wptr<IRemoteObject> object;
-    const std::function<void(const wptr<IRemoteObject>& object)> deathCallback;
-    BundleMgrServiceDeathRecipient bundleMgrServiceDeathRecipient(deathCallback);
-    bundleMgrServiceDeathRecipient.deathCallback_ = nullptr;
-    bundleMgrServiceDeathRecipient.OnRemoteDied(object);
-    EXPECT_EQ(bundleMgrServiceDeathRecipient.deathCallback_, nullptr);
-}
 } // namespace AppExecFwk
 } // namespace OHOS

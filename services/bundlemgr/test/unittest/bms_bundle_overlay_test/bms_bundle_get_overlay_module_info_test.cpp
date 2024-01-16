@@ -403,27 +403,10 @@ HWTEST_F(BmsBundleGetOverlayModuleInfoTest, GetOverlayModuleInfoTest_0900, Funct
     OverlayModuleInfo overlayModuleInfo;
     auto res = hostImpl->GetOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_MODULE_NAME_SECOND, overlayModuleInfo, USERID);
     EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_NON_OVERLAY_MODULE);
-    RemoveBundleInfo(TEST_BUNDLE_NAME);
-}
-
-/**
- * @tc.number: GetOverlayModuleInfoTest_1000
- * @tc.name: test GetOverlayModuleInfo interface in OverlayManagerHostImpl.
- * @tc.desc: 1.the specified bundle is not overlay bundle
- *           2.get failed.
- * @tc.require: issueI6F3H9
- */
-HWTEST_F(BmsBundleGetOverlayModuleInfoTest, GetOverlayModuleInfoTest_1000, Function | SmallTest | Level0)
-{
-    // get OverlayManagerHostImpl instance
-    auto hostImpl = std::make_shared<OverlayManagerHostImpl>();
-    EXPECT_NE(hostImpl, nullptr);
-
-    AddOverlayInnerBundleInfo(OverlayType::OVERLAY_INTERNAL_BUNDLE);
-
-    OverlayModuleInfo overlayModuleInfo;
-    auto res = hostImpl->GetOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_MODULE_NAME_SECOND, overlayModuleInfo, USERID);
-    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_NON_OVERLAY_MODULE);
+    auto res1 = hostImpl->GetOverlayModuleInfo("", TEST_MODULE_NAME_SECOND, overlayModuleInfo, USERID);
+    EXPECT_EQ(res1, ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR);
+    auto res2 = hostImpl->GetOverlayModuleInfo(TEST_BUNDLE_NAME, "", overlayModuleInfo, USERID);
+    EXPECT_EQ(res2, ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR);
     RemoveBundleInfo(TEST_BUNDLE_NAME);
 }
 

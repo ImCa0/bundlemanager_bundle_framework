@@ -1645,6 +1645,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0074, Function | SmallTest
     EXPECT_TRUE(ans);
 
     std::string colorMode = "dark";
+    BundleSystemState::GetInstance().SetSystemColorMode(colorMode);
     ans = callback.OnSystemColorModeChanged(colorMode);
     EXPECT_TRUE(ans);
 
@@ -1672,7 +1673,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0075, Function | SmallTest
 
     ans = callback.OnSystemLanguageChange(oldLanguage);
     EXPECT_TRUE(ans);
-    BundleSystemState::GetInstance().SetSystemLanguage(oldLanguage);
+    BundleSystemState::GetInstance().SetSystemColorMode(oldLanguage);
 }
 
 /**
