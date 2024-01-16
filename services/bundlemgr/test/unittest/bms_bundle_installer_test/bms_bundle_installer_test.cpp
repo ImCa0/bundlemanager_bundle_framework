@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1261,10 +1261,10 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTempDir_0900, Function | SmallTest
     BundleUtil bundleUtil;
     long long offset = 0;
     auto ret = bundleUtil.CreateFileDescriptorForReadOnly(bundlePath, offset);
-    EXPECT_NE(ret, ERR_OK);
+    EXPECT_EQ(ret, 30);
     bundlePath.append(std::string(256, '/'));
     ret = bundleUtil.CreateFileDescriptorForReadOnly(bundlePath, offset);
-    EXPECT_NE(ret, ERR_OK);
+    EXPECT_EQ(ret, -1);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
@@ -1643,6 +1643,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1000, Function | SmallTest 
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
 }
 
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
 /**
  * @tc.number: baseBundleInstaller_1100
  * @tc.name: test ProcessDeployedHqfInfo
@@ -1747,6 +1748,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1500, Function | SmallTest 
         appQfInfo, nativeLibraryPath, cpuAbi);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_BUNDLE_NAME_NOT_EXIST);
 }
+#endif
 
 /**
  * @tc.number: baseBundleInstaller_1600
@@ -2071,6 +2073,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2900, Function | SmallTest 
     installer.ProcessHqfInfo(oldInfo, newInfo);
 }
 
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
 /**
  * @tc.number: baseBundleInstaller_3000
  * @tc.name: test ProcessDeployedHqfInfo
@@ -2116,7 +2119,9 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3100, Function | SmallTest 
     auto res = installer.UpdateLibAttrs(newInfo, cpuAbi, nativeLibraryPath, appQfInfo);
     EXPECT_EQ(res, ERR_OK);
 }
+#endif
 
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
 /**
  * @tc.number: baseBundleInstaller_3200
  * @tc.name: test InstallAppControl
@@ -2130,7 +2135,9 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_3200, Function | SmallTest 
     OHOS::ErrCode ret = installer.InstallNormalAppControl(installAppId, userId);
     EXPECT_EQ(ret, OHOS::ERR_OK);
 }
+#endif
 
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
 /**
  * @tc.number: BundleInstaller_3300
  * @tc.name: test InstallAppControl
@@ -2144,6 +2151,7 @@ HWTEST_F(BmsBundleInstallerTest, BundleInstaller_3300, Function | SmallTest | Le
 
     UnInstallBundle(BUNDLE_MODULEJSON_NAME);
 }
+#endif
 
 /**
  * @tc.number: baseBundleInstaller_3600
@@ -3023,11 +3031,9 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1600, Function | SmallTest | Lev
     InstallParam installParam;
     installParam.isCallByShell = true;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    Security::Verify::HapVerifyResult result;
     Security::Verify::ProvisionInfo info;
     info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
     info.type = Security::Verify::ProvisionType::DEBUG;
-    result.SetProvisionInfo(info);
     bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
     EXPECT_EQ(ret, true);
 }
@@ -3729,8 +3735,8 @@ HWTEST_F(BmsBundleInstallerTest, appControlManagerHostImpl_0200, Function | Smal
 
 /**
  * @tc.number: baseBundleInstaller_5400
- * @tc.name: test checkAsanEnabled when asanEnabled is set to be ture
- * @tc.desc: 1.Test checkAsanEnabled
+ * @tc.name: test UpdateBundleInstallState
+ * @tc.desc: 1.Test UpdateBundleInstallState running normal
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5400, Function | SmallTest | Level0)
 {

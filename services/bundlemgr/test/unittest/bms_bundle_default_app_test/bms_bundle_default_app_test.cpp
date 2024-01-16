@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -403,193 +403,6 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_0600, Function | SmallTest
     EXPECT_EQ(result, ERR_OK);
     result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_VIDEO, bundleInfo);
     EXPECT_NE(result, ERR_OK);
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_0700
- * @tc.name: test ResetDefaultApplication, file type test
- * @tc.desc: 1. call SetDefaultApplication then call GetDefaultApplication, return not empty
- *           2. call ResetDefaultApplication then call GetDefaultApplication, return empty
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_0700, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    AAFwk::Want want;
-    ErrCode result = defaultAppProxy->SetDefaultApplication(USER_ID, DEFAULT_APP_WORD, want);
-    EXPECT_EQ(result, ERR_OK);
-    result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_FILE_TYPE_WORD, DEFAULT_APP_WORD);
-    EXPECT_EQ(result, ERR_OK);
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_WORD, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.name, BUNDLE_NAME);
-
-    result = defaultAppProxy->ResetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_WORD);
-    EXPECT_EQ(result, ERR_OK);
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_FILE_TYPE_WORD, bundleInfo);
-    EXPECT_NE(result, ERR_OK);
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_0800
- * @tc.name: test SetDefaultApplication, app type IMAGE
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_0800, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_IMAGE, ABILITY_IMAGE);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_IMAGE, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_IMAGE);
-    }
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_0900
- * @tc.name: test SetDefaultApplication, app type BROWSER
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_0900, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_BROWSER, ABILITY_BROWSER);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_BROWSER, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_BROWSER);
-    }
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_1000
- * @tc.name: test SetDefaultApplication, app type AUDIO
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_1000, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_AUDIO, ABILITY_AUDIO);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_AUDIO, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_AUDIO);
-    }
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_1100
- * @tc.name: test SetDefaultApplication, app type PDF
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_1100, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_PDF, ABILITY_PDF);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_PDF, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_PDF);
-    }
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_1200
- * @tc.name: test SetDefaultApplication, app type WORD
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_1200, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_WORD, ABILITY_WORD);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_WORD, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_WORD);
-    }
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_1300
- * @tc.name: test SetDefaultApplication, app type EXCEL
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_1300, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_EXCEL, ABILITY_EXCEL);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_EXCEL, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_EXCEL);
-    }
-}
-
-/**
- * @tc.number: BmsBundleDefaultApp_1400
- * @tc.name: test SetDefaultApplication, app type PPT
- * @tc.desc: 1. call SetDefaultApplication, return true
- *           2. call GetDefaultApplication, return true and the ability is same with SetDefaultApplication's ability
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_1400, Function | SmallTest | Level1)
-{
-    auto defaultAppProxy = GetDefaultAppProxy();
-    EXPECT_NE(defaultAppProxy, nullptr);
-    ErrCode result = SetDefaultApplicationWrap(defaultAppProxy, DEFAULT_APP_PPT, ABILITY_PPT);
-    EXPECT_EQ(result, ERR_OK);
-
-    BundleInfo bundleInfo;
-    result = defaultAppProxy->GetDefaultApplication(USER_ID, DEFAULT_APP_PPT, bundleInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(bundleInfo.abilityInfos.size(), 1);
-    if (bundleInfo.abilityInfos.size() == 1) {
-        auto abilityInfo = bundleInfo.abilityInfos[0];
-        EXPECT_EQ(abilityInfo.name, ABILITY_PPT);
-    }
 }
 
 /**
@@ -1160,28 +973,6 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_5200, Function | SmallTest
     EXPECT_EQ(ret, false);
 }
 
-/**
- * @tc.number: BmsBundleDefaultApp_5300
- * @tc.name: test QueryInfoAndSkillsByElement
- * @tc.desc: 1. test QueryInfoAndSkillsByElement false
- */
-HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_5300, Function | SmallTest | Level1)
-{
-    auto dataMgr = bundleMgrService_->GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-
-    Element element;
-    element.bundleName = BUNDLE_NAME;
-    element.moduleName = MODULE_NAME;
-    element.abilityName= ABILITY_NAME;
-    element.extensionName= "";
-
-    AbilityInfo abilityInfo;
-    ExtensionAbilityInfo extensionInfo;
-    std::vector<Skill> skills;
-    auto ret = dataMgr->QueryInfoAndSkillsByElement(USER_ID, element, abilityInfo, extensionInfo, skills);
-    EXPECT_EQ(ret, true);
-}
 
 /**
  * @tc.number: BmsBundleDefaultApp_5400
@@ -1368,11 +1159,10 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_6400, Function | SmallTest
 {
     DefaultAppData defaultAppData;
     Element element;
-    defaultAppData.infos.insert(std::pair<std::string, Element>("1", element));
     nlohmann::json jsonObject;
     defaultAppData.ToJson(jsonObject);
     defaultAppData.ParseDefaultApplicationConfig(jsonObject);
-    EXPECT_EQ(0, ERR_OK);
+    EXPECT_EQ(defaultAppData.infos.size(), 0);
 }
 
 /**

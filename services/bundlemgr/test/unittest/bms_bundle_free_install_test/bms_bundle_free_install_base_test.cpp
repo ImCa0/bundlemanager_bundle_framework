@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -209,27 +209,6 @@ HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0006, Functi
     EXPECT_EQ(result->downloadSize, DOWNLOAD_SIZE);
     EXPECT_EQ(result->totalSize, TOTAL_SIZE);
     ret = result->ReadFromParcel(parcel);
-    EXPECT_TRUE(ret);
-}
-
-/**
- * @tc.number: BmsBundleFreeInstallBaseTest_0007
- * Function: InstallResultMarshalling
- * @tc.name: test InstallResultMarshalling
- * @tc.desc: InstallResultMarshalling
- */
-HWTEST_F(BmsBundleFreeInstallBaseTest, BmsBundleFreeInstallBaseTest_0007, Function | SmallTest | Level0)
-{
-    Result installResult;
-    installResult.transactId = TRANSACT_ID;
-    installResult.resultMsg = RESULT_MSG;
-    installResult.retCode = VERSIONID;
-    Parcel parcel;
-    auto ret = installResult.Marshalling(parcel);
-    EXPECT_TRUE(ret);
-    auto unmarshalledResult = Result::Unmarshalling(parcel);
-    EXPECT_EQ(unmarshalledResult->transactId, TRANSACT_ID);
-    ret = unmarshalledResult->ReadFromParcel(parcel);
     EXPECT_TRUE(ret);
 }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -771,10 +771,13 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0024, Function | Sma
 {
     auto connectAbilityMgr = GetBundleConnectAbilityMgr();
     FreeInstallParams freeInstallParams;
+    connectAbilityMgr->serialQueue_->ScheduleDelayTask("1", 0, []{});
     connectAbilityMgr->freeInstallParamsMap_.insert(pair<std::string, FreeInstallParams>("1", freeInstallParams));
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":0}}";
     connectAbilityMgr->OnServiceCenterCall(installResult);
+    auto iter = connectAbilityMgr->serialQueue_->taskMap_.find("1");
+    EXPECT_EQ(iter, connectAbilityMgr->serialQueue_->taskMap_.end());
     EXPECT_NE(installResult, "");
     if (connectAbilityMgr->freeInstallParamsMap_.find("1") != connectAbilityMgr->freeInstallParamsMap_.end()) {
         connectAbilityMgr->freeInstallParamsMap_.erase("1");
@@ -791,10 +794,13 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0026, Function | Sma
 {
     auto connectAbilityMgr = GetBundleConnectAbilityMgr();
     FreeInstallParams freeInstallParams;
+    connectAbilityMgr->serialQueue_->ScheduleDelayTask("1", 0, []{});
     connectAbilityMgr->freeInstallParamsMap_.insert(pair<std::string, FreeInstallParams>("1", freeInstallParams));
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":1}}";
     connectAbilityMgr->OnServiceCenterCall(installResult);
+    auto iter = connectAbilityMgr->serialQueue_->taskMap_.find("1");
+    EXPECT_EQ(iter, connectAbilityMgr->serialQueue_->taskMap_.end());
     if (connectAbilityMgr->freeInstallParamsMap_.find("1") != connectAbilityMgr->freeInstallParamsMap_.end()) {
         connectAbilityMgr->freeInstallParamsMap_.erase("1");
     }
@@ -811,11 +817,14 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0027, Function | Sma
 {
     auto connectAbilityMgr = GetBundleConnectAbilityMgr();
     FreeInstallParams freeInstallParams;
+    connectAbilityMgr->serialQueue_->ScheduleDelayTask("1", 0, []{});
     freeInstallParams.serviceCenterFunction = ServiceCenterFunction::CONNECT_UPGRADE_INSTALL;
     connectAbilityMgr->freeInstallParamsMap_.insert(pair<std::string, FreeInstallParams>("1", freeInstallParams));
     std::string installResult = "{\"version\":\"1.0.0\", \"result\":{\"transactId\":\"1\","
         "\"resultMsg\":\"free install success\", \"retCode\":-1}}";
     connectAbilityMgr->OnServiceCenterCall(installResult);
+    auto iter = connectAbilityMgr->serialQueue_->taskMap_.find("1");
+    EXPECT_EQ(iter, connectAbilityMgr->serialQueue_->taskMap_.end());
     EXPECT_NE(installResult, "");
     if (connectAbilityMgr->freeInstallParamsMap_.find("1") != connectAbilityMgr->freeInstallParamsMap_.end()) {
         connectAbilityMgr->freeInstallParamsMap_.erase("1");
@@ -860,7 +869,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0029, Function | Sma
     int32_t userId = USERID;
     std::string transactId = "1";
     connectAbilityMgr->SendCallBack(resultCode, want, userId, transactId);
-    EXPECT_EQ(transactId, "1");
+    EXPECT_EQ(resultCode, 0);
     if (connectAbilityMgr->freeInstallParamsMap_.find(transactId) != connectAbilityMgr->freeInstallParamsMap_.end()) {
         connectAbilityMgr->freeInstallParamsMap_.erase(transactId);
     }
@@ -886,7 +895,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0030, Function | Sma
     int32_t userId = USERID;
     std::string transactId = "1";
     connectAbilityMgr->SendCallBack(resultCode, want, userId, transactId);
-    EXPECT_EQ(transactId, "1");
+    EXPECT_EQ(resultCode, 1);
     if (connectAbilityMgr->freeInstallParamsMap_.find("1") != connectAbilityMgr->freeInstallParamsMap_.end()) {
         connectAbilityMgr->freeInstallParamsMap_.erase("1");
     }
@@ -1147,12 +1156,16 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0006, Function | Smal
     if (bundleMgr != nullptr) {
         std::string transactId;
         Want want;
+        FreeInstallParams params;
+        bundleMgr->freeInstallParamsMap_.emplace(transactId, params);
         ElementName name;
         name.SetAbilityName(ABILITY_NAME_TEST);
         name.SetBundleName(BUNDLE_NAME);
         want.SetElement(name);
-        bundleMgr->SendCallBack(0, want, 100, transactId);
-        EXPECT_EQ(transactId, "");
+        int32_t resultCode = 0;
+        bundleMgr->SendCallBack(resultCode, want, 100, transactId);
+        EXPECT_EQ(resultCode, 0);
+        EXPECT_FALSE(bundleMgr->freeInstallParamsMap_.empty());
     }
 
     UninstallBundleInfo(BUNDLE_NAME);
@@ -1178,11 +1191,13 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0009, Function | Smal
         want.SetElement(name);
         TargetAbilityInfo targetAbilityInfo;
         FreeInstallParams freeInstallParams;
+        bundleMgr->freeInstallParamsMap_.emplace("", freeInstallParams);
         freeInstallParams.callback = nullptr;
         bundleMgr->SendRequest(
             0, targetAbilityInfo, want, USERID, freeInstallParams);
         bundleMgr->SendCallBack(
             targetAbilityInfo.targetInfo.transactId, freeInstallParams);
+        EXPECT_FALSE(bundleMgr->freeInstallParamsMap_.empty());
         EXPECT_EQ(freeInstallParams.callback, nullptr);
         EXPECT_EQ(targetAbilityInfo.targetInfo.transactId, "");
     }
@@ -1229,7 +1244,9 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0015, Function | Smal
     connectAbilityMgr->freeInstallParamsMap_.insert(pair<std::string, FreeInstallParams>("1", freeInstallParams));
     std::string transactId = "1";
     connectAbilityMgr->OutTimeMonitor(transactId);
-    EXPECT_EQ(transactId, "1");
+
+    auto iter = connectAbilityMgr->serialQueue_->taskMap_.find(transactId);
+    EXPECT_NE(iter, connectAbilityMgr->serialQueue_->taskMap_.end());
     if (connectAbilityMgr->freeInstallParamsMap_.find("1") != connectAbilityMgr->freeInstallParamsMap_.end()) {
         connectAbilityMgr->freeInstallParamsMap_.erase("1");
     }
@@ -1310,6 +1327,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BundleConnectAbilityMgr_0020, Function | Smal
     std::vector<std::string> callingAppIds;
     connectAbilityMgr->GetCallingInfo(USERID, OTHER_USERID, bundleNames, callingAppIds);
     EXPECT_EQ(bundleNames.size(), 1);
+    EXPECT_EQ(callingAppIds.size(), 0);
     UninstallBundleInfo(BUNDLE_NAME);
 }
 
@@ -1426,7 +1444,7 @@ HWTEST_F(BmsBundleFreeInstallTest, OnAbilityConnectDone_0001, Function | SmallTe
     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     int32_t resultCode = 1;
     connection.OnAbilityConnectDone(element, remoteObject, resultCode);
-    EXPECT_TRUE(resultCode);
+    EXPECT_EQ(connection.connectState_, ServiceCenterConnectState::DISCONNECTED);
 }
 
 /**
@@ -1447,7 +1465,7 @@ HWTEST_F(BmsBundleFreeInstallTest, OnAbilityConnectDone_0002, Function | SmallTe
     sptr<IRemoteObject> remoteObject = nullptr;
     int32_t resultCode = 0;
     connection.OnAbilityConnectDone(element, remoteObject, resultCode);
-    EXPECT_FALSE(resultCode);
+    EXPECT_EQ(connection.connectState_, ServiceCenterConnectState::DISCONNECTED);
 }
 
 /**
@@ -1468,7 +1486,7 @@ HWTEST_F(BmsBundleFreeInstallTest, OnAbilityConnectDone_0003, Function | SmallTe
     sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     int32_t resultCode = 0;
     connection.OnAbilityConnectDone(element, remoteObject, resultCode);
-    EXPECT_FALSE(resultCode);
+    EXPECT_EQ(connection.connectState_, ServiceCenterConnectState::CONNECTED);
 }
 
 /**
@@ -1489,11 +1507,12 @@ HWTEST_F(BmsBundleFreeInstallTest, OnRemoteRequest_0001, Function | SmallTest | 
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
-    callbackStub.OnRemoteRequest(code, data, reply, option);
+    auto ret = callbackStub.OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(ret, -1);
 
     std::string installResult = "";
-    callbackStub.OnInstallFinished(installResult);
-    EXPECT_FALSE(code);
+    auto result = callbackStub.OnInstallFinished(installResult);
+    EXPECT_EQ(result, ERR_INVALID_VALUE);
 }
 
 /**
@@ -1885,6 +1904,7 @@ HWTEST_F(BmsBundleFreeInstallTest, GetEcologicalCallerInfo_0001, Function | Smal
 
     setuid(1);
     connectAbilityMgr->GetEcologicalCallerInfo(want, callerInfo, USERID);
+    EXPECT_TRUE(callerInfo.packageName.empty());
     auto bundleDataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
     bool result = bundleDataMgr_->GetNameForUid(IPCSkeleton::GetCallingUid(), callerBundleName);
     EXPECT_EQ(result, true);
@@ -1905,7 +1925,8 @@ HWTEST_F(BmsBundleFreeInstallTest, GetEcologicalCallerInfo_0002, Function | Smal
     auto bundleDataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = nullptr;
     connectAbilityMgr->GetEcologicalCallerInfo(want, callerInfo, USERID);
-    ASSERT_NE(bundleDataMgr_, nullptr);
+    EXPECT_TRUE(callerInfo.packageName.empty());
+    EXPECT_NE(bundleDataMgr_, nullptr);
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = bundleDataMgr_;
 }
 } // OHOS

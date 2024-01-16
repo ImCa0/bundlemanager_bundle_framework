@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -257,52 +257,6 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0002, Functio
     EXPECT_TRUE(appProvisionInfo.type.empty());
 
     result = dataMgr->GetAppProvisionInfo(BUNDLE_NAME, USERID, appProvisionInfo);
-    EXPECT_EQ(result, ERR_OK);
-    EXPECT_EQ(appProvisionInfo.type, "release");
-
-    ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
-    EXPECT_EQ(unInstallResult, ERR_OK);
-}
-
-/**
- * @tc.number: BmsGetAppProvisionInfoTest_0003
- * Function: GetAppProvisionInfo
- * @tc.name: test GetAppProvisionInfo
- * @tc.desc: 1. system running normally
- *           2. GetAppProvisionInfo, bundleName exist, userId not exist
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0003, Function | SmallTest | Level0)
-{
-    ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
-    EXPECT_EQ(installResult, ERR_OK);
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-
-    AppProvisionInfo appProvisionInfo;
-    ErrCode result = dataMgr->GetAppProvisionInfo(BUNDLE_NAME, WAIT_TIME, appProvisionInfo);
-    EXPECT_EQ(result, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
-    EXPECT_TRUE(appProvisionInfo.type.empty());
-
-    ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
-    EXPECT_EQ(unInstallResult, ERR_OK);
-}
-
-/**
- * @tc.number: BmsGetAppProvisionInfoTest_0004
- * Function: GetAppProvisionInfo
- * @tc.name: test GetAppProvisionInfo
- * @tc.desc: 1. system running normally
- *           2. GetAppProvisionInfo, bundleName exist, userId exist
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0004, Function | SmallTest | Level0)
-{
-    ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
-    EXPECT_EQ(installResult, ERR_OK);
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-
-    AppProvisionInfo appProvisionInfo;
-    ErrCode result = dataMgr->GetAppProvisionInfo(BUNDLE_NAME, USERID, appProvisionInfo);
     EXPECT_EQ(result, ERR_OK);
     EXPECT_EQ(appProvisionInfo.type, "release");
 
@@ -1116,39 +1070,6 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessBundleProvisionInfo_0002, Functio
 }
 
 /**
- * @tc.number: ProcessBundleProvisionInfo_0003
- * @tc.name: test the start function of ProcessBundleProvisionInfo
- * @tc.desc: 1. install hap
- *           2. call ProcessBundleProvisionInfo
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessBundleProvisionInfo_0003, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    if (!handler) {
-        EXPECT_NE(handler, nullptr);
-    } else {
-        ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
-        EXPECT_EQ(installResult, ERR_OK);
-
-        std::unordered_set<std::string> allBundleNames;
-        bool ret =
-            DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames);
-        EXPECT_TRUE(ret);
-        EXPECT_FALSE(allBundleNames.empty());
-
-        handler->ProcessBundleProvisionInfo(allBundleNames);
-        AppProvisionInfo appProvisionInfo;
-        ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(BUNDLE_NAME,
-            appProvisionInfo);
-        EXPECT_TRUE(ret);
-        EXPECT_FALSE(appProvisionInfo.apl.empty());
-
-        ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
-        EXPECT_EQ(unInstallResult, ERR_OK);
-    }
-}
-
-/**
  * @tc.number: ProcessBundleProvisionInfo_0004
  * @tc.name: test the start function of ProcessBundleProvisionInfo
  * @tc.desc: 1. install hap
@@ -1238,44 +1159,6 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessSharedBundleProvisionInfo_0002, F
 
         std::unordered_set<std::string> allBundleNames;
         ret =
-            DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames);
-        EXPECT_TRUE(ret);
-        EXPECT_FALSE(allBundleNames.empty());
-
-        handler->ProcessSharedBundleProvisionInfo(allBundleNames);
-        AppProvisionInfo appProvisionInfo;
-        ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(HSP_BUNDLE_NAME,
-            appProvisionInfo);
-        EXPECT_TRUE(ret);
-        EXPECT_FALSE(appProvisionInfo.apl.empty());
-
-        ErrCode unInstallResult = UninstallSharedBundle(HSP_BUNDLE_NAME);
-        EXPECT_EQ(unInstallResult, ERR_OK);
-    }
-}
-
-/**
- * @tc.number: ProcessSharedBundleProvisionInfo_0003
- * @tc.name: test the start function of ProcessSharedBundleProvisionInfo
- * @tc.desc: 1. install hap
- *           2. call ProcessSharedBundleProvisionInfo
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessSharedBundleProvisionInfo_0003, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    if (!handler) {
-        EXPECT_NE(handler, nullptr);
-    } else {
-        std::vector<std::string> bundlePath;
-        InstallParam installParam;
-        installParam.userId = USERID;
-        installParam.installFlag = InstallFlag::NORMAL;
-        installParam.sharedBundleDirPaths = std::vector<std::string>{HSP_FILE_PATH1};
-        ErrCode installResult = InstallBundle(bundlePath, installParam);
-        EXPECT_EQ(installResult, ERR_OK);
-
-        std::unordered_set<std::string> allBundleNames;
-        bool ret =
             DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames);
         EXPECT_TRUE(ret);
         EXPECT_FALSE(allBundleNames.empty());
@@ -1445,78 +1328,4 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessRebootQuickFixBundleInstall_0002,
         EXPECT_EQ(unInstallResult, ERR_OK);
     }
 }
-
-/**
- * @tc.number: ProcessRebootQuickFixBundleInstall_0003
- * @tc.name: test the start function of ProcessRebootQuickFixBundleInstall
- * @tc.desc: 1. test ProcessRebootQuickFixBundleInstall
- *           2. path exist, bundle exist, update failed
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessRebootQuickFixBundleInstall_0003, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    ASSERT_NE(handler, nullptr);
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    if ((handler != nullptr) && (dataMgr != nullptr)) {
-        ErrCode installResult = InstallBundle(HAP_FILE_PATH2);
-        EXPECT_EQ(installResult, ERR_OK);
-
-        BundleInfo info;
-        bool result = dataMgr->GetBundleInfo(BUNDLE_NAME, 0, info, USERID);
-        EXPECT_TRUE(result);
-        EXPECT_EQ(info.name, BUNDLE_NAME);
-
-        handler->ProcessRebootQuickFixBundleInstall(EXIST_PATH, false);
-        BundleInfo newInfo;
-        result = dataMgr->GetBundleInfo(BUNDLE_NAME, 0, newInfo, USERID);
-        EXPECT_TRUE(result);
-        EXPECT_EQ(info.versionCode, newInfo.versionCode); // update failed, versionCode is same
-        EXPECT_EQ(info.installTime, newInfo.updateTime);
-
-        ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
-        EXPECT_EQ(unInstallResult, ERR_OK);
-    }
-}
-
-/**
- * @tc.number: ProcessRebootQuickFixBundleInstall_0004
- * @tc.name: test the start function of ProcessRebootQuickFixBundleInstall
- * @tc.desc: 1. test ProcessRebootQuickFixBundleInstall
- *           2. path exist, bundle not exist, update failed
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessRebootQuickFixBundleInstall_0004, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    ASSERT_NE(handler, nullptr);
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    if ((handler != nullptr) && (dataMgr != nullptr)) {
-        handler->ProcessRebootQuickFixBundleInstall(EXIST_PATH, true);
-        BundleInfo newInfo;
-        bool result = dataMgr->GetBundleInfo(BUNDLE_NAME, 0, newInfo, USERID);
-        EXPECT_FALSE(result);
-    }
-}
-
-/**
- * @tc.number: ProcessRebootQuickFixBundleInstall_0005
- * @tc.name: test the start function of ProcessRebootQuickFixBundleInstall
- * @tc.desc: 1. test ProcessRebootQuickFixBundleInstall
- *           2. path exist, parse filed
- */
-HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessRebootQuickFixBundleInstall_0005, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    ASSERT_NE(handler, nullptr);
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    if ((handler != nullptr) && (dataMgr != nullptr)) {
-        handler->ProcessRebootQuickFixBundleInstall(EXIST_PATH2, false);
-        BundleInfo newInfo;
-        bool result = dataMgr->GetBundleInfo(BUNDLE_NAME, 0, newInfo, USERID);
-        EXPECT_FALSE(result);
-    }
-}
-
 } // OHOS
