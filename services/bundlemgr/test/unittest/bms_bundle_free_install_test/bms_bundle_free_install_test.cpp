@@ -22,6 +22,7 @@
 #include <string>
 
 #include "appexecfwk_errors.h"
+#include "bms_ecological_rule_mgr_service_client.h"
 #include "bundle_connect_ability_mgr.h"
 #include "bundle_info.h"
 #include "bundle_installer_proxy.h"
@@ -37,8 +38,6 @@
 #include "service_center_status_callback.h"
 #include "perf_profile.h"
 #include "want.h"
-#include "bms_ecological_rule_mgr_service_client.h"
-
 
 using namespace testing::ext;
 using namespace std::chrono_literals;
