@@ -29,6 +29,7 @@
 #include "bundle_extractor.h"
 #include "file_ex.h"
 #include "installd/installd_operator.h"
+#include "installd/installd_permission_mgr.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -1240,5 +1241,19 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7600, Function | Sma
     EXPECT_EQ(cacheDirs.size(), 0);
     InstalldOperator::TraverseObsoleteTempDirectory(OVER_MAX_PATH_SIZE, cacheDirs);
     EXPECT_EQ(cacheDirs.size(), 0);
+}
+
+/**
+ * @tc.number: MoveFiles_0100
+ * @tc.name: test function of MoveFiles
+ * @tc.desc: 1. calling MoveFiles of InstalldOperator
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, MoveFiles_0100, Function | SmallTest | Level1)
+{
+    InstalldOperator installdOperator;
+    std::string srcDir;
+    std::string desDir;
+    bool ret = installdOperator.MoveFiles(TEST_FILE_PATH, TEST_ERROR_PATH, true);
+    EXPECT_EQ(ret, true);
 }
 } // OHOS

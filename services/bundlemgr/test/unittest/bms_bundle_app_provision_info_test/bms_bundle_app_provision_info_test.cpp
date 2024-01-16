@@ -1519,4 +1519,19 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessRebootQuickFixBundleInstall_0005,
     }
 }
 
+/**
+ * @tc.number: ConvertToAppProvision_0001
+ * @tc.name: test the start function of ConvertToAppProvision
+ * @tc.desc: 1. test ConvertToAppProvision
+ *           2. path exist, parse filed
+ */
+HWTEST_F(BmsBundleAppProvisionInfoTest, ConvertToAppProvision_0001, Function | SmallTest | Level0)
+{
+    AppProvisionInfoManagerRdb rdb;
+    std::shared_ptr<NativeRdb::AbsSharedResultSet> absSharedResultSet = nullptr;
+    AppProvisionInfo appProvisionInfo;
+    bool ret = rdb.ConvertToAppProvision(absSharedResultSet, appProvisionInfo);
+    EXPECT_FALSE(ret);
+}
+
 } // OHOS

@@ -37,6 +37,8 @@
 #include "service_center_status_callback.h"
 #include "perf_profile.h"
 #include "want.h"
+#include "bms_ecological_rule_mgr_service_client.h"
+
 
 using namespace testing::ext;
 using namespace std::chrono_literals;
@@ -1907,5 +1909,35 @@ HWTEST_F(BmsBundleFreeInstallTest, GetEcologicalCallerInfo_0002, Function | Smal
     connectAbilityMgr->GetEcologicalCallerInfo(want, callerInfo, USERID);
     ASSERT_NE(bundleDataMgr_, nullptr);
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = bundleDataMgr_;
+}
+
+/**
+ * @tc.number: CheckConnectService_0001
+ * Function: CheckConnectService
+ * @tc.name: test CheckConnectService
+ * @tc.desc: test CheckConnectService success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, CheckConnectService_0001, Function | SmallTest | Level0)
+{
+    BmsEcologicalRuleMgrServiceClient ruleMgrServiceClient;
+    auto ret = ruleMgrServiceClient.CheckConnectService();
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: QueryFreeInstallExperience_0001
+ * Function: QueryFreeInstallExperience
+ * @tc.name: test QueryFreeInstallExperience
+ * @tc.desc: test QueryFreeInstallExperience success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, QueryFreeInstallExperience_0001, Function | SmallTest | Level0)
+{
+    BmsEcologicalRuleMgrServiceClient ruleMgrServiceClient;
+    Want want;
+    BmsCallerInfo callerInfo;
+    callerInfo.packageName = BUNDLE_NAME;
+    BmsExperienceRule rule;
+    auto ret = ruleMgrServiceClient.QueryFreeInstallExperience(want, callerInfo, rule);
+    EXPECT_EQ(ret, AppExecFwk::BmsEcologicalRuleMgrServiceProxy::ERR_FAILED);
 }
 } // OHOS
