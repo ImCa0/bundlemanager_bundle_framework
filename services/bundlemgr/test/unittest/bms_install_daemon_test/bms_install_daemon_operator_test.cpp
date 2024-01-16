@@ -29,7 +29,6 @@
 #include "bundle_extractor.h"
 #include "file_ex.h"
 #include "installd/installd_operator.h"
-#include "installd/installd_permission_mgr.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
