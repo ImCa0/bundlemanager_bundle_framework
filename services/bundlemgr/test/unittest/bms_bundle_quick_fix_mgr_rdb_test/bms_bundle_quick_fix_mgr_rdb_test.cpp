@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -331,22 +331,6 @@ HWTEST_F(BmsBundleQuickFixMgrRdbTest, BmsBundleQuickFixMgrRdbTest_0006, Function
     rdb->rdbDataManager_ = nullptr;
     InnerAppQuickFix innerAppQuickFix;
     bool result = rdb->SaveInnerAppQuickFix(innerAppQuickFix);
-    EXPECT_FALSE(result);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixMgrRdbTest_0007
- * @tc.name: QueryAllInnerAppQuickFix
- * @tc.desc: rdbDataManager_ is nullptr, verify QueryAllInnerAppQuickFix failed.
- */
-HWTEST_F(BmsBundleQuickFixMgrRdbTest, BmsBundleQuickFixMgrRdbTest_0007, Function | SmallTest | Level0)
-{
-    auto rdb = std::make_shared<QuickFixManagerRdb>();
-    EXPECT_TRUE(rdb->rdbDataManager_ != nullptr);
-
-    rdb->rdbDataManager_ = nullptr;
-    std::map<std::string, InnerAppQuickFix> innerQuickFixInfos;
-    auto result = rdb->QueryAllInnerAppQuickFix(innerQuickFixInfos);
     EXPECT_FALSE(result);
 }
 

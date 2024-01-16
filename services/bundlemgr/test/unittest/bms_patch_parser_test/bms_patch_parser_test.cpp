@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -392,7 +392,6 @@ HWTEST_F(BmsPatchParserTest, TestParse_0017, Function | SmallTest | Level0)
  * @tc.name: parse patch package by patch.json
  * @tc.require: issueI5MZ7R
  * @tc.desc: 1. system running normally
- *           2. test parse patch failed when versionName is not a string
  */
 HWTEST_F(BmsPatchParserTest, TestParse_0018, Function | SmallTest | Level0)
 {

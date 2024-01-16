@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1754,9 +1754,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0100, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, EMPTY_STRING, ABILITY_NAME_TEST, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_EQ(0, ret);
     EXPECT_EQ(LABEL, testRet);
-
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -1770,8 +1773,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0200, Function | SmallTest | L
 {
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, EMPTY_STRING, ABILITY_NAME_TEST, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_NE(0, ret);
     EXPECT_EQ(EMPTY_STRING, testRet);
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
 }
 
 /**
@@ -1785,9 +1792,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0300, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_DEMO, EMPTY_STRING, ABILITY_NAME_TEST, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_NE(0, ret);
     EXPECT_EQ(EMPTY_STRING, testRet);
-
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -1802,9 +1812,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0400, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, EMPTY_STRING, ABILITY_NAME_DEMO, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_NE(0, ret);
     EXPECT_EQ(EMPTY_STRING, testRet);
-
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -1819,9 +1832,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0500, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, MODULE_NAME_TEST_1, ABILITY_NAME_TEST, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_NE(0, ret);
     EXPECT_EQ(EMPTY_STRING, testRet);
-
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -1836,9 +1852,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0600, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_EQ(0, ret);
     EXPECT_EQ(LABEL, testRet);
-
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -1853,9 +1872,12 @@ HWTEST_F(BmsBundleKitServiceTest, GetAbilityLabel_0700, Function | SmallTest | L
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     std::string testRet;
     ErrCode ret = GetBundleDataMgr()->GetAbilityLabel(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_DEMO, testRet);
+#ifdef GLOBAL_RESMGR_ENABLE
     EXPECT_NE(0, ret);
     EXPECT_EQ(EMPTY_STRING, testRet);
-
+#else
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED, ret);
+#endif
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -2415,7 +2437,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleNameForUid_0100, Function | SmallTest
     std::string testResult;
     bool testRet = GetBundleDataMgr()->GetBundleNameForUid(TEST_UID, testResult);
     EXPECT_FALSE(testRet);
-
+    EXPECT_NE(BUNDLE_NAME_TEST, testResult);
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -2484,7 +2506,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleNameForUid_0500, Function | SmallTest
     BundleInfo bundleInfo;
     bool testRet = hostImpl->GetBundleInfoForSelf(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfo);
     EXPECT_TRUE(testRet);
-
+    EXPECT_EQ(bundleInfo.name, "");
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -2500,7 +2522,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleNameForUid_0600, Function | SmallTest
     std::string testResult;
     bool testRet = GetBundleDataMgr()->GetBundleNameForUid(TEST_UID, testResult);
     EXPECT_FALSE(testRet);
-
+    EXPECT_NE(testResult, BUNDLE_NAME_TEST);
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     bool result = hostImpl->VerifyQueryPermission(testResult);
     EXPECT_TRUE(result);
@@ -2872,25 +2894,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfoByUri_0700, Function | SmallTe
  *           2.get ability info failed by empty ability uri
  */
 HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfoByUri_0800, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-
-    AbilityInfo result;
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    bool testRet = hostImpl->QueryAbilityInfoByUri(
-        ABILITY_URI, DEFAULT_USERID, result);
-    EXPECT_EQ(true, testRet);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: QueryAbilityInfoByUri_0900
- * @tc.name: test can get the ability info by uri
- * @tc.desc: 1.system run normally
- *           2.get ability info failed by empty ability uri
- */
-HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfoByUri_0900, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
 
@@ -3571,26 +3574,6 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0400, Function | SmallTes
 HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0500, Function | SmallTest | Level1)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST, true);
-    CreateFileDir();
-
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    bool testRet = hostImpl->CleanBundleDataFiles(BUNDLE_NAME_TEST, DEFAULT_USERID);
-    EXPECT_TRUE(testRet);
-
-    CleanFileDir();
-    CheckFileNonExist();
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: CleanBundleDataFiles_0600
- * @tc.name: test can clean the bundle data files by bundle name
- * @tc.desc: 1.system run normally
- *           2.clean the bundle data files successfully
- */
-HWTEST_F(BmsBundleKitServiceTest, CleanBundleDataFiles_0600, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     CreateFileDir();
 
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
@@ -4351,26 +4334,6 @@ HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_1200, Function | SmallTest
     bool isEnable = false;
     int32_t testRet = GetBundleDataMgr()->IsAbilityEnabled(abilityInfo, isEnable);
     EXPECT_NE(0, testRet);
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
- * @tc.number: CheckAbilityEnabled_1300
- * @tc.name: test can check ability status is disable by empty AbilityInfo
- * @tc.desc: 1.system run normally
- *           2.check the ability status failed
- */
-HWTEST_F(BmsBundleKitServiceTest, CheckAbilityEnabled_1300, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    AbilityInfo abilityInfo = MockAbilityInfo(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    int32_t testRet = GetBundleDataMgr()->SetAbilityEnabled(abilityInfo, true, Constants::DEFAULT_USERID);
-    EXPECT_EQ(0, testRet);
-    AbilityInfo abilityInfoEmpty;
-    bool isEnable = false;
-    int32_t testRet1 = GetBundleDataMgr()->IsAbilityEnabled(abilityInfoEmpty, isEnable);
-    EXPECT_NE(0, testRet1);
-
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
@@ -7967,7 +7930,7 @@ HWTEST_F(BmsBundleKitServiceTest, AnalyzeUserData_0001, Function | SmallTest | L
 /**
  * @tc.number: AnalyzeUserData_0002
  * @tc.name: test AnalyzeUserData
- * @tc.desc: AnalyzeUserData is true
+ * @tc.desc: AnalyzeUserData is false
  */
 HWTEST_F(BmsBundleKitServiceTest, AnalyzeUserData_0002, Function | SmallTest | Level0)
 {

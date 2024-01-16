@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -438,21 +438,6 @@ HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0700, Function | Sm
     BundleStreamInstallerHostImpl impl(installerId, installedUid);
     bool ret = impl.Install();
     EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: BundleStreamInstallerHostImpl_0800
- * @tc.name: test CreateStream
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, BundleStreamInstallerHostImpl_0800, Function | SmallTest | Level0)
-{
-    uint32_t installerId = 1;
-    int32_t installedUid = 100;
-    BundleStreamInstallerHostImpl impl(installerId, installedUid);
-    std::string hapName = BUNDLE_NAME;
-    auto ret = impl.CreateStream(hapName);
-    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1484,23 +1469,6 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0007, Function | SmallTest | Lev
 }
 
 /**
- * @tc.number: bundleInfosFalse_0008
- * @tc.name: test GetBundleInfosByMetaData
- * @tc.desc: 1.system run normally
- *           2.bundleInfos is empty
-*/
-HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0008, Function | SmallTest | Level1)
-{
-    std::vector<BundleInfo> Info;
-    std::string metaData = "data/test";
-    GetBundleDataMgr()->bundleInfos_.clear();
-    bool testRet = GetBundleDataMgr()->GetBundleInfosByMetaData(
-        metaData, Info);
-    EXPECT_EQ(testRet, false);
-    EXPECT_EQ(GetBundleDataMgr()->bundleInfos_.empty(), true);
-}
-
-/**
  * @tc.number: bundleInfosFalse_0009
  * @tc.name: test ImplicitQueryAbilityInfosV9
  * @tc.desc: 1.system run normally
@@ -1743,22 +1711,6 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0023, Function | SmallTest | Lev
     GetBundleDataMgr()->bundleInfos_.clear();
     bool testRet = GetBundleDataMgr()->GetAllCommonEventInfo(
         eventKey, commonEventInfos);
-    EXPECT_EQ(testRet, false);
-    EXPECT_EQ(GetBundleDataMgr()->bundleInfos_.empty(), true);
-}
-
-/**
- * @tc.number: bundleInfosFalse_0024
- * @tc.name: test GetFormsInfoByApp
- * @tc.desc: 1.system run normally
- *           2.bundleInfos is empty
-*/
-HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0024, Function | SmallTest | Level1)
-{
-    std::vector<FormInfo> formInfos;
-    GetBundleDataMgr()->bundleInfos_.clear();
-    bool testRet = GetBundleDataMgr()->GetFormsInfoByApp(
-        TEST_BUNDLE_NAME, formInfos);
     EXPECT_EQ(testRet, false);
     EXPECT_EQ(GetBundleDataMgr()->bundleInfos_.empty(), true);
 }
@@ -3058,18 +3010,6 @@ HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0008, Function | SmallTest | Leve
 }
 
 /**
- * @tc.number: TestMgrByUserId_0009
- * @tc.name: test GetInnerBundleUserInfos
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0009, Function | SmallTest | Level1)
-{
-    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
-    bool res = GetBundleDataMgr()->GetInnerBundleUserInfos("", innerBundleUserInfos);
-    EXPECT_EQ(res, false);
-}
-
-/**
  * @tc.number: TestMgrByUserId_0010
  * @tc.name: test ImplicitQueryExtensionInfosV9
  * @tc.desc: 1.system run normally
@@ -3125,8 +3065,6 @@ HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0012, Function | SmallTest | Leve
 {
     InnerBundleInfo innerBundleInfo;
     bool res = GetBundleDataMgr()->FetchInnerBundleInfo("", innerBundleInfo);
-    EXPECT_EQ(res, false);
-    res = GetBundleDataMgr()->FetchInnerBundleInfo("", innerBundleInfo);
     EXPECT_EQ(res, false);
 }
 

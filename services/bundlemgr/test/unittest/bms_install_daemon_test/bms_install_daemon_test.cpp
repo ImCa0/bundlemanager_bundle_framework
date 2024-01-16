@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -460,7 +460,7 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0500, Function | SmallTest | Level0
 }
 
 /**
- * @tc.number: BundleDataDir_0500
+ * @tc.number: BundleDataDir_0600
  * @tc.name: test the create and remove bundle data dir function of installd service
  * @tc.desc: 1. the service is already initialized and the code dir is system dir
  *           2. the bundle data dir of the system dir can't be created
@@ -475,10 +475,10 @@ HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0600, Function | SmallTest | Level0
 
 /**
  * @tc.number: BundleDataDir_0700
- * @tc.name: test the create and remove bundle data dir function of installd service
- * @tc.desc: 1. the service is already initialized and the code dir is illegal
- *           2. the bundle data dir of the illegal code dir can't be created
-*/
+ * @tc.name: test the RemoveBundleDataDir function
+ * @tc.desc: 1. bundleName is empty
+ *           2. userid = -1
+ */
 HWTEST_F(BmsInstallDaemonTest, BundleDataDir_0700, Function | SmallTest | Level0)
 {
     int result = CreateBundleDataDir(BUNDLE_NAME13, USERID, UID, GID, APL);
@@ -872,7 +872,7 @@ HWTEST_F(BmsInstallDaemonTest, GetBundleStats_0400, Function | SmallTest | Level
 /**
  * @tc.number: ExtractFiles_0100
  * @tc.name: test the ExtractFiles
- * @tc.desc: 1. extract files success
+ * @tc.desc: 1. extract files fail
 */
 HWTEST_F(BmsInstallDaemonTest, ExtractFiles_0100, Function | SmallTest | Level0)
 {
