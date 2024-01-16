@@ -1385,6 +1385,9 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0041, Function | SmallTest
     if (deleter != nullptr) {
         ErrCode ret = deleter->RemoveDeployingInfo(BUNDLE_NAME);
         EXPECT_EQ(ret, ERR_OK);
+        ErrCode res = deleter->RemoveDeployingInfo("");
+        EXPECT_EQ(res, ERR_OK);
+
     }
 }
 
@@ -2928,7 +2931,6 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0200, Function | SmallTest
         deployedAppqfInfo.hqfInfos.emplace_back(hqfInfo);
         deployedAppqfInfo.type = QuickFixType::UNKNOWN;
         ErrCode ret = deleter->InnerDeletePatchDir(deployedAppqfInfo, BUNDLE_NAME);
-        EXPECT_EQ(ret, ERR_OK);
         EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_UNKNOWN_QUICK_FIX_TYPE);
     }
 }
