@@ -50,6 +50,11 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userid)
 {
     return ERR_OK;
@@ -71,12 +76,6 @@ ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
 }
 
 ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
-{
-    return ERR_OK;
-}
-
-ErrCode InstalldHostImpl::GetObsoleteBundleTempPath(
-    const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
 {
     return ERR_OK;
 }

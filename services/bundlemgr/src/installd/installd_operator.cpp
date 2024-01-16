@@ -24,6 +24,7 @@
 #include "code_crypto_metadata_process.h"
 #include "linux/code_decrypt.h"
 #endif
+#include <cerrno>
 #include <cstdio>
 #include <dirent.h>
 #include <dlfcn.h>
@@ -54,8 +55,8 @@ static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
 static std::string PREFIX_RESOURCE_PATH = "/resources/rawfile/";
 static std::string PREFIX_TARGET_PATH = "/print_service/";
 static const std::string SO_SUFFIX_REGEX = "\\.so\\.[0-9][0-9]*$";
-static const char MARK_TEMP_DIR[] = "temp_useless";
-static constexpr size_t MARK_TEMP_LEN = 12;
+static constexpr int32_t INSTALLS_UID = 3060;
+static constexpr int32_t MODE_BASE = 07777;
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
 #endif
@@ -121,7 +122,7 @@ bool InstalldOperator::IsExistApFile(const std::string &path)
 
     std::error_code errorCode;
     std::filesystem::directory_iterator iter(realPath, errorCode);
-    
+
     if (errorCode) {
         APP_LOGE("Error occurred while opening apDir: %{public}s", errorCode.message().c_str());
         return false;
@@ -619,13 +620,42 @@ bool InstalldOperator::MkOwnerDir(const std::string &path, bool isReadByOthers, 
     return ChangeFileAttr(path, uid, gid);
 }
 
-bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int uid, const int gid)
+bool InstalldOperator::CheckPathIsSame(const std::string &path, int32_t mode, const int32_t uid, const int32_t gid,
+    bool &isPathExist)
 {
-    if (!OHOS::ForceCreateDirectory(path)) {
-        APP_LOGE("mkdir failed");
+    struct stat s;
+    if (stat(path.c_str(), &s) != 0) {
+        APP_LOGD("path :%{public}s is not exist, need create", path.c_str());
+        isPathExist = false;
         return false;
     }
-    if (!OHOS::ChangeModeDirectory(path, mode)) {
+    isPathExist = true;
+    if (((s.st_mode & MODE_BASE) == mode) && (s.st_uid == uid) && (s.st_gid == gid)) {
+        APP_LOGD("path :%{public}s mode uid and gid are same, no need to create again", path.c_str());
+        return true;
+    }
+    APP_LOGW("path:%{public}s exist, but mode uid or gid are not same, need to create again", path.c_str());
+    return false;
+}
+
+bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int uid, const int gid)
+{
+    bool isPathExist = false;
+    if (CheckPathIsSame(path, mode, uid, gid, isPathExist)) {
+        return true;
+    }
+    if (isPathExist) {
+        if (chown(path.c_str(), INSTALLS_UID, INSTALLS_UID) != 0) {
+            APP_LOGW("fail to change %{public}s ownership, errno:%{public}d", path.c_str(), errno);
+        }
+    }
+    if (!OHOS::ForceCreateDirectory(path)) {
+        APP_LOGE("mkdir failed, errno: %{public}d", errno);
+        return false;
+    }
+    // only modify parent dir mode
+    if (chmod(path.c_str(), mode) != 0) {
+        APP_LOGE("chmod path:%{public}s mode:%{public}d failed, errno:%{public}d", path.c_str(), mode, errno);
         return false;
     }
     return ChangeDirOwnerRecursively(path, uid, gid);
@@ -674,43 +704,6 @@ int64_t InstalldOperator::GetDiskUsage(const std::string &dir)
     }
     closedir(dirPtr);
     return size;
-}
-
-void InstalldOperator::TraverseObsoleteTempDirectory(
-    const std::string &currentPath, std::vector<std::string> &tempDirs)
-{
-    if (currentPath.empty() || (currentPath.size() > Constants::PATH_MAX_SIZE)) {
-        APP_LOGE("Traverse temp directory current path invaild");
-        return;
-    }
-    std::string filePath = "";
-    if (!PathToRealPath(currentPath, filePath)) {
-        APP_LOGE("File is not real path, file path: %{private}s", currentPath.c_str());
-        return;
-    }
-    DIR* dir = opendir(filePath.c_str());
-    if (dir == nullptr) {
-        return;
-    }
-    if (filePath.back() != Constants::FILE_SEPARATOR_CHAR) {
-        filePath.push_back(Constants::FILE_SEPARATOR_CHAR);
-    }
-    struct dirent *ptr = nullptr;
-    while ((ptr = readdir(dir)) != nullptr) {
-        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
-            continue;
-        }
-        if (ptr->d_type == DT_DIR && strncmp(ptr->d_name, MARK_TEMP_DIR, MARK_TEMP_LEN) == 0) {
-            std::string tempDir = filePath + std::string(ptr->d_name);
-            tempDirs.emplace_back(tempDir);
-            continue;
-        }
-        if (ptr->d_type == DT_DIR) {
-            std::string currentDir = filePath + std::string(ptr->d_name);
-            TraverseObsoleteTempDirectory(currentDir, tempDirs);
-        }
-    }
-    closedir(dir);
 }
 
 void InstalldOperator::TraverseCacheDirectory(const std::string &currentPath, std::vector<std::string> &cacheDirs)
@@ -1181,18 +1174,16 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
         return ret;
     }
     if (codeSignatureParam.signatureFileDir.empty()) {
-        if (codeSignHelper == nullptr || codeSignHelper->IsHapChecked()) {
-            codeSignHelper = std::make_shared<CodeSignHelper>();
-        }
+        std::shared_ptr<CodeSignHelper> codeSign = std::make_shared<CodeSignHelper>();
         Security::CodeSign::FileType fileType = codeSignatureParam.isPreInstalledBundle ?
             FILE_ENTRY_ONLY : FILE_ENTRY_ADD;
         if (codeSignatureParam.isEnterpriseBundle) {
             APP_LOGD("Verify code signature for enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
+            ret = codeSign->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
                 codeSignatureParam.modulePath, entryMap, fileType, codeSignatureParam.moduleName);
         } else {
             APP_LOGD("Verify code signature for non-enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap,
+            ret = codeSign->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap,
                 fileType, codeSignatureParam.moduleName);
         }
     } else {

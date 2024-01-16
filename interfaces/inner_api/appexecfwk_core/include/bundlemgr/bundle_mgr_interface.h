@@ -639,14 +639,6 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     /**
-     * @brief Clears obsolete temp data of a specified application.
-     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
-     */
-    virtual ErrCode CleanObsoleteBundleTempFiles()
-    {
-        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
-    }
-    /**
      * @brief Clears application running data of a specified application.
      * @param bundleName Indicates the bundle name of the application whose data is to be cleared.
      * @param userId Indicates the user id.
@@ -1307,6 +1299,11 @@ public:
     }
 
     virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode CreateBundleDataDir(int32_t userId)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

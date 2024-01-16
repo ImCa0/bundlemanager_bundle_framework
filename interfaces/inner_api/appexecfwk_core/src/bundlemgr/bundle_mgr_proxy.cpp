@@ -1543,25 +1543,6 @@ ErrCode BundleMgrProxy::CleanBundleCacheFiles(
     return reply.ReadInt32();
 }
 
-ErrCode BundleMgrProxy::CleanObsoleteBundleTempFiles()
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("Begin to clean bundle temp files.");
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("Write interface token fail.");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-
-    MessageParcel reply;
-    if (!SendTransactCmd(BundleMgrInterfaceCode::CLEAN_OBSOLETE_BUNDLE_TEMP_FILES, data, reply)) {
-        APP_LOGE("Fail to clean bundle temp files from server.");
-        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
-    }
-    return reply.ReadInt32();
-}
-
 bool BundleMgrProxy::CleanBundleDataFiles(const std::string &bundleName, const int userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -3930,6 +3911,28 @@ ErrCode BundleMgrProxy::SetAdditionalInfo(const std::string &bundleName, const s
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::SET_ADDITIONAL_INFO, data, reply)) {
+        APP_LOGE("Call failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return reply.ReadInt32();
+}
+
+ErrCode BundleMgrProxy::CreateBundleDataDir(int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("CreateBundleDataDir Called. userId: %{public}d", userId);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interfaceToken failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to CreateBundleDataDir due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::CREATE_BUNDLE_DATA_DIR, data, reply)) {
         APP_LOGE("Call failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }

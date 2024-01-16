@@ -78,6 +78,11 @@ ErrCode InstalldClient::CreateBundleDataDir(const CreateDirParam &createDirParam
     return CallService(&IInstalld::CreateBundleDataDir, createDirParam);
 }
 
+ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldClient::RemoveBundleDataDir(
     const std::string &bundleName, const int userid)
 {
@@ -372,17 +377,6 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 bool InstalldClient::StartInstalldService()
 {
     return GetInstalldProxy();
-}
-
-ErrCode InstalldClient::GetObsoleteBundleTempPath(
-    const std::vector<std::string> &dirs, std::vector<std::string> &tempPath)
-{
-    if (dirs.empty()) {
-        APP_LOGE("Params are invalid");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-
-    return CallService(&IInstalld::GetObsoleteBundleTempPath, dirs, tempPath);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

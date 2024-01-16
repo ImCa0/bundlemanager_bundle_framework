@@ -85,6 +85,11 @@ ErrCode InstalldClient::CreateBundleDataDir(const CreateDirParam &createDirParam
     return CallService(&IInstalld::CreateBundleDataDir, createDirParam);
 }
 
+ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
+{
+    return CallService(&IInstalld::CreateBundleDataDirWithVector, createDirParams);
+}
+
 ErrCode InstalldClient::RemoveBundleDataDir(
     const std::string &bundleName, const int userid)
 {
@@ -166,17 +171,6 @@ ErrCode InstalldClient::GetBundleCachePath(const std::string &dir, std::vector<s
     }
 
     return CallService(&IInstalld::GetBundleCachePath, dir, cachePath);
-}
-
-ErrCode InstalldClient::GetObsoleteBundleTempPath(
-    const std::vector<std::string> &dirs, std::vector<std::string> &tempPath)
-{
-    if (dirs.empty()) {
-        APP_LOGE("params are invalid");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-
-    return CallService(&IInstalld::GetObsoleteBundleTempPath, dirs, tempPath);
 }
 
 void InstalldClient::ResetInstalldProxy()

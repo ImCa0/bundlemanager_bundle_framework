@@ -61,6 +61,9 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     ErrCode CreateBundleDataDir(const CreateDirParam &createDirParam);
+
+    ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams);
+
     /**
      * @brief Remove a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be created.
@@ -128,14 +131,6 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath);
-
-    /**
-     * @brief Get all obsolete temp file path.
-     * @param dirs Indicates the data dir list.
-     * @param tempPath Indicates the cache file path.
-     * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
-     */
-    ErrCode GetObsoleteBundleTempPath(const std::vector<std::string> &dirs, std::vector<std::string> &tempPath);
 
     ErrCode ScanDir(
         const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths);
