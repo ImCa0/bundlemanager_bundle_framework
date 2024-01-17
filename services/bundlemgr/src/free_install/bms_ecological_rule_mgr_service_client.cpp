@@ -27,6 +27,7 @@ static inline const std::u16string ERMS_INTERFACE_TOKEN =
     u"ohos.cloud.ecologicalrulemgrservice.IEcologicalRuleMgrService";
 
 std::mutex BmsEcologicalRuleMgrServiceClient::instanceLock_;
+std::mutex BmsEcologicalRuleMgrServiceClient::proxyLock_;
 sptr<BmsEcologicalRuleMgrServiceClient> BmsEcologicalRuleMgrServiceClient::instance_;
 sptr<IBmsEcologicalRuleMgrService> BmsEcologicalRuleMgrServiceClient::bmsEcologicalRuleMgrServiceProxy_;
 sptr<BmsEcologicalRuleMgrServiceDeathRecipient> BmsEcologicalRuleMgrServiceClient::deathRecipient_;
@@ -82,18 +83,22 @@ sptr<IBmsEcologicalRuleMgrService> BmsEcologicalRuleMgrServiceClient::ConnectSer
 bool BmsEcologicalRuleMgrServiceClient::CheckConnectService()
 {
     if (bmsEcologicalRuleMgrServiceProxy_ == nullptr) {
-        APP_LOGW("redo ConnectService");
-        bmsEcologicalRuleMgrServiceProxy_ = ConnectService();
-    }
-    if (bmsEcologicalRuleMgrServiceProxy_ == nullptr) {
-        APP_LOGE("Connect SA Failed");
-        return false;
+        std::lock_guard<std::mutex> autoLock(proxyLock_);
+        if (bmsEcologicalRuleMgrServiceProxy_ == nullptr) {
+            APP_LOGW("redo ConnectService");
+            bmsEcologicalRuleMgrServiceProxy_ = ConnectService();
+        }
+        if (bmsEcologicalRuleMgrServiceProxy_ == nullptr) {
+            APP_LOGE("Connect SA Failed");
+            return false;
+        }
     }
     return true;
 }
 
 void BmsEcologicalRuleMgrServiceClient::OnRemoteSaDied(const wptr<IRemoteObject> &object)
 {
+    std::lock_guard<std::mutex> autoLock(proxyLock_);
     bmsEcologicalRuleMgrServiceProxy_ = ConnectService();
 }
 
