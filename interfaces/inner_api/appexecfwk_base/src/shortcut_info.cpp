@@ -179,110 +179,32 @@ void from_json(const nlohmann::json &jsonObject, ShortcutInfo &shortcutInfo)
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_ID,
-        shortcutInfo.id,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::BUNDLE_NAME,
-        shortcutInfo.bundleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::MODULE_NAME,
-        shortcutInfo.moduleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_HOST_ABILITY,
-        shortcutInfo.hostAbility,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_ICON,
-        shortcutInfo.icon,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_LABEL,
-        shortcutInfo.label,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_DISABLE_MESSAGE,
-        shortcutInfo.disableMessage,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_IS_STATIC,
-        shortcutInfo.isStatic,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_IS_HOME_SHORTCUT,
-        shortcutInfo.isHomeShortcut,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_IS_ENABLES,
-        shortcutInfo.isEnables,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<ShortcutIntent>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_BUNDLE_INTENTS,
-        shortcutInfo.intents,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_ICON_ID,
-        shortcutInfo.iconId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_LABEL_ID,
-        shortcutInfo.labelId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_ID,
+        shortcutInfo.id, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::BUNDLE_NAME,
+        shortcutInfo.bundleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::MODULE_NAME,
+        shortcutInfo.moduleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_HOST_ABILITY,
+        shortcutInfo.hostAbility, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_ICON,
+        shortcutInfo.icon, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_LABEL,
+        shortcutInfo.label, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_DISABLE_MESSAGE,
+        shortcutInfo.disableMessage, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_IS_STATIC,
+        shortcutInfo.isStatic, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_IS_HOME_SHORTCUT,
+        shortcutInfo.isHomeShortcut, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_IS_ENABLES,
+        shortcutInfo.isEnables, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<ShortcutIntent>>(jsonObject, jsonObjectEnd, JSON_KEY_BUNDLE_INTENTS,
+        shortcutInfo.intents, JsonType::ARRAY, false, parseResult, ArrayType::OBJECT);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, JSON_KEY_ICON_ID,
+        shortcutInfo.iconId, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, JSON_KEY_LABEL_ID,
+        shortcutInfo.labelId, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read module shortcutInfo from jsonObject error, error code : %{public}d", parseResult);
     }
@@ -325,54 +247,18 @@ void from_json(const nlohmann::json &jsonObject, Shortcut &shortcut)
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        SHORTCUT_ID,
-        shortcut.shortcutId,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        ICON,
-        shortcut.icon,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        ICON_ID,
-        shortcut.iconId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        LABEL,
-        shortcut.label,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        LABEL_ID,
-        shortcut.labelId,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<ShortcutWant>>(jsonObject,
-        jsonObjectEnd,
-        SHORTCUT_WANTS,
-        shortcut.wants,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, SHORTCUT_ID,
+        shortcut.shortcutId, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, ICON,
+        shortcut.icon, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, ICON_ID,
+        shortcut.iconId, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, LABEL,
+        shortcut.label, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, LABEL_ID,
+        shortcut.labelId, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<ShortcutWant>>(jsonObject, jsonObjectEnd, SHORTCUT_WANTS,
+        shortcut.wants, JsonType::ARRAY, false, parseResult, ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
         APP_LOGE("read Shortcut from module.json error, error code : %{public}d", parseResult);
     }

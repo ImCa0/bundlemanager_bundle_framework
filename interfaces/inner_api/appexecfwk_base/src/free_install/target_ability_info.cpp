@@ -124,118 +124,34 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_TRANSACTID,
-        targetInfo.transactId,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::BUNDLE_NAME,
-        targetInfo.bundleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::MODULE_NAME,
-        targetInfo.moduleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::ABILITY_NAME,
-        targetInfo.abilityName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-       jsonObjectEnd,
-       JSON_KEY_ACTION,
-       targetInfo.action,
-       JsonType::STRING,
-       false,
-       parseResult,
-       ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-       jsonObjectEnd,
-       JSON_KEY_URI,
-       targetInfo.uri,
-       JsonType::STRING,
-       false,
-       parseResult,
-       ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-       jsonObjectEnd,
-       JSON_KEY_TYPE,
-       targetInfo.type,
-       JsonType::STRING,
-       false,
-       parseResult,
-       ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::uint32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_FLAGS,
-        targetInfo.flags,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::uint32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_REASONFLAG,
-        targetInfo.reasonFlag,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::uint32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_CALLINGUID,
-        targetInfo.callingUid,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::uint32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_CALLINGAPPTYPE,
-        targetInfo.callingAppType,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_CALLINGBUNDLENAMES,
-        targetInfo.callingBundleNames,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_CALLINGAPPIDS,
-        targetInfo.callingAppIds,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PRELOAD_MODULE_NAMES,
-        targetInfo.preloadModuleNames,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_TRANSACTID,
+        targetInfo.transactId, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::BUNDLE_NAME,
+        targetInfo.bundleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::MODULE_NAME,
+        targetInfo.moduleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::ABILITY_NAME,
+        targetInfo.abilityName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_ACTION,
+        targetInfo.action, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_URI,
+        targetInfo.uri, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_TYPE,
+        targetInfo.type, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject, jsonObjectEnd, JSON_KEY_FLAGS,
+        targetInfo.flags, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject, jsonObjectEnd, JSON_KEY_REASONFLAG,
+        targetInfo.reasonFlag, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject, jsonObjectEnd, JSON_KEY_CALLINGUID,
+        targetInfo.callingUid, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::uint32_t>(jsonObject, jsonObjectEnd, JSON_KEY_CALLINGAPPTYPE,
+        targetInfo.callingAppType, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, JSON_KEY_CALLINGBUNDLENAMES,
+        targetInfo.callingBundleNames, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, JSON_KEY_CALLINGAPPIDS,
+        targetInfo.callingAppIds, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, JSON_KEY_PRELOAD_MODULE_NAMES,
+        targetInfo.preloadModuleNames, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
     if (parseResult != ERR_OK) {
         APP_LOGE("read module targetInfo from jsonObject error, error code : %{public}d", parseResult);
     }

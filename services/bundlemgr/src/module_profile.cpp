@@ -759,69 +759,33 @@ void from_json(const nlohmann::json &jsonObject, DeviceConfig &deviceConfig)
     const auto &jsonObjectEnd = jsonObject.end();
     if (jsonObject.find(MIN_API_VERSION) != jsonObjectEnd) {
         deviceConfig.minAPIVersion.first = true;
-        GetValueIfFindKey<int32_t>(jsonObject,
-            jsonObjectEnd,
-            MIN_API_VERSION,
-            deviceConfig.minAPIVersion.second,
-            JsonType::NUMBER,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, MIN_API_VERSION,
+            deviceConfig.minAPIVersion.second, JsonType::NUMBER, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
     if (jsonObject.find(DEVICE_CONFIG_KEEP_ALIVE) != jsonObjectEnd) {
         deviceConfig.keepAlive.first = true;
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            DEVICE_CONFIG_KEEP_ALIVE,
-            deviceConfig.keepAlive.second,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, DEVICE_CONFIG_KEEP_ALIVE,
+            deviceConfig.keepAlive.second, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
     if (jsonObject.find(DEVICE_CONFIG_REMOVABLE) != jsonObjectEnd) {
         deviceConfig.removable.first = true;
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            DEVICE_CONFIG_REMOVABLE,
-            deviceConfig.removable.second,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, DEVICE_CONFIG_REMOVABLE,
+            deviceConfig.removable.second, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
     if (jsonObject.find(DEVICE_CONFIG_SINGLETON) != jsonObjectEnd) {
         deviceConfig.singleton.first = true;
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            DEVICE_CONFIG_SINGLETON,
-            deviceConfig.singleton.second,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, DEVICE_CONFIG_SINGLETON,
+            deviceConfig.singleton.second, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
     if (jsonObject.find(DEVICE_CONFIG_USER_DATA_CLEARABLE) != jsonObjectEnd) {
         deviceConfig.userDataClearable.first = true;
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            DEVICE_CONFIG_USER_DATA_CLEARABLE,
-            deviceConfig.userDataClearable.second,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, DEVICE_CONFIG_USER_DATA_CLEARABLE,
+            deviceConfig.userDataClearable.second, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
     if (jsonObject.find(DEVICE_CONFIG_ACCESSIBLE) != jsonObjectEnd) {
         deviceConfig.accessible.first = true;
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            DEVICE_CONFIG_ACCESSIBLE,
-            deviceConfig.accessible.second,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, DEVICE_CONFIG_ACCESSIBLE,
+            deviceConfig.accessible.second, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
 }
 
