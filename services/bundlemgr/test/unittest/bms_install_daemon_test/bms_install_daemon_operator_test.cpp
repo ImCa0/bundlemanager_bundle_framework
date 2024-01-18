@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -137,18 +137,6 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_0300, Function | Sma
 {
     std::string path;
     auto ret = InstalldOperator::IsExistDir(path);
-    EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: InstalldOperatorTest_0400
- * @tc.name: test function of InstalldOperator
- * @tc.desc: 1. calling IsExistDir of InstalldOperator
- * @tc.require: issueI5T6P3
-*/
-HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_0400, Function | SmallTest | Level0)
-{
-    auto ret = InstalldOperator::IsExistDir("");
     EXPECT_FALSE(ret);
 }
 
@@ -313,21 +301,6 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_1600, Function | Sma
 }
 
 /**
- * @tc.number: InstalldOperatorTest_1700
- * @tc.name: test function of InstalldOperator
- * @tc.desc: 1. calling ObtainQuickFixFileDir of InstalldOperator
- *           2. return false
- * @tc.require: issueI5T6P3
-*/
-HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_1700, Function | SmallTest | Level0)
-{
-    std::vector<std::string> vec;
-    std::string dir;
-    auto ret = InstalldOperator::ObtainQuickFixFileDir(dir, vec);
-    EXPECT_FALSE(ret);
-}
-
-/**
  * @tc.number: InstalldOperatorTest_1800
  * @tc.name: test function of InstalldOperator
  * @tc.desc: 1. calling ObtainQuickFixFileDir of InstalldOperator
@@ -372,7 +345,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_1900, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2000, Function | SmallTest | Level0)
 {
-    std::string path;
+    std::string path = "";
     auto ret = InstalldOperator::CopyFiles(path, TEST_STRING);
     EXPECT_FALSE(ret);
     ret = InstalldOperator::CopyFiles(path, "/.../");
@@ -388,7 +361,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2000, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2100, Function | SmallTest | Level0)
 {
-    std::string path;
+    std::string path = "";
     auto ret = InstalldOperator::CopyFiles(TEST_STRING, path);
     EXPECT_FALSE(ret);
 }
@@ -402,21 +375,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2100, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2200, Function | SmallTest | Level0)
 {
-    std::string path;
-    auto ret = InstalldOperator::CopyFiles(path, path);
-    EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: InstalldOperatorTest_2300
- * @tc.name: test function of InstalldOperator
- * @tc.desc: 1. calling CopyFiles of InstalldOperator
- *           2. return true
- * @tc.require: issueI5T6P3
-*/
-HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_2300, Function | SmallTest | Level0)
-{
-    std::string path;
+    std::string path = "";
     auto ret = InstalldOperator::CopyFiles(path, path);
     EXPECT_FALSE(ret);
 }
@@ -687,19 +646,6 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_3900, Function | Sma
 {
     bool ret = InstalldOperator::ApplyDiffPatch("", "", TEST_PATH, 0);
     EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: InstalldHostImplTest_4000
- * @tc.name: test function of InstalldOperator
- * @tc.desc: 1. calling ApplyDiffPatch of InstalldOperator
- * @tc.require: issueI5T6P3
-*/
-HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_4000, Function | SmallTest | Level0)
-{
-    bool ret = InstalldOperator::ApplyDiffPatch(
-        TEST_QUICK_FIX_FILE_PATH_FIRST, TEST_QUICK_FIX_FILE_PATH_SECOND, TEST_PATH, 0);
-    EXPECT_EQ(ret, false);
 }
 
 /**

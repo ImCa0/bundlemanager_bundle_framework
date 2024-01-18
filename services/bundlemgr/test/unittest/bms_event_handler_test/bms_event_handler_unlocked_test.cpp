@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -95,18 +95,6 @@ bool BmsEventHandlerUnLockedTest::OnReceiveEvent(const OHOS::EventFwk::CommonEve
  * @tc.desc: test CreateBundleDataDir true
  */
 HWTEST_F(BmsEventHandlerUnLockedTest, UserUnlockedEventSubscriber_0100, Function | SmallTest | Level0)
-{
-    BundleInfo bundleInfo;
-    bool res = CreateBundleDataDir(bundleInfo, Constants::ALL_USERID);
-    EXPECT_EQ(res, true);
-}
-
-/**
- * @tc.number: UserUnlockedEventSubscriber_0200
- * @tc.name: UserUnlockedEventSubscriber
- * @tc.desc: test CreateBundleDataDir true
- */
-HWTEST_F(BmsEventHandlerUnLockedTest, UserUnlockedEventSubscriber_0200, Function | SmallTest | Level0)
 {
     BundleInfo bundleInfo;
     bool res = CreateBundleDataDir(bundleInfo, Constants::ALL_USERID);

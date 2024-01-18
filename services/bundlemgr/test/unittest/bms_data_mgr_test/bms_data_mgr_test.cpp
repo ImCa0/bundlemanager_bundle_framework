@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -57,6 +57,7 @@ const int32_t USERID = 100;
 const std::string ACTION = "action.system.home";
 const std::string ENTITY = "entity.system.home";
 const std::string ISOLATION_ONLY = "isolationOnly";
+const int32_t ICONID = 2222;
 }  // namespace
 
 class BmsDataMgrTest : public testing::Test {
@@ -1472,35 +1473,22 @@ HWTEST_F(BmsDataMgrTest, GetMatchLauncherAbilityInfos_0002, Function | SmallTest
  */
 HWTEST_F(BmsDataMgrTest, AddAppDetailAbilityInfo_0001, Function | SmallTest | Level0)
 {
-    ApplicationInfo applicationInfo;
-    applicationInfo.name = BUNDLE_NAME;
-    applicationInfo.bundleName = BUNDLE_NAME;
-    applicationInfo.iconId = 1;
+    AbilityInfo abilityInfo;
+    abilityInfo.name = ABILITY_NAME;
+    abilityInfo.bundleName = BUNDLE_NAME;
+    abilityInfo.moduleName = BUNDLE_NAME;
+    abilityInfo.iconId = 1;
     InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.InsertAbilitiesInfo(ABILITY_NAME, abilityInfo);
 
     auto dataMgr = GetDataMgr();
     EXPECT_NE(dataMgr, nullptr);
     dataMgr->AddAppDetailAbilityInfo(innerBundleInfo);
-    auto ability = innerBundleInfo.FindAbilityInfo(Constants::EMPTY_STRING, Constants::APP_DETAIL_ABILITY, USERID);
-    if (ability) {
-        EXPECT_EQ(ability->name, Constants::APP_DETAIL_ABILITY);
-    }
+    auto ability = innerBundleInfo.FindAbilityInfo(Constants::EMPTY_STRING, Constants::EMPTY_STRING, USERID);
+    EXPECT_EQ(ability, std::nullopt);
 
-    InnerModuleInfo innerModuleInfo;
-    innerModuleInfo.name = BUNDLE_NAME;
-    innerModuleInfo.moduleName = BUNDLE_NAME;
-    innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
-    applicationInfo.iconId = 0;
-    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    innerBundleInfo.SetCurrentModulePackage(BUNDLE_NAME);
-    innerBundleInfo.SetIsNewVersion(true);
-    dataMgr->AddAppDetailAbilityInfo(innerBundleInfo);
-
-    ability = innerBundleInfo.FindAbilityInfo(BUNDLE_NAME, Constants::APP_DETAIL_ABILITY, USERID);
-    if (ability) {
-        EXPECT_EQ(ability->name, Constants::APP_DETAIL_ABILITY);
-    }
+    ability = innerBundleInfo.FindAbilityInfo(BUNDLE_NAME, ABILITY_NAME, USERID);
+    EXPECT_EQ(ability->name, ABILITY_NAME);
 }
 
 /**
@@ -1624,9 +1612,9 @@ HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0006, Function | SmallTest | 
     EXPECT_NE(dataMgr, nullptr);
     if (dataMgr) {
         AbilityInfo abilityInfo;
-        abilityInfo.iconId = 2222;
+        abilityInfo.iconId = ICONID;
         dataMgr->ModifyLauncherAbilityInfo(true, abilityInfo);
-        EXPECT_EQ(abilityInfo.iconId, abilityInfo.iconId);
+        EXPECT_EQ(abilityInfo.iconId, ICONID);
     }
 }
 
@@ -1669,9 +1657,9 @@ HWTEST_F(BmsDataMgrTest, ModifyLauncherAbilityInfo_0008, Function | SmallTest | 
     EXPECT_NE(dataMgr, nullptr);
     if (dataMgr) {
         AbilityInfo abilityInfo;
-        abilityInfo.iconId = 2222;
+        abilityInfo.iconId = ICONID;
         dataMgr->ModifyLauncherAbilityInfo(false, abilityInfo);
-        EXPECT_EQ(abilityInfo.iconId, abilityInfo.iconId);
+        EXPECT_EQ(abilityInfo.iconId, ICONID);
     }
 }
 
@@ -1694,19 +1682,6 @@ HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0001, Function | SmallTest | Level0)
 }
 
 /**
- * @tc.number: GetProxyDataInfos_0002
- * @tc.name: GetProxyDataInfos
- * @tc.desc: GetProxyDataInfos, return is ERR_OK
- */
-HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0002, Function | SmallTest | Level0)
-{
-    InnerBundleInfo innerBundleInfo;
-    std::vector<ProxyData> proxyDatas;
-    auto res = innerBundleInfo.GetProxyDataInfos(EMPTY_STRING, proxyDatas);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
  * @tc.number: GetProxyDataInfos_0003
  * @tc.name: GetProxyDataInfos
  * @tc.desc: GetProxyDataInfos, return is ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST
@@ -1720,8 +1695,8 @@ HWTEST_F(BmsDataMgrTest, GetProxyDataInfos_0003, Function | SmallTest | Level0)
     innerBundleInfo.InsertInnerModuleInfo(BUNDLE_NAME, innerModuleInfo);
     std::vector<ProxyData> proxyDatas;
 
-    auto res = innerBundleInfo.GetProxyDataInfos(BUNDLE_NAME, proxyDatas);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST);
+    auto res = innerBundleInfo.GetProxyDataInfos(MODULE_NAME, proxyDatas);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**

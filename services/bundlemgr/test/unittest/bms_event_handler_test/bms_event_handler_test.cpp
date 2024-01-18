@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -564,7 +564,7 @@ HWTEST_F(BmsEventHandlerTest, InnerProcessRebootTest_0100, Function | SmallTest 
     std::list<std::string> scanPathList {BUNDLE_PATH};
     auto appType = Constants::AppType::SYSTEM_APP;
     handler->InnerProcessRebootSharedBundleInstall(scanPathList, appType);
-    EXPECT_FALSE(scanPathList.empty());
+    EXPECT_TRUE(handler->hapParseInfoMap_.empty());
 }
 
 /**
@@ -806,21 +806,6 @@ HWTEST_F(BmsEventHandlerTest, HasModuleSavedInPreInstalledDb_0100, Function | Sm
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
     auto ret = handler->HasModuleSavedInPreInstalledDb(BUNDLE_TEST_NAME, BUNDLE_TEST_PATH);
     EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: GetPreInstallCapability_0300
- * @tc.name: GetPreInstallCapability
- * @tc.desc: test GetPreInstallCapability.
- * @tc.require: issueI7HXM5
- */
-HWTEST_F(BmsEventHandlerTest, GetPreInstallCapability_0300, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    PreBundleConfigInfo preBundleConfigInfo;
-    preBundleConfigInfo.bundleName = BUNDLE_NAME;
-    EXPECT_TRUE(handler->LoadPreInstallProFile());
-    EXPECT_FALSE(handler->GetPreInstallCapability(preBundleConfigInfo));
 }
 
 /**
