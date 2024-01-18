@@ -986,8 +986,7 @@ void CommonFunc::ConvertAppProvisionInfo(
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "type", type));
 
     napi_value appDistributionType;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.appDistributionType.c_str(),
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appProvisionInfo.appDistributionType.c_str(),
         NAPI_AUTO_LENGTH, &appDistributionType));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "appDistributionType",
         appDistributionType));
@@ -1003,8 +1002,7 @@ void CommonFunc::ConvertAppProvisionInfo(
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "certificate", certificate));
 
     napi_value apl;
-    NAPI_CALL_RETURN_VOID(
-        env, napi_create_string_utf8(env, appProvisionInfo.apl.c_str(), NAPI_AUTO_LENGTH, &apl));
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appProvisionInfo.apl.c_str(), NAPI_AUTO_LENGTH, &apl));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "apl", apl));
 
     napi_value issuer;
@@ -1021,6 +1019,12 @@ void CommonFunc::ConvertAppProvisionInfo(
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, appProvisionInfo.appIdentifier.c_str(), NAPI_AUTO_LENGTH, &appIdentifier));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "appIdentifier", appIdentifier));
+    
+    napi_value appServiceCapabilities;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appProvisionInfo.appServiceCapabilities.c_str(),
+        NAPI_AUTO_LENGTH, &appServiceCapabilities));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppProvisionInfo, "appServiceCapabilities",
+        appServiceCapabilities));
 }
 
 void CommonFunc::ConvertExtensionInfo(napi_env env, const ExtensionAbilityInfo &extensionInfo,
