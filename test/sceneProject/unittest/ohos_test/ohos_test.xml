@@ -83,12 +83,12 @@
     <preparer>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/fourth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/fourth_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/moduleJsonTest.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/system_module.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right1.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/seventh_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/sixth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/third_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
@@ -130,10 +130,10 @@
     <preparer>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/fourth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/fourth_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right1.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/seventh_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/sixth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/third_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
@@ -144,7 +144,7 @@
               src="res"/>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test/"
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
     </preparer>
   </target>
@@ -152,10 +152,10 @@
     <preparer>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/fourth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/fourth_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right1.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/seventh_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/sixth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/third_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
@@ -170,10 +170,10 @@
     <preparer>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/fourth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/fourth_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right1.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/seventh_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/sixth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/third_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
@@ -188,47 +188,47 @@
     <preparer>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/fourth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/fourth_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/right1.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/seventh_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/sixth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/third_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/twelfth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/twelfth_right-l1jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/version1.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/version2.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/version3.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
 
-      <option name="push" value="test_bundle/eighth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/ninth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/tenth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/eleventh_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="test_bundle/second_backup_right.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/eighth_right-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/ninth_right-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/tenth_right-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/eleventh_right-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="test_bundle/second_backup_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/thirteenth_right.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/thirteenth_right-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
       <option name="push" value="test_bundle/fourteenth_right.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
       <option name="push" value="test_bundle/fifteenth_right.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/sixteenth_right.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/sixteenth_right-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
       <option name="push" value="test_bundle/wrong_bundle_name.ha -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/first_diff_release_type.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/first_diff_release_type-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
       <option name="push" value="test_bundle/first_right_compCode.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/first_diff_minCompCode.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/first_diff_minCompCode-application-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test/"
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test1/"
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/test1/"
               src="res"/>
-      <option name="push" value="test_bundle/twelfth_right.hap -> /data/test/resource/bms/install_bundle/test1/"
+      <option name="push" value="test_bundle/twelfth_right-l1jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/test1/"
               src="res"/>
       <option name="push" value="test_bundle/wrong_bundle_name.ha -> /data/test/resource/bms/install_bundle/test2/"
               src="res"/>
@@ -236,15 +236,15 @@
               src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/test3/"
               src="res"/>
-      <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test4/"
+      <option name="push" value="test_bundle/second_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/test4/"
               src="res"/>
-      <option name="push" value="test_bundle/second_backup_right.hap -> /data/test/resource/bms/install_bundle/test4/"
+      <option name="push" value="test_bundle/second_backup_right-l2jsdemo-entry-default-signed.hap -> /data/test/resource/bms/install_bundle/test4/"
               src="res"/>
       <option name="push" value="test_bundle/first_right_with_diff_moduleName.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/first_right_with_diff_moduleType.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/first_right_with_diff_moduleType-entry-entry11-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
-      <option name="push" value="test_bundle/second_right_with_same_moduleName.hap -> /data/test/resource/bms/install_bundle/"
+      <option name="push" value="test_bundle/second_right_with_same_moduleName-entry-entry11-default-signed.hap -> /data/test/resource/bms/install_bundle/"
               src="res"/>
     </preparer>
   </target>
@@ -261,9 +261,9 @@
   <target name="BmsBundleDependenciesTest">
   <preparer>
      <option name="push" value="bundle_dependencies/dependencies_entry.hap -> /data/test/resource/bms/dependencies/" src="res" />
-     <option name="push" value="bundle_dependencies/dependencies_entry_A.hap -> /data/test/resource/bms/dependencies/" src="res" />
-     <option name="push" value="bundle_dependencies/dependencies_entry_B.hap -> /data/test/resource/bms/dependencies/" src="res" />
-     <option name="push" value="bundle_dependencies/dependencies_entry_C.hap -> /data/test/resource/bms/dependencies/" src="res" />
+     <option name="push" value="bundle_dependencies/dependencies_entry_A-entry_A-entry-default-signed.hap -> /data/test/resource/bms/dependencies/" src="res" />
+     <option name="push" value="bundle_dependencies/dependencies_entry_B-entry_B-entry-default-signed.hap -> /data/test/resource/bms/dependencies/" src="res" />
+     <option name="push" value="bundle_dependencies/dependencies_entry_C-entry_C-entry-default-signed.hap -> /data/test/resource/bms/dependencies/" src="res" />
     </preparer>
   </target>
   <target name="BmsSandboxAppTest">
@@ -274,8 +274,8 @@
   </target>
   <target name="BmsBundleCrowdtestingTest">
     <preparer>
-    <option name="push" value="bundle_dependencies/dependencies_entry_B.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
-    <option name="push" value="bundle_dependencies/dependencies_entry_C.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
+    <option name="push" value="bundle_dependencies/dependencies_entry_B-entry_B-entry-default-signed.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
+    <option name="push" value="bundle_dependencies/dependencies_entry_C-entry_C-entry-default-signed.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
     <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/crowdtesting/" src="res" />
     </preparer>
   </target>

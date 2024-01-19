@@ -14,5 +14,5 @@
  */
 
 
-export default function testsuite(context:Context) {
+export default function testsuite(context) {
 }
