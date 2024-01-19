@@ -477,6 +477,59 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayCheckerTest_0900, Function | SmallT
 }
 
 /**
+ * @tc.number: OverlayCheckerTest_1000
+ * @tc.name: test CheckInternalBundle interface in BundleOverlayInstallChecker.
+ * @tc.desc: 1.install internal overlay hap.
+ *           2.the version code of overlay hap is lower than non-overlay module.
+ *           3.check failed.
+ * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayCheckerTest_1000, Function | SmallTest | Level0)
+{
+    // construct overlay innerBundleInfo
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.name = TEST_MODULE_NAME;
+    innerModuleInfo.targetModuleName = TARGET_MODULE_NAME;
+    innerModuleInfo.targetPriority = DEFAULT_TARGET_PRIORITY_SECOND;
+    Distro distro;
+    distro.moduleType = SHARED_HAP_TYPE;
+    innerModuleInfo.distro = distro;
+    innerBundleInfo.InsertInnerModuleInfo(TEST_MODULE_NAME, innerModuleInfo);
+    BundleInfo bundleInfo;
+    bundleInfo.versionCode = LOWER_TEST_VERSION_CODE;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    innerBundleInfo.SetCurrentModulePackage(TEST_MODULE_NAME);
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = TEST_BUNDLE_NAME;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+
+    // construct old innerBundleInfo
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    InnerBundleInfo oldInfo;
+    InnerModuleInfo oldInnerModuleInfo;
+    oldInnerModuleInfo.name = TEST_MODULE_NAME_SECOND;
+    oldInfo.InsertInnerModuleInfo(TEST_MODULE_NAME_SECOND, oldInnerModuleInfo);
+    BundleInfo oldBundleInfo;
+    oldBundleInfo.versionCode = TEST_VERSION_CODE;
+    oldInfo.SetBaseBundleInfo(oldBundleInfo);
+    dataMgr->UpdateBundleInstallState(TEST_BUNDLE_NAME, InstallState::INSTALL_START);
+    dataMgr->AddInnerBundleInfo(TEST_BUNDLE_NAME, oldInfo);
+
+    auto overlayChecker = GetBundleOverlayChecker();
+    EXPECT_NE(overlayChecker, nullptr);
+    auto res = overlayChecker->CheckInternalBundle(newInfos, innerBundleInfo);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INCONSISTENT_VERSION_CODE);
+
+    dataMgr->UpdateBundleInstallState(TEST_BUNDLE_NAME, InstallState::UNINSTALL_START);
+    bool ret = dataMgr->UpdateBundleInstallState(TEST_BUNDLE_NAME, InstallState::UNINSTALL_SUCCESS);
+    EXPECT_TRUE(ret);
+}
+
+/**
  * @tc.number: BundleOverlayManagerTest_0100
  * @tc.name: check param is empty
  * @tc.desc: 1.Test BundleOverlayManager
@@ -1542,6 +1595,41 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_3600, Function | SmallTest 
 
     ErrCode res = overlayDataMgr.RemoveOverlayModuleConnection(newInfo, oldInfo);
     EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: OverlayDataMgr_3700
+ * @tc.name: test OverlayDataMgr.
+ * @tc.desc: 1.OverlayDataMgr of RemoveOverlayModuleConnection.
+ *           2.system run normally.
+  * @tc.require: issueI6F3H9
+ */
+HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_3700, Function | SmallTest | Level0)
+{
+    OverlayDataMgr overlayDataMgr;
+    InnerBundleInfo newInfo;
+    InnerBundleInfo oldInfo;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = TEST_PACK_AGE;
+    moduleInfo.distro.moduleType = Profile::MODULE_TYPE_ENTRY;
+    innerModuleInfos[TEST_PACK_AGE] = moduleInfo;
+    newInfo.AddInnerModuleInfo(innerModuleInfos);
+    oldInfo.AddInnerModuleInfo(innerModuleInfos);
+    newInfo.SetOverlayType(OVERLAY_EXTERNAL_BUNDLE);
+
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = TEST_BUNDLE_NAME;
+    oldInfo.SetBaseApplicationInfo(applicationInfo);
+    newInfo.SetTargetBundleName(NO_EXIST);
+    oldInfo.SetTargetBundleName(TEST_BUNDLE_NAME);
+    dataMgr->bundleInfos_.insert(
+        pair<std::string, InnerBundleInfo>(TEST_BUNDLE_NAME, oldInfo));
+    ErrCode res = overlayDataMgr.RemoveOverlayModuleConnection(newInfo, oldInfo);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -2674,6 +2762,22 @@ HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0010, Function | SmallT
     InnerBundleInfo newInfo;
     newInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
     oldInfo.SetOverlayType(OverlayType::OVERLAY_INTERNAL_BUNDLE);
+    ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
+    EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME);
+}
+
+/**
+ * @tc.number: CheckOverlayUpdate_0020
+ * @tc.name: test CheckOverlayUpdate
+ * @tc.desc: 1.Test the CheckOverlayUpdate
+*/
+HWTEST_F(BmsBundleOverlayCheckerTest, CheckOverlayUpdate_0020, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    InnerBundleInfo newInfo;
+    oldInfo.SetOverlayType(OverlayType::OVERLAY_EXTERNAL_BUNDLE);
+    newInfo.SetOverlayType(OverlayType::OVERLAY_INTERNAL_BUNDLE);
     ErrCode res = installer.CheckOverlayUpdate(oldInfo, newInfo, USERID);
     EXPECT_EQ(res, ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_OVERLAY_TYPE_NOT_SAME);
 }
