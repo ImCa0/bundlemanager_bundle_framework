@@ -151,6 +151,7 @@ struct Ability {
     std::vector<Metadata> metadata;
     bool visible = false;
     bool continuable = false;
+    std::string continueType;
     std::vector<Skill> skills;
     std::vector<std::string> backgroundModes;
     std::string startWindowIcon;
@@ -426,6 +427,14 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         ABILITY_CONTINUABLE,
         ability.continuable,
         JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_CONTINUE_TYPE,
+        ability.continueType,
+        JsonType::STRING,
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
@@ -1928,6 +1937,7 @@ bool ToAbilityInfo(
     abilityInfo.permissions = ability.permissions;
     abilityInfo.visible = ability.visible;
     abilityInfo.continuable = ability.continuable;
+    abilityInfo.continueType = ability.continueType;
     abilityInfo.isolationProcess = ability.isolationProcess;
     abilityInfo.backgroundModes = GetBackgroundModes(ability.backgroundModes);
     GetMetadata(abilityInfo.metadata, ability.metadata);

@@ -268,6 +268,7 @@ struct Ability {
     std::string theme;
     bool visible = false;
     bool continuable = false;
+    std::string continueType;
     std::vector<std::string> permissions;
     std::vector<Skill> skills;
     std::vector<std::string> deviceCapability;
@@ -1313,6 +1314,14 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         BUNDLE_MODULE_PROFILE_KEY_CONTINUABLE,
         ability.continuable,
         JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_CONTINUE_TYPE,
+        ability.continueType,
+        JsonType::STRING,
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
@@ -2375,6 +2384,7 @@ bool ToAbilityInfo(
     abilityInfo.iconId = ability.iconId;
     abilityInfo.visible = ability.visible;
     abilityInfo.continuable = ability.continuable;
+    abilityInfo.continueType = ability.continueType;
     abilityInfo.kind = ability.type;
     abilityInfo.srcPath = ability.srcPath;
     abilityInfo.srcLanguage = ability.srcLanguage;

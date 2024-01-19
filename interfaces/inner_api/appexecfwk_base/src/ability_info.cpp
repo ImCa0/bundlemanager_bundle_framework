@@ -88,6 +88,7 @@ const std::string SRC_ENTRANCE = "srcEntrance";
 const std::string IS_MODULE_JSON = "isModuleJson";
 const std::string IS_STAGE_BASED_MODEL = "isStageBasedModel";
 const std::string CONTINUABLE = "continuable";
+const std::string CONTINUE_TYPE = "continueType";
 const std::string PRIORITY = "priority";
 const std::string JOSN_KEY_SUPPORT_WINDOW_MODE = "supportWindowMode";
 const std::string JOSN_KEY_MAX_WINDOW_RATIO = "maxWindowRatio";
@@ -215,6 +216,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     isModuleJson = parcel.ReadBool();
     isStageBasedModel = parcel.ReadBool();
     continuable = parcel.ReadBool();
+    continueType = parcel.Str16ToStr8(parcel.ReadString16());
     priority = parcel.ReadInt32();
 
     startWindowIcon = Str16ToStr8(parcel.ReadString16());
@@ -545,6 +547,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {IS_MODULE_JSON, abilityInfo.isModuleJson},
         {IS_STAGE_BASED_MODEL, abilityInfo.isStageBasedModel},
         {CONTINUABLE, abilityInfo.continuable},
+        {CONTINUE_TYPE, abilityInfo.continueType},
         {PRIORITY, abilityInfo.priority},
         {JSON_KEY_START_WINDOW_ICON, abilityInfo.startWindowIcon},
         {JSON_KEY_START_WINDOW_ICON_ID, abilityInfo.startWindowIconId},
@@ -1050,6 +1053,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         CONTINUABLE,
         abilityInfo.continuable,
         JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        CONTINUE_TYPE,
+        abilityInfo.continueType,
+        JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
