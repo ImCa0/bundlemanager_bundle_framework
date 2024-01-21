@@ -892,5 +892,47 @@ napi_value GetAppProvisionInfoSync(napi_env env, napi_callback_info info)
     APP_LOGD("call GetAppProvisionInfoSync done.");
     return nAppProvisionInfo;
 }
+
+napi_value GetAppProvisionInfoSyncWithOne(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("wtt with one start");
+    AppProvisionInfo appProvisionInfo;
+    appProvisionInfo.appIdentifier = "xxxxx";
+    appProvisionInfo.issuer = "pki_internal";
+    appProvisionInfo.apl = "normal";
+    appProvisionInfo.certificate = "-----BEGIN CERTIFICATE-----MIICMzCCAbegAwIBAgIEaOC/zDAMBggqhkjOPQQDAwUAMGMxCzAJBgNVBAYTAkNOMRQwEgYDVQQKEwtPcGVuSGFybW9ueTEZMBcGA1UECxMQT3Blbkhhcm1vbnkgVGVhbTEjMCEGA1UEAxMaT3Blbkhhcm1vbnkgQXBwbGljYXRpb24gQ0EwHhcNMjEwMjAyMTIxOTMxWhcNNDkxMjMxMTIxOTMxWjBoMQswCQYDVQQGEwJDTjEUMBIGA1UEChMLT3Blbkhhcm1vbnkxGTAXBgNVBAsTEE9wZW5IYXJtb255IFRlYW0xKDAmBgNVBAMTH09wZW5IYXJtb255IEFwcGxpY2F0aW9uIFJlbGVhc2UwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATbYOCQQpW5fdkYHN45v0X3AHax12jPBdEDosFRIZ1eXmxOYzSGJwMfsHhUU90E8lI0TXYZnNmgM1sovubeQqATo1IwUDAfBgNVHSMEGDAWgBTbhrciFtULoUu33SV7ufEFfaItRzAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0OBBYEFPtxruhlcRBQsJdwcZqLu9oNUVgaMAwGCCqGSM49BAMDBQADaAAwZQIxAJta0PQ2p4DIu/psLMdLCDgQ5UH1l0B4PGhBlMgdi2zf8nk9spazEQI/0XNwpft8QAIwHSuA2WelVi/ozAlF08DnbJrOOtOnQq5wHOPlDYB4OtUzOYJk9scotrEnJxJzGsh/-----END CERTIFICATE-----";
+    appProvisionInfo.developerId = "OpenHarmony";
+    appProvisionInfo.appDistributionType = "os_integration";
+    appProvisionInfo.type = "release";
+    appProvisionInfo.uuid = "5027b99e-5f9e-465d-9508-a9e0134ffe18";
+    appProvisionInfo.versionName = "2.0.0";
+    appProvisionInfo.versionCode = 2222;
+
+    napi_value nAppProvisionInfo = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &nAppProvisionInfo));
+    CommonFunc::ConvertAppProvisionInfoWithOne(env, appProvisionInfo, nAppProvisionInfo);
+    return nAppProvisionInfo;
+}
+
+napi_value GetAppProvisionInfoSyncWithAll(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("wtt with all start");
+    AppProvisionInfo appProvisionInfo;
+    appProvisionInfo.appIdentifier = "xxxxx";
+    appProvisionInfo.issuer = "pki_internal";
+    appProvisionInfo.apl = "normal";
+    appProvisionInfo.certificate = "-----BEGIN CERTIFICATE-----MIICMzCCAbegAwIBAgIEaOC/zDAMBggqhkjOPQQDAwUAMGMxCzAJBgNVBAYTAkNOMRQwEgYDVQQKEwtPcGVuSGFybW9ueTEZMBcGA1UECxMQT3Blbkhhcm1vbnkgVGVhbTEjMCEGA1UEAxMaT3Blbkhhcm1vbnkgQXBwbGljYXRpb24gQ0EwHhcNMjEwMjAyMTIxOTMxWhcNNDkxMjMxMTIxOTMxWjBoMQswCQYDVQQGEwJDTjEUMBIGA1UEChMLT3Blbkhhcm1vbnkxGTAXBgNVBAsTEE9wZW5IYXJtb255IFRlYW0xKDAmBgNVBAMTH09wZW5IYXJtb255IEFwcGxpY2F0aW9uIFJlbGVhc2UwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATbYOCQQpW5fdkYHN45v0X3AHax12jPBdEDosFRIZ1eXmxOYzSGJwMfsHhUU90E8lI0TXYZnNmgM1sovubeQqATo1IwUDAfBgNVHSMEGDAWgBTbhrciFtULoUu33SV7ufEFfaItRzAOBgNVHQ8BAf8EBAMCB4AwHQYDVR0OBBYEFPtxruhlcRBQsJdwcZqLu9oNUVgaMAwGCCqGSM49BAMDBQADaAAwZQIxAJta0PQ2p4DIu/psLMdLCDgQ5UH1l0B4PGhBlMgdi2zf8nk9spazEQI/0XNwpft8QAIwHSuA2WelVi/ozAlF08DnbJrOOtOnQq5wHOPlDYB4OtUzOYJk9scotrEnJxJzGsh/-----END CERTIFICATE-----";
+    appProvisionInfo.developerId = "OpenHarmony";
+    appProvisionInfo.appDistributionType = "os_integration";
+    appProvisionInfo.type = "release";
+    appProvisionInfo.uuid = "5027b99e-5f9e-465d-9508-a9e0134ffe18";
+    appProvisionInfo.versionName = "2.0.0";
+    appProvisionInfo.versionCode = 2222;
+
+    napi_value nAppProvisionInfo = nullptr;
+    NAPI_CALL(env, napi_create_object(env, &nAppProvisionInfo));
+    CommonFunc::ConvertAppProvisionInfoWithAll(env, appProvisionInfo, nAppProvisionInfo);
+    return nAppProvisionInfo;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
