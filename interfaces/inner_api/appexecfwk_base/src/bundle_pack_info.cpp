@@ -389,54 +389,19 @@ void from_json(const nlohmann::json &jsonObject, PackageModule &packageModule)
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        PACK_SUMMARY_MODULE_MAIN_ABILITY,
-        packageModule.mainAbility,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        PACK_SUMMARY_MODULE_DEVICE_TYPE,
-        packageModule.deviceType,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<ModuleAbilityInfo>>(jsonObject,
-        jsonObjectEnd,
-        PACK_SUMMARY_MODULE_ABILITIES,
-        packageModule.abilities,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
-    GetValueIfFindKey<std::vector<ExtensionAbilities>>(jsonObject,
-        jsonObjectEnd,
-        PACK_SUMMARY_MODULE_EXTENSION_ABILITIES,
-        packageModule.extensionAbilities,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
-    GetValueIfFindKey<ModuleDistro>(jsonObject,
-        jsonObjectEnd,
-        PACK_SUMMARY_MODULE_DISTRO,
-        packageModule.distro,
-        JsonType::OBJECT,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<ApiVersion>(jsonObject,
-        jsonObjectEnd,
-        PACK_SUMMARY_MODULE_API_VERSION,
-        packageModule.apiVersion,
-        JsonType::OBJECT,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_MAIN_ABILITY,
+        packageModule.mainAbility, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_DEVICE_TYPE,
+        packageModule.deviceType, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
+    GetValueIfFindKey<std::vector<ModuleAbilityInfo>>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_ABILITIES,
+        packageModule.abilities, JsonType::ARRAY, false, parseResult, ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<ExtensionAbilities>>(jsonObject, jsonObjectEnd,
+        PACK_SUMMARY_MODULE_EXTENSION_ABILITIES, packageModule.extensionAbilities,
+        JsonType::ARRAY, false, parseResult, ArrayType::OBJECT);
+    GetValueIfFindKey<ModuleDistro>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_DISTRO,
+        packageModule.distro, JsonType::OBJECT, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ApiVersion>(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_API_VERSION,
+        packageModule.apiVersion, JsonType::OBJECT, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read module abilityinfo from jsonObject error, error code : %{public}d", parseResult);
     }

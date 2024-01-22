@@ -53,62 +53,20 @@ void from_json(const nlohmann::json &jsonObject, SummaryAbilityInfo &summaryAbil
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::BUNDLE_NAME,
-        summaryAbilityInfo.bundleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::MODULE_NAME,
-        summaryAbilityInfo.moduleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::ABILITY_NAME,
-        summaryAbilityInfo.abilityName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SUMMARY_ABILITY_INFO_LOGO_URL,
-        summaryAbilityInfo.logoUrl,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SUMMARY_ABILITY_INFO_LABEL,
-        summaryAbilityInfo.label,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SUMMARY_ABILITY_INFO_DEVICE_TYPE,
-        summaryAbilityInfo.deviceType,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SUMMARY_ABILITY_INFO_RPC_ID,
-        summaryAbilityInfo.rpcId,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::BUNDLE_NAME,
+        summaryAbilityInfo.bundleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::MODULE_NAME,
+        summaryAbilityInfo.moduleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::ABILITY_NAME,
+        summaryAbilityInfo.abilityName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_SUMMARY_ABILITY_INFO_LOGO_URL,
+        summaryAbilityInfo.logoUrl, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_SUMMARY_ABILITY_INFO_LABEL,
+        summaryAbilityInfo.label, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, JSON_KEY_SUMMARY_ABILITY_INFO_DEVICE_TYPE,
+        summaryAbilityInfo.deviceType, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, JSON_KEY_SUMMARY_ABILITY_INFO_RPC_ID,
+        summaryAbilityInfo.rpcId, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
     if (parseResult != ERR_OK) {
         APP_LOGE("read module result from jsonObject error, error code : %{public}d", parseResult);
     }

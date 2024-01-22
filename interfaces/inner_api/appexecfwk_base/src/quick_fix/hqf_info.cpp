@@ -47,54 +47,18 @@ void from_json(const nlohmann::json &jsonObject, HqfInfo &hqfInfo)
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        Constants::MODULE_NAME,
-        hqfInfo.moduleName,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        HQF_INFO_HAP_SHA256,
-        hqfInfo.hapSha256,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        HQF_INFO_HQF_FILE_PATH,
-        hqfInfo.hqfFilePath,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<QuickFixType>(jsonObject,
-        jsonObjectEnd,
-        HQF_INFO_TYPE,
-        hqfInfo.type,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        HQF_INFO_CPU_ABI,
-        hqfInfo.cpuAbi,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        HQF_INFO_NATIVE_LIBRARY_PATH,
-        hqfInfo.nativeLibraryPath,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::MODULE_NAME,
+        hqfInfo.moduleName, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, HQF_INFO_HAP_SHA256,
+        hqfInfo.hapSha256, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, HQF_INFO_HQF_FILE_PATH,
+        hqfInfo.hqfFilePath, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<QuickFixType>(jsonObject, jsonObjectEnd, HQF_INFO_TYPE,
+        hqfInfo.type, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, HQF_INFO_CPU_ABI,
+        hqfInfo.cpuAbi, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, HQF_INFO_NATIVE_LIBRARY_PATH,
+        hqfInfo.nativeLibraryPath, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read module hqfInfo from jsonObject error, error code : %{public}d", parseResult);
     }

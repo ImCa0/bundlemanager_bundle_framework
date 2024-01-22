@@ -114,54 +114,18 @@ void from_json(const nlohmann::json& jsonObject, Element& element)
 {
     APP_LOGD("Element from_json begin");
     const auto& jsonObjectEnd = jsonObject.end();
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_NAME,
-        element.bundleName,
-        JsonType::STRING,
-        false,
-        g_defaultAppJson,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        MODULE_NAME,
-        element.moduleName,
-        JsonType::STRING,
-        false,
-        g_defaultAppJson,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        ABILITY_NAME,
-        element.abilityName,
-        JsonType::STRING,
-        false,
-        g_defaultAppJson,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        EXTENSION_NAME,
-        element.extensionName,
-        JsonType::STRING,
-        false,
-        g_defaultAppJson,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        TYPE,
-        element.type,
-        JsonType::STRING,
-        false,
-        g_defaultAppJson,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        APP_TYPE,
-        element.type,
-        JsonType::STRING,
-        false,
-        g_defaultAppJson,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, BUNDLE_NAME,
+        element.bundleName, JsonType::STRING, false, g_defaultAppJson, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, MODULE_NAME,
+        element.moduleName, JsonType::STRING, false, g_defaultAppJson, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, ABILITY_NAME,
+        element.abilityName, JsonType::STRING, false, g_defaultAppJson, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, EXTENSION_NAME,
+        element.extensionName, JsonType::STRING, false, g_defaultAppJson, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, TYPE,
+        element.type, JsonType::STRING, false, g_defaultAppJson, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APP_TYPE,
+        element.type, JsonType::STRING, false, g_defaultAppJson, ArrayType::NOT_ARRAY);
     if (g_defaultAppJson != ERR_OK) {
         APP_LOGE("Element from_json error, error code : %{public}d", g_defaultAppJson);
     }

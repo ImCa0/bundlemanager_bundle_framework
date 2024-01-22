@@ -444,106 +444,34 @@ void from_json(const nlohmann::json &jsonObject, App &app)
 {
     // these are required fields.
     const auto &jsonObjectEnd = jsonObject.end();
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_BUNDLE_NAME,
-        app.bundleName,
-        JsonType::STRING,
-        true,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        PROFILE_KEY_ORIGINAL_NAME,
-        app.originalName,
-        JsonType::STRING,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Version>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_VERSION,
-        app.version,
-        JsonType::OBJECT,
-        true,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<ApiVersion>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_API_VERSION,
-        app.apiVersion,
-        JsonType::OBJECT,
-        true,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_BUNDLE_NAME,
+        app.bundleName, JsonType::STRING, true, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, PROFILE_KEY_ORIGINAL_NAME,
+        app.originalName, JsonType::STRING, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Version>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_VERSION,
+        app.version, JsonType::OBJECT, true, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ApiVersion>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_API_VERSION,
+        app.apiVersion, JsonType::OBJECT, true, g_parseResult, ArrayType::NOT_ARRAY);
     // these are not required fields.
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_VENDOR,
-        app.vendor,
-        JsonType::STRING,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_SINGLETON,
-        app.singleton,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        PROFILE_KEY_ICON_ID,
-        app.iconId,
-        JsonType::NUMBER,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        PROFILE_KEY_LABEL_ID,
-        app.labelId,
-        JsonType::NUMBER,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_VENDOR,
+        app.vendor, JsonType::STRING, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_SINGLETON,
+        app.singleton, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, PROFILE_KEY_ICON_ID,
+        app.iconId, JsonType::NUMBER, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, PROFILE_KEY_LABEL_ID,
+        app.labelId, JsonType::NUMBER, false, g_parseResult, ArrayType::NOT_ARRAY);
     if (jsonObject.find(BUNDLE_APP_PROFILE_KEY_REMOVABLE) != jsonObject.end()) {
         app.removable.first = true;
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            BUNDLE_APP_PROFILE_KEY_REMOVABLE,
-            app.removable.second,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_REMOVABLE,
+            app.removable.second, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_USER_DATA_CLEARABLE,
-        app.userDataClearable,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_TARGETET_BUNDLE_LIST,
-        app.targetBundleList,
-        JsonType::ARRAY,
-        false,
-        g_parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_APP_PROFILE_KEY_ASAN_ENABLED,
-        app.asanEnabled,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_USER_DATA_CLEARABLE,
+        app.userDataClearable, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_TARGETET_BUNDLE_LIST,
+        app.targetBundleList, JsonType::ARRAY, false, g_parseResult, ArrayType::STRING);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_APP_PROFILE_KEY_ASAN_ENABLED,
+        app.asanEnabled, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ReqVersion &reqVersion)
@@ -675,159 +603,51 @@ void from_json(const nlohmann::json &jsonObject, Device &device)
 {
     // these are not required fields.
     const auto &jsonObjectEnd = jsonObject.end();
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_JOINT_USER_ID,
-        device.jointUserId,
-        JsonType::STRING,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_PROCESS,
-        device.process,
-        JsonType::STRING,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_KEEP_ALIVE,
-        device.keepAlive,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Ark>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_ARK,
-        device.ark,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DIRECT_LAUNCH,
-        device.directLaunch,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_SUPPORT_BACKUP,
-        device.supportBackup,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DEBUG,
-        device.debug,
-        JsonType::BOOLEAN,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_JOINT_USER_ID,
+        device.jointUserId, JsonType::STRING, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_PROCESS,
+        device.process, JsonType::STRING, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_KEEP_ALIVE,
+        device.keepAlive, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Ark>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_ARK,
+        device.ark, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DIRECT_LAUNCH,
+        device.directLaunch, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_SUPPORT_BACKUP,
+        device.supportBackup, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DEBUG,
+        device.debug, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     if (IsSupportCompressNativeLibs()) {
-        GetValueIfFindKey<bool>(jsonObject,
-            jsonObjectEnd,
-            BUNDLE_DEVICE_CONFIG_PROFILE_KEY_COMPRESS_NATIVE_LIBS,
-            device.compressNativeLibs,
-            JsonType::BOOLEAN,
-            false,
-            g_parseResult,
-            ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_COMPRESS_NATIVE_LIBS,
+            device.compressNativeLibs, JsonType::BOOLEAN, false, g_parseResult, ArrayType::NOT_ARRAY);
     }
-    GetValueIfFindKey<Network>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_NETWORK,
-        device.network,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Network>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_NETWORK,
+        device.network, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, DeviceConfig &deviceConfig)
 {
     // these are required fields.
     const auto &jsonObjectEnd = jsonObject.end();
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DEFAULT,
-        deviceConfig.defaultDevice,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_DEFAULT,
+        deviceConfig.defaultDevice, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
     // these are not required fields.
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_PHONE,
-        deviceConfig.phone,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_TABLET,
-        deviceConfig.tablet,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_TV,
-        deviceConfig.tv,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_CAR,
-        deviceConfig.car,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_WEARABLE,
-        deviceConfig.wearable,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_LITE_WEARABLE,
-        deviceConfig.liteWearable,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_SMART_VISION,
-        deviceConfig.smartVision,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<Device>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_DEVICE_CONFIG_PROFILE_KEY_TWO_IN_ONE,
-        deviceConfig.twoInOne,
-        JsonType::OBJECT,
-        false,
-        g_parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_PHONE,
+        deviceConfig.phone, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_TABLET,
+        deviceConfig.tablet, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_TV,
+        deviceConfig.tv, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_CAR,
+        deviceConfig.car, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_WEARABLE,
+        deviceConfig.wearable, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_LITE_WEARABLE,
+        deviceConfig.liteWearable, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_SMART_VISION,
+        deviceConfig.smartVision, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Device>(jsonObject, jsonObjectEnd, BUNDLE_DEVICE_CONFIG_PROFILE_KEY_TWO_IN_ONE,
+        deviceConfig.twoInOne, JsonType::OBJECT, false, g_parseResult, ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Form &form)

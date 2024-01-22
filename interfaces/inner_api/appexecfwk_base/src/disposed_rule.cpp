@@ -163,63 +163,21 @@ void from_json(const nlohmann::json &jsonObject, DisposedRule &disposedRule)
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
     std::string wantString;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        WANT,
-        wantString,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, WANT,
+        wantString, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     disposedRule.want.reset(AAFwk::Want::FromString(wantString));
-    GetValueIfFindKey<ComponentType>(jsonObject,
-        jsonObjectEnd,
-        COMPONENT_TYPE,
-        disposedRule.componentType,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<DisposedType>(jsonObject,
-        jsonObjectEnd,
-        DISPOSED_TYPE,
-        disposedRule.disposedType,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<ControlType>(jsonObject,
-        jsonObjectEnd,
-        CONTROL_TYPE,
-        disposedRule.controlType,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::vector<ElementName>>(jsonObject,
-        jsonObjectEnd,
-        ELEMENT_LIST,
-        disposedRule.elementList,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        PRIORITY,
-        disposedRule.priority,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<bool>(jsonObject,
-        jsonObjectEnd,
-        IS_EDM,
-        disposedRule.isEdm,
-        JsonType::BOOLEAN,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ComponentType>(jsonObject, jsonObjectEnd, COMPONENT_TYPE,
+        disposedRule.componentType, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<DisposedType>(jsonObject, jsonObjectEnd, DISPOSED_TYPE,
+        disposedRule.disposedType, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ControlType>(jsonObject, jsonObjectEnd, CONTROL_TYPE,
+        disposedRule.controlType, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<ElementName>>(jsonObject, jsonObjectEnd, ELEMENT_LIST,
+        disposedRule.elementList, JsonType::ARRAY, false, parseResult, ArrayType::OBJECT);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, PRIORITY,
+        disposedRule.priority, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, IS_EDM,
+        disposedRule.isEdm, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("read disposedRule error, error code : %{public}d", parseResult);
     }
