@@ -3078,5 +3078,15 @@ void InnerBundleInfo::UpdateDataGroupInfos(
         }
     }
 }
+
+std::vector<std::string> InnerBundleInfo::GetQuerySchemes(const std::string &moduleName) const
+{
+    auto it = innerModuleInfos_.find(moduleName);
+    if (it == innerModuleInfos_.end()) {
+        APP_LOGW("%{public}s is not existed", moduleName.c_str());
+        return std::vector<std::string>();//
+    }
+    return innerModuleInfos_.at(moduleName).querySchemes;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
