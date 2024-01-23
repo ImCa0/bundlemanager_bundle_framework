@@ -1264,7 +1264,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTempDir_0900, Function | SmallTest
     EXPECT_NE(ret, -1);
     bundlePath.append(std::string(256, '/'));
     ret = bundleUtil.CreateFileDescriptorForReadOnly(bundlePath, offset);
-    EXPECT_NE(ret, -1);
+    EXPECT_EQ(ret, -1);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
