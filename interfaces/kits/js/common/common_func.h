@@ -129,6 +129,12 @@ static void ConvertBundleInfo(napi_env env, const BundleInfo &bundleInfo, napi_v
 static void ConvertBundleChangeInfo(napi_env env, const std::string &bundleName,
     int32_t userId, napi_value bundleChangeInfo);
 
+static void ConvertAppProvisionInfoWithOne(
+    napi_env env, const AppProvisionInfo &appProvisionInfo, napi_value objAppProvisionInfo);
+
+static void ConvertAppProvisionInfoWithAll(
+    napi_env env, const AppProvisionInfo &appProvisionInfo, napi_value objAppProvisionInfo);
+
 static void ConvertLauncherAbilityInfo(napi_env env, const LauncherAbilityInfo &launcherAbility, napi_value value);
 
 static void ConvertLauncherAbilityInfos(napi_env env,
