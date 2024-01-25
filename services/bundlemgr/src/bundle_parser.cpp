@@ -36,6 +36,7 @@ namespace {
 const std::string INSTALL_ABILITY_CONFIGS = "install_ability_configs";
 constexpr const char* BUNDLE_PACKFILE_NAME = "pack.info";
 constexpr const char* SYSCAP_NAME = "rpcid.sc";
+static const std::string ROUTER_MAP = "routerMap";
 
 bool ParseStr(const char *buf, const int itemLen, int totalLen, std::vector<std::string> &sysCaps)
 {
@@ -284,6 +285,37 @@ ErrCode BundleParser::ParseExtTypeConfig(
 
     PreBundleProfile preBundleProfile;
     return preBundleProfile.TransformJsonToExtensionTypeList(jsonBuf, extensionTypeList);
+}
+
+ErrCode BundleParser::ParseRouterArray(
+    const std::string &configFile, std::vector<RouterItem> &routerArray) const
+{
+    APP_LOGD("Parse RouterItem from %{private}s", configFile.c_str());
+    nlohmann::json jsonBuf;
+    if (!ReadFileIntoJson(configFile, jsonBuf)) {
+        APP_LOGE("Parse file %{public}s failed", configFile.c_str());
+        return ERR_APPEXECFWK_PARSE_FILE_FAILED;
+    }
+    if (jsonBuf.is_discarded()) {
+        APP_LOGE("json file %{public}s is discarded", configFile.c_str());
+        return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+    }
+    if (jsonBuf.find(ROUTER_MAP) == jsonBuf.end()) {
+        APP_LOGE("routerMap no exist");
+        return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+    }
+    nlohmann::json routerJson = jsonBuf.at(ROUTER_MAP);
+    if (routerJson.is_array()) {
+        for (const auto &object : routerJson) {
+            if (!object.is_object()) {
+                return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+            }
+            RouterItem routerItem;
+            from_json(object, routerItem);
+            routerArray.emplace_back(routerItem);
+        }
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
