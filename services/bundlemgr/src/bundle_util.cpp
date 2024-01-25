@@ -538,40 +538,42 @@ bool BundleUtil::CopyFile(
 
 bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &destPath)
 {
-    APP_LOGI("sourcePath : %{public}s, destPath : %{public}s", sourcePath.c_str(), destPath.c_str());
     if (sourcePath.empty() || destPath.empty()) {
         APP_LOGE("invalid path");
         return false;
     }
-
-    int32_t sourceFd = open(sourcePath.c_str(), O_RDONLY);
+    APP_LOGI("sourcePath : %{public}s, destPath : %{public}s", sourcePath.c_str(), destPath.c_str());
+    std::string sourceRealPath;
+    std::string destRealPath;
+    if (!PathToRealPath(sourcePath, sourceRealPath) || !PathToRealPath(destPath, destRealPath)) {
+        APP_LOGE("PathToRealPath failed");
+        APP_LOGI("sourceRealPath : %{public}s, destRealPath : %{public}s", sourceRealPath.c_str(), destRealPath.c_str());
+        return false;
+    }
+    APP_LOGI("sourceRealPath : %{public}s, destRealPath : %{public}s", sourceRealPath.c_str(), destRealPath.c_str());
+    int32_t sourceFd = open(sourceRealPath.c_str(), O_RDONLY);
     if (sourceFd == -1) {
-        APP_LOGE("sourcePath open failed, errno : %{public}d", errno);
-        return CopyFile(sourcePath, destPath);
+        APP_LOGE("sourceRealPath open failed, errno : %{public}d", errno);
+        return CopyFile(sourceRealPath, destRealPath);
     }
 
     struct stat sourceStat;
     if (fstat(sourceFd, &sourceStat) == -1) {
         APP_LOGE("fstat failed, errno : %{public}d", errno);
         close(sourceFd);
-        return CopyFile(sourcePath, destPath);
+        return CopyFile(sourceRealPath, destRealPath);
     }
     if (sourceStat.st_size < 0) {
         APP_LOGE("invalid st_size");
         close(sourceFd);
-        return CopyFile(sourcePath, destPath);
-    }
-    std::string realPath;
-    if (!PathToRealPath(destPath, realPath)) {
-        APP_LOGE("file is not real path");
-        return false;
+        return CopyFile(sourceRealPath, destRealPath);
     }
     int32_t destFd = open(
-        realPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+        destPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH);
     if (destFd == -1) {
-        APP_LOGE("realPath open failed, errno : %{public}d", errno);
+        APP_LOGE("destRealPath open failed, errno : %{public}d", errno);
         close(sourceFd);
-        return CopyFile(sourcePath, realPath);
+        return CopyFile(sourceRealPath, destRealPath);
     }
 
     size_t buffer = 524288; // 0.5M
@@ -586,7 +588,7 @@ bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &
             errno, transferCount, static_cast<size_t>(sourceStat.st_size));
         close(sourceFd);
         close(destFd);
-        return CopyFile(sourcePath, realPath);
+        return CopyFile(sourceRealPath, destRealPath);
     }
 
     close(sourceFd);
