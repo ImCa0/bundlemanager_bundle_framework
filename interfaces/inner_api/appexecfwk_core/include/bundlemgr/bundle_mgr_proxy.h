@@ -897,6 +897,8 @@ public:
 
     virtual ErrCode CreateBundleDataDir(int32_t userId) override;
 
+    virtual ErrCode GetPreinstalledBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.

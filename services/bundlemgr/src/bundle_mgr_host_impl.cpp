@@ -3270,6 +3270,46 @@ ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
     return dataMgr->CreateBundleDataDir(userId);
 }
 
+ErrCode BundleMgrHostImpl::GetPreinstalledBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos)
+{
+    APP_LOGD("start GetPreinstalledBundleInfos, flags : %{public}d", flags);
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    int32_t userId = AccountHelper::GetCurrentActiveUserId();
+    if (userId == Constants::INVALID_USERID) {
+        APP_LOGE("userId %{public}d is invalid", userId);
+        BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
+    for (auto preInstallBundleInfo: preInstallBundleInfos) {
+        BundleInfo bundleInfo;
+        ErrCode ret = dataMgr->GetBundleInfoV9(preInstallBundleInfo.GetBundleName(), flags, bundleInfo, userId);
+        if (ret == ERR_OK) {
+            bundleInfos.emplace_back(bundleInfo);
+            continue;
+        }
+        if (GetPreferableBundleInfoFromHapPaths(
+            preInstallBundleInfo.GetBundlePaths(), flags, bundleInfo)) {
+            bundleInfos.emplace_back(bundleInfo);
+        }
+    }
+    BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 1, 0);
+    return ERR_OK;
+}
+
 sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
@@ -3279,15 +3319,15 @@ sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()
 #endif
 }
 
-bool BundleMgrHostImpl::GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths,
-    BundleInfo &bundleInfo)
+bool BundleMgrHostImpl::GetPreferableBundleInfoFromHapPaths(
+    const std::vector<std::string> &hapPaths, int32_t flags, BundleInfo &bundleInfo)
 {
     if (hapPaths.empty()) {
         return false;
     }
     for (auto hapPath: hapPaths) {
         BundleInfo resultBundleInfo;
-        if (!GetBundleArchiveInfo(hapPath, GET_BUNDLE_DEFAULT, resultBundleInfo)) {
+        if (!GetBundleArchiveInfo(hapPath, flags, resultBundleInfo)) {
             return false;
         }
         bundleInfo = resultBundleInfo;
@@ -3322,7 +3362,7 @@ ErrCode BundleMgrHostImpl::GetRecoverableApplicationInfo(
     for (auto recoverableBundleInfo: recoverableBundleInfos) {
         BundleInfo bundleInfo;
         if (GetPreferableBundleInfoFromHapPaths(
-            recoverableBundleInfo.GetBundlePaths(), bundleInfo)) {
+            recoverableBundleInfo.GetBundlePaths(), GET_BUNDLE_DEFAULT, bundleInfo)) {
             RecoverableApplicationInfo recoverableApplication;
             recoverableApplication.bundleName = bundleInfo.name;
             recoverableApplication.labelId = bundleInfo.applicationInfo.labelId;
@@ -3368,7 +3408,7 @@ ErrCode BundleMgrHostImpl::GetUninstalledBundleInfo(const std::string bundleName
         return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
     }
     if (!GetPreferableBundleInfoFromHapPaths(
-        preInstallBundleInfo.GetBundlePaths(), bundleInfo)) {
+        preInstallBundleInfo.GetBundlePaths(), GET_BUNDLE_DEFAULT, bundleInfo)) {
         APP_LOGE("prefect bundle is not found");
         return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
     }

@@ -157,6 +157,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     COMPILE_PROCESSAOT,
     COMPILE_RESET,
     CREATE_BUNDLE_DATA_DIR,
+    GET_PREINSTALLED_BUNDLE_INFO,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
