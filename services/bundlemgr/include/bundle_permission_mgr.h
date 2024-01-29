@@ -123,6 +123,9 @@ public:
 
     static bool IsCallingUidValid(int32_t uid);
 
+    static bool VerifyCallingPermissionsForAll(
+        const std::vector<std::string> &permissionNames, bool checkAllPermission);
+
 private:
     static std::vector<Security::AccessToken::PermissionDef> GetPermissionDefList(
         const InnerBundleInfo &innerBundleInfo);
