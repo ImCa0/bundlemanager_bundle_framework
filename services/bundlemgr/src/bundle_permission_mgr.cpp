@@ -375,6 +375,8 @@ std::vector<AccessToken::PermissionStateFull> BundlePermissionMgr::GetPermission
     const InnerBundleInfo &innerBundleInfo)
 {
     auto reqPermissions = innerBundleInfo.GetAllRequestPermissions();
+    APP_LOGI("bundleName:%{public}s requestPermission size :%{public}zu", innerBundleInfo.GetBundleName().c_str(),
+        reqPermissions.size());
     std::vector<AccessToken::PermissionStateFull> permStateFullList;
     if (!reqPermissions.empty()) {
         for (const auto &reqPermission : reqPermissions) {
@@ -386,8 +388,6 @@ std::vector<AccessToken::PermissionStateFull> BundlePermissionMgr::GetPermission
             perState.grantFlags.emplace_back(AccessToken::PermissionFlag::PERMISSION_DEFAULT_FLAG);
             permStateFullList.emplace_back(perState);
         }
-    } else {
-        APP_LOGD("BundlePermissionMgr::GetPermissionStateFullList requestPermission is empty");
     }
     return permStateFullList;
 }
@@ -622,6 +622,34 @@ bool BundlePermissionMgr::VerifyCallingPermission(const std::string &permissionN
     }
     APP_LOGD("verify AccessToken success");
     return true;
+}
+
+bool BundlePermissionMgr::VerifyCallingPermissionsForAll(
+    const std::vector<std::string> &permissionNames, bool checkAllPermission)
+{
+    if (permissionNames.empty()) {
+        APP_LOGW("no permission need to verify");
+        return true;
+    }
+    AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    size_t size = permissionNames.size();
+    APP_LOGD("VerifyCallingPermission permission size %{public}zu, callerToken : %{public}u", size, callerToken);
+
+    for (size_t index = 0; index < size; ++index) {
+        if (AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionNames[index]) ==
+            AccessToken::PermissionState::PERMISSION_DENIED) {
+            if (checkAllPermission) {
+                APP_LOGE("permission %{public}s denied, callerToken : %{public}u",  permissionNames[index].c_str(),
+                    callerToken);
+                return false;
+            }
+            continue;
+        }
+        if (!checkAllPermission || (index == (size - 1))) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permissionName)
@@ -964,8 +992,9 @@ bool BundlePermissionMgr::InnerFilterRequestPermissions(
     std::vector<std::string> &systemGrantPermList,
     std::vector<std::string> &userGrantPermList)
 {
-    APP_LOGD("start, bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     std::vector<RequestPermission> reqPermissions = innerBundleInfo.GetAllRequestPermissions();
+    APP_LOGI("start, bundleName:%{public}s request permission size :%{public}zu",
+        innerBundleInfo.GetBundleName().c_str(), reqPermissions.size());
     std::string apl = innerBundleInfo.GetAppPrivilegeLevel();
     std::vector<std::string> acls = innerBundleInfo.GetAllowedAcls();
     for (const auto &reqPermission : reqPermissions) {

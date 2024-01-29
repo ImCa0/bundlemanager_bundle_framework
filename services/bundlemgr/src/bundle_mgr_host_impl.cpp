@@ -71,8 +71,8 @@ bool BundleMgrHostImpl::GetApplicationInfo(
         APP_LOGD("non-system app calling system api");
         return true;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED) &&
-        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO) &&
+    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll(std::vector<std::string>{
+        Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED, Constants::PERMISSION_GET_BUNDLE_INFO}, false) &&
         !BundlePermissionMgr::IsBundleSelfCalling(appName)) {
         APP_LOGE("verify permission failed");
         return false;

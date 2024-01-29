@@ -58,6 +58,12 @@ bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permi
     return false;
 }
 
+bool VerifyCallingPermissionsForAll(
+    const std::vector<std::string> &permissionNames, bool checkAllPermission)
+{
+    return false;
+}
+
 bool BundlePermissionMgr::IsSelfCalling()
 {
     return false;
@@ -112,6 +118,12 @@ bool BundlePermissionMgr::IsCallingUidValid(int32_t uid)
 }
 
 bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permissionName)
+{
+    return true;
+}
+
+bool BundlePermissionMgr::VerifyCallingPermissionsForAll(
+    const std::vector<std::string> &permissionNames, bool checkAllPermission)
 {
     return true;
 }
