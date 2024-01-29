@@ -67,6 +67,7 @@ enum class ExtensionAbilityType {
     REMOTE_NOTIFICATION = 260,
     REMOTE_LOCATION = 261,
     VOIP = 262,
+    PHOTO_EDITOR = 263,
     SYSDIALOG_USERAUTH = 300,
     SYSDIALOG_COMMON = 301,
     SYSDIALOG_ATOMICSERVICEPANEL = 302,
@@ -82,7 +83,8 @@ enum class ExtensionAbilityType {
     SYSPICKER_PHOTOPICKER = 404,
     SYS_COMMON_UI = 500,
     AUTO_FILL_PASSWORD = 501,
-    VPN = 502
+    VPN = 502,
+    SYSPICKER_PHOTOEDITOR = 503
 };
 
 enum class CompileMode {
