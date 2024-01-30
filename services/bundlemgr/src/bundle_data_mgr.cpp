@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -6147,6 +6147,48 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
     auto res = InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams);
     APP_LOGI("CreateBundleDataDir result: %{public}d", res);
     return res;
+}
+
+ErrCode BundleDataMgr::QueryPreInstallApps(int32_t userId, std::vector<BundleInfo> &bundleInfos)
+{
+    std::vector<InnerBundleUserInfo> innerBundleUserInfos;
+
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    for (auto &bundleInfo : bundleInfos_) {
+        if (userId == Constants::ANY_USERID) {
+            if (!GetInnerBundleUserInfos(bundleInfo.second.GetBundleName(), innerBundleUserInfos)) {
+                APP_LOGW("no userInfos for this bundle(%{public}s)", bundleInfo.second.GetBundleName().c_str());
+                continue;
+            }
+            userId = innerBundleUserInfos.begin()->bundleUserInfo.userId;
+        }
+
+        int32_t requestUserId = GetUserId(userId);
+        if (requestUserId == Constants::INVALID_USERID) {
+            continue;
+        }
+        InnerBundleInfo innerBundleInfo = bundleInfo.second;
+        if (innerBundleInfo.IsDisabled()) {
+            APP_LOGW("bundleName: %{public}s status is disabled", innerBundleInfo.GetBundleName().c_str());
+            continue;
+        }
+        int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+        bool isEnabled = false;
+        auto ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled);
+        if (ret != ERR_OK) {
+            continue;
+        }
+        if (!isEnabled) {
+            APP_LOGW("bundleName: %{public}s is disabled", innerBundleInfo.GetBundleName().c_str());
+            continue;
+        }
+        if (innerBundleInfo.GetIsPreInstallApp()) {
+            BundleInfo bundleInfo;
+            innerBundleInfo.GetBundleInfo(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, responseUserId);
+            bundleInfos.emplace_back(bundleInfo);
+        }
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
