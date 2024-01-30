@@ -561,13 +561,17 @@ bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &
         close(sourceFd);
         return CopyFile(sourcePath, destPath);
     }
-
+    std::string destRealPath;
+    if (!PathToRealPath(destPath, destRealPath)) {
+        APP_LOGE("PathToRealPath failed! destRealPath: %{public}s", destRealPath.c_str());
+        return false;
+    }
     int32_t destFd = open(
-        destPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH);
+        destRealPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH);
     if (destFd == -1) {
-        APP_LOGE("destPath open failed, errno : %{public}d", errno);
+        APP_LOGE("destRealPath open failed, errno : %{public}d", errno);
         close(sourceFd);
-        return CopyFile(sourcePath, destPath);
+        return CopyFile(sourcePath, destRealPath);
     }
 
     size_t buffer = 524288; // 0.5M
@@ -582,7 +586,7 @@ bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &
             errno, transferCount, static_cast<size_t>(sourceStat.st_size));
         close(sourceFd);
         close(destFd);
-        return CopyFile(sourcePath, destPath);
+        return CopyFile(sourcePath, destRealPath);
     }
 
     close(sourceFd);
