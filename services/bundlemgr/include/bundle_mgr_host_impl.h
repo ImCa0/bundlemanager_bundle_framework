@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -861,6 +861,14 @@ public:
     virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo) override;
 
     virtual ErrCode CreateBundleDataDir(int32_t userId) override;
+
+    /**
+     * @brief Query preconfigured application info.
+     * @param userId Indicates the userId in the system.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode QueryPreInstallApps(int32_t userId, std::vector<BundleInfo> &bundleInfos) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

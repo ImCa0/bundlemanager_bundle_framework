@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -906,6 +906,46 @@ napi_value GetAppProvisionInfoSync(napi_env env, napi_callback_info info)
     CommonFunc::ConvertAppProvisionInfo(env, appProvisionInfo, nAppProvisionInfo);
     APP_LOGD("call GetAppProvisionInfoSync done.");
     return nAppProvisionInfo;
+}
+
+napi_value QueryPreInstallAppsSync(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("Called.");
+    NapiArg args(env, info);
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return nullptr;
+    }
+    if (!args.Init(ARGS_POS_ZERO, ARGS_SIZE_ONE)) {
+        APP_LOGE("Param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    if (!CommonFunc::ParseInt(env, args[ARGS_POS_ZERO], userId)) {
+        APP_LOGW("Parse userId failed, set this parameter to the caller userId!");
+    }
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->QueryPreInstallApps(userId, bundleInfos));
+    if (ret != ERR_OK) {
+        APP_LOGE("QueryPreInstallApps failed");
+        napi_value businessError = BusinessError::CreateCommonError(
+            env, ret, QUERY_PRE_INSTALL_APP_SYNC, Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST);
+        napi_throw(env, businessError);
+        return nullptr;
+    }
+    napi_value nBundleInfos = nullptr;
+    NAPI_CALL(env, napi_create_array(env, &nBundleInfos));
+    for (size_t index = 0; index < bundleInfos.size(); ++index) {
+        napi_value nBundleInfo = nullptr;
+        NAPI_CALL(env, napi_create_object(env, &nBundleInfo));
+        CommonFunc::ConvertBundleInfo(env, bundleInfos[index], nBundleInfo, 0);
+        napi_set_element(env, nBundleInfos, index, nBundleInfo);
+    }
+    APP_LOGD("End.");
+    return nBundleInfos;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
