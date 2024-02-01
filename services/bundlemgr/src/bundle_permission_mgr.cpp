@@ -937,7 +937,12 @@ void BundlePermissionMgr::AddPermissionUsedRecord(
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
     AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
     if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_HAP) {
-        AccessToken::PrivacyKit::AddPermissionUsedRecord(callerToken, permission, successCount, failCount);
+        Security::AccessToken::AddPermissionParamInfo info;
+        info.tokenId = callerToken;
+        info.permissionName = permission;
+        info.successCount = successCount;
+        info.failCount = failCount;
+        AccessToken::PrivacyKit::AddPermissionUsedRecord(info);
     }
 }
 
