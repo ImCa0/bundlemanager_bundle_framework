@@ -862,6 +862,8 @@ public:
 
     virtual ErrCode CreateBundleDataDir(int32_t userId) override;
 
+    virtual ErrCode GetPreinstalledBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos) override;
+
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
 #ifdef DISTRIBUTED_BUNDLE_FRAMEWORK
@@ -888,7 +890,7 @@ private:
     ErrCode GetBundleArchiveInfoBySandBoxPath(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo, bool fromV9 = false);
     bool IsPreInstallApp(const std::string &bundleName);
-    bool GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths,
+    bool GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths, int32_t flags,
         BundleInfo &bundleInfo);
     bool IsBundleExist(const std::string &bundleName);
     ErrCode ClearCache(const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,

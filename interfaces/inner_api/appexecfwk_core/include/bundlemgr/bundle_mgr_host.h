@@ -706,6 +706,8 @@ private:
 
     ErrCode HandleCreateBundleDataDir(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetPreinstalledBundleInfos(MessageParcel &data, MessageParcel &reply);
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

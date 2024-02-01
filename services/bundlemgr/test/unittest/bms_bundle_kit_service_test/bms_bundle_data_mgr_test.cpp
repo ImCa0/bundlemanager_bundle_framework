@@ -3981,4 +3981,17 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleNameForUid_0100, Function | SmallTest | 
     ErrCode ret = bundleMgrProxy->GetBundleNameForUid(TEST_UID, bundleName);
     EXPECT_EQ(ret, ERR_OK);
 }
+
+/**
+ * @tc.number: GetPreinstalledBundleInfos_0100
+ * @tc.name: GetPreinstalledBundleInfos
+ * @tc.desc: GetPreinstalledBundleInfos run normally.
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetPreinstalledBundleInfos_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = bundleMgrProxy->GetPreinstalledBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
 }

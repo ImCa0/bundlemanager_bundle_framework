@@ -82,6 +82,7 @@ const std::string GET_BUNDLE_INFO_FOR_SELF_SYNC = "GetBundleInfoForSelfSync";
 const std::string GET_JSON_PROFILE = "GetJsonProfile";
 const std::string GET_RECOVERABLE_APPLICATION_INFO = "GetRecoverableApplicationInfo";
 const std::string RESOURCE_NAME_OF_SET_ADDITIONAL_INFO = "SetAdditionalInfo";
+const std::string GET_PREINSTALLED_BUNDLE_INFO = "GetRecoverableApplicationInfo";
 } // namespace
 using namespace OHOS::AAFwk;
 static std::shared_ptr<ClearCacheListener> g_clearCacheListener;
@@ -3885,6 +3886,92 @@ napi_value SetAdditionalInfo(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_undefined(env, &nRet));
     APP_LOGD("Call done");
     return nRet;
+}
+
+static ErrCode InnerGetPreinstalledBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode ret = iBundleMgr->GetPreinstalledBundleInfos(flags, bundleInfos);
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+void GetPreinstalledBundleInfosExec(napi_env env, void *data)
+{
+    PreinstalledBundleInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<PreinstalledBundleInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        return;
+    }
+    asyncCallbackInfo->err = InnerGetPreinstalledBundleInfos(
+        asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfos);
+}
+
+void GetPreinstalledBundleInfosExecComplete(napi_env env, napi_status status, void *data)
+{
+    PreinstalledBundleInfosCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<PreinstalledBundleInfosCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        return;
+    }
+    std::unique_ptr<PreinstalledBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[CALLBACK_PARAM_SIZE] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_POS_ZERO]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[ARGS_POS_ONE]));
+        ProcessBundleInfos(env, result[ARGS_POS_ONE], asyncCallbackInfo->bundleInfos, asyncCallbackInfo->flags);
+    } else {
+        result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            GET_PREINSTALLED_BUNDLE_INFO, Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST);
+    }
+    CommonFunc::NapiReturnDeferred<PreinstalledBundleInfosCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
+napi_value GetPreinstalledBundleInfos(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI_GetPreinstalledBundleInfos called");
+    NapiArg args(env, info);
+    PreinstalledBundleInfosCallbackInfo *asyncCallbackInfo =
+        new (std::nothrow) PreinstalledBundleInfosCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
+    }
+    std::unique_ptr<PreinstalledBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ZERO, ARGS_SIZE_ONE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags)) {
+                APP_LOGE("Flags %{public}d invalid!", asyncCallbackInfo->flags);
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, TYPE_NUMBER);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+                break;
+            }
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return nullptr;
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<PreinstalledBundleInfosCallbackInfo>(
+        env, asyncCallbackInfo, GET_PREINSTALLED_BUNDLE_INFO,
+        GetPreinstalledBundleInfosExec, GetPreinstalledBundleInfosExecComplete);
+    callbackPtr.release();
+    APP_LOGD("call NAPI_GetPreinstalledBundleInfos done.");
+    return promise;
 }
 }
 }

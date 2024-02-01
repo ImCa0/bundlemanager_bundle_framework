@@ -229,6 +229,13 @@ struct RecoverableApplicationCallbackInfo : public BaseCallbackInfo {
     std::vector<RecoverableApplicationInfo> recoverableApplicationInfos;
 };
 
+struct PreinstalledBundleInfosCallbackInfo : public BaseCallbackInfo {
+    explicit PreinstalledBundleInfosCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+};
+
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
@@ -264,6 +271,7 @@ napi_value DeleteAbc(napi_env env, napi_callback_info info);
 napi_value GetJsonProfile(napi_env env, napi_callback_info info);
 napi_value GetRecoverableApplicationInfo(napi_env env, napi_callback_info info);
 napi_value SetAdditionalInfo(napi_env env, napi_callback_info info);
+napi_value GetPreinstalledBundleInfos(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);

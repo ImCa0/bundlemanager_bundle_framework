@@ -267,4 +267,17 @@ HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1200, Functi
     auto ret = bundleMgrHostImpl_->GetSandboxHapModuleInfo(abilityInfo, appIndex, USERID, info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_QUERY_INVALID_USER_ID);
 }
+
+/**
+ * @tc.number: BmsBundlePermissionTokenTest_1300
+ * @tc.name: test GetPreinstalledBundleInfos of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ */
+HWTEST_F(BmsBundlePermissionTokenTest, BmsBundlePermissionTokenTest_1300, Function | SmallTest | Level0)
+{
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = bundleMgrHostImpl_->GetPreinstalledBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
+    EXPECT_FALSE(bundleInfos.empty());
+    EXPECT_EQ(ret, ERR_OK);
+}
 } // OHOS
