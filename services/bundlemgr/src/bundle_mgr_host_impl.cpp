@@ -946,7 +946,8 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
 bool BundleMgrHostImpl::GetBundleArchiveInfo(
     const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo)
 {
-    APP_LOGD("start GetBundleArchiveInfo, hapFilePath : %{public}s, flags : %{public}d", hapFilePath.c_str(), flags);
+    APP_LOGD("start GetBundleArchiveInfo, hapFilePath : %{private}s, flags : %{public}d",
+        hapFilePath.c_str(), flags);
     if (!BundlePermissionMgr::IsSystemApp() &&
         !BundlePermissionMgr::VerifyCallingBundleSdkVersion(Constants::API_VERSION_NINE)) {
         APP_LOGD("non-system app calling system api");
@@ -982,7 +983,8 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
 ErrCode BundleMgrHostImpl::GetBundleArchiveInfoV9(
     const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo)
 {
-    APP_LOGD("start GetBundleArchiveInfoV9, hapFilePath : %{public}s, flags : %{public}d", hapFilePath.c_str(), flags);
+    APP_LOGD("start GetBundleArchiveInfoV9, hapFilePath : %{private}s, flags : %{public}d",
+        hapFilePath.c_str(), flags);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -1528,7 +1530,8 @@ bool BundleMgrHostImpl::DumpBundleInfo(
         BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION |
         BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_HASH_VALUE |
-        BundleFlag::GET_BUNDLE_WITH_MENU, bundleInfo, userId)) {
+        BundleFlag::GET_BUNDLE_WITH_MENU |
+        BundleFlag::GET_BUNDLE_WITH_ROUTER_MAP, bundleInfo, userId)) {
         APP_LOGE("get bundleInfo(%{public}s) failed", bundleName.c_str());
         return false;
     }
@@ -2173,40 +2176,6 @@ std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
     return userIds;
 }
 
-bool BundleMgrHostImpl::VerifyQueryPermission(const std::string &queryBundleName)
-{
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO) ||
-        BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGD("verify query permission successfully");
-        return true;
-    }
-    std::string callingBundleName;
-    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
-    if (ret && (queryBundleName == callingBundleName)) {
-        APP_LOGD("query own info, verify success");
-        return true;
-    }
-    APP_LOGD("verify query permission failed");
-    return false;
-}
-
-bool BundleMgrHostImpl::VerifyPrivilegedPermission(const std::string &queryBundleName)
-{
-    if (BundlePermissionMgr::VerifyCallingPermission(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        return true;
-    }
-    std::string callingBundleName;
-    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
-    APP_LOGD("callingBundleName : %{public}s", callingBundleName.c_str());
-    if (ret && (queryBundleName == callingBundleName)) {
-        APP_LOGD("query own info, verify success");
-        return true;
-    }
-    APP_LOGE("verify query permission failed");
-    return false;
-}
-
 std::string BundleMgrHostImpl::GetAppPrivilegeLevel(const std::string &bundleName, int32_t userId)
 {
     APP_LOGD("start GetAppPrivilegeLevel");
@@ -2227,7 +2196,7 @@ std::string BundleMgrHostImpl::GetAppPrivilegeLevel(const std::string &bundleNam
 bool BundleMgrHostImpl::VerifyCallingPermission(const std::string &permission)
 {
     APP_LOGD("VerifyCallingPermission begin");
-    return BundlePermissionMgr::VerifyCallingPermission(permission);
+    return BundlePermissionMgr::VerifyCallingPermissionForAll(permission);
 }
 
 bool BundleMgrHostImpl::QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
@@ -3394,6 +3363,18 @@ ErrCode BundleMgrHostImpl::ClearCache(const std::string &bundleName,
     }
     EventReport::SendCleanCacheSysEvent(bundleName, userId, true, ret != ERR_OK);
     return ret;
+}
+
+ErrCode BundleMgrHostImpl::CanOpenLink(
+    const std::string &link, bool &canOpen)
+{
+    APP_LOGD("start CanOpenLink, link : %{public}s", link.c_str());
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->CanOpenLink(link, canOpen);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

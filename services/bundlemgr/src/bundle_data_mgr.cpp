@@ -34,6 +34,7 @@
 #include "preinstall_data_storage_rdb.h"
 #include "bundle_event_callback_death_recipient.h"
 #include "bundle_mgr_service.h"
+#include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_status_callback_death_recipient.h"
 #include "bundle_util.h"
@@ -94,6 +95,7 @@ const std::map<ProfileType, std::string> PROFILE_TYPE_MAP = {
     { ProfileType::NETWORK_PROFILE, NETWORK_PROFILE_PATH },
     { ProfileType::UTD_SDT_PROFILE, UTD_SDT_PROFILE_PATH}
 };
+const std::string SCHEME_END = "://";
 }
 
 BundleDataMgr::BundleDataMgr()
@@ -1807,6 +1809,11 @@ bool BundleDataMgr::GetBundleInfo(
     if ((static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_MENU) == BundleFlag::GET_BUNDLE_WITH_MENU) {
         ProcessBundleMenu(bundleInfo, flags, false);
     }
+    if ((static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_ROUTER_MAP) ==
+        BundleFlag::GET_BUNDLE_WITH_ROUTER_MAP) {
+        ProcessBundleRouterMap(bundleInfo, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+            static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ROUTER_MAP));
+    }
     APP_LOGD("get bundleInfo(%{public}s) successfully in user(%{public}d)", bundleName.c_str(), userId);
     return true;
 }
@@ -1840,6 +1847,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     innerBundleInfo.GetBundleInfoV9(flags, bundleInfo, responseUserId);
 
     ProcessBundleMenu(bundleInfo, flags, true);
+    ProcessBundleRouterMap(bundleInfo, flags);
     APP_LOGD("get bundleInfo(%{public}s) successfully in user(%{public}d)", bundleName.c_str(), userId);
     return ERR_OK;
 }
@@ -1875,6 +1883,40 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
         hapModuleInfo.fileContextMenu = menuProfileContent;
     }
     return ERR_OK;
+}
+
+void BundleDataMgr::ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const
+{
+    APP_LOGI("ProcessBundleRouterMap with flags: %{public}d", flag);
+    if ((static_cast<uint32_t>(flag) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
+        return;
+    }
+    if ((static_cast<uint32_t>(flag) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ROUTER_MAP))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ROUTER_MAP)) {
+        return;
+    }
+    for (auto &hapModuleInfo : bundleInfo.hapModuleInfos) {
+        std::string routerPath = hapModuleInfo.routerMap;
+        auto pos = routerPath.find(PROFILE_PREFIX);
+        if (pos == std::string::npos) {
+            APP_LOGW("invalid router profile");
+            continue;
+        }
+        std::string routerJsonName = routerPath.substr(pos + PROFILE_PREFIX_LENGTH);
+        std::string routerJsonPath = PROFILE_PATH + routerJsonName + JSON_SUFFIX;
+
+        std::string routerMapString;
+        if (GetJsonProfileByExtractor(hapModuleInfo.hapPath, routerJsonPath, routerMapString) != ERR_OK) {
+            APP_LOGW("get json string from %{public}s failed", routerJsonPath.c_str());
+        }
+        
+        BundleParser bundleParser;
+        if (bundleParser.ParseRouterArray(routerMapString, hapModuleInfo.routerArray) != ERR_OK) {
+            APP_LOGE("parse router array from json file %{public}s failed", routerJsonPath.c_str());
+        }
+    }
+    return;
 }
 
 ErrCode BundleDataMgr::GetBaseSharedBundleInfos(const std::string &bundleName,
@@ -2193,10 +2235,9 @@ ErrCode BundleDataMgr::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &
         if (innerBundleInfo.GetBundleInfoV9(flags, bundleInfo, responseUserId) != ERR_OK) {
             continue;
         }
-        auto ret = ProcessBundleMenu(bundleInfo, flags, true);
-        if (ret == ERR_OK) {
-            bundleInfos.emplace_back(bundleInfo);
-        }
+        ProcessBundleMenu(bundleInfo, flags, true);
+        ProcessBundleRouterMap(bundleInfo, flags);
+        bundleInfos.emplace_back(bundleInfo);
     }
     if (bundleInfos.empty()) {
         APP_LOGW("bundleInfos is empty");
@@ -4554,7 +4595,7 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
             moduleResPath = hapModuleInfo.hapPath.empty() ? hapModuleInfo.resourcePath : hapModuleInfo.hapPath;
         }
         if (!moduleResPath.empty()) {
-            APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{private}s", moduleResPath.c_str());
+            APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{public}s", moduleResPath.c_str());
             if (!resourceManager->AddResource(moduleResPath.c_str())) {
                 APP_LOGW("DistributedBms::InitResourceManager AddResource failed");
             }
@@ -4624,19 +4665,19 @@ bool BundleDataMgr::ImplicitQueryInfoByPriority(const Want &want, int32_t flags,
 bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
     std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos, bool &findDefaultApp)
 {
-    APP_LOGD("want : %{public}s, flags : %{public}d, userId : %{public}d, withDefault(bool) : %{public}d",
+    APP_LOGI("want : %{public}s, flags : %{public}d, userId : %{public}d, withDefault(bool) : %{public}d",
         want.ToString().c_str(), flags, userId, withDefault);
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     // step1 : find default infos
     if (withDefault && DefaultAppMgr::GetInstance().GetDefaultApplication(want, userId, abilityInfos, extensionInfos)) {
-        APP_LOGD("find target default application");
+        APP_LOGI("find target default application");
         findDefaultApp = true;
         return true;
     }
     // step2 : find backup default infos
     if (withDefault &&
         DefaultAppMgr::GetInstance().GetDefaultApplication(want, userId, abilityInfos, extensionInfos, true)) {
-        APP_LOGD("find target backup default application");
+        APP_LOGI("find target backup default application");
         findDefaultApp = true;
         return true;
     }
@@ -5620,7 +5661,8 @@ ErrCode BundleDataMgr::GetJsonProfile(ProfileType profileType, const std::string
 ErrCode __attribute__((no_sanitize("cfi"))) BundleDataMgr::GetJsonProfileByExtractor(const std::string &hapPath,
     const std::string &profilePath, std::string &profile) const
 {
-    APP_LOGD("GetJsonProfileByExtractor called");
+    APP_LOGD("GetJsonProfileByExtractor with hapPath %{private}s and profilePath %{private}s",
+        hapPath.c_str(), profilePath.c_str());
     BundleExtractor bundleExtractor(hapPath);
     if (!bundleExtractor.Init()) {
         APP_LOGE("bundle extractor init failed");
@@ -6147,6 +6189,50 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
     auto res = InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams);
     APP_LOGI("CreateBundleDataDir result: %{public}d", res);
     return res;
+}
+
+ErrCode BundleDataMgr::CanOpenLink(
+    const std::string &link, bool &canOpen) const
+{
+    APP_LOGI("CanOpenLink link: %{public}s", link.c_str());
+    auto uid = IPCSkeleton::GetCallingUid();
+    InnerBundleInfo innerBundleInfo;
+    if (GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
+        APP_LOGE("get innerBundleInfo by uid :%{public}d failed.", uid);
+        return ERR_BUNDLE_MANAGER_SCHEME_NOT_IN_QUERYSCHEMES;
+    }
+    auto querySchemes = innerBundleInfo.GetQuerySchemes();
+    if (querySchemes.empty()) {
+        APP_LOGI("querySchemes is empty.");
+        return ERR_BUNDLE_MANAGER_SCHEME_NOT_IN_QUERYSCHEMES;
+    }
+
+    size_t pos = link.find(SCHEME_END);
+    if (pos == std::string::npos) {
+        APP_LOGE("parse link : %{public}s failed.", link.c_str());
+        return ERR_BUNDLE_MANAGER_INVALID_SCHEME;
+    }
+    std::string scheme = link.substr(0, pos);
+    transform(scheme.begin(), scheme.end(), scheme.begin(), ::tolower);
+    if (std::find(querySchemes.begin(), querySchemes.end(), scheme) == querySchemes.end()) {
+        APP_LOGI("scheme :%{public}s is not in the querySchemes.", scheme.c_str());
+        return ERR_BUNDLE_MANAGER_SCHEME_NOT_IN_QUERYSCHEMES;
+    }
+
+    Want want;
+    want.SetUri(link);
+    std::vector<AbilityInfo> abilityInfos;
+    // implicit query
+    ErrCode ret = ImplicitQueryAbilityInfosV9(
+        want, static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_DEFAULT), GetUserIdByUid(uid), abilityInfos);
+    if (ret != ERR_OK) {
+        APP_LOGD("implicit queryAbilityInfosV9 error");
+        return ERR_BUNDLE_MANAGER_SCHEME_NOT_IN_QUERYSCHEMES;
+    }
+
+    canOpen = !abilityInfos.empty();
+    APP_LOGI("canOpen : %{public}d", canOpen);
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

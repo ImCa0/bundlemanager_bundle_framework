@@ -119,11 +119,11 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     if (!InstalldOperator::MkRecursiveDir(targetPath, true)) {
-        APP_LOGE("create target dir %{private}s failed", targetPath.c_str());
+        APP_LOGE("create target dir %{public}s failed", targetPath.c_str());
         return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
     }
     if (!InstalldOperator::ExtractFiles(srcModulePath, targetSoPath, cpuAbi)) {
-        APP_LOGE("extract %{private}s to %{private}s failed", srcModulePath.c_str(), targetPath.c_str());
+        APP_LOGE("extract %{public}s to %{public}s failed", srcModulePath.c_str(), targetPath.c_str());
         InstalldOperator::DeleteDir(targetPath);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
@@ -166,7 +166,7 @@ ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
 
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
-    APP_LOGD("rename %{private}s to %{private}s", oldPath.c_str(), newPath.c_str());
+    APP_LOGD("rename %{public}s to %{public}s", oldPath.c_str(), newPath.c_str());
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         APP_LOGE("installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
@@ -176,7 +176,7 @@ ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std:
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     if (!InstalldOperator::RenameDir(oldPath, newPath)) {
-        APP_LOGE("rename module dir %{private}s to %{private}s failed", oldPath.c_str(), newPath.c_str());
+        APP_LOGE("rename module dir %{public}s to %{public}s failed", oldPath.c_str(), newPath.c_str());
         return ERR_APPEXECFWK_INSTALLD_RNAME_DIR_FAILED;
     }
     return ERR_OK;
@@ -702,7 +702,7 @@ ErrCode InstalldHostImpl::SetDirApl(const std::string &dir, const std::string &b
     HapContext hapContext;
     int ret = hapContext.HapFileRestorecon(hapFileInfo);
     if (ret != 0) {
-        APP_LOGE("HapFileRestorecon path: %{private}s failed, apl: %{public}s, errcode:%{public}d",
+        APP_LOGE("HapFileRestorecon path: %{public}s failed, apl: %{public}s, errcode:%{public}d",
             dir.c_str(), apl.c_str(), ret);
         return ERR_APPEXECFWK_INSTALLD_SET_SELINUX_LABEL_FAILED;
     }
@@ -957,7 +957,7 @@ ErrCode InstalldHostImpl::VerifyCodeSignature(const CodeSignatureParam &codeSign
         APP_LOGE("Calling the function VerifyCodeSignature with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    if (!InstalldOperator::VerifyCodeSignature(codeSignatureParam, codeSignHelper_)) {
+    if (!InstalldOperator::VerifyCodeSignature(codeSignatureParam)) {
         APP_LOGE("verify code signature failed");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
     }
@@ -1112,12 +1112,12 @@ ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const CodeSignatureParam &co
         if (codeSignatureParam.isEnterpriseBundle) {
             APP_LOGD("Verify code signature for enterprise bundle");
             ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
-                codeSignatureParam.modulePath, entryMap, fileType, codeSignatureParam.moduleName);
+                codeSignatureParam.modulePath, entryMap, fileType);
         } else {
             APP_LOGD("Verify code signature for non-enterprise bundle");
-            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, fileType,
-                codeSignatureParam.moduleName);
+            ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, fileType);
         }
+        APP_LOGI("Verify code signature for hap %{public}s", codeSignatureParam.modulePath.c_str());
     } else {
         APP_LOGD("Verify code signature with: %{public}s", codeSignatureParam.signatureFileDir.c_str());
         ret = Security::CodeSign::CodeSignUtils::EnforceCodeSignForApp(entryMap, codeSignatureParam.signatureFileDir);

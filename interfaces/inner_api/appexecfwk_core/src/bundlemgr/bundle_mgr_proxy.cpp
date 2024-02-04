@@ -753,7 +753,7 @@ ErrCode BundleMgrProxy::GetNameForUid(const int uid, std::string &name)
     }
 
     MessageParcel reply;
-    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_NAME_FOR_UID, data, reply)) {
+    if (!SendTransactCmdWithLog(BundleMgrInterfaceCode::GET_NAME_FOR_UID, data, reply)) {
         APP_LOGE("fail to GetNameForUid from server");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -4164,6 +4164,23 @@ bool BundleMgrProxy::SendTransactCmd(BundleMgrInterfaceCode code, MessageParcel 
         APP_LOGE("fail to send transact cmd %{public}d due to remote object", code);
         return false;
     }
+    int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
+    if (result != NO_ERROR) {
+        APP_LOGE("receive error transact code %{public}d in transact cmd %{public}d", result, code);
+        return false;
+    }
+    return true;
+}
+
+bool BundleMgrProxy::SendTransactCmdWithLog(BundleMgrInterfaceCode code, MessageParcel &data, MessageParcel &reply)
+{
+    MessageOption option(MessageOption::TF_SYNC);
+
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        APP_LOGE("fail to send transact cmd %{public}d due to remote object", code);
+        return false;
+    }
     APP_LOGI("SendTransactCmd SendRequest before sptrRefCount: %{public}d wptrRefCount: %{public}d",
         remote->GetSptrRefCount(), remote->GetWptrRefCount());
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
@@ -4321,6 +4338,34 @@ ErrCode BundleMgrProxy::CompileReset(const std::string &bundleName, bool isAllBu
         APP_LOGE("fail to reset from server");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrProxy::CanOpenLink(
+    const std::string &link, bool &canOpen)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write interfaceToken failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(link)) {
+        APP_LOGE("write link failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+   
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::CAN_OPEN_LINK, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    ErrCode res = reply.ReadInt32();
+    if (res != ERR_OK) {
+        APP_LOGE("host reply ErrCode : %{public}d", res);
+        return res;
+    }
+    canOpen = reply.ReadBool();
     return ERR_OK;
 }
 }  // namespace AppExecFwk
