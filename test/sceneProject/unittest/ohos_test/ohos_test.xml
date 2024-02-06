@@ -352,7 +352,7 @@
         src="res" />
       <option name="push" value="test_bundle/bmsAccessTokentest2.hap -> /data/test/resource/bms/accesstoken_bundle/"
         src="res" />
-      <option name="push" value="test_bundle/bmsAccessTokentest4.hap -> /data/test/resource/bms/accesstoken_bundle/"
+      <option name="push" value="test_bundle/twelfth_right.hap -> /data/test/resource/bms/accesstoken_bundle/"
         src="res" />
       <option name="push" value="test_bundle/bmsAccessTokentest2.hap -> /data/test/resource/bms/quickfix/"
         src="res" />

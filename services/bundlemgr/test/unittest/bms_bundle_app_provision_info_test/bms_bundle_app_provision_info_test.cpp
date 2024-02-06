@@ -46,10 +46,10 @@ using namespace OHOS::Security;
 namespace OHOS {
 namespace {
 const std::string BUNDLE_NAME = "com.example.bmsaccesstoken1";
-const std::string BUNDLE_NAME4 = "com.example.bmsaccesstoken4";
+const std::string BUNDLE_NAME4 = "com.example.l1jsdemo.MainAbility";
 const std::string HAP_FILE_PATH1 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest1.hap";
 const std::string HAP_FILE_PATH2 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest2.hap";
-const std::string HAP_FILE_PATH4 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest4.hap";
+const std::string HAP_FILE_PATH4 = "/data/test/resource/bms/accesstoken_bundle/twelfth_right.hap";
 const std::string HSP_BUNDLE_NAME = "com.example.liba";
 const std::string HSP_FILE_PATH1 = "/data/test/resource/bms/sharelibrary/libA_v10000.hsp";
 const std::string TEST_MODULE_NAME = "testModuleName";
