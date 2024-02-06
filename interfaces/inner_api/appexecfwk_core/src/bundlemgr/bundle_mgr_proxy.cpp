@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -4367,6 +4367,24 @@ ErrCode BundleMgrProxy::CanOpenLink(
     }
     canOpen = reply.ReadBool();
     return ERR_OK;
+}
+
+ErrCode BundleMgrProxy::GetAllPreinstalledBundleInfos(int32_t flag, std::vector<BundleInfo> &bundleInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("Begin to reset.");
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Fail to reset due to write InterfaceToken fail.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(flag)) {
+        APP_LOGE("Fail to Query preconfigured application info due to write flag fail.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    return GetParcelableInfosWithErrCode<BundleInfo>(
+        BundleMgrInterfaceCode::GET_ALL_PRE_INSTALLED_BUNDLE_INFOS, data, bundleInfos);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

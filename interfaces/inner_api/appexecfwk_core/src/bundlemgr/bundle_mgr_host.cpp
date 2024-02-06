@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -338,6 +338,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleCompileReset);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CAN_OPEN_LINK),
         &BundleMgrHost::HandleCanOpenLink);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ALL_PRE_INSTALLED_BUNDLE_INFOS),
+        &BundleMgrHost::HandleGetAllPreinstalledBundleInfos);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -3026,6 +3028,24 @@ ErrCode BundleMgrHost::HandleCreateBundleDataDir(MessageParcel &data, MessagePar
     ErrCode ret = CreateBundleDataDir(userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("Write reply failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetAllPreinstalledBundleInfos(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("Called.");
+    int32_t flag = data.ReadInt32();
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = GetAllPreinstalledBundleInfos(flag, bundleInfos);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("Write reply failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK && !WriteParcelableVector(bundleInfos, reply)) {
+        APP_LOGE("Write bundle infos failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

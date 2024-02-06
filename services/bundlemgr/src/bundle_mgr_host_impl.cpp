@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -3246,7 +3246,7 @@ sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()
 #endif
 }
 
-bool BundleMgrHostImpl::GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths,
+bool BundleMgrHostImpl::GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths, int32_t flag,
     BundleInfo &bundleInfo)
 {
     if (hapPaths.empty()) {
@@ -3254,7 +3254,7 @@ bool BundleMgrHostImpl::GetPreferableBundleInfoFromHapPaths(const std::vector<st
     }
     for (auto hapPath: hapPaths) {
         BundleInfo resultBundleInfo;
-        if (!GetBundleArchiveInfo(hapPath, GET_BUNDLE_DEFAULT, resultBundleInfo)) {
+        if (!GetBundleArchiveInfo(hapPath, flag, resultBundleInfo)) {
             return false;
         }
         bundleInfo = resultBundleInfo;
@@ -3289,7 +3289,7 @@ ErrCode BundleMgrHostImpl::GetRecoverableApplicationInfo(
     for (auto recoverableBundleInfo: recoverableBundleInfos) {
         BundleInfo bundleInfo;
         if (GetPreferableBundleInfoFromHapPaths(
-            recoverableBundleInfo.GetBundlePaths(), bundleInfo)) {
+            recoverableBundleInfo.GetBundlePaths(), GET_BUNDLE_DEFAULT, bundleInfo)) {
             RecoverableApplicationInfo recoverableApplication;
             recoverableApplication.bundleName = bundleInfo.name;
             recoverableApplication.labelId = bundleInfo.applicationInfo.labelId;
@@ -3335,7 +3335,7 @@ ErrCode BundleMgrHostImpl::GetUninstalledBundleInfo(const std::string bundleName
         return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
     }
     if (!GetPreferableBundleInfoFromHapPaths(
-        preInstallBundleInfo.GetBundlePaths(), bundleInfo)) {
+        preInstallBundleInfo.GetBundlePaths(), GET_BUNDLE_DEFAULT, bundleInfo)) {
         APP_LOGE("prefect bundle is not found");
         return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
     }
@@ -3375,6 +3375,45 @@ ErrCode BundleMgrHostImpl::CanOpenLink(
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->CanOpenLink(link, canOpen);
+}
+
+ErrCode BundleMgrHostImpl::GetAllPreinstalledBundleInfos(int32_t flag, std::vector<BundleInfo> &bundleInfos)
+{
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("Non-system app calling system api.");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST)) {
+        APP_LOGE("Verify permission failed.");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr.");
+        BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    int32_t userId = AccountHelper::GetCurrentActiveUserId();
+    if (userId == Constants::INVALID_USERID) {
+        APP_LOGE("UserId %{public}d is invalid.", userId);
+        BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
+    for (auto preInstallBundleInfo: preInstallBundleInfos) {
+        BundleInfo bundleInfo;
+        ErrCode ret = dataMgr->GetBundleInfoV9(preInstallBundleInfo.GetBundleName(), flag, bundleInfo, userId);
+        if (ret == ERR_OK) {
+            bundleInfos.emplace_back(bundleInfo);
+            continue;
+        }
+        if (GetPreferableBundleInfoFromHapPaths(
+            preInstallBundleInfo.GetBundlePaths(), flag, bundleInfo)) {
+            bundleInfos.emplace_back(bundleInfo);
+        }
+    }
+    BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 1, 0);
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

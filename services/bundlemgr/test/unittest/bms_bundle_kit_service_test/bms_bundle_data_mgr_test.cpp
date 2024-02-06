@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -3980,5 +3980,31 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleNameForUid_0100, Function | SmallTest | 
     std::string bundleName = "";
     ErrCode ret = bundleMgrProxy->GetBundleNameForUid(TEST_UID, bundleName);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAllPreinstalledBundleInfos_0001
+ * @tc.name: GetAllPreinstalledBundleInfos
+ * @tc.desc: 1. GetAllPreinstalledBundleInfos with illegal permission
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllPreinstalledBundleInfos_0001, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<BundleInfo> bundleInfos;
+    auto res = bundleMgrProxy->GetAllPreinstalledBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: GetAllPreinstalledBundleInfos_0002
+ * @tc.name: GetAllPreinstalledBundleInfos
+ * @tc.desc: 1. GetAllPreinstalledBundleInfos with normal parameter
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllPreinstalledBundleInfos_0002, Function | SmallTest | Level1)
+{
+    std::vector<BundleInfo> bundleInfos;
+    auto res = bundleMgrHostImpl_->GetAllPreinstalledBundleInfos(GET_ABILITY_INFO_DEFAULT, bundleInfos);
+    EXPECT_EQ(res, ERR_OK);
+    EXPECT_NE(bundleInfos.size(), 0);
 }
 }
