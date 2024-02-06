@@ -118,6 +118,8 @@ public:
 
     static bool IsBundleSelfCalling(const std::string &bundleName);
 
+    static bool VerifyBundleToolInUserMode();
+
     // for old api
     static bool VerifyCallingBundleSdkVersion(int32_t beginApiVersion = Constants::INVALID_API_VERSION);
 
