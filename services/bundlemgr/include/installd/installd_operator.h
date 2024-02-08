@@ -84,7 +84,7 @@ public:
     static bool IsNativeSo(const std::string &entryName, const std::string &cpuAbi);
 
     static bool ExtractFiles(const ExtractParam &extractParam);
-    static void ExtractTargetFile(
+    static bool ExtractTargetFile(
         const BundleExtractor &extractor,
         const std::string &entryName,
         const std::string &targetPath,

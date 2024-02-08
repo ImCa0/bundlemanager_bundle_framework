@@ -235,6 +235,7 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
         return false;
     }
 
+    bool result = true;
     for (const auto &entryName : entryNames) {
         if (strcmp(entryName.c_str(), ".") == 0 ||
             strcmp(entryName.c_str(), "..") == 0) {
@@ -245,14 +246,18 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
         }
         // handle native file
         if (IsNativeFile(entryName, extractParam)) {
-            ExtractTargetFile(extractor, entryName, extractParam.targetPath,
+            result = ExtractTargetFile(extractor, entryName, extractParam.targetPath,
                 extractParam.cpuAbi, extractParam.extractFileType);
+            if (extractParam.extractFileType == ExtractFileType::SO && !result) {
+                APP_LOGE("ExtractTargetFile so %{public}s failed", entryName.c_str());
+                return false;
+            }
             continue;
         }
     }
 
     APP_LOGD("InstalldOperator::ExtractFiles end");
-    return true;
+    return result;
 }
 
 bool InstalldOperator::IsNativeFile(
@@ -331,21 +336,21 @@ bool InstalldOperator::IsDiffFiles(const std::string &entryName,
     return true;
 }
 
-void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const std::string &entryName,
+bool InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const std::string &entryName,
     const std::string &targetPath, const std::string &cpuAbi, const ExtractFileType &extractFileType)
 {
     // create dir if not exist
     if (!IsExistDir(targetPath)) {
         if (!MkRecursiveDir(targetPath, true)) {
             APP_LOGE("create targetPath %{public}s failed", targetPath.c_str());
-            return;
+            return false;
         }
     }
 
     std::string prefix;
     if (!DeterminePrefix(extractFileType, cpuAbi, prefix)) {
         APP_LOGE("determine prefix failed");
-        return;
+        return false;
     }
     std::string targetName = entryName.substr(prefix.length());
     std::string path = targetPath;
@@ -357,28 +362,30 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
         std::string dir = GetPathDir(path);
         if (!IsExistDir(dir) && !MkRecursiveDir(dir, true)) {
             APP_LOGE("create dir %{public}s failed", dir.c_str());
-            return;
+            return false;
         }
     }
     bool ret = extractor.ExtractFile(entryName, path);
     if (!ret) {
         APP_LOGE("extract file failed, entryName : %{public}s", entryName.c_str());
-        return;
+        return false;
     }
     mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
     if (extractFileType == ExtractFileType::AP) {
         struct stat buf = {};
         if (stat(targetPath.c_str(), &buf) != 0) {
             APP_LOGE("fail to stat errno:%{public}d", errno);
-            return;
+            return false;
         }
         ChangeFileAttr(path, buf.st_uid, buf.st_gid);
         mode = (buf.st_uid == buf.st_gid) ? (S_IRUSR | S_IWUSR) : (S_IRUSR | S_IWUSR | S_IRGRP);
     }
     if (!OHOS::ChangeModeFile(path, mode)) {
-        return;
+        APP_LOGE("ChangeModeFile failed: %{public}s", path.c_str());
+        return false;
     }
     APP_LOGD("extract file success, path : %{public}s", path.c_str());
+    return true;
 }
 
 bool InstalldOperator::DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,
