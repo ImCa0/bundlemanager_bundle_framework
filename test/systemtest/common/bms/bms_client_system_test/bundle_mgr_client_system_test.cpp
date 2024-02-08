@@ -1793,7 +1793,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0001, TestSize.
     element.SetModuleName("entry_phone");
     element.SetAbilityName("Form");
     want.SetElement(element);
-    ErrCode ret = GetBundleMgrProxy()->QueryExtensionAbilityInfosV9(want, ExtensionAbilityType::FORM,
+    ErrCode ret = GetBundleMgrProxy()->QueryExtensionAbilityInfosV9(want, "form",
         ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_DEFAULT, DEFAULT_USERID, infos);
     EXPECT_EQ(ret, ERR_OK);
     EXPECT_EQ(1, infos.size());
@@ -1814,7 +1814,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0002, TestSize.
 {
     std::vector<ExtensionAbilityInfo> infos;
     OHOS::AAFwk::Want want;
-    ErrCode ret = GetBundleMgrProxy()->QueryExtensionAbilityInfosV9(want, ExtensionAbilityType::FORM,
+    ErrCode ret = GetBundleMgrProxy()->QueryExtensionAbilityInfosV9(want, "form",
         ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_DEFAULT, DEFAULT_USERID, infos);
     EXPECT_NE(ret, ERR_OK);
 }
@@ -1841,7 +1841,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0003, TestSize.
     element.SetAbilityName("Form");
     want.SetElement(element);
 
-    ErrCode ret = GetBundleMgrProxy()->QueryExtensionAbilityInfosV9(want, ExtensionAbilityType::FORM,
+    ErrCode ret = GetBundleMgrProxy()->QueryExtensionAbilityInfosV9(want, "form",
         ExtensionAbilityInfoFlag::GET_EXTENSION_INFO_DEFAULT, -1, infos);
     EXPECT_NE(ret, ERR_OK);
 

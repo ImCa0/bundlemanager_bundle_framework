@@ -96,7 +96,8 @@ namespace OHOS {
         ExtensionAbilityType extensionType = ExtensionAbilityType::WORK_SCHEDULER;
         bundleMgrProxy.QueryExtensionAbilityInfos(want, extensionType,
             reinterpret_cast<uintptr_t>(data), reinterpret_cast<uintptr_t>(data), extensionInfos);
-        bundleMgrProxy.QueryExtensionAbilityInfosV9(want, extensionType,
+        std::string extensionTypeName (reinterpret_cast<const char*>(data), size);
+        bundleMgrProxy.QueryExtensionAbilityInfosV9(want, extensionTypeName,
             reinterpret_cast<uintptr_t>(data), reinterpret_cast<uintptr_t>(data), extensionInfos);
         bundleMgrProxy.QueryExtensionAbilityInfos(extensionType,
             reinterpret_cast<uintptr_t>(data), extensionInfos);

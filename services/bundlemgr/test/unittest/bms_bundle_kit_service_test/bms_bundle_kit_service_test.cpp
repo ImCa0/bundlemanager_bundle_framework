@@ -8719,12 +8719,13 @@ HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfosV9_0900, Function | 
     int32_t userId = DEFAULT_USERID;
     std::vector<ExtensionAbilityInfo> extensionInfos;
     Want want;
+    std::string extensionTypeName = "form";
     ExtensionAbilityType extensionType = ExtensionAbilityType::FORM;
     auto testRet = hostImpl->QueryExtensionAbilityInfosV9(want, flags, userId, extensionInfos);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
 
     extensionInfos.clear();
-    testRet = hostImpl->QueryExtensionAbilityInfosV9(want, extensionType, flags, userId, extensionInfos);
+    testRet = hostImpl->QueryExtensionAbilityInfosV9(want, extensionTypeName, flags, userId, extensionInfos);
     EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
 
     extensionInfos.clear();

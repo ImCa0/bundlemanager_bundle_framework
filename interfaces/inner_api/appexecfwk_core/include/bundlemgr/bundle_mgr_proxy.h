@@ -681,7 +681,7 @@ public:
      * @param extensionInfos Indicates the obtained extensions.
      * @return Returns ERR_OK if this function is successfully called; returns errCode otherwise.
      */
-    virtual ErrCode QueryExtensionAbilityInfosV9(const Want &want, const ExtensionAbilityType &extensionType,
+    virtual ErrCode QueryExtensionAbilityInfosV9(const Want &want, const std::string &extensionTypeName,
         int32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos) override;
     virtual bool QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos) override;
@@ -856,18 +856,6 @@ public:
     virtual bool GetGroupDir(const std::string &dataGroupId, std::string &dir) override;
 
     virtual bool QueryAppGalleryBundleName(std::string &bundleName) override;
-
-    /**
-     * @brief Query extension info with type name.
-     * @param Want Indicates the information of extension info.
-     * @param extensionTypeName Indicates the type of the extension.
-     * @param flag Indicates the query flag which will fliter any specified stuff in the extension info.
-     * @param userId Indicates the userId in the system.
-     * @param extensionInfos Indicates the obtained extensions.
-     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
-     */
-    virtual ErrCode QueryExtensionAbilityInfosWithTypeName(const Want &want, const std::string &extensionTypeName,
-        const int32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos) override;
 
     /**
      * @brief Query extension info only with type name.

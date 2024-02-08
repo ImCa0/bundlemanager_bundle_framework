@@ -2458,7 +2458,7 @@ bool BundleMgrProxy::QueryExtensionAbilityInfos(const Want &want, const Extensio
     return true;
 }
 
-ErrCode BundleMgrProxy::QueryExtensionAbilityInfosV9(const Want &want, const ExtensionAbilityType &extensionType,
+ErrCode BundleMgrProxy::QueryExtensionAbilityInfosV9(const Want &want, const std::string &extensionTypeName,
     int32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     MessageParcel data;
@@ -2470,9 +2470,9 @@ ErrCode BundleMgrProxy::QueryExtensionAbilityInfosV9(const Want &want, const Ext
         APP_LOGE("fail to QueryExtensionAbilityInfosV9 due to write want fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!data.WriteInt32(static_cast<int32_t>(extensionType))) {
-        APP_LOGE("fail to QueryExtensionAbilityInfosV9 due to write type fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
+    if (!data.WriteString(extensionTypeName)) {
+        APP_LOGE("Write extensionTypeName fail.");
+        return false;
     }
     if (!data.WriteInt32(flags)) {
         APP_LOGE("fail to QueryExtensionAbilityInfosV9 due to write flag fail");
@@ -3693,34 +3693,6 @@ bool BundleMgrProxy::QueryAppGalleryBundleName(std::string &bundleName)
     }
     APP_LOGD("bundleName is %{public}s", bundleName.c_str());
     return true;
-}
-
-ErrCode BundleMgrProxy::QueryExtensionAbilityInfosWithTypeName(const Want &want, const std::string &extensionTypeName,
-    const int32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
-{
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("Write InterfaceToken fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteParcelable(&want)) {
-        APP_LOGE("Write want fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteString(extensionTypeName)) {
-        APP_LOGE("Write type fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteInt32(flag)) {
-        APP_LOGE("Write flag fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteInt32(userId)) {
-        APP_LOGE("Write userId fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    return GetParcelableInfosWithErrCode(BundleMgrInterfaceCode::QUERY_EXTENSION_ABILITY_INFO_WITH_TYPE_NAME,
-        data, extensionInfos);
 }
 
 ErrCode BundleMgrProxy::QueryExtensionAbilityInfosOnlyWithTypeName(const std::string &extensionTypeName,
