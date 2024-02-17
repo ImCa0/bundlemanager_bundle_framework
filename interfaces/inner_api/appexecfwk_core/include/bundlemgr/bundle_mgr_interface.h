@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1318,6 +1318,18 @@ public:
         const std::string &link, bool &canOpen)
     {
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    /**
+     * @brief Get preconfigured application info.
+     * @param flags flags Indicates the flag used to specify information contained in the BundleInfo
+     *              that will be returned.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode GetAllPreinstalledBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 };
 

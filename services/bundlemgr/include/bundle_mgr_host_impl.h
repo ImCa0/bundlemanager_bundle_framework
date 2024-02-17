@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -871,6 +871,14 @@ public:
     virtual ErrCode CanOpenLink(
         const std::string &link, bool &canOpen) override;
 
+    /**
+     * @brief Get preconfigured application info.
+     * @param flag Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode GetAllPreinstalledBundleInfos(int32_t flag, std::vector<BundleInfo> &bundleInfos) override;
+
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
 #ifdef DISTRIBUTED_BUNDLE_FRAMEWORK
@@ -897,7 +905,7 @@ private:
     ErrCode GetBundleArchiveInfoBySandBoxPath(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo, bool fromV9 = false);
     bool IsPreInstallApp(const std::string &bundleName);
-    bool GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths,
+    bool GetPreferableBundleInfoFromHapPaths(const std::vector<std::string> &hapPaths, int32_t flag,
         BundleInfo &bundleInfo);
     bool IsBundleExist(const std::string &bundleName);
     ErrCode ClearCache(const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
