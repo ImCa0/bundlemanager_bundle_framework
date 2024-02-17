@@ -338,6 +338,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleCompileReset);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CAN_OPEN_LINK),
         &BundleMgrHost::HandleCanOpenLink);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::SAVE_PGO),
+        &BundleMgrHost::HandleSavePgo);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -1393,6 +1395,20 @@ ErrCode BundleMgrHost::HandleUnregisterBundleStatusCallback(MessageParcel &data,
     bool ret = UnregisterBundleStatusCallback();
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSavePgo(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+
+    APP_LOGI("Save pgo for bundle %{public}s", bundleName.c_str());
+    ErrCode ret = ForceSavePgo(bundleName);
+    APP_LOGI("ret is %{public}d", ret);
+    if (!reply.WriteInt32(ret)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

@@ -1413,6 +1413,16 @@ bool BundleMgrHostImpl::UnregisterBundleStatusCallback()
     return dataMgr->UnregisterBundleStatusCallback();
 }
 
+ErrCode BundleMgrHostImpl::ForceSavePgo(const std::string &bundleName)
+{
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    AOTHandler::GetInstance().HandleSavePgo(bundleName);
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHostImpl::CompileProcessAOT(
     const std::string &bundleName, const std::string &compileMode, bool isAllBundle)
 {

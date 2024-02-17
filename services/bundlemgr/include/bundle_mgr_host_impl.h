@@ -508,6 +508,12 @@ public:
     virtual bool DumpInfos(
         const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result) override;
     /**
+     * @brief SavePgo the bundle informations with specific flags.
+     * @param bundleName Indicates the bundle name if needed.
+     * @return Returns true if the savepgo result is successfully obtained; returns false otherwise.
+     */
+    virtual ErrCode ForceSavePgo(const std::string &bundleName) override;
+    /**
      * @brief Compile the bundle informations with specific flags.
      * @param bundleName Indicates the bundle name if needed.
      * @param compileMode Indicates the mode name.
