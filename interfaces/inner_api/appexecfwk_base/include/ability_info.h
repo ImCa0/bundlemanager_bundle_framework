@@ -224,6 +224,7 @@ struct AbilityInfo : public Parcelable {
     std::string hapPath;
 
     std::string srcEntrance;
+    std::string continueType;
     std::vector<Metadata> metadata;
     bool isModuleJson = false;
     bool isStageBasedModel = false;
