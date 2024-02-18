@@ -159,6 +159,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     CREATE_BUNDLE_DATA_DIR,
     CAN_OPEN_LINK,
     SAVE_PGO,
+    GET_ALL_BUNDLE_STATS,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
