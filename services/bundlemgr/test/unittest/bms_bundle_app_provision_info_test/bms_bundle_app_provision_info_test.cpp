@@ -46,8 +46,10 @@ using namespace OHOS::Security;
 namespace OHOS {
 namespace {
 const std::string BUNDLE_NAME = "com.example.bmsaccesstoken1";
+const std::string BUNDLE_NAME4 = "com.example.bmsaccesstoken4";
 const std::string HAP_FILE_PATH1 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest1.hap";
 const std::string HAP_FILE_PATH2 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest2.hap";
+const std::string HAP_FILE_PATH4 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest4.hap";
 const std::string HSP_BUNDLE_NAME = "com.example.liba";
 const std::string HSP_FILE_PATH1 = "/data/test/resource/bms/sharelibrary/libA_v10000.hsp";
 const std::string TEST_MODULE_NAME = "testModuleName";
@@ -468,6 +470,40 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0010, Functio
 
     ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(BUNDLE_NAME);
     EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: BmsGetAppProvisionInfoTest_0011
+ * Function: GetAppProvisionInfo
+ * @tc.name: test GetAppProvisionInfo
+ * @tc.desc: 1. system running normally
+ *           2. AddAppProvisionInfo
+ */
+HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0011, Function | SmallTest | Level0)
+{
+    ErrCode installResult = InstallBundle(HAP_FILE_PATH4);
+    EXPECT_EQ(installResult, ERR_OK);
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    AppProvisionInfo appProvisionInfo;
+    appProvisionInfo.appServiceCapabilities = "{\"com.example.bms\":{\"name\":\"bms\"},\"com.example.bms\":{}}";
+
+    bool ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->AddAppProvisionInfo(BUNDLE_NAME4,
+        appProvisionInfo);
+    EXPECT_TRUE(ret);
+
+    AppProvisionInfo newProvisionInfo;
+    ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(BUNDLE_NAME4,
+        newProvisionInfo);
+    EXPECT_TRUE(ret);
+    EXPECT_EQ(appProvisionInfo.appServiceCapabilities, newProvisionInfo.appServiceCapabilities);
+
+    ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(BUNDLE_NAME4);
+    EXPECT_TRUE(ret);
+
+    ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME4);
+    EXPECT_EQ(unInstallResult, ERR_OK);
 }
 
 /**
