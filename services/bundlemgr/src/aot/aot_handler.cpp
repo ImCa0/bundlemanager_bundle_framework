@@ -212,10 +212,18 @@ void AOTHandler::HandleResetAOT(const std::string &bundleName, bool isAllBundle)
         bundleNames = {bundleName};
     }
     std::for_each(bundleNames.cbegin(), bundleNames.cend(), [dataMgr](const auto &bundleToReset) {
-        std::string removeDir = Constants::ARK_CACHE_PATH + bundleToReset;
-        ErrCode ret = InstalldClient::GetInstance()->RemoveDir(removeDir);
-        APP_LOGD("removeDir %{public}s, ret : %{public}d", removeDir.c_str(), ret);
+        std::string removeCacheDir = Constants::ARK_CACHE_PATH + bundleToReset;
+        ErrCode ret = InstalldClient::GetInstance()->RemoveDir(removeCacheDir);
+        APP_LOGD("removeCacheDir %{public}s, ret : %{public}d", removeCacheDir.c_str(), ret);
         dataMgr->ResetAOTFlagsCommand(bundleToReset);
+        std::vector<int32_t> userIds = dataMgr->GetUserIds(bundleToReset);
+        for (int32_t userId : userIds) {
+            std::string ApDir;
+            ApDir.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
+                .append(Constants::PATH_SEPARATOR).append(bundleToReset);
+            ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(ApDir);
+            APP_LOGD("ApDir %{public}s, ret : %{public}d", ApDir.c_str(), ret);
+        }
     });
 }
 
