@@ -24,6 +24,7 @@
         "installationFree":false,
         "virtualMachine":"ark",
         "pages":"$profile:page_config",
+        "abilityType":"embeddableUIAbility",
         "metadata":[
             {
                 "name":"string",

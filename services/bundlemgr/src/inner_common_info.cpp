@@ -93,6 +93,7 @@ const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const std::string MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 const std::string MODULE_IS_ENCRYPTED = "isEncrypted";
 const std::string MODULE_ROUTER_MAP = "routerMap";
+const std::string MODULE_ABILITY_TYPE = "abilityType";
 const std::string STR_PHONE = "phone";
 const std::string STR_DEFAULT = "default";
 const std::string MODULE_QUERY_SCHEMES = "querySchemes";
@@ -494,6 +495,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_IS_ENCRYPTED, info.isEncrypted},
         {MODULE_QUERY_SCHEMES, info.querySchemes},
         {MODULE_ROUTER_MAP, info.routerMap},
+        {MODULE_ABILITY_TYPE, info.abilityType},
     };
 }
 
@@ -1027,6 +1029,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_ROUTER_MAP,
         info.routerMap,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_TYPE,
+        info.abilityType,
         JsonType::STRING,
         false,
         parseResult,

@@ -83,6 +83,7 @@ const std::string HAP_MODULE_INFO_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFile
 const std::string HAP_MODULE_INFO_FILE_CONTEXT_MENU = "fileContextMenu";
 const std::string HAP_MODULE_INFO_ROUTER_MAP = "routerMap";
 const std::string HAP_MODULE_INFO_ROUTER_ARRAY = "routerArray";
+const std::string HAP_MODULE_INFO_ABILITY_TYPE = "abilityType";
 const std::string ROUTER_ITEM_KEY_NAME = "name";
 const std::string ROUTER_ITEM_KEY_PAGE_MODULE = "pageModule";
 const std::string ROUTER_ITEM_KEY_PAGE_SOURCE_FILE = "pageSourceFile";
@@ -571,6 +572,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
         }
         routerArray.emplace_back(*routerItem);
     }
+    abilityType = Str16ToStr8(parcel.ReadString16());
     return true;
 }
 
@@ -690,6 +692,7 @@ bool HapModuleInfo::Marshalling(Parcel &parcel) const
     for (auto &router : routerArray) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &router);
     }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(abilityType));
     return true;
 }
 
@@ -749,7 +752,8 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
         {HAP_MODULE_INFO_NATIVE_LIBRARY_FILE_NAMES, hapModuleInfo.nativeLibraryFileNames},
         {HAP_MODULE_INFO_FILE_CONTEXT_MENU, hapModuleInfo.fileContextMenu},
         {HAP_MODULE_INFO_ROUTER_MAP, hapModuleInfo.routerMap},
-        {HAP_MODULE_INFO_ROUTER_ARRAY, hapModuleInfo.routerArray}
+        {HAP_MODULE_INFO_ROUTER_ARRAY, hapModuleInfo.routerArray},
+        {HAP_MODULE_INFO_ABILITY_TYPE, hapModuleInfo.abilityType}
     };
 }
 
@@ -1189,6 +1193,14 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<AbilityType>(jsonObject,
+        jsonObjectEnd,
+        HAP_MODULE_INFO_ABILITY_TYPE,
+        hapModuleInfo.abilityType,
+        JsonType::NUMBER,
+        false,    
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGW("HapModuleInfo from_json error, error code : %{public}d", parseResult);
     }
