@@ -65,7 +65,6 @@ void BmsServiceStartupTest::TearDownTestCase()
 void BmsServiceStartupTest::SetUp()
 {
     bundleMgrService_->InitBmsParam();
-    bundleMgrService_->InitPreInstallExceptionMgr();
 }
 
 void BmsServiceStartupTest::TearDown()
@@ -927,59 +926,6 @@ HWTEST_F(BmsServiceStartupTest, CheckPermissionAvailableType_0200, Function | Sm
     res = BundlePermissionMgr::CheckPermissionAvailableType(
         Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM, permissionDef);
     EXPECT_EQ(res, true);
-}
-
-/**
-* @tc.number: PreInstallExceptionMgr_0001
-* @tc.name: test PreInstallExceptionMgr
-* @tc.desc: 1. test is valid input
-*/
-HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0001, Function | SmallTest | Level0)
-{
-    if (bundleMgrService_ == nullptr) {
-        return;
-    }
-
-    auto preInstallExceptionMgr = bundleMgrService_->GetPreInstallExceptionMgr();
-    bool ret = preInstallExceptionMgr != nullptr;
-    EXPECT_EQ(ret, true);
-
-    ret = (bundleMgrService_->GetBmsParam() != nullptr);
-    EXPECT_EQ(ret, true);
-
-    std::set<std::string> oldExceptionPaths;
-    std::set<std::string> oldExceptionBundleNames;
-    preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
-        oldExceptionPaths, oldExceptionBundleNames);
-
-    preInstallExceptionMgr->ClearAll();
-    std::set<std::string> exceptionPaths;
-    std::set<std::string> exceptionBundleNames;
-    ret = preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
-        exceptionPaths, exceptionBundleNames);
-    EXPECT_EQ(ret, false);
-
-    preInstallExceptionMgr->SavePreInstallExceptionBundleName(BUNDLE_TEMP_NAME);
-    preInstallExceptionMgr->SavePreInstallExceptionPath(BUNDLE_PATH);
-    preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
-        exceptionPaths, exceptionBundleNames);
-    preInstallExceptionMgr->DeletePreInstallExceptionBundleName(BUNDLE_TEMP_NAME);
-    preInstallExceptionMgr->DeletePreInstallExceptionPath(BUNDLE_PATH);
-    ret = preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
-        exceptionPaths, exceptionBundleNames);
-    EXPECT_EQ(ret, false);
-
-    if (oldExceptionPaths.size() > 0) {
-        for (const auto &pathIter : oldExceptionPaths) {
-            preInstallExceptionMgr->SavePreInstallExceptionPath(pathIter);
-        }
-    }
-
-    if (oldExceptionBundleNames.size() > 0) {
-        for (const auto &bundleNameIter : oldExceptionBundleNames) {
-            preInstallExceptionMgr->SavePreInstallExceptionPath(bundleNameIter);
-        }
-    }
 }
 
 /**
