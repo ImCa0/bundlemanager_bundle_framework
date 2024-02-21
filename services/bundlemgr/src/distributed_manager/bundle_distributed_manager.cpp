@@ -36,8 +36,6 @@ const std::string DISTRIBUTED_MANAGER_QUEUE = "DistributedManagerQueue";
 const std::u16string DMS_BUNDLE_MANAGER_CALLBACK_TOKEN = u"ohos.DistributedSchedule.IDmsBundleManagerCallback";
 const std::u16string SERVICE_CENTER_TOKEN = u"abilitydispatcherhm.openapi.hapinstall.IHapInstall";
 // syscap
-constexpr const char* SYSCAP_SERVICE_ID = "syscap";
-constexpr const char* SYSCAP_SERVICE_TYPE = "syscap";
 constexpr const char* CHARACTER_OS_SYSCAP = "ossyscap";
 constexpr const char* CHARACTER_PRIVATE_SYSCAP = "privatesyscap";
 }
@@ -72,16 +70,14 @@ bool BundleDistributedManager::ConvertTargetAbilityInfo(const Want &want, Target
 
 int32_t BundleDistributedManager::ComparePcIdString(const Want &want, const RpcIdResult &rpcIdResult)
 {
-    DeviceProfile::ServiceCharacteristicProfile profile;
-    profile.SetServiceId(SYSCAP_SERVICE_ID);
-    profile.SetServiceType(SYSCAP_SERVICE_TYPE);
-    int32_t result = DeviceProfile::DistributedDeviceProfileClient::GetInstance().GetDeviceProfile(
-        want.GetElement().GetDeviceID(), SYSCAP_SERVICE_ID, profile);
+    DistributedDeviceProfile::DeviceProfile profile;
+    int32_t result = DistributedDeviceProfile::DistributedDeviceProfileClient::GetInstance().GetDeviceProfile(
+        want.GetElement().GetDeviceID(), profile);
     if (result != 0) {
         APP_LOGE("GetDeviceProfile failed result:%{public}d", result);
         return ErrorCode::GET_DEVICE_PROFILE_FAILED;
     }
-    std::string jsonData = profile.GetCharacteristicProfileJson();
+    std::string jsonData = profile.GetOsSysCap();
     APP_LOGI("CharacteristicProfileJson:%{public}s", jsonData.c_str());
     nlohmann::json jsonObject = nlohmann::json::parse(jsonData, nullptr, false);
     if (jsonObject.is_discarded()) {
