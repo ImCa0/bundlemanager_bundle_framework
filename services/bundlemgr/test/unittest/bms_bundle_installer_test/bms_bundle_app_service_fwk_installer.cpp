@@ -436,6 +436,7 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0200, Function | 
     EXPECT_TRUE(result);
 }
 
+#ifndef USE_BUNDLE_EXTENSION
 /**
  * @tc.number: CheckNeedInstall_0300
  * @tc.name: test CheckNeedInstall
@@ -458,6 +459,7 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0300, Function | 
 
     ClearBundleInfo(BUNDLE_NAME_TEST);
 }
+#endif
 
 /**
  * @tc.number: CheckNeedInstall_0400
