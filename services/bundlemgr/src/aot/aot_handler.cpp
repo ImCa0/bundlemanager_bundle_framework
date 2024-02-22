@@ -17,12 +17,15 @@
 
 #include <thread>
 #include <vector>
+#include <chrono>
 
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
+#include "bundle_data_mgr.h"
 #include "bundle_util.h"
+#include "ecmascript/napi/include/jsnapi_expo.h"
 #include "installd_client.h"
 #include "parameter.h"
 #include "parameters.h"
@@ -361,12 +364,36 @@ void AOTHandler::HandleCompile(const std::string &bundleName, const std::string 
         }
         std::vector<std::string> moduleNames;
         info.GetModuleNames(moduleNames);
-        std::for_each(moduleNames.cbegin(), moduleNames.cend(),
-            [this, &info, &compileMode](const auto &moduleName) {
+        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &info, &compileMode](const auto &moduleName) {
             HandleCompileWithSingleHap(info, moduleName, compileMode);
         });
     });
     APP_LOGI("HandleCompile end");
+}
+
+void AOTHandler::HandleSavePgo(const std::string &bundleName) const
+{
+    APP_LOGI("HandleSavePgo begin");
+    ElementName element;
+    element.SetBundleName(bundleName);
+    InnerBundleInfo info;
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr->QueryInnerBundleInfo(bundleName, info)) {
+        APP_LOGE("QueryInnerBundleInfo failed. bundleName: %{public}s", bundleName.c_str());
+        return;
+    }
+    std::vector<std::string> moduleNames;
+    info.GetModuleNames(moduleNames);
+    OHOS::AAFwk::Want want;
+    std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &element, &want, &dataMgr](const auto &moduleName) {
+        element.SetModuleName(moduleName);
+        want.SetAction(panda::JSNApi::GetSavePgoListener());
+        want.SetElement(element);
+        EventFwk::CommonEventData commonData { want };
+        EventFwk::CommonEventManager::PublishCommonEvent(commonData);
+        dataMgr->NotifyBundleEventCallback(commonData);
+    });
+    APP_LOGI("HandleSavePgo end");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

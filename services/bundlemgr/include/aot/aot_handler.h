@@ -35,6 +35,7 @@ public:
     void HandleIdle() const;
     void HandleCompile(const std::string &bundleName, const std::string &compileMode, bool isAllBundle) const;
     void HandleResetAOT(const std::string &bundleName, bool isAllBundle) const;
+    void HandleSavePgo(const std::string &bundleName) const;
 private:
     AOTHandler() = default;
     ~AOTHandler() = default;

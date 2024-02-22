@@ -724,6 +724,15 @@ public:
         return false;
     }
     /**
+     * @brief SavePgo the bundle informations with specific flags.
+     * @param bundleName Indicates the bundle name if needed.
+     * @return Returns true if the savepgo result is successfully obtained; returns false otherwise.
+     */
+    virtual ErrCode ForceSavePgo(const std::string &bundleName)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    /**
      * @brief Compile the bundle informations with specific flags.
      * @param bundleName Indicates the bundle name if needed.
      * @param compileMode Indicates the mode name.
