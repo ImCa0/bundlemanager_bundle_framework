@@ -636,6 +636,10 @@ private:
     void GenerateOdid(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
 
+    ErrCode ProcessUninstallCheck(const std::string &bundleName, const InstallParam &installParam,
+        int32_t &uid, InnerBundleInfo &oldInfo);
+    ErrCode InnerProcessBundleUninstall(const InstallParam &installParam, InnerBundleInfo &oldInfo);
+
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
     std::string bundleName_;

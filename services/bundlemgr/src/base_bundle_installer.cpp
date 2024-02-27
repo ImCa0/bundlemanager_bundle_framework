@@ -1204,10 +1204,10 @@ void BaseBundleInstaller::RollBackModuleInfo(const std::string &bundleName, Inne
     APP_LOGD("finsih rollBackMoudleInfo due to rollback");
 }
 
-ErrCode BaseBundleInstaller::ProcessBundleUninstall(
-    const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
+ErrCode BaseBundleInstaller::ProcessUninstallCheck(
+    const std::string &bundleName, const InstallParam &installParam,
+    int32_t &uid, InnerBundleInfo &oldInfo)
 {
-    APP_LOGD("start to process %{public}s bundle uninstall", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGE("uninstall bundle name empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
@@ -1229,9 +1229,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
-    auto &mtx = dataMgr_->GetBundleMutex(bundleName);
-    std::lock_guard lock {mtx};
-    InnerBundleInfo oldInfo;
     if (!dataMgr_->GetInnerBundleInfo(bundleName, oldInfo)) {
         APP_LOGW("uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
@@ -1272,8 +1269,15 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         }
     }
 
-    auto res = RemoveDataGroupDirs(oldInfo.GetBundleName(), userId_);
-    CHECK_RESULT(res, "RemoveDataGroupDirs failed %{public}d");
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::InnerProcessBundleUninstall(
+    const InstallParam &installParam, InnerBundleInfo &oldInfo)
+{
+    const auto &bundleName = oldInfo.GetBundleName();
+    auto result = RemoveDataGroupDirs(bundleName, userId_);
+    CHECK_RESULT(result, "RemoveDataGroupDirs failed %{public}d");
 
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         APP_LOGD("only delete userinfo %{public}d", userId_);
@@ -1293,30 +1297,15 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
-    ErrCode result = RemoveBundle(oldInfo, installParam.isKeepData);
-    if (result != ERR_OK) {
-        APP_LOGE("remove whole bundle failed");
-        return result;
-    }
-
+    result = RemoveBundle(oldInfo, installParam.isKeepData);
+    CHECK_RESULT(result, "remove whole bundle failed %{public}d");
     result = DeleteOldArkNativeFile(oldInfo);
-    if (result != ERR_OK) {
-        APP_LOGE("delete old arkNativeFile failed");
-        return result;
-    }
-
+    CHECK_RESULT(result, "delete old arkNativeFile failed %{public}d");
     result = DeleteArkProfile(bundleName, userId_);
-    if (result != ERR_OK) {
-        APP_LOGE("fail to removeArkProfile, error is %{public}d", result);
-        return result;
-    }
+    CHECK_RESULT(result, "fail to removeArkProfile, error is %{public}d");
+    result = CleanAsanDirectory(oldInfo);
+    CHECK_RESULT(result, "fail to remove asan log path, error is %{public}d");
 
-    if ((result = CleanAsanDirectory(oldInfo)) != ERR_OK) {
-        APP_LOGE("fail to remove asan log path, error is %{public}d", result);
-        return result;
-    }
-
-    enableGuard.Dismiss();
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     std::shared_ptr<QuickFixDataMgr> quickFixDataMgr = DelayedSingleton<QuickFixDataMgr>::GetInstance();
     if (quickFixDataMgr != nullptr) {
@@ -1349,9 +1338,30 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 }
 
 ErrCode BaseBundleInstaller::ProcessBundleUninstall(
-    const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam, int32_t &uid)
+    const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
-    APP_LOGD("start to process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
+    APP_LOGD("start to process %{public}s bundle uninstall", bundleName.c_str());
+    InnerBundleInfo oldInfo;
+    ErrCode result = ProcessUninstallCheck(bundleName, installParam, uid, oldInfo);
+    CHECK_RESULT(result, "ProcessUninstallCheck failed %{public}d");
+
+    // Lock the bundle, do not allow it to be used again
+    dataMgr_->DisableBundle(bundleName);
+    // Avoid duplicate uninstall
+    auto &mtx = dataMgr_->GetBundleMutex(bundleName);
+    std::lock_guard lock {mtx};
+
+    result = InnerProcessBundleUninstall(installParam, oldInfo);
+    CHECK_RESULT(result, "InnerProcessBundleUninstall failed %{public}d");
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::ProcessBundleUninstall(
+    const std::string &bundleName, const std::string &modulePackage,
+    const InstallParam &installParam, int32_t &uid)
+{
+    APP_LOGD("start to process %{public}s in %{public}s uninstall",
+        bundleName.c_str(), modulePackage.c_str());
     if (bundleName.empty() || modulePackage.empty()) {
         APP_LOGE("uninstall bundle name or module name empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
