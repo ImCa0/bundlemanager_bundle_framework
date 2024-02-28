@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,8 +19,11 @@
 #include <unistd.h>
 #include "string_ex.h"
 
+#include "if_system_ability_manager.h"
+#include "iservice_registry.h"
 #include "mime_type_mgr.h"
 #include "parameters.h"
+#include "system_ability_definition.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -98,6 +101,22 @@ const std::string STR_DEFAULT = "default";
 const std::string MODULE_QUERY_SCHEMES = "querySchemes";
 }  // namespace
 
+static bool CheckSAIsActiveById(int32_t saId)
+{
+    auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (systemAbilityManager == nullptr) {
+        APP_LOGE("Get sa manager instance is nullptr.");
+        return false;
+    }
+
+    auto remote = systemAbilityManager->CheckSystemAbility(STORAGE_MANAGER_MANAGER_ID);
+    if (remote == nullptr) {
+        APP_LOGE("Check sa service remote is nullptr.");
+        return false;
+    }
+    return true;
+}
+
 bool Skill::Match(const OHOS::AAFwk::Want &want) const
 {
     bool matchAction = MatchAction(want.GetAction());
@@ -113,7 +132,8 @@ bool Skill::Match(const OHOS::AAFwk::Want &want) const
     std::vector<std::string> vecTypes;
     auto deviceType = OHOS::system::GetDeviceType();
     APP_LOGD("DeviceType %{public}s", deviceType.c_str());
-    if (STR_PHONE == deviceType || STR_DEFAULT == deviceType) {
+    if (CheckSAIsActiveById(OHOS::NFC_MANAGER_SYS_ABILITY_ID)) {
+        APP_LOGD("Check sa success.");
         vecTypes = want.GetStringArrayParam(OHOS::AAFwk::Want::PARAM_ABILITY_URITYPES);
     }
     if (vecTypes.size() > 0) {
