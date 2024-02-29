@@ -57,6 +57,11 @@ enum class AOTCompileStatus {
     COMPILE_FAILED = 2,
 };
 
+enum class ModuleAbilityType {
+    UI_ABILITY= 0,
+    EMBEDDABLE_UI_ABILITY = 1
+};
+
 struct PreloadItem : public Parcelable {
     std::string moduleName;
 
@@ -162,6 +167,7 @@ struct HapModuleInfo : public Parcelable {
     std::string fileContextMenu;
     std::string routerMap;
     std::vector<RouterItem> routerArray;
+    ModuleAbilityType abilityType = ModuleAbilityType::UI_ABILITY;
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static HapModuleInfo *Unmarshalling(Parcel &parcel);

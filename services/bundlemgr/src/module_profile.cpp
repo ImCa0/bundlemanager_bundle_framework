@@ -261,6 +261,7 @@ struct Module {
     std::string fileContextMenu;
     std::vector<std::string> querySchemes;
     std::string routerMap;
+    std::string abilityType;
 };
 
 struct ModuleJson {
@@ -1462,6 +1463,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_TYPE,
+        module.abilityType,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, ModuleJson &moduleJson)
@@ -2169,6 +2178,7 @@ bool ToInnerModuleInfo(
     }
 
     innerModuleInfo.routerMap = moduleJson.module.routerMap;
+    innerModuleInfo.abilityType = moduleJson.module.abilityType;
     // abilities and fileContextMenu store in InnerBundleInfo
     return true;
 }
