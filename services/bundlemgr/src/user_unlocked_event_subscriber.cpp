@@ -18,6 +18,7 @@
 #include <sys/stat.h>
 #include <thread>
 
+#include "account_helper.h"
 #include "app_control_manager.h"
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
@@ -46,13 +47,26 @@ void UserUnlockedEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED) {
         int32_t userId = data.GetCode();
         APP_LOGI("UserUnlockedEventSubscriber userId %{public}d is unlocked", userId);
-        std::thread updateDataDirThread(UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel, userId);
-        updateDataDirThread.detach();
+        std::lock_guard<std::mutex> lock(mutex_);
+        if ((userId_ != userId)) {
+            userId_ = userId;
+            std::thread updateDataDirThread(UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel, userId);
+            updateDataDirThread.detach();
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
-        DelayedSingleton<AppControlManager>::GetInstance()->SetAppInstallControlStatus();
+            DelayedSingleton<AppControlManager>::GetInstance()->SetAppInstallControlStatus();
 #endif
+        }
     }
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED) {
+        int32_t userId = data.GetCode();
+        APP_LOGI("UserUnlockedEventSubscriber userId %{public}d is switched", userId);
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (AccountHelper::IsOsAccountVerified(userId) && (userId_ != userId)) {
+            APP_LOGI("UserUnlockedEventSubscriber userId:%{public}d has unlocked", userId);
+            userId_ = userId;
+            std::thread updateDataDirThread(UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel, userId);
+            updateDataDirThread.detach();
+        }
 #if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
     APP_LOGI("RemoveUnreservedSandbox call ClearUnreservedSandbox");
     Security::DlpPermission::DlpPermissionKit::ClearUnreservedSandbox();
@@ -104,6 +118,32 @@ bool UpdateAppDataMgr::CreateBundleDataDir(
     return true;
 }
 
+void UpdateAppDataMgr::ChmodBundleDataDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    APP_LOGI("start chmod data dir");
+    std::vector<CreateDirParam> createDirParams;
+    for (const auto &bundleInfo : bundleInfos) {
+        CreateDirParam createDirParam;
+        createDirParam.bundleName = bundleInfo.name;
+        if (bundleInfo.singleton) {
+            createDirParam.userId = Constants::DEFAULT_USERID;
+        } else {
+            createDirParam.userId = userId;
+        }
+        createDirParam.uid = bundleInfo.uid;
+        createDirParam.gid = bundleInfo.gid;
+        createDirParam.apl = bundleInfo.applicationInfo.appPrivilegeLevel;
+        createDirParam.isPreInstallApp = bundleInfo.isPreInstallApp;
+        createDirParam.debug = bundleInfo.applicationInfo.debug;
+        createDirParam.createDirFlag = CreateDirFlag::FIX_DIR_AND_FILES_PROPERTIES;
+        createDirParams.emplace_back(createDirParam);
+    }
+    if (InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams) != ERR_OK) {
+        APP_LOGE("failed to chmod data dir");
+    }
+    APP_LOGI("end chmod data dir");
+}
+
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
     APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d start", userId);
@@ -125,6 +165,7 @@ void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 #endif
     ProcessUpdateAppLogDir(bundleInfos, userId);
     ProcessFileManagerDir(bundleInfos, userId);
+    ChmodBundleDataDir(bundleInfos, userId);
     APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d end", userId);
 }
 
