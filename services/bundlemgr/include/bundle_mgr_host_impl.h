@@ -825,6 +825,8 @@ public:
     virtual bool QueryAppGalleryBundleName(std::string &bundleName) override;
     virtual ErrCode ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
         int32_t triggerMode) override;
+    virtual ErrCode StartShortcut(
+        const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions) override;
     void SetBrokerServiceStatus(bool isServiceExisted);
 
     /**

@@ -85,6 +85,13 @@ static bool ParseWantWithoutVerification(napi_env env, napi_value args, Want &wa
 
 static bool ParseAbilityInfo(napi_env env, napi_value param, AbilityInfo& abilityInfo);
 
+static bool ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo &shortcutInfo);
+
+static bool ParseShortcutWant(napi_env env, napi_value param, ShortcutIntent &shortcutIntent);
+
+static bool ParseShortcutWantArray(
+    napi_env env, napi_value args, std::vector<ShortcutIntent> &shortcutIntents);
+
 static ErrCode ConvertErrCode(ErrCode nativeErrCode);
 
 static void ConvertWindowSize(napi_env env, const AbilityInfo &abilityInfo, napi_value value);

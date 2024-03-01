@@ -160,6 +160,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     CAN_OPEN_LINK,
     GET_ALL_BUNDLE_STATS,
     GET_ODID,
+    START_SHORTCUT,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

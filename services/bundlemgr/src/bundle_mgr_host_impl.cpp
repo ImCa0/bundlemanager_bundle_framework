@@ -3029,6 +3029,16 @@ ErrCode BundleMgrHostImpl::DelExtNameOrMIMEToApp(const std::string &bundleName, 
     return dataMgr->DelExtNameOrMIMEToApp(bundleName, moduleName, abilityName, extName, mimeType);
 }
 
+ErrCode BundleMgrHostImpl::StartShortcut(
+    const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions)
+{
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_START_SHORT_CUT)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    return ERR_OK;
+}
+
 bool BundleMgrHostImpl::QueryDataGroupInfos(const std::string &bundleName, int32_t userId,
     std::vector<DataGroupInfo> &infos)
 {
