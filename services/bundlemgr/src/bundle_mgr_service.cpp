@@ -503,7 +503,7 @@ bool BundleMgrService::Hidump(const std::vector<std::string> &args, std::string&
         return true;
     }
 
-    APP_LOGD("HidumpHelper failed");
+    APP_LOGD("HidumpHelpers failed");
     return false;
 }
 
