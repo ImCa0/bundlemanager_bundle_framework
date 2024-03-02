@@ -50,6 +50,7 @@ const std::string APPLICATION_KEEP_ALIVE = "keepAlive";
 const std::string APPLICATION_REMOVABLE = "removable";
 const std::string APPLICATION_SINGLETON = "singleton";
 const std::string APPLICATION_USER_DATA_CLEARABLE = "userDataClearable";
+const std::string ALLOW_APP_RUN_WHEN_DEVICE_FIRST_LOCKED = "allowAppRunWhenDeviceFirstLocked";
 const std::string APPLICATION_IS_SYSTEM_APP = "isSystemApp";
 const std::string APPLICATION_IS_LAUNCHER_APP = "isLauncherApp";
 const std::string APPLICATION_IS_FREEINSTALL_APP = "isFreeInstallApp";
@@ -117,6 +118,7 @@ const std::string APPLICATION_RESOURCES_APPLY = "resourcesApply";
 const std::string APPLICATION_ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
 const std::string APPLICATION_GWP_ASAN_ENABLED = "GWPAsanEnabled";
 const std::string APPLICATION_RESERVED_FLAG = "applicationReservedFlag";
+const std::string APPLICATION_TSAN_ENABLED = "tsanEnabled";
 }
 
 Metadata::Metadata(const std::string &paramName, const std::string &paramValue, const std::string &paramResource)
@@ -282,6 +284,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     associatedWakeUp = parcel.ReadBool();
     hideDesktopIcon = parcel.ReadBool();
     formVisibleNotify = parcel.ReadBool();
+    allowAppRunWhenDeviceFirstLocked = parcel.ReadBool();
     int32_t allowCommonEventSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, allowCommonEventSize);
     CONTAINER_SECURITY_VERIFY(parcel, allowCommonEventSize, &allowCommonEvent);
@@ -415,6 +418,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
 
     gwpAsanEnabled = parcel.ReadBool();
     applicationReservedFlag = parcel.ReadUint32();
+    tsanEnabled = parcel.ReadBool();
     return true;
 }
 
@@ -467,6 +471,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, associatedWakeUp);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, hideDesktopIcon);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, formVisibleNotify);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, allowAppRunWhenDeviceFirstLocked);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, allowCommonEvent.size());
     for (auto &event : allowCommonEvent) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(event));
@@ -565,6 +570,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, gwpAsanEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, applicationReservedFlag);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, tsanEnabled);
     return true;
 }
 
@@ -687,6 +693,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_REMOVABLE, applicationInfo.removable},
         {APPLICATION_SINGLETON, applicationInfo.singleton},
         {APPLICATION_USER_DATA_CLEARABLE, applicationInfo.userDataClearable},
+        {ALLOW_APP_RUN_WHEN_DEVICE_FIRST_LOCKED, applicationInfo.allowAppRunWhenDeviceFirstLocked},
         {APPLICATION_ACCESSIBLE, applicationInfo.accessible},
         {APPLICATION_IS_SYSTEM_APP, applicationInfo.isSystemApp},
         {APPLICATION_IS_LAUNCHER_APP, applicationInfo.isLauncherApp},
@@ -751,7 +758,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_COMPILE_SDK_TYPE, applicationInfo.compileSdkType},
         {APPLICATION_RESOURCES_APPLY, applicationInfo.resourcesApply},
         {APPLICATION_GWP_ASAN_ENABLED, applicationInfo.gwpAsanEnabled},
-        {APPLICATION_RESERVED_FLAG, applicationInfo.applicationReservedFlag}
+        {APPLICATION_RESERVED_FLAG, applicationInfo.applicationReservedFlag},
+        {APPLICATION_TSAN_ENABLED, applicationInfo.tsanEnabled}
     };
 }
 
@@ -891,6 +899,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         jsonObjectEnd,
         APPLICATION_USER_DATA_CLEARABLE,
         applicationInfo.userDataClearable,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ALLOW_APP_RUN_WHEN_DEVICE_FIRST_LOCKED,
+        applicationInfo.allowAppRunWhenDeviceFirstLocked,
         JsonType::BOOLEAN,
         false,
         parseResult,
@@ -1412,6 +1428,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         APPLICATION_RESERVED_FLAG,
         applicationInfo.applicationReservedFlag,
         JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_TSAN_ENABLED,
+        applicationInfo.tsanEnabled,
+        JsonType::BOOLEAN,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);

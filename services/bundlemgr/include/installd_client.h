@@ -104,7 +104,11 @@ public:
      * @param bundleStats Indicates the bundle Stats.
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
-    ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats);
+    ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
+        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID);
+
+    ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
+        std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids);
 
     /**
      * @brief Reset the installd proxy object when installd service died.
@@ -131,14 +135,6 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath);
-
-    /**
-     * @brief Get all obsolete temp file path.
-     * @param dirs Indicates the data dir list.
-     * @param tempPath Indicates the cache file path.
-     * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
-     */
-    ErrCode GetObsoleteBundleTempPath(const std::vector<std::string> &dirs, std::vector<std::string> &tempPath);
 
     ErrCode ScanDir(
         const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths);

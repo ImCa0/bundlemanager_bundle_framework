@@ -16,6 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_USER_LOCKED_EVENT_SUBSCRIBER_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_USER_LOCKED_EVENT_SUBSCRIBER_H
 
+#include <mutex>
+
 #include "bundle_info.h"
 #include "common_event_data.h"
 #include "common_event_subscriber.h"
@@ -27,6 +29,10 @@ public:
     explicit UserUnlockedEventSubscriber(const EventFwk::CommonEventSubscribeInfo &subscribeInfo);
     virtual ~UserUnlockedEventSubscriber();
     void OnReceiveEvent(const EventFwk::CommonEventData &data) override;
+
+private:
+    std::mutex mutex_;
+    int32_t userId_ = 0;
 };
 
 class UpdateAppDataMgr {
@@ -35,9 +41,13 @@ public:
     static void ProcessUpdateAppDataDir(
         int32_t userId, const std::vector<BundleInfo> &bundleInfos, const std::string &elDir);
     static void ProcessUpdateAppLogDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId);
+    static void ProcessFileManagerDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId);
 private:
     static bool CreateBundleDataDir(const BundleInfo &bundleInfo, int32_t userId, const std::string &elDir);
     static bool CreateBundleLogDir(const BundleInfo &bundleInfo, int32_t userId);
+    static bool CreateBundleCloudDir(const BundleInfo &bundleInfo, int32_t userId);
+
+    static void ChmodBundleDataDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

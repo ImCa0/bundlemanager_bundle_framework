@@ -827,6 +827,8 @@ protected:
                     "theme": "",
                     "type": 1,
                     "unclearableMission": false,
+                    "excludeFromDock": false,
+                    "preferMultiWindowOrientation": "default",
                     "uri": "",
                     "visible": true,
                     "writePermission": "",
@@ -973,6 +975,7 @@ protected:
                 "accessTokenIdEx": 0,
                 "accessible": false,
                 "allowEnableNotification": false,
+                "allowAppRunWhenDeviceFirstLocked": false,
                 "apiCompatibleVersion": 8,
                 "apiReleaseType": "Beta1",
                 "apiTargetVersion": 8,
@@ -1110,7 +1113,8 @@ protected:
                 "targetPriority": 0,
                 "overlayState": 0,
                 "resourcesApply":[],
-                "GWPAsanEnabled": false
+                "GWPAsanEnabled": false,
+                "tsanEnabled": false
             },
             "baseBundleInfo": {
                 "abilityInfos": [

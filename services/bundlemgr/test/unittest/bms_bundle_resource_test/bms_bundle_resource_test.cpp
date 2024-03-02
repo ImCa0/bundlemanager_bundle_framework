@@ -429,6 +429,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0007, Function | SmallTest
     ResourceInfo resourceInfo;
     resourceInfo.bundleName_ = "bundleName";
     resourceInfo.icon_ = "data:image/png";
+    resourceInfo.label_ = "xxx";
 
     bool ans = resourceRdb.AddResourceInfo(resourceInfo);
     EXPECT_TRUE(ans);
@@ -674,6 +675,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0016, Function | SmallTest
     ResourceInfo resourceInfo;
     resourceInfo.bundleName_ = "bundleName";
     resourceInfo.icon_ = "data:image/png";
+    resourceInfo.label_ = "xxxx";
     bool ans = resourceRdb.AddResourceInfo(resourceInfo);
     EXPECT_TRUE(ans);
 
@@ -993,18 +995,186 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0023, Function | SmallTest
 }
 
 /**
+ * @tc.number: BmsBundleResourceTest_0024
+ * Function: BundleResourceManager
+ * @tc.name: test BundleResourceManager
+ * @tc.desc: 1. system running normally
+ *           2. test GetAllResourceName
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0024, Function | SmallTest | Level0)
+{
+    BundleResourceRdb resourceRdb;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "bundleName";
+    resourceInfo.icon_ = "data:image/xxxx";
+    bool ans = resourceRdb.AddResourceInfo(resourceInfo);
+    EXPECT_TRUE(ans);
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    std::vector<std::string> keyNames;
+    ans = manager->GetAllResourceName(keyNames);
+    EXPECT_TRUE(ans);
+    EXPECT_TRUE(std::find(keyNames.begin(), keyNames.end(), resourceInfo.GetKey()) == keyNames.end());
+    // delete key
+    ans = manager->DeleteResourceInfo(resourceInfo.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0025
+ * Function: BundleResourceManager
+ * @tc.name: test BundleResourceManager
+ * @tc.desc: 1. system running normally
+ *           2. test GetAllResourceName
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0025, Function | SmallTest | Level0)
+{
+    BundleResourceRdb resourceRdb;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "bundleName";
+    resourceInfo.icon_ = "data:image/png";
+    resourceInfo.label_ = "$string";
+    bool ans = resourceRdb.AddResourceInfo(resourceInfo);
+    EXPECT_TRUE(ans);
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    std::vector<std::string> keyNames;
+    ans = manager->GetAllResourceName(keyNames);
+    EXPECT_TRUE(ans);
+    EXPECT_TRUE(std::find(keyNames.begin(), keyNames.end(), resourceInfo.GetKey()) == keyNames.end());
+    // delete key
+    ans = manager->DeleteResourceInfo(resourceInfo.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0026
+ * Function: BundleResourceManager
+ * @tc.name: test BundleResourceManager
+ * @tc.desc: 1. system running normally
+ *           2. test GetAllResourceName
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0026, Function | SmallTest | Level0)
+{
+    BundleResourceRdb resourceRdb;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "bundleName";
+    resourceInfo.icon_ = "data:image/png";
+    resourceInfo.label_ = "bundleName";
+    bool ans = resourceRdb.AddResourceInfo(resourceInfo);
+    EXPECT_TRUE(ans);
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    std::vector<std::string> keyNames;
+    ans = manager->GetAllResourceName(keyNames);
+    EXPECT_TRUE(ans);
+    EXPECT_TRUE(std::find(keyNames.begin(), keyNames.end(), resourceInfo.GetKey()) == keyNames.end());
+    // delete key
+    ans = manager->DeleteResourceInfo(resourceInfo.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0027
+ * Function: BundleResourceManager
+ * @tc.name: test BundleResourceManager
+ * @tc.desc: 1. system running normally
+ *           2. test GetAllResourceName
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0027, Function | SmallTest | Level0)
+{
+    BundleResourceRdb resourceRdb;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "bundleName";
+    resourceInfo.icon_ = "data:image/png";
+    resourceInfo.label_ = "";
+    bool ans = resourceRdb.AddResourceInfo(resourceInfo);
+    EXPECT_TRUE(ans);
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    std::vector<std::string> keyNames;
+    ans = manager->GetAllResourceName(keyNames);
+    EXPECT_TRUE(ans);
+    EXPECT_TRUE(std::find(keyNames.begin(), keyNames.end(), resourceInfo.GetKey()) == keyNames.end());
+    // delete key
+    ans = manager->DeleteResourceInfo(resourceInfo.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+
+/**
+ * @tc.number: BmsBundleResourceTest_0028
+ * Function: BundleResourceManager
+ * @tc.name: test BundleResourceManager
+ * @tc.desc: 1. system running normally
+ *           2. test GetAllResourceName
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0028, Function | SmallTest | Level0)
+{
+    BundleResourceRdb resourceRdb;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "bundleName/moduleName/abilityName";
+    resourceInfo.icon_ = "data:image/png";
+    resourceInfo.label_ = "xxxx";
+    bool ans = resourceRdb.AddResourceInfo(resourceInfo);
+    EXPECT_TRUE(ans);
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    std::vector<std::string> keyNames;
+    ans = manager->GetAllResourceName(keyNames);
+    EXPECT_TRUE(ans);
+    EXPECT_TRUE(std::find(keyNames.begin(), keyNames.end(), resourceInfo.GetKey()) == keyNames.end());
+    // delete key
+    ans = manager->DeleteResourceInfo(resourceInfo.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0029
+ * Function: BundleResourceManager
+ * @tc.name: test BundleResourceManager
+ * @tc.desc: 1. system running normally
+ *           2. test GetAllResourceName
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0029, Function | SmallTest | Level0)
+{
+    BundleResourceRdb resourceRdb;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "bundleName/moduleName/abilityName";
+    resourceInfo.icon_ = "";
+    resourceInfo.label_ = "xxxx";
+    bool ans = resourceRdb.AddResourceInfo(resourceInfo);
+    EXPECT_TRUE(ans);
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    std::vector<std::string> keyNames;
+    ans = manager->GetAllResourceName(keyNames);
+    EXPECT_TRUE(ans);
+    EXPECT_TRUE(std::find(keyNames.begin(), keyNames.end(), resourceInfo.GetKey()) == keyNames.end());
+    // delete key
+    ans = manager->DeleteResourceInfo(resourceInfo.GetKey());
+    EXPECT_TRUE(ans);
+}
+
+/**
  * @tc.number: BmsBundleResourceTest_0050
  * Function: BundleResourceProcess
  * @tc.name: test BundleResourceProcess
  * @tc.desc: 1. system running normally
- *           2. test GetLauncherAbilityResourceInfo
+ *           2. test GetLauncherAbilityResourceInfos
  */
 HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0050, Function | SmallTest | Level0)
 {
     InnerBundleInfo bundleInfo;
     std::vector<ResourceInfo> resourceInfos;
     // bundleName empty
-    bool ans = BundleResourceProcess::GetLauncherAbilityResourceInfo(bundleInfo, USERID, resourceInfos);
+    bool ans = BundleResourceProcess::GetLauncherAbilityResourceInfos(bundleInfo, USERID, resourceInfos);
     EXPECT_FALSE(ans);
     EXPECT_TRUE(resourceInfos.empty());
 
@@ -1013,7 +1183,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0050, Function | SmallTest
     applicationInfo.bundleType = BundleType::SHARED;
     bundleInfo.SetBaseApplicationInfo(applicationInfo);
     // bundle type is shared
-    ans = BundleResourceProcess::GetLauncherAbilityResourceInfo(bundleInfo, USERID, resourceInfos);
+    ans = BundleResourceProcess::GetLauncherAbilityResourceInfos(bundleInfo, USERID, resourceInfos);
     EXPECT_FALSE(ans);
     EXPECT_TRUE(resourceInfos.empty());
 
@@ -1021,7 +1191,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0050, Function | SmallTest
     applicationInfo.hideDesktopIcon = true;
     bundleInfo.SetBaseApplicationInfo(applicationInfo);
     // hideDesktopIcon is true
-    ans = BundleResourceProcess::GetLauncherAbilityResourceInfo(bundleInfo, USERID, resourceInfos);
+    ans = BundleResourceProcess::GetLauncherAbilityResourceInfos(bundleInfo, USERID, resourceInfos);
     EXPECT_FALSE(ans);
     EXPECT_TRUE(resourceInfos.empty());
 
@@ -1031,14 +1201,14 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0050, Function | SmallTest
     info.entryInstallationFree = true;
     bundleInfo.SetBaseBundleInfo(info);
     // entryInstallationFree is true
-    ans = BundleResourceProcess::GetLauncherAbilityResourceInfo(bundleInfo, USERID, resourceInfos);
+    ans = BundleResourceProcess::GetLauncherAbilityResourceInfos(bundleInfo, USERID, resourceInfos);
     EXPECT_FALSE(ans);
     EXPECT_TRUE(resourceInfos.empty());
 
     info.entryInstallationFree = false;
     bundleInfo.SetBaseBundleInfo(info);
     // abilityInfos is empty
-    ans = BundleResourceProcess::GetLauncherAbilityResourceInfo(bundleInfo, USERID, resourceInfos);
+    ans = BundleResourceProcess::GetLauncherAbilityResourceInfos(bundleInfo, USERID, resourceInfos);
     EXPECT_FALSE(ans);
     EXPECT_TRUE(resourceInfos.empty());
 }
@@ -1184,13 +1354,13 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0054, Function | SmallTest
  * Function: BundleResourceProcess
  * @tc.name: test BundleResourceProcess
  * @tc.desc: 1. system running normally
- *           2. test GetResourceInfoByAbilityName
+ *           2. test GetLauncherResourceInfoByAbilityName
  */
 HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0055, Function | SmallTest | Level0)
 {
     ResourceInfo resourceInfo;
     // bundle not exist
-    bool ans = BundleResourceProcess::GetResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, ABILITY_NAME,
+    bool ans = BundleResourceProcess::GetLauncherResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, ABILITY_NAME,
         USERID, resourceInfo);
     EXPECT_FALSE(ans);
     EXPECT_EQ(resourceInfo.GetKey(), "");
@@ -1198,23 +1368,24 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0055, Function | SmallTest
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
     // userId not exist
-    ans = BundleResourceProcess::GetResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, ABILITY_NAME,
+    ans = BundleResourceProcess::GetLauncherResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, ABILITY_NAME,
         200, resourceInfo);
     EXPECT_FALSE(ans);
     EXPECT_EQ(resourceInfo.GetKey(), "");
 
     // bundle exist, moduleName or abilityName not exist
-    ans = BundleResourceProcess::GetResourceInfoByAbilityName(BUNDLE_NAME, "xxx", "yyy", USERID, resourceInfo);
+    ans = BundleResourceProcess::GetLauncherResourceInfoByAbilityName(BUNDLE_NAME, "xxx", "yyy", USERID, resourceInfo);
     EXPECT_FALSE(ans);
     EXPECT_EQ(resourceInfo.GetKey(), "");
 
     // bundle  moduleName exist, abilityName not exist
-    ans = BundleResourceProcess::GetResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, "yyy", USERID, resourceInfo);
+    ans = BundleResourceProcess::GetLauncherResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, "yyy",
+        USERID, resourceInfo);
     EXPECT_FALSE(ans);
     EXPECT_EQ(resourceInfo.GetKey(), "");
 
     // bundle  moduleName exist, abilityName exist
-    ans = BundleResourceProcess::GetResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, ABILITY_NAME,
+    ans = BundleResourceProcess::GetLauncherResourceInfoByAbilityName(BUNDLE_NAME, MODULE_NAME, ABILITY_NAME,
         USERID, resourceInfo);
     EXPECT_TRUE(ans);
     EXPECT_EQ(resourceInfo.bundleName_, BUNDLE_NAME);
@@ -1234,7 +1405,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0055, Function | SmallTest
  */
 HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0056, Function | SmallTest | Level0)
 {
-    std::vector<ResourceInfo> resourceInfos;
+    std::map<std::string, std::vector<ResourceInfo>> resourceInfos;
     // userId not exist
     bool ans = BundleResourceProcess::GetAllResourceInfo(200, resourceInfos);
     EXPECT_FALSE(ans);
@@ -1287,6 +1458,14 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0061, Function | SmallTest
 
     ans = BundleResourceConfiguration::InitResourceGlobalConfig(HAP_FILE_PATH1, resourceManager);
     EXPECT_TRUE(ans);
+
+    std::vector<std::string> overlayHaps;
+    ans = BundleResourceConfiguration::InitResourceGlobalConfig(HAP_FILE_PATH1, overlayHaps, resourceManager);
+    EXPECT_TRUE(ans);
+
+    overlayHaps.emplace_back(HAP_FILE_PATH1);
+    ans = BundleResourceConfiguration::InitResourceGlobalConfig(HAP_FILE_PATH1, overlayHaps, resourceManager);
+    EXPECT_TRUE(ans);
 }
 
 /**
@@ -1305,15 +1484,6 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0062, Function | SmallTest
     resourceInfo.iconId_ = 0;
     BundleResourceParser parser;
     bool ans = parser.ParseResourceInfo(resourceInfo);
-    EXPECT_FALSE(ans);
-
-    resourceInfo.defaultIconHapPath_ = HAP_NOT_EXIST;
-    ans = parser.ParseResourceInfo(resourceInfo);
-    EXPECT_FALSE(ans);
-
-    resourceInfo.hapPath_ = HAP_NOT_EXIST;
-    resourceInfo.defaultIconHapPath_ = "";
-    ans = parser.ParseResourceInfo(resourceInfo);
     EXPECT_FALSE(ans);
 
     resourceInfo.hapPath_ = HAP_FILE_PATH1;
@@ -1387,7 +1557,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0065, Function | SmallTest
 
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
     ans = parser.ParseLabelResourceByResourceManager(resourceManager, 0, label);
-    EXPECT_TRUE(ans);
+    EXPECT_FALSE(ans);
 
     ans = parser.ParseLabelResourceByResourceManager(resourceManager, 1, label); // labelId not exist
     EXPECT_FALSE(ans);
@@ -1527,22 +1697,18 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0070, Function | SmallTest
     std::vector<ResourceInfo> resourceInfos;
     bool ans = BundleResourceProcess::GetResourceInfoByBundleName(BUNDLE_NAME_NO_ICON, USERID, resourceInfos);
     EXPECT_TRUE(ans);
-    EXPECT_EQ(resourceInfos.size(), 2);
+    EXPECT_FALSE(resourceInfos.empty());
 
     if (!resourceInfos.empty()) {
         ResourceInfo resourceInfo;
         BundleResourceParser parser;
-        ans = parser.ParseResourceInfo(resourceInfos[0]);
-        EXPECT_TRUE(ans);
-        EXPECT_NE(resourceInfos[0].label_, "");
-        EXPECT_NE(resourceInfos[0].icon_, "");
+        ans = parser.ParseResourceInfo(resourceInfos[0]); // labelId and iconId = 0
+        EXPECT_FALSE(ans);
+        EXPECT_EQ(resourceInfos[0].label_, "");
+        EXPECT_EQ(resourceInfos[0].icon_, "");
 
         ans = parser.ParseResourceInfos(resourceInfos);
-        EXPECT_TRUE(ans);
-        for (const auto &info : resourceInfos) {
-            EXPECT_NE(info.label_, "");
-            EXPECT_NE(info.icon_, "");
-        }
+        EXPECT_FALSE(ans);
     }
 
     ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME_NO_ICON);
@@ -2352,6 +2518,69 @@ HWTEST_F(BmsBundleResourceTest, ProcessBundleResourceInfo_0001, Function | Small
         EXPECT_FALSE(info2.label.empty());
     }
     ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
+    EXPECT_EQ(unInstallResult, ERR_OK);
+}
+
+/**
+ * @tc.number: ProcessResourceInfo_0001
+ * @tc.name: test the start function of ProcessResourceInfo
+ * @tc.desc: 1. test ProcessResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, ProcessResourceInfo_0001, Function | SmallTest | Level0)
+{
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    if (manager != nullptr) {
+        std::vector<ResourceInfo> resourceInfos;
+        ResourceInfo info;
+        info.label_ = "xxx";
+        info.icon_ = "yyy";
+        manager->ProcessResourceInfo(resourceInfos, info);
+        EXPECT_FALSE(info.label_.empty());
+        EXPECT_FALSE(info.icon_.empty());
+
+        info.label_ = "";
+        info.icon_ = "";
+        info.bundleName_ = "aaa";
+        manager->ProcessResourceInfo(resourceInfos, info);
+        EXPECT_FALSE(info.label_.empty());
+        EXPECT_FALSE(info.icon_.empty());
+
+        resourceInfos.emplace_back(info);
+        info.icon_ = "";
+        manager->ProcessResourceInfo(resourceInfos, info);
+        EXPECT_FALSE(info.label_.empty());
+        EXPECT_FALSE(info.icon_.empty());
+    }
+}
+
+/**
+ * @tc.number: AddResourceInfos_0001
+ * @tc.name: test the start function of AddResourceInfos
+ * @tc.desc: 1. test AddResourceInfos
+ */
+HWTEST_F(BmsBundleResourceTest, AddResourceInfos_0001, Function | SmallTest | Level0)
+{
+    ErrCode installResult = InstallBundle(HAP_NO_ICON);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    std::vector<ResourceInfo> resourceInfos;
+    bool ans = BundleResourceProcess::GetResourceInfoByBundleName(BUNDLE_NAME_NO_ICON, USERID, resourceInfos);
+    EXPECT_TRUE(ans);
+    EXPECT_FALSE(resourceInfos.empty());
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    EXPECT_NE(manager, nullptr);
+    if (manager != nullptr) {
+        std::map<std::string, std::vector<ResourceInfo>> resourceInfosMap;
+        bool ret = manager->AddResourceInfos(resourceInfosMap);
+        EXPECT_FALSE(ret);
+        resourceInfosMap[BUNDLE_NAME_NO_ICON] = resourceInfos;
+        ret = manager->AddResourceInfos(resourceInfosMap);
+        EXPECT_TRUE(ret);
+    }
+
+    ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME_NO_ICON);
     EXPECT_EQ(unInstallResult, ERR_OK);
 }
 #endif

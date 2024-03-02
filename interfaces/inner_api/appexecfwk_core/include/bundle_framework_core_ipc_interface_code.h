@@ -154,10 +154,12 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_UNINSTALLED_BUNDLE_INFO,
     SET_ADDITIONAL_INFO,
     QUERY_EXTENSION_ABILITY_INFO_ONLY_WITH_TYPE_NAME,
-    CLEAN_OBSOLETE_BUNDLE_TEMP_FILES,
     COMPILE_PROCESSAOT,
     COMPILE_RESET,
     CREATE_BUNDLE_DATA_DIR,
+    CAN_OPEN_LINK,
+    GET_ALL_BUNDLE_STATS,
+    GET_ODID,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

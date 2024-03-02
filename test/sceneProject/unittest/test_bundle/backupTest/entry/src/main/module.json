@@ -37,6 +37,16 @@
                         ],
                         "entities": [
                             "entity.hello"
+                        ],
+                        "uris": [
+                            {
+                              "scheme":"",
+                              "host":"example.com",
+                              "port":"80",
+                              "path":"path",
+                              "type": "",
+                              "linkFeature": "test"
+                            }
                         ]
                     }
                 ],
@@ -58,6 +68,16 @@
                         ],
                         "entities": [
                             "entity.hello"
+                        ],
+                        "uris": [
+                            {
+                                "scheme":"",
+                                "host":"example.com",
+                                "port":"80",
+                                "path":"path",
+                                "type": "",
+                                "linkFeature": "test"
+                            }
                         ]
                     }
                 ],

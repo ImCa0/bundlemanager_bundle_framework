@@ -80,19 +80,19 @@ ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::GetObsoleteBundleTempPath(
-    const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
-{
-    return ERR_OK;
-}
-
 std::string InstalldHostImpl::GetBundleDataDir(const std::string &el, const int userid) const
 {
     return "";
 }
 
 ErrCode InstalldHostImpl::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats)
+    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
 {
     return ERR_OK;
 }

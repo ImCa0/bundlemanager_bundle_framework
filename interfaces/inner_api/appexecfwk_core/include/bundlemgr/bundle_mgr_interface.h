@@ -639,14 +639,6 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     /**
-     * @brief Clears obsolete temp data of a specified application.
-     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
-     */
-    virtual ErrCode CleanObsoleteBundleTempFiles()
-    {
-        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
-    }
-    /**
      * @brief Clears application running data of a specified application.
      * @param bundleName Indicates the bundle name of the application whose data is to be cleared.
      * @param userId Indicates the user id.
@@ -1103,6 +1095,11 @@ public:
         return false;
     }
 
+    virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats)
+    {
+        return false;
+    }
+
     virtual ErrCode GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
         AbilityInfo &info)
     {
@@ -1312,6 +1309,23 @@ public:
     }
 
     virtual ErrCode CreateBundleDataDir(int32_t userId)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    /**
+     * @brief Check whether the link can be opened.
+     * @param link link Indicates the link to be opened.
+     * @param canOpen Indicates whether the link can be opened.
+     * @return Returns result of the operation.
+     */
+    virtual ErrCode CanOpenLink(
+        const std::string &link, bool &canOpen)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetOdid(std::string &odid)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

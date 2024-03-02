@@ -28,6 +28,7 @@ enum ExtensionAbilityInfoFlag {
     GET_EXTENSION_INFO_WITH_PERMISSION = 0x00000002,
     GET_EXTENSION_INFO_WITH_APPLICATION = 0x00000004,
     GET_EXTENSION_INFO_WITH_METADATA = 0x00000020,
+    GET_EXTENSION_INFO_WITH_SKILL_URI = 0x00000200,
 };
 
 enum class GetExtensionAbilityInfoFlag {
@@ -35,6 +36,7 @@ enum class GetExtensionAbilityInfoFlag {
     GET_EXTENSION_ABILITY_INFO_WITH_PERMISSION = 0x00000001,
     GET_EXTENSION_ABILITY_INFO_WITH_APPLICATION = 0x00000002,
     GET_EXTENSION_ABILITY_INFO_WITH_METADATA = 0x00000004,
+    GET_EXTENSION_ABILITY_INFO_WITH_SKILL_URI = 0x00000008,
 };
 
 enum class ExtensionAbilityType {
@@ -59,6 +61,7 @@ enum class ExtensionAbilityType {
     DRIVER = 18,
     ACTION = 19,
     ADS_SERVICE = 20,
+    EMBEDDED_UI = 21,
     UNSPECIFIED = 255,
     UI = 256,
     HMS_ACCOUNT = 257,
@@ -107,6 +110,7 @@ struct SkillUriForAbilityAndExtension {
     std::string type;
     std::string utd;
     int32_t maxFileSupported = 0;
+    std::string linkFeature;
 };
 
 struct ExtensionAbilityInfo : public Parcelable {

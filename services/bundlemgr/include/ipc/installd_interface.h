@@ -151,7 +151,13 @@ public:
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleStats(
-        const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats)
+        const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
+        std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
     {
         return ERR_OK;
     }
@@ -176,17 +182,6 @@ public:
      * @return Returns ERR_OK if get cache file path successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath)
-    {
-        return ERR_OK;
-    }
-    /**
-     * @brief Get all obsolete temp file path.
-     * @param dirs Indicates the data dir list.
-     * @param tempPaths Indicates the temp file path to clear.
-     * @return Returns ERR_OK if get temp file path successfully; returns error code otherwise.
-     */
-    virtual ErrCode GetObsoleteBundleTempPath(
-        const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
     {
         return ERR_OK;
     }

@@ -137,6 +137,7 @@ const std::string SHORTCUT_DISABLE_MESSAGE = "shortcutDisableMessage";
 const std::string SHORTCUT_INTENTS_TARGET_BUNDLE = "targetBundle";
 const std::string SHORTCUT_INTENTS_TARGET_MODULE = "targetModule";
 const std::string SHORTCUT_INTENTS_TARGET_CLASS = "targetClass";
+const std::string SHORTCUT_INTENTS_SHORTCUT_URI = "shortcutUri";
 const std::string COMMON_EVENT_NAME = ".MainAbililty";
 const std::string COMMON_EVENT_PERMISSION = "permission";
 const std::string COMMON_EVENT_DATA = "data";
@@ -594,6 +595,7 @@ ShortcutInfo BmsBundleDataMgrTest::MockShortcutInfo(
     shortcutIntent.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
     shortcutIntent.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
     shortcutIntent.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
+    shortcutIntent.shortcutUri = SHORTCUT_INTENTS_SHORTCUT_URI;
     shortcutInfos.intents.push_back(shortcutIntent);
     return shortcutInfos;
 }
@@ -604,6 +606,7 @@ ShortcutIntent BmsBundleDataMgrTest::MockShortcutIntent() const
     shortcutIntent.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
     shortcutIntent.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
     shortcutIntent.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
+    shortcutIntent.shortcutUri = SHORTCUT_INTENTS_SHORTCUT_URI;
     return shortcutIntent;
 }
 
@@ -3915,32 +3918,6 @@ HWTEST_F(BmsBundleDataMgrTest, SetAdditionalInfo_0300, Function | SmallTest | Le
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
     ErrCode res = GetBundleDataMgr()->SetAdditionalInfo(BUNDLE_TEST1, additionalInfo);
     EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.number: CleanObsoleteBundleTempFiles_0100
- * @tc.name: CleanObsoleteBundleTempFiles
- * @tc.desc: CleanObsoleteBundleTempFiles when callingbundlename is empty.
- */
-HWTEST_F(BmsBundleDataMgrTest, CleanObsoleteBundleTempFiles_0100, Function | SmallTest | Level1)
-{
-    std::string callingBundleName = "";
-    int32_t userId = 100;
-    bundleMgrHostImpl_->CleanObsoleteBundleTempTask(callingBundleName, userId);
-    ErrCode ret = bundleMgrHostImpl_->CleanObsoleteBundleTempFiles();
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
-}
-
-/**
- * @tc.number: CleanObsoleteBundleTempFiles_0200
- * @tc.name: CleanObsoleteBundleTempFiles
- * @tc.desc: CleanObsoleteBundleTempFiles when param is empty.
- */
-HWTEST_F(BmsBundleDataMgrTest, CleanObsoleteBundleTempFiles_0200, Function | SmallTest | Level1)
-{
-    auto bundleMgrProxy = GetBundleMgrProxy();
-    ErrCode ret = bundleMgrProxy->CleanObsoleteBundleTempFiles();
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
 
 /**

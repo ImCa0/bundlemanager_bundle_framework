@@ -216,7 +216,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_0900, Function | Sma
     ASSERT_NE(hostImpl, nullptr);
 
     std::vector<int64_t> vec;
-    auto ret = hostImpl->GetBundleStats(TEST_STRING, 0, vec);
+    auto ret = hostImpl->GetBundleStats(TEST_STRING, 0, vec, 0);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 
@@ -660,7 +660,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_3600, Function | Sma
     ASSERT_NE(hostImpl, nullptr);
 
     std::vector<int64_t> vec;
-    auto ret = hostImpl->GetBundleStats("", 0, vec);
+    auto ret = hostImpl->GetBundleStats("", 0, vec, 0);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -890,20 +890,6 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_5000, Function | Sma
     ASSERT_NE(hostImpl, nullptr);
     std::unordered_multimap<std::string, std::string> dirMap;
     auto ret = hostImpl->ExtractDriverSoFiles("", dirMap);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
-}
-
-/**
- * @tc.number: InstalldHostImplTest_5100
- * @tc.name: test function of InstallHostImpl
- * @tc.desc: 1. calling GetObsoleteBundleTempPath of hostImpl
-*/
-HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_5100, Function | SmallTest | Level1)
-{
-    auto hostImpl = GetInstalldHostImpl();
-    EXPECT_NE(hostImpl, nullptr);
-    std::vector<std::string> vec;
-    auto ret = hostImpl->GetObsoleteBundleTempPath({TEST_STRING}, vec);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 } // OHOS

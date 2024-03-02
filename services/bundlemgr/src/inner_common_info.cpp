@@ -92,8 +92,11 @@ const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const std::string MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 const std::string MODULE_IS_ENCRYPTED = "isEncrypted";
+const std::string MODULE_ROUTER_MAP = "routerMap";
 const std::string STR_PHONE = "phone";
 const std::string STR_DEFAULT = "default";
+const std::string MODULE_QUERY_SCHEMES = "querySchemes";
+const std::string MODULE_APP_ENVIRONMENTS = "appEnvironments";
 }  // namespace
 
 bool Skill::Match(const OHOS::AAFwk::Want &want) const
@@ -108,12 +111,7 @@ bool Skill::Match(const OHOS::AAFwk::Want &want) const
         APP_LOGD("Entities does not match");
         return false;
     }
-    std::vector<std::string> vecTypes;
-    auto deviceType = OHOS::system::GetDeviceType();
-    APP_LOGD("DeviceType %{public}s", deviceType.c_str());
-    if (STR_PHONE == deviceType || STR_DEFAULT == deviceType) {
-        vecTypes = want.GetStringArrayParam(OHOS::AAFwk::Want::PARAM_ABILITY_URITYPES);
-    }
+    std::vector<std::string> vecTypes = want.GetStringArrayParam(OHOS::AAFwk::Want::PARAM_ABILITY_URITYPES);
     if (vecTypes.size() > 0) {
         for (std::string strType : vecTypes) {
             if (MatchUriAndType(want.GetUriString(), strType)) {
@@ -490,6 +488,9 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
         {MODULE_FILE_CONTEXT_MENU, info.fileContextMenu},
         {MODULE_IS_ENCRYPTED, info.isEncrypted},
+        {MODULE_QUERY_SCHEMES, info.querySchemes},
+        {MODULE_ROUTER_MAP, info.routerMap},
+        {MODULE_APP_ENVIRONMENTS, info.appEnvironments},
     };
 }
 
@@ -505,6 +506,7 @@ void to_json(nlohmann::json &jsonObject, const SkillUri &uri)
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_TYPE, uri.type},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_UTD, uri.utd},
         {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MAX_FILE_SUPPORTED, uri.maxFileSupported},
+        {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_LINK_FEATURE, uri.linkFeature},
     };
 }
 
@@ -1011,6 +1013,30 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_QUERY_SCHEMES,
+        info.querySchemes,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ROUTER_MAP,
+        info.routerMap,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<AppEnvironment>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_APP_ENVIRONMENTS,
+        info.appEnvironments,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerModuleInfo from database error, error code : %{public}d", parseResult);
     }
@@ -1099,6 +1125,14 @@ void from_json(const nlohmann::json &jsonObject, SkillUri &uri)
         ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MAX_FILE_SUPPORTED,
         uri.maxFileSupported,
         JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_LINK_FEATURE,
+        uri.linkFeature,
+        JsonType::STRING,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);

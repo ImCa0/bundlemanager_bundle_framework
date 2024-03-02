@@ -120,6 +120,9 @@ struct InnerModuleInfo {
     AOTCompileStatus aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
     std::string fileContextMenu;
     bool isEncrypted = false;
+    std::vector<std::string> querySchemes;
+    std::string routerMap;
+    std::vector<AppEnvironment> appEnvironments;
 };
 
 struct SkillUri {
@@ -132,6 +135,7 @@ struct SkillUri {
     std::string type;
     std::string utd;
     int32_t maxFileSupported = 0;
+    std::string linkFeature;
 };
 
 struct Skill {

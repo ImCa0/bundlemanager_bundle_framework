@@ -41,6 +41,7 @@ enum class GetAbilityInfoFlag {
     GET_ABILITY_INFO_WITH_METADATA = 0x00000004,
     GET_ABILITY_INFO_WITH_DISABLE = 0x00000008,
     GET_ABILITY_INFO_ONLY_SYSTEM_APP = 0x00000010,
+    GET_ABILITY_INFO_WITH_SKILL_URI = 0x00000020,
 };
 
 enum class AbilityType {
@@ -238,6 +239,8 @@ struct AbilityInfo : public Parcelable {
     // whether to display in the missions list
     bool excludeFromMissions = false;
     bool unclearableMission = false;
+    bool excludeFromDock = false;
+    std::string preferMultiWindowOrientation = "default";
     // whether to support recover UI interface
     bool recoverable = false;
     bool isolationProcess = false;

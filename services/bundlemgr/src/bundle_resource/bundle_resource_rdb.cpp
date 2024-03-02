@@ -19,6 +19,7 @@
 #include "bms_rdb_config.h"
 #include "bundle_resource_constants.h"
 #include "bundle_system_state.h"
+#include "bundle_util.h"
 #include "scope_guard.h"
 
 namespace OHOS {
@@ -53,13 +54,13 @@ bool BundleResourceRdb::AddResourceInfo(const ResourceInfo &resourceInfo)
         return false;
     }
     APP_LOGD("insert resource key:%{public}s", resourceInfo.GetKey().c_str());
+    int64_t timeStamp = BundleUtil::GetCurrentTimeMs();
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(BundleResourceConstants::NAME, resourceInfo.GetKey());
-    valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, resourceInfo.updateTime_);
+    valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, timeStamp);
     valuesBucket.PutString(BundleResourceConstants::LABEL, resourceInfo.label_);
     valuesBucket.PutString(BundleResourceConstants::ICON, resourceInfo.icon_);
     valuesBucket.PutString(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
-
     return rdbDataManager_->InsertData(valuesBucket);
 }
 
@@ -69,12 +70,32 @@ bool BundleResourceRdb::AddResourceInfos(const std::vector<ResourceInfo> &resour
         APP_LOGE("failed, resourceInfos is empty");
         return false;
     }
+    int64_t timeStamp = BundleUtil::GetCurrentTimeMs();
     bool ret = true;
+    std::vector<NativeRdb::ValuesBucket> valuesBuckets;
     for (const auto &info : resourceInfos) {
-        if (!AddResourceInfo(info)) {
-            APP_LOGE("failed, key:%{public}s", info.GetKey().c_str());
+        if (info.bundleName_.empty()) {
+            APP_LOGE("failed, bundleName is empty");
             ret = false;
+            continue;
         }
+        NativeRdb::ValuesBucket valuesBucket;
+        valuesBucket.PutString(BundleResourceConstants::NAME, info.GetKey());
+        valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, timeStamp);
+        valuesBucket.PutString(BundleResourceConstants::LABEL, info.label_);
+        valuesBucket.PutString(BundleResourceConstants::ICON, info.icon_);
+        valuesBucket.PutString(BundleResourceConstants::SYSTEM_STATE, BundleSystemState::GetInstance().ToString());
+        valuesBuckets.emplace_back(valuesBucket);
+    }
+    int64_t insertNum = 0;
+    bool insertRet = rdbDataManager_->BatchInsert(insertNum, valuesBuckets);
+    if (!insertRet) {
+        APP_LOGE("BatchInsert failed");
+        return false;
+    }
+    if (valuesBuckets.size() != static_cast<uint64_t>(insertNum)) {
+        APP_LOGE("BatchInsert size not expected");
+        return false;
     }
     return ret;
 }
@@ -128,6 +149,9 @@ bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
             APP_LOGE("GetString name failed, ret: %{public}d, systemState:%{public}s", ret, systemState.c_str());
             return false;
         }
+        if (name.find("/") != std::string::npos) {
+            continue;
+        }
         // icon is invalid, need add again
         std::string icon;
         ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, icon);
@@ -135,8 +159,19 @@ bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
             APP_LOGE("GetString icon failed, ret: %{public}d, systemState:%{public}s", ret, systemState.c_str());
             return false;
         }
-        if (icon.substr(0, IMAGE_PNG.size()) != IMAGE_PNG) {
+        if ((icon.substr(0, IMAGE_PNG.size()) != IMAGE_PNG) || icon.empty()) {
             APP_LOGW("keyName:%{public}s icon is invalid, need add again", name.c_str());
+            continue;
+        }
+        // label is invalid, need add again
+        std::string label;
+        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_LABEL, label);
+        if (ret != NativeRdb::E_OK) {
+            APP_LOGE("GetString label failed, ret: %{public}d, systemState:%{public}s", ret, systemState.c_str());
+            return false;
+        }
+        if ((label.find('$') == 0) || (label == name) || label.empty()) {
+            APP_LOGW("keyName:%{public}s label is invalid, need add again", name.c_str());
             continue;
         }
         keyNames.push_back(name);

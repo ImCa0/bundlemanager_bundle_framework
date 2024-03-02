@@ -88,7 +88,13 @@ ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, 
 }
 
 ErrCode InstalldClient::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats)
+    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
 {
     return 0;
 }
@@ -233,12 +239,6 @@ ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32
 }
 
 ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
-{
-    return ERR_OK;
-}
-
-ErrCode InstalldClient::GetObsoleteBundleTempPath(
-    const std::vector<std::string> &dirs, std::vector<std::string> &tempPath)
 {
     return ERR_OK;
 }

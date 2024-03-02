@@ -26,7 +26,6 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr int32_t WAIT_TIME = 3000;
-constexpr uint32_t SEND_MAX_SIZE = 1000;
 }
 
 InstalldProxy::InstalldProxy(const sptr<IRemoteObject> &object) : IRemoteProxy<IInstalld>(object)
@@ -198,15 +197,43 @@ ErrCode InstalldProxy::CleanBundleDataDirByName(const std::string &bundleName, c
 }
 
 ErrCode InstalldProxy::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats)
+    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
     INSTALLD_PARCEL_WRITE(data, Int32, userId);
+    INSTALLD_PARCEL_WRITE(data, Int32, uid);
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
     auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_BUNDLE_STATS, data, reply, option);
+    if (ret == ERR_OK) {
+        if (reply.ReadInt64Vector(&bundleStats)) {
+            return ERR_OK;
+        } else {
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ret;
+}
+
+ErrCode InstalldProxy::GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
+{
+    uint32_t bundleNamesSize = bundleNames.size();
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, Uint32, bundleNamesSize);
+    for (const auto &bundleName : bundleNames) {
+        INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
+    }
+    INSTALLD_PARCEL_WRITE(data, Int32, userId);
+    for (const auto &uid : uids) {
+        INSTALLD_PARCEL_WRITE(data, Int32, uid);
+    }
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_ALL_BUNDLE_STATS, data, reply, option);
     if (ret == ERR_OK) {
         if (reply.ReadInt64Vector(&bundleStats)) {
             return ERR_OK;
@@ -243,32 +270,6 @@ ErrCode InstalldProxy::GetBundleCachePath(const std::string &dir, std::vector<st
     auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_BUNDLE_CACHE_PATH, data, reply, option);
     if (ret == ERR_OK) {
         if (reply.ReadStringVector(&cachePath)) {
-            return ERR_OK;
-        } else {
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ret;
-}
-
-ErrCode InstalldProxy::GetObsoleteBundleTempPath(
-    const std::vector<std::string> &dirs, std::vector<std::string> &tempPaths)
-{
-    MessageParcel data;
-    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
-    if (dirs.size() > SEND_MAX_SIZE || dirs.empty()) {
-        APP_LOGE("Dirs size is invalid size.");
-        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
-    }
-    INSTALLD_PARCEL_WRITE(data, Uint32, dirs.size());
-    for (const auto &dir : dirs) {
-        INSTALLD_PARCEL_WRITE(data, String, dir);
-    }
-    MessageParcel reply;
-    MessageOption option;
-    auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_OBSOLETE_BUNDLE_TEMP_PATH, data, reply, option);
-    if (ret == ERR_OK) {
-        if (reply.ReadStringVector(&tempPaths)) {
             return ERR_OK;
         } else {
             return ERR_APPEXECFWK_PARCEL_ERROR;

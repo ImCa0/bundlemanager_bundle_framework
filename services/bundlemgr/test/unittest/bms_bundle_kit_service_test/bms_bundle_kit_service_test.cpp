@@ -170,6 +170,7 @@ const std::string SHORTCUT_DISABLE_MESSAGE = "shortcutDisableMessage";
 const std::string SHORTCUT_INTENTS_TARGET_BUNDLE = "targetBundle";
 const std::string SHORTCUT_INTENTS_TARGET_MODULE = "targetModule";
 const std::string SHORTCUT_INTENTS_TARGET_CLASS = "targetClass";
+const std::string SHORTCUT_INTENTS_SHORTCUT_URI = "shortcutUri";
 const std::string COMMON_EVENT_NAME = ".MainAbililty";
 const std::string COMMON_EVENT_PERMISSION = "permission";
 const std::string COMMON_EVENT_DATA = "data";
@@ -622,6 +623,7 @@ ShortcutInfo BmsBundleKitServiceTest::MockShortcutInfo(
     shortcutIntent.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
     shortcutIntent.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
     shortcutIntent.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
+    shortcutIntent.shortcutUri = SHORTCUT_INTENTS_SHORTCUT_URI;
     shortcutInfos.intents.push_back(shortcutIntent);
     return shortcutInfos;
 }
@@ -632,6 +634,7 @@ ShortcutIntent BmsBundleKitServiceTest::MockShortcutIntent() const
     shortcutIntent.targetBundle = SHORTCUT_INTENTS_TARGET_BUNDLE;
     shortcutIntent.targetModule = SHORTCUT_INTENTS_TARGET_MODULE;
     shortcutIntent.targetClass = SHORTCUT_INTENTS_TARGET_CLASS;
+    shortcutIntent.shortcutUri = SHORTCUT_INTENTS_SHORTCUT_URI;
     return shortcutIntent;
 }
 
@@ -1116,6 +1119,7 @@ void BmsBundleKitServiceTest::CheckShortcutInfoTest(std::vector<ShortcutInfo> &s
             EXPECT_EQ(shortcutIntent.targetBundle, SHORTCUT_INTENTS_TARGET_BUNDLE);
             EXPECT_EQ(shortcutIntent.targetModule, SHORTCUT_INTENTS_TARGET_MODULE);
             EXPECT_EQ(shortcutIntent.targetClass, SHORTCUT_INTENTS_TARGET_CLASS);
+            EXPECT_EQ(shortcutIntent.shortcutUri, SHORTCUT_INTENTS_SHORTCUT_URI);
         }
     }
 }
@@ -1155,6 +1159,7 @@ void BmsBundleKitServiceTest::CheckShortcutInfoDemo(std::vector<ShortcutInfo> &s
             EXPECT_EQ(shortcutIntent.targetBundle, SHORTCUT_INTENTS_TARGET_BUNDLE);
             EXPECT_EQ(shortcutIntent.targetModule, SHORTCUT_INTENTS_TARGET_MODULE);
             EXPECT_EQ(shortcutIntent.targetClass, SHORTCUT_INTENTS_TARGET_CLASS);
+            EXPECT_EQ(shortcutIntent.shortcutUri, SHORTCUT_INTENTS_SHORTCUT_URI);
         }
     }
 }
@@ -8001,6 +8006,7 @@ HWTEST_F(BmsBundleKitServiceTest, ShortcutInfoBranchCover_002, Function | SmallT
     EXPECT_EQ(result.targetBundle, SHORTCUT_INTENTS_TARGET_BUNDLE);
     EXPECT_EQ(result.targetModule, SHORTCUT_INTENTS_TARGET_MODULE);
     EXPECT_EQ(result.targetClass, SHORTCUT_INTENTS_TARGET_CLASS);
+    EXPECT_EQ(result.shortcutUri, SHORTCUT_INTENTS_SHORTCUT_URI);
 }
 
 /**
@@ -8686,27 +8692,6 @@ HWTEST_F(BmsBundleKitServiceTest, FormInfoBranchCover_0001, Function | SmallTest
     EXPECT_EQ(form.updateEnabled, extensionFormInfo.updateEnabled);
     EXPECT_EQ(form.type, extensionFormInfo.type);
     EXPECT_EQ(form.colorMode, extensionFormInfo.colorMode);
-}
-
-/**
- * @tc.number: VerifyPrivilegedPermission_0100
- * @tc.name: test VerifyPrivilegedPermission
- * @tc.desc: 1.system run normal
- */
-HWTEST_F(BmsBundleKitServiceTest, VerifyPrivilegedPermission_0100, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    bool testRet = hostImpl->VerifyPrivilegedPermission(BUNDLE_NAME_TEST);
-    EXPECT_TRUE(testRet);
-
-    AbilityInfo abilityInfo;
-    bool isEnabled = false;
-    int32_t userId = -2;
-    auto res = hostImpl->SetAbilityEnabled(abilityInfo, isEnabled, userId);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
 }
 
 /**
