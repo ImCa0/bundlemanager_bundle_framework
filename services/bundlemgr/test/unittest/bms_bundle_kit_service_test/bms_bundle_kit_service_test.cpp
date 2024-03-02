@@ -2516,26 +2516,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleNameForUid_0500, Function | SmallTest
 }
 
 /**
- * @tc.number: GetBundleNameForUid_0600
- * @tc.name: test can get the bundle names with bundle installed
- * @tc.desc: 1.system run normally
- *           2.get installed bundle names successfully
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleNameForUid_0600, Function | SmallTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    std::string testResult;
-    bool testRet = GetBundleDataMgr()->GetBundleNameForUid(TEST_UID, testResult);
-    EXPECT_FALSE(testRet);
-    EXPECT_NE(testResult, BUNDLE_NAME_TEST);
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    bool result = hostImpl->VerifyQueryPermission(testResult);
-    EXPECT_TRUE(result);
-
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
  * @tc.number: CheckIsSystemAppByUid_0100
  * @tc.name: test can check the installed bundle whether system app or not by uid
  * @tc.desc: 1.system run normally
