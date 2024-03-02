@@ -1387,7 +1387,6 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0041, Function | SmallTest
         EXPECT_EQ(ret, ERR_OK);
         ErrCode res = deleter->RemoveDeployingInfo("");
         EXPECT_EQ(res, ERR_OK);
-
     }
 }
 
