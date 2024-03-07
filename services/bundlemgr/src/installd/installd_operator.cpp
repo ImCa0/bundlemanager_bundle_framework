@@ -40,6 +40,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <cinttypes>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -887,7 +888,7 @@ int64_t InstalldOperator::GetDiskUsageFromQuota(const int32_t uid)
         APP_LOGE("Failed to get quotactl, errno: %{public}d", errno);
         return 0;
     }
-    APP_LOGD("get disk usage from quota, uid: %{public}d, usage: %{public}llu", uid, dq.dqb_curspace);
+    APP_LOGD("get disk usage from quota, uid: %{public}d, usage: %{public}" PRIu64, uid, dq.dqb_curspace);
     return dq.dqb_curspace;
 }
 
