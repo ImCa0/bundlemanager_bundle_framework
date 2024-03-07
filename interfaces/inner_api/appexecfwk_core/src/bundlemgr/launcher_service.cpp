@@ -394,6 +394,18 @@ ErrCode LauncherService::GetShortcutInfoV9(
     return ERR_OK;
 }
 
+ErrCode LauncherService::StartShortcut(
+    const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions)
+{
+    auto iBundleMgr = GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return ERR_APPEXECFWK_SERVICE_NOT_READY;
+    }
+
+    return iBundleMgr->StartShortcut(shortcutInfo, startOptions);
+}
+
 void LauncherService::OnDeath()
 {
     APP_LOGD("BundleManagerService dead.");

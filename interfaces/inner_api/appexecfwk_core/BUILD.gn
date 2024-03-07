@@ -31,6 +31,7 @@ config("appexecfwk_core_config") {
   include_dirs = [
     "include",
     "//base/notification/common_event_service/interfaces/inner_api",
+    "//foundation/ability/ability_runtime/interfaces/inner_api/ability_manager/include",
   ]
 }
 
@@ -79,6 +80,7 @@ ohos_shared_library("appexecfwk_core") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:start_optionsdjc",
     "c_utils:utils",
     "common_event_service:cesfwk_core",
     "common_event_service:cesfwk_innerkits",

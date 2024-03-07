@@ -674,6 +674,8 @@ private:
 
     ErrCode HandleDelExtNameOrMIMEToApp(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleStartShortcut(MessageParcel &data, MessageParcel &reply);
+
     ErrCode HandleQueryDataGroupInfos(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetPreferenceDirByGroupId(MessageParcel &data, MessageParcel &reply);

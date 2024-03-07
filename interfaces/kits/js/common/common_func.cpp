@@ -2040,5 +2040,155 @@ void CommonFunc::ConvertRecoverableApplicationInfos(napi_env env, napi_value val
         index++;
     }
 }
+
+bool CommonFunc::ParseShortcutWant(napi_env env, napi_value param, ShortcutIntent &shortcutIntent)
+{
+    napi_valuetype valueType;
+    NAPI_CALL_BASE(env, napi_typeof(env, param, &valueType), false);
+    if (valueType != napi_object) {
+        return false;
+    }
+
+    napi_value prop = nullptr;
+    // parse targetBundle
+    napi_get_named_property(env, param, "targetBundle", &prop);
+    std::string targetBundle;
+    if (!ParseString(env, prop, targetBundle)) {
+        return false;
+    }
+    shortcutIntent.targetBundle = targetBundle;
+
+    // parse targetModule
+    napi_get_named_property(env, param, "targetModule", &prop);
+    std::string targetModule;
+    if (!ParseString(env, prop, targetModule)) {
+        return false;
+    }
+    shortcutIntent.targetModule = targetModule;
+
+    // parse targetAbility
+    napi_get_named_property(env, param, "targetAbility", &prop);
+    std::string targetAbility;
+    if (!ParseString(env, prop, targetAbility)) {
+        return false;
+    }
+    shortcutIntent.targetClass = targetAbility;
+
+    // parse shortcutUri
+    napi_get_named_property(env, param, "shortcutUri", &prop);
+    std::string shortcutUri;
+    if (!ParseString(env, prop, shortcutUri)) {
+        return false;
+    }
+    shortcutIntent.shortcutUri = shortcutUri;
+    return true;
+}
+
+bool CommonFunc::ParseShortcutWantArray(
+    napi_env env, napi_value args, std::vector<ShortcutIntent> &shortcutIntents)
+{
+    APP_LOGD("begin to ParseShortcutWantArray");
+    bool isArray = false;
+    NAPI_CALL_BASE(env, napi_is_array(env, args, &isArray), false);
+    if (!isArray) {
+        return false;
+    }
+    uint32_t arrayLength = 0;
+    NAPI_CALL_BASE(env, napi_get_array_length(env, args, &arrayLength), false);
+    APP_LOGD("length=%{public}ud", arrayLength);
+    for (uint32_t j = 0; j < arrayLength; j++) {
+        ShortcutIntent shortcutIntent;
+        napi_value value = nullptr;
+        NAPI_CALL_BASE(env, napi_get_element(env, args, j, &value), false);
+        if (!ParseShortcutWant(env, value, shortcutIntent)) {
+            return false;
+        }
+        shortcutIntents.push_back(shortcutIntent);
+    }
+    return true;
+}
+
+bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo &shortcutInfo)
+{
+    napi_valuetype valueType;
+    NAPI_CALL_BASE(env, napi_typeof(env, param, &valueType), false);
+    if (valueType != napi_object) {
+        return false;
+    }
+
+    napi_value prop = nullptr;
+    // parse id
+    napi_get_named_property(env, param, "id", &prop);
+    std::string id;
+    if (!ParseString(env, prop, id)) {
+        return false;
+    }
+    shortcutInfo.id = id;
+
+    // parse bundleName
+    napi_get_named_property(env, param, "bundleName", &prop);
+    std::string bundleName;
+    if (!ParseString(env, prop, bundleName)) {
+        return false;
+    }
+    shortcutInfo.bundleName = bundleName;
+
+    // parse moduleName
+    napi_get_named_property(env, param, "moduleName", &prop);
+    std::string moduleName;
+    if (!ParseString(env, prop, moduleName)) {
+        return false;
+    }
+    shortcutInfo.moduleName = moduleName;
+
+    // parse hostAbility
+    napi_get_named_property(env, param, "hostAbility", &prop);
+    std::string hostAbility;
+    if (!ParseString(env, prop, hostAbility)) {
+        return false;
+    }
+    shortcutInfo.hostAbility = hostAbility;
+
+    // parse icon
+    napi_get_named_property(env, param, "icon", &prop);
+    std::string icon;
+    if (!ParseString(env, prop, icon)) {
+        return false;
+    }
+    shortcutInfo.icon = icon;
+
+    // parse iconId
+    napi_get_named_property(env, param, "iconId", &prop);
+    int32_t iconId;
+    if (!ParseInt(env, prop, iconId)) {
+        return false;
+    }
+    shortcutInfo.iconId = iconId;
+
+    // parse label
+    napi_get_named_property(env, param, "label", &prop);
+    std::string label;
+    if (!ParseString(env, prop, label)) {
+        return false;
+    }
+    shortcutInfo.label = label;
+
+    // parse labelId
+    napi_get_named_property(env, param, "labelId", &prop);
+    int32_t labelId;
+    if (!ParseInt(env, prop, labelId)) {
+        return false;
+    }
+    shortcutInfo.labelId = labelId;
+
+    // parse labelId
+    napi_get_named_property(env, param, "wants", &prop);
+    std::vector<ShortcutIntent> intents;
+    if (!ParseShortcutWantArray(env, prop, intents)) {
+        return false;
+    }
+    shortcutInfo.intents = intents;
+    return true;
+}
 } // AppExecFwk
 } // OHOS

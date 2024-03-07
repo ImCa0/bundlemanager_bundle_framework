@@ -342,6 +342,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleCanOpenLink);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ODID),
         &BundleMgrHost::HandleGetOdid);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::START_SHORTCUT),
+        &BundleMgrHost::HandleStartShortcut);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -2827,6 +2829,29 @@ ErrCode BundleMgrHost::HandleDelExtNameOrMIMEToApp(MessageParcel &data, MessageP
     ErrCode ret = DelExtNameOrMIMEToApp(bundleName, moduleName, abilityName, extName, mimeType);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleDelExtNameOrMIMEToApp write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleStartShortcut(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::unique_ptr<ShortcutInfo> shortcutInfo(data.ReadParcelable<ShortcutInfo>());
+    if (shortcutInfo == nullptr) {
+        APP_LOGE("ReadParcelable<shortcutInfo> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    std::unique_ptr<AAFwk::StartOptions> startOptions(data.ReadParcelable<AAFwk::StartOptions>());
+    if (startOptions == nullptr) {
+        APP_LOGE("ReadParcelable<startOptions> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    ErrCode ret = StartShortcut(*shortcutInfo, *startOptions);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("HandleStartShortcut write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
