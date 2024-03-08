@@ -48,6 +48,7 @@
             "labelId": 16777216,
             "permissions":["ext","sql"],
             "isolationProcess": true,
+            "isEmbedded": true,
             "metadata":[
                 {
                     "name":"a01",

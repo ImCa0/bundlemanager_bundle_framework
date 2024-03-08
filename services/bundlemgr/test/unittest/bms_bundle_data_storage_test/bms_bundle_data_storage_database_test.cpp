@@ -834,7 +834,8 @@ protected:
                     "writePermission": "",
                     "supportExtNames": [],
                     "supportMimeTypes": [],
-                    "isolationProcess": false
+                    "isolationProcess": false,
+                    "isEmbedded": false
                 },
                 "com.ohos.launcher.com.ohos.launcher.recents.com.ohos.launcher.recents.MainAbility": {
                     "applicationName": "com.ohos.launcher",

@@ -173,6 +173,7 @@ struct Ability {
     bool excludeFromDock = false;
     std::string preferMultiWindowOrientation = "default";
     bool isolationProcess = false;
+    bool isEmbedded = false;
 };
 
 struct Extension {
@@ -600,6 +601,14 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         jsonObjectEnd,
         ABILITY_ISOLATION_PROCESS,
         ability.isolationProcess,
+        JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_IS_EMBEDED,
+        ability.isEmbedded,
         JsonType::BOOLEAN,
         false,
         g_parseResult,
@@ -1987,6 +1996,7 @@ bool ToAbilityInfo(
     abilityInfo.visible = ability.visible;
     abilityInfo.continuable = ability.continuable;
     abilityInfo.isolationProcess = ability.isolationProcess;
+    abilityInfo.isEmbedded = ability.isEmbedded;
     abilityInfo.backgroundModes = GetBackgroundModes(ability.backgroundModes);
     GetMetadata(abilityInfo.metadata, ability.metadata);
     abilityInfo.package = moduleJson.module.name;
