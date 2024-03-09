@@ -76,6 +76,7 @@ public:
     void NotifySetDiposedRule(const std::string &appId, int32_t userId, const std::string &data);
     void NotifyDeleteDiposedRule(const std::string &appId, int32_t userId);
     void NotifyBundleResourcesChanged(int32_t userId);
+    void NotifyDynamicIconEvent(const std::string &bundleName, bool isEnableDynamicIcon);
 
 private:
     std::string GetCommonEventData(const NotifyType &type);
