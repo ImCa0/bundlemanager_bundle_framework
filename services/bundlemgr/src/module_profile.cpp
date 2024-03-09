@@ -2409,6 +2409,30 @@ OverlayMsg ModuleProfile::ObtainOverlayType(const nlohmann::json &jsonObject) co
 #endif
 }
 
+bool ModuleProfile::ParseIconId(const std::ostringstream &source, int32_t &iconId) const
+{
+    nlohmann::json jsonObject = nlohmann::json::parse(source.str(), nullptr, false);
+    if (jsonObject.is_discarded()) {
+        APP_LOGE("bad profile");
+        return false;
+    }
+
+    Profile::ModuleJson moduleJson;
+    {
+        std::lock_guard<std::mutex> lock(Profile::g_mutex);
+        Profile::g_parseResult = ERR_OK;
+        moduleJson = jsonObject.get<Profile::ModuleJson>();
+        if (Profile::g_parseResult != ERR_OK) {
+            APP_LOGE("g_parseResult is %{public}d", Profile::g_parseResult);
+            Profile::g_parseResult = ERR_OK;
+            return false;
+        }
+    }
+
+    iconId = moduleJson.app.iconId;
+    return true;
+}
+
 ErrCode ModuleProfile::TransformTo(
     const std::ostringstream &source,
     const BundleExtractor &bundleExtractor,

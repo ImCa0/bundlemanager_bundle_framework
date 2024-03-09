@@ -43,6 +43,8 @@ public:
         const BundleExtractor &bundleExtractor,
         InnerBundleInfo &innerBundleInfo) const;
 
+    bool ParseIconId(const std::ostringstream &source, int32_t &iconId) const;
+
 private:
     OverlayMsg ObtainOverlayType(const nlohmann::json &jsonObject) const;
 };

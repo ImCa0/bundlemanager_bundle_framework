@@ -38,15 +38,19 @@ private:
         const std::string &dynamicIconKey, const std::string &filePath);
     bool CheckFileParam(const std::string &filePath);
 
-    bool ProcessBundleResource(const InnerBundleInfo &info);
-    bool SaveDynamicIcon(const InnerBundleInfo &info, const InnerBundleInfo &newInfo);
-    bool ParseDynamicIconFile(const std::string &filePath, InnerBundleInfo &info);
+    bool ProcessBundleResource(
+        const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo);
+    bool SaveDynamicIcon(const std::string &bundleName,
+        const DynamicIconInfo &oldDynamicIconInfo, DynamicIconInfo &dynamicIconInfo);
+    bool ParseDynamicIconFile(const std::string &filePath, DynamicIconInfo &dynamicIconInfo);
     bool GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
     void Rollback(const std::string &path);
     bool CopyToTempDir(const std::string &bundleName, const std::string &dynamicIconKey,
         const std::string &filePath, std::string &destinationFile);
     ErrCode MkdirIfNotExist(const std::string &dir);
     void SendBroadcast(const std::string &bundleName, bool isEnableDynamicIcon);
+    bool UpateDynamicIconInfo(
+        const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo);
 
     std::atomic<uint32_t> id_ = 0;
 };

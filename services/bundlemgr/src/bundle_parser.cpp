@@ -145,6 +145,29 @@ ErrCode BundleParser::Parse(
     return ERR_OK;
 }
 
+bool BundleParser::ParseIconId(const std::string &pathName, int32_t &iconId) const
+{
+    BundleExtractor bundleExtractor(pathName);
+    if (!bundleExtractor.Init()) {
+        APP_LOGE("bundle extractor init failed");
+        return false;
+    }
+
+    if (!bundleExtractor.IsNewVersion()) {
+        APP_LOGE("%{public}s is old version", pathName.c_str());
+        return false;
+    }
+
+    std::ostringstream outStream;
+    if (!bundleExtractor.ExtractProfile(outStream)) {
+        APP_LOGE("extract profile file failed");
+        return false;
+    }
+
+    ModuleProfile moduleProfile;
+    return moduleProfile.ParseIconId(outStream, iconId);
+}
+
 ErrCode BundleParser::ParsePackInfo(const std::string &pathName, BundlePackInfo &bundlePackInfo) const
 {
     APP_LOGI("parse from %{private}s", pathName.c_str());

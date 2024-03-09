@@ -306,7 +306,7 @@ constexpr const char* PGO_FILE_PATH = "pgo_files";
 constexpr const char* ABC_FILE_SUFFIX = ".abc";
 constexpr const char* ABC_FILE_PATH = "abc_files";
 
-//abc file
+//dynamic_icon
 constexpr const char* DYNAMIC_ICON_FILE_SUFFIX = ".hsp";
 constexpr const char* DYNAMIC_ICON_FILE_PATH = "dynamic_icon";
 

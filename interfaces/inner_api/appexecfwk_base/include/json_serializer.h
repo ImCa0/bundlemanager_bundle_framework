@@ -113,6 +113,8 @@ void to_json(nlohmann::json &jsonObject, const BundlePackInfo &bundlePackInfo);
 void from_json(const nlohmann::json &jsonObject, BundlePackInfo &bundlePackInfo);
 void to_json(nlohmann::json &jsonObject, const Resource &resource);
 void from_json(const nlohmann::json &jsonObject, Resource &resource);
+void to_json(nlohmann::json &jsonObject, const DynamicIconInfo &dynamicIconInfo);
+void from_json(const nlohmann::json &jsonObject, DynamicIconInfo &dynamicIconInfo);
 void to_json(nlohmann::json &jsonObject, const SummaryAbilityInfo &summaryAbilityInfo);
 void from_json(const nlohmann::json &jsonObject, SummaryAbilityInfo &summaryAbilityInfo);
 void to_json(nlohmann::json &jsonObject, const RpcIdResult &rpcIdResult);

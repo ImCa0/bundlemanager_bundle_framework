@@ -111,6 +111,16 @@ struct Resource : public Parcelable {
     static Resource *Unmarshalling(Parcel &parcel);
 };
 
+struct DynamicIconInfo : public Parcelable {
+    std::string dynamicIconKey;
+    std::string filePath;
+    int32_t iconId = 0;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static DynamicIconInfo *Unmarshalling(Parcel &parcel);
+};
+
 struct ApplicationInfo;
 
 struct CompatibleApplicationInfo : public Parcelable {
@@ -167,6 +177,7 @@ struct ApplicationInfo : public Parcelable {
     int32_t descriptionId = 0;
     Resource descriptionResource;
 
+    DynamicIconInfo dynamicIconInfo;
     bool keepAlive = false;
     bool removable = true;
     bool singleton = false;

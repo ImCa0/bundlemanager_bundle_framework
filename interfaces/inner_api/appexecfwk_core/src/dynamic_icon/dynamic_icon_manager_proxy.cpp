@@ -170,13 +170,13 @@ ErrCode DynamicIconManagerProxy::CreateFd(const std::string &fileName, int32_t &
     fd = reply.ReadFileDescriptor();
     if (fd < 0) {
         APP_LOGE("invalid fd.");
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_CREATE_FD_FAILED;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_CREATE_FD_FAILED;
     }
     path = reply.ReadString();
     if (path.empty()) {
         APP_LOGE("invalid path.");
         close(fd);
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_INVALID_TARGET_DIR;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_INVALID_TARGET_DIR;
     }
     APP_LOGD("create fd success.");
     return ERR_OK;
@@ -198,14 +198,14 @@ ErrCode DynamicIconManagerProxy::CopyFiles(
     size_t pos = sourcePath.find_last_of(SEPARATOR);
     if (pos == std::string::npos) {
         APP_LOGE("invalid sourcePath.");
-        return ERR_BUNDLE_MANAGER_VERIFY_INVALID_PATH;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_INVALID_PATH;
     }
     std::string fileName = sourcePath.substr(pos + 1);
     APP_LOGD("sourcePath : %{private}s, fileName : %{private}s", sourcePath.c_str(), fileName.c_str());
     int32_t sourceFd = open(sourcePath.c_str(), O_RDONLY);
     if (sourceFd < 0) {
         APP_LOGE("open file failed, errno:%{public}d", errno);
-        return ERR_BUNDLE_MANAGER_VERIFY_OPEN_SOURCE_FILE_FAILED;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_OPEN_SOURCE_FILE_FAILED;
     }
     int32_t destFd = -1;
     std::string destPath;
@@ -222,7 +222,7 @@ ErrCode DynamicIconManagerProxy::CopyFiles(
             APP_LOGE("write file to the temp dir failed, errno %{public}d", errno);
             close(sourceFd);
             close(destFd);
-            return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_WRITE_FILE_FAILED;
+            return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_WRITE_FILE_FAILED;
         }
     }
     destFile = destPath;

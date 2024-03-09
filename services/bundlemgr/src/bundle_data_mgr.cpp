@@ -4844,6 +4844,32 @@ bool BundleDataMgr::FetchInnerBundleInfo(
     return true;
 }
 
+bool BundleDataMgr::UpateDynamicIconInfo(
+    const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo)
+{
+    if (bundleName.empty()) {
+        APP_LOGW("bundleName is empty");
+        return false;
+    }
+
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGW("can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+
+    auto info = infoItem->second;
+    info.SetDynamicIconInfo(dynamicIconInfo);
+    if (!dataStorage_->SaveStorageBundleInfo(info)) {
+        APP_LOGW("SaveStorageBundleInfo failed %{public}s", bundleName.c_str());
+        return false;
+    }
+
+    bundleInfos_.at(bundleName) = info;
+    return true;
+}
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
     AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const

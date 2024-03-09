@@ -23,6 +23,8 @@
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_resource_manager.h"
+#include "bundle_resource_parser.h"
 #include "bundle_util.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
@@ -56,6 +58,21 @@ bool IsValidKey(const std::string &key)
     }
     return true;
 }
+
+void ConvertToResourceInfo(
+    const std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos,
+    const std::string &icon, std::vector<ResourceInfo> &resourceInfos)
+{
+    for (const auto &launcherAbilityResourceInfo : launcherAbilityResourceInfos) {
+        ResourceInfo resourceInfo;
+        resourceInfo.bundleName_ = launcherAbilityResourceInfo.bundleName;
+        resourceInfo.abilityName_ = launcherAbilityResourceInfo.abilityName;
+        resourceInfo.moduleName_ = launcherAbilityResourceInfo.moduleName;
+        resourceInfo.label_ = launcherAbilityResourceInfo.label;
+        resourceInfo.icon_ = icon;
+        resourceInfos.emplace_back(resourceInfo);
+    }
+}
 }
 DynamicIconManagerHostImpl::DynamicIconManagerHostImpl()
 {
@@ -84,7 +101,7 @@ ErrCode DynamicIconManagerHostImpl::BeforeEnableDynamicIcon(const std::string &b
         APP_LOGE("param is empty.");
         return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARAM_ERROR;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_ACCESS_DYNAMIC_ICON})) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_ACCESS_DYNAMIC_ICON)) {
         APP_LOGE("verify permission failed");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
@@ -125,29 +142,32 @@ ErrCode DynamicIconManagerHostImpl::InnerEnableDynamicIcon(const std::string &bu
         return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_BUNDLE_NOT_EXIST;
     }
 
+    DynamicIconInfo oldDynamicIconInfo = info.GetDynamicIconInfo();
+    if (!oldDynamicIconInfo.dynamicIconKey.empty()) {
+        APP_LOGI("Has old dynamicIconKey %{public}s.", bundleName.c_str());
+    }
+
     // Copy files before parsing to prevent changes after parsing
-    std::string tempFile;
-    ErrCode ret = CopyToTempDir(bundleName, dynamicIconKey, filePath, tempFile);
+    DynamicIconInfo newDynamicIconInfo;
+    newDynamicIconInfo.dynamicIconKey = dynamicIconKey;
+    ErrCode ret = CopyToTempDir(
+        bundleName, dynamicIconKey, filePath, newDynamicIconInfo.filePath);
     CHECK_RESULT(ret, "CopyToTempDir failed %{public}d");
 
-    InnerBundleInfo newInfo;
-    if (!ParseDynamicIconFile(tempFile, newInfo)) {
-        APP_LOGE("parse dynamic icon failed, error: %{public}s", tempFile.c_str());
-        Rollback(tempFile);
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARSE_FAILED;
+    if (!ParseDynamicIconFile(newDynamicIconInfo.filePath, newDynamicIconInfo)) {
+        APP_LOGE("parse dynamic icon failed, error: %{public}s",
+            newDynamicIconInfo.filePath.c_str());
+        Rollback(newDynamicIconInfo.filePath);
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_PARSE_FAILED;
     }
 
-    if (SaveDynamicIcon(info, newInfo)) {
-        APP_LOGE("save dynamic icon failed");
-        Rollback(tempFile);
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_SAVE_FAILED;
-    }
-
-    if (!ProcessBundleResource(info)) {
+    if (!ProcessBundleResource(bundleName, newDynamicIconInfo)) {
         APP_LOGE("Process resource failed");
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARSE_FAILED;
+        Rollback(newDynamicIconInfo.filePath);
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_PARSE_FAILED;
     }
 
+    SaveDynamicIcon(bundleName, oldDynamicIconInfo, newDynamicIconInfo);
     SendBroadcast(bundleName, true);
     return ERR_OK;
 }
@@ -159,27 +179,85 @@ void DynamicIconManagerHostImpl::SendBroadcast(
     commonEventMgr->NotifyDynamicIconEvent(bundleName, isEnableDynamicIcon);
 }
 
-bool DynamicIconManagerHostImpl::ProcessBundleResource(const InnerBundleInfo &info)
+bool DynamicIconManagerHostImpl::ProcessBundleResource(
+    const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo)
 {
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    if (manager == nullptr) {
+        APP_LOGE("manager is nullptr, bundleName: %{public}s", bundleName.c_str());
+        return false;
+    }
+
+    std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos;
+    if (!manager->GetLauncherAbilityResourceInfo(bundleName,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), launcherAbilityResourceInfos)) {
+        APP_LOGW("GetLauncherAbilityResourceInfo failed, bundleName:%{public}s", bundleName.c_str());
+    }
+
+    BundleResourceParser bundleResourceParser;
+    std::string icon;
+    if (!bundleResourceParser.ParseIconResourceByPath(
+        dynamicIconInfo.filePath, dynamicIconInfo.iconId, icon)) {
+        APP_LOGW("ParseIconResourceByPath failed, bundleName:%{public}s", bundleName.c_str());
+        return false;
+    }
+    if (icon.empty()) {
+        APP_LOGE("icon is empty, bundleName:%{public}s", bundleName.c_str());
+        return false;
+    }
+
+    std::vector<ResourceInfo> resourceInfos;
+    ConvertToResourceInfo(launcherAbilityResourceInfos, icon, resourceInfos);
+    if (resourceInfos.empty()) {
+        APP_LOGI("%{public}s does not have default icon, build new resourceInfo", bundleName.c_str());
+        ResourceInfo resourceInfo;
+        resourceInfo.bundleName_ = bundleName;
+        resourceInfo.icon_ = icon;
+        resourceInfos.emplace_back(resourceInfo);
+    }
+    if (!manager->SaveResourceInfos(resourceInfos)) {
+        APP_LOGE("SaveResourceInfosfailed, bundleName:%{public}s", bundleName.c_str());
+        return false;
+    }
     return true;
 }
 
-bool DynamicIconManagerHostImpl::SaveDynamicIcon(
-    const InnerBundleInfo &info, const InnerBundleInfo &newInfo)
+bool DynamicIconManagerHostImpl::SaveDynamicIcon(const std::string &bundleName,
+    const DynamicIconInfo &oldDynamicIconInfo, DynamicIconInfo &dynamicIconInfo)
 {
+    std::string destinationFile;
+    destinationFile.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
+        .append(bundleName).append(Constants::PATH_SEPARATOR)
+        .append(Constants::DYNAMIC_ICON_FILE_PATH).append(Constants::PATH_SEPARATOR)
+        .append(dynamicIconInfo.dynamicIconKey).append(Constants::DYNAMIC_ICON_FILE_SUFFIX);
+    ErrCode ret = InstalldClient::GetInstance()->MoveFile(dynamicIconInfo.filePath, destinationFile);
+    if (ret != ERR_OK) {
+        APP_LOGW("MoveFile file %{public}s failed %{public}d", destinationFile.c_str(), ret);
+        return false;
+    }
+
+    dynamicIconInfo.filePath = destinationFile;
+    UpateDynamicIconInfo(bundleName, dynamicIconInfo);
+    if (oldDynamicIconInfo.dynamicIconKey != dynamicIconInfo.dynamicIconKey) {
+        ErrCode result = InstalldClient::GetInstance()->RemoveDir(oldDynamicIconInfo.filePath);
+        if (result != ERR_OK) {
+            APP_LOGE("Remove failed %{public}s.", oldDynamicIconInfo.filePath.c_str());
+        }
+    }
     return true;
 }
 
 bool DynamicIconManagerHostImpl::ParseDynamicIconFile(
-    const std::string &filePath, InnerBundleInfo &info)
+    const std::string &filePath, DynamicIconInfo &dynamicIconInfo)
 {
     BundleParser bundleParser;
-    ErrCode result = bundleParser.Parse(filePath, info);
+    ErrCode result = bundleParser.ParseIconId(filePath, dynamicIconInfo.iconId);
     if (result != ERR_OK) {
         APP_LOGE("parse bundle info %{public}s failed, error: %{public}d",
             filePath.c_str(), result);
         return result;
     }
+
     return ERR_OK;
 }
 
@@ -244,16 +322,52 @@ ErrCode DynamicIconManagerHostImpl::MkdirIfNotExist(const std::string &dir)
     return result;
 }
 
+bool DynamicIconManagerHostImpl::UpateDynamicIconInfo(
+    const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return false;
+    }
+    return dataMgr->UpateDynamicIconInfo(bundleName, dynamicIconInfo);
+}
+
 ErrCode DynamicIconManagerHostImpl::DisableDynamicIcon(const std::string &bundleName)
 {
     if (bundleName.empty()) {
         APP_LOGE("fail to DisableDynamicIcon due to param is empty.");
         return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARAM_ERROR;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_ACCESS_DYNAMIC_ICON})) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_ACCESS_DYNAMIC_ICON)) {
         APP_LOGE("verify permission failed");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
+    InnerBundleInfo info;
+    if (!GetInnerBundleInfo(bundleName, info)) {
+        APP_LOGE("GetInnerBundleInfo failed %{public}s.", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_BUNDLE_NOT_EXIST;
+    }
+
+    DynamicIconInfo dynamicIconInfo = info.GetDynamicIconInfo();
+    if (dynamicIconInfo.dynamicIconKey.empty()) {
+        APP_LOGE("dynamicIconKey is not exist %{public}s.", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_NOT_EXIST;
+    }
+
+    ErrCode result = InstalldClient::GetInstance()->RemoveDir(dynamicIconInfo.filePath);
+    if (result != ERR_OK) {
+       APP_LOGW("Remove failed %{public}s.", dynamicIconInfo.filePath.c_str());
+    }
+
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    if (manager != nullptr) {
+        manager->DeleteResourceInfo(bundleName);
+    }
+
+    DynamicIconInfo emptyDynamicIcon;
+    UpateDynamicIconInfo(bundleName, emptyDynamicIcon);
+    SendBroadcast(bundleName, false);
     return ERR_OK;
 }
 
@@ -264,10 +378,24 @@ ErrCode DynamicIconManagerHostImpl::GetDynamicIcon(
         APP_LOGE("fail to GetDynamicIcon due to param is empty.");
         return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARAM_ERROR;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_ACCESS_DYNAMIC_ICON})) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_ACCESS_DYNAMIC_ICON)) {
         APP_LOGE("verify permission failed");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
+
+    InnerBundleInfo info;
+    if (!GetInnerBundleInfo(bundleName, info)) {
+        APP_LOGE("GetInnerBundleInfo failed %{public}s.", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_BUNDLE_NOT_EXIST;
+    }
+
+    DynamicIconInfo dynamicIconInfo = info.GetDynamicIconInfo();
+    if (dynamicIconInfo.dynamicIconKey.empty()) {
+        APP_LOGE("dynamicIconKey is not exist %{public}s.", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_NOT_EXIST;
+    }
+
+    dynamicIconKey = dynamicIconInfo.dynamicIconKey;
     return ERR_OK;
 }
 
@@ -277,7 +405,7 @@ ErrCode DynamicIconManagerHostImpl::CreateFd(const std::string &fileName, int32_
         APP_LOGE("fail to CreateFd due to param is empty.");
         return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARAM_ERROR;
     }
-    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_ACCESS_DYNAMIC_ICON})) {
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_ACCESS_DYNAMIC_ICON)) {
         APP_LOGE("verify permission failed");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
@@ -292,13 +420,13 @@ ErrCode DynamicIconManagerHostImpl::CreateFd(const std::string &fileName, int32_
     std::string tmpDir = BundleUtil::CreateInstallTempDir(++id_, DirType::DYNAMIC_ICON_FILE_DIR);
     if (tmpDir.empty()) {
         APP_LOGE("create tmp dir failed.");
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_CREATE_TARGET_DIR_FAILED;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_CREATE_TARGET_DIR_FAILED;
     }
     path = tmpDir + fileName;
     if ((fd = BundleUtil::CreateFileDescriptor(path, 0)) < 0) {
         APP_LOGE("create file descriptor failed.");
         BundleUtil::DeleteDir(tmpDir);
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_CREATE_FD_FAILED;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_CREATE_FD_FAILED;
     }
     return ERR_OK;
 }

@@ -78,6 +78,7 @@ public:
 
     bool GetAllLauncherAbilityResourceInfo(const uint32_t flags,
         std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos);
+    bool SaveResourceInfos(std::vector<ResourceInfo> &resourceInfos);
 
 private:
     bool AddResourceInfo(ResourceInfo &resourceInfo);
