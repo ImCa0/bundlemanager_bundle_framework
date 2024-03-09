@@ -85,8 +85,7 @@ enum class ExtensionAbilityType {
     SYSPICKER_PHOTOPICKER = 404,
     SYS_COMMON_UI = 500,
     AUTO_FILL_PASSWORD = 501,
-    VPN = 502,
-    SYSPICKER_CAMERA = 503
+    VPN = 502
 };
 
 enum class CompileMode {
