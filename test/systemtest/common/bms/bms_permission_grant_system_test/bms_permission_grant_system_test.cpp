@@ -35,6 +35,7 @@ const std::string BUNDLE_PATH_2 = "/data/test/bms_bundle/permissionGrantBundle2.
 const std::string BUNDLE_PATH_3 = "/data/test/bms_bundle/permissionGrantBundle3.hap";
 const std::string BUNDLE_PATH_4 = "/data/test/bms_bundle/permissionGrantBundle4.hap";
 const std::string BUNDLE_PATH_5 = "/data/test/bms_bundle/permissionGrantBundle5.hap";
+const std::string BUNDLE_PATH_6 = "/data/test/bms_bundle/permissionGrantBundle6.hap";
 const std::string BUNDLE_NAME = "com.example.permissiongrant";
 const std::string MSG_SUCCESS = "[SUCCESS]";
 const std::string OPERATION_FAILURE = "Failure";
@@ -248,7 +249,12 @@ HWTEST_F(BmsPermissionGrantSystemTest, BmsPermissionGrant_0001, Function | Mediu
             bundleMgrProxy->GetBundleInfo(BUNDLE_NAME, BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION,
                 bundleInfo, USERID);
         EXPECT_TRUE(ret);
-        EXPECT_FALSE(bundleInfo.reqPermissions.empty());
+        EXPECT_EQ(bundleInfo.reqPermissions.size(), 2);
+        EXPECT_EQ(bundleInfo.reqPermissionStates.size(), 2);
+        if (bundleInfo.reqPermissionStates.size() == 2) {
+            EXPECT_EQ(bundleInfo.reqPermissionStates[0], 0); // grant
+            EXPECT_EQ(bundleInfo.reqPermissionStates[1], -1); // denied
+        }
     }
 
     std::string uninstallMsg;
@@ -317,6 +323,11 @@ HWTEST_F(BmsPermissionGrantSystemTest, BmsPermissionGrant_0003, Function | Mediu
                 bundleInfo, USERID);
         EXPECT_TRUE(ret);
         EXPECT_EQ(bundleInfo.reqPermissions.size(), 2);
+        EXPECT_EQ(bundleInfo.reqPermissionStates.size(), 2);
+        if (bundleInfo.reqPermissionStates.size() == 2) {
+            EXPECT_EQ(bundleInfo.reqPermissionStates[0], 0);
+            EXPECT_EQ(bundleInfo.reqPermissionStates[1], 0);
+        }
     }
 
     std::string uninstallMsg;
@@ -346,7 +357,12 @@ HWTEST_F(BmsPermissionGrantSystemTest, BmsPermissionGrant_0004, Function | Mediu
             bundleMgrProxy->GetBundleInfo(BUNDLE_NAME, BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION,
                 bundleInfo, USERID);
         EXPECT_TRUE(ret);
-        EXPECT_EQ(bundleInfo.reqPermissions.size(), 1);
+        EXPECT_EQ(bundleInfo.reqPermissions.size(), 2);
+        EXPECT_EQ(bundleInfo.reqPermissionStates.size(), 2);
+        if (bundleInfo.reqPermissionStates.size() == 2) {
+            EXPECT_EQ(bundleInfo.reqPermissionStates[0], 0); // grant
+            EXPECT_EQ(bundleInfo.reqPermissionStates[1], -1); // denied
+        }
     }
 
     InstallBundle(BUNDLE_PATH_4, installMsg);
@@ -358,7 +374,12 @@ HWTEST_F(BmsPermissionGrantSystemTest, BmsPermissionGrant_0004, Function | Mediu
             bundleMgrProxy->GetBundleInfo(BUNDLE_NAME, BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION,
                 bundleInfo, USERID);
         EXPECT_TRUE(ret);
-        EXPECT_EQ(bundleInfo.reqPermissions.size(), 1);
+        EXPECT_EQ(bundleInfo.reqPermissions.size(), 2);
+        EXPECT_EQ(bundleInfo.reqPermissionStates.size(), 2);
+        if (bundleInfo.reqPermissionStates.size() == 2) {
+            EXPECT_EQ(bundleInfo.reqPermissionStates[0], 0); // grant
+            EXPECT_EQ(bundleInfo.reqPermissionStates[1], -1); // denied
+        }
     }
 
     std::string uninstallMsg;
@@ -485,6 +506,20 @@ HWTEST_F(BmsPermissionGrantSystemTest, BmsPermissionGrant_0008, Function | Mediu
     UninstallBundle(BUNDLE_NAME, uninstallMsg);
     EXPECT_EQ(uninstallMsg, "Success");
     std::cout << "END BmsPermissionGrant_0008" << std::endl;
+}
+
+/**
+ * @tc.number: BmsPermissionGrant_0009
+ * @tc.name: test the installation of a normal hap with mdm permission
+ * @tc.desc: 1. install a normal hap with mdm permission
+ *           2. install failed.
+ */
+HWTEST_F(BmsPermissionGrantSystemTest, BmsPermissionGrant_0009, Function | MediumTest | Level1)
+{
+    std::cout << "START BmsPermissionGrant_0009" << std::endl;
+    std::string installMsg;
+    InstallBundle(BUNDLE_PATH_6, installMsg);
+    EXPECT_EQ(installMsg, "Failure") << "install fail!" << BUNDLE_PATH_4;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -31,6 +31,7 @@ ohos_systemtest("BmsPermissionGrantSystemTest") {
     "${bundle_framework_path}/test/sceneProject/systemtest/permissionBundle/permissionGrantBundle3:permissionGrantBundle3",
     "${bundle_framework_path}/test/sceneProject/systemtest/permissionBundle/permissionGrantBundle4:permissionGrantBundle4",
     "${bundle_framework_path}/test/sceneProject/systemtest/permissionBundle/permissionGrantBundle5:permissionGrantBundle5",
+    "${bundle_framework_path}/test/sceneProject/systemtest/permissionBundle/permissionGrantBundle6:permissionGrantBundle6",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
