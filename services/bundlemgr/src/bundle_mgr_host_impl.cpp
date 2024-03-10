@@ -1137,6 +1137,24 @@ ErrCode BundleMgrHostImpl::GetPermissionDef(const std::string &permissionName, P
     return BundlePermissionMgr::GetPermissionDef(permissionName, permissionDef);
 }
 
+ErrCode VerifyCleanPermission(const std::string &bundleName, int32_t userId)
+{
+    if (!BundlePermissionMgr::VerifyBundleToolInUserMode()) {
+        APP_LOGW("BM in user mode, permission denied");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_REMOVECACHEFILE) &&
+        !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
+        APP_LOGE("ohos.permission.REMOVE_CACHE_FILES permission denied");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
     int32_t userId)
@@ -1144,12 +1162,14 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
+    ErrCode ret = VerifyCleanPermission(bundleName, userId);
+    if (ret != ERR_OK) {
+        APP_LOGW("CleanBundleCacheFiles permission denied");
+        EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
+        return ret;
+    }
 
     APP_LOGD("start CleanBundleCacheFiles, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
-    if (!BundlePermissionMgr::IsSystemApp()) {
-        APP_LOGE("non-system app calling system api");
-        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
-    }
     if (userId < 0) {
         APP_LOGE("userId is invalid");
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
@@ -1160,13 +1180,6 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         APP_LOGE("the cleanCacheCallback is nullptr or bundleName empty");
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
-    }
-
-    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_REMOVECACHEFILE) &&
-        !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
-        APP_LOGE("ohos.permission.REMOVE_CACHE_FILES permission denied");
-        EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
-        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
 
     if (isBrokerServiceExisted_ && !IsBundleExist(bundleName)) {
@@ -1181,7 +1194,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    auto ret = dataMgr->GetApplicationInfoWithResponseId(bundleName,
+    ret = dataMgr->GetApplicationInfoWithResponseId(bundleName,
         static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), userId, applicationInfo);
     if (ret != ERR_OK) {
         APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
@@ -1254,6 +1267,10 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
 bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, const int userId)
 {
     APP_LOGD("start CleanBundleDataFiles, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    if (!BundlePermissionMgr::VerifyBundleToolInUserMode()) {
+        APP_LOGW("BM in user mode, permission denied");
+        return false;
+    }
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("ohos.permission.REMOVE_CACHE_FILES system api denied");
         EventReport::SendCleanCacheSysEvent(bundleName, userId, false, true);
@@ -1670,6 +1687,10 @@ ErrCode BundleMgrHostImpl::IsApplicationEnabled(const std::string &bundleName, b
 ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     APP_LOGD("SetApplicationEnabled begin");
+    if (!BundlePermissionMgr::VerifyBundleToolInUserMode()) {
+        APP_LOGW("BM in user mode, permission denied");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -1736,6 +1757,10 @@ ErrCode BundleMgrHostImpl::IsAbilityEnabled(const AbilityInfo &abilityInfo, bool
 ErrCode BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
     APP_LOGD("start SetAbilityEnabled");
+    if (!BundlePermissionMgr::VerifyBundleToolInUserMode()) {
+        APP_LOGW("BM in user mode, permission denied");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }

@@ -1051,5 +1051,17 @@ bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
     }
     return false;
 }
+
+bool BundlePermissionMgr::VerifyBundleToolInUserMode()
+{
+    AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
+    AccessToken::ATokenTypeEnum tokenType = AccessToken::AccessTokenKit::GetTokenTypeFlag(callerToken);
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (tokenType == AccessToken::ATokenTypeEnum::TOKEN_SHELL && callingUid == Constants::SHELL_UID) {
+        APP_LOGW("BM in user mode, permission denied");
+        return false;
+    }
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
