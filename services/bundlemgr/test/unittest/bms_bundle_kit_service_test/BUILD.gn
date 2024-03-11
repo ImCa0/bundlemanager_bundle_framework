@@ -57,6 +57,7 @@ ohos_unittest("BmsBundleDataMgrTest") {
   }
 
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_kit/test:test",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${core_path}:appexecfwk_core",
@@ -194,6 +195,7 @@ ohos_unittest("BmsBundleKitServiceTest") {
   }
 
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_kit/test:test",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${core_path}:appexecfwk_core",
@@ -333,6 +335,7 @@ ohos_unittest("BmsBundleGetWindowPropertiesTest") {
   }
 
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/sandboxTest:sandboxTest",
     "${core_path}:appexecfwk_core",

@@ -64,6 +64,7 @@ ohos_unittest("BmsBundleFreeInstallBaseTest") {
   }
 
   deps = [
+    "${base_path}:appexecfwk_base",
     "${core_path}:appexecfwk_core",
     "//third_party/googletest:gmock_main",
     "//third_party/googletest:gtest_main",

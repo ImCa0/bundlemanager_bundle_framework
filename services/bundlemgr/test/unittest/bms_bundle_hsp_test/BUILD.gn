@@ -55,6 +55,7 @@ ohos_unittest("BmsBundleHspTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_hsp/hsp_A:hsp_A",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_hsp/hsp_B:hsp_B",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_hsp/hsp_C:hsp_C",
@@ -188,6 +189,7 @@ ohos_unittest("BmsBundleSharedLibraryInstallTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_share_library/host2_hap:host2_hap",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_share_library/host_hap:host_hap",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_share_library/libA_normal_hap:libA_normal_hap",
@@ -323,6 +325,7 @@ ohos_unittest("BmsBundleSharedLibraryUninstallTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_share_library/host_hap:host_hap",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_share_library/libA_v10001:libA_v10001",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_share_library/libA_v10002:libA_v10002",

@@ -53,6 +53,7 @@ ohos_unittest("BmsSandboxAppTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/first_right:first_right",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/sandboxTest:sandboxTest",
@@ -190,6 +191,7 @@ ohos_unittest("BmsSandboxRdbTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/first_right:first_right",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/sandboxTest:sandboxTest",

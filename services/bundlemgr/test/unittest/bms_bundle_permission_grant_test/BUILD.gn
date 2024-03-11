@@ -59,6 +59,7 @@ ohos_unittest("BmsBundlePermissionDefListTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission1:bmsGrantPermission1",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission3:bmsGrantPermission3",
@@ -205,6 +206,7 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission1:bmsGrantPermission1",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission3:bmsGrantPermission3",
@@ -353,6 +355,7 @@ ohos_unittest("BmsBundlePermissionFalseTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission1:bmsGrantPermission1",
     "${core_path}:appexecfwk_core",
@@ -499,6 +502,7 @@ ohos_unittest("BmsBundlePermissionStartFullTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission1:bmsGrantPermission1",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission3:bmsGrantPermission3",
@@ -652,6 +656,7 @@ ohos_unittest("BmsBundlePermissionSyetemAppFalseTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission1:bmsGrantPermission1",
     "${core_path}:appexecfwk_core",
@@ -799,6 +804,7 @@ ohos_unittest("BmsBundlePermissionTokenTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/permission_bundle/bmsGrantPermission1:bmsGrantPermission1",
     "${core_path}:appexecfwk_core",
@@ -941,6 +947,7 @@ ohos_unittest("BmsBundlePermissionGetRequestTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${core_path}:appexecfwk_core",
   ]
