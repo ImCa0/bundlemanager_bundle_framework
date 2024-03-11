@@ -117,6 +117,8 @@ constexpr const char* ERROR_MSG_INSTALL_PERMISSION_CHECK_ERROR =
 constexpr const char* ERR_MSG_INVALID_LINK = "The specified link is invalid.";
 constexpr const char* ERR_MSG_SCHEME_NOT_IN_QUERYSCHEMES =
     "The scheme of the specified link is not in the querySchemes.";
+constexpr const char* ERR_MSG_INVALID_DEVELOPER_ID =
+    "The specified developerId is invalid.";
 
 static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_PERMISSION_DENIED_ERROR, ERR_MSG_PERMISSION_DENIED_ERROR },
@@ -178,6 +180,7 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_INSTALL_PERMISSION_CHECK_ERROR, ERROR_MSG_INSTALL_PERMISSION_CHECK_ERROR},
     { ERROR_INVALID_LINK, ERR_MSG_INVALID_LINK },
     { ERROR_SCHEME_NOT_IN_QUERYSCHEMES, ERR_MSG_SCHEME_NOT_IN_QUERYSCHEMES },
+    { ERROR_INVALID_DEVELOPERID, ERR_MSG_INVALID_DEVELOPER_ID },
 };
 } // namespace
 
