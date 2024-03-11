@@ -99,10 +99,14 @@ const std::string APPLICATION_APP_PROVISION_TYPE = "appProvisionType";
 const std::string APPLICATION_ICON_RESOURCE = "iconResource";
 const std::string APPLICATION_LABEL_RESOURCE = "labelResource";
 const std::string APPLICATION_DESCRIPTION_RESOURCE = "descriptionResource";
+const std::string APPLICATION_DYNAMIC_ICON_INFO = "dynamicIconInfo";
 const std::string APPLICATION_MULTI_PROJECTS = "multiProjects";
 const std::string APPLICATION_CROWDTEST_DEADLINE = "crowdtestDeadline";
 const std::string APPLICATION_APP_QUICK_FIX = "appQuickFix";
 const std::string RESOURCE_ID = "id";
+const std::string DYNAMIC_ICON_KEY = "dynamicIconKey";
+const std::string DYNAMIC_ICON_FILE_PATH = "filePath";
+const std::string DYNAMIC_ICON_ICON_ID = "iconId";
 const size_t APPLICATION_CAPACITY = 10240; // 10K
 const std::string APPLICATION_NEED_APP_DETAIL = "needAppDetail";
 const std::string APPLICATION_APP_DETAIL_ABILITY_LIBRARY_PATH = "appDetailAbilityLibraryPath";
@@ -213,6 +217,75 @@ Resource *Resource::Unmarshalling(Parcel &parcel)
     return resource;
 }
 
+bool DynamicIconInfo::ReadFromParcel(Parcel &parcel)
+{
+    dynamicIconKey = Str16ToStr8(parcel.ReadString16());
+    filePath = Str16ToStr8(parcel.ReadString16());
+    iconId = parcel.ReadInt32();
+    return true;
+}
+
+bool DynamicIconInfo::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dynamicIconKey));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(filePath));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, iconId);
+    return true;
+}
+
+DynamicIconInfo *DynamicIconInfo::Unmarshalling(Parcel &parcel)
+{
+    DynamicIconInfo *dynamicIconInfo = new (std::nothrow) DynamicIconInfo();
+    if (dynamicIconInfo && !dynamicIconInfo->ReadFromParcel(parcel)) {
+        APP_LOGE("read from parcel failed");
+        delete dynamicIconInfo;
+        dynamicIconInfo = nullptr;
+    }
+    return dynamicIconInfo;
+}
+
+void to_json(nlohmann::json &jsonObject, const DynamicIconInfo &dynamicIconInfo)
+{
+    jsonObject = nlohmann::json {
+        {DYNAMIC_ICON_KEY, dynamicIconInfo.dynamicIconKey},
+        {DYNAMIC_ICON_FILE_PATH, dynamicIconInfo.filePath},
+        {DYNAMIC_ICON_ICON_ID, dynamicIconInfo.iconId}
+    };
+}
+
+void from_json(const nlohmann::json &jsonObject, DynamicIconInfo &dynamicIconInfo)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        DYNAMIC_ICON_KEY,
+        dynamicIconInfo.dynamicIconKey,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        DYNAMIC_ICON_FILE_PATH,
+        dynamicIconInfo.filePath,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        DYNAMIC_ICON_ICON_ID,
+        dynamicIconInfo.iconId,
+        JsonType::NUMBER,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("read dynamicIconInfo from database error, error code : %{public}d", parseResult);
+    }
+}
+
 bool ApplicationInfo::ReadMetaDataFromParcel(Parcel &parcel)
 {
     int32_t metaDataSize = parcel.ReadInt32();
@@ -272,7 +345,12 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         return false;
     }
     descriptionResource = *descriptionResourcePtr;
-
+    std::unique_ptr<DynamicIconInfo> dynamicIconPtr(parcel.ReadParcelable<DynamicIconInfo>());
+    if (!dynamicIconPtr) {
+        APP_LOGE("description ReadParcelable<DynamicIconInfo> failed");
+        return false;
+    }
+    dynamicIconInfo = *dynamicIconPtr;
     keepAlive = parcel.ReadBool();
     removable = parcel.ReadBool();
     singleton = parcel.ReadBool();
@@ -460,6 +538,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(description));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, descriptionId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &descriptionResource);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &dynamicIconInfo);
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, keepAlive);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, removable);
@@ -746,6 +825,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_ICON_RESOURCE, applicationInfo.iconResource},
         {APPLICATION_LABEL_RESOURCE, applicationInfo.labelResource},
         {APPLICATION_DESCRIPTION_RESOURCE, applicationInfo.descriptionResource},
+        {APPLICATION_DYNAMIC_ICON_INFO, applicationInfo.dynamicIconInfo},
         {APPLICATION_MULTI_PROJECTS, applicationInfo.multiProjects},
         {APPLICATION_CROWDTEST_DEADLINE, applicationInfo.crowdtestDeadline},
         {APPLICATION_APP_QUICK_FIX, applicationInfo.appQuickFix},
@@ -1303,6 +1383,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         jsonObjectEnd,
         APPLICATION_DESCRIPTION_RESOURCE,
         applicationInfo.descriptionResource,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<DynamicIconInfo>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_DYNAMIC_ICON_INFO,
+        applicationInfo.dynamicIconInfo,
         JsonType::OBJECT,
         false,
         parseResult,

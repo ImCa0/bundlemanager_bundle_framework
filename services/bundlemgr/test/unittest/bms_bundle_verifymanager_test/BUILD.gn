@@ -59,7 +59,10 @@ ohos_unittest("BmsBundleVerifyManagerTest") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core"
+  ]
   deps += bundle_install_deps
 
   external_deps = [

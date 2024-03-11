@@ -294,6 +294,8 @@ public:
     BMS_DEFINE_PROPERTY_MEMBER_FILED(
         AllowAppRunWhenDeviceFirstLocked, baseApplicationInfo_, allowAppRunWhenDeviceFirstLocked, bool);
     BMS_DEFINE_PROPERTY_MEMBER_FILED(TsanEnabled, baseApplicationInfo_, tsanEnabled, bool);
+    BMS_DEFINE_PROPERTY_MEMBER_FILED(
+        DynamicIconInfo, baseApplicationInfo_, dynamicIconInfo, DynamicIconInfo);
 
     void SetInstallMark(const std::string &bundleName, const std::string &packageName,
         const InstallExceptionStatus &status)

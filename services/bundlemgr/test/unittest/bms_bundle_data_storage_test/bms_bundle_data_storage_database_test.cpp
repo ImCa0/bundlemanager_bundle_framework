@@ -128,6 +128,11 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
                     "id":0,
                     "moduleName":""
                 },
+                "dynamicIconInfo":{
+                    "dynamicIconKey":"",
+                    "filePath":"",
+                    "iconId":0
+                },
                 "deviceId":"",
                 "distributedNotificationEnabled":true,
                 "enabled":false,

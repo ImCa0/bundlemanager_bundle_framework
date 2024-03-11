@@ -28,6 +28,10 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const std::string SEPARATOR = "/";
+const int32_t DEFAULT_BUFFER_SIZE = 65536;
+}
 DynamicIconManagerProxy::DynamicIconManagerProxy(const sptr<IRemoteObject> &object)
     : IRemoteProxy<IDynamicIconManager>(object)
 {
@@ -166,21 +170,66 @@ ErrCode DynamicIconManagerProxy::CreateFd(const std::string &fileName, int32_t &
     fd = reply.ReadFileDescriptor();
     if (fd < 0) {
         APP_LOGE("invalid fd.");
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_CREATE_FD_FAILED;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_CREATE_FD_FAILED;
     }
     path = reply.ReadString();
     if (path.empty()) {
         APP_LOGE("invalid path.");
         close(fd);
-        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_INVALID_TARGET_DIR;
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_INVALID_TARGET_DIR;
     }
     APP_LOGD("create fd success.");
     return ERR_OK;
 }
 
 ErrCode DynamicIconManagerProxy::CopyFiles(
-    const std::string &sourceFile, std::string &destFiles)
+    const std::string &sourceFile, std::string &destFile)
 {
+    APP_LOGD("begin to copy files.");
+    if (sourceFile.empty()) {
+        APP_LOGE("sourceFiles empty.");
+        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARAM_ERROR;
+    }
+    std::string sourcePath ;
+    if (!BundleFileUtil::CheckFilePath(sourceFile, sourcePath )) {
+        APP_LOGE("CopyFiles CheckFilePath failed");
+        return ERR_BUNDLE_MANAGER_DYNAMIC_ICON_PARAM_ERROR;
+    }
+    size_t pos = sourcePath.find_last_of(SEPARATOR);
+    if (pos == std::string::npos) {
+        APP_LOGE("invalid sourcePath.");
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_INVALID_PATH;
+    }
+    std::string fileName = sourcePath.substr(pos + 1);
+    APP_LOGD("sourcePath : %{private}s, fileName : %{private}s", sourcePath.c_str(), fileName.c_str());
+    int32_t sourceFd = open(sourcePath.c_str(), O_RDONLY);
+    if (sourceFd < 0) {
+        APP_LOGE("open file failed, errno:%{public}d", errno);
+        return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_OPEN_SOURCE_FILE_FAILED;
+    }
+    int32_t destFd = -1;
+    std::string destPath;
+    auto ret = CreateFd(fileName, destFd, destPath);
+    if ((ret != ERR_OK) || (destFd < 0) || (destPath.empty())) {
+        APP_LOGE("create fd failed.");
+        close(sourceFd);
+        return ret;
+    }
+    char buffer[DEFAULT_BUFFER_SIZE] = {0};
+    int offset = -1;
+    while ((offset = read(sourceFd, buffer, sizeof(buffer))) > 0) {
+        if (write(destFd, buffer, offset) < 0) {
+            APP_LOGE("write file to the temp dir failed, errno %{public}d", errno);
+            close(sourceFd);
+            close(destFd);
+            return ERR_BUNDLE_MANAGER_ENABLE_DYNAMIC_ICON_WRITE_FILE_FAILED;
+        }
+    }
+    destFile = destPath;
+    close(sourceFd);
+    fsync(destFd);
+    close(destFd);
+    APP_LOGD("copy files success.");
     return ERR_OK;
 }
 

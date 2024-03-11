@@ -223,6 +223,13 @@ struct AppProvisionInfoCallbackInfo : public BaseCallbackInfo {
     AppProvisionInfo appProvisionInfo;
 };
 
+struct DynamicIconCallbackInfo : public BaseCallbackInfo {
+    explicit DynamicIconCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+    std::string bundleName;
+    std::string dynamicIconKey;
+    std::string filePath;
+};
+
 struct RecoverableApplicationCallbackInfo : public BaseCallbackInfo {
     explicit RecoverableApplicationCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
 

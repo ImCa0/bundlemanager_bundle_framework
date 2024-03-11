@@ -100,6 +100,8 @@ public:
      */
     ErrCode ParseRouterArray(
         const std::string &configFile, std::vector<RouterItem> &routerArray) const;
+
+    bool ParseIconId(const std::string &pathName, int32_t &iconId) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

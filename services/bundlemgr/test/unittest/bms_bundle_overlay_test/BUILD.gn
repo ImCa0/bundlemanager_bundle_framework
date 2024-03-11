@@ -56,7 +56,10 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core"
+  ]
   deps += bundle_install_deps
 
   external_deps = [
@@ -218,6 +221,7 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
   }
 
   deps = [
+    "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
   ]
@@ -334,7 +338,10 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core"
+  ]
 
   deps += bundle_install_deps
 
@@ -450,7 +457,10 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core"
+  ]
 
   deps += bundle_install_deps
 
@@ -566,7 +576,10 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core"
+  ]
 
   deps += bundle_install_deps
 

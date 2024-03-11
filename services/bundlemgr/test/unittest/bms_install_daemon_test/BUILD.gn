@@ -40,6 +40,7 @@ ohos_unittest("BmsInstallDaemonTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/install_daemon/right:right",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/rightTest:rightTest",
@@ -110,6 +111,7 @@ ohos_unittest("BmsInstallDaemonIpcTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/bundlemgr:bundle_parser",
@@ -178,6 +180,7 @@ ohos_unittest("BmsInstallDaemonHostImplTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/bundlemgr:bundle_parser",
@@ -240,6 +243,7 @@ ohos_unittest("BmsInstallDaemonOperatorTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/bundlemgr:bundle_parser",

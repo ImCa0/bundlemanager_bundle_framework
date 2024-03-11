@@ -17,6 +17,7 @@
 #define FOUNDATION_BUNDLEMANAGER_BUNDLE_FRAMEWORK_SERVICE_BUNDLEMGR_INCLUDE_DYNAMIC_ICON_MANAGER_HOST_IMPL_H
 
 #include "dynamic_icon_manager_host.h"
+#include "inner_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -30,6 +31,28 @@ public:
     ErrCode DisableDynamicIcon(const std::string &bundleName) override;
     ErrCode GetDynamicIcon(const std::string &bundleName, std::string &dynamicIconKey) override;
     ErrCode CreateFd(const std::string &fileName, int32_t &fd, std::string &path) override;
+private:
+    ErrCode BeforeEnableDynamicIcon(const std::string &bundleName,
+        const std::string &dynamicIconKey, const std::string &filePath);
+    ErrCode InnerEnableDynamicIcon(const std::string &bundleName,
+        const std::string &dynamicIconKey, const std::string &filePath);
+    bool CheckFileParam(const std::string &filePath);
+
+    bool ProcessBundleResource(
+        const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo);
+    bool SaveDynamicIcon(const std::string &bundleName,
+        const DynamicIconInfo &oldDynamicIconInfo, DynamicIconInfo &dynamicIconInfo);
+    bool ParseDynamicIconFile(const std::string &filePath, DynamicIconInfo &dynamicIconInfo);
+    bool GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
+    void Rollback(const std::string &path);
+    bool CopyToTempDir(const std::string &bundleName, const std::string &dynamicIconKey,
+        const std::string &filePath, std::string &destinationFile);
+    ErrCode MkdirIfNotExist(const std::string &dir);
+    void SendBroadcast(const std::string &bundleName, bool isEnableDynamicIcon);
+    bool UpateDynamicIconInfo(
+        const std::string &bundleName, const DynamicIconInfo &dynamicIconInfo);
+
+    std::atomic<uint32_t> id_ = 0;
 };
 } // AppExecFwk
 } // OHOS

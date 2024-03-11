@@ -51,6 +51,7 @@ ohos_unittest("BmsBundleInstallerTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/backupTest:backupTest",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/devicetype_error:devicetype_error",
@@ -211,6 +212,7 @@ ohos_unittest("BmsBundleOtaUpdateTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/otaUpdateTestAplDown:otaUpdateTestAplDown",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/otaUpdateTestAplUp:otaUpdateTestAplUp",
@@ -363,6 +365,7 @@ ohos_unittest("BmsMultipleBundleInstallerTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/eighth_right:eighth_right",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/eleventh_right:eleventh_right",
@@ -527,7 +530,10 @@ ohos_unittest("BmsBundleInstallIpcTest") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core",
+  ]
   deps += bundle_install_deps
 
   external_deps = [
@@ -654,7 +660,10 @@ ohos_unittest("BmsBundleInstallCheckerTest") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core",
+  ]
   deps += bundle_install_deps
 
   external_deps = [
@@ -783,7 +792,10 @@ ohos_unittest("BmsBundleInstallDeviceTypeTest") {
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core",
+  ]
   deps += bundle_install_deps
 
   external_deps = [
@@ -912,7 +924,10 @@ ohos_unittest("BmsSystemBundleInstallerTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${core_path}:appexecfwk_core",
+  ]
 
   deps += bundle_install_deps
 
@@ -1051,6 +1066,7 @@ ohos_unittest("BmsBundleInstallDriverTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/driver_test/driver_feature:driver_feature_hap",
     "${bundle_framework_path}/test/sceneProject/unittest/driver_test/driver_feature1:driver_feature1_hap",
     "${bundle_framework_path}/test/sceneProject/unittest/driver_test/driver_feature10:driver_feature10_hap",
@@ -1207,6 +1223,7 @@ ohos_unittest("BmsBundleAppServiceFwkInstallerTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${base_path}:appexecfwk_base",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_app_service/app_service_version1_library1:appService_v1_library1",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_app_service/app_service_version1_library2:appService_v1_library2",
     "${bundle_framework_path}/test/sceneProject/unittest/bundle_app_service/app_service_version2_library1:appService_v2_library1",

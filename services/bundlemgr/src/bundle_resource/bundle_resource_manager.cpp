@@ -152,6 +152,15 @@ bool BundleResourceManager::AddResourceInfos(std::vector<ResourceInfo> &resource
     return bundleResourceRdb_->AddResourceInfos(resourceInfos);
 }
 
+bool BundleResourceManager::SaveResourceInfos(std::vector<ResourceInfo> &resourceInfos)
+{
+    if (resourceInfos.empty()) {
+        APP_LOGE("resourceInfos is empty.");
+        return false;
+    }
+    return bundleResourceRdb_->AddResourceInfos(resourceInfos);
+}
+
 bool BundleResourceManager::AddResourceInfos(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap)
 {
     if (resourceInfosMap.empty()) {

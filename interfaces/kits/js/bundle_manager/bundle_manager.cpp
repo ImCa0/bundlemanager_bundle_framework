@@ -53,6 +53,8 @@ constexpr const char* STRING_TYPE = "napi_string";
 constexpr const char* GET_LAUNCH_WANT_FOR_BUNDLE = "GetLaunchWantForBundle";
 constexpr const char* VERIFY_ABC = "VerifyAbc";
 constexpr const char* DELETE_ABC = "DeleteAbc";
+constexpr const char* DYNAMIC_ICON_KEY = "dynamicIconKey";
+constexpr const char* FILE_PATH = "filePath";
 constexpr const char* ERR_MSG_BUNDLE_SERVICE_EXCEPTION = "Bundle manager service is excepted.";
 constexpr const char* ADDITIONAL_INFO = "additionalInfo";
 constexpr const char* LINK = "link";
@@ -1745,19 +1747,261 @@ napi_value VerifyAbc(napi_env env, napi_callback_info info)
     return promise;
 }
 
+ErrCode InnerEnableDynamicIcon(const std::string &bundleName,
+    const std::string &dynamicIconKey, const std::string &filePath)
+{
+    auto dynamicIconManager = CommonFunc::GetDynamicIconManager();
+    if (dynamicIconManager == nullptr) {
+        APP_LOGE("dynamicIconManager is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+
+    std::string destFile;
+    ErrCode ret = dynamicIconManager->CopyFiles(filePath, destFile);
+    if (ret != ERR_OK) {
+        APP_LOGE("CopyFiles failed");
+        return CommonFunc::ConvertErrCode(ret);
+    }
+
+    ret = dynamicIconManager->EnableDynamicIcon(bundleName, dynamicIconKey, destFile);
+    if (ret != ERR_OK) {
+        APP_LOGE("EnableDynamicIcon failed");
+    }
+
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+void EnableDynamicIconExec(napi_env env, void *data)
+{
+    DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    asyncCallbackInfo->err = InnerEnableDynamicIcon(asyncCallbackInfo->bundleName,
+        asyncCallbackInfo->dynamicIconKey, asyncCallbackInfo->filePath);
+}
+
+void EnableDynamicIconComplete(napi_env env, napi_status status, void *data)
+{
+    DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+
+    std::unique_ptr<DynamicIconCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_POS_TWO] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+    } else {
+        result[0] = BusinessError::CreateCommonError(
+            env, asyncCallbackInfo->err, DELETE_ABC, Constants::PERMISSION_ACCESS_DYNAMIC_ICON);
+    }
+
+    CommonFunc::NapiReturnDeferred<DynamicIconCallbackInfo>(
+        env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
+}
+
 napi_value EnableDynamicIcon(napi_env env, napi_callback_info info)
 {
-    return nullptr;
+    APP_LOGD("EnableDynamicIcon called");
+    NapiArg args(env, info);
+    DynamicIconCallbackInfo *asyncCallbackInfo = new (std::nothrow) DynamicIconCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
+    }
+    std::unique_ptr<DynamicIconCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_THREE, ARGS_SIZE_THREE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    for (size_t i = 0; i < args.GetArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->bundleName)) {
+                APP_LOGE("bundleName invalid!");
+                BusinessError::ThrowParameterTypeError(
+                    env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->dynamicIconKey)) {
+                APP_LOGE("dynamicIconKey invalid!");
+                BusinessError::ThrowParameterTypeError(
+                    env, ERROR_PARAM_CHECK_ERROR, DYNAMIC_ICON_KEY, TYPE_STRING);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_TWO) {
+            if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->filePath)) {
+                APP_LOGE("filePath invalid!");
+                BusinessError::ThrowParameterTypeError(
+                    env, ERROR_PARAM_CHECK_ERROR, FILE_PATH, TYPE_STRING);
+                return nullptr;
+            }
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<DynamicIconCallbackInfo>(
+        env, asyncCallbackInfo, "EnableDynamicIcon", EnableDynamicIconExec, EnableDynamicIconComplete);
+    callbackPtr.release();
+    APP_LOGD("call EnableDynamicIcon done.");
+    return promise;
+}
+
+ErrCode InnerDisableDynamicIcon(const std::string &bundleName)
+{
+    auto dynamicIconManager = CommonFunc::GetDynamicIconManager();
+    if (dynamicIconManager == nullptr) {
+        APP_LOGE("dynamicIconManager is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+
+    ErrCode ret = dynamicIconManager->DisableDynamicIcon(bundleName);
+    if (ret != ERR_OK) {
+        APP_LOGE("DisableDynamicIcon failed");
+    }
+
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+void DisableDynamicIconExec(napi_env env, void *data)
+{
+    DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    asyncCallbackInfo->err = InnerDisableDynamicIcon(asyncCallbackInfo->bundleName);
+}
+
+void DisableDynamicIconComplete(napi_env env, napi_status status, void *data)
+{
+    DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+
+    std::unique_ptr<DynamicIconCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_POS_TWO] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+    } else {
+        result[0] = BusinessError::CreateCommonError(
+            env, asyncCallbackInfo->err, DELETE_ABC, Constants::PERMISSION_ACCESS_DYNAMIC_ICON);
+    }
+
+    CommonFunc::NapiReturnDeferred<DynamicIconCallbackInfo>(
+        env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value DisableDynamicIcon(napi_env env, napi_callback_info info)
 {
-    return nullptr;
+    APP_LOGD("DisableDynamicIcon called");
+    NapiArg args(env, info);
+    DynamicIconCallbackInfo *asyncCallbackInfo = new (std::nothrow) DynamicIconCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
+    }
+    std::unique_ptr<DynamicIconCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+
+    if (!CommonFunc::ParseString(env, args[0], asyncCallbackInfo->bundleName)) {
+        APP_LOGE("bundleName invalid!");
+        BusinessError::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<DynamicIconCallbackInfo>(
+        env, asyncCallbackInfo, "DisableDynamicIcon", DisableDynamicIconExec, DisableDynamicIconComplete);
+    callbackPtr.release();
+    APP_LOGD("call DisableDynamicIcon done.");
+    return promise;
+}
+
+ErrCode InnerGetDynamicIcon(const std::string &bundleName, std::string &dynamicIconKey)
+{
+    auto dynamicIconManager = CommonFunc::GetDynamicIconManager();
+    if (dynamicIconManager == nullptr) {
+        APP_LOGE("dynamicIconManager is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+
+    ErrCode ret = dynamicIconManager->GetDynamicIcon(bundleName, dynamicIconKey);
+    if (ret != ERR_OK) {
+        APP_LOGE("GetDynamicIcon failed");
+    }
+
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+void GetDynamicIconExec(napi_env env, void *data)
+{
+    DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    asyncCallbackInfo->err = InnerGetDynamicIcon(
+        asyncCallbackInfo->bundleName, asyncCallbackInfo->dynamicIconKey);
+}
+
+void GetDynamicIconComplete(napi_env env, napi_status status, void *data)
+{
+    DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+
+    std::unique_ptr<DynamicIconCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_POS_TWO] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+    } else {
+        result[0] = BusinessError::CreateCommonError(
+            env, asyncCallbackInfo->err, DELETE_ABC, Constants::PERMISSION_ACCESS_DYNAMIC_ICON);
+    }
+
+    CommonFunc::NapiReturnDeferred<DynamicIconCallbackInfo>(
+        env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value GetDynamicIcon(napi_env env, napi_callback_info info)
 {
-    return nullptr;
+    APP_LOGD("GetDynamicIcon called");
+    NapiArg args(env, info);
+    DynamicIconCallbackInfo *asyncCallbackInfo = new (std::nothrow) DynamicIconCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null.");
+        return nullptr;
+    }
+    std::unique_ptr<DynamicIconCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+
+    if (!CommonFunc::ParseString(env, args[0], asyncCallbackInfo->bundleName)) {
+        APP_LOGE("bundleName invalid!");
+        BusinessError::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<DynamicIconCallbackInfo>(
+        env, asyncCallbackInfo, "GetDynamicIcon", GetDynamicIconExec, GetDynamicIconComplete);
+    callbackPtr.release();
+    APP_LOGD("call GetDynamicIcon done.");
+    return promise;
 }
 
 ErrCode InnerDeleteAbc(const std::string &path)
