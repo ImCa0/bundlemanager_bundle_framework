@@ -399,8 +399,9 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) 
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
-    if (bundleName.empty()) {
+    // APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
+    APP_LOGD("begin to get bundles info of %{public}d", bundleNames.size());
+    if (bundleNames.empty()) {
         APP_LOGE("fail to GetBundleInfoV9 due to params empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -436,12 +437,15 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    auto res = GetParcelInfoIntelligent<BundleInfo>(
-        BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9, data, bundleInfo);
-    if (res != ERR_OK) {
-        APP_LOGE("fail to GetBundleInfoV9 from server, error code: %{public}d", res);
-        return res;
-    }
+    // TODO
+    // 这边是获取 bundle array 的代码
+
+    // auto res = GetParcelInfoIntelligent<BundleInfo>(
+    //     BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9, data, bundleInfo);
+    // if (res != ERR_OK) {
+    //     APP_LOGE("fail to GetBundleInfoV9 from server, error code: %{public}d", res);
+    //     return res;
+    // }
     return ERR_OK;
 }
 
