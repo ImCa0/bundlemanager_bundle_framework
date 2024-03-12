@@ -183,7 +183,7 @@ public:
 
     // TODO
     virtual ErrCode GetBundleInfoV9(
-        const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId) {
+        const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 

@@ -396,7 +396,7 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
 
 // TODO
 ErrCode BundleMgrProxy::GetBundleInfoV9(
-    const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId) 
+    const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) 
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
