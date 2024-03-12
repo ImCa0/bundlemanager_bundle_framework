@@ -138,8 +138,8 @@ public:
      * @param userId Indicates the user ID.
      * @return Returns ERR_OK if the BundleInfo Array is successfully obtained; returns error code otherwise.
      */
-    ErrCode GetBundleInfoV9(
-        const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId);
+    virtual ErrCode GetBundleInfoV9(
+        const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId) override;
 
     /**
      * @brief Obtains the BundleInfo based on a given bundle name.

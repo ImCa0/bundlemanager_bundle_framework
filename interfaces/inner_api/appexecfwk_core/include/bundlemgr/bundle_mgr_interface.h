@@ -180,6 +180,13 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+
+    // TODO
+    virtual ErrCode GetBundleInfoV9(
+        const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId) {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
     /**
      * @brief Obtains the BundleInfo for the calling app.
      * @param bundleName Indicates the application bundle name to be queried.
