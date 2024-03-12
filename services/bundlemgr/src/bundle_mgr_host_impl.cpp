@@ -265,7 +265,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoV9(
  * TODO, 新增需求
 */
 ErrCode BundleMgrHostImpl::GetBundleInfoV9(
-    const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId)
+    const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
     APP_LOGD("start GetBundleInfoV9, bundleNames : %{public}d, flags : %{public}d, userId : %{public}d",
         bundleNames.size(), flags, userId);
