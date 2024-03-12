@@ -714,6 +714,46 @@ ErrCode BundleDataMgr::QueryAbilityInfosV9(
     return ERR_OK;
 }
 
+/**
+ * 新增批量查询接口, 区别在于wants有多项
+*/
+/*
+ErrCode BundleDataMgr::QueryAbilityInfosV9(
+    const vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
+{
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    if (wants.size() == 0) {
+        APP_LOGD("QueryAbilityInfosV9 Fail for wants is empty");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;  // TODO, 需要引入新的错误码
+    }
+
+    set<pair<string, string>> abilitySet;
+    for (Want &want: wants) {
+        vector<AbilityInfo> subAbilityInfos;
+        if (this->QueryAbilityInfosV9(want, flags, userId, subAbilityInfos) == ERR_OK) {
+            // 添加去重逻辑
+            for (auto &abilityInfo: subAbilityInfos) {
+                if (abilitySet.find({abilityInfo.moduleName, abilityInfo.name}) == abilitySet.end()) {
+                    abilitySet.insert({abilityInfo.moduleName, abilityInfo.name});
+                    abilityInfos.emplace_back(AbilityInfo);
+                }
+            }
+        }
+    }
+    
+    if (abilityInfos.empty()) {
+        APP_LOGW("no matching abilityInfo. action:%{public}s, uri:%{private}s, type:%{public}s",
+            want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    }
+    return ERR_OK;
+}
+*/
+
 bool BundleDataMgr::ExplicitQueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, int32_t appIndex) const
 {

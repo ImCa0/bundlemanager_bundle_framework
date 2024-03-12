@@ -261,6 +261,50 @@ ErrCode BundleMgrHostImpl::GetBundleInfoV9(
     return res;
 }
 
+/**
+ * TODO, 新增需求
+*/
+ErrCode BundleMgrHostImpl::GetBundleInfoV9(
+    const std::vector<std::string> &bundleNames, int32_t flags, vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    APP_LOGD("start GetBundleInfoV9, bundleNames : %{public}d, flags : %{public}d, userId : %{public}d",
+        bundleNames.size(), flags, userId);
+
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+
+    bool isVerifyCallingPermissionsForAll = BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO});
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    for (const string &bundleName: bundleNames) {
+        if (isVerifyCallingPermissionsForAll || BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
+            BundleInfo bundleInfo;
+            auto res = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
+            if (res != ERR_OK) {
+                if (isBrokerServiceExisted_) {
+                    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+                    if (bmsExtensionClient->GetBundleInfo(bundleName, flags, bundleInfo, userId, true) == ERR_OK) {
+                        // return ERR_OK;
+                        bundleInfos.emplace_back(bundleInfo);
+                    }
+                }
+            } else {
+                bundleInfos.emplace_back(bundleInfo);
+            }
+        }
+    }
+
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     auto uid = IPCSkeleton::GetCallingUid();
@@ -759,6 +803,50 @@ ErrCode BundleMgrHostImpl::QueryAbilityInfosV9(
         return ERR_OK;
     }
     return res;
+}
+
+/**
+ * TODO(developing)
+ * 新增的接口
+*/
+ErrCode BundleMgrHostImpl::QueryAbilityInfosV9(
+    const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+{
+    APP_LOGD("start QueryAbilityInfosV9, flags : %{public}d, userId : %{public}d", flags, userId);
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+
+    bool isVerifyCallingPermissionsForAll = BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO});
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    std::set<pair<string, string>> abilitySet;
+    for (const Want &want: wants) {
+        if (isVerifyCallingPermissionsForAll || BundlePermissionMgr::IsBundleSelfCalling(want.GetElement().GetBundleName())) {
+            std::vector<AbilityInfo> subAbilityInfos;
+            auto res = dataMgr->QueryAbilityInfosV9(want, flags, userId, subAbilityInfos);
+            auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+            if (isBrokerServiceExisted_ &&
+                bmsExtensionClient->QueryAbilityInfos(want, flags, userId, subAbilityInfos, true) == ERR_OK) {
+                APP_LOGD("query ability infos from bms extension successfully");
+            }
+
+            for (auto &x: subAbilityInfos) {
+                if (abilitySet.find({x.bundleName, x.name}) == abilitySet.end()) {
+                    abilitySet.insert({x.bundleName, x.name});
+                    abilityInfos.emplace_back(x);
+                }
+            }
+        }
+    }
+    return ERR_OK;
 }
 
 ErrCode BundleMgrHostImpl::QueryLauncherAbilityInfos(
