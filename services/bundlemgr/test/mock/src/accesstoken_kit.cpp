@@ -53,8 +53,7 @@ int AccessTokenKit::GetDefPermissions(AccessTokenID tokenID, std::vector<Permiss
 
 
 #ifdef BUNDLE_PERMISSION_DEF_LIST
-int AccessTokenKit::GetReqPermissions(AccessTokenID tokenID, std::vector<PermissionStateFull>& reqPermList,
-    bool isSystemGrant)
+int AccessTokenKit::GetReqPermissions(AccessTokenID tokenID, std::vector<PermissionStateFull>& reqPermList)
 {
     #ifdef BUNDLE_PERMISSION_DEF_TRUE
     PermissionStateFull permissionStateFull;
@@ -96,8 +95,7 @@ ATokenTypeEnum AccessTokenKit::GetTokenTypeFlag(AccessTokenID tokenID)
     return TOKEN_SHELL;
 }
 #else
-int AccessTokenKit::GetReqPermissions(AccessTokenID tokenID, std::vector<PermissionStateFull>& reqPermList,
-    bool isSystemGrant)
+int AccessTokenKit::GetReqPermissions(AccessTokenID tokenID, std::vector<PermissionStateFull>& reqPermList)
 {
     return 0;
 }
