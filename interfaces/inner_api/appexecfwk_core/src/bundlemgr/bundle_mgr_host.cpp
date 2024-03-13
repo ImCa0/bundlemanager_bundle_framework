@@ -714,9 +714,9 @@ ErrCode BundleMgrHost::HandleGetBundleInfosWithIntFlagsV9AndBundleNames(MessageP
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     // 读数据保护缺乏
-    uint32_t bundleNameSize = data.ReadUnit32();
-    std::vector<string> bundleNames;
-    for (int i = 0; i < bundleNameSize; i++) {
+    uint32_t bundleNameSize = data.ReadUint32();
+    std::vector<std::string> bundleNames;
+    for (uint32_t i = 0; i < bundleNameSize; i++) {
         std::string bundleName = data.ReadString();
         bundleNames.emplace_back(bundleName);
     }
@@ -725,7 +725,7 @@ ErrCode BundleMgrHost::HandleGetBundleInfosWithIntFlagsV9AndBundleNames(MessageP
     int32_t userId = data.ReadInt32();
 
     std::vector<BundleInfo> infos;
-    auto ret = GetBundleInfosV9(flags, infos, userId);
+    auto ret = GetBundleInfoV9(bundleNames, flags, infos, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
