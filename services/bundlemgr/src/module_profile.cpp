@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1585,7 +1585,7 @@ void UpdateNativeSoAttrs(
 
 bool ParserNativeSo(
     const Profile::ModuleJson &moduleJson,
-    const BundleExtractor &bundleExtractor,
+    std::shared_ptr<BundleExtractor> bundleExtractor,
     InnerBundleInfo &innerBundleInfo)
 {
     std::string abis = GetAbiList();
@@ -1602,7 +1602,7 @@ bool ParserNativeSo(
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
     std::string cpuAbi;
     std::string soRelativePath;
-    bool soExist = bundleExtractor.IsDirExist(Constants::LIBS);
+    bool soExist = bundleExtractor->IsDirExist(Constants::LIBS);
     if (!soExist) {
         APP_LOGD("so not exist");
         if (isDefault) {
@@ -1626,7 +1626,7 @@ bool ParserNativeSo(
     bool isLibIsolated = moduleJson.module.isLibIsolated;
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
+            if (bundleExtractor->IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
                 cpuAbi = Constants::ARM64_V8A;
                 soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM64_V8A);
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
@@ -1636,14 +1636,14 @@ bool ParserNativeSo(
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
+        if (bundleExtractor->IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
             cpuAbi = Constants::ARM_EABI_V7A;
             soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI_V7A);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
+        if (bundleExtractor->IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
             cpuAbi = Constants::ARM_EABI;
             soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
@@ -1656,7 +1656,7 @@ bool ParserNativeSo(
     for (const auto &abi : abiList) {
         std::string libsPath;
         libsPath.append(Constants::LIBS).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor->IsDirExist(libsPath)) {
             cpuAbi = abi;
             soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(abi);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
@@ -1731,7 +1731,7 @@ bool ParserAtomicConfig(const nlohmann::json &jsonObject, InnerBundleInfo &inner
 
 bool ParserArkNativeFilePath(
     const Profile::ModuleJson &moduleJson,
-    const BundleExtractor &bundleExtractor,
+    std::shared_ptr<BundleExtractor> bundleExtractor,
     InnerBundleInfo &innerBundleInfo)
 {
     std::string abis = GetAbiList();
@@ -1746,7 +1746,7 @@ bool ParserArkNativeFilePath(
         std::find(abiList.begin(), abiList.end(), Constants::ABI_DEFAULT) != abiList.end();
     bool isSystemLib64Exist = BundleUtil::IsExistDir(Constants::SYSTEM_LIB64);
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
-    bool anExist = bundleExtractor.IsDirExist(Constants::AN);
+    bool anExist = bundleExtractor->IsDirExist(Constants::AN);
     if (!anExist) {
         APP_LOGD("an not exist");
         return true;
@@ -1755,7 +1755,7 @@ bool ParserArkNativeFilePath(
     APP_LOGD("an exist");
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM64_V8A)) {
+            if (bundleExtractor->IsDirExist(Constants::AN + Constants::ARM64_V8A)) {
                 innerBundleInfo.SetArkNativeFileAbi(Constants::ARM64_V8A);
                 return true;
             }
@@ -1763,12 +1763,12 @@ bool ParserArkNativeFilePath(
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM_EABI_V7A)) {
+        if (bundleExtractor->IsDirExist(Constants::AN + Constants::ARM_EABI_V7A)) {
             innerBundleInfo.SetArkNativeFileAbi(Constants::ARM_EABI_V7A);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM_EABI)) {
+        if (bundleExtractor->IsDirExist(Constants::AN + Constants::ARM_EABI)) {
             innerBundleInfo.SetArkNativeFileAbi(Constants::ARM_EABI);
             return true;
         }
@@ -1779,7 +1779,7 @@ bool ParserArkNativeFilePath(
     for (const auto &abi : abiList) {
         std::string libsPath;
         libsPath.append(Constants::AN).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor->IsDirExist(libsPath)) {
             innerBundleInfo.SetArkNativeFileAbi(abi);
             return true;
         }
@@ -1790,7 +1790,6 @@ bool ParserArkNativeFilePath(
 
 bool ToApplicationInfo(
     const Profile::ModuleJson &moduleJson,
-    const BundleExtractor &bundleExtractor,
     const TransformParam &transformParam,
     ApplicationInfo &applicationInfo)
 {
@@ -2196,7 +2195,6 @@ void SetInstallationFree(InnerModuleInfo &innerModuleInfo, BundleType bundleType
 
 bool ToInnerBundleInfo(
     const Profile::ModuleJson &moduleJson,
-    const BundleExtractor &bundleExtractor,
     const OverlayMsg &overlayMsg,
     InnerBundleInfo &innerBundleInfo)
 {
@@ -2222,7 +2220,7 @@ bool ToInnerBundleInfo(
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
     transformParam.isSystemApp = applicationInfo.isSystemApp;
     applicationInfo.isCompressNativeLibs = moduleJson.module.compressNativeLibs;
-    if (!ToApplicationInfo(moduleJson, bundleExtractor, transformParam, applicationInfo)) {
+    if (!ToApplicationInfo(moduleJson, transformParam, applicationInfo)) {
         APP_LOGE("To applicationInfo failed");
         return false;
     }
@@ -2411,7 +2409,7 @@ OverlayMsg ModuleProfile::ObtainOverlayType(const nlohmann::json &jsonObject) co
 
 ErrCode ModuleProfile::TransformTo(
     const std::ostringstream &source,
-    const BundleExtractor &bundleExtractor,
+    std::shared_ptr<BundleExtractor> bundleExtractor,
     InnerBundleInfo &innerBundleInfo) const
 {
     APP_LOGD("transform module.json stream to InnerBundleInfo");
@@ -2443,8 +2441,7 @@ ErrCode ModuleProfile::TransformTo(
             return ret;
         }
     }
-    if (!ToInnerBundleInfo(
-        moduleJson, bundleExtractor, overlayMsg, innerBundleInfo)) {
+    if (!ToInnerBundleInfo(moduleJson, overlayMsg, innerBundleInfo)) {
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     if (!ParserAtomicConfig(jsonObject, innerBundleInfo)) {

@@ -867,7 +867,7 @@ void BmsBundleParserTest::CheckNoPropProfileParseApp(const std::string &propKey,
     errorProfileJson[BUNDLE_PROFILE_KEY_APP].erase(propKey);
     profileFileBuffer << errorProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, expectCode);
@@ -884,7 +884,7 @@ void BmsBundleParserTest::CheckNoPropProfileParseDeviceConfig(
     errorProfileJson[BUNDLE_PROFILE_KEY_DEVICE_CONFIG].erase(propKey);
     profileFileBuffer << errorProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, expectCode);
@@ -900,7 +900,7 @@ void BmsBundleParserTest::CheckNoPropProfileParseModule(const std::string &propK
     errorProfileJson[BUNDLE_PROFILE_KEY_MODULE].erase(propKey);
     profileFileBuffer << errorProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, expectCode);
@@ -914,7 +914,7 @@ void BmsBundleParserTest::CheckProfilePermission(const nlohmann::json &checkedPr
 
     profileFileBuffer << checkedProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -928,7 +928,7 @@ void BmsBundleParserTest::CheckProfileForms(const nlohmann::json &checkedProfile
 
     profileFileBuffer << checkedProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP) << profileFileBuffer.str();
@@ -942,7 +942,7 @@ void BmsBundleParserTest::CheckProfileShortcut(const nlohmann::json &checkedProf
 
     profileFileBuffer << checkedProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, expectCode) << profileFileBuffer.str();
@@ -957,7 +957,7 @@ void BmsBundleParserTest::CheckProfileModule(const nlohmann::json &checkedProfil
 
     profileFileBuffer << checkedProfileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, code) << profileFileBuffer.str();
@@ -1497,7 +1497,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_2800, Function | SmallTest | Level1)
 
     profileFileBuffer << formsJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -1642,7 +1642,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3200, Function | SmallTest | Level1)
 
     profileFileBuffer << formsJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP) << profileFileBuffer.str();
@@ -1720,7 +1720,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3300, Function | SmallTest | Level1)
 
     profileFileBuffer << formsJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -1738,8 +1738,8 @@ HWTEST_F(BmsBundleParserTest, TestExtractByName_0100, Function | SmallTest | Lev
     std::string fileInBundle = "";
     std::ostringstream fileBuffer;
 
-    BundleExtractor bundleExtractor(pathStream_.str());
-    bool result = bundleExtractor.ExtractByName(fileInBundle, fileBuffer);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathStream_.str());
+    bool result = bundleExtractor->ExtractByName(fileInBundle, fileBuffer);
     EXPECT_FALSE(result);
 }
 
@@ -1755,8 +1755,8 @@ HWTEST_F(BmsBundleParserTest, TestExtractByName_0200, Function | SmallTest | Lev
     std::string fileInBundle = "unknown";
     std::ostringstream fileBuffer;
 
-    BundleExtractor bundleExtractor(pathStream_.str());
-    bool result = bundleExtractor.ExtractByName(fileInBundle, fileBuffer);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathStream_.str());
+    bool result = bundleExtractor->ExtractByName(fileInBundle, fileBuffer);
     EXPECT_FALSE(result);
 }
 
@@ -1778,8 +1778,8 @@ HWTEST_F(BmsBundleParserTest, TestExtractByName_0300, Function | SmallTest | Lev
     std::string fileInBundle = "config.json";
     std::ostringstream fileBuffer;
 
-    BundleExtractor bundleExtractor(pathStream_.str());
-    bool result = bundleExtractor.ExtractByName(fileInBundle, fileBuffer);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathStream_.str());
+    bool result = bundleExtractor->ExtractByName(fileInBundle, fileBuffer);
     EXPECT_FALSE(result);
 }
 
@@ -1801,8 +1801,8 @@ HWTEST_F(BmsBundleParserTest, TestExtractByName_0400, Function | SmallTest | Lev
     std::string fileInBundle = "config.json";
     std::ostringstream fileBuffer;
 
-    BundleExtractor bundleExtractor(pathStream_.str());
-    bool result = bundleExtractor.ExtractByName(fileInBundle, fileBuffer);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathStream_.str());
+    bool result = bundleExtractor->ExtractByName(fileInBundle, fileBuffer);
     EXPECT_FALSE(result);
 }
 
@@ -1821,8 +1821,8 @@ HWTEST_F(BmsBundleParserTest, TestExtractByName_0500, Function | SmallTest | Lev
     std::string fileInBundle = "config.json";
     std::ostringstream fileBuffer;
 
-    BundleExtractor bundleExtractor(pathStream_.str());
-    bool result = bundleExtractor.ExtractByName(fileInBundle, fileBuffer);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathStream_.str());
+    bool result = bundleExtractor->ExtractByName(fileInBundle, fileBuffer);
     EXPECT_FALSE(result);
 }
 
@@ -2004,7 +2004,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3400, Function | SmallTest | Level1)
     nlohmann::json profileJson = MODULE_JSON_2;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2027,7 +2027,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3500, Function | SmallTest | Level1)
     nlohmann::json profileJson = MODULE_JSON_2;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2050,7 +2050,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3600, Function | SmallTest | Level1)
     profileJson[MODULE][TYPE] = PROFILE_KEY_LABEL_ID;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2074,7 +2074,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3700, Function | SmallTest | Level1)
     profileJson[MODULE][TYPE] = PROFILE_KEY_LABEL_ID;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2096,7 +2096,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3800, Function | SmallTest | Level1)
     nlohmann::json profileJson = MODULE_JSON_3;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2119,7 +2119,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_3900, Function | SmallTest | Level1)
     nlohmann::json profileJson = MODULE_JSON_3;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2142,7 +2142,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4000, Function | SmallTest | Level1)
     profileJson[MODULE][TYPE] = PROFILE_KEY_LABEL_ID;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2166,7 +2166,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4100, Function | SmallTest | Level1)
     profileJson[MODULE][TYPE] = PROFILE_KEY_LABEL_ID;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2189,7 +2189,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4200, Function | SmallTest | Level1)
     profileJson[BUNDLE_TYPE_APP][PROFILE_KEY_LABEL_ID] = 0;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2213,7 +2213,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4300, Function | SmallTest | Level1)
     profileJson[BUNDLE_TYPE_APP][PROFILE_KEY_LABEL] = EMPTY_NAME;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2236,7 +2236,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4400, Function | SmallTest | Level1)
     profileJson[BUNDLE_TYPE_APP][PROFILE_KEY_LABEL] = EMPTY_NAME;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2258,7 +2258,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4500, Function | SmallTest | Level1)
     nlohmann::json profileJson = CONFIG_JSON_2;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2281,7 +2281,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4600, Function | SmallTest | Level1)
     nlohmann::json profileJson = CONFIG_JSON_2;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2304,7 +2304,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4700, Function | SmallTest | Level1)
         BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE] = MODULE_TYPE_SHARED;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2329,7 +2329,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4800, Function | SmallTest | Level1)
         BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE] = MODULE_TYPE_SHARED;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2351,7 +2351,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_4900, Function | SmallTest | Level1)
     nlohmann::json profileJson = CONFIG_JSON_3;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2374,7 +2374,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5000, Function | SmallTest | Level1)
     nlohmann::json profileJson = CONFIG_JSON_3;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2398,7 +2398,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5100, Function | SmallTest | Level1)
         BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE] = MODULE_TYPE_SHARED;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2423,7 +2423,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5200, Function | SmallTest | Level1)
         BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE] = MODULE_TYPE_SHARED;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2447,7 +2447,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5300, Function | SmallTest | Level1)
     profileJson[MODULE][NAME] = Constants::RELATIVE_PATH;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2472,7 +2472,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5400, Function | SmallTest | Level1)
     profileJson[MODULE][BUNDLE_MODULE_PROFILE_KEY_DEVICE_TYPE].clear();
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_NE(result, ERR_OK) << profileFileBuffer.str();
@@ -2497,7 +2497,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5500, Function | SmallTest | Level1)
     profileJson[BUNDLE_TYPE_APP][BUNDLE_APP_PROFILE_KEY_VERSION][BUNDLE_APP_PROFILE_KEY_CODE] = -1;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor("");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>("");
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_NE(result, ERR_OK) << profileFileBuffer.str();
@@ -2520,7 +2520,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5600, Function | SmallTest | Level1)
     profileJson[BUNDLE_TYPE_APP][PROFILE_KEY_LABEL] = EMPTY_NAME;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2543,7 +2543,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5700, Function | SmallTest | Level1)
     profileJson[MODULE][NAME] = EMPTY_NAME;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_NE(result, ERR_OK) << profileFileBuffer.str();
@@ -2566,7 +2566,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5800, Function | SmallTest | Level1)
     profileJson[MODULE][NAME] = OVER_MAX_PATH_SIZE;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_NE(result, ERR_OK) << profileFileBuffer.str();
@@ -2589,7 +2589,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_5900, Function | SmallTest | Level1)
 
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2612,7 +2612,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6000, Function | SmallTest | Level1)
 
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2634,7 +2634,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6100, Function | SmallTest | Level1)
     profileJson[MODULE][BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE] = true;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2657,7 +2657,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6200, Function | SmallTest | Level1)
     profileJson[MODULE][TYPE] = NO_EXIST_NAME;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2678,7 +2678,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6300, Function | SmallTest | Level1)
     nlohmann::json profileJson = MODULE_JSON_2;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2701,7 +2701,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6400, Function | SmallTest | Level1)
     profileJson[MODULE][NAME] = NAME + Constants::MODULE_NAME_SEPARATOR;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_NE(result, ERR_OK) << profileFileBuffer.str();
@@ -2723,7 +2723,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6500, Function | SmallTest | Level1)
     nlohmann::json profileJson = MODULE_JSON_4;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_NE(result, ERR_OK) << profileFileBuffer.str();
@@ -2744,7 +2744,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6600, Function | SmallTest | Level1)
 
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = moduleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_OK) << profileFileBuffer.str();
@@ -2768,7 +2768,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6700, Function | SmallTest | Level1)
     profileJson[MODULE][BUNDLE_MODULE_PROFILE_KEY_DISTRO][MODULE_NAME] = Constants::RELATIVE_PATH;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR) << profileFileBuffer.str();
@@ -2792,7 +2792,7 @@ HWTEST_F(BmsBundleParserTest, TestParse_6800, Function | SmallTest | Level1)
     profileJson[MODULE][BUNDLE_MODULE_PROFILE_KEY_DISTRO][MODULE_NAME] = Constants::MODULE_NAME_SEPARATOR;
     profileFileBuffer << profileJson.dump();
 
-    BundleExtractor bundleExtractor(EMPTY_NAME);
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(EMPTY_NAME);
     ErrCode result = bundleProfile.TransformTo(
         profileFileBuffer, bundleExtractor, innerBundleInfo);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR) << profileFileBuffer.str();

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,6 +21,7 @@
 
 #include "app_privilege_capability.h"
 #include "appexecfwk_errors.h"
+#include "bundle_extractor.h"
 #include "default_permission.h"
 #include "inner_bundle_info.h"
 #include "pre_scan_info.h"
@@ -30,15 +31,22 @@ namespace AppExecFwk {
 class BundleParser {
 public:
     static bool ReadFileIntoJson(const std::string &filePath, nlohmann::json &jsonBuf);
+
+    static ErrCode ParseToInnerBundleInfo(
+        std::shared_ptr<BundleExtractor> bundleExtractor, InnerBundleInfo &innerBundleInfo);
+
+    static ErrCode ParseToPackInfo(
+        std::shared_ptr<BundleExtractor> bundleExtractor, BundlePackInfo &bundlePackInfo);
+
+    static ErrCode ParseToSysCapInfo(
+        std::shared_ptr<BundleExtractor> bundleExtractor, std::vector<std::string> &sysCaps);
     /**
      * @brief Parse bundle by the path name, then save in innerBundleInfo info.
      * @param pathName Indicates the path of Bundle.
      * @param innerBundleInfo Indicates the obtained InnerBundleInfo object.
      * @return Returns ERR_OK if the bundle successfully parsed; returns ErrCode otherwise.
      */
-    ErrCode Parse(
-        const std::string &pathName,
-        InnerBundleInfo &innerBundleInfo) const;
+    ErrCode Parse(const std::string &pathName, InnerBundleInfo &innerBundleInfo) const;
 
     ErrCode ParsePackInfo(const std::string &pathName, BundlePackInfo &bundlePackInfo) const;
     /**
