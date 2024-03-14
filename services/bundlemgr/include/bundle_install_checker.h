@@ -23,6 +23,7 @@
 #include "app_privilege_capability.h"
 #include "app_provision_info.h"
 #include "appexecfwk_errors.h"
+#include "bundle_extractor_pool.h"
 #include "bundle_pack_info.h"
 #include "bundle_verify_mgr.h"
 #include "inner_bundle_info.h"
@@ -233,6 +234,8 @@ private:
     bool CheckProxyPermissionLevel(const std::string &permissionName) const;
     bool MatchOldSignatures(const std::string &bundleName, const std::vector<std::string> &appSignatures);
     bool CheckProvisionInfoIsValid(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+
+    std::shared_ptr<BundleExtractorPool> bundleExtractorPool_ = std::make_shared<BundleExtractorPool>();
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

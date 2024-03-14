@@ -1103,7 +1103,12 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     /* process quick fix when install new moudle */
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
-    sync();
+    auto task = []() {
+        APP_LOGI("begin to sync");
+        sync();
+        APP_LOGI("sync done");
+    };
+    std::thread(task).detach();
     return result;
 }
 

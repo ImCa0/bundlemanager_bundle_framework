@@ -84,6 +84,7 @@ public:
     static bool IsNativeSo(const std::string &entryName, const std::string &cpuAbi);
 
     static bool ExtractFiles(const ExtractParam &extractParam);
+    static ErrCode UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets);
     static void ExtractTargetFile(
         const BundleExtractor &extractor,
         const std::string &entryName,
@@ -282,6 +283,7 @@ private:
     static bool ExtractResourceFiles(const ExtractParam &extractParam, const BundleExtractor &extractor);
     static bool CheckPathIsSame(const std::string &path, int32_t mode, const int32_t uid, const int32_t gid,
         bool &isPathExist);
+    static bool ExtractFilesInternal(const BundleExtractor &bundleExtractor, const ExtractParam &extractParam);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -165,10 +165,9 @@ ErrCode BundleInstallChecker::CheckSysCap(const std::vector<std::string> &bundle
     }
 
     ErrCode result = ERR_OK;
-    BundleParser bundleParser;
     for (const auto &bundlePath : bundlePaths) {
         std::vector<std::string> bundleSysCaps;
-        result = bundleParser.ParseSysCap(bundlePath, bundleSysCaps);
+        result = BundleParser::ParseSysCap(bundleExtractorPool_.Get(bundleFilePath), bundleSysCaps);
         if (result != ERR_OK) {
             APP_LOGE("parse bundle syscap failed, error: %{public}d", result);
             return result;
@@ -748,8 +747,12 @@ ErrCode BundleInstallChecker::ParseBundleInfo(
     InnerBundleInfo &info,
     BundlePackInfo &packInfo) const
 {
-    BundleParser bundleParser;
-    ErrCode result = bundleParser.Parse(bundleFilePath, info);
+    std::shared_ptr<BundleExtractor> bundleExtractor = bundleExtractorPool_.Get(bundleFilePath);
+    if (bundleExtractor == nullptr) {
+        APP_LOGE("get BundleExtractor from pool failed");
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
+    ErrCode result = BundleParser::Parse(bundleExtractor, info);
     if (result != ERR_OK) {
         APP_LOGE("parse bundle info failed, error: %{public}d", result);
         return result;
@@ -765,7 +768,7 @@ ErrCode BundleInstallChecker::ParseBundleInfo(
     }
 
     if (!packInfo.GetValid()) {
-        result = bundleParser.ParsePackInfo(bundleFilePath, packInfo);
+        result = BundleParser::ParsePackInfo(bundleExtractor, packInfo);
         if (result != ERR_OK) {
             APP_LOGE("parse bundle pack info failed, error: %{public}d", result);
             return result;

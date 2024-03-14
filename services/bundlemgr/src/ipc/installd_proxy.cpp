@@ -92,6 +92,41 @@ ErrCode InstalldProxy::ExecuteAOT(const AOTArgs &aotArgs)
     return TransactInstalldCmd(InstalldInterfaceCode::EXECUTE_AOT, data, reply, option);
 }
 
+ErrCode InstalldProxy::UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    if (!data.WriteParcelable(&aotArgs)) {
+        APP_LOGE("WriteParcelable aotArgs failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    auto remote = Remote();
+    if (remote == nullptr) {
+        APP_LOGE("fail to send %{public}u cmd to service due to remote object is null", code);
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+
+    if (remote->SendRequest(UNZIP_FILES, data, reply, option) != OHOS::NO_ERROR) {
+        APP_LOGE("fail to send %{public}u request to service due to transact error", code);
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+    ErrCode result = reply.ReadInt32();
+
+    int32_t size = reply.ReadInt32();
+    int32_t max_size = 1000;
+    if (size <= 0 || size > max_size) {
+        APP_LOGE("invalid size, %{public}d", size);
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+    std::vector<ExtractParam> rets;
+    for (size_t i = 0; i < size; ++i) {
+        ErrCode r = reply.ReadInt32();
+        rets.emplace_back(r);
+    }
+    return result;
+}
+
 ErrCode InstalldProxy::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     MessageParcel data;
