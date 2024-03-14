@@ -908,6 +908,7 @@ private:
     bool IsBundleExist(const std::string &bundleName);
     ErrCode ClearCache(const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
         int32_t userId);
+    bool InnerGetBundleNameForUid(const int uid, std::string &bundleName);
 
     bool isBrokerServiceExisted_ = false;
 };

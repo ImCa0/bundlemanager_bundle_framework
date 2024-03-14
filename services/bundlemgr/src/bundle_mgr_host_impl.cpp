@@ -271,9 +271,9 @@ ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    bool ret = GetBundleNameForUid(uid, bundleName);
+    bool ret = InnerGetBundleNameForUid(uid, bundleName);
     if (!ret) {
-        APP_LOGE("GetBundleNameForUid failed, uid is %{public}d", uid);
+        APP_LOGE("InnerGetBundleNameForUid failed, uid is %{public}d", uid);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
@@ -443,6 +443,11 @@ ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInf
 bool BundleMgrHostImpl::GetBundleNameForUid(const int uid, std::string &bundleName)
 {
     APP_LOGD("start GetBundleNameForUid, uid : %{public}d", uid);
+    if (!BundlePermissionMgr::IsSystemApp() &&
+        !BundlePermissionMgr::VerifyCallingBundleSdkVersion(Constants::API_VERSION_NINE)) {
+        APP_LOGD("non-system app calling system api");
+        return true;
+    }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -2501,7 +2506,7 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
 
 bool BundleMgrHostImpl::ObtainCallingBundleName(std::string &bundleName)
 {
-    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), bundleName);
+    bool ret = InnerGetBundleNameForUid(IPCSkeleton::GetCallingUid(), bundleName);
     if (!ret) {
         APP_LOGE("query calling bundle name failed");
         return false;
@@ -2885,7 +2890,7 @@ ErrCode BundleMgrHostImpl::GetSharedDependencies(const std::string &bundleName, 
 bool BundleMgrHostImpl::VerifyDependency(const std::string &sharedBundleName)
 {
     std::string callingBundleName;
-    bool ret = GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
+    bool ret = InnerGetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
     if (!ret) {
         APP_LOGE("GetBundleNameForUid failed");
         return false;
@@ -3406,6 +3411,17 @@ ErrCode BundleMgrHostImpl::GetOdid(std::string &odid)
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetOdid(odid);
+}
+
+bool BundleMgrHostImpl::InnerGetBundleNameForUid(const int uid, std::string &bundleName)
+{
+    APP_LOGD("start GetBundleNameForUid, uid : %{public}d", uid);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->GetBundleNameForUid(uid, bundleName);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
