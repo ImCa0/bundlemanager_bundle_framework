@@ -394,6 +394,62 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     return ERR_OK;
 }
 
+// TODO
+ErrCode BundleMgrProxy::GetBundleInfoV9(
+    const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) 
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    // APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
+    APP_LOGD("begin to get bundles info of %{public}d", bundleNames.size());
+    if (bundleNames.empty()) {
+        APP_LOGE("fail to GetBundleInfoV9 due to params empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundleInfoV9 due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (bundleNames.empty()) {
+        APP_LOGE("bundleNames size is empty.");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+
+    if (!data.WriteUint32(bundleNames.size())) {
+        APP_LOGE("fail to GetBundleInfoV9 due to write bundleNames fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    for (const auto &bundleName : bundleNames) {
+        if (!data.WriteString(bundleName)) {
+            APP_LOGE("WriteString getBundleInfoV9 failed.");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to GetBundleInfoV9 due to write flag fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetBundleInfoV9 due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    // TODO
+    // 这边是获取 bundle array 的代码
+
+    // auto res = GetParcelInfoIntelligent<BundleInfo>(
+    //     BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9, data, bundleInfo);
+    // if (res != ERR_OK) {
+    //     APP_LOGE("fail to GetBundleInfoV9 from server, error code: %{public}d", res);
+    //     return res;
+    // }
+    return ERR_OK;
+}
+
+
 ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);

@@ -126,6 +126,21 @@ public:
      */
     virtual ErrCode GetBundleInfoV9(const std::string &bundleName,
         int32_t flags, BundleInfo &bundleInfo, int32_t userId) override;
+
+    
+    /**
+     * TODO(developing)
+     * 
+     * @brief Obtains the BundleInfo based on a given bundle name array
+     * @param bundleName Indicates the application bundle name to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates the obtained BundleInfo object array.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo Array is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode GetBundleInfoV9(
+        const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
+
     /**
      * @brief Obtains the BundleInfo based on a given bundle name.
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
@@ -335,6 +350,9 @@ public:
      */
     virtual ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
+    // TODO
+    ErrCode QueryAbilityInfosV9(
+        const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos);        
     /**
      * @brief Query the launcher AbilityInfo of list by the given Want.
      * @param want Indicates the information of the ability.

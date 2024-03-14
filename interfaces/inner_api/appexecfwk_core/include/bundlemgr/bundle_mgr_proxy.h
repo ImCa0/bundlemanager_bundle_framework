@@ -190,6 +190,12 @@ public:
      * @return Returns ERR_OK if the BundleInfos is successfully obtained; returns error code otherwise.
      */
     virtual ErrCode GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
+
+
+    // TODO
+    virtual ErrCode GetBundleInfoV9(
+        const std::vector<std::string> &bundleNames, int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
+
     /**
      * @brief Obtains the application UID based on the given bundle name and user ID through the proxy object.
      * @param bundleName Indicates the bundle name of the application.

@@ -161,6 +161,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_ALL_BUNDLE_STATS,
     GET_ODID,
     GET_EXTEND_RESOURCE_MANAGER,
+    GET_BUNDLE_INFOS_WITH_INT_FLAGS_AND_BUNDLE_NAMES_V9,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

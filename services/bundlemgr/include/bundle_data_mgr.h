@@ -169,6 +169,19 @@ public:
      */
     ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+
+    /**
+     * @brief Query a AbilityInfo of list by the given Want Arrays.
+     * @param wants Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfo of list.
+     * @return Returns ERR_OK if the AbilityInfo is successfully obtained; returns errCode otherwise.
+     */
+    // TODO 
+    // ErrCode QueryAbilityInfosV9(
+    //     const vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+
     /**
      * @brief Query Launcher AbilityInfo of list by the given Want.
      * @param want Indicates the information of the ability.
