@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -164,10 +164,9 @@ ErrCode BundleInstallChecker::CheckSysCap(const std::vector<std::string> &bundle
     }
 
     ErrCode result = ERR_OK;
-    BundleParser bundleParser;
     for (const auto &bundlePath : bundlePaths) {
         std::vector<std::string> bundleSysCaps;
-        result = bundleParser.ParseSysCap(bundlePath, bundleSysCaps);
+        result = BundleParser::ParseToSysCapInfo(bundleExtractorPool_->Get(bundlePath), bundleSysCaps);
         if (result != ERR_OK) {
             APP_LOGE("parse bundle syscap failed, error: %{public}d", result);
             return result;
@@ -747,8 +746,12 @@ ErrCode BundleInstallChecker::ParseBundleInfo(
     InnerBundleInfo &info,
     BundlePackInfo &packInfo) const
 {
-    BundleParser bundleParser;
-    ErrCode result = bundleParser.Parse(bundleFilePath, info);
+    std::shared_ptr<BundleExtractor> bundleExtractor = bundleExtractorPool_->Get(bundleFilePath);
+    if (bundleExtractor == nullptr) {
+        APP_LOGE("get BundleExtractor from pool failed");
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
+    ErrCode result = BundleParser::ParseToInnerBundleInfo(bundleExtractor, info);
     if (result != ERR_OK) {
         APP_LOGE("parse bundle info failed, error: %{public}d", result);
         return result;
@@ -764,7 +767,7 @@ ErrCode BundleInstallChecker::ParseBundleInfo(
     }
 
     if (!packInfo.GetValid()) {
-        result = bundleParser.ParsePackInfo(bundleFilePath, packInfo);
+        result = BundleParser::ParseToPackInfo(bundleExtractor, packInfo);
         if (result != ERR_OK) {
             APP_LOGE("parse bundle pack info failed, error: %{public}d", result);
             return result;
