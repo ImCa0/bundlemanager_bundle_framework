@@ -28,6 +28,7 @@
 #include "aot/aot_executor.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_extractor_pool.h"
 #if defined(CODE_SIGNATURE_ENABLE)
 #include "byte_buffer.h"
 #include "code_sign_utils.h"
@@ -163,6 +164,16 @@ ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
     AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
     APP_LOGD("execute AOT ret : %{public}d", ret);
     return ret;
+}
+
+ErrCode InstalldHostImpl::UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets)
+{
+    APP_LOGI("begin");
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    return InstalldOperator::UnzipFiles(params, rets);
 }
 
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)

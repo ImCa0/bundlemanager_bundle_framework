@@ -2079,7 +2079,7 @@ void UpdateNativeSoAttrs(
 
 bool ParserNativeSo(
     const ProfileReader::ConfigJson &configJson,
-    const BundleExtractor &bundleExtractor,
+    std::shared_ptr<BundleExtractor> bundleExtractor,
     InnerBundleInfo &innerBundleInfo)
 {
     std::string abis = GetAbiList();
@@ -2096,7 +2096,7 @@ bool ParserNativeSo(
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
     std::string cpuAbi;
     std::string soRelativePath;
-    bool soExist = bundleExtractor.IsDirExist(Constants::LIBS);
+    bool soExist = bundleExtractor->IsDirExist(Constants::LIBS);
     if (!soExist) {
         APP_LOGD("so not exist");
         if (isDefault) {
@@ -2120,7 +2120,7 @@ bool ParserNativeSo(
     bool isLibIsolated = configJson.module.isLibIsolated;
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
+            if (bundleExtractor->IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
                 cpuAbi = Constants::ARM64_V8A;
                 soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM64_V8A);
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
@@ -2130,14 +2130,14 @@ bool ParserNativeSo(
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
+        if (bundleExtractor->IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
             cpuAbi = Constants::ARM_EABI_V7A;
             soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI_V7A);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
+        if (bundleExtractor->IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
             cpuAbi = Constants::ARM_EABI;
             soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
@@ -2150,7 +2150,7 @@ bool ParserNativeSo(
     for (const auto &abi : abiList) {
         std::string libsPath;
         libsPath.append(Constants::LIBS).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor->IsDirExist(libsPath)) {
             cpuAbi = abi;
             soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(abi);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
@@ -2163,7 +2163,6 @@ bool ParserNativeSo(
 
 bool ToApplicationInfo(
     const ProfileReader::ConfigJson &configJson,
-    const BundleExtractor &bundleExtractor,
     const TransformParam &transformParam,
     ApplicationInfo &applicationInfo)
 {
@@ -2452,7 +2451,6 @@ bool ToAbilityInfo(
 
 bool ToInnerBundleInfo(
     ProfileReader::ConfigJson &configJson,
-    const BundleExtractor &bundleExtractor,
     InnerBundleInfo &innerBundleInfo)
 {
     APP_LOGD("transform profile configJson to innerBundleInfo");
@@ -2472,7 +2470,7 @@ bool ToInnerBundleInfo(
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
     transformParam.isSystemApp = applicationInfo.isSystemApp;
     applicationInfo.isCompressNativeLibs = configJson.deveicConfig.defaultDevice.compressNativeLibs;
-    if (!ToApplicationInfo(configJson, bundleExtractor, transformParam, applicationInfo)) {
+    if (!ToApplicationInfo(configJson, transformParam, applicationInfo)) {
         APP_LOGE("To applicationInfo failed");
         return false;
     }
@@ -2615,7 +2613,7 @@ bool ToInnerBundleInfo(
 
 ErrCode BundleProfile::TransformTo(
     const std::ostringstream &source,
-    const BundleExtractor &bundleExtractor,
+    std::shared_ptr<BundleExtractor> bundleExtractor,
     InnerBundleInfo &innerBundleInfo) const
 {
     APP_LOGI("transform profile stream to bundle info");
@@ -2637,8 +2635,7 @@ ErrCode BundleProfile::TransformTo(
             return ret;
         }
     }
-    if (!ToInnerBundleInfo(
-        configJson, bundleExtractor, innerBundleInfo)) {
+    if (!ToInnerBundleInfo(configJson, innerBundleInfo)) {
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     if (!ParserNativeSo(configJson, bundleExtractor, innerBundleInfo)) {

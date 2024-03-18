@@ -209,6 +209,37 @@ bool InstalldOperator::ExtractFiles(const std::string &sourcePath, const std::st
     return true;
 }
 
+ErrCode InstalldOperator::UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets)
+{
+    if (params.empty()) {
+        APP_LOGE("param empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    std::shared_ptr<BundleExtractorPool> bundleExtractorPool_ = std::make_shared<BundleExtractorPool>();
+    rets.resize(params.size());
+    for (size_t i = 0; i < params.size(); ++i) {
+        if (params[i].srcPath.empty() || params[i].targetPath.empty()) {
+            APP_LOGE("Calling the function ExtractFiles with invalid param");
+            rets[i] = ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+            continue;
+        }
+        std::shared_ptr<BundleExtractor> bundleExtractor = bundleExtractorPool_.Get(params[i].srcPath);
+        if (bundleExtractor == nullptr) {
+            APP_LOGE("get BundleExtractor from pool failed");
+            rets[i] = ERR_APPEXECFWK_INSTALLD_EXTRACT_FILES_FAILED;
+            continue;
+        }
+        if (!ExtractFiles(*bundleExtractor.get(), params[i])) {
+            APP_LOGE("extract failed errno:%{public}d", errno);
+            rets[i] = ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
+        } else {
+            rets[i] = ERR_OK;
+        }
+    }
+    return ERR_OK;
+}
+
 bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
 {
     APP_LOGD("InstalldOperator::ExtractFiles start");
@@ -217,19 +248,27 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
         APP_LOGE("extractor init failed");
         return false;
     }
+    return ExtractFilesInternal(extractor, extractParam);
+}
 
+bool InstalldOperator::ExtractFilesInternal(const BundleExtractor &bundleExtractor, const ExtractParam &extractParam)
+{
+    if (bundleExtractor == nullptr) {
+        APP_LOGE("bundleExtractor is null");
+        return false;
+    }
     if (extractParam.extractFileType == ExtractFileType::RESOURCE) {
         return ExtractResourceFiles(extractParam, extractor);
     }
 
     if ((extractParam.extractFileType == ExtractFileType::AP) &&
-        !extractor.IsDirExist(Constants::AP)) {
+        !bundleExtractor.IsDirExist(Constants::AP)) {
         APP_LOGD("hap has no ap files and does not need to be extracted.");
         return true;
     }
 
     std::vector<std::string> entryNames;
-    if (!extractor.GetZipFileNames(entryNames) || entryNames.empty()) {
+    if (!bundleExtractor.GetZipFileNames(entryNames) || entryNames.empty()) {
         APP_LOGE("get entryNames failed");
         return false;
     }
@@ -244,7 +283,7 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
         }
         // handle native file
         if (IsNativeFile(entryName, extractParam)) {
-            ExtractTargetFile(extractor, entryName, extractParam.targetPath,
+            ExtractTargetFile(bundleExtractor, entryName, extractParam.targetPath,
                 extractParam.cpuAbi, extractParam.extractFileType);
             continue;
         }

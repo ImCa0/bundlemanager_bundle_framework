@@ -64,6 +64,11 @@ ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
     return CallService(&IInstalld::ExecuteAOT, aotArgs);
 }
 
+ErrCode InstalldClient::UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets)
+{
+    return CallService(&IInstalld::UnzipFiles, params);
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     if (oldPath.empty() || newPath.empty()) {

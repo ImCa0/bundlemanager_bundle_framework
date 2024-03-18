@@ -174,6 +174,8 @@ public:
 
     ErrCode ExecuteAOT(const AOTArgs &aotArgs);
 
+    ErrCode UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets);
+
     ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
 
     ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam);

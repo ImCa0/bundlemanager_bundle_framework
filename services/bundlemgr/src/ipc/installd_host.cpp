@@ -196,6 +196,33 @@ bool InstalldHost::HandleExecuteAOT(MessageParcel &data, MessageParcel &reply)
     return true;
 }
 
+bool InstalldHost::HandleUnzipFiles(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t size = data.ReadInt32();
+    int32_t max_size = 1000;
+    if (size <= 0 || size > max_size) {
+        APP_LOGE("invalid size, %{public}d", size);
+        return false;
+    }
+    std::vector<ExtractParam> params;
+    for (size_t i = 0; i < size; ++i) {
+        std::shared_ptr<ExtractParam> extractParam(data.ReadParcelable<ExtractParam>());
+        if (extractParam == nullptr) {
+            APP_LOGE("read ExtractParam from parcel failed");
+            return false;
+        }
+        params.emplace_back(*extractParam);
+    }
+    std::vector<ExtractParam> rets;
+    ErrCode result = UnzipFiles(params, rets);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, rets.size());
+    for (size_t i = 0; i < rets.size(); ++i) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, rets[i]);
+    }
+    return true;
+}
+
 bool InstalldHost::HandleRenameModuleDir(MessageParcel &data, MessageParcel &reply)
 {
     std::string oldPath = Str16ToStr8(data.ReadString16());

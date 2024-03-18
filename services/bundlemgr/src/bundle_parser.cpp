@@ -23,7 +23,6 @@
 #include "app_log_wrapper.h"
 #include "app_privilege_capability.h"
 #include "bundle_constants.h"
-#include "bundle_extractor.h"
 #include "bundle_profile.h"
 #include "default_permission_profile.h"
 #include "module_profile.h"
@@ -99,25 +98,31 @@ bool BundleParser::ReadFileIntoJson(const std::string &filePath, nlohmann::json 
     return true;
 }
 
-ErrCode BundleParser::Parse(
-    const std::string &pathName,
-    InnerBundleInfo &innerBundleInfo) const
+ErrCode BundleParser::Parse(const std::string &pathName, InnerBundleInfo &innerBundleInfo) const
 {
-    APP_LOGD("parse from %{private}s", pathName.c_str());
-    BundleExtractor bundleExtractor(pathName);
-    if (!bundleExtractor.Init()) {
-        APP_LOGE("bundle extractor init failed");
+    APP_LOGI("parse from %{private}s", pathName.c_str());
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathName);
+    if (!bundleExtractor->Init()) {
+        APP_LOGE("Bundle extractor init failed");
         return ERR_APPEXECFWK_PARSE_UNEXPECTED;
     }
+    return Parse(bundleExtractor, innerBundleInfo);
+}
 
+ErrCode BundleParser::Parse(std::shared_ptr<BundleExtractor> bundleExtractor, InnerBundleInfo &innerBundleInfo)
+{
+    if (bundleExtractor == nullptr) {
+        APP_LOGE("bundleExtractor is null");
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
     // to extract config.json
     std::ostringstream outStream;
-    if (!bundleExtractor.ExtractProfile(outStream)) {
+    if (!bundleExtractor->ExtractProfile(outStream)) {
         APP_LOGE("extract profile file failed");
         return ERR_APPEXECFWK_PARSE_NO_PROFILE;
     }
 
-    if (bundleExtractor.IsNewVersion()) {
+    if (bundleExtractor->IsNewVersion()) {
         APP_LOGD("module.json transform to InnerBundleInfo");
         innerBundleInfo.SetIsNewVersion(true);
         ModuleProfile moduleProfile;
@@ -135,7 +140,7 @@ ErrCode BundleParser::Parse(
     }
     auto& abilityInfos = innerBundleInfo.FetchAbilityInfos();
     for (auto& info : abilityInfos) {
-        info.second.isStageBasedModel = bundleExtractor.IsStageBasedModel(info.second.name);
+        info.second.isStageBasedModel = bundleExtractor->IsStageBasedModel(info.second.name);
         auto iter = innerBundleInfo.FetchInnerModuleInfos().find(info.second.package);
         if (iter != innerBundleInfo.FetchInnerModuleInfos().end()) {
             iter->second.isStageBasedModel = info.second.isStageBasedModel;
@@ -148,19 +153,27 @@ ErrCode BundleParser::Parse(
 ErrCode BundleParser::ParsePackInfo(const std::string &pathName, BundlePackInfo &bundlePackInfo) const
 {
     APP_LOGI("parse from %{private}s", pathName.c_str());
-    BundleExtractor bundleExtractor(pathName);
-    if (!bundleExtractor.Init()) {
-        APP_LOGE("bundle extractor init failed");
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathName);
+    if (!bundleExtractor->Init()) {
+        APP_LOGE("Bundle extractor init failed");
         return ERR_APPEXECFWK_PARSE_UNEXPECTED;
     }
+    return ParsePackInfo(bundleExtractor, bundlePackInfo);
+}
 
+ErrCode BundleParser::ParsePackInfo(std::shared_ptr<BundleExtractor> bundleExtractor, BundlePackInfo &bundlePackInfo)
+{
+    if (bundleExtractor == nullptr) {
+        APP_LOGE("bundleExtractor is null");
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
     // to extract pack.info
-    if (!bundleExtractor.HasEntry(BUNDLE_PACKFILE_NAME)) {
+    if (!bundleExtractor->HasEntry(BUNDLE_PACKFILE_NAME)) {
         APP_LOGW("cannot find pack.info in the hap file");
         return ERR_OK;
     }
     std::ostringstream outStreamForPackInfo;
-    if (!bundleExtractor.ExtractPackFile(outStreamForPackInfo)) {
+    if (!bundleExtractor->ExtractPackFile(outStreamForPackInfo)) {
         APP_LOGE("extract profile file failed");
         return ERR_APPEXECFWK_PARSE_NO_PROFILE;
     }
@@ -176,19 +189,27 @@ ErrCode BundleParser::ParsePackInfo(const std::string &pathName, BundlePackInfo 
 ErrCode BundleParser::ParseSysCap(const std::string &pathName, std::vector<std::string> &sysCaps) const
 {
     APP_LOGD("Parse sysCaps from %{private}s", pathName.c_str());
-    BundleExtractor bundleExtractor(pathName);
-    if (!bundleExtractor.Init()) {
+    std::shared_ptr<BundleExtractor> bundleExtractor = std::make_shared<BundleExtractor>(pathName);
+    if (!bundleExtractor->Init()) {
         APP_LOGE("Bundle extractor init failed");
         return ERR_APPEXECFWK_PARSE_UNEXPECTED;
     }
+    return ParseSysCapInternal(bundleExtractor, sysCaps);
+}
 
-    if (!bundleExtractor.HasEntry(SYSCAP_NAME)) {
+ErrCode BundleParser::ParseSysCap(std::shared_ptr<BundleExtractor> bundleExtractor, std::vector<std::string> &sysCaps)
+{
+    if (bundleExtractor == nullptr) {
+        APP_LOGE("bundleExtractor is null");
+        return ERR_APPEXECFWK_PARSE_UNEXPECTED;
+    }
+    if (!bundleExtractor->HasEntry(SYSCAP_NAME)) {
         APP_LOGD("Rpcid.sc is not exist, and do not need verification sysCaps.");
         return ERR_OK;
     }
 
     std::stringstream rpcidStream;
-    if (!bundleExtractor.ExtractByName(SYSCAP_NAME, rpcidStream)) {
+    if (!bundleExtractor->ExtractByName(SYSCAP_NAME, rpcidStream)) {
         APP_LOGE("Extract rpcid file failed");
         return ERR_APPEXECFWK_PARSE_RPCID_FAILED;
     }

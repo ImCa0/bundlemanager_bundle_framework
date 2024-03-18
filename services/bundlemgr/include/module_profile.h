@@ -40,7 +40,7 @@ public:
      */
     ErrCode TransformTo(
         const std::ostringstream &source,
-        const BundleExtractor &bundleExtractor,
+        std::shared_ptr<BundleExtractor> bundleExtractor,
         InnerBundleInfo &innerBundleInfo) const;
 
 private:

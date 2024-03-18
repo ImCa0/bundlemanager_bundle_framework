@@ -71,6 +71,11 @@ public:
     {
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
+
+    virtual ErrCode UnzipFiles(const std::vector<ExtractParam> &params, std::vector<ErrCode> &rets)
+    {
+        return ERR_APPEXECFWK_INSTALLD_EXTRACT_FILES_FAILED;
+    }
     /**
      * @brief Rename the module directory from temporaily path to the real path.
      * @param oldPath Indicates the old path name.
