@@ -30,7 +30,7 @@ public:
      * @brief Open compressed file.
      * @return Returns true if the file is successfully opened; returns false otherwise.
      */
-    virtual bool Init();
+    bool Init();
     /**
      * @brief Extract to dest stream by file name.
      * @param fileName Indicates the file name.

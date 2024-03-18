@@ -166,12 +166,7 @@ ErrCode BundleInstallChecker::CheckSysCap(const std::vector<std::string> &bundle
     ErrCode result = ERR_OK;
     for (const auto &bundlePath : bundlePaths) {
         std::vector<std::string> bundleSysCaps;
-        std::shared_ptr<BundleExtractor> bundleExtractor = bundleExtractorPool_->Get(bundlePath);
-        if (bundleExtractor == nullptr) {
-            APP_LOGE("get BundleExtractor from pool failed");
-            return ERR_APPEXECFWK_PARSE_UNEXPECTED;
-        }
-        result = BundleParser::ParseToSysCapInfo(bundleExtractor, bundleSysCaps);
+        result = BundleParser::ParseToSysCapInfo(bundleExtractorPool_->Get(bundlePath), bundleSysCaps);
         if (result != ERR_OK) {
             APP_LOGE("parse bundle syscap failed, error: %{public}d", result);
             return result;
