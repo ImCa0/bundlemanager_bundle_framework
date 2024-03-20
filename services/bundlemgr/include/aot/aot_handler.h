@@ -35,6 +35,7 @@ public:
     void HandleIdle() const;
     void HandleCompile(const std::string &bundleName, const std::string &compileMode, bool isAllBundle) const;
     void HandleResetAOT(const std::string &bundleName, bool isAllBundle) const;
+    void OTACompile() const;
 private:
     AOTHandler() = default;
     ~AOTHandler() = default;
@@ -53,6 +54,8 @@ private:
         const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const;
     bool CheckDeviceState() const;
     void AOTInternal(std::optional<AOTArgs> aotArgs, uint32_t versionCode) const;
+    bool GetOTACompileList(std::vector<std::string> &bundleNames) const;
+    sptr<IBundleMgr> GetMSDPService() const;
 private:
     mutable std::mutex executeMutex_;
     mutable std::mutex idleMutex_;
