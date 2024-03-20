@@ -2337,6 +2337,7 @@ bool BundleMgrProxy::GetAllCommonEventInfo(const std::string &eventKey, std::vec
     return true;
 }
 
+here
 bool BundleMgrProxy::GetDistributedBundleInfo(const std::string &networkId, const std::string &bundleName,
     DistributedBundleInfo &distributedBundleInfo)
 {
