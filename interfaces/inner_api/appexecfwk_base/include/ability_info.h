@@ -244,6 +244,7 @@ struct AbilityInfo : public Parcelable {
     // whether to support recover UI interface
     bool recoverable = false;
     bool isolationProcess = false;
+    bool isEmbedded = false;
 
     // support windows mode
     std::vector<SupportWindowMode> windowModes;
