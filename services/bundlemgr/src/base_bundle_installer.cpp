@@ -207,15 +207,16 @@ ErrCode BaseBundleInstaller::InstallBundle(
     if (result == ERR_OK) {
         OnSingletonChange(installParam.noSkipsKill);
     }
-
-    if (!bundleName_.empty()) {
-        SendBundleSystemEvent(
-            bundleName_,
-            ((isAppExist_ && hasInstalledInUser_) ? BundleEventType::UPDATE : BundleEventType::INSTALL),
-            installParam,
-            sysEventInfo_.preBundleScene,
-            result);
+    if (bundleName_.empty()) {
+        bundleName_ = bundlePaths[0];
     }
+    SendBundleSystemEvent(
+        bundleName_,
+        ((isAppExist_ && hasInstalledInUser_) ? BundleEventType::UPDATE : BundleEventType::INSTALL),
+        installParam,
+        sysEventInfo_.preBundleScene,
+        result);
+        
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     APP_LOGD("finish to process bundle install");
     return result;
