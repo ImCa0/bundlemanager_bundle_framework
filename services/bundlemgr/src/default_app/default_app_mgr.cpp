@@ -19,6 +19,7 @@
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "default_app_rdb.h"
+#include "hitrace_meter.h"
 #include "ipc_skeleton.h"
 #include "mime_type_mgr.h"
 #include "string_ex.h"
@@ -136,6 +137,7 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
 ErrCode DefaultAppMgr::GetDefaultApplication(
     int32_t userId, const std::string& type, BundleInfo& bundleInfo, bool backup) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin, backup(bool) : %{public}d", backup);
     std::lock_guard<std::mutex> lock(mutex_);
     std::string mimeType = type;
@@ -369,6 +371,7 @@ std::string DefaultAppMgr::GetType(const Want& want) const
 bool DefaultAppMgr::GetDefaultApplication(const Want& want, const int32_t userId,
     std::vector<AbilityInfo>& abilityInfos, std::vector<ExtensionAbilityInfo>& extensionInfos, bool backup) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin, backup(bool) : %{public}d", backup);
     std::string type = GetType(want);
     APP_LOGI("type : %{public}s", type.c_str());
