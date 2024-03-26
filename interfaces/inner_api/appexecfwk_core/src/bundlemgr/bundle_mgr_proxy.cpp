@@ -2512,6 +2512,7 @@ ErrCode BundleMgrProxy::QueryExtensionAbilityInfosV9(const Want &want, const Ext
 bool BundleMgrProxy::QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to QueryExtensionAbilityInfos due to write InterfaceToken fail");
@@ -3263,6 +3264,7 @@ ErrCode BundleMgrProxy::SetDebugMode(bool isDebug)
 
 bool BundleMgrProxy::VerifySystemApi(int32_t beginApiVersion)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to verify system app");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
@@ -3781,6 +3783,7 @@ ErrCode BundleMgrProxy::QueryExtensionAbilityInfosWithTypeName(const Want &want,
 ErrCode BundleMgrProxy::QueryExtensionAbilityInfosOnlyWithTypeName(const std::string &extensionTypeName,
     const uint32_t flag, const int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("Write InterfaceToken fail");
@@ -4102,6 +4105,7 @@ template <typename T>
 ErrCode BundleMgrProxy::GetParcelableInfoWithErrCode(
     BundleMgrInterfaceCode code, MessageParcel &data, T &parcelableInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel reply;
     if (!SendTransactCmd(code, data, reply)) {
         APP_LOGE("SendTransactCmd failed");

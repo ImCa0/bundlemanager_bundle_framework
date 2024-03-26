@@ -19,6 +19,7 @@
 #include "bundle_mgr_service_death_recipient.h"
 #include "common_event_subscribe_info.h"
 #include "common_event_support.h"
+#include "hitrace_meter.h"
 #include "matching_skills.h"
 #include "operation_builder.h"
 
@@ -62,6 +63,7 @@ LauncherService::~LauncherService()
 
 OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> LauncherService::GetBundleMgr()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleMgr_ == nullptr) {
         std::lock_guard<std::mutex> lock(bundleMgrMutex_);
         if (bundleMgr_ == nullptr) {
@@ -304,6 +306,7 @@ void LauncherService::ConvertAbilityToLauncherAbility(const AbilityInfo &ability
 ErrCode LauncherService::GetLauncherAbilityByBundleName(const std::string &bundleName, const int32_t userId,
     std::vector<LauncherAbilityInfo> &launcherAbilityInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetLauncherAbilityByBundleName called");
     if (bundleName.empty()) {
         APP_LOGE("no bundleName %{public}s found", bundleName.c_str());

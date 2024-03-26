@@ -36,6 +36,7 @@ ErrCode DefaultAppHostImpl::IsDefaultApplication(const std::string& type, bool& 
 
 ErrCode DefaultAppHostImpl::GetDefaultApplication(int32_t userId, const std::string& type, BundleInfo& bundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetDefaultApplication, userId : %{public}d, type : %{public}s", userId, type.c_str());
     return DefaultAppMgr::GetInstance().GetDefaultApplication(userId, type, bundleInfo);
 }

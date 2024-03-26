@@ -144,6 +144,7 @@ BaseBundleInstaller::~BaseBundleInstaller()
 ErrCode BaseBundleInstaller::InstallBundle(
     const std::string &bundlePath, const InstallParam &installParam, const Constants::AppType appType)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<std::string> bundlePaths { bundlePath };
     return InstallBundle(bundlePaths, installParam, appType);
 }
@@ -225,6 +226,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
 ErrCode BaseBundleInstaller::InstallBundleByBundleName(
     const std::string &bundleName, const InstallParam &installParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to process bundle install by bundleName, which is %{public}s.", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
@@ -260,6 +262,7 @@ ErrCode BaseBundleInstaller::InstallBundleByBundleName(
 ErrCode BaseBundleInstaller::Recover(
     const std::string &bundleName, const InstallParam &installParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to process bundle recover by bundleName, which is %{public}s.", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
     int32_t uid = Constants::INVALID_UID;
@@ -293,6 +296,7 @@ ErrCode BaseBundleInstaller::Recover(
 
 ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, const InstallParam &installParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to process %{public}s bundle uninstall", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
@@ -345,6 +349,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
 
 ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallParam &uninstallParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to process cross-app bundle %{public}s uninstall", uninstallParam.bundleName.c_str());
     std::string bundleName = uninstallParam.bundleName;
     int32_t versionCode = uninstallParam.versionCode;
@@ -397,6 +402,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
 
 ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to process hsp bundle %{public}s uninstall", bundleName.c_str());
     // remove bundle dir first, then delete data in bundle data manager
     ErrCode errCode;
@@ -433,6 +439,7 @@ ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const
 
 ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int32_t versionCode, InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to process hsp bundle %{public}s uninstall", info.GetBundleName().c_str());
     // remove bundle dir first, then delete data in innerBundleInfo
     ErrCode errCode;
@@ -469,6 +476,7 @@ ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int3
 ErrCode BaseBundleInstaller::UninstallBundle(
     const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to process %{public}s module in %{public}s uninstall", modulePackage.c_str(), bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
@@ -513,6 +521,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
 
 bool BaseBundleInstaller::UninstallAppControl(const std::string &appId, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     std::vector<std::string> appIds;
     ErrCode ret = DelayedSingleton<AppControlManager>::GetInstance()->GetAppInstallControlRule(
@@ -537,6 +546,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
     int32_t userId,
     bool isPreInstallApp)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("InstallNormalAppControl start ");
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     if (isPreInstallApp) {
@@ -599,6 +609,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
 
 void BaseBundleInstaller::UpdateInstallerState(const InstallerState state)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UpdateInstallerState in BaseBundleInstaller state %{public}d", state);
     SetInstallerState(state);
 }
@@ -606,6 +617,7 @@ void BaseBundleInstaller::UpdateInstallerState(const InstallerState state)
 void BaseBundleInstaller::SaveOldRemovableInfo(
     InnerModuleInfo &newModuleInfo, InnerBundleInfo &oldInfo, bool existModule)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (existModule) {
         // save old module useId isRemovable info to new module
         auto oldModule = oldInfo.FetchInnerModuleInfos().find(newModuleInfo.modulePackage);
@@ -628,6 +640,7 @@ void BaseBundleInstaller::SaveOldRemovableInfo(
 void BaseBundleInstaller::CheckEnableRemovable(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InnerBundleInfo &oldInfo, int32_t &userId, bool isFreeInstallFlag, bool isAppExist)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     for (auto &item : newInfos) {
         std::map<std::string, InnerModuleInfo> &moduleInfo = item.second.FetchInnerModuleInfos();
         bool hasInstalledInUser = oldInfo.HasInnerBundleUserInfo(userId);
@@ -656,6 +669,7 @@ void BaseBundleInstaller::CheckEnableRemovable(std::unordered_map<std::string, I
 bool BaseBundleInstaller::CheckDuplicateProxyData(const InnerBundleInfo &newInfo,
     const InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<ProxyData> proxyDatas;
     oldInfo.GetAllProxyDataInfos(proxyDatas);
     newInfo.GetAllProxyDataInfos(proxyDatas);
@@ -664,6 +678,7 @@ bool BaseBundleInstaller::CheckDuplicateProxyData(const InnerBundleInfo &newInfo
 
 bool BaseBundleInstaller::CheckDuplicateProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<ProxyData> proxyDatas;
     for (const auto &innerBundleInfo : newInfos) {
         innerBundleInfo.second.GetAllProxyDataInfos(proxyDatas);
@@ -673,6 +688,7 @@ bool BaseBundleInstaller::CheckDuplicateProxyData(const std::unordered_map<std::
 
 bool BaseBundleInstaller::CheckDuplicateProxyData(const std::vector<ProxyData> &proxyDatas)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::set<std::string> uriSet;
     for (const auto &proxyData : proxyDatas) {
         if (!uriSet.insert(proxyData.uri).second) {
@@ -852,6 +868,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 ErrCode BaseBundleInstaller::CheckAppService(
     const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo, bool isAppExist)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if ((newInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK) && !isAppExist) {
         APP_LOGW("Not alloweded instal appService hap(%{public}s) due to the hsp does not exist.",
             newInfo.GetBundleName().c_str());
@@ -870,6 +887,7 @@ ErrCode BaseBundleInstaller::CheckAppService(
 
 ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (isAppService_) {
         if (userId != Constants::DEFAULT_USERID) {
             APP_LOGW("appService(%{public}s) only install U0.", info.GetBundleName().c_str());
@@ -893,6 +911,7 @@ ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const i
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
     const InstallParam &installParam, const Constants::AppType appType, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ProcessBundleInstall bundlePath install paths=%{public}s, hspPaths=%{public}s",
         GetJsonStrFromInfo(inBundlePaths).c_str(), GetJsonStrFromInfo(installParam.sharedBundleDirPaths).c_str());
     if (dataMgr_ == nullptr) {
@@ -1093,6 +1112,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start rollback due to install failed");
     if (!isAppExist_) {
         RemoveBundleAndDataDir(newInfos.begin()->second, false);
@@ -1129,6 +1149,7 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
 
 void BaseBundleInstaller::RollBack(const InnerBundleInfo &info, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     // rollback hap installed
     std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
     auto modulePackage = info.GetCurrentModulePackage();
@@ -1151,6 +1172,7 @@ void BaseBundleInstaller::RollBack(const InnerBundleInfo &info, InnerBundleInfo 
 
 void BaseBundleInstaller::RemoveInfo(const std::string &bundleName, const std::string &packageName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("remove innerBundleInfo due to rollback");
     if (packageName.empty()) {
         dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UPDATING_FAIL);
@@ -1169,6 +1191,7 @@ void BaseBundleInstaller::RemoveInfo(const std::string &bundleName, const std::s
 
 void BaseBundleInstaller::RollBackModuleInfo(const std::string &bundleName, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("rollBackMoudleInfo due to rollback");
     InnerBundleInfo innerBundleInfo;
     bool isExist = false;
@@ -1183,6 +1206,7 @@ void BaseBundleInstaller::RollBackModuleInfo(const std::string &bundleName, Inne
 ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to process %{public}s bundle uninstall", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGE("uninstall bundle name empty");
@@ -1331,6 +1355,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
     if (bundleName.empty() || modulePackage.empty()) {
         APP_LOGE("uninstall bundle name or module name empty");
@@ -1485,6 +1510,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
 void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, bool isUninstalled)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!dataMgr_) {
         APP_LOGE("dataMgr is nullptr");
         return;
@@ -1504,6 +1530,7 @@ void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, boo
 ErrCode BaseBundleInstaller::ProcessInstallBundleByBundleName(
     const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Process Install Bundle(%{public}s) start", bundleName.c_str());
     return InnerProcessInstallByPreInstallInfo(bundleName, installParam, uid);
 }
@@ -1519,6 +1546,7 @@ ErrCode BaseBundleInstaller::ProcessRecover(
 ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
     const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr_ == nullptr) {
         APP_LOGE("Get dataMgr shared_ptr nullptr.");
@@ -1623,6 +1651,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
 
 ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ErrCode result = RemoveBundleAndDataDir(info, isKeepData);
     if (result != ERR_OK) {
         APP_LOGE("remove bundle dir failed");
@@ -1644,6 +1673,7 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
 
 ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     modulePackage_ = info.GetCurrentModulePackage();
     APP_LOGD("ProcessBundleInstallStatus with bundleName %{public}s and packageName %{public}s",
         bundleName_.c_str(), modulePackage_.c_str());
@@ -1709,6 +1739,7 @@ bool BaseBundleInstaller::AllowSingletonChange(const std::string &bundleName)
 ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo, bool isReplace, bool noSkipsKill)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     modulePackage_ = newInfo.GetCurrentModulePackage();
     if (modulePackage_.empty()) {
         APP_LOGE("get current package failed");
@@ -1770,6 +1801,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
 
 bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!otaInstall_ && oldInfo.GetVersionCode() == newInfo.GetVersionCode()) {
         if ((oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) ||
             (oldInfo.GetProvisionId() != newInfo.GetProvisionId())) {
@@ -1794,6 +1826,7 @@ bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBund
 
 ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ProcessNewModuleInstall %{public}s, userId: %{public}d.",
         newInfo.GetBundleName().c_str(), userId_);
     if ((!isFeatureNeedUninstall_ && !otaInstall_) && (newInfo.HasEntry() && oldInfo.HasEntry())) {
@@ -1868,6 +1901,7 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
 ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     InnerBundleInfo &oldInfo, bool isReplace, bool noSkipsKill)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ProcessModuleUpdate, bundleName : %{public}s, moduleName : %{public}s, userId: %{public}d.",
         newInfo.GetBundleName().c_str(), newInfo.GetCurrentModulePackage().c_str(), userId_);
     // update module type is forbidden
@@ -1964,6 +1998,7 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 void BaseBundleInstaller::ProcessQuickFixWhenInstallNewModule(const InstallParam &installParam,
     const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     // hqf extract diff file or apply diff patch failed does not affect the hap installation
     InnerBundleInfo bundleInfo;
@@ -1987,6 +2022,7 @@ void BaseBundleInstaller::ProcessQuickFixWhenInstallNewModule(const InstallParam
 void BaseBundleInstaller::ProcessHqfInfo(
     const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     APP_LOGI("ProcessHqfInfo start, bundleName: %{public}s, moduleName: %{public}s", bundleName_.c_str(),
         modulePackage_.c_str());
@@ -2022,6 +2058,7 @@ void BaseBundleInstaller::ProcessHqfInfo(
 ErrCode BaseBundleInstaller::ProcessDeployedHqfInfo(const std::string &nativeLibraryPath,
     const std::string &cpuAbi, const InnerBundleInfo &newInfo, const AppQuickFix &oldAppQuickFix) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     APP_LOGI("ProcessDeployedHqfInfo");
     auto appQuickFix = oldAppQuickFix;
@@ -2070,6 +2107,7 @@ ErrCode BaseBundleInstaller::ProcessDeployedHqfInfo(const std::string &nativeLib
 ErrCode BaseBundleInstaller::ProcessDeployingHqfInfo(
     const std::string &nativeLibraryPath, const std::string &cpuAbi, const InnerBundleInfo &newInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     APP_LOGI("ProcessDeployingHqfInfo");
     std::shared_ptr<QuickFixDataMgr> quickFixDataMgr = DelayedSingleton<QuickFixDataMgr>::GetInstance();
@@ -2117,6 +2155,7 @@ ErrCode BaseBundleInstaller::ProcessDeployingHqfInfo(
 ErrCode BaseBundleInstaller::UpdateLibAttrs(const InnerBundleInfo &newInfo,
     const std::string &cpuAbi, const std::string &nativeLibraryPath, AppqfInfo &appQfInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     auto newNativeLibraryPath = Constants::PATCH_PATH +
         std::to_string(appQfInfo.versionCode) + Constants::PATH_SEPARATOR + nativeLibraryPath;
@@ -2187,6 +2226,7 @@ bool BaseBundleInstaller::ExtractSoFiles(const std::string &soPath, const std::s
 bool BaseBundleInstaller::ExtractEncryptedSoFiles(const InnerBundleInfo &info,
     const std::string &tmpSoPath, int32_t uid) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to extract decoded so files to tmp path");
     std::string cpuAbi = "";
     std::string nativeLibraryPath = "";
@@ -2211,6 +2251,7 @@ bool BaseBundleInstaller::ExtractEncryptedSoFiles(const InnerBundleInfo &info,
 ErrCode BaseBundleInstaller::ProcessDiffFiles(const AppqfInfo &appQfInfo, const std::string &nativeLibraryPath,
     const std::string &cpuAbi) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     const std::string moduleName = modulePackage_;
     auto iter = find_if(appQfInfo.hqfInfos.begin(), appQfInfo.hqfInfos.end(),
@@ -2270,6 +2311,7 @@ ErrCode BaseBundleInstaller::ProcessDiffFiles(const AppqfInfo &appQfInfo, const 
 
 ErrCode BaseBundleInstaller::SetDirApl(const InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     for (const auto &el : Constants::BUNDLE_EL) {
         std::string baseBundleDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR +
                                         el +
@@ -2308,6 +2350,7 @@ ErrCode BaseBundleInstaller::SetDirApl(const InnerBundleInfo &info)
 
 ErrCode BaseBundleInstaller::CreateBundleAndDataDir(InnerBundleInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ErrCode result = CreateBundleCodeDir(info);
     if (result != ERR_OK) {
         APP_LOGE("fail to create bundle code dir, error is %{public}d", result);
@@ -2325,6 +2368,7 @@ ErrCode BaseBundleInstaller::CreateBundleAndDataDir(InnerBundleInfo &info) const
 
 ErrCode BaseBundleInstaller::CreateBundleCodeDir(InnerBundleInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto appCodePath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName_;
     APP_LOGD("create bundle dir %{public}s", appCodePath.c_str());
     ErrCode result = InstalldClient::GetInstance()->CreateBundleDir(appCodePath);
@@ -2340,6 +2384,7 @@ ErrCode BaseBundleInstaller::CreateBundleCodeDir(InnerBundleInfo &info) const
 static void SendToStorageQuota(const std::string &bundleName, const int uid,
     const std::string &bundleDataDirPath, const int limitSizeMb)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef STORAGE_SERVICE_ENABLE
     auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (!systemAbilityManager) {
@@ -2368,6 +2413,7 @@ static void SendToStorageQuota(const std::string &bundleName, const int uid,
 
 static void PrepareBundleDirQuota(const std::string &bundleName, const int uid, const std::string &bundleDataDirPath)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t atomicserviceDatasizeThreshold = ATOMIC_SERVICE_DATASIZE_THRESHOLD_MB_PRESET;
 #ifdef STORAGE_SERVICE_ENABLE
 #ifdef QUOTA_PARAM_SET_ENABLE
@@ -2391,6 +2437,7 @@ static void PrepareBundleDirQuota(const std::string &bundleName, const int uid, 
 
 ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     InnerBundleUserInfo newInnerBundleUserInfo;
     if (!info.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
         APP_LOGE("bundle(%{public}s) get user(%{public}d) failed.",
@@ -2473,6 +2520,7 @@ ErrCode BaseBundleInstaller::GetGroupDirsChange(const InnerBundleInfo &info,
 ErrCode BaseBundleInstaller::GetRemoveDataGroupDirs(
     const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto oldDataGroupInfos = oldInfo.GetDataGroupInfos();
     auto newDataGroupInfos = newInfo.GetDataGroupInfos();
     if (dataMgr_ == nullptr) {
@@ -2519,6 +2567,7 @@ ErrCode BaseBundleInstaller::CreateGroupDirs() const
 
 ErrCode BaseBundleInstaller::GetDataGroupCreateInfos(const InnerBundleInfo &newInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto newDataGroupInfos = newInfo.GetDataGroupInfos();
     for (auto &item : newDataGroupInfos) {
         const std::string &dataGroupId = item.first;
@@ -2550,6 +2599,7 @@ void BaseBundleInstaller::DeleteGroupDirsForException() const
 
 ErrCode BaseBundleInstaller::RemoveDataGroupDirs(const std::string &bundleName, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<DataGroupInfo> infos;
     if (dataMgr_ == nullptr) {
         APP_LOGE("dataMgr_ is nullptr");
@@ -2602,6 +2652,7 @@ ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int
 
 ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::string &modulePath)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto result = InnerProcessNativeLibs(info, modulePath);
     if (result != ERR_OK) {
         APP_LOGE("fail to InnerProcessNativeLibs, error is %{public}d", result);
@@ -2642,6 +2693,7 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
 
 void BaseBundleInstaller::ExtractResourceFiles(const InnerBundleInfo &info, const std::string &targetPath) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ExtractResourceFiles begin");
     int32_t apiTargetVersion = info.GetBaseApplicationInfo().apiTargetVersion;
     if (info.GetIsPreInstallApp() || apiTargetVersion > Constants::API_VERSION_NINE) {
@@ -2659,6 +2711,7 @@ void BaseBundleInstaller::ExtractResourceFiles(const InnerBundleInfo &info, cons
 
 ErrCode BaseBundleInstaller::ExtractResFileDir(const std::string &modulePath) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ExtractResFileDir begin");
     ExtractParam extractParam;
     extractParam.srcPath = modulePath_;
@@ -2676,6 +2729,7 @@ ErrCode BaseBundleInstaller::ExtractResFileDir(const std::string &modulePath) co
 
 ErrCode BaseBundleInstaller::ExtractArkNativeFile(InnerBundleInfo &info, const std::string &modulePath)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!info.GetArkNativeFilePath().empty()) {
         APP_LOGD("Module %{public}s no need to extract an", modulePackage_.c_str());
         return ERR_OK;
@@ -2716,6 +2770,7 @@ ErrCode BaseBundleInstaller::ExtractArkNativeFile(InnerBundleInfo &info, const s
 
 ErrCode BaseBundleInstaller::ExtractAllArkProfileFile(const InnerBundleInfo &oldInfo, bool checkRepeat) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!oldInfo.GetIsNewVersion()) {
         return ERR_OK;
     }
@@ -2871,6 +2926,7 @@ std::string BaseBundleInstaller::GetModuleNames(const std::unordered_map<std::st
 ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
     const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId, bool isKeepData) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("RemoveModuleAndDataDir with package name %{public}s", modulePackage.c_str());
     auto moduleDir = info.GetModuleDir(modulePackage);
     auto result = RemoveModuleDir(moduleDir);
@@ -3011,6 +3067,7 @@ void BaseBundleInstaller::GenerateOdid(
     std::unordered_map<std::string, InnerBundleInfo> &infos,
     const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (hapVerifyRes.size() < infos.size() || infos.empty()) {
         APP_LOGE("hapVerifyRes size less than infos size or infos is empty");
         return;
@@ -3177,6 +3234,7 @@ ErrCode BaseBundleInstaller::CheckProxyDatas(
 ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &installParam,
     InnerBundleInfo &oldInfo, const std::unordered_map<std::string, InnerBundleInfo> &newInfos, bool isAppExist)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!installParam.isSelfUpdate) {
         return ERR_OK;
     }
@@ -3232,6 +3290,7 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibility(const InnerBundleInfo &ol
 // same version code with that of the entry hap in the device.
 ErrCode BaseBundleInstaller::CheckVersionCompatibilityForApplication(const InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to check version compatibility for application");
     if (oldInfo.HasEntry()) {
         if (isContainEntry_ && versionCode_ < oldInfo.GetVersionCode()) {
@@ -3283,6 +3342,7 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibilityForHmService(const InnerBu
 
 ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std::string> &packageVec, bool noSkipsKill)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to uninstall lower version feature hap");
     InnerBundleInfo info;
     bool isExist = false;
@@ -3377,6 +3437,7 @@ int32_t BaseBundleInstaller::GetUserId(const int32_t &userId) const
 
 ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("CreateNewUserData %{public}s userId: %{public}d.",
         innerBundleInfo.GetBundleName().c_str(), userId_);
     if (!innerBundleInfo.HasInnerBundleUserInfo(userId_)) {
@@ -3411,6 +3472,7 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
 
 ErrCode BaseBundleInstaller::UninstallAllSandboxApps(const std::string &bundleName, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     // All sandbox will be uninstalled when the original application is updated or uninstalled
     APP_LOGD("UninstallAllSandboxApps begin");
     if (bundleName.empty()) {
@@ -3433,6 +3495,7 @@ ErrCode BaseBundleInstaller::UninstallAllSandboxApps(const std::string &bundleNa
 ErrCode BaseBundleInstaller::CheckNativeFileWithOldInfo(
     const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("CheckNativeFileWithOldInfo begin");
     if (HasAllOldModuleUpdate(oldInfo, newInfos)) {
         APP_LOGD("All installed haps will be updated");
@@ -3458,6 +3521,7 @@ ErrCode BaseBundleInstaller::CheckNativeFileWithOldInfo(
 bool BaseBundleInstaller::HasAllOldModuleUpdate(
     const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     const auto &newInfo = newInfos.begin()->second;
     bool allOldModuleUpdate = true;
     if (newInfo.GetVersionCode() > oldInfo.GetVersionCode()) {
@@ -3482,6 +3546,7 @@ bool BaseBundleInstaller::HasAllOldModuleUpdate(
 ErrCode BaseBundleInstaller::CheckArkNativeFileWithOldInfo(
     const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("CheckArkNativeFileWithOldInfo begin");
     std::string oldArkNativeFileAbi = oldInfo.GetArkNativeFileAbi();
     if (oldArkNativeFileAbi.empty()) {
@@ -3511,6 +3576,7 @@ ErrCode BaseBundleInstaller::CheckArkNativeFileWithOldInfo(
 ErrCode BaseBundleInstaller::CheckNativeSoWithOldInfo(
     const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("CheckNativeSoWithOldInfo begin");
     bool oldInfoHasSo = !oldInfo.GetNativeLibraryPath().empty();
     if (!oldInfoHasSo) {
@@ -3539,6 +3605,7 @@ ErrCode BaseBundleInstaller::CheckNativeSoWithOldInfo(
 
 ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     // check app label for inheritance installation
     APP_LOGD("CheckAppLabel begin");
     if (oldInfo.GetVersionName() != newInfo.GetVersionName()) {
@@ -3592,6 +3659,7 @@ ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const
 ErrCode BaseBundleInstaller::CheckDebugType(
     const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!oldInfo.HasEntry() && !newInfo.HasEntry()) {
         return ERR_OK;
     }
@@ -3617,6 +3685,7 @@ ErrCode BaseBundleInstaller::CheckDebugType(
 
 ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool needRemoveData)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto bundleName = innerBundleInfo.GetBundleName();
     APP_LOGD("remove user(%{public}d) in bundle(%{public}s).", userId_, bundleName.c_str());
     if (!innerBundleInfo.HasInnerBundleUserInfo(userId_)) {
@@ -3675,6 +3744,7 @@ ErrCode BaseBundleInstaller::CheckInstallationFree(const InnerBundleInfo &innerB
 void BaseBundleInstaller::SaveHapPathToRecords(
     bool isPreInstallApp, const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (isPreInstallApp) {
         APP_LOGD("PreInstallApp do not need to save hap path to record");
         return;
@@ -3703,6 +3773,7 @@ void BaseBundleInstaller::SaveHapPathToRecords(
 
 ErrCode BaseBundleInstaller::SaveHapToInstallPath(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     // size of code signature files should be same with the size of hap and hsp
     if (!signatureFileMap_.empty() && (signatureFileMap_.size() != hapPathRecords_.size())) {
         APP_LOGE("each hap or hsp needs to be verified code signature");
@@ -3776,6 +3847,7 @@ void BaseBundleInstaller::ResetInstallProperties()
 
 void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (singletonState_ == SingletonState::DEFAULT) {
         return;
     }
@@ -3815,6 +3887,7 @@ void BaseBundleInstaller::OnSingletonChange(bool noSkipsKill)
 void BaseBundleInstaller::SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
     const InstallParam &installParam, InstallScene preBundleScene, ErrCode errCode)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     sysEventInfo_.bundleName = bundleName;
     sysEventInfo_.isPreInstallApp = installParam.isPreInstallApp;
     sysEventInfo_.errCode = errCode;
@@ -3828,6 +3901,7 @@ void BaseBundleInstaller::SendBundleSystemEvent(const std::string &bundleName, B
 
 void BaseBundleInstaller::GetCallingEventInfo(EventInfo &eventInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetCallingEventInfo start, bundleName:%{public}s", eventInfo.callingBundleName.c_str());
     if (dataMgr_ == nullptr) {
         APP_LOGE("Get dataMgr shared_ptr nullptr");
@@ -3849,6 +3923,7 @@ void BaseBundleInstaller::GetCallingEventInfo(EventInfo &eventInfo)
 
 void BaseBundleInstaller::GetInstallEventInfo(EventInfo &eventInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetInstallEventInfo start, bundleName:%{public}s", bundleName_.c_str());
     InnerBundleInfo info;
     bool isExist = false;
@@ -3869,6 +3944,7 @@ void BaseBundleInstaller::GetInstallEventInfo(EventInfo &eventInfo)
 
 void BaseBundleInstaller::GetInstallEventInfo(const InnerBundleInfo &bundleInfo, EventInfo &eventInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetInstallEventInfo start, bundleName:%{public}s", bundleInfo.GetBundleName().c_str());
     eventInfo.fingerprint = bundleInfo.GetCertificateFingerprint();
     eventInfo.appDistributionType = bundleInfo.GetAppDistributionType();
@@ -3900,6 +3976,7 @@ void BaseBundleInstaller::AddBundleStatus(const NotifyBundleEvents &installRes)
 
 bool BaseBundleInstaller::NotifyAllBundleStatus()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleEvents_.empty()) {
         APP_LOGE("bundleEvents is empty.");
         return false;
@@ -3920,6 +3997,7 @@ bool BaseBundleInstaller::NotifyAllBundleStatus()
 
 void BaseBundleInstaller::AddNotifyBundleEvents(const NotifyBundleEvents &notifyBundleEvents)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto userMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
     if (userMgr == nullptr) {
         APP_LOGE("userMgr is null");
@@ -3932,6 +4010,7 @@ void BaseBundleInstaller::AddNotifyBundleEvents(const NotifyBundleEvents &notify
 ErrCode BaseBundleInstaller::CheckOverlayInstallation(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
     std::shared_ptr<BundleOverlayInstallChecker> overlayChecker = std::make_shared<BundleOverlayInstallChecker>();
     return overlayChecker->CheckOverlayInstallation(newInfos, userId, overlayType_);
@@ -3992,6 +4071,7 @@ ErrCode BaseBundleInstaller::CheckArkProfileDir(const InnerBundleInfo &newInfo, 
 
 ErrCode BaseBundleInstaller::ProcessAsanDirectory(InnerBundleInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     const std::string bundleName = info.GetBundleName();
     const std::string asanLogDir = Constants::BUNDLE_ASAN_LOG_DIR + Constants::PATH_SEPARATOR
         + std::to_string(userId_) + Constants::PATH_SEPARATOR + bundleName + Constants::PATH_SEPARATOR + LOG;
@@ -4053,6 +4133,7 @@ void BaseBundleInstaller::AddAppProvisionInfo(const std::string &bundleName,
     const Security::Verify::ProvisionInfo &provisionInfo,
     const InstallParam &installParam) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     AppProvisionInfo appProvisionInfo = bundleInstallChecker_->ConvertToAppProvisionInfo(provisionInfo);
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->AddAppProvisionInfo(
         bundleName, appProvisionInfo)) {
@@ -4074,6 +4155,7 @@ void BaseBundleInstaller::AddAppProvisionInfo(const std::string &bundleName,
 
 ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const std::string &modulePath)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string targetSoPath;
     std::string cpuAbi;
     std::string nativeLibraryPath;
@@ -4149,6 +4231,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForNativeFiles(InnerBundleInfo &
 ErrCode BaseBundleInstaller::VerifyCodeSignatureForHap(const std::unordered_map<std::string, InnerBundleInfo> &infos,
     const std::string &srcHapPath, const std::string &realHapPath)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to verify code signature for hap or internal hsp");
     auto iter = infos.find(srcHapPath);
     if (iter == infos.end()) {
@@ -4182,6 +4265,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForHap(const std::unordered_map<
 ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std::string &cpuAbi,
     const std::string &targetSoPath)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to check so encryption");
     CheckEncryptionParam param;
     param.modulePath = modulePath_;
@@ -4206,6 +4290,7 @@ ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std:
 void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (((oldVersionCode >= versionCode_) && !otaInstall_) || oldNativeLibraryPath.empty()) {
         return;
     }
@@ -4237,6 +4322,7 @@ void BaseBundleInstaller::ProcessAOT(bool isOTA, const std::unordered_map<std::s
 ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installParam,
     std::vector<std::string> &bundlePaths)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!installParam.withCopyHaps) {
         APP_LOGD("no need to copy preInstallApp to secure dir");
         return ERR_OK;
@@ -4285,6 +4371,7 @@ ErrCode BaseBundleInstaller::RenameAllTempDir(const std::unordered_map<std::stri
 
 ErrCode BaseBundleInstaller::FindSignatureFileDir(const std::string &moduleName, std::string &signatureFileDir)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to find code signature file of moudle %{public}s", moduleName.c_str());
     if (verifyCodeParams_.empty()) {
         signatureFileDir = "";
@@ -4333,6 +4420,7 @@ ErrCode BaseBundleInstaller::FindSignatureFileDir(const std::string &moduleName,
 
 std::string BaseBundleInstaller::GetTempHapPath(const InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string hapPath = GetHapPath(info);
     if (hapPath.empty() || (!BundleUtil::EndWith(hapPath, Constants::INSTALL_FILE_SUFFIX) &&
         !BundleUtil::EndWith(hapPath, Constants::HSP_FILE_SUFFIX))) {
@@ -4354,6 +4442,7 @@ std::string BaseBundleInstaller::GetTempHapPath(const InnerBundleInfo &info)
 
 ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to check hap encryption");
     InnerBundleInfo oldInfo;
     bool isExist = false;
@@ -4397,6 +4486,7 @@ ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::st
 ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to move file to real installation dir");
     for (const auto &info : infos) {
         if (hapPathRecords_.find(info.first) == hapPathRecords_.end()) {
@@ -4420,6 +4510,7 @@ ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
 ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to move so file to real installation dir");
     for (const auto &info : infos) {
         if (info.second.IsLibIsolated(info.second.GetCurModuleName()) ||
@@ -4478,6 +4569,7 @@ ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
 
 void BaseBundleInstaller::UpdateAppInstallControlled(int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     if (!DelayedSingleton<AppControlManager>::GetInstance()->IsAppInstallControlEnabled()) {
         APP_LOGD("app control feature is disabled");
@@ -4518,6 +4610,7 @@ void BaseBundleInstaller::UpdateAppInstallControlled(int32_t userId)
 
 ErrCode BaseBundleInstaller::UninstallBundleFromBmsExtension(const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to uninstall bundle from bms extension");
     if (!DelayedSingleton<BundleMgrService>::GetInstance()->IsBrokerServiceStarted()) {
         APP_LOGW("broker is not started");
@@ -4559,6 +4652,7 @@ ErrCode BaseBundleInstaller::CheckBundleInBmsExtension(const std::string &bundle
 
 void BaseBundleInstaller::RemoveTempSoDir(const std::string &tempSoDir)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto firstPos = tempSoDir.find(Constants::TMP_SUFFIX);
     if (firstPos == std::string::npos) {
         APP_LOGW("invalid tempSoDir %{public}s", tempSoDir.c_str());
@@ -4581,6 +4675,7 @@ void BaseBundleInstaller::RemoveTempSoDir(const std::string &tempSoDir)
 ErrCode BaseBundleInstaller::InstallEntryMoudleFirst(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InnerBundleInfo &bundleInfo, const InnerBundleUserInfo &innerBundleUserInfo, const InstallParam &installParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to install entry firstly");
     if (!isAppExist_ || isEntryInstalled_) {
         APP_LOGD("no need to install entry firstly");
@@ -4642,6 +4737,7 @@ void BaseBundleInstaller::DeleteOldNativeLibraryPath() const
 
 void BaseBundleInstaller::RemoveTempPathOnlyUsedForSo(const InnerBundleInfo &innerBundleInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start");
     std::string tempDir;
     tempDir.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)

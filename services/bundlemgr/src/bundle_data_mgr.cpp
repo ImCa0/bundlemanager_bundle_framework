@@ -41,6 +41,7 @@
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
+#include "hitrace_meter.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "json_serializer.h"
@@ -121,6 +122,7 @@ BundleDataMgr::~BundleDataMgr()
 
 bool BundleDataMgr::LoadDataFromPersistentStorage()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     // Judge whether bundleState json db exists.
     // If it does not exist, create it and return the judgment result.
@@ -175,6 +177,7 @@ void BundleDataMgr::CompatibleOldBundleStateInKvDb()
 
 void BundleDataMgr::LoadAllBundleStateDataFromJsonDb()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Load all bundle state start");
     std::map<std::string, std::map<int32_t, BundleUserInfo>> bundleStateInfos;
     if (!bundleStateStorage_->LoadAllBundleStateData(bundleStateInfos) || bundleStateInfos.empty()) {
@@ -211,6 +214,7 @@ void BundleDataMgr::ResetBundleStateData()
 
 bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, const InstallState state)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGW("update result:fail, reason:bundle name is empty");
         return false;
@@ -249,6 +253,7 @@ bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, cons
 
 bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("to save info:%{public}s", info.GetBundleName().c_str());
     if (bundleName.empty()) {
         APP_LOGW("save info fail, empty bundle name");
@@ -305,6 +310,7 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
 bool BundleDataMgr::AddNewModuleInfo(
     const std::string &bundleName, const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("add new module info module name %{public}s ", newInfo.GetCurrentModulePackage().c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -367,6 +373,7 @@ bool BundleDataMgr::AddNewModuleInfo(
 bool BundleDataMgr::RemoveModuleInfo(
     const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("remove module info:%{public}s/%{public}s", bundleName.c_str(), modulePackage.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -421,6 +428,7 @@ bool BundleDataMgr::RemoveModuleInfo(
 
 bool BundleDataMgr::RemoveHspModuleByVersionCode(int32_t versionCode, InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::string bundleName = info.GetBundleName();
     auto infoItem = bundleInfos_.find(bundleName);
@@ -449,6 +457,7 @@ bool BundleDataMgr::RemoveHspModuleByVersionCode(int32_t versionCode, InnerBundl
 bool BundleDataMgr::AddInnerBundleUserInfo(
     const std::string &bundleName, const InnerBundleUserInfo& newUserInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("AddInnerBundleUserInfo:%{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -471,6 +480,7 @@ bool BundleDataMgr::AddInnerBundleUserInfo(
 bool BundleDataMgr::RemoveInnerBundleUserInfo(
     const std::string &bundleName, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("RemoveInnerBundleUserInfo:%{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -495,6 +505,7 @@ bool BundleDataMgr::RemoveInnerBundleUserInfo(
 bool BundleDataMgr::UpdateInnerBundleInfo(
     const std::string &bundleName, InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UpdateInnerBundleInfo:%{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -585,6 +596,7 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
 bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
     int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -624,6 +636,7 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
 bool BundleDataMgr::QueryAbilityInfos(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -664,6 +677,7 @@ bool BundleDataMgr::QueryAbilityInfos(
 ErrCode BundleDataMgr::QueryAbilityInfosV9(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -704,6 +718,7 @@ ErrCode BundleDataMgr::QueryAbilityInfosV9(
 bool BundleDataMgr::ExplicitQueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     std::string abilityName = element.GetAbilityName();
@@ -750,6 +765,7 @@ bool BundleDataMgr::ExplicitQueryAbilityInfo(const Want &want, int32_t flags, in
 ErrCode BundleDataMgr::ExplicitQueryAbilityInfoV9(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     std::string abilityName = element.GetAbilityName();
@@ -798,6 +814,7 @@ ErrCode BundleDataMgr::ExplicitQueryAbilityInfoV9(const Want &want, int32_t flag
 void BundleDataMgr::FilterAbilityInfosByModuleName(const std::string &moduleName,
     std::vector<AbilityInfo> &abilityInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("BundleDataMgr::FilterAbilityInfosByModuleName moduleName: %{public}s", moduleName.c_str());
     if (moduleName.empty()) {
         return;
@@ -814,6 +831,7 @@ void BundleDataMgr::FilterAbilityInfosByModuleName(const std::string &moduleName
 bool BundleDataMgr::ImplicitQueryAbilityInfos(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -854,6 +872,7 @@ bool BundleDataMgr::ImplicitQueryAbilityInfos(
 ErrCode BundleDataMgr::ImplicitQueryAbilityInfosV9(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -895,6 +914,7 @@ ErrCode BundleDataMgr::ImplicitQueryAbilityInfosV9(
 bool BundleDataMgr::QueryAbilityInfoWithFlags(const std::optional<AbilityInfo> &option, int32_t flags, int32_t userId,
     const InnerBundleInfo &innerBundleInfo, AbilityInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to QueryAbilityInfoWithFlags.");
     if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_SYSTEMAPP_ONLY) == GET_ABILITY_INFO_SYSTEMAPP_ONLY &&
         !innerBundleInfo.IsSystemApp()) {
@@ -931,6 +951,7 @@ bool BundleDataMgr::QueryAbilityInfoWithFlags(const std::optional<AbilityInfo> &
 ErrCode BundleDataMgr::QueryAbilityInfoWithFlagsV9(const std::optional<AbilityInfo> &option,
     int32_t flags, int32_t userId, const InnerBundleInfo &innerBundleInfo, AbilityInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to QueryAbilityInfoWithFlagsV9.");
     if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_ONLY_SYSTEM_APP)) ==
         static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_ONLY_SYSTEM_APP) &&
@@ -971,6 +992,7 @@ ErrCode BundleDataMgr::QueryAbilityInfoWithFlagsV9(const std::optional<AbilityIn
 bool BundleDataMgr::ImplicitQueryCurAbilityInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryCurAbilityInfos.");
     std::string bundleName = want.GetElement().GetBundleName();
     InnerBundleInfo innerBundleInfo;
@@ -999,6 +1021,7 @@ bool BundleDataMgr::ImplicitQueryCurAbilityInfos(const Want &want, int32_t flags
 ErrCode BundleDataMgr::ImplicitQueryCurAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryCurAbilityInfosV9.");
     std::string bundleName = want.GetElement().GetBundleName();
     InnerBundleInfo innerBundleInfo;
@@ -1030,6 +1053,7 @@ ErrCode BundleDataMgr::ImplicitQueryCurAbilityInfosV9(const Want &want, int32_t 
 void BundleDataMgr::ImplicitQueryAllAbilityInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryAllAbilityInfos.");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
@@ -1080,6 +1104,7 @@ void BundleDataMgr::ImplicitQueryAllAbilityInfos(const Want &want, int32_t flags
 void BundleDataMgr::ImplicitQueryAllAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryAllAbilityInfosV9.");
     // query from bundleInfos_
     if (appIndex == 0) {
@@ -1124,6 +1149,7 @@ void BundleDataMgr::ImplicitQueryAllAbilityInfosV9(const Want &want, int32_t fla
 void BundleDataMgr::GetMatchAbilityInfos(const Want &want, int32_t flags,
     const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_SYSTEMAPP_ONLY) == GET_ABILITY_INFO_SYSTEMAPP_ONLY &&
         !info.IsSystemApp()) {
         return;
@@ -1179,6 +1205,7 @@ void BundleDataMgr::AddSkillUrisInfo(const std::vector<Skill> &skills,
     std::vector<SkillUriForAbilityAndExtension> &skillUris,
     std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     for (size_t skillIndex = 0; skillIndex < skills.size(); ++skillIndex) {
         const Skill &skill = skills[skillIndex];
         for (size_t uriIndex = 0; uriIndex < skill.uris.size(); ++uriIndex) {
@@ -1207,6 +1234,7 @@ void BundleDataMgr::EmplaceAbilityInfo(const InnerBundleInfo &info, const std::v
     AbilityInfo &abilityInfo, int32_t flags, int32_t userId, std::vector<AbilityInfo> &infos,
     std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!(static_cast<uint32_t>(flags) & static_cast<uint32_t>(
         GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE))) {
         if (!info.IsAbilityEnabled(abilityInfo, GetUserId(userId))) {
@@ -1242,6 +1270,7 @@ void BundleDataMgr::EmplaceAbilityInfo(const InnerBundleInfo &info, const std::v
 void BundleDataMgr::GetMatchAbilityInfosV9(const Want &want, int32_t flags,
     const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_ONLY_SYSTEM_APP)) ==
         static_cast<uint32_t>((GetAbilityInfoFlag::GET_ABILITY_INFO_ONLY_SYSTEM_APP)) && !info.IsSystemApp()) {
         APP_LOGW("target not system app");
@@ -1286,6 +1315,7 @@ void BundleDataMgr::GetMatchAbilityInfosV9(const Want &want, int32_t flags,
 
 bool BundleDataMgr::MatchShare(const Want &want, const std::vector<Skill> &skills) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (want.GetAction() != SHARE_ACTION) {
         return false;
     }
@@ -1340,6 +1370,7 @@ std::vector<Skill> BundleDataMgr::FindSkillsContainShareAction(const std::vector
 
 void BundleDataMgr::ModifyLauncherAbilityInfo(bool isStage, AbilityInfo &abilityInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (abilityInfo.labelId == 0) {
         if (isStage) {
             abilityInfo.labelId = abilityInfo.applicationInfo.labelId;
@@ -1366,6 +1397,7 @@ void BundleDataMgr::GetMatchLauncherAbilityInfos(const Want& want,
     const InnerBundleInfo& info, std::vector<AbilityInfo>& abilityInfos,
     int64_t installTime, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return;
@@ -1415,6 +1447,7 @@ void BundleDataMgr::GetMatchLauncherAbilityInfos(const Want& want,
 
 void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     AbilityInfo appDetailAbility;
     appDetailAbility.name = Constants::APP_DETAIL_ABILITY;
     appDetailAbility.bundleName = info.GetBundleName();
@@ -1466,6 +1499,7 @@ void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
 void BundleDataMgr::GetAllLauncherAbility(const Want &want, std::vector<AbilityInfo> &abilityInfos,
     const int32_t userId, const int32_t requestUserId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     for (const auto &item : bundleInfos_) {
         const InnerBundleInfo &info = item.second;
         if (info.IsDisabled()) {
@@ -1499,6 +1533,7 @@ void BundleDataMgr::GetAllLauncherAbility(const Want &want, std::vector<AbilityI
 ErrCode BundleDataMgr::GetLauncherAbilityByBundleName(const Want &want, std::vector<AbilityInfo> &abilityInfos,
     const int32_t userId, const int32_t requestUserId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     const auto &item = bundleInfos_.find(bundleName);
@@ -1538,6 +1573,7 @@ ErrCode BundleDataMgr::GetLauncherAbilityByBundleName(const Want &want, std::vec
 ErrCode BundleDataMgr::QueryLauncherAbilityInfos(
     const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -1566,6 +1602,7 @@ ErrCode BundleDataMgr::QueryLauncherAbilityInfos(
 bool BundleDataMgr::QueryAbilityInfoByUri(
     const std::string &abilityUri, int32_t userId, AbilityInfo &abilityInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("abilityUri is %{private}s", abilityUri.c_str());
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
@@ -1625,6 +1662,7 @@ bool BundleDataMgr::QueryAbilityInfoByUri(
 
 bool BundleDataMgr::QueryAbilityInfosByUri(const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("abilityUri is %{private}s", abilityUri.c_str());
     if (abilityUri.empty()) {
         return false;
@@ -1668,6 +1706,7 @@ bool BundleDataMgr::QueryAbilityInfosByUri(const std::string &abilityUri, std::v
 bool BundleDataMgr::GetApplicationInfo(
     const std::string &appName, int32_t flags, const int userId, ApplicationInfo &appInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -1688,6 +1727,7 @@ bool BundleDataMgr::GetApplicationInfo(
 ErrCode BundleDataMgr::GetApplicationInfoV9(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -1720,6 +1760,7 @@ ErrCode BundleDataMgr::GetApplicationInfoV9(
 ErrCode BundleDataMgr::GetApplicationInfoWithResponseId(
     const std::string &appName, int32_t flags, int32_t &userId, ApplicationInfo &appInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -1753,6 +1794,7 @@ ErrCode BundleDataMgr::GetApplicationInfoWithResponseId(
 bool BundleDataMgr::GetApplicationInfos(
     int32_t flags, const int userId, std::vector<ApplicationInfo> &appInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -1868,6 +1910,7 @@ bool BundleDataMgr::UpateCurDynamicIconModule(
 ErrCode BundleDataMgr::GetApplicationInfosV9(
     int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -1905,6 +1948,7 @@ ErrCode BundleDataMgr::GetApplicationInfosV9(
 bool BundleDataMgr::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     if (userId == Constants::ANY_USERID) {
         if (!GetInnerBundleUserInfos(bundleName, innerBundleUserInfos)) {
@@ -1944,6 +1988,7 @@ bool BundleDataMgr::GetBundleInfo(
 ErrCode BundleDataMgr::GetBundleInfoV9(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     if (userId == Constants::ANY_USERID) {
         if (!GetInnerBundleUserInfos(bundleName, innerBundleUserInfos)) {
@@ -1977,6 +2022,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
 
 ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, bool clearData) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (clearData) {
         if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
             != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
@@ -2010,6 +2056,7 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
 
 void BundleDataMgr::ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ProcessBundleRouterMap with flags: %{public}d", flag);
     if ((static_cast<uint32_t>(flag) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
         != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
@@ -2046,6 +2093,7 @@ void BundleDataMgr::ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag)
 ErrCode BundleDataMgr::GetBaseSharedBundleInfos(const std::string &bundleName,
     std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos, GetDependentBundleInfoFlag flag) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
     if ((flag == GetDependentBundleInfoFlag::GET_APP_SERVICE_HSP_BUNDLE_INFO) ||
         (flag == GetDependentBundleInfoFlag::GET_ALL_DEPENDENT_BUNDLE_INFO)) {
@@ -2087,6 +2135,7 @@ ErrCode BundleDataMgr::GetBaseSharedBundleInfos(const std::string &bundleName,
 bool BundleDataMgr::GetBaseSharedBundleInfo(const Dependency &dependency,
     BaseSharedBundleInfo &baseSharedBundleInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto infoItem = bundleInfos_.find(dependency.bundleName);
     if (infoItem == bundleInfos_.end()) {
         APP_LOGD("GetBaseSharedBundleInfo failed, can not find dependency bundle %{public}s",
@@ -2107,6 +2156,7 @@ bool BundleDataMgr::GetBaseSharedBundleInfo(const Dependency &dependency,
 
 bool BundleDataMgr::DeleteSharedBundleInfo(const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem != bundleInfos_.end()) {
@@ -2125,6 +2175,7 @@ bool BundleDataMgr::DeleteSharedBundleInfo(const std::string &bundleName)
 ErrCode BundleDataMgr::GetBundlePackInfo(
     const std::string &bundleName, int32_t flags, BundlePackInfo &bundlePackInfo, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Service BundleDataMgr GetBundlePackInfo start");
     int32_t requestUserId;
     if (userId == Constants::UNSPECIFIED_USERID) {
@@ -2164,6 +2215,7 @@ ErrCode BundleDataMgr::GetBundlePackInfo(
 bool BundleDataMgr::GetBundleInfosByMetaData(
     const std::string &metaData, std::vector<BundleInfo> &bundleInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (metaData.empty()) {
         APP_LOGW("bundle name is empty");
         return false;
@@ -2198,6 +2250,7 @@ bool BundleDataMgr::GetBundleInfosByMetaData(
 bool BundleDataMgr::GetBundleList(
     std::vector<std::string> &bundleNames, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -2228,6 +2281,7 @@ bool BundleDataMgr::GetBundleList(
 bool BundleDataMgr::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (userId == Constants::ALL_USERID) {
         return GetAllBundleInfos(flags, bundleInfos);
     }
@@ -2272,6 +2326,7 @@ bool BundleDataMgr::GetBundleInfos(
 ErrCode BundleDataMgr::CheckInnerBundleInfoWithFlags(
     const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (userId == Constants::INVALID_USERID) {
         APP_LOGD("userId is invalid");
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -2294,6 +2349,7 @@ ErrCode BundleDataMgr::CheckInnerBundleInfoWithFlags(
 
 bool BundleDataMgr::GetAllBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ data is empty");
@@ -2323,6 +2379,7 @@ bool BundleDataMgr::GetAllBundleInfos(int32_t flags, std::vector<BundleInfo> &bu
 
 ErrCode BundleDataMgr::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (userId == Constants::ALL_USERID) {
         return GetAllBundleInfosV9(flags, bundleInfos);
     }
@@ -2371,6 +2428,7 @@ ErrCode BundleDataMgr::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &
 
 ErrCode BundleDataMgr::GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo> &bundleInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ data is empty");
@@ -2402,6 +2460,7 @@ ErrCode BundleDataMgr::GetAllBundleInfosV9(int32_t flags, std::vector<BundleInfo
 
 bool BundleDataMgr::GetBundleNameForUid(const int uid, std::string &bundleName) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     InnerBundleInfo innerBundleInfo;
     if (GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
         if (sandboxAppHelper_ == nullptr) {
@@ -2419,6 +2478,7 @@ bool BundleDataMgr::GetBundleNameForUid(const int uid, std::string &bundleName) 
 
 ErrCode BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &innerBundleInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (uid < Constants::BASE_APP_UID) {
         APP_LOGD("the uid(%{public}d) is not an application.", uid);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
@@ -2459,6 +2519,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &i
 
 const std::vector<PreInstallBundleInfo> BundleDataMgr::GetRecoverablePreInstallBundleInfos()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<PreInstallBundleInfo> recoverablePreInstallBundleInfos;
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
     if (userId == Constants::INVALID_USERID) {
@@ -2493,6 +2554,7 @@ bool BundleDataMgr::IsBundleExist(const std::string &bundleName) const
 bool BundleDataMgr::HasUserInstallInBundle(
     const std::string &bundleName, const int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
@@ -2505,6 +2567,7 @@ bool BundleDataMgr::HasUserInstallInBundle(
 bool BundleDataMgr::GetBundleStats(
     const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
@@ -2526,6 +2589,7 @@ bool BundleDataMgr::GetBundleStats(
 
 bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<std::string> bundleNames;
     std::vector<int32_t> uids;
     int32_t responseUserId = userId;
@@ -2569,6 +2633,7 @@ int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
 
 int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int64_t spaceSize = 0;
     if (userId != Constants::ALL_USERID) {
         std::vector<int64_t> bundleStats;
@@ -2602,6 +2667,7 @@ int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName, int32_t
 
 int64_t BundleDataMgr::GetAllFreeInstallBundleSpaceSize() const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int64_t allSize = 0;
     std::map<std::string, std::vector<std::string>> freeInstallModules;
     if (!GetFreeInstallModules(freeInstallModules)) {
@@ -2621,6 +2687,7 @@ int64_t BundleDataMgr::GetAllFreeInstallBundleSpaceSize() const
 bool BundleDataMgr::GetFreeInstallModules(
     std::map<std::string, std::vector<std::string>> &freeInstallModules) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ is data is empty.");
@@ -2654,6 +2721,7 @@ bool BundleDataMgr::GetBundlesForUid(const int uid, std::vector<std::string> &bu
 
 ErrCode BundleDataMgr::GetNameForUid(const int uid, std::string &name) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     InnerBundleInfo innerBundleInfo;
     ErrCode ret = GetInnerBundleInfoByUid(uid, innerBundleInfo);
     if (ret != ERR_OK) {
@@ -2673,6 +2741,7 @@ ErrCode BundleDataMgr::GetNameForUid(const int uid, std::string &name) const
 
 bool BundleDataMgr::GetBundleGids(const std::string &bundleName, std::vector<int> &gids) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId();
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfoByUserId(bundleName, requestUserId, innerBundleUserInfo)) {
@@ -2693,6 +2762,7 @@ bool BundleDataMgr::GetBundleGidsByUid(
 
 bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ data is empty");
@@ -2721,6 +2791,7 @@ bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInf
 ErrCode BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, std::string &label) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId();
@@ -2775,6 +2846,7 @@ ErrCode BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std:
 bool BundleDataMgr::GetHapModuleInfo(
     const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
@@ -2812,6 +2884,7 @@ bool BundleDataMgr::GetHapModuleInfo(
 ErrCode BundleDataMgr::GetLaunchWantForBundle(
     const std::string &bundleName, Want &want, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     InnerBundleInfo innerBundleInfo;
     ErrCode ret = GetInnerBundleInfoWithFlagsV9(
@@ -2897,6 +2970,7 @@ bool BundleDataMgr::IsDisableState(const InstallState state) const
 
 void BundleDataMgr::DeleteBundleInfo(const std::string &bundleName, const InstallState state)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (InstallState::INSTALL_FAIL == state) {
         APP_LOGW("del fail, bundle:%{public}s has no installed info", bundleName.c_str());
         return;
@@ -2927,6 +3001,7 @@ void BundleDataMgr::DeleteBundleInfo(const std::string &bundleName, const Instal
 
 bool BundleDataMgr::IsAppOrAbilityInstalled(const std::string &bundleName) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGW("IsAppOrAbilityInstalled bundleName empty");
         return false;
@@ -2950,6 +3025,7 @@ bool BundleDataMgr::IsAppOrAbilityInstalled(const std::string &bundleName) const
 bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
     const int32_t flags, InnerBundleInfo &info, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         return false;
     }
@@ -2988,6 +3064,7 @@ bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
 ErrCode BundleDataMgr::GetInnerBundleInfoWithFlagsV9(const std::string &bundleName,
     const int32_t flags, InnerBundleInfo &info, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -3027,6 +3104,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoWithFlagsV9(const std::string &bundleNa
 ErrCode BundleDataMgr::GetInnerBundleInfoWithBundleFlagsV9(const std::string &bundleName,
     const int32_t flags, InnerBundleInfo &info, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -3068,6 +3146,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoWithBundleFlagsV9(const std::string &bu
 
 bool BundleDataMgr::GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetInnerBundleInfo %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName is empty");
@@ -3088,6 +3167,7 @@ bool BundleDataMgr::GetInnerBundleInfo(const std::string &bundleName, InnerBundl
 
 bool BundleDataMgr::DisableBundle(const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("DisableBundle %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName empty");
@@ -3106,6 +3186,7 @@ bool BundleDataMgr::DisableBundle(const std::string &bundleName)
 
 bool BundleDataMgr::EnableBundle(const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("EnableBundle %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName empty");
@@ -3124,6 +3205,7 @@ bool BundleDataMgr::EnableBundle(const std::string &bundleName)
 
 ErrCode BundleDataMgr::IsApplicationEnabled(const std::string &bundleName, bool &isEnabled) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("IsApplicationEnabled %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -3141,6 +3223,7 @@ ErrCode BundleDataMgr::IsApplicationEnabled(const std::string &bundleName, bool 
 
 ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("SetApplicationEnabled %{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
@@ -3176,6 +3259,7 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName, bool
 
 bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std::string &moduleName, bool isEnable)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty() || moduleName.empty()) {
         APP_LOGW("bundleName or moduleName is empty");
         return false;
@@ -3216,6 +3300,7 @@ bool BundleDataMgr::SetModuleRemovable(const std::string &bundleName, const std:
 ErrCode BundleDataMgr::IsModuleRemovable(const std::string &bundleName, const std::string &moduleName,
     bool &isRemovable) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty() || moduleName.empty()) {
         APP_LOGW("bundleName or moduleName is empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
@@ -3239,6 +3324,7 @@ ErrCode BundleDataMgr::IsModuleRemovable(const std::string &bundleName, const st
 
 ErrCode BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo, bool &isEnable) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(abilityInfo.bundleName);
     if (infoItem == bundleInfos_.end()) {
@@ -3259,6 +3345,7 @@ ErrCode BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo, bool &is
 
 ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("SetAbilityEnabled %{public}s", abilityInfo.name.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
@@ -3301,6 +3388,7 @@ std::shared_ptr<BundleSandboxAppHelper> BundleDataMgr::GetSandboxAppHelper() con
 
 bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("RegisterBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
     std::unique_lock<std::shared_mutex> lock(callbackMutex_);
     callbackList_.emplace_back(bundleStatusCallback);
@@ -3318,6 +3406,7 @@ bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallbac
 
 bool BundleDataMgr::RegisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleEventCallback == nullptr) {
         APP_LOGW("bundleEventCallback is null");
         return false;
@@ -3342,6 +3431,7 @@ bool BundleDataMgr::RegisterBundleEventCallback(const sptr<IBundleEventCallback>
 
 bool BundleDataMgr::UnregisterBundleEventCallback(const sptr<IBundleEventCallback> &bundleEventCallback)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to UnregisterBundleEventCallback");
     if (bundleEventCallback == nullptr) {
         APP_LOGW("bundleEventCallback is null");
@@ -3367,6 +3457,7 @@ void BundleDataMgr::NotifyBundleEventCallback(const EventFwk::CommonEventData &e
 
 bool BundleDataMgr::ClearBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("ClearBundleStatusCallback %{public}s", bundleStatusCallback->GetBundleName().c_str());
     std::unique_lock<std::shared_mutex> lock(callbackMutex_);
     callbackList_.erase(std::remove_if(callbackList_.begin(),
@@ -3387,6 +3478,7 @@ bool BundleDataMgr::UnregisterBundleStatusCallback()
 
 bool BundleDataMgr::GenerateUidAndGid(InnerBundleUserInfo &innerBundleUserInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (innerBundleUserInfo.bundleName.empty()) {
         APP_LOGW("bundleName is null.");
         return false;
@@ -3406,6 +3498,7 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleUserInfo &innerBundleUserInfo)
 
 bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bundleId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::lock_guard<std::mutex> lock(bundleIdMapMutex_);
     if (bundleIdMap_.empty()) {
         APP_LOGD("first app install");
@@ -3447,6 +3540,7 @@ bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bun
 ErrCode BundleDataMgr::SetModuleUpgradeFlag(const std::string &bundleName,
     const std::string &moduleName, const int32_t upgradeFlag)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("SetModuleUpgradeFlag %{public}d", upgradeFlag);
     if (bundleName.empty() || moduleName.empty()) {
         APP_LOGW("bundleName or moduleName is empty");
@@ -3471,6 +3565,7 @@ ErrCode BundleDataMgr::SetModuleUpgradeFlag(const std::string &bundleName,
 
 int32_t BundleDataMgr::GetModuleUpgradeFlag(const std::string &bundleName, const std::string &moduleName) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("bundleName is bundleName:%{public}s, moduleName:%{public}s", bundleName.c_str(), moduleName.c_str());
     if (bundleName.empty() || moduleName.empty()) {
         APP_LOGW("bundleName or moduleName is empty");
@@ -3488,6 +3583,7 @@ int32_t BundleDataMgr::GetModuleUpgradeFlag(const std::string &bundleName, const
 
 void BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto userInfos = info.GetInnerBundleUserInfos();
     if (userInfos.empty()) {
         return;
@@ -3509,6 +3605,7 @@ void BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
 
 bool BundleDataMgr::RestoreUidAndGid()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     for (const auto &info : bundleInfos_) {
         bool onlyInsertOne = false;
         for (auto infoItem : info.second.GetInnerBundleUserInfos()) {
@@ -3535,6 +3632,7 @@ bool BundleDataMgr::RestoreUidAndGid()
 
 void BundleDataMgr::RestoreSandboxUidAndGid(std::map<int32_t, std::string> &bundleIdMap)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (sandboxAppHelper_ != nullptr) {
         std::lock_guard<std::mutex> lock(bundleIdMapMutex_);
         sandboxAppHelper_->RestoreSandboxUidAndGid(bundleIdMap);
@@ -3556,6 +3654,7 @@ std::mutex &BundleDataMgr::GetBundleMutex(const std::string &bundleName)
 
 bool BundleDataMgr::GetProvisionId(const std::string &bundleName, std::string &provisionId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetProvisionId %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName empty");
@@ -3573,6 +3672,7 @@ bool BundleDataMgr::GetProvisionId(const std::string &bundleName, std::string &p
 
 bool BundleDataMgr::GetAppFeature(const std::string &bundleName, std::string &appFeature) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetAppFeature %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName empty");
@@ -3605,6 +3705,7 @@ std::shared_ptr<IBundleDataStorage> BundleDataMgr::GetDataStorage() const
 
 bool BundleDataMgr::GetAllFormsInfo(std::vector<FormInfo> &formInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ data is empty");
@@ -3626,6 +3727,7 @@ bool BundleDataMgr::GetAllFormsInfo(std::vector<FormInfo> &formInfos) const
 bool BundleDataMgr::GetFormsInfoByModule(
     const std::string &bundleName, const std::string &moduleName, std::vector<FormInfo> &formInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGW("bundle name is empty");
         return false;
@@ -3654,6 +3756,7 @@ bool BundleDataMgr::GetFormsInfoByModule(
 
 bool BundleDataMgr::GetFormsInfoByApp(const std::string &bundleName, std::vector<FormInfo> &formInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGW("bundle name is empty");
         return false;
@@ -3680,6 +3783,7 @@ bool BundleDataMgr::GetFormsInfoByApp(const std::string &bundleName, std::vector
 bool BundleDataMgr::GetShortcutInfos(
     const std::string &bundleName, int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGW("input invalid userid, bundleName:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
@@ -3701,6 +3805,7 @@ bool BundleDataMgr::GetShortcutInfos(
 ErrCode BundleDataMgr::GetShortcutInfoV9(
     const std::string &bundleName, int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGW("input invalid userid, bundleName:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
@@ -3723,6 +3828,7 @@ ErrCode BundleDataMgr::GetShortcutInfoV9(
 bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
     std::vector<CommonEventInfo> &commonEventInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (eventKey.empty()) {
         APP_LOGW("event key is empty");
         return false;
@@ -3751,6 +3857,7 @@ bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
 bool BundleDataMgr::SavePreInstallBundleInfo(
     const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (preInstallDataStorage_ == nullptr) {
         return false;
     }
@@ -3766,6 +3873,7 @@ bool BundleDataMgr::SavePreInstallBundleInfo(
 bool BundleDataMgr::DeletePreInstallBundleInfo(
     const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (preInstallDataStorage_ == nullptr) {
         return false;
     }
@@ -3781,6 +3889,7 @@ bool BundleDataMgr::DeletePreInstallBundleInfo(
 bool BundleDataMgr::GetPreInstallBundleInfo(
     const std::string &bundleName, PreInstallBundleInfo &preInstallBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGW("bundleName is empty");
         return false;
@@ -3797,6 +3906,7 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
 
 bool BundleDataMgr::LoadAllPreInstallBundleInfos(std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (preInstallDataStorage_ == nullptr) {
         return false;
     }
@@ -3823,6 +3933,7 @@ bool BundleDataMgr::SaveInnerBundleInfo(const InnerBundleInfo &info) const
 bool BundleDataMgr::GetInnerBundleUserInfoByUserId(const std::string &bundleName,
     int32_t userId, InnerBundleUserInfo &innerBundleUserInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("get user info start: bundleName: (%{public}s)  userId: (%{public}d) ",
         bundleName.c_str(), userId);
     int32_t requestUserId = GetUserId(userId);
@@ -3919,6 +4030,7 @@ std::set<int32_t> BundleDataMgr::GetAllUser() const
 bool BundleDataMgr::GetInnerBundleUserInfos(
     const std::string &bundleName, std::vector<InnerBundleUserInfo> &innerBundleUserInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("get all user info in bundle(%{public}s)", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundle name is empty");
@@ -3950,6 +4062,7 @@ bool BundleDataMgr::GetInnerBundleUserInfos(
 
 std::string BundleDataMgr::GetAppPrivilegeLevel(const std::string &bundleName, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetAppPrivilegeLevel:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     InnerBundleInfo info;
@@ -3963,6 +4076,7 @@ std::string BundleDataMgr::GetAppPrivilegeLevel(const std::string &bundleName, i
 bool BundleDataMgr::QueryExtensionAbilityInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -4004,6 +4118,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfos(const Want &want, int32_t flags, 
 ErrCode BundleDataMgr::QueryExtensionAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -4041,6 +4156,7 @@ ErrCode BundleDataMgr::QueryExtensionAbilityInfosV9(const Want &want, int32_t fl
 ErrCode BundleDataMgr::QueryExtensionAbilityInfos(uint32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -4063,6 +4179,7 @@ ErrCode BundleDataMgr::QueryExtensionAbilityInfos(uint32_t flags, int32_t userId
 bool BundleDataMgr::ExplicitQueryExtensionInfo(const Want &want, int32_t flags, int32_t userId,
     ExtensionAbilityInfo &extensionInfo, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     std::string moduleName = element.GetModuleName();
@@ -4116,6 +4233,7 @@ bool BundleDataMgr::ExplicitQueryExtensionInfo(const Want &want, int32_t flags, 
 ErrCode BundleDataMgr::ExplicitQueryExtensionInfoV9(const Want &want, int32_t flags, int32_t userId,
     ExtensionAbilityInfo &extensionInfo, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     ElementName element = want.GetElement();
     std::string bundleName = element.GetBundleName();
     std::string moduleName = element.GetModuleName();
@@ -4181,6 +4299,7 @@ ErrCode BundleDataMgr::ExplicitQueryExtensionInfoV9(const Want &want, int32_t fl
 void BundleDataMgr::FilterExtensionAbilityInfosByModuleName(const std::string &moduleName,
     std::vector<ExtensionAbilityInfo> &extensionInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("BundleDataMgr::FilterExtensionAbilityInfosByModuleName moduleName: %{public}s", moduleName.c_str());
     if (moduleName.empty()) {
         return;
@@ -4197,6 +4316,7 @@ void BundleDataMgr::FilterExtensionAbilityInfosByModuleName(const std::string &m
 bool BundleDataMgr::ImplicitQueryExtensionInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (want.GetAction().empty() && want.GetEntities().empty()
         && want.GetUriString().empty() && want.GetType().empty()) {
         APP_LOGW("param invalid");
@@ -4233,6 +4353,7 @@ bool BundleDataMgr::ImplicitQueryExtensionInfos(const Want &want, int32_t flags,
 ErrCode BundleDataMgr::ImplicitQueryExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (want.GetAction().empty() && want.GetEntities().empty()
         && want.GetUriString().empty() && want.GetType().empty()) {
         APP_LOGW("param invalid");
@@ -4270,6 +4391,7 @@ ErrCode BundleDataMgr::ImplicitQueryExtensionInfosV9(const Want &want, int32_t f
 bool BundleDataMgr::ImplicitQueryCurExtensionInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryCurExtensionInfos");
     std::string bundleName = want.GetElement().GetBundleName();
     InnerBundleInfo innerBundleInfo;
@@ -4298,6 +4420,7 @@ bool BundleDataMgr::ImplicitQueryCurExtensionInfos(const Want &want, int32_t fla
 ErrCode BundleDataMgr::ImplicitQueryCurExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryCurExtensionInfosV9");
     std::string bundleName = want.GetElement().GetBundleName();
     InnerBundleInfo innerBundleInfo;
@@ -4329,6 +4452,7 @@ ErrCode BundleDataMgr::ImplicitQueryCurExtensionInfosV9(const Want &want, int32_
 void BundleDataMgr::ImplicitQueryAllExtensionInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryAllExtensionInfos");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
@@ -4376,6 +4500,7 @@ void BundleDataMgr::ImplicitQueryAllExtensionInfos(const Want &want, int32_t fla
 void BundleDataMgr::ImplicitQueryAllExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryAllExtensionInfosV9");
     // query from bundleInfos_
     if (appIndex == 0) {
@@ -4419,6 +4544,7 @@ void BundleDataMgr::ImplicitQueryAllExtensionInfosV9(const Want &want, int32_t f
 ErrCode BundleDataMgr::ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t userId,
     std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to ImplicitQueryAllExtensionInfos");
     // query from bundleInfos_
     if (appIndex == 0) {
@@ -4462,6 +4588,7 @@ ErrCode BundleDataMgr::ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t us
 void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId,
     const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto extensionSkillInfos = info.GetExtensionSkillInfos();
     auto extensionInfos = info.GetInnerExtensionInfos();
     for (const auto &skillInfos : extensionSkillInfos) {
@@ -4504,6 +4631,7 @@ void BundleDataMgr::EmplaceExtensionInfo(const InnerBundleInfo &info, const std:
     ExtensionAbilityInfo &extensionInfo, int32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &infos,
     std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if ((static_cast<uint32_t>(flags) &
         static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_APPLICATION)) ==
         static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_APPLICATION)) {
@@ -4531,6 +4659,7 @@ void BundleDataMgr::EmplaceExtensionInfo(const InnerBundleInfo &info, const std:
 void BundleDataMgr::GetMatchExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
     const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto extensionSkillInfos = info.GetExtensionSkillInfos();
     auto extensionInfos = info.GetInnerExtensionInfos();
     for (const auto &skillInfos : extensionSkillInfos) {
@@ -4568,6 +4697,7 @@ void BundleDataMgr::GetMatchExtensionInfosV9(const Want &want, int32_t flags, in
 void BundleDataMgr::GetAllExtensionInfos(uint32_t flags, int32_t userId,
     const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     auto extensionInfos = info.GetInnerExtensionInfos();
     for (const auto &extensionAbilityInfo : extensionInfos) {
         ExtensionAbilityInfo extensionInfo = extensionAbilityInfo.second;
@@ -4594,6 +4724,7 @@ void BundleDataMgr::GetAllExtensionInfos(uint32_t flags, int32_t userId,
 bool BundleDataMgr::QueryExtensionAbilityInfos(const ExtensionAbilityType &extensionType, const int32_t &userId,
     std::vector<ExtensionAbilityInfo> &extensionInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -4622,6 +4753,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfos(const ExtensionAbilityType &exten
 bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
     ExtensionAbilityInfo &extensionAbilityInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGW("invalid userId -1");
@@ -4682,6 +4814,7 @@ bool BundleDataMgr::QueryExtensionAbilityInfoByUri(const std::string &uri, int32
 std::string BundleDataMgr::GetStringById(const std::string &bundleName, const std::string &moduleName,
     uint32_t resId, int32_t userId, const std::string &localeInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetStringById:%{public}s , %{public}s, %{public}d", bundleName.c_str(), moduleName.c_str(), resId);
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -4707,6 +4840,7 @@ std::string BundleDataMgr::GetStringById(const std::string &bundleName, const st
 std::string BundleDataMgr::GetIconById(
     const std::string &bundleName, const std::string &moduleName, uint32_t resId, uint32_t density, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("GetIconById bundleName:%{public}s, moduleName:%{public}s, resId:%{public}d, density:%{public}d",
         bundleName.c_str(), moduleName.c_str(), resId, density);
 #ifdef GLOBAL_RESMGR_ENABLE
@@ -4734,6 +4868,7 @@ std::string BundleDataMgr::GetIconById(
 std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceManager(
     const std::string &bundleName, const std::string &moduleName, int32_t userId, const std::string &localeInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     InnerBundleInfo innerBundleInfo;
     if (!GetInnerBundleInfoWithFlags(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, innerBundleInfo, userId)) {
         APP_LOGW("can not find bundle %{public}s", bundleName.c_str());
@@ -4778,6 +4913,7 @@ const std::vector<PreInstallBundleInfo> BundleDataMgr::GetAllPreInstallBundleInf
 bool BundleDataMgr::ImplicitQueryInfoByPriority(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGW("invalid userId");
@@ -4819,6 +4955,7 @@ bool BundleDataMgr::ImplicitQueryInfoByPriority(const Want &want, int32_t flags,
 bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
     std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos, bool &findDefaultApp)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("want : %{public}s, flags : %{public}d, userId : %{public}d, withDefault(bool) : %{public}d",
         want.ToString().c_str(), flags, userId, withDefault);
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
@@ -4850,6 +4987,7 @@ bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t 
 bool BundleDataMgr::GetAllDependentModuleNames(const std::string &bundleName, const std::string &moduleName,
     std::vector<std::string> &dependentModuleNames)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetAllDependentModuleNames bundleName: %{public}s, moduleName: %{public}s",
         bundleName.c_str(), moduleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -4865,6 +5003,7 @@ bool BundleDataMgr::GetAllDependentModuleNames(const std::string &bundleName, co
 void BundleDataMgr::UpdateRemovable(
     const std::string &bundleName, bool removable)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UpdateRemovable %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName is empty");
@@ -4887,6 +5026,7 @@ void BundleDataMgr::UpdateRemovable(
 void BundleDataMgr::UpdatePrivilegeCapability(
     const std::string &bundleName, const ApplicationInfo &appInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UpdatePrivilegeCapability %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName is empty");
@@ -4906,6 +5046,7 @@ void BundleDataMgr::UpdatePrivilegeCapability(
 bool BundleDataMgr::FetchInnerBundleInfo(
     const std::string &bundleName, InnerBundleInfo &innerBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("FetchInnerBundleInfo %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("bundleName is empty");
@@ -4927,6 +5068,7 @@ bool BundleDataMgr::FetchInnerBundleInfo(
 bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
     AbilityInfo& abilityInfo, ExtensionAbilityInfo& extensionInfo, std::vector<Skill>& skills) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to QueryInfoAndSkillsByElement.");
     const std::string& bundleName = element.bundleName;
     const std::string& moduleName = element.moduleName;
@@ -4996,6 +5138,7 @@ bool BundleDataMgr::QueryInfoAndSkillsByElement(int32_t userId, const Element& e
 
 bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, Element& element) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetElement.");
     const std::string& bundleName = elementName.GetBundleName();
     const std::string& moduleName = elementName.GetModuleName();
@@ -5034,6 +5177,7 @@ bool BundleDataMgr::GetElement(int32_t userId, const ElementName& elementName, E
 ErrCode BundleDataMgr::GetMediaData(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, std::unique_ptr<uint8_t[]> &mediaDataPtr, size_t &len, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("begin to GetMediaData.");
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -5093,6 +5237,7 @@ std::vector<sptr<IBundleStatusCallback>> BundleDataMgr::GetCallBackList() const
 bool BundleDataMgr::UpdateQuickFixInnerBundleInfo(const std::string &bundleName,
     const InnerBundleInfo &innerBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("to update info:%{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGW("update info fail, empty bundle name");
@@ -5116,6 +5261,7 @@ bool BundleDataMgr::UpdateQuickFixInnerBundleInfo(const std::string &bundleName,
 
 bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = innerBundleInfo.GetBundleName();
     if (bundleName.empty()) {
         APP_LOGW("UpdateInnerBundleInfo failed, empty bundle name");
@@ -5139,6 +5285,7 @@ bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo
 
 bool BundleDataMgr::QueryOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to query overlay innerBundleInfo");
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.find(bundleName) != bundleInfos_.end()) {
@@ -5164,6 +5311,7 @@ void BundleDataMgr::SaveOverlayInfo(const std::string &bundleName, InnerBundleIn
 ErrCode BundleDataMgr::GetAppProvisionInfo(const std::string &bundleName, int32_t userId,
     AppProvisionInfo &appProvisionInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!HasUserId(userId)) {
         APP_LOGW("GetAppProvisionInfo user is not existed. bundleName:%{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -5214,6 +5362,7 @@ ErrCode BundleDataMgr::GetAllSharedBundleInfo(std::vector<SharedBundleInfo> &sha
 ErrCode BundleDataMgr::GetSharedBundleInfo(const std::string &bundleName, const std::string &moduleName,
     std::vector<SharedBundleInfo> &sharedBundles)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetSharedBundleInfo");
     if (bundleName.empty() || moduleName.empty()) {
         APP_LOGW("bundleName or moduleName is empty");
@@ -5244,6 +5393,7 @@ ErrCode BundleDataMgr::GetSharedBundleInfo(const std::string &bundleName, const 
 
 ErrCode BundleDataMgr::GetSharedBundleInfoBySelf(const std::string &bundleName, SharedBundleInfo &sharedBundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetSharedBundleInfoBySelf bundleName: %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -5266,6 +5416,7 @@ ErrCode BundleDataMgr::GetSharedBundleInfoBySelf(const std::string &bundleName, 
 ErrCode BundleDataMgr::GetSharedDependencies(const std::string &bundleName, const std::string &moduleName,
     std::vector<Dependency> &dependencies)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetSharedDependencies bundleName: %{public}s, moduleName: %{public}s",
         bundleName.c_str(), moduleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -5286,6 +5437,7 @@ ErrCode BundleDataMgr::GetSharedDependencies(const std::string &bundleName, cons
 
 bool BundleDataMgr::CheckHspVersionIsRelied(int32_t versionCode, const InnerBundleInfo &info) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::string hspBundleName = info.GetBundleName();
     if (versionCode == Constants::ALL_VERSIONCODE) {
@@ -5334,6 +5486,7 @@ bool BundleDataMgr::CheckHspBundleIsRelied(const std::string &hspBundleName) con
 
 ErrCode BundleDataMgr::GetSharedBundleInfo(const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGW("bundleName is empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
@@ -5352,6 +5505,7 @@ ErrCode BundleDataMgr::GetSharedBundleInfo(const std::string &bundleName, int32_
 
 bool BundleDataMgr::IsPreInstallApp(const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("IsPreInstallApp bundleName: %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
@@ -5366,6 +5520,7 @@ bool BundleDataMgr::IsPreInstallApp(const std::string &bundleName)
 ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
     int32_t userId, std::vector<ProxyData> &proxyDatas) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     InnerBundleInfo info;
     auto ret = GetInnerBundleInfoWithBundleFlagsV9(
         bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE), info, userId);
@@ -5378,6 +5533,7 @@ ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const st
 
 ErrCode BundleDataMgr::GetAllProxyDataInfos(int32_t userId, std::vector<ProxyData> &proxyDatas) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<BundleInfo> bundleInfos;
     auto ret = GetBundleInfosV9(
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE), bundleInfos, userId);
@@ -5396,6 +5552,7 @@ ErrCode BundleDataMgr::GetAllProxyDataInfos(int32_t userId, std::vector<ProxyDat
 
 std::string BundleDataMgr::GetBundleNameByAppId(const std::string &appId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto it = std::find_if(bundleInfos_.cbegin(), bundleInfos_.cend(), [&appId](const auto &pair) {
         return appId == pair.second.GetAppId();
@@ -5410,6 +5567,7 @@ std::string BundleDataMgr::GetBundleNameByAppId(const std::string &appId) const
 void BundleDataMgr::SetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
     AOTCompileStatus aotCompileStatus, uint32_t versionCode)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("SetAOTCompileStatus, bundleName : %{public}s, moduleName : %{public}s, aotCompileStatus : %{public}d",
         bundleName.c_str(), moduleName.c_str(), aotCompileStatus);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -5440,6 +5598,7 @@ void BundleDataMgr::SetAOTCompileStatus(const std::string &bundleName, const std
 
 void BundleDataMgr::ResetAOTFlags()
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("ResetAOTFlags begin");
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::for_each(bundleInfos_.begin(), bundleInfos_.end(), [this](auto &item) {
@@ -5453,6 +5612,7 @@ void BundleDataMgr::ResetAOTFlags()
 
 void BundleDataMgr::ResetAOTFlagsCommand(const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("ResetAOTFlagsCommand begin");
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
@@ -5471,6 +5631,7 @@ void BundleDataMgr::ResetAOTFlagsCommand(const std::string &bundleName)
 ErrCode BundleDataMgr::ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
     int32_t triggerMode)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("ResetAOTCompileStatus begin");
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
@@ -5517,6 +5678,7 @@ bool BundleDataMgr::QueryInnerBundleInfo(const std::string &bundleName, InnerBun
 
 std::vector<int32_t> BundleDataMgr::GetUserIds(const std::string &bundleName) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetUserIds begin, bundleName : %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::vector<int32_t> userIds;
@@ -5535,6 +5697,7 @@ std::vector<int32_t> BundleDataMgr::GetUserIds(const std::string &bundleName) co
 ErrCode BundleDataMgr::GetSpecifiedDistributionType(
     const std::string &bundleName, std::string &specifiedDistributionType)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetSpecifiedDistributionType bundleName: %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -5561,6 +5724,7 @@ ErrCode BundleDataMgr::GetSpecifiedDistributionType(
 ErrCode BundleDataMgr::GetAdditionalInfo(
     const std::string &bundleName, std::string &additionalInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetAdditionalInfo bundleName: %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -5587,6 +5751,7 @@ ErrCode BundleDataMgr::GetAdditionalInfo(
 ErrCode BundleDataMgr::SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, const std::string &extName, const std::string &mimeType)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
     if (item == bundleInfos_.end()) {
@@ -5618,6 +5783,7 @@ ErrCode BundleDataMgr::SetExtNameOrMIMEToApp(const std::string &bundleName, cons
 ErrCode BundleDataMgr::DelExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, const std::string &extName, const std::string &mimeType)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
     if (item == bundleInfos_.end()) {
@@ -5649,6 +5815,7 @@ ErrCode BundleDataMgr::DelExtNameOrMIMEToApp(const std::string &bundleName, cons
 bool BundleDataMgr::MatchPrivateType(const Want &want,
     const std::vector<std::string> &supportExtNames, const std::vector<std::string> &supportMimeTypes) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("MatchPrivateType, uri is %{public}s", want.GetUriString().c_str());
     std::string uri = want.GetUriString();
     auto suffixIndex = uri.rfind('.');
@@ -5679,6 +5846,7 @@ bool BundleDataMgr::MatchPrivateType(const Want &want,
 
 bool BundleDataMgr::QueryAppGalleryAbilityName(std::string &bundleName, std::string &abilityName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("QueryAppGalleryAbilityName called");
     AbilityInfo abilityInfo;
     ExtensionAbilityInfo extensionInfo;
@@ -5710,6 +5878,7 @@ bool BundleDataMgr::QueryAppGalleryAbilityName(std::string &bundleName, std::str
 ErrCode BundleDataMgr::GetJsonProfile(ProfileType profileType, const std::string &bundleName,
     const std::string &moduleName, std::string &profile, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("profileType: %{public}d, bundleName: %{public}s, moduleName: %{public}s",
         profileType, bundleName.c_str(), moduleName.c_str());
     int32_t requestUserId = GetUserId(userId);
@@ -5763,6 +5932,7 @@ ErrCode BundleDataMgr::GetJsonProfile(ProfileType profileType, const std::string
 ErrCode __attribute__((no_sanitize("cfi"))) BundleDataMgr::GetJsonProfileByExtractor(const std::string &hapPath,
     const std::string &profilePath, std::string &profile) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GetJsonProfileByExtractor with hapPath %{private}s and profilePath %{private}s",
         hapPath.c_str(), profilePath.c_str());
     BundleExtractor bundleExtractor(hapPath);
@@ -5786,6 +5956,7 @@ ErrCode __attribute__((no_sanitize("cfi"))) BundleDataMgr::GetJsonProfileByExtra
 bool BundleDataMgr::QueryDataGroupInfos(const std::string &bundleName, int32_t userId,
     std::vector<DataGroupInfo> &infos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
@@ -5807,6 +5978,7 @@ bool BundleDataMgr::QueryDataGroupInfos(const std::string &bundleName, int32_t u
 
 bool BundleDataMgr::GetGroupDir(const std::string &dataGroupId, std::string &dir, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = AccountHelper::GetCurrentActiveUserId();
     }
@@ -5862,6 +6034,7 @@ bool BundleDataMgr::GetGroupDir(const std::string &dataGroupId, std::string &dir
 void BundleDataMgr::GenerateDataGroupUuidAndUid(DataGroupInfo &dataGroupInfo, int32_t userId,
     std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::set<int32_t> indexList;
     for (auto iter = dataGroupIndexMap.begin(); iter != dataGroupIndexMap.end(); iter++) {
         indexList.emplace(iter->second.first);
@@ -5886,6 +6059,7 @@ void BundleDataMgr::GenerateDataGroupUuidAndUid(DataGroupInfo &dataGroupInfo, in
 void BundleDataMgr::GenerateDataGroupInfos(InnerBundleInfo &innerBundleInfo,
     const std::vector<std::string> &dataGroupIdList, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("GenerateDataGroupInfos called for user: %{public}d", userId);
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (dataGroupIdList.empty() || bundleInfos_.empty()) {
@@ -5929,6 +6103,7 @@ void BundleDataMgr::GetDataGroupIndexMap(
 
 bool BundleDataMgr::IsShareDataGroupId(const std::string &dataGroupId, int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("IsShareDataGroupId, dataGroupId is %{public}s", dataGroupId.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t count = 0;
@@ -5958,6 +6133,7 @@ bool BundleDataMgr::IsShareDataGroupId(const std::string &dataGroupId, int32_t u
 ErrCode BundleDataMgr::FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo,
     const std::string &moduleName, const std::string &abilityName, AbilityInfo &abilityInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (moduleName.empty()) {
         auto ability = innerBundleInfo.FindAbilityInfoV9(moduleName, abilityName);
         if (!ability) {
@@ -5977,6 +6153,7 @@ ErrCode BundleDataMgr::FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerB
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
 bool BundleDataMgr::UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     InnerBundleInfo targetInnerBundleInfo;
     std::string targetBundleName = newInfo.GetTargetBundleName();
     auto targetInfoItem = bundleInfos_.find(targetBundleName);
@@ -6004,6 +6181,7 @@ bool BundleDataMgr::UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundl
 
 void BundleDataMgr::ResetExternalOverlayModuleState(const std::string &bundleName, const std::string &modulePackage)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     for (auto &info : bundleInfos_) {
         if (info.second.GetTargetBundleName() != bundleName) {
             continue;
@@ -6024,6 +6202,7 @@ void BundleDataMgr::ResetExternalOverlayModuleState(const std::string &bundleNam
 void BundleDataMgr::BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo,
     int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to update external overlay connection of module %{public}s under user %{public}d",
         moduleName.c_str(), userId);
     for (auto &info : bundleInfos_) {
@@ -6094,6 +6273,7 @@ void BundleDataMgr::BuildExternalOverlayConnection(const std::string &moduleName
 void BundleDataMgr::RemoveOverlayInfoAndConnection(const InnerBundleInfo &innerBundleInfo,
     const std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (innerBundleInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
         std::string targetBundleName = innerBundleInfo.GetTargetBundleName();
         auto targetInfoItem = bundleInfos_.find(targetBundleName);
@@ -6126,6 +6306,7 @@ void BundleDataMgr::RemoveOverlayInfoAndConnection(const InnerBundleInfo &innerB
 
 bool BundleDataMgr::GetOldAppIds(const std::string &bundleName, std::vector<std::string> &appIds) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty.");
         return false;
@@ -6150,6 +6331,7 @@ bool BundleDataMgr::IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &old
 std::string BundleDataMgr::GetModuleNameByBundleAndAbility(
     const std::string& bundleName, const std::string& abilityName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty() || abilityName.empty()) {
         APP_LOGE("bundleName or abilityName is empty");
         return std::string();
@@ -6171,6 +6353,7 @@ std::string BundleDataMgr::GetModuleNameByBundleAndAbility(
 
 ErrCode BundleDataMgr::SetAdditionalInfo(const std::string& bundleName, const std::string& additionalInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("Called. BundleName: %{public}s", bundleName.c_str());
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -6211,6 +6394,7 @@ ErrCode BundleDataMgr::SetAdditionalInfo(const std::string& bundleName, const st
 
 ErrCode BundleDataMgr::GetAppServiceHspBundleInfo(const std::string &bundleName, BundleInfo &bundleInfo)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
@@ -6234,6 +6418,7 @@ ErrCode BundleDataMgr::GetAppServiceHspBundleInfo(const std::string &bundleName,
 void BundleDataMgr::ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
     std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start");
     BundleInfo bundleInfo;
     if (innerBundleInfo.GetAppServiceHspInfo(bundleInfo) == ERR_OK) {
@@ -6265,6 +6450,7 @@ void BundleDataMgr::AddAppHspBundleName(const BundleType type, const std::string
 
 ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("CreateBundleDataDir with userId %{public}d begin", userId);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::vector<CreateDirParam> createDirParams;
@@ -6296,6 +6482,7 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
 ErrCode BundleDataMgr::CanOpenLink(
     const std::string &link, bool &canOpen) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("CanOpenLink link: %{public}s", link.c_str());
     auto uid = IPCSkeleton::GetCallingUid();
     InnerBundleInfo innerBundleInfo;
@@ -6339,6 +6526,7 @@ ErrCode BundleDataMgr::CanOpenLink(
 
 void BundleDataMgr::GenerateOdid(const std::string &developerId, std::string &odid) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, developerId:%{public}s", developerId.c_str());
     if (developerId.empty()) {
         APP_LOGE("developerId is empty");
@@ -6363,6 +6551,7 @@ void BundleDataMgr::GenerateOdid(const std::string &developerId, std::string &od
 
 ErrCode BundleDataMgr::GetOdid(std::string &odid) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t callingUid = IPCSkeleton::GetCallingUid();
     APP_LOGI("start GetOdid, callingUid %{public}d", callingUid);
     InnerBundleInfo innerBundleInfo;
@@ -6383,6 +6572,7 @@ ErrCode BundleDataMgr::GetOdid(std::string &odid) const
 
 void BundleDataMgr::updateTsanEnabled(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (newInfo.GetTsanEnabled()) {
         oldInfo.SetTsanEnabled(true);
     }
