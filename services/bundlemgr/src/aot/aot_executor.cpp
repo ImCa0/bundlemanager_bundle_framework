@@ -152,13 +152,15 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
         objectArray.push_back(object);
     }
 
+    std::string frameworkAbcPath = "etc/abc/framework";
     std::vector<std::string> tmpVector = {
         "/system/bin/ark_aot_compiler",
         "--target-compiler-mode=" + aotArgs.compileMode,
         "--aot-file=" + aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName,
         "--compiler-pkg-info=" + subject.dump(),
         "--compiler-external-pkg-info=" + objectArray.dump(),
-        "--compiler-opt-bc-range=" + aotArgs.optBCRangeList
+        "--compiler-opt-bc-range=" + aotArgs.optBCRangeList,
+        "--compiler-framework-abc-path=" + frameworkAbcPath,
     };
     tmpVector.emplace_back(aotArgs.hapPath + Constants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
 
