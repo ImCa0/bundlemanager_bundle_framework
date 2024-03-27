@@ -179,7 +179,7 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
     exit(-1);
 }
 
-void AOTExecutor::ExecuteInParentProcess(const AOTArgs &aotArgs, pid_t childPid, ErrCode &ret) const
+void AOTExecutor::ExecuteInParentProcess(const AOTArgs &aotArgs, pid_t childPid, ErrCode &ret)
 {
     {
         std::lock_guard<std::mutex> lock(stateMutex_);
@@ -187,8 +187,8 @@ void AOTExecutor::ExecuteInParentProcess(const AOTArgs &aotArgs, pid_t childPid,
     }
 
     int status;
-    int ret = waitpid(childPid, &status, 0);
-    if (ret == -1) {
+    int waitRet = waitpid(childPid, &status, 0);
+    if (waitRet == -1) {
         APP_LOGE("waitpid failed");
         ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     } else if (WIFEXITED(status)) {
@@ -217,7 +217,7 @@ void AOTExecutor::ExecuteInParentProcess(const AOTArgs &aotArgs, pid_t childPid,
     }
 }
 
-void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
+void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret)
 {
     APP_LOGI("begin to execute AOT");
     {
@@ -242,7 +242,7 @@ void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
     } else if (pid == 0) {
         ExecuteInChildProcess(completeArgs);
     } else {
-        ExecuteInParentProcess(pid, ret);
+        ExecuteInParentProcess(aotArgs, pid, ret);
     }
 }
 

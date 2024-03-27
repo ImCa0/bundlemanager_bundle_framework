@@ -72,7 +72,7 @@ public:
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
 
-    virtual ErrCode StopAOT(const AOTArgs &aotArgs)
+    virtual ErrCode StopAOT()
     {
         return ERR_APPEXECFWK_INSTALLD_AOT_STOP_FAILED;
     }

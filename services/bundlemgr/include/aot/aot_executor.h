@@ -47,7 +47,7 @@ private:
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     nlohmann::json GetSubjectInfo(const AOTArgs &aotArgs) const;
     void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
-    void ExecuteInParentProcess(const AOTArgs &aotArgs, pid_t childPid, ErrCode &ret) const;
+    void ExecuteInParentProcess(const AOTArgs &aotArgs, pid_t childPid, ErrCode &ret);
     void InitState(const AOTArgs &aotArgs, pid_t childPid);
     void ResetState();
 private:
