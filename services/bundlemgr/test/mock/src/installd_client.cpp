@@ -57,6 +57,11 @@ ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
     return CallService(&IInstalld::ExecuteAOT, aotArgs);
 }
 
+ErrCode InstalldClient::StopAOT()
+{
+    return CallService(&IInstalld::StopAOT);
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     if (oldPath.empty() || newPath.empty()) {

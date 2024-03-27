@@ -174,6 +174,8 @@ public:
 
     ErrCode ExecuteAOT(const AOTArgs &aotArgs);
 
+    ErrCode StopAOT();
+
     ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
 
     ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam);

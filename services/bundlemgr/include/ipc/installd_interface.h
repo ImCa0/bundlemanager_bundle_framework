@@ -71,6 +71,11 @@ public:
     {
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
+
+    virtual ErrCode StopAOT(const AOTArgs &aotArgs)
+    {
+        return ERR_APPEXECFWK_INSTALLD_AOT_STOP_FAILED;
+    }
     /**
      * @brief Rename the module directory from temporaily path to the real path.
      * @param oldPath Indicates the old path name.
