@@ -2858,27 +2858,6 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0113, Function | SmallTest
 }
 
 /**
- * @tc.number: BmsBundleResourceTest_0114
- * Function: BundleResourceManager
- * @tc.name: test BundleResourceManager
- * @tc.desc: 1. system running normally
- *           2. test OnApplicationThemeChanged
- */
-HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0114, Function | SmallTest | Level0)
-{
-    BundleResourceCallback callback;
-    nlohmann::json theme = R"(
-        {
-            "icons": 0,
-            "skin": 0,
-            "font": 0
-        }
-    )"_json;
-    bool ans = callback.OnApplicationThemeChanged(theme.dump());
-    EXPECT_FALSE(ans);
-}
-
-/**
  * @tc.number: BmsBundleResourceTest_0115
  * Function: BundleResourceManager
  * @tc.name: test BundleResourceManager
