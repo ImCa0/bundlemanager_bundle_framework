@@ -104,6 +104,7 @@ napi_value GetLauncherAbilityInfo(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], asyncCallbackInfo->userId)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
             return nullptr;
@@ -143,6 +144,7 @@ napi_value GetLauncherAbilityInfoSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
     if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], userId)) {
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
         return nullptr;
@@ -316,6 +318,7 @@ napi_value GetShortcutInfo(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
             napi_valuetype valueType = napi_undefined;
             napi_typeof(env, args[ARGS_POS_ONE], &valueType);
@@ -350,6 +353,7 @@ napi_value GetShortcutInfoSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
     auto launcherService = GetLauncherService();
     if (launcherService == nullptr) {
         napi_value businessError = BusinessError::CreateCommonError(

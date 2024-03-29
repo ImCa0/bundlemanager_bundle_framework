@@ -1173,6 +1173,7 @@ napi_value UninstallOrRecover(napi_env env, napi_callback_info info,
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, callbackPtr->bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &callbackPtr->callback));

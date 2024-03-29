@@ -95,6 +95,7 @@ napi_value SetApplicationEnabledSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
     if (!CommonFunc::ParseBool(env, args[ARGS_POS_ONE], isEnable)) {
         APP_LOGE("parse isEnable failed");
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, IS_ENABLE, TYPE_BOOLEAN);
@@ -176,6 +177,7 @@ napi_value IsApplicationEnabledSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
@@ -311,6 +313,7 @@ ErrCode ParamsProcessQueryExtensionInfosOnlyWithTypeNameSync(napi_env env, napi_
                     TYPE_STRING);
                 return ERROR_PARAM_CHECK_ERROR;
             }
+            CHECK_STRING_EMPTY(env, extensionParamInfo.extensionTypeName, std::string{ EXTENSION_TYPE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], extensionParamInfo.flags)) {
                 APP_LOGE("invalid flags");
@@ -446,6 +449,7 @@ napi_value GetPermissionDefSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PERMISSION_NAME, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, permissionName, std::string{ PERMISSION_NAME });
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
@@ -483,14 +487,17 @@ ErrCode ParamsProcessGetAbilityLabelSync(napi_env env, napi_callback_info info,
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
             return ERROR_PARAM_CHECK_ERROR;
         }
+        CHECK_STRING_EMPTY(env, permissionName, std::string{ BUNDLE_NAME });
         if (!CommonFunc::ParseString(env, args[ARGS_POS_ONE], moduleName)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, MODULE_NAME, TYPE_STRING);
             return ERROR_PARAM_CHECK_ERROR;
         }
+        CHECK_STRING_EMPTY(env, permissionName, std::string{ MODULE_NAME });
         if (!CommonFunc::ParseString(env, args[ARGS_POS_TWO], abilityName)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, ABILITY_NAME, TYPE_STRING);
             return ERROR_PARAM_CHECK_ERROR;
         }
+        CHECK_STRING_EMPTY(env, permissionName, std::string{ ABILITY_NAME });
     } else {
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return ERROR_PARAM_CHECK_ERROR;
@@ -556,6 +563,7 @@ ErrCode ParamsProcessGetLaunchWantForBundleSync(napi_env env, napi_callback_info
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
                 return ERROR_PARAM_CHECK_ERROR;
             }
+            CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], userId)) {
                 APP_LOGW("userId parseInt failed");
@@ -623,6 +631,7 @@ napi_value GetBundleArchiveInfoSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, HAP_FILE_PATH, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, hapFilePath, std::string{ HAP_FILE_PATH });
     int32_t bundleFlags;
     if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], bundleFlags)) {
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, TYPE_NUMBER);
@@ -702,6 +711,7 @@ ErrCode ParamsProcessGetProfileByAbilitySync(napi_env env, napi_callback_info in
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, MODULE_NAME, TYPE_STRING);
         return ERROR_PARAM_CHECK_ERROR;
     }
+    CHECK_STRING_EMPTY(env, moduleName, std::string{ MODULE_NAME });
     if (moduleName.empty()) {
         APP_LOGE("param failed due to empty moduleName");
         napi_value businessError = BusinessError::CreateCommonError(env, ERROR_MODULE_NOT_EXIST);
@@ -712,6 +722,7 @@ ErrCode ParamsProcessGetProfileByAbilitySync(napi_env env, napi_callback_info in
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, ABILITY_NAME, TYPE_STRING);
         return ERROR_PARAM_CHECK_ERROR;
     }
+    CHECK_STRING_EMPTY(env, abilityName, std::string{ ABILITY_NAME });
     if (abilityName.empty()) {
         APP_LOGE("param failed due to empty abilityName");
         napi_value businessError = BusinessError::CreateCommonError(env, ERROR_ABILITY_NOT_EXIST);
