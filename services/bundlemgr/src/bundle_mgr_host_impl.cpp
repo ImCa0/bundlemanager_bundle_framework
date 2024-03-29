@@ -48,6 +48,8 @@
 #include "json_serializer.h"
 #include "scope_guard.h"
 #include "system_ability_definition.h"
+#include "system_ability_helper.h"
+#include "want.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -3086,6 +3088,33 @@ ErrCode BundleMgrHostImpl::DelExtNameOrMIMEToApp(const std::string &bundleName, 
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->DelExtNameOrMIMEToApp(bundleName, moduleName, abilityName, extName, mimeType);
+}
+
+ErrCode BundleMgrHostImpl::StartShortcut(
+    const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions)
+{
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGW("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_START_SHORT_CUT)) {
+        APP_LOGW("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (shortcutInfo.intents.empty()) {
+        APP_LOGW("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    AAFwk::Want want;
+    ElementName element;
+    element.SetBundleName(shortcutInfo.intents[0].targetBundle);
+    element.SetModuleName(shortcutInfo.intents[0].targetModule);
+    element.SetAbilityName(shortcutInfo.intents[0].targetClass);
+    want.SetElement(element);
+    for (const auto &item : shortcutInfo.intents[0].parameters) {
+        want.SetParam(item.first, item.second);
+    }
+    return SystemAbilityHelper::StartAbility(want, startOptions);
 }
 
 bool BundleMgrHostImpl::QueryDataGroupInfos(const std::string &bundleName, int32_t userId,

@@ -19,6 +19,8 @@
 #include <string>
 
 #include "iremote_object.h"
+#include "start_options.h"
+#include "want.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -56,6 +58,8 @@ public:
     static int UpgradeApp(const std::string &bundleName, int32_t uid);
 
     static bool UnloadSystemAbility(const int32_t systemAbilityId);
+
+    static int32_t StartAbility(const AAFwk::Want &want, const AAFwk::StartOptions &startOptions);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

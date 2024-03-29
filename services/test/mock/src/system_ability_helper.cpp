@@ -64,5 +64,10 @@ int SystemAbilityHelper::UpgradeApp(const std::string &bundleName, int32_t uid)
 {
     return 0;
 }
+
+int32_t SystemAbilityHelper::StartAbility(const AAFwk::Want &want, const AAFwk::StartOptions &startOptions)
+{
+    return 0;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

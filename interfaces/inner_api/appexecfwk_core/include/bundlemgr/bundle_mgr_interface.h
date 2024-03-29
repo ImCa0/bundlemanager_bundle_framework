@@ -45,6 +45,7 @@
 #include "shared/base_shared_bundle_info.h"
 #include "shared/shared_bundle_info.h"
 #include "shortcut_info.h"
+#include "start_options.h"
 #include "want.h"
 
 namespace OHOS {
@@ -1234,6 +1235,11 @@ public:
 
     virtual ErrCode DelExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
         const std::string &abilityName, const std::string &extName, const std::string &mimeType)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode StartShortcut(const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

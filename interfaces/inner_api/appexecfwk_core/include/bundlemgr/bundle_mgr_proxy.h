@@ -854,6 +854,9 @@ public:
     virtual ErrCode DelExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
         const std::string &abilityName, const std::string &extName, const std::string &mimeType) override;
 
+    virtual ErrCode StartShortcut(
+        const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions) override;
+
     virtual bool QueryDataGroupInfos(const std::string &bundleName, int32_t userId,
         std::vector<DataGroupInfo> &infos) override;
 

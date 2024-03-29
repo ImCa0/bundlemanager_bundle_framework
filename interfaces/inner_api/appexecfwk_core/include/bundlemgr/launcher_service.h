@@ -101,6 +101,8 @@ public:
      */
     ErrCode GetShortcutInfoV9(const std::string &bundleName, std::vector<ShortcutInfo> &shortcutInfos);
 
+    ErrCode StartShortcut(const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions);
+
 private:
     void InitWant(Want &want, const std::string &bundleName);
     void ConvertAbilityToLauncherAbility(const AbilityInfo &ability, LauncherAbilityInfo &launcherAbility,

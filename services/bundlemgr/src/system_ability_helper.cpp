@@ -79,6 +79,21 @@ int SystemAbilityHelper::UninstallApp(const std::string &bundleName, int32_t uid
 #endif
 }
 
+int32_t SystemAbilityHelper::StartAbility(const AAFwk::Want &want, const AAFwk::StartOptions &startOptions)
+{
+#ifdef ABILITY_RUNTIME_ENABLE
+    sptr<AAFwk::IAbilityManager> abilityMgrProxy =
+        iface_cast<AAFwk::IAbilityManager>(SystemAbilityHelper::GetSystemAbility(ABILITY_MGR_SERVICE_ID));
+    if (abilityMgrProxy == nullptr) {
+        APP_LOGE("fail to find the app mgr service to kill application");
+        return -1;
+    }
+    return abilityMgrProxy->StartAbility(want, startOptions, nullptr);
+#else
+    return 0;
+#endif
+}
+
 int SystemAbilityHelper::UpgradeApp(const std::string &bundleName, int32_t uid)
 {
 #ifdef ABILITY_RUNTIME_ENABLE

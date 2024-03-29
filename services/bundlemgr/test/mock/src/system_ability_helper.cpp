@@ -76,5 +76,10 @@ bool SystemAbilityHelper::UnloadSystemAbility(const int32_t systemAbilityId)
     // mock helper always return true.
     return true;
 }
+
+int32_t SystemAbilityHelper::StartAbility(const AAFwk::Want &want, const AAFwk::StartOptions &startOptions)
+{
+    return 0;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
