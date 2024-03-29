@@ -1127,7 +1127,7 @@ bool BundleConnectAbilityMgr::CheckEcologicalRule(const Want &want, ErmsCallerIn
     }
     int ret = instance_->QueryFreeInstallExperience(want, callerInfo, rule);
     if (ret != ERR_OK) {
-        LOG_E(BMSTag::FREE_INSTALL, "Failed to query free install experience from erms.");
+        LOG_E(BMSTag::FREE_INSTALL, "Failed to query free install experience from erms. ret: %{public}d", ret);
         return false;
     }
     return true;
