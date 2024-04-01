@@ -16,8 +16,6 @@ import("../../../../appexecfwk.gni")
 
 ohos_shared_library("defaultappmanager") {
   include_dirs = [
-    "//third_party/node/src",
-    "//third_party/libuv/include",
     "${kits_path}/js/common",
   ]
   defines = [
@@ -41,7 +39,10 @@ ohos_shared_library("defaultappmanager") {
     "napi:ace_napi",
     "samgr:samgr_proxy",
   ]
-
+  public_external_deps = [
+    "libuv:uv",
+    "node:node_header_notice",
+  ]
   if (bundle_framework_default_app) {
     sources += [ "js_default_app.cpp" ]
     defines += [ "BUNDLE_FRAMEWORK_DEFAULT_APP" ]

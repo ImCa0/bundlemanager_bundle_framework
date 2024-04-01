@@ -16,7 +16,6 @@ import("../../../../appexecfwk.gni")
 
 ohos_shared_library("appcontrol") {
   include_dirs = [
-    "//third_party/node/src",
     "${kits_path}/js/common",
   ]
   defines = [
@@ -45,7 +44,7 @@ ohos_shared_library("appcontrol") {
     "ipc:ipc_single",
     "napi:ace_napi",
   ]
-
+  public_external_deps = [ "node:node_header_notice" ]
   relative_install_dir = "module/bundle"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
