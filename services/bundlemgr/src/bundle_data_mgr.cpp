@@ -1436,12 +1436,16 @@ void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
 
     ApplicationInfo applicationInfo = info.GetBaseApplicationInfo();
     appDetailAbility.applicationName = applicationInfo.name;
-    appDetailAbility.labelId = applicationInfo.labelId;
+    appDetailAbility.labelId = applicationInfo.labelResource.id;
+    appDetailAbility.moduleName = applicationInfo.labelResource.moduleName.empty() ? appDetailAbility.moduleName :
+    applicationInfo.labelResource.moduleName;
     if (!info.GetIsNewVersion()) {
         appDetailAbility.labelId = 0;
         appDetailAbility.label = info.GetBundleName();
     }
-    appDetailAbility.iconId = applicationInfo.iconId;
+    appDetailAbility.iconId = applicationInfo.iconResource.id;
+    appDetailAbility.moduleName = applicationInfo.iconResource.moduleName.empty() ? appDetailAbility.moduleName :
+    applicationInfo.iconResource.moduleName;
     if ((appDetailAbility.iconId == 0) || !info.GetIsNewVersion()) {
         APP_LOGD("AddAppDetailAbilityInfo appDetailAbility.iconId is 0.");
         // get system resource icon Id
