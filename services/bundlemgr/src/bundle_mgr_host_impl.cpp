@@ -3545,5 +3545,81 @@ void BundleMgrHostImpl::SetProvisionInfoToInnerBundleInfo(const std::string &hap
     distributionType = typeIter->second;
     info.SetAppDistributionType(distributionType);
 }
+
+ErrCode BundleMgrHostImpl::GetCloneBundleInfo(const std::string &bundleName, const int32_t appIndex, const int32_t flags,
+        BundleInfo &bundleInfo, int32_t userId)
+{
+    APP_LOGI("start GetCloneBundleInfo for bundleName: %{public}s with user: %{public}d, appIndex: %{public}d, flag: %{public}d",
+        bundleName.c_str(), userId, appIndex, flags);
+
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO}) &&
+        !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    APP_LOGD("verify permission success, begin to GetBundleInfoV9");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    auto res = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
+    if (res != ERR_OK) {
+        if (isBrokerServiceExisted_) {
+            auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+            if (bmsExtensionClient->GetBundleInfo(bundleName, flags, bundleInfo, userId, true) == ERR_OK) {
+                return ERR_OK;
+            }
+        }
+    }
+    return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
+}
+
+ErrCode BundleMgrHostImpl::GetCloneBundleInfos(const std::string &bundleName, const int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    APP_LOGI("start GetCloneBundleInfos for bundleName: %{public}s with user: %{public}d, flag: %{public}d",
+        bundleName.c_str(), userId, flags);
+
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO}) &&
+        !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    APP_LOGD("verify permission success, begin to GetBundleInfoV9");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    
+    BundleInfo bundleInfo;
+    auto res = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
+    if (res != ERR_OK) {
+        if (isBrokerServiceExisted_) {
+            auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+            if (bmsExtensionClient->GetBundleInfo(bundleName, flags, bundleInfo, userId, true) != ERR_OK) {
+                // return ERR_OK;
+                return res;
+            }
+        }
+    }
+    if (res != ERR_OK)
+    {
+        return res;
+    }
+    // 这边对bundleinfo，根据分身信息，进行覆盖填充
+    return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

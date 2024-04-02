@@ -957,6 +957,8 @@ public:
     bool IsAsanEnabled() const;
     bool IsGwpAsanEnabled() const;
 
+    bool AddCloneApp(const int32_t userId, const int32_t appIndex);
+
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(

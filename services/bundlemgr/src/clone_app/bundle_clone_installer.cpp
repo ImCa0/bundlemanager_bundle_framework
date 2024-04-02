@@ -22,7 +22,7 @@
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
-#include "bundle_clone_data_mgr.h"
+// #include "bundle_clone_data_mgr.h"
 #include "bundle_util.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
@@ -40,19 +40,18 @@ using namespace OHOS::Security;
 
 BundleCloneInstaller::BundleCloneInstaller()
 {
-    APP_LOGD("bundle sandbox installer instance is created");
+    APP_LOGD("bundle clone installer instance is created");
 }
 
 BundleCloneInstaller::~BundleCloneInstaller()
 {
-    APP_LOGD("bundle sandbox installer instance is destroyed");
+    APP_LOGD("bundle clone installer instance is destroyed");
 }
 
-ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName, const int32_t &dlpType,
-    const int32_t &userId, int32_t &appIndex)
+ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName, const int32_t &userId, int32_t &appIndex)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("InstallSandboxApp %{public}s begin", bundleName.c_str());
+    APP_LOGD("InstallCloneApp %{public}s begin", bundleName.c_str());
 
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
@@ -60,12 +59,11 @@ ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName, con
         APP_LOGE("the bundle name is empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    bundleName_ = bundleName;
 
     // 1. check whether original application installed or not
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfo(bundleName, info, isExist) || !isExist) {
         APP_LOGE("the bundle is not installed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_APP_NOT_EXISTED;
     }
@@ -75,69 +73,76 @@ ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName, con
         APP_LOGE("userId(%{public}d) is invalid.", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    userId_ = userId;
 
-    if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("the user %{public}d does not exist when when install sandbox application.", userId_);
+    if (!dataMgr_->HasUserId(userId)) {
+        APP_LOGE("the user %{public}d does not exist when when install clone application.", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
     // 3. check whether original application installed at current userId or not
     InnerBundleUserInfo userInfo;
-    if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
+    if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
         APP_LOGE("the origin application is not installed at current user");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
-    ScopeGuard sandboxAppGuard([&] { CloneAppRollBack(info, userId_); });
 
-    // 4. generate the accesstoken id and inherit original permissions
-    if (GetCloneDataMgr() != ERR_OK) {
-        APP_LOGE("get sandbox data mgr failed");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    }
-    auto newAppIndex = sandboxDataMgr_->GenerateCloneAppIndex(bundleName_);
-    if (newAppIndex == Constants::INITIAL_APP_INDEX) {
-        APP_LOGE("invalid app index generated");
-        return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
-    }
-    info.SetAppIndex(newAppIndex);
-    info.SetIsSandbox(true);
-
-    Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx) != ERR_OK) {
-        APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+    ErrCode addCloneAppRes = dataMgr_->AddCloneApp(bundleName, userId, appIndex);
+    if (addCloneAppRes != ERR_OK) 
+    {
+        APP_LOGE("Add Clone App Fail in DataManger");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID; // 错误码后面统一加
     }
 
-    // 5. create data dir and generate uid and gid
-    info.CleanInnerBundleUserInfos();
-    userInfo.bundleName = std::to_string(newAppIndex) + Constants::FILE_UNDERLINE + bundleName_;
-    userInfo.gids.clear();
-    dataMgr_->GenerateUidAndGid(userInfo);
-    userInfo.bundleName = bundleName_;
-    info.AddInnerBundleUserInfo(userInfo);
-    info.SetBundleInstallTime(BundleUtil::GetCurrentTime(), userId_);
-    info.SetBundleUpdateTime(0, userId_);
-    info.SetAccessTokenIdEx(newTokenIdEx, userId_);
-    APP_LOGD("InstallSandboxApp generate uid of sandbox is %{public}d", userInfo.uid);
-    ErrCode result = CreateCloneDataDir(info, userInfo.uid, newAppIndex);
-    if (result != ERR_OK) {
-        APP_LOGE("InstallSandboxApp create sandbox dir failed");
-        return result;
-    }
+    // ScopeGuard cloneAppGuard([&] { CloneAppRollBack(info, userId_); });
 
-    // 6. store new bundleInfo to sandbox data manager
-    sandboxDataMgr_->SaveCloneAppInfo(info, newAppIndex);
+    // // 4. generate the accesstoken id and inherit original permissions
+    // if (GetCloneDataMgr() != ERR_OK) {
+    //     APP_LOGE("get clone data mgr failed");
+    //     return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    // }
+    // auto newAppIndex = cloneDataMgr_->GenerateCloneAppIndex(bundleName_);
+    // if (newAppIndex == Constants::INITIAL_APP_INDEX) {
+    //     APP_LOGE("invalid app index generated");
+    //     return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
+    // }
+    // info.SetAppIndex(newAppIndex);
+    // info.SetIsSandbox(true);
 
-    // 7. SaveSandboxPersistentInfo
-    bool saveBundleInfoRes = sandboxDataMgr_->SaveClonePersistentInfo(std::to_string(newAppIndex) +
-        Constants::FILE_UNDERLINE + bundleName_, info);
-    if (!saveBundleInfoRes) {
-        APP_LOGE("InstallSandboxApp SaveSandboxPersistentInfo failed");
-        return ERR_APPEXECFWK_SANDBOX_INSTALL_DATABASE_OPERATION_FAILED;
-    }
-    sandboxAppGuard.Dismiss();
-    dataMgr_->EnableBundle(bundleName_);
+    // Security::AccessToken::AccessTokenIDEx newTokenIdEx;
+    // if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx) != ERR_OK) {
+    //     APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+    //     return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+    // }
+
+    // // 5. create data dir and generate uid and gid
+    // info.CleanInnerBundleUserInfos();
+    // userInfo.bundleName = std::to_string(newAppIndex) + Constants::FILE_UNDERLINE + bundleName_;
+    // userInfo.gids.clear();
+    // // dataMgr_->GenerateUidAndGid(userInfo);
+    // userInfo.bundleName = bundleName_;
+    // info.AddInnerBundleUserInfo(userInfo);
+    // info.SetBundleInstallTime(BundleUtil::GetCurrentTime(), userId_);
+    // info.SetBundleUpdateTime(0, userId_);
+    // info.SetAccessTokenIdEx(newTokenIdEx, userId_);
+    APP_LOGD("InstallCloneApp generate uid of clone is %{public}d", userInfo.uid);
+    // ErrCode result = CreateCloneDataDir(info, userInfo.uid, newAppIndex);
+    // if (result != ERR_OK) {
+    //     APP_LOGE("InstallSandboxApp create sandbox dir failed");
+    //     return result;
+    // }
+
+    // 6. store new bundleInfo to clone data manager
+    // cloneDataMgr_->SaveCloneAppInfo(info, newAppIndex);
+
+    // 7. SaveClonePersistentInfo
+    // bool saveBundleInfoRes = cloneDataMgr_->SaveClonePersistentInfo(std::to_string(newAppIndex) +
+    //     Constants::FILE_UNDERLINE + bundleName_, info);
+    // if (!saveBundleInfoRes) {
+    //     APP_LOGE("InstallSandboxApp SaveSandboxPersistentInfo failed");
+    //     return ERR_APPEXECFWK_SANDBOX_INSTALL_DATABASE_OPERATION_FAILED;
+    // }
+    // // cloneAppGuard.Dismiss();
+    // dataMgr_->EnableBundle(bundleName_);
 
     // 8. publish common event
     // std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
@@ -146,11 +151,12 @@ ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName, con
     //     APP_LOGE("NotifySandboxAppStatus failed due to error : %{public}d", result);
     // }
 
-    appIndex = newAppIndex;
+    // appIndex = newAppIndex;
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
 
-    APP_LOGD("InstallSandboxApp %{public}s succesfully", bundleName.c_str());
-    return result;
+    APP_LOGD("InstallCloneApp %{public}s succesfully", bundleName.c_str());
+    return ERR_OK;
+    // return result;
 }
 
 ErrCode BundleCloneInstaller::UninstallCloneApp(
@@ -170,68 +176,81 @@ ErrCode BundleCloneInstaller::UninstallCloneApp(
         APP_LOGE("userId(%{public}d) is invalid.", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
-    userId_ = userId;
-    if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application.", userId_);
+    // userId_ = userId;
+    if (!dataMgr_->HasUserId(userId)) {
+        APP_LOGE("The user %{public}d does not exist when uninstall clone application.", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
-    // 2. check whether sandbox appinfo can be found from data manager or not
+    // 2. check whether clone appinfo can be found from data manager or not
     InnerBundleInfo info;
-    if (GetCloneDataMgr() != ERR_OK) {
-        APP_LOGE("get sandbox data mgr failed");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    }
-    ErrCode result = ERR_OK;
-    if ((result = sandboxDataMgr_->GetCloneAppInfo(bundleName, appIndex, userId_, info)) != ERR_OK) {
-        APP_LOGE("UninstallSandboxApp no sandbox app info can be found");
-        return result;
+    bool isAppExist = dataMgr_->GetInnerBundleInfo(bundleName, info);
+    if (false == isAppExist) 
+    {
+        APP_LOGE("the clone app is not installed at this user %{public}d", userId);
+        return ERR_OK;
     }
 
-    // 3. check whether sandbox app is installed at current user
+    // if (GetCloneDataMgr() != ERR_OK) {
+    //     APP_LOGE("get clone data mgr failed");
+    //     return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    // }
+    // ErrCode result = ERR_OK;
+    // if (!dataMgr_->GetBundleInfo(bundleName, 0, info, userId)) 
+    // {   
+    //     APP_LOGE("the clone app is not installed at this user %{public}d", userId_);
+    //     return ERR_OK;
+    // }
+
+    // if ((result = cloneDataMgr_->GetCloneAppInfo(bundleName, appIndex, userId_, info)) != ERR_OK) {
+    //     APP_LOGE("UninstallCloneApp no clone app info can be found");
+    //     return result;
+    // }
+
+    // 3. check whether clone app is installed at current user
     InnerBundleUserInfo userInfo;
-    if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
-        APP_LOGE("the sandbox app is not installed at this user %{public}d", userId_);
+    if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
+        APP_LOGE("the clone app is not installed at this user %{public}d", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
 
-    // 4. kill sandbox app process
-    if (!AbilityManagerHelper::UninstallApplicationProcesses(info.GetApplicationName(), info.GetUid(userId_))) {
-        APP_LOGW("sandbox app process cannot be killed");
-    }
+    // // 4. kill clone app process
+    // if (!AbilityManagerHelper::UninstallApplicationProcesses(info.GetApplicationName(), info.GetUid(userId_))) {
+    //     APP_LOGW("clone app process cannot be killed");
+    // }
 
-    // 5. delete accesstoken id and appIndex
-    uint32_t accessTokenId = info.GetAccessTokenId(userId_);
-    if (BundlePermissionMgr::DeleteAccessTokenId(accessTokenId) !=
-        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-        APP_LOGE("delete accessToken failed");
-    }
+    // // 5. delete accesstoken id and appIndex
+    // uint32_t accessTokenId = info.GetAccessTokenId(userId_);
+    // if (BundlePermissionMgr::DeleteAccessTokenId(accessTokenId) !=
+    //     AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+    //     APP_LOGE("delete accessToken failed");
+    // }
 
-    if (!sandboxDataMgr_->DeleteCloneAppIndex(bundleName, appIndex)) {
-        APP_LOGE("delete sandbox app index failed");
-        return ERR_APPEXECFWK_SANDBOX_INSTALL_DELETE_APP_INDEX_FAILED;
-    }
+    // if (!cloneDataMgr_->DeleteCloneAppIndex(bundleName, appIndex)) {
+    //     APP_LOGE("delete clone app index failed");
+    //     return ERR_APPEXECFWK_SANDBOX_INSTALL_DELETE_APP_INDEX_FAILED;
+    // }
 
-    // 6. remove data dir and uid, gid
-    std::string innerBundleName = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
-    result = InstalldClient::GetInstance()->RemoveBundleDataDir(innerBundleName, userId_);
-    if (result != ERR_OK) {
-        APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", innerBundleName.c_str(), result);
-        return result;
-    }
-    userInfo.bundleName = innerBundleName;
-    info.AddInnerBundleUserInfo(userInfo);
-    dataMgr_->RecycleUidAndGid(info);
+    // // 6. remove data dir and uid, gid
+    // std::string innerBundleName = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
+    // ErrCode result = InstalldClient::GetInstance()->RemoveBundleDataDir(innerBundleName, userId_);
+    // if (result != ERR_OK) {
+    //     APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", innerBundleName.c_str(), result);
+    //     return result;
+    // }
+    // userInfo.bundleName = innerBundleName;
+    // info.AddInnerBundleUserInfo(userInfo);
+    // dataMgr_->RecycleUidAndGid(info);
 
     // 7. remove new innerBundleInfo from sandData manager
-    sandboxDataMgr_->DeleteCloneAppInfo(bundleName, appIndex);
+    // cloneDataMgr_->DeleteCloneAppInfo(bundleName, appIndex);
 
     // 8. remove sandbox persistent info
-    bool saveBundleInfoRes = sandboxDataMgr_->RemoveClonePersistentInfo(innerBundleName);
-    if (!saveBundleInfoRes) {
-        APP_LOGE("UninstallSandboxApp RemoveSandboxPersistentInfo failed");
-        return ERR_APPEXECFWK_SANDBOX_INSTALL_DATABASE_OPERATION_FAILED;
-    }
+    // bool saveBundleInfoRes = cloneDataMgr_->RemoveClonePersistentInfo(innerBundleName);
+    // if (!saveBundleInfoRes) {
+    //     APP_LOGE("UninstallCloneApp RemoveClonePersistentInfo failed");
+    //     return ERR_APPEXECFWK_SANDBOX_INSTALL_DATABASE_OPERATION_FAILED;
+    // }
 
     // 9. publish common event
     // std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
@@ -242,14 +261,15 @@ ErrCode BundleCloneInstaller::UninstallCloneApp(
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
 
-    APP_LOGI("UninstallSandboxApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
-    return result;
+    APP_LOGI("UninstallCloneApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
+    // return result;
+    return ERR_OK;
 }
 
 ErrCode BundleCloneInstaller::CreateCloneDataDir(
     InnerBundleInfo &info, const int32_t &uid, const int32_t &appIndex) const
 {
-    APP_LOGD("CreateSandboxDataDir %{public}s _ %{public}d begin", info.GetBundleName().c_str(), appIndex);
+    APP_LOGD("CreateCloneDataDir %{public}s _ %{public}d begin", info.GetBundleName().c_str(), appIndex);
     std::string innerDataDir = std::to_string(appIndex) + Constants::FILE_UNDERLINE + info.GetBundleName();
     CreateDirParam createDirParam;
     createDirParam.bundleName = innerDataDir;
@@ -261,82 +281,82 @@ ErrCode BundleCloneInstaller::CreateCloneDataDir(
     createDirParam.debug = info.GetBaseApplicationInfo().debug;
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
-        APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
+        APP_LOGE("fail to create clone data dir, error is %{public}d", result);
         return result;
     }
     std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
         Constants::DATABASE + innerDataDir;
     info.SetAppDataBaseDir(dataBaseDir);
-    APP_LOGI("CreateSandboxDataDir successfully");
+    APP_LOGI("CreateCloneDataDir successfully");
     return result;
 }
 
 void BundleCloneInstaller::CloneAppRollBack(InnerBundleInfo &info, const int32_t &userId)
 {
-    // when a sandbox is installed failed, some stuff, including uid, gid, appIndex,
+    // when a clone is installed failed, some stuff, including uid, gid, appIndex,
     // accessToken Id and the data dir will be removed.
-    APP_LOGI("SandboxAppRollBack begin");
-    BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId));
-    auto bundleName = info.GetBundleName();
-    auto appIndex = info.GetAppIndex();
-    if (GetSandboxDataMgr() != ERR_OK) {
-        APP_LOGE("get sandbox data mgr failed");
-        return;
-    }
-    sandboxDataMgr_->DeleteCloneAppIndex(bundleName, appIndex);
-    auto key = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
-    InnerBundleUserInfo userInfo;
-    if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("SandboxAppRollBack cannot obtain the userInfo");
-    } else {
-        userInfo.bundleName = key;
-        info.AddInnerBundleUserInfo(userInfo);
-        dataMgr_->RecycleUidAndGid(info);
-    }
-    if (InstalldClient::GetInstance()->RemoveBundleDataDir(key, userId) != ERR_OK) {
-        APP_LOGW("SandboxAppRollBack cannot remove the data dir");
-    }
-    APP_LOGI("SandboxAppRollBack finish");
+    APP_LOGI("CloneAppRollBack begin");
+    // BundlePermissionMgr::DeleteAccessTokenId(info.GetAccessTokenId(userId));
+    // auto bundleName = info.GetBundleName();
+    // auto appIndex = info.GetAppIndex();
+    // if (GetSCloneDataMgr() != ERR_OK) {
+    //     APP_LOGE("get sandbox data mgr failed");
+    //     return;
+    // }
+    // cloneDataMgr_->DeleteCloneAppIndex(bundleName, appIndex);
+    // auto key = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
+    // InnerBundleUserInfo userInfo;
+    // if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
+    //     APP_LOGW("SandboxAppRollBack cannot obtain the userInfo");
+    // } else {
+    //     userInfo.bundleName = key;
+    //     info.AddInnerBundleUserInfo(userInfo);
+    //     dataMgr_->RecycleUidAndGid(info);
+    // }
+    // if (InstalldClient::GetInstance()->RemoveBundleDataDir(key, userId) != ERR_OK) {
+    //     APP_LOGW("SandboxAppRollBack cannot remove the data dir");
+    // }
+    APP_LOGI("CloneAppRollBack finish");
 }
 
 ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleName, int32_t userId)
 {
-    // All sandbox will be uninstalled when the original application is updated or uninstalled
+    // All clone will be uninstalled when the original application is updated or uninstalled
     APP_LOGI("begin");
     if (bundleName.empty()) {
-        APP_LOGE("UninstallAllSandboxApps failed due to empty bundle name");
+        APP_LOGE("UninstallAllCloneApps failed due to empty bundle name");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
 
     if (GetDataMgr() != ERR_OK) {
-            APP_LOGE("UninstallAllSandboxApps get dataMgr shared_ptr nullptr");
+            APP_LOGE("UninstallAllCloneApps get dataMgr shared_ptr nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
-    if (GetCloneDataMgr() != ERR_OK) {
-        APP_LOGE("get sandbox data mgr failed");
-        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-    }
-    auto sandboxAppInfoMap = sandboxDataMgr_->GetCloneAppInfoMap();
-    for_each(sandboxAppInfoMap.begin(), sandboxAppInfoMap.end(), [&bundleName, &userId, this](
-        std::unordered_map<std::string, InnerBundleInfo>::reference info)->void {
-        auto pos = info.first.find(bundleName);
-        if (pos != std::string::npos && pos > 1) {
-            std::string appIndexStr = info.first.substr(0, pos - 1);
-            int32_t appIndex = Constants::INITIAL_APP_INDEX;
-            if (!StrToInt(appIndexStr, appIndex)) {
-                APP_LOGE("UninstallAllSandboxApps obtain appIndex failed");
-                return;
-            }
-            auto userInfos = info.second.GetInnerBundleUserInfos();
-            auto specifiedUserId = (userInfos.begin()->second).bundleUserInfo.userId;
-            if (specifiedUserId == userId || userId == Constants::INVALID_USERID) {
-                if (this->UninstallCloneApp(bundleName, appIndex, specifiedUserId) != ERR_OK) {
-                    APP_LOGE("UninstallSandboxApp failed");
-                    return;
-                }
-            }
-        }
-    });
+    // if (GetCloneDataMgr() != ERR_OK) {
+    //     APP_LOGE("get clone data mgr failed");
+    //     return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    // }
+    // auto sandboxAppInfoMap = cloneDataMgr_->GetCloneAppInfoMap();
+    // for_each(sandboxAppInfoMap.begin(), sandboxAppInfoMap.end(), [&bundleName, &userId, this](
+    //     std::unordered_map<std::string, InnerBundleInfo>::reference info)->void {
+    //     auto pos = info.first.find(bundleName);
+    //     if (pos != std::string::npos && pos > 1) {
+    //         std::string appIndexStr = info.first.substr(0, pos - 1);
+    //         int32_t appIndex = Constants::INITIAL_APP_INDEX;
+    //         if (!StrToInt(appIndexStr, appIndex)) {
+    //             APP_LOGE("UninstallAllSandboxApps obtain appIndex failed");
+    //             return;
+    //         }
+    //         auto userInfos = info.second.GetInnerBundleUserInfos();
+    //         auto specifiedUserId = (userInfos.begin()->second).bundleUserInfo.userId;
+    //         if (specifiedUserId == userId || userId == Constants::INVALID_USERID) {
+    //             if (this->UninstallCloneApp(bundleName, appIndex, specifiedUserId) != ERR_OK) {
+    //                 APP_LOGE("UninstallSandboxApp failed");
+    //                 return;
+    //             }
+    //         }
+    //     }
+    // });
 
     APP_LOGI("end");
     return ERR_OK;
@@ -352,22 +372,32 @@ bool BundleCloneInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isApp
     return true;
 }
 
-ErrCode BundleCloneInstaller::GetCloneDataMgr()
+bool BundleCloneInstaller::GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info, bool &isAppExist) 
 {
-    if (sandboxDataMgr_ == nullptr) {
-        if (GetDataMgr() != ERR_OK) {
-            APP_LOGE("Get dataMgr shared_ptr failed");
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
-
-        sandboxDataMgr_ = dataMgr_->GetCloneAppHelper()->GetCloneDataMgr();
-        if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("Get sandbox dataMgr shared_ptr nullptr");
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
+    if (GetDataMgr() != ERR_OK) {
+        APP_LOGE("Get dataMgr shared_ptr failed");
+        return false;
     }
-    return ERR_OK;
+    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName, info);
+    return true;
 }
+
+// ErrCode BundleCloneInstaller::GetCloneDataMgr()
+// {
+//     if (cloneDataMgr_ == nullptr) {
+//         if (GetDataMgr() != ERR_OK) {
+//             APP_LOGE("Get dataMgr shared_ptr failed");
+//             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+//         }
+
+//         cloneDataMgr_ = dataMgr_->GetCloneAppHelper()->GetCloneDataMgr();
+//         if (cloneDataMgr_ == nullptr) {
+//             APP_LOGE("Get clone dataMgr shared_ptr nullptr");
+//             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+//         }
+//     }
+//     return ERR_OK;
+// }
 
 ErrCode BundleCloneInstaller::GetDataMgr()
 {

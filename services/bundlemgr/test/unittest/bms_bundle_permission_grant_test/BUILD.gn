@@ -167,6 +167,17 @@ ohos_unittest("BmsBundlePermissionDefListTest") {
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
   }
+
+
+sources += [
+    "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+]
+include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
+
 }
 
 ohos_unittest("BmsBundlePermissionGrantTest") {
@@ -310,6 +321,16 @@ ohos_unittest("BmsBundlePermissionGrantTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
+
+  sources += [
+      "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+  ]
+  include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
+
 
   if (bms_device_info_manager_part_enabled) {
     external_deps += [
@@ -475,6 +496,16 @@ ohos_unittest("BmsBundlePermissionFalseTest") {
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
   }
+
+sources += [
+    "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+]
+include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
+
 }
 
 ohos_unittest("BmsBundlePermissionStartFullTest") {
@@ -631,6 +662,16 @@ ohos_unittest("BmsBundlePermissionStartFullTest") {
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
   }
+
+  sources += [
+    "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+  ]
+  include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
+
 }
 
 ohos_unittest("BmsBundlePermissionSyetemAppFalseTest") {
@@ -788,6 +829,15 @@ ohos_unittest("BmsBundlePermissionSyetemAppFalseTest") {
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
   }
+
+    sources += [
+    "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+  ]
+  include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
 }
 
 ohos_unittest("BmsBundlePermissionTokenTest") {
@@ -940,6 +990,16 @@ ohos_unittest("BmsBundlePermissionTokenTest") {
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
   }
+
+sources += [
+    "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+    "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+]
+include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
+
 }
 
 ohos_unittest("BmsBundlePermissionGetRequestTest") {
@@ -1091,6 +1151,16 @@ ohos_unittest("BmsBundlePermissionGetRequestTest") {
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
   }
+
+  sources += [
+      "${inner_api_path}/appexecfwk_base/src/bundle_clone_info.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+      "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+  ]
+  include_dirs += [ "${services_path}/bundlemgr/include/clone_app" ]
+
 }
 
 group("unittest") {

@@ -33,6 +33,7 @@ config("bundlemgr_common_config") {
     "include/overlay",
     "include/quick_fix",
     "include/sandbox_app",
+    "include/clone_app",
     "include/navigation",
     "include/shared",
     "include/quick_fix/state/include",
@@ -287,6 +288,8 @@ ohos_shared_library("libbms") {
       defines += [ "DLP_PERMISSION_ENABLE" ]
     }
   }
+
+  sources += clone_app
 
   if (ability_runtime_enable) {
     external_deps += [

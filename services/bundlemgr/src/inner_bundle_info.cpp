@@ -3243,5 +3243,38 @@ bool InnerBundleInfo::IsGwpAsanEnabled() const
     }
     return false;
 }
+
+bool InnerBundleInfo::AddCloneApp(const int32_t userId, const int32_t appIndex) 
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto iter = innerBundleUserInfos_.find(key);
+    if (iter == innerBundleUserInfos_.end()) {
+        APP_LOGD("add clone app fail for userId: %{public}d not found", userId);
+        return false;
+    }
+    InnerBundleUserInfo &userInfo = iter->second;
+    if (userInfo.cloneInfos.find(appIndex) != userInfo.cloneInfos.end()) 
+    {
+        // appIndex已存在
+        APP_LOGD("add clone app fail for appIndex: %{public}d had existed in %{public}d", appIndex, userId);
+        return false;
+    }
+    BundleCloneInfo cloneInfo;
+    cloneInfo.userId = userId;
+    cloneInfo.uid = 0; // 
+    cloneInfo.accessTokenId = 0;
+    cloneInfo.accessTokenIdEx = 0;
+
+    // int64_t installTime = 0;
+    // int64_t updateTime = 0;
+
+    cloneInfo.isRemovable = userInfo.isRemovable;
+    cloneInfo.enabled = userInfo.bundleUserInfo.enabled;
+    cloneInfo.disabledAbilities = userInfo.bundleUserInfo.disabledAbilities;
+    cloneInfo.overlayModulesState = userInfo.bundleUserInfo.overlayModulesState;
+    
+    userInfo.cloneInfos[appIndex] = cloneInfo;
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

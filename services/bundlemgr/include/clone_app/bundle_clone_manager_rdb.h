@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_SANDBOX_MANAGER_RDB_H
-#define FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_SANDBOX_MANAGER_RDB_H
+#ifndef FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_CLONE_MANAGER_RDB_H
+#define FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_CLONE_MANAGER_RDB_H
 
 #include "bundle_clone_manager_db_interface.h"
 #include "rdb_data_manager.h"
@@ -33,6 +33,9 @@ public:
     bool SaveCloneInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfos) override;
     bool DeleteCloneInnerBundleInfo(const std::string &bundleName) override;
 
+    // 用于测试
+    bool SaveCloneInnerBundleInfo2(const std::string &bundleName, const int32_t userId, const int32_t appIndex, const InnerBundleInfo &innerBundleInfos) override;
+
 private:
     bool GetAllDataFromDb(std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos);
     bool GetDataFromDb(const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
@@ -40,7 +43,8 @@ private:
     bool DeleteDataFromDb(const std::string &bundleName);
 
     std::shared_ptr<RdbDataManager> rdbDataManager_;
+    std::shared_ptr<RdbDataManager> rdbDataManager2_;
 };
 } // namespace AppExecFwk
 } // namespace OHOS
-#endif // FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_SANDBOX_MANAGER_RDB_H
+#endif // FOUNDATION_BUNDLE_FRAMEWORK_SERVICE_INCLUDE_CLONE_MANAGER_RDB_H
