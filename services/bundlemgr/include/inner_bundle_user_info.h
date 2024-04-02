@@ -40,6 +40,9 @@ struct InnerBundleUserInfo {
     // app install control
     bool isRemovable = true;
 
+    // @transient
+    std::map<int32_t, BundleCloneInfo> cloneInfos;
+
     bool operator() (const InnerBundleUserInfo& info) const
     {
         if (bundleName == info.bundleName) {

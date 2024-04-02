@@ -33,8 +33,6 @@ public:
     BundleCloneDataMgr();
     ~BundleCloneDataMgr();
 
-    void SaveCloneAppInfo(const InnerBundleInfo &info, const int32_t &appIndex);
-    void DeleteCloneAppInfo(const std::string &bundleName, const int32_t &appIndex);
     ErrCode GetCloneAppBundleInfo(
         const std::string &bundleName, const int32_t &appIndex, const int32_t &userId, BundleInfo &info) const;
     int32_t GenerateCloneAppIndex(const std::string &bundleName);
@@ -53,13 +51,13 @@ public:
 private:
     bool RestoreCloneAppIndex(const std::string &bundleName, int32_t appIndex);
 
-    mutable std::shared_mutex sandboxAppMutex_;
-    mutable std::shared_mutex sandboxDbMutex_;
-    mutable std::mutex sandboxAppIndexMapMutex_;
+    mutable std::shared_mutex cloneAppMutex_;
+    mutable std::shared_mutex cloneDbMutex_;
+    mutable std::mutex cloneAppIndexMapMutex_;
     // key: bundleName_appindex
-    std::unordered_map<std::string, InnerBundleInfo> sandboxAppInfos_;
-    std::unordered_map<std::string, std::set<int32_t>> sandboxAppIndexMap_;
-    std::shared_ptr<CloneManagerRdb> sandboxManagerDb_ = nullptr;
+    std::unordered_map<std::string, InnerBundleInfo> cloneAppInfos_;
+    std::unordered_map<std::string, std::set<int32_t>> cloneAppIndexMap_;
+    std::shared_ptr<CloneManagerRdb> cloneManagerDb_ = nullptr;
 };
 } // AppExecFwk
 } // OHOS

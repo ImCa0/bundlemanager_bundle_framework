@@ -348,6 +348,10 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetAllBundleInfoByDeveloperId);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_DEVELOPER_IDS),
         &BundleMgrHost::HandleGetDeveloperIds);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_CLONE_BUNDLE_INFO),
+        &BundleMgrHost::HandleGetCloneBundleInfo);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_CLONE_BUNDLE_INFOS),
+        &BundleMgrHost::HandleGetCloneBundleInfos);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -3073,6 +3077,47 @@ ErrCode BundleMgrHost::HandleCreateBundleDataDir(MessageParcel &data, MessagePar
         APP_LOGE("Write reply failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetCloneBundleInfo(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string name = data.ReadString();
+    int32_t appIndex = data.ReadInt32();
+    int32_t flags = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    APP_LOGD("name %{public}s, appIndex: %{public}d flags %{public}d userId %{public}d", name.c_str(), appIndex, flags, userId);
+    BundleInfo info;
+    reply.SetDataCapacity(Constants::CAPACITY_SIZE);
+    ErrCode ret = GetCloneBundleInfo(name, appIndex, flags, info, userId);
+    if (ret == ERR_OK) {
+        WRITE_PARCEL(reply.WriteInt32(ERR_OK));
+        return WriteParcelInfoIntelligent(info, reply);
+    }
+    WRITE_PARCEL(reply.WriteInt32(ERR_APPEXECFWK_PARCEL_ERROR));
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetCloneBundleInfos(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string name = data.ReadString();
+    int32_t flags = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    APP_LOGD("name %{public}s, flags %{public}d userId %{public}d", name.c_str(), flags, userId);
+    reply.SetDataCapacity(Constants::CAPACITY_SIZE);
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = GetCloneBundleInfos(name, flags, bundleInfos, userId);
+    if (ret == ERR_OK) {
+        WRITE_PARCEL(reply.WriteInt32(ERR_OK));
+        if (!WriteVectorToParcelIntelligent(bundleInfos, reply)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        return ERR_OK;
+    }
+    WRITE_PARCEL(reply.WriteInt32(ERR_APPEXECFWK_PARCEL_ERROR));
     return ERR_OK;
 }
 

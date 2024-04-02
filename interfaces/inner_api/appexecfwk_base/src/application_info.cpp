@@ -121,6 +121,8 @@ const std::string APPLICATION_RESERVED_FLAG = "applicationReservedFlag";
 const std::string APPLICATION_TSAN_ENABLED = "tsanEnabled";
 const std::string APPLICATION_ORGANIZATION = "organization";
 const std::string APPLICATION_APP_ENVIRONMENTS = "appEnvironments";
+const std::string APPLICATION_MULTI_APP_MODE = "multiAppMode";
+const std::string APPLICATION_MAX_INSTANCE_NUM = "maxInstanceNum";
 const std::string APP_ENVIRONMENTS_NAME = "name";
 const std::string APP_ENVIRONMENTS_VALUE = "value";
 }
@@ -840,7 +842,9 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_RESERVED_FLAG, applicationInfo.applicationReservedFlag},
         {APPLICATION_TSAN_ENABLED, applicationInfo.tsanEnabled},
         {APPLICATION_ORGANIZATION, applicationInfo.organization},
-        {APPLICATION_APP_ENVIRONMENTS, applicationInfo.appEnvironments}
+        {APPLICATION_APP_ENVIRONMENTS, applicationInfo.appEnvironments},
+        {APPLICATION_MULTI_APP_MODE, applicationInfo.multiAppMode},
+        {APPLICATION_MAX_INSTANCE_NUM, applicationInfo.maxInstanceNum},
     };
 }
 
@@ -1536,6 +1540,22 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_MULTI_APP_MODE,
+        applicationInfo.multiAppMode,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        APPLICATION_MAX_INSTANCE_NUM,
+        applicationInfo.maxInstanceNum,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("from_json error, error code : %{public}d", parseResult);
     }

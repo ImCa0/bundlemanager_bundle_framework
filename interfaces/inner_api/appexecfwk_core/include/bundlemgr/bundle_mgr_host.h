@@ -724,6 +724,10 @@ private:
     
     ErrCode HandleGetDeveloperIds(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetCloneBundleInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetCloneBundleInfos(MessageParcel &data, MessageParcel &reply);
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

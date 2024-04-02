@@ -73,6 +73,7 @@ ohos_unittest("BmsBundleExceptionHandlerTest") {
     "${services_path}/bundlemgr/src/rdb/bms_rdb_open_callback.cpp",
     "${services_path}/bundlemgr/src/rdb/rdb_data_manager.cpp",
   ]
+
 }
 
 group("unittest") {

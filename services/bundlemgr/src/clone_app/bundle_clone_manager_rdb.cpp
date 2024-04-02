@@ -23,23 +23,37 @@ namespace OHOS {
 namespace AppExecFwk {
 CloneManagerRdb::CloneManagerRdb()
 {
-    APP_LOGI("create SandboxManagerRdb.");
+    APP_LOGI("create CloneManagerRdb.");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = Constants::BUNDLE_RDB_NAME;
-    bmsRdbConfig.tableName = Constants::SAND_BOX_RDB_TABLE_NAME;
+    bmsRdbConfig.tableName = Constants::CLONE_RDB_TABLE_NAME;
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
+
+    BmsRdbConfig bmsRdbConfig2;
+    bmsRdbConfig2.dbName = Constants::BUNDLE_RDB_NAME;
+    bmsRdbConfig2.tableName = "clone2"; //
+    // CREATE TABLE IF NOT EXISTS clone2 (BUNDLE_NAME TEXT NOT NULL, USER_ID INTEGER NOT NULL, APP_INDEX INTEGER NOT NULL, VALUE TEXT);
+    bmsRdbConfig2.createTableSql = std::string(
+        "CREATE TABLE IF NOT EXISTS "
+        + bmsRdbConfig2.tableName 
+        + "(BUNDLE_NAME TEXT NOT NULL, "
+        + "USER_ID INTEGER NOT NULL, " 
+        + "APP_INDEX INTEGER NOT NULL, "
+        + "VALUE TEXT);");
+    rdbDataManager2_ = std::make_shared<RdbDataManager>(bmsRdbConfig2);
+    rdbDataManager2_->CreateTable();
 }
 
 CloneManagerRdb::~CloneManagerRdb()
 {
-    APP_LOGI("destroy SandboxManagerRdb.");
+    APP_LOGI("destroy CloneManagerRdb.");
 }
 
 bool CloneManagerRdb::QueryAllCloneInnerBundleInfo(
     std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos)
 {
-    APP_LOGI("begin to QueryAllSandboxInnerBundleInfo");
+    APP_LOGI("begin to QueryAllCloneInnerBundleInfo");
     bool ret = GetAllDataFromDb(innerBundleInfos);
     if (!ret) {
         APP_LOGE("GetAllDataFromDb failed.");
@@ -50,7 +64,7 @@ bool CloneManagerRdb::QueryAllCloneInnerBundleInfo(
 
 bool CloneManagerRdb::QueryCloneInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &innerBundleInfos)
 {
-    APP_LOGI("begin to QuerySandboxInnerBundleInfo");
+    APP_LOGI("begin to QueryCloneInnerBundleInfo");
     bool ret = GetDataFromDb(bundleName, innerBundleInfos);
     if (!ret) {
         APP_LOGE("GetDataFromDb failed.");
@@ -62,7 +76,7 @@ bool CloneManagerRdb::QueryCloneInnerBundleInfo(const std::string &bundleName, I
 bool CloneManagerRdb::SaveCloneInnerBundleInfo(const std::string &bundleName,
     const InnerBundleInfo &innerBundleInfos)
 {
-    APP_LOGI("begin to SaveSandboxInnerBundleInfo");
+    APP_LOGI("begin to SaveCloneInnerBundleInfo");
     bool ret = SaveDataToDb(bundleName, innerBundleInfos);
     if (!ret) {
         APP_LOGE("SaveDataToDb failed.");
@@ -71,9 +85,29 @@ bool CloneManagerRdb::SaveCloneInnerBundleInfo(const std::string &bundleName,
     return true;
 }
 
+bool CloneManagerRdb::SaveCloneInnerBundleInfo2(const std::string &bundleName, const int32_t userId, const int32_t appIndex, const InnerBundleInfo &innerBundleInfos) {
+    if (rdbDataManager2_ == nullptr) {
+        APP_LOGE("rdbDataManager2_ is null");
+        return false;
+    }
+
+    NativeRdb::ValuesBucket valuesBucket;
+    valuesBucket.PutString("BUNDLE_NAME", bundleName);
+    valuesBucket.PutInt("USER_ID", userId);
+    valuesBucket.PutInt("APP_INDEX", appIndex);
+    valuesBucket.PutString("VALUE", innerBundleInfos.ToString());
+    bool ret = rdbDataManager_->InsertData(valuesBucket);
+    if (!ret) {
+        // LOG_E(BMSTag::APP_CONTROL, "SetDisposedStatus callingName:%{public}s appId:%{public}s failed.",
+        //     callingName.c_str(), appId.c_str());
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    return rdbDataManager2_->InsertData(valuesBucket);
+}
+
 bool CloneManagerRdb::DeleteCloneInnerBundleInfo(const std::string &bundleName)
 {
-    APP_LOGI("begin to DeleteSandboxInnerBundleInfo");
+    APP_LOGI("begin to DeleteCloneInnerBundleInfo");
     bool ret = DeleteDataFromDb(bundleName);
     if (!ret) {
         APP_LOGE("DeleteDataFromDb failed.");

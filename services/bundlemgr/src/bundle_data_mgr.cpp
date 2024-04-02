@@ -105,6 +105,7 @@ BundleDataMgr::BundleDataMgr()
     dataStorage_ = std::make_shared<BundleDataStorageRdb>();
     preInstallDataStorage_ = std::make_shared<PreInstallDataStorageRdb>();
     sandboxAppHelper_ = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
+    // cloneAppHelper_ = DelayedSingleton<BundleCloneAppHelper>::GetInstance();
     bundleStateStorage_ = std::make_shared<BundleStateStorage>();
     baseAppUid_ = system::GetIntParameter<int32_t>("const.product.baseappid", Constants::BASE_APP_UID);
     if (baseAppUid_ < Constants::BASE_APP_UID || baseAppUid_ >= Constants::MAX_APP_UID) {
@@ -3292,6 +3293,11 @@ std::shared_ptr<BundleSandboxAppHelper> BundleDataMgr::GetSandboxAppHelper() con
 {
     return sandboxAppHelper_;
 }
+
+// std::shared_ptr<BundleCloneAppHelper> BundleDataMgr::GetCloneAppHelper() const 
+// {
+//     return cloneAppHelper_;
+// }
 
 bool BundleDataMgr::RegisterBundleStatusCallback(const sptr<IBundleStatusCallback> &bundleStatusCallback)
 {
@@ -6503,6 +6509,33 @@ ErrCode BundleDataMgr::GetDeveloperIds(const std::string &appDistributionType,
     }
     APP_LOGI("have %{public}d developers, their appDistributionType is %{public}s",
         static_cast<int32_t>(developerIdList.size()), appDistributionType.c_str());
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::AddCloneApp(const std::string &bundleName, const int32_t userId, const int32_t appIndex) 
+{
+    APP_LOGD("Called. BundleName: %{public}s", bundleName.c_str());
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto bundleIter = bundleInfos_.find(bundleName);
+    if (bundleIter == bundleInfos_.end()) {
+        APP_LOGE("BundleName: %{public}s does not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    InnerBundleInfo &bundleInfo = bundleIter->second;
+    
+    // check user 
+    // bundleInfo
+    if (!bundleInfo.AddCloneApp(userId, appIndex)) 
+    {
+        // 返回失败
+        APP_LOGD("BundleName: %{public}s, AddCloneApp Fail", bundleName.c_str());
+        return ERR_OK; // 后续修改
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::RemoveCloneApp(const std::string &bundleName, const int32_t userId, const int32_t appIndex) 
+{
     return ERR_OK;
 }
 }  // namespace AppExecFwk

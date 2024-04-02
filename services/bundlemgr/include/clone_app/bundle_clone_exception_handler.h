@@ -37,28 +37,28 @@ using namespace OHOS::EventFwk;
 //     std::map<int32_t, std::vector<std::string>> toDeleteSandboxDir_;
 // };
 
-class BundleCloneExceptionHandler final {
-public:
-    explicit BundleCloneExceptionHandler(const std::shared_ptr<IBundleDataStorage> &dataStorage);
-    ~BundleCloneExceptionHandler();
+// class BundleCloneExceptionHandler final {
+// public:
+//     explicit BundleCloneExceptionHandler(const std::shared_ptr<IBundleDataStorage> &dataStorage);
+//     ~BundleCloneExceptionHandler();
 
-    /**
-     * @brief to remove the sandbox data dir when the bms service inits
-     * @param info indicates the inner bundleInfo of the application.
-     */
-    void RemoveCloneApp(InnerBundleInfo &info);
+//     /**
+//      * @brief to remove the sandbox data dir when the bms service inits
+//      * @param info indicates the inner bundleInfo of the application.
+//      */
+//     void RemoveCloneApp(InnerBundleInfo &info);
 
-private:
-    // void RemoveTokenIdAndKeepCloneDir(const std::string &bundleName,
-    //     const std::vector<SandboxAppPersistentInfo> &sandboxPersistentInfo, const InnerBundleInfo &info);
-    void UpdateBundleInfoToStorage(const InnerBundleInfo &info);
-    void KeepCloneDirs(const std::string &bundleName, int32_t appIndex, int32_t userId);
-    void RemoveDataDir();
-    void ListeningUserUnlocked();
+// private:
+//     // void RemoveTokenIdAndKeepCloneDir(const std::string &bundleName,
+//     //     const std::vector<SandboxAppPersistentInfo> &sandboxPersistentInfo, const InnerBundleInfo &info);
+//     void UpdateBundleInfoToStorage(const InnerBundleInfo &info);
+//     void KeepCloneDirs(const std::string &bundleName, int32_t appIndex, int32_t userId);
+//     void RemoveDataDir();
+//     void ListeningUserUnlocked();
 
-    std::map<int32_t, std::vector<std::string>> sandboxDirs_;
-    std::weak_ptr<IBundleDataStorage> dataStorage_;
-};
+//     std::map<int32_t, std::vector<std::string>> sandboxDirs_;
+//     std::weak_ptr<IBundleDataStorage> dataStorage_;
+// };
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // FOUNDATION_APPEXECFWK_SERVICES_BUNDLE_SANDBOX_EXCEPTION_HANDLE_H

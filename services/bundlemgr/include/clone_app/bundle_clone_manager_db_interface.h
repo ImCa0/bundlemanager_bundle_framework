@@ -35,6 +35,9 @@ public:
     virtual bool SaveCloneInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo) = 0;
 
     virtual bool DeleteCloneInnerBundleInfo(const std::string &bundleName) = 0;
+
+    // 测试一下
+    virtual bool SaveCloneInnerBundleInfo2(const std::string &bundleName, const int32_t userId, const int32_t appIndex, const InnerBundleInfo &innerBundleInfos) = 0;
 };
 } // namespace AppExecFwk
 } // namespace OHOS

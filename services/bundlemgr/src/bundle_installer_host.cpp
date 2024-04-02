@@ -22,6 +22,7 @@
 #include "bundle_memory_guard.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_sandbox_app_helper.h"
+#include "bundle_clone_app_helper.h"
 #include "bundle_util.h"
 #include "ffrt.h"
 #include "installd_client.h"
@@ -102,6 +103,12 @@ int BundleInstallerHost::OnRemoteRequest(
             break;
         case static_cast<uint32_t>(BundleInstallerInterfaceCode::UNINSTALL_AND_RECOVER):
             HandleUninstallAndRecoverMessage(data);
+            break;
+        case static_cast<uint32_t>(BundleInstallerInterfaceCode::INSTALL_CLONE_APP):
+            HandleInstallCloneApp(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleInstallerInterfaceCode::UNINSTALL_CLONE_APP):
+            HandleUninstallCloneApp(data, reply);
             break;
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -746,6 +753,90 @@ int32_t BundleInstallerHost::GetThreadsNum()
 size_t BundleInstallerHost::GetCurTaskNum()
 {
     return manager_->GetCurTaskNum();
+}
+
+ErrCode BundleInstallerHost::InstallCloneApp(const std::string &bundleName, int32_t userId, int32_t& appIndex)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("install clone app failed due to error parameters");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
+    }
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("vnon-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    // 暂时不验证权限
+    // if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_BUNDLE) &&
+    //     !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_SANDBOX_BUNDLE)) {
+    //     APP_LOGE("InstallSandboxApp permission denied");
+    //     return ERR_APPEXECFWK_PERMISSION_DENIED;
+    // }
+    auto helper = DelayedSingleton<BundleCloneAppHelper>::GetInstance();
+    if (helper == nullptr) {
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
+    }
+    auto res = helper->InstallCloneApp(bundleName, userId, appIndex);
+    if (res != ERR_OK) {
+        APP_LOGE("install clone failed due to error code : %{public}d", res);
+    }
+    return res;
+    // return ERR_OK;
+}
+
+ErrCode BundleInstallerHost::UninstallCloneApp(const std::string &bundleName, int32_t userId, int32_t appIndex)
+{
+    //
+    if (bundleName.empty()) {
+        APP_LOGE("install clone app failed due to error parameters");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
+    }
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("vnon-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    return ERR_OK;
+}
+
+void BundleInstallerHost::HandleInstallCloneApp(MessageParcel &data, MessageParcel &reply)
+{
+    APP_LOGD("handle install sandbox app message");
+    std::string bundleName = Str16ToStr8(data.ReadString16());
+    int32_t userId = data.ReadInt32();
+    int32_t appIndex = data.ReadInt32();
+ 
+    // 先这样
+    APP_LOGI("receive Install CLone App Request");
+
+    //int32_t appIndex = Constants::INITIAL_APP_INDEX;
+    auto ret = InstallCloneApp(bundleName, userId, appIndex);
+    if (!reply.WriteInt32(ret)) {
+         APP_LOGE("write failed");
+    }
+
+    // temp
+    //ErrCode ret = ERR_OK;
+    if (ret == ERR_OK && !reply.WriteInt32(appIndex)) {
+        APP_LOGE("write failed");
+    }
+    APP_LOGD("handle install sandbox app message finished");
+}
+
+void BundleInstallerHost::HandleUninstallCloneApp(MessageParcel &data, MessageParcel &reply)
+{
+    APP_LOGD("handle uninstall clone app message");
+    std::string bundleName = Str16ToStr8(data.ReadString16());
+    int32_t userId = data.ReadInt32();
+    int32_t appIndex = data.ReadInt32();
+ 
+    // 先这样
+    APP_LOGI("receive uninstall CLone App Request");
+
+    //int32_t appIndex = Constants::INITIAL_APP_INDEX;
+    auto ret = UninstallCloneApp(bundleName, userId, appIndex);
+    if (!reply.WriteInt32(ret)) {
+         APP_LOGE("write failed");
+    }
+    APP_LOGD("handle uninstall clone app message finished");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

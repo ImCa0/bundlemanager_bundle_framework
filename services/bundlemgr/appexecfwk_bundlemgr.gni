@@ -111,6 +111,13 @@ sandbox_app = [
   "${services_path}/bundlemgr/src/sandbox_app/bundle_sandbox_manager_rdb.cpp",
 ]
 
+clone_app = [
+  "${services_path}/bundlemgr/src/clone_app/bundle_clone_data_mgr.cpp",
+  "${services_path}/bundlemgr/src/clone_app/bundle_clone_app_helper.cpp",
+  "${services_path}/bundlemgr/src/clone_app/bundle_clone_manager_rdb.cpp",
+  "${services_path}/bundlemgr/src/clone_app/bundle_clone_installer.cpp",
+]
+
 quick_fix = [
   "${services_path}/bundlemgr/src/quick_fix/inner_app_quick_fix.cpp",
   "${services_path}/bundlemgr/src/quick_fix/quick_fix_boot_scanner.cpp",

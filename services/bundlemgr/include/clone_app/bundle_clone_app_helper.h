@@ -25,9 +25,9 @@
 #include "inner_bundle_info.h"
 #include "singleton.h"
 
-#ifdef BUNDLE_FRAMEWORK_CLONE_APP
+//#ifdef BUNDLE_FRAMEWORK_CLONE_APP
 #include "bundle_clone_data_mgr.h"
-#endif
+//#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -38,36 +38,35 @@ public:
     void DeleteCloneAppInfo(const std::string &bundleName, const int32_t &appIndex);
     ErrCode GetCloneAppBundleInfo(
         const std::string &bundleName, const int32_t &appIndex, const int32_t &userId, BundleInfo &info) const;
-    int32_t GenerateCloneAppIndex(const std::string &bundleName);
-    bool DeleteCloneAppIndex(const std::string &bundleName, int32_t appIndex);
-    std::unordered_map<std::string, InnerBundleInfo> GetCloneAppInfoMap() const;
-    ErrCode GetCloneAppInfo(
-        const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info) const;
-    ErrCode GetCloneHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
-        HapModuleInfo &hapModuleInfo) const;
-    ErrCode GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo) const;
+    // int32_t GenerateCloneAppIndex(const std::string &bundleName);
+    // bool DeleteCloneAppIndex(const std::string &bundleName, int32_t appIndex);
+    // std::unordered_map<std::string, InnerBundleInfo> GetCloneAppInfoMap() const;
+    // ErrCode GetCloneAppInfo(
+    //     const std::string &bundleName, const int32_t &appIndex, int32_t &userId, InnerBundleInfo &info) const;
+    // ErrCode GetCloneHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
+    //     HapModuleInfo &hapModuleInfo) const;
+    // ErrCode GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo) const;
 
-    // BundleSandboxInstaller interface
-    ErrCode InstallCloneApp(const std::string &bundleName, const int32_t &dlpType, const int32_t &userId,
-        int32_t &appIndex);
+    // // BundleCloneInstaller interface
+    ErrCode InstallCloneApp(const std::string &bundleName, const int32_t &userId, int32_t &appIndex);
 
     ErrCode UninstallCloneApp(const std::string &bundleName, const int32_t &appIndex, const int32_t &userId);
 
-    ErrCode UninstallAllCloneApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
+    // ErrCode UninstallAllCloneApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
 
-    void RestoreCloneUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
+    // void RestoreCloneUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
 
-#ifdef BUNDLE_FRAMEWORK_CLONE_APP
-    std::shared_ptr<BundleCloneDataMgr> GetCloneDataMgr() const
+// #ifdef BUNDLE_FRAMEWORK_CLONE_APP
+    std::shared_ptr<BundleCloneDataMgr> GetCloneDataMgr() const 
     {
-        return sandboxDataMgr_;
+        return cloneDataMgr_;
     }
-#endif
+// #endif
 
-#ifdef BUNDLE_FRAMEWORK_CLONE_APP
+// #ifdef BUNDLE_FRAMEWORK_CLONE_APP
 private:
-    std::shared_ptr<BundleCloneDataMgr> sandboxDataMgr_ = std::make_shared<BundleCloneDataMgr>();
-#endif
+    std::shared_ptr<BundleCloneDataMgr> cloneDataMgr_ = std::make_shared<BundleCloneDataMgr>();
+// #endif
 };
 } // AppExecFwk
 } // OHOS

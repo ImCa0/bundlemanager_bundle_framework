@@ -4076,6 +4076,90 @@ ErrCode BundleMgrProxy::GetDeveloperIds(const std::string &appDistributionType,
     return ERR_OK;
 }
 
+ErrCode BundleMgrProxy::GetCloneBundleInfo(const std::string &bundleName, const int32_t appIndex, const int32_t flag,
+    BundleInfo &bundleInfo, int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("begin to GetCloneBundleInfo of %{public}s", bundleName.c_str());
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetCloneBundleInfo due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("failed to GetCloneBundleInfo due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(appIndex)) {
+        APP_LOGE("fail to GetCloneBundleInfo due to write appIndex fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(flag)) {
+        APP_LOGE("fail to GetCloneBundleInfo due to write flag fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetCloneBundleInfo due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_CLONE_BUNDLE_INFO, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode res = reply.ReadInt32();
+    if (res != ERR_OK) {
+        APP_LOGE("GetParcelableInfosWithErrCode ErrCode : %{public}d", res);
+        return res;
+    }
+
+    return GetParcelInfoIntelligent<BundleInfo>(
+        BundleMgrInterfaceCode::GET_BUNDLE_INFO, data, bundleInfo);
+}
+
+ErrCode BundleMgrProxy::GetCloneBundleInfos(const std::string &bundleName, const int32_t flags,
+    std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGI("begin to GetCloneBundleInfos of %{public}s", bundleName.c_str());
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetCloneBundleInfos due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("failed to GetCloneBundleInfos due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(flags)) {
+        APP_LOGE("fail to GetCloneBundleInfos due to write flags fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to GetCloneBundleInfos due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_CLONE_BUNDLE_INFOS, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode res = reply.ReadInt32();
+    if (res != ERR_OK) {
+        APP_LOGE("GetParcelableInfosWithErrCode ErrCode : %{public}d", res);
+        return res;
+    }
+
+    res = GetVectorFromParcelIntelligentWithErrCode<BundleInfo>(BundleMgrInterfaceCode::GET_BUNDLE_INFOS, data, bundleInfos);
+    if (res != ERR_OK) {
+        APP_LOGE("fail to GetCloneBundleInfos from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}        
+
 template<typename T>
 bool BundleMgrProxy::GetParcelableInfo(BundleMgrInterfaceCode code, MessageParcel &data, T &parcelableInfo)
 {

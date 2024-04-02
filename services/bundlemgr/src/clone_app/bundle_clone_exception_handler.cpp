@@ -69,149 +69,149 @@ using namespace OHOS::Security;
 //     }
 // }
 
-BundleCloneExceptionHandler::BundleCloneExceptionHandler(
-    const std::shared_ptr<IBundleDataStorage> &dataStorage) : dataStorage_(dataStorage)
-{
-    APP_LOGI("create bundle sandbox exception handler instance");
-}
-
-BundleCloneExceptionHandler::~BundleCloneExceptionHandler()
-{
-    APP_LOGI("destroy bundle sandbox exception handler instance");
-}
-
-void BundleCloneExceptionHandler::RemoveCloneApp(InnerBundleInfo &info)
-{
-    std::string bundleName = info.GetBundleName();
-    // auto sandboxPersistentInfo = info.GetSandboxPersistentInfo();
-    // if (sandboxPersistentInfo.empty()) {
-    //     APP_LOGD("no sandbox app info");
-    //     return;
-    // }
-    // info.ClearSandboxPersistentInfo();
-    // UpdateBundleInfoToStorage(info);
-    // RemoveTokenIdAndKeepCloneDir(bundleName, sandboxPersistentInfo, info);
-}
-
-// void BundleCloneExceptionHandler::RemoveTokenIdAndKeepCloneDir(const std::string &bundleName,
-//     const std::vector<SandboxAppPersistentInfo> &sandboxPersistentInfo, const InnerBundleInfo &info)
+// BundleCloneExceptionHandler::BundleCloneExceptionHandler(
+//     const std::shared_ptr<IBundleDataStorage> &dataStorage) : dataStorage_(dataStorage)
 // {
-//     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
-
-//     for (const auto& sandboxInfo : sandboxPersistentInfo) {
-//         APP_LOGD("start to remove sandbox accessTokenId of %{public}s_%{public}d", bundleName.c_str(),
-//             sandboxInfo.appIndex);
-//         if (sandboxInfo.appIndex <= 0) {
-//             APP_LOGW("invalid app index %{public}d", sandboxInfo.appIndex);
-//             continue;
-//         }
-//         // delete accessToken id from ATM
-//         if (BundlePermissionMgr::DeleteAccessTokenId(sandboxInfo.accessTokenId) !=
-//             AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-//             APP_LOGE("delete accessToken failed");
-//         }
-//         // send notification for uninstall sandbox bundle when reboot
-//         if (commonEventMgr != nullptr) {
-//             int32_t userId = sandboxInfo.userId;
-//             commonEventMgr->NotifySandboxAppStatus(info, info.GetUid(userId), userId, SandboxInstallType::UNINSTALL);
-//         }
-
-//         // keep sandbox dir when reboot
-//         KeepCloneDirs(bundleName, sandboxInfo.appIndex, sandboxInfo.userId);
-//     }
-//     RemoveDataDir();
-//     ListeningUserUnlocked();
+//     APP_LOGI("create bundle sandbox exception handler instance");
 // }
 
-void BundleCloneExceptionHandler::KeepCloneDirs(const std::string &bundleName, int32_t appIndex, int32_t userId)
-{
-    APP_LOGD("start to keep sandbox dir");
-    std::string innerBundleName = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
-    for (const auto &el : Constants::BUNDLE_EL) {
-        std::string baseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + el + Constants::PATH_SEPARATOR +
-            std::to_string(userId) + Constants::BASE + innerBundleName;
-        std::string databaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + el + Constants::PATH_SEPARATOR +
-            std::to_string(userId) + Constants::DATABASE + innerBundleName;
-        APP_LOGD("to keep sandbox dirs data dir %{public}s, database dir %{public}s", baseDir.c_str(),
-            databaseDir.c_str());
-        if (sandboxDirs_.find(userId) == sandboxDirs_.end()) {
-            std::vector<std::string> innerVec { baseDir, databaseDir };
-            sandboxDirs_[userId] = innerVec;
-        } else {
-            sandboxDirs_[userId].emplace_back(baseDir);
-            sandboxDirs_[userId].emplace_back(databaseDir);
-        }
-    }
-    APP_LOGD("finish to keep sandbox dir");
-}
+// BundleCloneExceptionHandler::~BundleCloneExceptionHandler()
+// {
+//     APP_LOGI("destroy bundle sandbox exception handler instance");
+// }
 
-void BundleCloneExceptionHandler::ListeningUserUnlocked()
-{
-    APP_LOGD("listen the unlock of someone user");
-    MatchingSkills matchingSkills;
-    matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
-    CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-    subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::COMMON);
+// void BundleCloneExceptionHandler::RemoveCloneApp(InnerBundleInfo &info)
+// {
+//     std::string bundleName = info.GetBundleName();
+//     // auto sandboxPersistentInfo = info.GetSandboxPersistentInfo();
+//     // if (sandboxPersistentInfo.empty()) {
+//     //     APP_LOGD("no sandbox app info");
+//     //     return;
+//     // }
+//     // info.ClearSandboxPersistentInfo();
+//     // UpdateBundleInfoToStorage(info);
+//     // RemoveTokenIdAndKeepCloneDir(bundleName, sandboxPersistentInfo, info);
+// }
 
-    // auto subscriberPtr = std::make_shared<BundleMgrCommonEventSubscriber>(subscribeInfo, sandboxDirs_);
-    // if (!CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
-    //     APP_LOGW("subscribe common event %{public}s failed",
-    //         EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
-    // }
-}
+// // void BundleCloneExceptionHandler::RemoveTokenIdAndKeepCloneDir(const std::string &bundleName,
+// //     const std::vector<SandboxAppPersistentInfo> &sandboxPersistentInfo, const InnerBundleInfo &info)
+// // {
+// //     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
 
-void BundleCloneExceptionHandler::RemoveDataDir()
-{
-    APP_LOGD("start to remove sandbox data dir");
-    auto execFunc =
-        [](const std::map<int32_t, std::vector<std::string>> &sandboxDirs, int32_t waitTimes,
-            int32_t eachTime) {
-        int32_t currentUserId = Constants::INVALID_USERID;
-        while (waitTimes--) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(eachTime));
-            APP_LOGD("wait for account started");
-            if (currentUserId == Constants::INVALID_USERID) {
-                currentUserId = AccountHelper::GetCurrentActiveUserId();
-                APP_LOGD("current active userId is %{public}d", currentUserId);
-                if (currentUserId == Constants::INVALID_USERID) {
-                    continue;
-                }
-            }
-            auto it = sandboxDirs.find(currentUserId);
-            if (it == sandboxDirs.end()) {
-                APP_LOGW("no data dir needs to be deleted");
-                break;
-            }
-            bool isDirDeleteSuccessfully = true;
-            for (const auto &dir : it->second) {
-                APP_LOGD("start to remove data dir %{public}s", dir.c_str());
-                auto result = InstalldClient::GetInstance()->RemoveDir(dir);
-                if (result != ERR_OK) {
-                    APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", dir.c_str(), result);
-                    isDirDeleteSuccessfully = false;
-                    break;
-                }
-            }
-            if (isDirDeleteSuccessfully) {
-                APP_LOGD("successfully to delete the sandbox dir");
-                break;
-            }
-        }
-    };
+// //     for (const auto& sandboxInfo : sandboxPersistentInfo) {
+// //         APP_LOGD("start to remove sandbox accessTokenId of %{public}s_%{public}d", bundleName.c_str(),
+// //             sandboxInfo.appIndex);
+// //         if (sandboxInfo.appIndex <= 0) {
+// //             APP_LOGW("invalid app index %{public}d", sandboxInfo.appIndex);
+// //             continue;
+// //         }
+// //         // delete accessToken id from ATM
+// //         if (BundlePermissionMgr::DeleteAccessTokenId(sandboxInfo.accessTokenId) !=
+// //             AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+// //             APP_LOGE("delete accessToken failed");
+// //         }
+// //         // send notification for uninstall sandbox bundle when reboot
+// //         if (commonEventMgr != nullptr) {
+// //             int32_t userId = sandboxInfo.userId;
+// //             commonEventMgr->NotifySandboxAppStatus(info, info.GetUid(userId), userId, SandboxInstallType::UNINSTALL);
+// //         }
 
-    std::thread removeThread(execFunc, sandboxDirs_, WAIT_TIMES, EACH_TIME);
-    removeThread.detach();
-}
+// //         // keep sandbox dir when reboot
+// //         KeepCloneDirs(bundleName, sandboxInfo.appIndex, sandboxInfo.userId);
+// //     }
+// //     RemoveDataDir();
+// //     ListeningUserUnlocked();
+// // }
 
-void BundleCloneExceptionHandler::UpdateBundleInfoToStorage(const InnerBundleInfo &info)
-{
-    auto storage = dataStorage_.lock();
-    if (storage) {
-        APP_LOGD("update bundle info of %{public}s to the storage", info.GetBundleName().c_str());
-        storage->SaveStorageBundleInfo(info);
-    } else {
-        APP_LOGE(" fail to remove bundle info of %{public}s from the storage", info.GetBundleName().c_str());
-    }
-}
+// void BundleCloneExceptionHandler::KeepCloneDirs(const std::string &bundleName, int32_t appIndex, int32_t userId)
+// {
+//     APP_LOGD("start to keep sandbox dir");
+//     std::string innerBundleName = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
+//     for (const auto &el : Constants::BUNDLE_EL) {
+//         std::string baseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + el + Constants::PATH_SEPARATOR +
+//             std::to_string(userId) + Constants::BASE + innerBundleName;
+//         std::string databaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + el + Constants::PATH_SEPARATOR +
+//             std::to_string(userId) + Constants::DATABASE + innerBundleName;
+//         APP_LOGD("to keep sandbox dirs data dir %{public}s, database dir %{public}s", baseDir.c_str(),
+//             databaseDir.c_str());
+//         if (sandboxDirs_.find(userId) == sandboxDirs_.end()) {
+//             std::vector<std::string> innerVec { baseDir, databaseDir };
+//             sandboxDirs_[userId] = innerVec;
+//         } else {
+//             sandboxDirs_[userId].emplace_back(baseDir);
+//             sandboxDirs_[userId].emplace_back(databaseDir);
+//         }
+//     }
+//     APP_LOGD("finish to keep sandbox dir");
+// }
+
+// void BundleCloneExceptionHandler::ListeningUserUnlocked()
+// {
+//     APP_LOGD("listen the unlock of someone user");
+//     MatchingSkills matchingSkills;
+//     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
+//     CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+//     subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::COMMON);
+
+//     // auto subscriberPtr = std::make_shared<BundleMgrCommonEventSubscriber>(subscribeInfo, sandboxDirs_);
+//     // if (!CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
+//     //     APP_LOGW("subscribe common event %{public}s failed",
+//     //         EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
+//     // }
+// }
+
+// void BundleCloneExceptionHandler::RemoveDataDir()
+// {
+//     APP_LOGD("start to remove sandbox data dir");
+//     auto execFunc =
+//         [](const std::map<int32_t, std::vector<std::string>> &sandboxDirs, int32_t waitTimes,
+//             int32_t eachTime) {
+//         int32_t currentUserId = Constants::INVALID_USERID;
+//         while (waitTimes--) {
+//             std::this_thread::sleep_for(std::chrono::milliseconds(eachTime));
+//             APP_LOGD("wait for account started");
+//             if (currentUserId == Constants::INVALID_USERID) {
+//                 currentUserId = AccountHelper::GetCurrentActiveUserId();
+//                 APP_LOGD("current active userId is %{public}d", currentUserId);
+//                 if (currentUserId == Constants::INVALID_USERID) {
+//                     continue;
+//                 }
+//             }
+//             auto it = sandboxDirs.find(currentUserId);
+//             if (it == sandboxDirs.end()) {
+//                 APP_LOGW("no data dir needs to be deleted");
+//                 break;
+//             }
+//             bool isDirDeleteSuccessfully = true;
+//             for (const auto &dir : it->second) {
+//                 APP_LOGD("start to remove data dir %{public}s", dir.c_str());
+//                 auto result = InstalldClient::GetInstance()->RemoveDir(dir);
+//                 if (result != ERR_OK) {
+//                     APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", dir.c_str(), result);
+//                     isDirDeleteSuccessfully = false;
+//                     break;
+//                 }
+//             }
+//             if (isDirDeleteSuccessfully) {
+//                 APP_LOGD("successfully to delete the sandbox dir");
+//                 break;
+//             }
+//         }
+//     };
+
+//     std::thread removeThread(execFunc, sandboxDirs_, WAIT_TIMES, EACH_TIME);
+//     removeThread.detach();
+// }
+
+// void BundleCloneExceptionHandler::UpdateBundleInfoToStorage(const InnerBundleInfo &info)
+// {
+//     auto storage = dataStorage_.lock();
+//     if (storage) {
+//         APP_LOGD("update bundle info of %{public}s to the storage", info.GetBundleName().c_str());
+//         storage->SaveStorageBundleInfo(info);
+//     } else {
+//         APP_LOGE(" fail to remove bundle info of %{public}s from the storage", info.GetBundleName().c_str());
+//     }
+// }
 } // AppExecFwk
 } // OHOS
