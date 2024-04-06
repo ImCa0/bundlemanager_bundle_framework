@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <inttypes.h>
 #include "app_log_wrapper.h"
 #include "bms_ecological_rule_mgr_service_client.h"
 #include "iremote_broker.h"
@@ -120,7 +121,7 @@ int32_t BmsEcologicalRuleMgrServiceClient::QueryFreeInstallExperience(const OHOS
             (*(rule.replaceWant)).ToString().c_str());
     }
     int64_t cost = GetCurrentTimeMicro() - start;
-    APP_LOGD("[ERMS-DFX] QueryFreeInstallExperience interface cost %{public}lld  mirco seconds.", cost);
+    APP_LOGD("[ERMS-DFX] QueryFreeInstallExperience interface cost %{public}" PRId64"mirco seconds.", cost);
     return res;
 }
 
