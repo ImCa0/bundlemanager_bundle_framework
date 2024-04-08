@@ -151,6 +151,7 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->appId, std::string{ APP_ID });
             asyncCallbackInfo->err = asyncCallbackInfo->appId.size() == 0 ? ERROR_INVALID_APPID : NO_ERROR;
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseWantWithoutVerification(env, args[i], asyncCallbackInfo->want)) {
@@ -194,6 +195,7 @@ napi_value SetDisposedStatusSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
         return nRet;
     }
+    CHECK_STRING_EMPTY(env, appId, std::string{ APP_ID });
     if (appId.size() == 0) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_INVALID_APPID, SET_DISPOSED_STATUS_SYNC);
@@ -281,6 +283,7 @@ napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->appId, std::string{ APP_ID });
             if (asyncCallbackInfo->appId.size() == 0) {
                 asyncCallbackInfo->err = ERROR_INVALID_APPID;
             }
@@ -320,6 +323,7 @@ napi_value DeleteDisposedStatusSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
         return nRet;
     }
+    CHECK_STRING_EMPTY(env, appId, std::string{ APP_ID });
     if (appId.size() == 0) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_INVALID_APPID, DELETE_DISPOSED_STATUS_SYNC);
@@ -404,6 +408,7 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->appId, std::string{ APP_ID });
             if (asyncCallbackInfo->appId.size() == 0) {
                 asyncCallbackInfo->err = ERROR_INVALID_APPID;
             }
@@ -441,6 +446,7 @@ napi_value GetDisposedStatusSync(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, appId, std::string{ APP_ID });
     if (appId.size() == 0) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_INVALID_APPID, GET_DISPOSED_STATUS_SYNC);
@@ -601,6 +607,7 @@ napi_value GetDisposedRule(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, appId, std::string{ APP_ID });
     if (appId.size() == 0) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_INVALID_APPID, GET_DISPOSED_STATUS_SYNC);
@@ -647,6 +654,7 @@ napi_value SetDisposedRule(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
         return nRet;
     }
+    CHECK_STRING_EMPTY(env, appId, std::string{ APP_ID });
     if (appId.size() == 0) {
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_INVALID_APPID, SET_DISPOSED_STATUS_SYNC);

@@ -59,6 +59,7 @@ constexpr const char* LINK = "link";
 constexpr const char* DEVELOPER_ID = "developerId";
 constexpr const char* APP_DISTRIBUTION_TYPE = "appDistributionType";
 constexpr const char* APP_DISTRIBUTION_TYPE_ENUM = "AppDistributionType";
+constexpr const char* HAP_FILE_PATH = "hapFilePath";
 const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string QUERY_ABILITY_INFOS = "QueryAbilityInfos";
@@ -224,6 +225,7 @@ napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
                 BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->hapFilePath, std::string{ HAP_FILE_PATH });
         } else if ((i == ARGS_POS_ONE) && (valueType == napi_number)) {
             CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags);
         } else if (i == ARGS_POS_TWO) {
@@ -476,6 +478,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_SIZE_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags)) {
                 APP_LOGE("Flags %{public}d invalid!", asyncCallbackInfo->flags);
@@ -1170,14 +1173,17 @@ napi_value GetAbilityLabel(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (!CommonFunc::ParseString(env, args[ARGS_POS_ONE], asyncCallbackInfo->moduleName)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, MODULE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->moduleName, std::string{ MODULE_NAME });
         if (!CommonFunc::ParseString(env, args[ARGS_POS_TWO], asyncCallbackInfo->abilityName)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, ABILITY_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->abilityName, std::string{ ABILITY_NAME });
         if (args.GetMaxArgc() == ARGS_SIZE_FOUR) {
             napi_valuetype valueType = napi_undefined;
             napi_typeof(env, args[ARGS_POS_THREE], &valueType);
@@ -1257,14 +1263,17 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (!CommonFunc::ParseString(env, args[ARGS_POS_ONE], asyncCallbackInfo->moduleName)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, MODULE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->moduleName, std::string{ MODULE_NAME });
         if (!CommonFunc::ParseString(env, args[ARGS_POS_TWO], asyncCallbackInfo->abilityName)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, ABILITY_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->abilityName, std::string{ ABILITY_NAME });
         if (args.GetMaxArgc() == ARGS_SIZE_FOUR) {
             napi_valuetype valueType = napi_undefined;
             napi_typeof(env, args[ARGS_POS_THREE], &valueType);
@@ -1339,6 +1348,7 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (!CommonFunc::ParseBool(env, args[ARGS_POS_ONE], asyncCallbackInfo->isEnable)) {
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, IS_ENABLE, TYPE_BOOLEAN);
             return nullptr;
@@ -1485,6 +1495,7 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (args.GetMaxArgc() == ARGS_POS_TWO) {
             napi_valuetype valueType = napi_undefined;
             napi_typeof(env, args[ARGS_POS_ONE], &valueType);
@@ -1651,6 +1662,7 @@ napi_value CleanBundleCacheFiles(napi_env env, napi_callback_info info)
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETER_BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
+        CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         if (maxArgc >= ARGS_SIZE_TWO) {
             napi_valuetype valueType = napi_undefined;
             napi_typeof(env, args[ARGS_POS_ONE], &valueType);
@@ -2953,6 +2965,7 @@ napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], flags)) {
                 APP_LOGE("parseInt failed");
@@ -3033,6 +3046,7 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], flags)) {
                 APP_LOGE("parseInt failed");
@@ -3360,6 +3374,7 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags)) {
                 APP_LOGE("Flags %{public}d invalid!", asyncCallbackInfo->flags);
@@ -3656,12 +3671,14 @@ napi_value GetSharedBundleInfo(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ BUNDLE_NAME });
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->moduleName)) {
                 APP_LOGE("appId %{public}s invalid!", asyncCallbackInfo->moduleName.c_str());
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, MODULE_NAME, TYPE_STRING);
                 return nullptr;
             }
+            CHECK_STRING_EMPTY(env, asyncCallbackInfo->bundleName, std::string{ MODULE_NAME });
         } else if (i == ARGS_POS_TWO) {
             if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -3970,6 +3987,7 @@ napi_value GetSpecifiedDistributionType(napi_env env, napi_callback_info info)
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
         return nullptr;
     }
+    CHECK_STRING_EMPTY(env, bundleName, std::string{ BUNDLE_NAME });
 
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
