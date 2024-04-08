@@ -44,6 +44,7 @@ ohos_unittest("BmsBundleMgrServiceDeathRecipientTest") {
     external_deps += [ "storage_service:storage_manager_sa_proxy" ]
     defines += [ "STORAGE_SERVICE_ENABLE" ]
   }
+
 }
 
 group("unittest") {

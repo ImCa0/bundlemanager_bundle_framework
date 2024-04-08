@@ -236,6 +236,7 @@ constexpr const char* PRE_BUNDLE_RDB_TABLE_NAME = "preinstalled_bundle";
 constexpr const char* DEFAULT_APP_RDB_TABLE_NAME = "default_app";
 constexpr const char* QUICK_FIX_RDB_TABLE_NAME = "quick_fix";
 constexpr const char* SAND_BOX_RDB_TABLE_NAME = "sandbox";
+constexpr const char* CLONE_RDB_TABLE_NAME = "clone";
 const int32_t BUNDLE_RDB_VERSION = 1;
 
 // ipc

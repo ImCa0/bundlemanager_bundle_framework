@@ -35,6 +35,7 @@
 #include "bundle_event_callback_interface.h"
 #include "bundle_promise.h"
 #include "bundle_sandbox_app_helper.h"
+// #include "bundle_clone_app_helper.h"
 #include "bundle_state_storage.h"
 #include "bundle_status_callback_interface.h"
 #include "common_event_data.h"
@@ -758,6 +759,7 @@ public:
     ErrCode GetInnerBundleInfoWithBundleFlagsV9(const std::string &bundleName, int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     std::shared_ptr<BundleSandboxAppHelper> GetSandboxAppHelper() const;
+    // std::shared_ptr<BundleCloneAppHelper> GetCloneAppHelper() const;
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     bool QueryInfoAndSkillsByElement(int32_t userId, const Element& element,
@@ -889,6 +891,10 @@ public:
         std::vector<BundleInfo> &bundleInfos, int32_t userId);
     ErrCode GetDeveloperIds(const std::string &appDistributionType,
         std::vector<std::string> &developerIdList, int32_t userId);
+
+    // cloneapp
+    ErrCode AddCloneApp(const std::string &bundleName, const int32_t userId, const int32_t appIndex);
+    ErrCode RemoveCloneApp(const std::string &bundleName, const int32_t userId, const int32_t appIndex);
 
 private:
     /**
@@ -1065,6 +1071,7 @@ private:
     std::shared_ptr<BundleStateStorage> bundleStateStorage_;
     std::shared_ptr<BundlePromise> bundlePromise_ = nullptr;
     std::shared_ptr<BundleSandboxAppHelper> sandboxAppHelper_;
+    // std::shared_ptr<BundleCloneAppHelper> cloneAppHelper_; 
     mutable std::mutex hspBundleNameMutex_;
     std::set<std::string> appServiceHspBundleName_;
 };

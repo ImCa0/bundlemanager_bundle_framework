@@ -920,5 +920,28 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest005, TestSize.Level
 
     GTEST_LOG_(INFO) << name << " end";
 }
+
+
+HWTEST_F(BundleMgrSandboxAppSystemTest, InstallCloneAppTest005, TestSize.Level1)
+{
+    // auto name = std::string("InstallSandboxAppTest005");
+    // GTEST_LOG_(INFO) << name << " start";
+    // std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    // std::string installMsg;
+    // InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    // EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+    
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    if (!installerProxy) {
+        APP_LOGE("get bundle installer Failure.");
+        installMsg = "Failure";
+        return;
+    }
+    const std::string bundleName = "";
+    const int32_t userId = 100;
+    int32_t appIndex = 1;
+    auto result = installerProxy->installCloneApp(bundleName, userId, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+}
 } // AppExecFwk
 } // OHOS

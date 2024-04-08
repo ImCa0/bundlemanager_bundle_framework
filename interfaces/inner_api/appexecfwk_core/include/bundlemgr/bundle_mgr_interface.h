@@ -1347,6 +1347,19 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+
+    virtual ErrCode GetCloneBundleInfo(const std::string &bundleName, const int32_t appIndex, const int32_t flag,
+        BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetCloneBundleInfos(const std::string &bundleName, const int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
 };
 
 #define WRITE_PARCEL(func)                                             \

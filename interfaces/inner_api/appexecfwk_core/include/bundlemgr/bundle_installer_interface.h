@@ -132,6 +132,14 @@ public:
     {
         return true;
     }
+
+    /*
+    * 
+    */
+    virtual ErrCode InstallCloneApp(const std::string &bundleName, int32_t userId, int32_t& appIndex) = 0;
+
+    virtual ErrCode UninstallCloneApp(const std::string &bundleName, int32_t userId, int32_t appIndex) = 0;
+
 };
 
 #define PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                                 \

@@ -17,6 +17,7 @@
 #include <gtest/gtest.h>
 #include <vector>
 
+#include "system_ability_definition.h"
 #include "bundle_stream_installer_host_impl.h"
 #include "bundle_stream_installer_proxy.h"
 #include "bundle_installer_proxy.h"
@@ -58,6 +59,9 @@ public:
     static void TearDownTestCase();
     sptr<BundleStreamInstallerProxy> GetStreamInstallerProxy();
     sptr<BundleInstallerProxy> GetInstallerProxy();
+
+    sptr<IBundleMgr> GetBundleMgrProxy2();
+    sptr<IBundleInstaller> GetInstallerProxy2();
     void SetUp();
     void TearDown();
 
@@ -122,6 +126,44 @@ sptr<BundleInstallerProxy> BmsBundleInstallerIPCTest::GetInstallerProxy()
         return nullptr;
     }
     return installerProxy_;
+}
+
+
+sptr<IBundleMgr> BmsBundleInstallerIPCTest::GetBundleMgrProxy2()
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (!systemAbilityManager) {
+        APP_LOGE("fail to get system ability mgr.");
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (!remoteObject) {
+        APP_LOGE("fail to get bundle manager proxy.");
+        return nullptr;
+    }
+
+    APP_LOGI("get bundle manager proxy success.");
+    return iface_cast<IBundleMgr>(remoteObject);
+}
+
+sptr<IBundleInstaller> BmsBundleInstallerIPCTest::GetInstallerProxy2()
+{
+    sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy2();
+    if (!bundleMgrProxy) {
+        APP_LOGE("bundle mgr proxy is nullptr.");
+        return nullptr;
+    }
+
+    sptr<IBundleInstaller> installerProxy = bundleMgrProxy->GetBundleInstaller();
+    if (!installerProxy) {
+        APP_LOGE("fail to get bundle installer proxy");
+        return nullptr;
+    }
+
+    APP_LOGI("get bundle installer proxy success.");
+    return installerProxy;
 }
 
 /**
@@ -759,4 +801,91 @@ HWTEST_F(BmsBundleInstallerIPCTest, OnRemoteRequestTest_1200, Function | SmallTe
     int res = installdHost.OnRemoteRequest(code, datas, reply, option);
     EXPECT_EQ(res, 0);
 }
+
+HWTEST_F(BmsBundleInstallerIPCTest, InstallCloneAppTest, Function | SmallTest | Level0)
+{
+    // uint32_t code = BundleInstallerInterfaceCode::INSTALL_CLONE_APP;
+    // MessageParcel datas;
+    // std::u16string descriptor = BundleInstallerHost::GetDescriptor();
+    // datas.WriteInterfaceToken(descriptor);
+    // datas.WriteBuffer(DATA, DATA_SIZE);
+    // datas.RewindRead(0);
+    // MessageParcel reply;
+    // MessageOption option;
+    // BundleInstallerHost installdHost;
+    // int res = installdHost.OnRemoteRequest(code, datas, reply, option);
+    // EXPECT_EQ(res, 0);
+
+    auto proxy = GetInstallerProxy();
+    EXPECT_NE(proxy, nullptr);
+    // std::vector<std::string> bundleFilePaths;
+    // InstallParam installParam;
+    // sptr<IStatusReceiver> statusReceiver;
+    std::string bundleName = "com.hellokitty";
+    int32_t userId = 0;
+    int32_t appIndex = 0;
+
+    auto ret = proxy->InstallCloneApp(bundleName, userId, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+
+    auto ret1 = proxy->InstallCloneApp("", userId, appIndex);
+    EXPECT_NE(ret1, ERR_OK);
+    if (ret1 != ERR_OK) {
+        printf("just for test, as expected, errCode: %d\n", ret1);
+    }
+}
+
+HWTEST_F(BmsBundleInstallerIPCTest, InstallCloneAppTestNonSystemApp, Function | SmallTest | Level0)
+{
+    auto proxy = GetInstallerProxy();
+    EXPECT_NE(proxy, nullptr);
+    std::string bundleName = "com.example.kikakeyboard"; //  com.example.kikakeyboard
+    int32_t userId = 100;
+    int32_t appIndex = 1;
+
+    auto ret = proxy->InstallCloneApp(bundleName, userId, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+HWTEST_F(BmsBundleInstallerIPCTest, UninstallCloneAppTest, Function | SmallTest | Level0)
+{
+    auto proxy = GetInstallerProxy();
+    EXPECT_NE(proxy, nullptr);
+    std::string bundleName = "com.hellokitty";
+    int32_t userId = 0;
+    int32_t appIndex = 0;
+
+    auto ret = proxy->UninstallCloneApp(bundleName, userId, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+
+    auto ret1 = proxy->UninstallCloneApp("", userId, appIndex);
+    EXPECT_NE(ret1, ERR_OK);
+    if (ret1 != ERR_OK) {
+        printf("just for test, as expected, errCode: %d\n", ret1);
+    }
+}
+
+HWTEST_F(BmsBundleInstallerIPCTest, InstallCloneAppTest005, TestSize.Level1)
+{
+    // auto name = std::string("InstallSandboxAppTest005");
+    // GTEST_LOG_(INFO) << name << " start";
+    // std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
+    // std::string installMsg;
+    // InstallBundle(bundleFilePath, InstallFlag::NORMAL, installMsg);
+    // EXPECT_EQ(installMsg, "Success") << "install fail!" << bundleFilePath;
+    
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy2();
+    if (!installerProxy) {
+        APP_LOGE("get bundle installer Failure.");
+        // installMsg = "Failure";
+        return;
+    }
+    // const std::string bundleName = "com.example.kikakeyboard";
+    const std::string bundleName = "ohos.samples.etsclock";
+    const int32_t userId = 100;
+    int32_t appIndex = 1;
+    auto result = installerProxy->InstallCloneApp(bundleName, userId, appIndex);
+    EXPECT_EQ(result, ERR_OK);
+}
+
 } // OHOS
