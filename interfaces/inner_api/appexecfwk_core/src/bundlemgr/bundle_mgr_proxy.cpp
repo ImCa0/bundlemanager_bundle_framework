@@ -3664,6 +3664,32 @@ ErrCode BundleMgrProxy::DelExtNameOrMIMEToApp(const std::string &bundleName, con
     return ret;
 }
 
+ErrCode BundleMgrProxy::StartShortcut(
+    const ShortcutInfo &shortcutInfo, const AAFwk::StartOptions &startOptions)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to DelExtNameOrMIMEToApp due to write InterfaceToken failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteParcelable(&shortcutInfo)) {
+        APP_LOGE("fail to StartShortcut due to write shortcutInfo fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteParcelable(&startOptions)) {
+        APP_LOGE("fail to StartShortcut due to write startOptions fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::START_SHORTCUT, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    auto ret = reply.ReadInt32();
+    return ret;
+}
+
 bool BundleMgrProxy::QueryDataGroupInfos(const std::string &bundleName,
     int32_t userId, std::vector<DataGroupInfo> &infos)
 {

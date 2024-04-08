@@ -2878,6 +2878,7 @@ void InnerBundleInfo::InnerProcessShortcut(const Shortcut &oldShortcut, Shortcut
         shortcutIntent.targetModule = shortcutWant.moduleName;
         shortcutIntent.targetClass = shortcutWant.abilityName;
         shortcutIntent.shortcutUri = shortcutWant.shortcutUri;
+        shortcutIntent.parameters = shortcutWant.parameters;
         shortcutInfo.intents.emplace_back(shortcutIntent);
     }
 }
