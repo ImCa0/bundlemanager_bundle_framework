@@ -4044,6 +4044,15 @@ HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0001, Function | MediumTest 
     userId = -1;
     ret = bmsExtensionClient->QueryLauncherAbility(want, userId, abilityInfos);
     EXPECT_NE(ret, ERR_OK);
+
+    userId = -3;
+    ret = bmsExtensionClient->QueryLauncherAbility(want, userId, abilityInfos);
+    EXPECT_NE(ret, ERR_OK);
+
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    bmsExtensionClient->bmsExtensionImpl_ = make_shared<BmsExtensionDataMgr>(bmsExtensionDataMgr);
+    ret = bmsExtensionClient->QueryLauncherAbility(want, userId, abilityInfos);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
