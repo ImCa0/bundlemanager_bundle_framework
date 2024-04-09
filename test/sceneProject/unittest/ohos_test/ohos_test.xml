@@ -184,6 +184,14 @@
               src="res"/>
     </preparer>
   </target>
+  <target name="BmsCheckVersionNameTest">
+    <preparer>
+      <option name="push" value="test_bundle/checkFeatureVersionNameEntry100.hap -> /data/test/resource/bms/bundle_check_version_name/" src="res"/>
+      <option name="push" value="test_bundle/checkFeatureVersionNameFeature100.hap -> /data/test/resource/bms/bundle_check_version_name/" src="res"/>
+      <option name="push" value="test_bundle/checkFeatureVersionNameEntry101.hap -> /data/test/resource/bms/bundle_check_version_name/" src="res"/>
+      <option name="push" value="test_bundle/checkFeatureVersionNameFeature101.hap -> /data/test/resource/bms/bundle_check_version_name/" src="res"/>
+    </preparer>
+  </target>
   <target name="BmsMultipleBundleInstallerTest">
     <preparer>
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
