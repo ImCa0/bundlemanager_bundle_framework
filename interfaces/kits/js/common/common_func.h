@@ -166,6 +166,10 @@ static void ConvertRecoverableApplicationInfos(napi_env env, napi_value value,
 static void ConvertRouterItem(napi_env env, const RouterItem &routerItem, napi_value value);
 
 static void ConvertRouterDataInfos(napi_env env, const std::map<std::string, std::string> &data, napi_value objInfos);
+static void ConvertAbilitySkillUri(napi_env env, const SkillUriForAbility &skillUri, napi_value value);
+static void ConvertAbilitySkill(napi_env env, const SkillForAbility &skill, napi_value value);
+static void ConvertExtensionSkillUri(napi_env env, const SkillUriForExtension &skillUri, napi_value value);
+static void ConvertExtensionSkill(napi_env env, const SkillForExtension &skill, napi_value value);
 
 class BundleMgrCommonDeathRecipient : public IRemoteObject::DeathRecipient {
     void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote) override;

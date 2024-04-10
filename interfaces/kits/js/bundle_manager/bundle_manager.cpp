@@ -1118,6 +1118,12 @@ void CreateAbilityFlagObject(napi_env env, napi_value value)
         GetAbilityInfoFlag::GET_ABILITY_INFO_ONLY_SYSTEM_APP), &nGetAbilityInfOnlySystemApp));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_ABILITY_INFO_ONLY_SYSTEM_APP",
         nGetAbilityInfOnlySystemApp));
+
+    napi_value nGetAbilityInfoWithSkill;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(
+        GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_SKILL), &nGetAbilityInfoWithSkill));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_ABILITY_INFO_WITH_SKILL",
+        nGetAbilityInfoWithSkill));
 }
 
 void GetAbilityLabelExec(napi_env env, void *data)
@@ -2554,6 +2560,14 @@ void CreateExtensionAbilityFlagObject(napi_env env, napi_value value)
             &nGetExtensionAbilityInfoWithMetadata));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_EXTENSION_ABILITY_INFO_WITH_METADATA",
         nGetExtensionAbilityInfoWithMetadata));
+
+    napi_value nGetExtensionAbilityInfoWithSkill;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(
+            GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_SKILL),
+            &nGetExtensionAbilityInfoWithSkill));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_EXTENSION_ABILITY_INFO_WITH_SKILL",
+        nGetExtensionAbilityInfoWithSkill));
 }
 
 void CreateExtensionAbilityTypeObject(napi_env env, napi_value value)
@@ -3174,6 +3188,13 @@ void CreateBundleFlagObject(napi_env env, napi_value value)
         GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ROUTER_MAP), &nGetBundleInfoWithRouterMap));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_INFO_WITH_ROUTER_MAP",
         nGetBundleInfoWithRouterMap));
+
+    napi_value nGetBundleInfoWithSkill;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(
+        GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL), &nGetBundleInfoWithSkill));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_INFO_WITH_SKILL",
+        nGetBundleInfoWithSkill));
+
 }
 
 static ErrCode InnerGetBundleInfo(const std::string &bundleName, int32_t flags,

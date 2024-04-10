@@ -1603,6 +1603,14 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(int32_t flags, HapModuleInfo &hap
             abilityInfo.metaData.customizeData.clear();
             abilityInfo.metadata.clear();
         }
+                APP_LOGE("## whl ## clear1");
+
+        if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL))
+            != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL)) {
+                APP_LOGE("## whl ## clear2");
+            abilityInfo.skills.clear();
+        }
+
         hapModuleInfo.abilityInfos.emplace_back(abilityInfo);
     }
 }
@@ -1625,6 +1633,10 @@ void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModule
         if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
             != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
             info.metadata.clear();
+        }
+        if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL))
+            != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL)) {
+            info.skills.clear();
         }
         hapModuleInfo.extensionInfos.emplace_back(info);
     }
