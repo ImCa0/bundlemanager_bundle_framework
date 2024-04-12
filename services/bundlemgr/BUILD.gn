@@ -64,7 +64,6 @@ config("overlay_installation_config") {
 config("bundlemgr_parse_config") {
   include_dirs = [
     "//third_party/json/include",
-    "//third_party/zlib/contrib/minizip",
     "//third_party/zlib",
   ]
 }
@@ -94,6 +93,7 @@ ohos_source_set("parser_common") {
     "c_utils:utils",
     "hilog:libhilog",
   ]
+  public_external_deps = [ "zlib:libz" ]
 
   part_name = "bundle_framework"
 }
