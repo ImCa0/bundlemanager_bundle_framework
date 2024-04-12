@@ -135,6 +135,7 @@ public:
     std::vector<std::string> actions;
     std::vector<std::string> entities;
     std::vector<SkillUri> uris;
+    bool domainVerify = false;
     std::vector<std::string> permissions;
     bool Match(const OHOS::AAFwk::Want &want) const;
     bool Match(const OHOS::AAFwk::Want &want, size_t &matchUriIndex) const;
