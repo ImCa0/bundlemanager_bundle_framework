@@ -167,6 +167,7 @@ constexpr const char* PERMISSION_INSTALL_QUICK_FIX_BUNDLE = "ohos.permission.INS
 constexpr const char* PERMISSION_UNINSTALL_QUICK_FIX_BUNDLE = "ohos.permission.UNINSTALL_QUICK_FIX_BUNDLE";
 constexpr const char* PERMISSION_CHANGE_BUNDLE_UNINSTALL_STATE = "ohos.permission.CHANGE_BUNDLE_UNINSTALL_STATE";
 constexpr const char* PERMISSION_START_SHORTCUT = "ohos.permission.START_SHORTCUT";
+constexpr const char* PERMISSION_INSTALL_CLONE_APP = "ohos.permission.INSTALL_CLONE_APP";
 // install list permissions file
 constexpr const char* INSTALL_LIST_PERMISSIONS_FILE_PATH = "/system/etc/app/install_list_permissions.json";
 
@@ -327,6 +328,10 @@ constexpr const char* SYSTEM_SERVICE_DIR = "/data/service/el1/public";
 constexpr const char* SYSTEM_UI_BUNDLE_NAME = "com.ohos.systemui";
 constexpr const char* LAUNCHER_BUNDLE_NAME = "com.ohos.launcher";
 constexpr const char* SCENE_BOARD_BUNDLE_NAME = "com.ohos.sceneboard";
+
+// clone application
+constexpr int32_t CLONE_APP_INDEX_MIN = 1;
+constexpr int32_t CLONE_APP_INDEX_MAX = 5;
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS
