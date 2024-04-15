@@ -52,6 +52,7 @@ constexpr const char* BUNDLE_APP_PROFILE_KEY_TARGETET_BUNDLE_LIST = "targetBundl
 constexpr const char* BUNDLE_APP_PROFILE_KEY_ASAN_ENABLED = "asanEnabled";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_GWP_ASAN_ENABLED = "GWPAsanEnabled";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_TSAN_ENABLED = "tsanEnabled";
+constexpr const char* BUNDLE_APP_PROFILE_KEY_MULTI_APP_MODE = "multiAppMode";
 // sub BUNDLE_APP_PROFILE_KEY_VERSION
 constexpr const char* BUNDLE_APP_PROFILE_KEY_CODE = "code";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
@@ -248,6 +249,10 @@ constexpr const char* KEY_HOME_SCREEN = "homeScreen";
 constexpr const char* KEY_SEARCHBOX = "searchbox";
 
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_JS_TYPE_ETS = "ets";
+
+// sub BUNDLE_MULTI_APP
+constexpr const char* BUNDLE_MULTI_APP_MODE_PROFILE_KEY_TYPE = "type";
+constexpr const char* BUNDLE_MULTI_APP_MODE_PROFILE_KEY_MAX_ADDITIONAL_NUMBER = "maxAdditionalNumber";
 
 // background modes
 // different bits in the binary represent different services
