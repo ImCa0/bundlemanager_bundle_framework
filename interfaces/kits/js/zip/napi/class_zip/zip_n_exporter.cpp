@@ -49,6 +49,10 @@ struct AsyncZipArg {
     int32_t level = 0;
     uLong sourceLen = 0U;
     uInt dictLength = 0U;
+    int32_t method = 0;
+    int32_t windowBits = 0;
+    int32_t memLevel = 0;
+    int32_t strategy = 0;
 
     AsyncZipArg() = default;
     ~AsyncZipArg() = default;
@@ -62,6 +66,72 @@ struct InOutDesc {
     InOutDesc(napi_env env, napi_value func, napi_value desc) : env(env), func(func), desc(desc) {};
     ~InOutDesc() = default;
 };
+
+static NapiValue ZipOutputInfo(napi_env env, std::shared_ptr<AsyncZipArg> arg)
+{
+    NapiValue obj = NapiValue::CreateObject(env);
+    obj.AddProp({
+        NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
+        NapiValue::DeclareNapiProperty(
+            "destLen", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->destLen)).val_),
+    });
+    return {obj};
+}
+
+static NapiValue DecompressionOutputInfo(napi_env env, std::shared_ptr<AsyncZipArg> arg)
+{
+    NapiValue obj = NapiValue::CreateObject(env);
+    obj.AddProp({
+        NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
+        NapiValue::DeclareNapiProperty(
+            "destLength", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->destLen)).val_),
+        NapiValue::DeclareNapiProperty(
+            "sourceLength", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->sourceLen)).val_),
+    });
+    return {obj};
+}
+
+static NapiValue DictionaryOutputInfo(napi_env env, std::shared_ptr<AsyncZipArg> arg)
+{
+    NapiValue obj = NapiValue::CreateObject(env);
+    obj.AddProp({
+        NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
+        NapiValue::DeclareNapiProperty("dictionaryLength", NapiValue::CreateInt32(env, arg->dictLength).val_),
+    });
+    return {obj};
+}
+
+static NapiValue DeflatePendingOutputInfo(napi_env env, std::shared_ptr<AsyncZipArg> arg)
+{
+    NapiValue obj = NapiValue::CreateObject(env);
+    obj.AddProp({
+        NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
+        NapiValue::DeclareNapiProperty("pending", NapiValue::CreateInt32(env, arg->pending).val_),
+        NapiValue::DeclareNapiProperty("bits", NapiValue::CreateInt32(env, arg->bits).val_),
+    });
+    return {obj};
+}
+
+static NapiValue GetZStreamInfo(napi_env env, ZipEntity *zipEntity)
+{
+    NapiValue obj = NapiValue::CreateObject(env);
+    obj.AddProp({
+        NapiValue::DeclareNapiProperty(
+            "nextIn", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_in),
+            zipEntity->zs.get()->avail_in).val_),
+        NapiValue::DeclareNapiProperty("availableIn", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_in).val_),
+        NapiValue::DeclareNapiProperty("totalIn", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_in).val_),
+        NapiValue::DeclareNapiProperty(
+            "nextOut", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_out),
+            zipEntity->zs.get()->avail_out).val_),
+        NapiValue::DeclareNapiProperty(
+            "availableOut", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_out).val_),
+        NapiValue::DeclareNapiProperty("totalOut", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_out).val_),
+        NapiValue::DeclareNapiProperty("dataType", NapiValue::CreateInt32(env, zipEntity->zs.get()->data_type).val_),
+        NapiValue::DeclareNapiProperty("adler", NapiValue::CreateInt64(env, zipEntity->zs.get()->adler).val_),
+    });
+    return { obj };
+}
 
 napi_value ZipNExporter::Constructor(napi_env env, napi_callback_info info)
 {
@@ -79,15 +149,9 @@ napi_value ZipNExporter::Constructor(napi_env env, napi_callback_info info)
     return funcArg.GetThisVar();
 }
 
-bool ZipNExporter::Export()
+vector<napi_property_descriptor> ZipNExporter::DeflateExport()
 {
     vector<napi_property_descriptor> props = {
-        NapiValue::DeclareNapiFunction("setZStream", SetZStream),
-        NapiValue::DeclareNapiFunction("getZStream", GetZStream),
-        NapiValue::DeclareNapiFunction("getZStreamSync", GetZStreamSync),
-        NapiValue::DeclareNapiFunction("zlibVersion", ZlibVersion),
-        NapiValue::DeclareNapiFunction("zError", ZError),
-        NapiValue::DeclareNapiFunction("zlibCompileFlags", ZlibCompileFlags),
         NapiValue::DeclareNapiFunction("deflateInit", DeflateInit),
         NapiValue::DeclareNapiFunction("deflateInit2", DeflateInit2),
         NapiValue::DeclareNapiFunction("deflate", Deflate),
@@ -103,11 +167,13 @@ bool ZipNExporter::Export()
         NapiValue::DeclareNapiFunction("deflateSetHeader", DeflateSetHeader),
         NapiValue::DeclareNapiFunction("deflatePending", DeflatePending),
         NapiValue::DeclareNapiFunction("deflateCopy", DeflateCopy),
-        NapiValue::DeclareNapiFunction("compress", Compress),
-        NapiValue::DeclareNapiFunction("compress2", Compress2),
-        NapiValue::DeclareNapiFunction("compressBound", CompressBound),
-        NapiValue::DeclareNapiFunction("uncompress", UnCompress),
-        NapiValue::DeclareNapiFunction("uncompress2", UnCompress2),
+    };
+    return props;
+}
+
+vector<napi_property_descriptor> ZipNExporter::InflateExport()
+{
+    vector<napi_property_descriptor> props = {
         NapiValue::DeclareNapiFunction("inflateInit", InflateInit),
         NapiValue::DeclareNapiFunction("inflateInit2", InflateInit2),
         NapiValue::DeclareNapiFunction("inflateSync", InflateSync),
@@ -130,6 +196,31 @@ bool ZipNExporter::Export()
         NapiValue::DeclareNapiFunction("inflateSyncPoint", InflateSyncPoint),
         NapiValue::DeclareNapiFunction("inflateCopy", InflateCopy),
     };
+    return props;
+}
+
+bool ZipNExporter::Export()
+{
+    vector<napi_property_descriptor> props = {
+        NapiValue::DeclareNapiFunction("setZStream", SetZStream),
+        NapiValue::DeclareNapiFunction("getZStream", GetZStream),
+        NapiValue::DeclareNapiFunction("getZStreamSync", GetZStreamSync),
+        NapiValue::DeclareNapiFunction("zlibVersion", ZlibVersion),
+        NapiValue::DeclareNapiFunction("zError", ZError),
+        NapiValue::DeclareNapiFunction("zlibCompileFlags", ZlibCompileFlags),
+        NapiValue::DeclareNapiFunction("compress", Compress),
+        NapiValue::DeclareNapiFunction("compress2", Compress2),
+        NapiValue::DeclareNapiFunction("compressBound", CompressBound),
+        NapiValue::DeclareNapiFunction("uncompress", UnCompress),
+        NapiValue::DeclareNapiFunction("uncompress2", UnCompress2),
+    };
+    for (const auto &prop : DeflateExport()) {
+        props.push_back(prop);
+    }
+
+    for (const auto &prop : InflateExport()) {
+        props.push_back(prop);
+    }
 
     string className = GetClassName();
     bool succ = false;
@@ -184,9 +275,6 @@ napi_value ZipNExporter::SetZStream(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -209,19 +297,17 @@ napi_value ZipNExporter::GetZStreamSync(napi_env env, napi_callback_info info)
 
     NapiValue obj = NapiValue::CreateObject(env);
     obj.AddProp({
-        NapiValue::DeclareNapiProperty("nextIn",
-            NapiValue::CreateUint8Array(env,
-                reinterpret_cast<void *>(zipEntity->zs.get()->next_in),
-                strlen(reinterpret_cast<const char *>(zipEntity->zs.get()->next_in)))
-                .val_),
-        NapiValue::DeclareNapiProperty("availableIn", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_in).val_),
+        NapiValue::DeclareNapiProperty(
+            "nextIn", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_in),
+            zipEntity->zs.get()->avail_in).val_),
+        NapiValue::DeclareNapiProperty(
+            "availableIn", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_in).val_),
         NapiValue::DeclareNapiProperty("totalIn", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_in).val_),
-        NapiValue::DeclareNapiProperty("nextOut",
-            NapiValue::CreateUint8Array(env,
-                reinterpret_cast<void *>(zipEntity->zs.get()->next_out),
-                strlen(reinterpret_cast<const char *>(zipEntity->zs.get()->next_out)))
-                .val_),
-        NapiValue::DeclareNapiProperty("availableOut", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_out).val_),
+        NapiValue::DeclareNapiProperty(
+            "nextOut", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_out),
+            zipEntity->zs.get()->avail_out).val_),
+        NapiValue::DeclareNapiProperty(
+            "availableOut", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_out).val_),
         NapiValue::DeclareNapiProperty("totalOut", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_out).val_),
         NapiValue::DeclareNapiProperty("dataType", NapiValue::CreateInt32(env, zipEntity->zs.get()->data_type).val_),
         NapiValue::DeclareNapiProperty("adler", NapiValue::CreateInt64(env, zipEntity->zs.get()->adler).val_),
@@ -254,34 +340,13 @@ napi_value ZipNExporter::GetZStream(napi_env env, napi_callback_info info)
             return {NapiValue::CreateUndefined(env)};
         }
 
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("nextIn",
-                NapiValue::CreateUint8Array(env,
-                    reinterpret_cast<void *>(zipEntity->zs.get()->next_in),
-                    strlen(reinterpret_cast<const char *>(zipEntity->zs.get()->next_in)))
-                    .val_),
-            NapiValue::DeclareNapiProperty("availableIn", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_in).val_),
-            NapiValue::DeclareNapiProperty("totalIn", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_in).val_),
-            NapiValue::DeclareNapiProperty("nextOut",
-                NapiValue::CreateUint8Array(env,
-                    reinterpret_cast<void *>(zipEntity->zs.get()->next_out),
-                    strlen(reinterpret_cast<const char *>(zipEntity->zs.get()->next_out)))
-                    .val_),
-            NapiValue::DeclareNapiProperty("availableOut", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_out).val_),
-            NapiValue::DeclareNapiProperty("totalOut", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_out).val_),
-            NapiValue::DeclareNapiProperty("dataType", NapiValue::CreateInt32(env, zipEntity->zs.get()->data_type).val_),
-            NapiValue::DeclareNapiProperty("adler", NapiValue::CreateInt64(env, zipEntity->zs.get()->adler).val_),
-        });
+        NapiValue obj = GetZStreamInfo(env, zipEntity);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ZERO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FIRST]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -324,9 +389,6 @@ napi_value ZipNExporter::ZlibVersion(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ZERO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FIRST]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -376,9 +438,6 @@ napi_value ZipNExporter::ZError(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -421,9 +480,6 @@ napi_value ZipNExporter::ZlibCompileFlags(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ZERO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FIRST]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -479,9 +535,6 @@ napi_value ZipNExporter::DeflateInit(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -502,25 +555,21 @@ napi_value ZipNExporter::DeflateInit2(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
+    auto arg = make_shared<AsyncZipArg>();
     bool succ = false;
     z_stream zStream = {};
-    int32_t level = 0;
-    int32_t method = 0;
-    int32_t windowBits = 0;
-    int32_t memLevel = 0;
-    int32_t strategy = 0;
-    tie(succ, zStream, level, method, windowBits, memLevel, strategy) = CommonFunc::GetDeflateInit2Arg(env, funcArg);
+    tie(succ, zStream, arg->level, arg->method, arg->windowBits, arg->memLevel, arg->strategy) =
+        CommonFunc::GetDeflateInit2Arg(env, funcArg);
     if (!succ) {
         return nullptr;
     }
-
-    auto arg = make_shared<AsyncZipArg>();
-    auto cbExec = [arg, zipEntity, zStream, level, method, windowBits, memLevel, strategy](napi_env env) -> NapiBusinessError {
+    
+    auto cbExec = [arg, zipEntity, zStream](napi_env env) -> NapiBusinessError {
         if (!arg || !zipEntity) {
             return NapiBusinessError(EFAULT, true);
         }
         std::unique_ptr<z_stream> zs = std::make_unique<z_stream>(zStream);
-        arg->errCode = deflateInit2(zs.get(), level, method, windowBits, memLevel, strategy);
+        arg->errCode = deflateInit2(zs.get(), arg->level, arg->method, arg->windowBits, arg->memLevel, arg->strategy);
         if (arg->errCode < 0) {
             return NapiBusinessError(arg->errCode, true);
         }
@@ -541,9 +590,6 @@ napi_value ZipNExporter::DeflateInit2(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::SIX) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SEVENTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -596,9 +642,6 @@ napi_value ZipNExporter::Deflate(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -649,9 +692,6 @@ napi_value ZipNExporter::DeflateEnd(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -678,7 +718,7 @@ napi_value ZipNExporter::DeflateBound(napi_env env, napi_callback_info info)
     }
 
     uint32_t sourceLen = 0;
-    tie(succ, sourceLen) = CommonFunc::UnwrapUint32Params(env, funcArg[ArgumentPosition::SECOND]);
+    tie(succ, sourceLen) = CommonFunc::UnwrapInt64Params(env, funcArg);
     if (!succ) {
         return nullptr;
     }
@@ -705,9 +745,6 @@ napi_value ZipNExporter::DeflateBound(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -758,9 +795,6 @@ napi_value ZipNExporter::DeflateReset(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -811,9 +845,6 @@ napi_value ZipNExporter::DeflateResetKeep(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -834,14 +865,10 @@ napi_value ZipNExporter::DeflateParams(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
-    if (!succ) {
-        return nullptr;
-    }
+    bool succ = false;
     int32_t level = 0;
     int32_t strategy = 0;
-    tie(succ, level, strategy) =
-        CommonFunc::UnwrapTwoIntParams(env, funcArg[ArgumentPosition::SECOND], funcArg[ArgumentPosition::THIRD]);
+    tie(succ, level, strategy) = CommonFunc::UnwrapTwoIntParams(env, funcArg);
     if (!succ) {
         return nullptr;
     }
@@ -871,9 +898,6 @@ napi_value ZipNExporter::DeflateParams(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -894,14 +918,10 @@ napi_value ZipNExporter::DeflatePrime(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
-    if (!succ) {
-        return nullptr;
-    }
-
+    bool succ = false;
     int32_t bits = 0;
     int32_t value = 0;
-    tie(succ, bits, value) = CommonFunc::UnwrapTwoIntParams(env, funcArg[ArgumentPosition::SECOND], funcArg[ArgumentPosition::THIRD]);
+    tie(succ, bits, value) = CommonFunc::UnwrapTwoIntParams(env, funcArg);
     if (!succ) {
         return nullptr;
     }
@@ -931,9 +951,6 @@ napi_value ZipNExporter::DeflatePrime(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -954,11 +971,7 @@ napi_value ZipNExporter::DeflateTune(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
-    if (!succ) {
-        return nullptr;
-    }
-
+    bool succ = false;
     int32_t goodLength = 0;
     int32_t maxLazy = 0;
     int32_t niceLength = 0;
@@ -993,9 +1006,6 @@ napi_value ZipNExporter::DeflateTune(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::FIVE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SIXTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1016,14 +1026,10 @@ napi_value ZipNExporter::DeflateSetDictionary(napi_env env, napi_callback_info i
         return nullptr;
     }
 
-    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
-    if (!succ) {
-        return nullptr;
-    }
-
-    void *dictionary = 0;
+    bool succ = false;
+    void *dictionary = nullptr;
     size_t dictionaryLen = 0;
-    tie(succ, dictionary, dictionaryLen) = CommonFunc::UnwrapArrayBufferParams(env, funcArg[ArgumentPosition::SECOND]);
+    tie(succ, dictionary, dictionaryLen) = CommonFunc::UnwrapArrayBufferParams(env, funcArg);
     if (!succ) {
         return nullptr;
     }
@@ -1054,9 +1060,6 @@ napi_value ZipNExporter::DeflateSetDictionary(napi_env env, napi_callback_info i
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1077,13 +1080,10 @@ napi_value ZipNExporter::DeflateGetDictionary(napi_env env, napi_callback_info i
         return nullptr;
     }
 
-    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
-    if (!succ) {
-        return nullptr;
-    }
-    void *dictionary = 0;
+    bool succ = false;
+    void *dictionary = nullptr;
     auto arg = make_shared<AsyncZipArg>();
-    tie(succ, dictionary, arg->dictLength) = CommonFunc::UnwrapArrayBufferParams(env, funcArg[ArgumentPosition::SECOND]);
+    tie(succ, dictionary, arg->dictLength) = CommonFunc::UnwrapArrayBufferParams(env, funcArg);
 
     auto cbExec = [arg, zipEntity, dictionary](napi_env env) -> NapiBusinessError {
         if (!arg || !zipEntity || !zipEntity->zs) {
@@ -1104,20 +1104,13 @@ napi_value ZipNExporter::DeflateGetDictionary(napi_env env, napi_callback_info i
             return {NapiValue::CreateUndefined(env)};
         }
 
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("dictionaryLength", NapiValue::CreateInt32(env, static_cast<int32_t>(arg->destLen)).val_),
-        });
+        NapiValue obj = DictionaryOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1174,9 +1167,6 @@ napi_value ZipNExporter::DeflateSetHeader(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1194,6 +1184,11 @@ napi_value ZipNExporter::DeflatePending(napi_env env, napi_callback_info info)
     auto zipEntity = NapiClass::GetEntityOf<ZipEntity>(env, funcArg.GetThisVar());
     if (!zipEntity) {
         NapiBusinessError().ThrowErr(env, EFAULT);
+        return nullptr;
+    }
+
+    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
+    if (!succ) {
         return nullptr;
     }
 
@@ -1216,21 +1211,13 @@ napi_value ZipNExporter::DeflatePending(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("pending", NapiValue::CreateInt32(env, arg->pending).val_),
-            NapiValue::DeclareNapiProperty("bits", NapiValue::CreateInt32(env, arg->bits).val_),
-        });
+        NapiValue obj = DeflatePendingOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1253,13 +1240,13 @@ napi_value ZipNExporter::DeflateCopy(napi_env env, napi_callback_info info)
 
     auto srcZipEntity = NapiClass::GetEntityOf<ZipEntity>(env, funcArg[ArgumentPosition::FIRST]);
     if (!srcZipEntity) {
-        NapiBusinessError().ThrowErr(env, EFAULT);
+        NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
 
     auto arg = make_shared<AsyncZipArg>();
     auto cbExec = [arg, zipEntity, srcZipEntity](napi_env env) -> NapiBusinessError {
-        if (!arg || !zipEntity || !srcZipEntity || !srcZipEntity->zs) {
+        if (!arg || !zipEntity || !srcZipEntity) {
             return NapiBusinessError(EFAULT, true);
         }
 
@@ -1287,9 +1274,6 @@ napi_value ZipNExporter::DeflateCopy(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1298,7 +1282,7 @@ napi_value ZipNExporter::DeflateCopy(napi_env env, napi_callback_info info)
 napi_value ZipNExporter::Compress(napi_env env, napi_callback_info info)
 {
     NapiFuncArg funcArg(env, info);
-    if (!funcArg.InitArgs(ArgumentCount::TWO, ArgumentCount::THREE)) {
+    if (!funcArg.InitArgs(ArgumentCount::THREE, ArgumentCount::FOUR)) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
@@ -1338,20 +1322,13 @@ napi_value ZipNExporter::Compress(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("destLen", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->destLen)).val_),
-        });
+        NapiValue obj = ZipOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
-    if (funcArg.GetArgc() == ArgumentCount::TWO) {
+    if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1400,20 +1377,13 @@ napi_value ZipNExporter::Compress2(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("destLen", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->destLen)).val_),
-        });
+        NapiValue obj = ZipOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1456,9 +1426,6 @@ napi_value ZipNExporter::CompressBound(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1507,20 +1474,13 @@ napi_value ZipNExporter::UnCompress(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("destLen", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->destLen)).val_),
-        });
+        NapiValue obj = ZipOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1569,21 +1529,13 @@ napi_value ZipNExporter::UnCompress2(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("destLength", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->destLen)).val_),
-            NapiValue::DeclareNapiProperty("sourceLength", NapiValue::CreateInt64(env, static_cast<int64_t>(arg->sourceLen)).val_),
-        });
+        NapiValue obj = DecompressionOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1639,9 +1591,6 @@ napi_value ZipNExporter::InflateInit(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1697,9 +1646,6 @@ napi_value ZipNExporter::InflateInit2(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1750,9 +1696,6 @@ napi_value ZipNExporter::InflateSync(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1773,16 +1716,10 @@ napi_value ZipNExporter::Inflate(napi_env env, napi_callback_info info)
         return nullptr;
     }
 
-    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
-    if (!succ) {
-        return nullptr;
-    }
-
-    NapiValue flushNVal(env, funcArg[ArgumentPosition::SECOND]);
+    bool succ = false;
     int32_t flush = 0;
-    tie(succ, flush) = flushNVal.ToInt32();
+    tie(succ, flush) = CommonFunc::GetInflateArg(env, funcArg);
     if (!succ) {
-        NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
 
@@ -1811,9 +1748,6 @@ napi_value ZipNExporter::Inflate(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1864,9 +1798,6 @@ napi_value ZipNExporter::InflateEnd(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1920,9 +1851,6 @@ napi_value ZipNExporter::InflateSetDictionary(napi_env env, napi_callback_info i
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -1969,20 +1897,13 @@ napi_value ZipNExporter::InflateGetDictionary(napi_env env, napi_callback_info i
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        NapiValue obj = NapiValue::CreateObject(env);
-        obj.AddProp({
-            NapiValue::DeclareNapiProperty("status", NapiValue::CreateInt32(env, arg->errCode).val_),
-            NapiValue::DeclareNapiProperty("dictionaryLength", NapiValue::CreateInt32(env, arg->dictLength).val_),
-        });
+        NapiValue obj = DictionaryOutputInfo(env, arg);
         return {obj};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2033,9 +1954,6 @@ napi_value ZipNExporter::InflateResetKeep(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2088,9 +2006,6 @@ napi_value ZipNExporter::InflateReset2(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2141,9 +2056,6 @@ napi_value ZipNExporter::InflateReset(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2198,9 +2110,6 @@ napi_value ZipNExporter::InflateBackInit(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2348,9 +2257,6 @@ napi_value ZipNExporter::InflateBack(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::FIVE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SIXTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2401,9 +2307,6 @@ napi_value ZipNExporter::InflateBackEnd(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2445,15 +2348,12 @@ napi_value ZipNExporter::InflateCodesUsed(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        return {NapiValue::CreateInt32(env, arg->errCode)};
+        return {NapiValue::CreateInt64(env, arg->errCode)};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2507,9 +2407,6 @@ napi_value ZipNExporter::InflatePrime(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::FOURTH]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2557,9 +2454,6 @@ napi_value ZipNExporter::InflateMark(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2612,9 +2506,6 @@ napi_value ZipNExporter::InflateValidate(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2667,9 +2558,6 @@ napi_value ZipNExporter::InflateUndermine(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2720,9 +2608,6 @@ napi_value ZipNExporter::InflateSyncPoint(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2745,7 +2630,7 @@ napi_value ZipNExporter::InflateCopy(napi_env env, napi_callback_info info)
 
     auto srcZipEntity = NapiClass::GetEntityOf<ZipEntity>(env, funcArg[ArgumentPosition::FIRST]);
     if (!srcZipEntity) {
-        NapiBusinessError().ThrowErr(env, EFAULT);
+        NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
 
@@ -2779,9 +2664,6 @@ napi_value ZipNExporter::InflateCopy(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::ONE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::SECOND]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;
@@ -2834,9 +2716,6 @@ napi_value ZipNExporter::InflateGetHeader(napi_env env, napi_callback_info info)
     NapiValue thisVar(env, funcArg.GetThisVar());
     if (funcArg.GetArgc() == ArgumentCount::TWO) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
-    } else {
-        NapiValue cb(env, funcArg[ArgumentPosition::THIRD]);
-        return NapiAsyncWorkCallback(env, thisVar, cb).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
     return NapiValue::CreateUndefined(env).val_;

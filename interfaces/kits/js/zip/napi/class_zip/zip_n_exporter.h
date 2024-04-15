@@ -26,6 +26,8 @@ public:
     inline static const std::string className_ = "Zip";
 
     bool Export() override;
+    std::vector<napi_property_descriptor> DeflateExport();
+    std::vector<napi_property_descriptor> InflateExport();
     std::string GetClassName() override;
 
     static napi_value Constructor(napi_env env, napi_callback_info cbinfo);

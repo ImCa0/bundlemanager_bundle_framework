@@ -34,10 +34,10 @@ namespace AppExecFwk {
 namespace LIBZIP {
 using namespace std;
 
-tuple<bool, unsigned long, void *, size_t> CommonFunc::GetAdler32Arg(napi_env env, const NapiFuncArg &funcArg)
+tuple<bool, int64_t, void *, size_t> CommonFunc::GetAdler32Arg(napi_env env, const NapiFuncArg &funcArg)
 {
     bool succ = false;
-    uint64_t adler = 0U;
+    int64_t adler = 0U;
 
     // The first argument
     NapiValue adlerNVal(env, funcArg[ArgumentPosition::FIRST]);
@@ -60,10 +60,10 @@ tuple<bool, unsigned long, void *, size_t> CommonFunc::GetAdler32Arg(napi_env en
     return {true, adler, buf, bufLen};
 }
 
-tuple<bool, uint64_t, void *, size_t> CommonFunc::GetCrc64Arg(napi_env env, const NapiFuncArg &funcArg)
+tuple<bool, int64_t, void *, size_t> CommonFunc::GetCrc64Arg(napi_env env, const NapiFuncArg &funcArg)
 {
     bool succ = false;
-    uint64_t crc64 = 0U;
+    int64_t crc64 = 0U;
 
     // The first argument
     NapiValue crc64NVal(env, funcArg[ArgumentPosition::FIRST]);
@@ -86,13 +86,13 @@ tuple<bool, uint64_t, void *, size_t> CommonFunc::GetCrc64Arg(napi_env env, cons
     return {true, crc64, buf, bufLen};
 }
 
-tuple<bool, unsigned long, unsigned long, size_t> CommonFunc::GetAdler32CombineArg(
+tuple<bool, unsigned long, unsigned long, int64_t> CommonFunc::GetAdler32CombineArg(
     napi_env env, const NapiFuncArg &funcArg)
 {
     bool succ = false;
     uint64_t adler1 = 0U;
     uint64_t adler2 = 0U;
-    size_t len = 0;
+    int64_t len = 0;
 
     NapiValue adler1NVal(env, funcArg[ArgumentPosition::FIRST]);
     tie(succ, adler1) = adler1NVal.ToInt64();
@@ -110,11 +110,30 @@ tuple<bool, unsigned long, unsigned long, size_t> CommonFunc::GetAdler32CombineA
 
     NapiValue bufLenNVal(env, funcArg[ArgumentPosition::THIRD]);
     tie(succ, len) = bufLenNVal.ToInt64();
-    if (!succ) {
+    if (!succ || len < 0) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return {false, 0, 0, 0};
     }
     return {true, adler1, adler2, len};
+}
+
+static void SetZStreamOutValue(HasZStreamMember &hasZStreamMember, ZipEntity *zipEntity, z_stream &zs)
+{
+    if (hasZStreamMember.hasNextOut) {
+        zipEntity->zs.get()->next_out = zs.next_out;
+    }
+    if (hasZStreamMember.hasAvailOut) {
+        zipEntity->zs.get()->avail_out = zs.avail_out;
+    }
+    if (hasZStreamMember.hasTotalOut) {
+        zipEntity->zs.get()->total_out = zs.total_out;
+    }
+    if (hasZStreamMember.hasDataType) {
+        zipEntity->zs.get()->data_type = zs.data_type;
+    }
+    if (hasZStreamMember.hasAdler) {
+        zipEntity->zs.get()->adler = zs.adler;
+    }
 }
 
 bool CommonFunc::SetZStreamValue(napi_env env, const NapiFuncArg &funcArg)
@@ -148,39 +167,21 @@ bool CommonFunc::SetZStreamValue(napi_env env, const NapiFuncArg &funcArg)
     if (hasZStreamMember.hasTotalIn) {
         zipEntity->zs.get()->total_in = zs.total_in;
     }
-    if (hasZStreamMember.hasNextOut) {
-        zipEntity->zs.get()->next_out = zs.next_out;
-    }
-    if (hasZStreamMember.hasAvailOut) {
-        zipEntity->zs.get()->avail_out = zs.avail_out;
-    }
-    if (hasZStreamMember.hasTotalOut) {
-        zipEntity->zs.get()->total_out = zs.total_out;
-    }
-    if (hasZStreamMember.hasDataType) {
-        zipEntity->zs.get()->data_type = zs.data_type;
-    }
-    if (hasZStreamMember.hasAdler) {
-        zipEntity->zs.get()->adler = zs.adler;
-    }
 
+    SetZStreamOutValue(hasZStreamMember, zipEntity, zs);
     return succ;
 }
 
-std::tuple<bool, z_stream, HasZStreamMember> CommonFunc::GetZstreamArg(napi_env env, napi_value zstream)
+static bool GetZStreamInValue(napi_env env, NapiValue zstreamNVal, HasZStreamMember &hasZStreamMember, z_stream &zs)
 {
-    z_stream zs = {};
     bool succ = false;
-    NapiValue zstreamNVal(env, zstream);
-    HasZStreamMember hasZStreamMember = {};
-
     if (zstreamNVal.HasProp("nextIn") && !zstreamNVal.GetProp("nextIn").TypeIs(napi_undefined)) {
         void *buf = nullptr;
         size_t bufLen = 0;
         tie(succ, buf, bufLen) = zstreamNVal.GetProp("nextIn").ToArrayBuffer();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}, {}};
+            return false;
         }
         zs.next_in = reinterpret_cast<Bytef *>(buf);
         hasZStreamMember.hasNextIn = true;
@@ -191,7 +192,7 @@ std::tuple<bool, z_stream, HasZStreamMember> CommonFunc::GetZstreamArg(napi_env 
         tie(succ, availableIn) = zstreamNVal.GetProp("availableIn").ToInt32();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}, {}};
+            return false;
         }
         zs.avail_in = availableIn;
         hasZStreamMember.hasAvailIn = true;
@@ -202,10 +203,54 @@ std::tuple<bool, z_stream, HasZStreamMember> CommonFunc::GetZstreamArg(napi_env 
         tie(succ, totalIn) = zstreamNVal.GetProp("totalIn").ToInt64();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}, {}};
+            return false;
         }
         zs.total_in = totalIn;
         hasZStreamMember.hasTotalIn = true;
+    }
+
+    return true;
+}
+
+static bool GetZStreamOtherValue(napi_env env, NapiValue zstreamNVal, HasZStreamMember &hasZStreamMember, z_stream &zs)
+{
+    bool succ = false;
+    if (zstreamNVal.HasProp("dataType") && !zstreamNVal.GetProp("dataType").TypeIs(napi_undefined)) {
+        int32_t dataType = 0;
+        tie(succ, dataType) = zstreamNVal.GetProp("dataType").ToInt32();
+        if (!succ) {
+            NapiBusinessError().ThrowErr(env, EINVAL);
+            return false;
+        }
+        zs.data_type = dataType;
+        hasZStreamMember.hasDataType = true;
+    }
+
+    if (zstreamNVal.HasProp("adler") && !zstreamNVal.GetProp("adler").TypeIs(napi_undefined)) {
+        uint64_t adler = 0;
+        tie(succ, adler) = zstreamNVal.GetProp("adler").ToInt64();
+        if (!succ) {
+            NapiBusinessError().ThrowErr(env, EINVAL);
+            return false;
+        }
+        zs.adler = adler;
+        hasZStreamMember.hasAdler = true;
+    }
+
+    return true;
+}
+
+std::tuple<bool, z_stream, HasZStreamMember> CommonFunc::GetZstreamArg(napi_env env, napi_value zstream)
+{
+    z_stream zs = {};
+    bool succ = false;
+    NapiValue zstreamNVal(env, zstream);
+    HasZStreamMember hasZStreamMember = {};
+
+    succ = GetZStreamInValue(env, zstreamNVal, hasZStreamMember, zs);
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return { false, {}, {} };
     }
 
     if (zstreamNVal.HasProp("nextOut") && !zstreamNVal.GetProp("nextOut").TypeIs(napi_undefined)) {
@@ -242,43 +287,24 @@ std::tuple<bool, z_stream, HasZStreamMember> CommonFunc::GetZstreamArg(napi_env 
         hasZStreamMember.hasTotalOut = true;
     }
 
-    if (zstreamNVal.HasProp("dataType") && !zstreamNVal.GetProp("dataType").TypeIs(napi_undefined)) {
-        int32_t dataType = 0;
-        tie(succ, dataType) = zstreamNVal.GetProp("dataType").ToInt32();
-        if (!succ) {
-            NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}, {}};
-        }
-        zs.data_type = dataType;
-        hasZStreamMember.hasDataType = true;
-    }
-
-    if (zstreamNVal.HasProp("adler") && !zstreamNVal.GetProp("adler").TypeIs(napi_undefined)) {
-        uint64_t adler = 0;
-        tie(succ, adler) = zstreamNVal.GetProp("adler").ToInt64();
-        if (!succ) {
-            NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}, {}};
-        }
-        zs.adler = adler;
-        hasZStreamMember.hasAdler = true;
+    succ = GetZStreamOtherValue(env, zstreamNVal, hasZStreamMember, zs);
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return { false, {}, {} };
     }
 
     return {true, zs, hasZStreamMember};
 }
 
-std::tuple<bool, gz_header> CommonFunc::GetGZHeaderArg(napi_env env, napi_value argGZheader)
+static bool GetGZHeadValue(napi_env env, NapiValue &gzHeaderNVal, gz_header &gzHeader)
 {
     bool succ = false;
-    NapiValue gzHeaderNVal(env, argGZheader);
-    gz_header gzHeader = {};
-
     if (gzHeaderNVal.HasProp("text") && !gzHeaderNVal.GetProp("text").TypeIs(napi_undefined)) {
         int32_t text = 0;
         tie(succ, text) = gzHeaderNVal.GetProp("text").ToInt32();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
+            return false;
         }
         gzHeader.text = text;
     }
@@ -288,7 +314,7 @@ std::tuple<bool, gz_header> CommonFunc::GetGZHeaderArg(napi_env env, napi_value 
         tie(succ, time) = gzHeaderNVal.GetProp("time").ToInt64();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
+            return false;
         }
         gzHeader.time = time;
     }
@@ -298,7 +324,7 @@ std::tuple<bool, gz_header> CommonFunc::GetGZHeaderArg(napi_env env, napi_value 
         tie(succ, xflags) = gzHeaderNVal.GetProp("xflags").ToInt32();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
+            return false;
         }
         gzHeader.xflags = xflags;
     }
@@ -308,20 +334,60 @@ std::tuple<bool, gz_header> CommonFunc::GetGZHeaderArg(napi_env env, napi_value 
         tie(succ, os) = gzHeaderNVal.GetProp("os").ToInt32();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
+            return false;
         }
         gzHeader.os = os;
     }
+    return true;
+}
 
+static bool UnwrapGZHeadValue(napi_env env, NapiValue &gzHeaderNVal, gz_header &gzHeader)
+{
+    bool succ = false;
     if (gzHeaderNVal.HasProp("extra") && !gzHeaderNVal.GetProp("extra").TypeIs(napi_undefined)) {
         void *extra = nullptr;
         size_t extraLen = 0;
         tie(succ, extra, extraLen) = gzHeaderNVal.GetProp("extra").ToArrayBuffer();
         if (!succ) {
             NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
+            return false;
         }
         gzHeader.extra = reinterpret_cast<Bytef *>(extra);
+    }
+
+    if (gzHeaderNVal.HasProp("done") && !gzHeaderNVal.GetProp("done").TypeIs(napi_undefined)) {
+        int32_t done = 0;
+        tie(succ, done) = gzHeaderNVal.GetProp("done").ToInt32();
+        if (!succ) {
+            NapiBusinessError().ThrowErr(env, EINVAL);
+            return false;
+        }
+        gzHeader.done = done;
+    }
+
+    if (gzHeaderNVal.HasProp("hcrc") && !gzHeaderNVal.GetProp("hcrc").TypeIs(napi_undefined)) {
+        int32_t hcrc = 0;
+        tie(succ, hcrc) = gzHeaderNVal.GetProp("hcrc").ToInt32();
+        if (!succ) {
+            NapiBusinessError().ThrowErr(env, EINVAL);
+            return false;
+        }
+        gzHeader.hcrc = hcrc;
+    }
+
+    return true;
+}
+
+std::tuple<bool, gz_header> CommonFunc::GetGZHeaderArg(napi_env env, napi_value argGZheader)
+{
+    bool succ = false;
+    NapiValue gzHeaderNVal(env, argGZheader);
+    gz_header gzHeader = {};
+
+    succ = GetGZHeadValue(env, gzHeaderNVal, gzHeader);
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return { false, {} };
     }
 
     if (gzHeaderNVal.HasProp("extraLen") && !gzHeaderNVal.GetProp("extraLen").TypeIs(napi_undefined)) {
@@ -356,24 +422,10 @@ std::tuple<bool, gz_header> CommonFunc::GetGZHeaderArg(napi_env env, napi_value 
         gzHeader.comment = reinterpret_cast<Bytef *>(comment);
     }
 
-    if (gzHeaderNVal.HasProp("hcrc") && !gzHeaderNVal.GetProp("hcrc").TypeIs(napi_undefined)) {
-        int32_t hcrc = 0;
-        tie(succ, hcrc) = gzHeaderNVal.GetProp("hcrc").ToInt32();
-        if (!succ) {
-            NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
-        }
-        gzHeader.hcrc = hcrc;
-    }
-
-    if (gzHeaderNVal.HasProp("done") && !gzHeaderNVal.GetProp("done").TypeIs(napi_undefined)) {
-        int32_t done = 0;
-        tie(succ, done) = gzHeaderNVal.GetProp("done").ToInt32();
-        if (!succ) {
-            NapiBusinessError().ThrowErr(env, EINVAL);
-            return {false, {}};
-        }
-        gzHeader.done = done;
+    succ = UnwrapGZHeadValue(env, gzHeaderNVal, gzHeader);
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return { false, {} };
     }
 
     return {true, gzHeader};
@@ -511,7 +563,7 @@ std::tuple<bool, int32_t> CommonFunc::GetDeflateArg(napi_env env, const NapiFunc
     return {true, flush};
 }
 
-std::tuple<bool, void *, size_t, void *, size_t> CommonFunc::GetCompressArg(napi_env env, const NapiFuncArg &funcArg)
+std::tuple<bool, void *, size_t, void *, int64_t> CommonFunc::GetCompressArg(napi_env env, const NapiFuncArg &funcArg)
 {
     bool succ = false;
     void *dest = nullptr;
@@ -532,7 +584,15 @@ std::tuple<bool, void *, size_t, void *, size_t> CommonFunc::GetCompressArg(napi
         return {false, nullptr, 0, nullptr, 0};
     }
 
-    return {true, dest, destLen, source, sourceLen};
+    int64_t sourceLenIn = 0;
+    NapiValue sourceLenNVal(env, funcArg[ArgumentPosition::THIRD]);
+    tie(succ, sourceLenIn) = sourceLenNVal.ToInt64();
+    if (!succ || sourceLenIn < 0) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return {false, nullptr, 0, nullptr, 0};
+    }
+
+    return {true, dest, destLen, source, sourceLenIn};
 }
 
 std::tuple<bool, void *, size_t, void *, size_t, int32_t> CommonFunc::GetCompress2Arg(
@@ -568,7 +628,7 @@ std::tuple<bool, void *, size_t, void *, size_t, int32_t> CommonFunc::GetCompres
     return {true, dest, destLen, source, sourceLen, level};
 }
 
-std::tuple<bool, void *, size_t, void *, size_t> CommonFunc::GetUnCompressArg(napi_env env, const NapiFuncArg &funcArg)
+std::tuple<bool, void *, size_t, void *, int64_t> CommonFunc::GetUnCompressArg(napi_env env, const NapiFuncArg &funcArg)
 {
     bool succ = false;
     void *dest = nullptr;
@@ -589,10 +649,10 @@ std::tuple<bool, void *, size_t, void *, size_t> CommonFunc::GetUnCompressArg(na
         return {false, nullptr, 0, nullptr, 0};
     }
 
-    int32_t sourceLenIn = 0;
+    int64_t sourceLenIn = 0;
     NapiValue sourceLenNVal(env, funcArg[ArgumentPosition::THIRD]);
     tie(succ, sourceLenIn) = sourceLenNVal.ToInt64();
-    if (!succ) {
+    if (!succ || sourceLenIn < 0) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return {false, nullptr, 0, nullptr, 0};
     }
@@ -634,6 +694,25 @@ std::tuple<bool, void *, size_t> CommonFunc::GetInflateSetDictionaryArg(napi_env
     return {true, buf, bufLen};
 }
 
+std::tuple<bool, int32_t> CommonFunc::GetInflateArg(napi_env env, const NapiFuncArg &funcArg)
+{
+    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return {false, 0};
+    }
+
+    NapiValue flushNVal(env, funcArg[ArgumentPosition::SECOND]);
+    int32_t flush = 0;
+    tie(succ, flush) = flushNVal.ToInt32();
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return {false, 0};
+    }
+
+    return {true, flush};
+}
+
 std::tuple<bool, int32_t> CommonFunc::GetInflateReset2Arg(napi_env env, const NapiFuncArg &funcArg)
 {
     bool succ = CommonFunc::SetZStreamValue(env, funcArg);
@@ -653,7 +732,8 @@ std::tuple<bool, int32_t> CommonFunc::GetInflateReset2Arg(napi_env env, const Na
     return {true, flush};
 }
 
-std::tuple<bool, unsigned long, void *, size_t> CommonFunc::GetInflateBackInitArg(napi_env env, const NapiFuncArg &funcArg)
+std::tuple<bool, unsigned long, void*, size_t> CommonFunc::GetInflateBackInitArg(
+    napi_env env, const NapiFuncArg& funcArg)
 {
     bool succ = CommonFunc::SetZStreamValue(env, funcArg);
     if (!succ) {
@@ -779,14 +859,18 @@ std::tuple<bool, int32_t> CommonFunc::UnwrapInt32Params(napi_env env, napi_value
     return {true, valueInt};
 }
 
-std::tuple<bool, uint32_t> CommonFunc::UnwrapUint32Params(napi_env env, napi_value value)
+std::tuple<bool, uint32_t> CommonFunc::UnwrapInt64Params(napi_env env, const NapiFuncArg &funcArg)
 {
-    bool succ = false;
+    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
+    if (!succ) {
+        NapiBusinessError().ThrowErr(env, EINVAL);
+        return {false, {}};
+    }
 
     // The first argument
-    NapiValue valueNVal(env, value);
-    uint32_t valueInt = 0;
-    tie(succ, valueInt) = valueNVal.ToUint32();
+    NapiValue valueNVal(env, funcArg[ArgumentPosition::SECOND]);
+    int64_t valueInt = 0;
+    tie(succ, valueInt) = valueNVal.ToInt64();
     if (!succ) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return {false, 0};
@@ -798,7 +882,10 @@ std::tuple<bool, uint32_t> CommonFunc::UnwrapUint32Params(napi_env env, napi_val
 std::tuple<bool, int32_t, int32_t, int32_t, int32_t> CommonFunc::UnwrapDeflateTuneParams(
     napi_env env, const NapiFuncArg &funcArg)
 {
-    bool succ = false;
+    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
+    if (!succ) {
+        return {false, 0, 0, 0, 0};
+    }
 
     // The first argument
     NapiValue goodLengthNVal(env, funcArg[ArgumentPosition::SECOND]);
@@ -836,11 +923,14 @@ std::tuple<bool, int32_t, int32_t, int32_t, int32_t> CommonFunc::UnwrapDeflateTu
     return {true, maxLazy, maxLazy, niceLength, maxChain};
 }
 
-std::tuple<bool, void *, size_t> CommonFunc::UnwrapArrayBufferParams(napi_env env, napi_value value)
+std::tuple<bool, void *, size_t> CommonFunc::UnwrapArrayBufferParams(napi_env env, const NapiFuncArg &funcArg)
 {
-    bool succ = false;
+    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
+    if (!succ) {
+        return {false, nullptr, 0};
+    }
 
-    NapiValue bufNVal(env, value);
+    NapiValue bufNVal(env, funcArg[ArgumentPosition::SECOND]);
     void *buf = nullptr;
     size_t bufLen = 0;
     tie(succ, buf, bufLen) = bufNVal.ToArrayBuffer();
@@ -852,13 +942,15 @@ std::tuple<bool, void *, size_t> CommonFunc::UnwrapArrayBufferParams(napi_env en
     return {true, buf, bufLen};
 }
 
-std::tuple<bool, int32_t, int32_t> CommonFunc::UnwrapTwoIntParams(
-    napi_env env, napi_value firstInt, napi_value secondInt)
+std::tuple<bool, int32_t, int32_t> CommonFunc::UnwrapTwoIntParams(napi_env env, const NapiFuncArg &funcArg)
 {
-    bool succ = false;
+    bool succ = CommonFunc::SetZStreamValue(env, funcArg);
+    if (!succ) {
+        return {false, 0, 0};
+    }
 
     // The first argument
-    NapiValue firstNVal(env, firstInt);
+    NapiValue firstNVal(env, funcArg[ArgumentPosition::SECOND]);
     int32_t oneInt = 0;
     tie(succ, oneInt) = firstNVal.ToInt32();
     if (!succ) {
@@ -867,7 +959,7 @@ std::tuple<bool, int32_t, int32_t> CommonFunc::UnwrapTwoIntParams(
     }
 
     // The second argument
-    NapiValue secondNVal(env, secondInt);
+    NapiValue secondNVal(env, funcArg[ArgumentPosition::THIRD]);
     int32_t twoInt = 0;
     tie(succ, twoInt) = secondNVal.ToInt32();
     if (!succ) {

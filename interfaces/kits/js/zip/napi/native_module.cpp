@@ -35,6 +35,8 @@ static napi_value Init(napi_env env, napi_value exports)
 {
     FlushTypeInit(env, exports);
     CompressLevelInit(env, exports);
+    CompressFlushModeInit(env, exports);
+    CompressMethodInit(env, exports);
     CompressStrategyInit(env, exports);
     MemLevelInit(env, exports);
     ErrorCodeInit(env, exports);
