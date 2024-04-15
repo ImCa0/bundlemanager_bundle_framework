@@ -115,8 +115,6 @@ public:
      */
     virtual ErrCode UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId) = 0;
 
-    virtual ErrCode InstallCloneApp(const std::string &bundleName, int32_t userId, int32_t& appIndex) override;
-
     virtual sptr<IBundleStreamInstaller> CreateStreamInstaller(const InstallParam &installParam,
         const sptr<IStatusReceiver> &statusReceiver) = 0;
     virtual bool DestoryBundleStreamInstaller(uint32_t streamInstallerId) = 0;
@@ -133,6 +131,11 @@ public:
         const sptr<IStatusReceiver> &statusReceiver)
     {
         return true;
+    }
+
+    virtual ErrCode InstallCloneApp(const std::string &bundleName, int32_t userId, int32_t& appIndex)
+    {
+        return ERR_OK;
     }
 };
 

@@ -42,7 +42,6 @@ namespace {
 constexpr const char* MODULE_NAME = "moduleName";
 constexpr const char* ABILITY_NAME = "abilityName";
 constexpr const char* BUNDLE_NAME = "bundleName";
-// constexpr const char* APP_INDEX = "appIndex";
 constexpr const char* ABILITY_INFO = "abilityInfo";
 constexpr const char* IS_ENABLE = "isEnable";
 constexpr const char* USER_ID = "userId";
@@ -4503,19 +4502,19 @@ napi_value SwitchUninstallState(napi_env env, napi_callback_info info)
 
 static ErrCode InnerInstallCloneApp(std::string &bundleName, int32_t userId, int32_t appIndex)
 {
-    auto iBundleMgr = GetBundleMgr();
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
-        return;
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
     if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
         APP_LOGE("can not get iBundleInstaller");
-        return;
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    ErrCode result = iBundleInstaller->InstallCloneApp(bundleName, userId, apIndex);
+    ErrCode result = iBundleInstaller->InstallCloneApp(bundleName, userId, appIndex);
     APP_LOGD("InstallCloneApp ErrCode : %{public}d", result);
-    return CommonFunc::ConvertErrCode(ret);
+    return CommonFunc::ConvertErrCode(result);
 }
 
 void InstallCloneAppExec(napi_env env, void *data)
@@ -4537,7 +4536,7 @@ void InstallCloneAppComplete(napi_env env, napi_status status, void *data)
         return;
     }
     std::unique_ptr<InstallCloneAppCallbackInfo> callbackPtr {asyncCallbackInfo};
-    napi_value[ARGS_SIZE_ONE] result = {0};
+    napi_value result[ARGS_SIZE_ONE] = {0};
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[ARGS_SIZE_ZERO]));
     } else {
