@@ -237,13 +237,13 @@ struct RecoverableApplicationCallbackInfo : public BaseCallbackInfo {
     std::vector<RecoverableApplicationInfo> recoverableApplicationInfos;
 };
 
-struct InstallCloneAppCallbackInfo : public BaseCallbackInfo {
-    explicit InstallCloneAppCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
-    std::string bundleName;
-    int32_t userId = Constants::UNSPECIFIED_USERID;
-    int32_t appIndex;
-    int32_t ret = static_cast<int32_t>(ERR_OK);
-};
+// struct InstallCloneAppCallbackInfo : public BaseCallbackInfo {
+//     explicit InstallCloneAppCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+//     std::string bundleName;
+//     int32_t userId = Constants::UNSPECIFIED_USERID;
+//     int32_t appIndex;
+//     int32_t ret = static_cast<int32_t>(ERR_OK);
+// };
 
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
@@ -288,7 +288,7 @@ napi_value CanOpenLink(napi_env env, napi_callback_info info);
 napi_value GetAllBundleInfoByDeveloperId(napi_env env, napi_callback_info info);
 napi_value GetDeveloperIds(napi_env env, napi_callback_info info);
 napi_value SwitchUninstallState(napi_env env, napi_callback_info info);
-napi_value InstallCloneApp(napi_env env, napi_callback_info info);
+// napi_value InstallCloneApp(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);
