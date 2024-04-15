@@ -468,5 +468,13 @@ ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, cons
     }
     return CallService(&IInstalld::ExtractEncryptedSoFiles, hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid);
 }
+ErrCode InstalldClient::CreateSandboxExtensionDir(const std::string &sandboxPath)
+{
+    if (sandboxPath.empty()) {
+        APP_LOGE("Calling the function CreateSandboxExtensionDir with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::CreateSandboxExtensionDir, sandboxPath);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

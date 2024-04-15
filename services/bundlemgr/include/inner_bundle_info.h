@@ -457,6 +457,24 @@ public:
         return (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end());
     }
 
+    std::set<std::string> GetAllExtensionDirsInSpecifiedModule(std::string moduleName, int32_t userId) const
+    {
+        std::set<std::string> dirSet;
+        auto extensionInfoMap = GetInnerExtensionInfos();
+        for (auto item : extensionInfoMap) {
+            if (item.second.moduleName != moduleName) {
+                continue;
+            }
+            auto iter = item.second.sandboxPath.find(userId);
+            if (iter == item.second.sandboxPath.end()) {
+                continue;
+            }
+            APP_LOGE("LXL  set old and new moduleName = %{pubilc}s userId = %{pubilc}d ", iter->second.c_str() , userId); 
+            dirSet.emplace(iter->second);
+        }
+        return dirSet;
+    }
+
     bool IsEntryModule(std::string modulePackage) const
     {
         if (FindModule(modulePackage)) {
@@ -860,6 +878,10 @@ public:
     {
         return dataGroupInfos_;
     }
+    const std::unordered_map<std::string, std::vector<std::string>> GetDataExtensionInfos() const
+    {
+        return dataExtensionInfos_;
+    }
 
 
     void SetOrganization(const std::string &organization)
@@ -959,6 +981,7 @@ public:
     bool GetUninstallState() const;
     void SetUninstallState(const bool &uninstallState);
     
+    void UpdateExtensionSandboxPath(const std::string &key, int32_t userId, const std::string &sandBoxPath);
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(
@@ -1028,6 +1051,7 @@ private:
     std::map<std::string, ExtendResourceInfo> extendResourceInfos_;
     // curDynamicIconModule only in ExtendResourceInfos
     std::string curDynamicIconModule_;
+    std::unordered_map<std::string, std::vector<std::string>> dataExtensionInfos_;
 
     // for odid
     std::string developerId_;

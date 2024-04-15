@@ -30,6 +30,7 @@
 #include "clean_cache_callback_interface.h"
 #include "common_event_info.h"
 #include "data_group_info.h"
+#include "data_extension_info.h"
 #include "../app_control/app_control_interface.h"
 #include "../bundle_resource/bundle_resource_interface.h"
 #include "../default_app/default_app_interface.h"
@@ -1247,6 +1248,16 @@ public:
     {
         return false;
     }
+    virtual bool QueryDataExtensionInfos(const std::string &bundleName, int32_t userId, std::vector<DataExtensionInfo> &infos)
+    {
+        return false;
+    }
+
+    virtual bool GetExtensionDir(const std::string &bundleName, std::string &dir)
+    {
+        return false;
+    }
+    
 
     virtual bool QueryAppGalleryBundleName(std::string &bundleName)
     {

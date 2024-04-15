@@ -177,6 +177,7 @@ public:
 
     virtual ErrCode ExtractEncryptedSoFiles(const std::string &hapPath, const std::string &realSoFilesPath,
         const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid) override;
+    virtual ErrCode CreateSandboxExtensionDir(const std::string &sandboxPath) override;
 
 #if defined(CODE_SIGNATURE_ENABLE)
     ErrCode PrepareEntryMap(const CodeSignatureParam &codeSignatureParam, Security::CodeSign::EntryMap &entryMap);

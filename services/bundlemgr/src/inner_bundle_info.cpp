@@ -3264,5 +3264,16 @@ void InnerBundleInfo::SetUninstallState(const bool &uninstallState)
 {
     uninstallState_ = uninstallState;
 }
+void InnerBundleInfo::UpdateExtensionSandboxPath(const std::string &key, int32_t userId, const std::string &sandBoxPath)
+{
+   APP_LOGE("LXL UpdateExtensionSandboxPath sandBoxPath 1 = %{public}s", sandBoxPath.c_str());
+   auto it = baseExtensionInfos_.find(key);
+   if (it == baseExtensionInfos_.end()) {
+        APP_LOGW("UpdateExtensionSandboxPath not find key: %{public}s", key.c_str());
+        return;
+   }
+   it->second.sandboxPath[userId] = sandBoxPath;
+   APP_LOGE("LXL UpdateExtensionSandboxPath sandBoxPath 2 = %{public}s", sandBoxPath.c_str());
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

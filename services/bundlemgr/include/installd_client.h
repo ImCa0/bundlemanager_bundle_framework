@@ -198,6 +198,7 @@ public:
         const unsigned char *profileBlock);
 
     ErrCode RemoveSignProfile(const std::string &bundleName);
+    ErrCode CreateSandboxExtensionDir(const std::string &sandboxPath);
 
 private:
     /**

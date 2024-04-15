@@ -19,6 +19,7 @@
 #include <map>
 #include <unordered_map>
 #include <string>
+#include <set>
 
 #include "nocopyable.h"
 
@@ -620,8 +621,11 @@ private:
     ErrCode GetDataGroupCreateInfos(const InnerBundleInfo &newInfo);
     ErrCode RemoveDataGroupDirs(const std::string &bundleName, int32_t userId) const;
     void DeleteGroupDirsForException() const;
+    void DeleteExtensionDirsForException() const;
     ErrCode CreateDataGroupDirs(
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
+    ErrCode ProcessExtensionDirs(
+        std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
     bool NeedDeleteOldNativeLib(
         std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         const InnerBundleInfo &oldInfo);
@@ -655,6 +659,13 @@ private:
 #endif
     void VerifyDomain();
     void ClearDomainVerifyStatus(const std::string &appIdentifier, const std::string &bundleName) const;
+    ErrCode GetExtensionDirsChange(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+    const InnerBundleInfo &oldInfo, bool oldInfoExisted);
+    ErrCode GetDataExtensionCreateDir(const std::unordered_map<std::string, InnerBundleInfo> &newInfos, bool oldInfoExisted);
+    ErrCode CreatUpdataExteniosnDir(std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    ErrCode GetRemoveDataExtensionDirs(const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
+    ErrCode RemoveOldExtensionDirs() const;
+    void ChangRemoveDataExtensionDirs(const InnerBundleInfo &oldInfo);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
@@ -694,7 +705,12 @@ private:
     // value is the signature file path
     std::map<std::string, std::string> signatureFileMap_;
     std::vector<DataGroupInfo> createGroupDirs_;
+    std::set<std::string> createExtensionDirs_;
     std::vector<std::string> removeGroupDirs_;
+    std::set<std::string> newSandboxPath_;
+    std::set<std::string> removeExtensionDirs_;
+
+
     std::vector<std::string> bundlePaths_;
     std::unordered_map<std::string, std::string> signatureFileTmpMap_;
     std::string uninstallBundleAppId_;

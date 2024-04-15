@@ -17,6 +17,7 @@
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_EXTENSION_INFO_H
 
 #include <string>
+#include <map>
 
 #include "application_info.h"
 #include "parcel.h"
@@ -153,6 +154,9 @@ struct ExtensionAbilityInfo : public Parcelable {
     // for NAPI, save self query cache
     int32_t uid = -1;
 
+    bool needCreateSandbox = true;
+    std::map<int32_t, std::string> sandboxPath;
+    std::vector<std::string> dataGroupIds;
     // for Check flags, add to abilityInfo and extensionAbilityInfo
     std::vector<SkillUriForAbilityAndExtension> skillUri;
 
@@ -164,6 +168,7 @@ struct ExtensionAbilityInfo : public Parcelable {
 ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type);
 std::string ConvertToExtensionTypeName(ExtensionAbilityType type);
 ExtensionProcessMode ConvertToExtensionProcessMode(const std::string &extensionProcessMode);
+bool ConvertToExtensionSandBoxMode(const std::string &sandBoxKey);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_EXTENSION_INFO_H
