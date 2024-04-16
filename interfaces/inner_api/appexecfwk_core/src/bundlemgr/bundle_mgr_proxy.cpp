@@ -796,40 +796,6 @@ bool BundleMgrProxy::GetBundleGids(const std::string &bundleName, std::vector<in
     return true;
 }
 
-bool BundleMgrProxy::GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to GetBundleGidsByUid of %{public}s", bundleName.c_str());
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundleGidsByUid due to write InterfaceToken fail");
-        return false;
-    }
-    if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetBundleGidsByUid due to write bundleName fail");
-        return false;
-    }
-    if (!data.WriteInt32(uid)) {
-        APP_LOGE("fail to GetBundleGidsByUid due to write uid fail");
-        return false;
-    }
-
-    MessageParcel reply;
-    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_BUNDLE_GIDS_BY_UID, data, reply)) {
-        APP_LOGE("fail to GetBundleGidsByUid from server");
-        return false;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
-        return false;
-    }
-    if (!reply.ReadInt32Vector(&gids)) {
-        APP_LOGE("fail to GetBundleGidsByUid from reply");
-        return false;
-    }
-    return true;
-}
-
 std::string BundleMgrProxy::GetAppType(const std::string &bundleName)
 {
     if (bundleName.empty()) {

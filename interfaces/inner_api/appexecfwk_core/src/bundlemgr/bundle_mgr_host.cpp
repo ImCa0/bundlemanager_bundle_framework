@@ -102,8 +102,6 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetNameForUid);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_GIDS),
         &BundleMgrHost::HandleGetBundleGids);
-    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_GIDS_BY_UID),
-        &BundleMgrHost::HandleGetBundleGidsByUid);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_INFOS_BY_METADATA),
         &BundleMgrHost::HandleGetBundleInfosByMetaData);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::QUERY_ABILITY_INFO),
@@ -774,27 +772,6 @@ ErrCode BundleMgrHost::HandleGetBundleGids(MessageParcel &data, MessageParcel &r
 
     std::vector<int> gids;
     bool ret = GetBundleGids(name, gids);
-    if (!reply.WriteBool(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret) {
-        if (!reply.WriteInt32Vector(gids)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BundleMgrHost::HandleGetBundleGidsByUid(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string name = data.ReadString();
-    int uid = data.ReadInt32();
-
-    std::vector<int> gids;
-    bool ret = GetBundleGidsByUid(name, uid, gids);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

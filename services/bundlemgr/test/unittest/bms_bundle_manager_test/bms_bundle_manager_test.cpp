@@ -2419,9 +2419,6 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1100, Function | MediumTest | L
     bool retBool = hostImpl->GetBundleGids("", gids);
     EXPECT_EQ(retBool, false);
 
-    retBool = hostImpl->GetBundleGidsByUid("", uid, gids);
-    EXPECT_EQ(retBool, false);
-
     retBool = hostImpl->CheckIsSystemAppByUid(uid);
     EXPECT_EQ(retBool, false);
 

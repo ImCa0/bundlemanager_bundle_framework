@@ -2706,12 +2706,6 @@ bool BundleDataMgr::GetBundleGids(const std::string &bundleName, std::vector<int
     return true;
 }
 
-bool BundleDataMgr::GetBundleGidsByUid(
-    const std::string &bundleName, const int &uid, std::vector<int> &gids) const
-{
-    return true;
-}
-
 bool BundleDataMgr::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundleInfos) const
 {
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
