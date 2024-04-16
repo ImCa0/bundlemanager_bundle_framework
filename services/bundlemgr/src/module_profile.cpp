@@ -194,6 +194,7 @@ struct Extension {
     std::vector<Skill> skills;
     std::vector<Metadata> metadata;
     std::string extensionProcessMode;
+    std::vector<std::string> dataGroups;
 };
 
 struct App {
@@ -778,6 +779,14 @@ void from_json(const nlohmann::json &jsonObject, Extension &extension)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+        GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        DATA_GROUPS,
+        extension.dataGroups,
+        JsonType::ARRAY,
+        false,
+        g_parseResult,
+        ArrayType::STRING);
 }
 
 void from_json(const nlohmann::json &jsonObject, DeviceConfig &deviceConfig)
@@ -2096,7 +2105,10 @@ bool ToExtensionInfo(
 
     extensionInfo.compileMode = ConvertCompileMode(moduleJson.module.compileMode);
     extensionInfo.extensionProcessMode = ConvertToExtensionProcessMode(extension.extensionProcessMode);
-
+    for (const std::string &dataGroup : extension.dataGroups) {
+        extensionInfo.dataGroupIds.emplace_back(dataGroup);
+    }
+    extensionInfo.needCreateSandbox = ConvertToExtensionSandBoxMode(extension.type);
     return true;
 }
 

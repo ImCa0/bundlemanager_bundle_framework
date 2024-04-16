@@ -22,6 +22,7 @@
 #include "bundle_user_info.h"
 #include "common_event_info.h"
 #include "data_group_info.h"
+#include "data_extension_info.h"
 #include "distributed_ability_info.h"
 #include "distributed_module_info.h"
 #include "form_info.h"
@@ -153,6 +154,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationEnvironment &applicati
 void from_json(const nlohmann::json &jsonObject, ApplicationEnvironment &applicationEnvironment);
 void to_json(nlohmann::json& jsonObject, const BundleCloneInfo& bundleCloneInfo);
 void from_json(const nlohmann::json& jsonObject, BundleCloneInfo& bundleCloneInfo);
+void to_json(nlohmann::json &jsonObject, const DataExtensionInfo &dataExtensionInfo);
+void from_json(const nlohmann::json &jsonObject, DataExtensionInfo &dataExtensionInfo);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_JSON_SERIALIZER_H

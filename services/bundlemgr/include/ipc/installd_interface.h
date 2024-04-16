@@ -341,6 +341,10 @@ public:
     {
         return ERR_OK;
     }
+    virtual ErrCode CreateSandboxExtensionDir(const std::string &sandboxPath)
+    {
+        return ERR_OK;
+    }
 };
 
 #define INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                        \

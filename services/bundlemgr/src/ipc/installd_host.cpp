@@ -109,6 +109,8 @@ void InstalldHost::Init()
         &InstalldHost::HandRemoveSignProfile);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CREATE_BUNDLE_DATA_DIR_WITH_VECTOR),
         &InstalldHost::HandleCreateBundleDataDirWithVector);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CREATE_SANDBOX_EXTENSION_DIR),
+        &InstalldHost::HandleCreateSandboxExtensionDir);     
 }
 
 int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -154,6 +156,11 @@ bool InstalldHost::HandleCreateBundleDir(MessageParcel &data, MessageParcel &rep
     std::string bundleDir = Str16ToStr8(data.ReadString16());
     APP_LOGI("bundleName %{public}s", bundleDir.c_str());
     ErrCode result = CreateBundleDir(bundleDir);
+bool InstalldHost::HandleCreateSandboxExtensionDir(MessageParcel &data, MessageParcel &reply)
+{
+    std::string sandboxPath = Str16ToStr8(data.ReadString16());
+    APP_LOGI("bundleName %{public}s", sandboxPath.c_str());
+    ErrCode result = CreateSandboxExtensionDir(sandboxPath);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

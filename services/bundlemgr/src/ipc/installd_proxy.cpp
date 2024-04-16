@@ -679,6 +679,17 @@ ErrCode InstalldProxy::RemoveSignProfile(const std::string &bundleName)
     }
     return ERR_OK;
 }
+ErrCode InstalldProxy::CreateSandboxExtensionDir(const std::string &sandboxPath)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(sandboxPath));
+
+    MessageParcel reply;
+    MessageOption option;
+    return TransactInstalldCmd(InstalldInterfaceCode::CREATE_SANDBOX_EXTENSION_DIR, data, reply, option);
+}
+
 
 ErrCode InstalldProxy::TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,
     MessageOption &option)

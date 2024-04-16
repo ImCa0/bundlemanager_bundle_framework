@@ -1092,6 +1092,28 @@ ErrCode InstalldHostImpl::MoveFiles(const std::string &srcDir, const std::string
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::CreateSandboxExtensionDir(const std::string &sandboxPath)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (sandboxPath.empty()) {
+        APP_LOGE("Calling the function CreateSandboxExtensionDir with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    
+    if (InstalldOperator::IsExistDir(sandboxPath)) {
+        APP_LOGW("sandboxPath %{public}s is exist", sandboxPath.c_str());
+        OHOS::ForceRemoveDirectory(sandboxPath);
+    }
+    if (!InstalldOperator::MkRecursiveDir(sandboxPath, true)) {
+        APP_LOGE("create sandbox Path %{public}s failed, errno:%{public}d", sandboxPath.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
+    }
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::ExtractDriverSoFiles(const std::string &srcPath,
     const std::unordered_multimap<std::string, std::string> &dirMap)
 {

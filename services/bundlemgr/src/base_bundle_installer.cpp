@@ -49,6 +49,7 @@
 #include "bundle_resource_helper.h"
 #include "bundle_util.h"
 #include "data_group_info.h"
+#include "data_extension_info.h"
 #include "datetime_ex.h"
 #include "driver_installer.h"
 #include "hitrace_meter.h"
@@ -1063,6 +1064,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ScopeGuard groupDirGuard([&] { DeleteGroupDirsForException(); });
     result = CreateDataGroupDirs(newInfos, oldInfo);
     CHECK_RESULT_WITH_ROLLBACK(result, "create data group dirs failed with result %{public}d", newInfos, oldInfo);
+    ScopeGuard ExtensionDirGuard([&] { DeleteExtensionDirsForException(); });
+    result = ProcessExtensionDirs(newInfos, oldInfo);
+    CHECK_RESULT_WITH_ROLLBACK(result, "create Extension dirs failed with result %{public}d", newInfos, oldInfo);
 
     // install cross-app hsp which has rollback operation in sharedBundleInstaller when some one failure occurs
     result = sharedBundleInstaller.Install(sysEventInfo_);
@@ -1101,6 +1105,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     UpdateAppInstallControlled(userId_);
     groupDirGuard.Dismiss();
     RemoveOldGroupDirs();
+    ExtensionDirGuard.Dismiss();
+    RemoveOldExtensionDirs();
     /* process quick fix when install new moudle */
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
@@ -2492,6 +2498,171 @@ ErrCode BaseBundleInstaller::CreateDataGroupDirs(
     return ERR_OK;
 }
 
+ErrCode BaseBundleInstaller::ProcessExtensionDirs(
+    std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo)
+{
+    APP_LOGE("LXL ProcessExtensionDirs  start");
+    auto result = GetExtensionDirsChange(newInfos, oldInfo, isAppExist_);
+    CHECK_RESULT(result, "GetExtensionDirsChange failed %{public}d");
+    APP_LOGE("LXL ProcessExtensionDirs  end"); 
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CreatUpdataExteniosnDir(std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+{
+    APP_LOGE("LXL CreatUpdataExteniosnDir  satrt");
+    for (auto &item : newInfos) {
+        auto innerBundleInfo = item.second;
+        auto extensionInfoMap = innerBundleInfo.GetInnerExtensionInfos();
+        for (auto iter = extensionInfoMap.begin(); iter!= extensionInfoMap.end(); iter++) {
+            if (createExtensionDirs_.empty()) {
+                APP_LOGE("LXL createExtensionDirs_  is  empty");
+                continue;
+            }
+            APP_LOGE("LXL createExtensionDirs_  is  not  empty");
+            std::string key = iter->second.bundleName + "." + iter->second.moduleName + "." +  iter->second.name;
+            for (const auto &sandboxPath : createExtensionDirs_) {
+                APP_LOGE("LXL createExtensionDirs_  sandboxPath = %{public}s", sandboxPath.c_str());
+                item.second.UpdateExtensionSandboxPath(key, userId_, sandboxPath);
+                APP_LOGE("LXL UpdateExtensionSandboxPath key = %{public}s", key.c_str());
+                auto result = InstalldClient::GetInstance()->CreateSandboxExtensionDir(sandboxPath);
+                CHECK_RESULT(result, "CreateSandboxExtensionDir failed %{public}d");
+            }
+        }
+    }
+    APP_LOGE("LXL CreatUpdataExteniosnDir  end");
+    return ERR_OK;
+}
+
+
+ErrCode BaseBundleInstaller::GetExtensionDirsChange(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+    const InnerBundleInfo &oldInfo, bool oldInfoExisted)
+{
+    APP_LOGE("LXL GetExtensionDirsChange  start"); 
+    auto result = GetDataExtensionCreateDir(newInfos, oldInfoExisted);
+    CHECK_RESULT(result, "GetDataExtensionCreateInfos failed %{public}d");
+    auto results = CreatUpdataExteniosnDir(newInfos);
+    CHECK_RESULT(results, "CreatUpdataExteniosnDir failed %{public}d");
+    APP_LOGE("LXL oldInfoExisted  %{public}d",oldInfoExisted); 
+    if (oldInfoExisted) {
+        auto result = GetRemoveDataExtensionDirs(newInfos, oldInfo);
+        CHECK_RESULT(result, "GetRemoveDataExtensionDirs failed %{public}d");
+    }
+    APP_LOGE("LXL GetExtensionDirsChange  end"); 
+    return ERR_OK;
+}
+
+void BaseBundleInstaller::ChangRemoveDataExtensionDirs(const InnerBundleInfo &oldInfo)
+{
+    APP_LOGE("LXL ChangRemoveDataExtensionDirs  start"); 
+    auto oldExtensionInfoMap = oldInfo.GetInnerExtensionInfos();
+    for (auto &item : oldExtensionInfoMap) {
+        auto oldExtensionAbilityInfo = item.second;
+        if (!oldExtensionAbilityInfo.needCreateSandbox) {
+            APP_LOGE("LXL  ChangRemoveDataExtensionDirs needCreateSandbox = %{public}d",oldExtensionAbilityInfo.needCreateSandbox); 
+            continue;
+        }
+        APP_LOGE("LXL  ChangRemoveDataExtensionDirs needCreateSandbox = %{public}d",oldExtensionAbilityInfo.needCreateSandbox); 
+        auto oldSandboxPathMap = oldExtensionAbilityInfo.sandboxPath;
+        if (oldSandboxPathMap.empty()) {
+          APP_LOGE("LXL  ChangRemoveDataExtensionDirs oldSandboxPathMap  is empty");
+        }
+        for (auto &iters : oldSandboxPathMap) {
+            APP_LOGE("LXL  ChangRemoveDataExtensionDirs oldSandboxPathMap  iters = %{public}s", iters.second.c_str());
+            auto it = newSandboxPath_.find(iters.second);
+            if (it != newSandboxPath_.end() ) {
+                continue;
+            }
+            APP_LOGD("removeExtensionDirs_: %{public}s", iters.second.c_str()); 
+            removeExtensionDirs_.emplace(iters.second);
+        }
+    }
+    APP_LOGE("LXL ChangRemoveDataExtensionDirs  end"); 
+}
+
+ErrCode BaseBundleInstaller::GetRemoveDataExtensionDirs(const std::unordered_map<std::string, InnerBundleInfo> &newInfos, 
+    const InnerBundleInfo &oldInfo)
+{
+    APP_LOGE("LXL GetRemoveDataExtensionDirs  start"); 
+    if (!isAppExist_) {
+        APP_LOGE("First installation not need remove extension dir");
+        return ERR_OK;
+    }
+    APP_LOGE("LXL not First installation not need remove extension dir");
+    if (isFeatureNeedUninstall_) {
+        ChangRemoveDataExtensionDirs(oldInfo);
+        APP_LOGD(" Version upgrade installation need remove extension dir");
+        return ERR_OK;
+    }
+    APP_LOGD("LXL  not Version upgrade installation need remove extension dir");
+    for (auto &item : newInfos) {
+        std::string currentModule = item.second.GetCurrentModulePackage();
+        if (oldInfo.FindModule(currentModule)) {
+            ChangRemoveDataExtensionDirs(oldInfo);
+            continue;
+        }
+        APP_LOGE("LXL  exit new  Module currentModule %{pubilc}s", currentModule.c_str()); 
+        std::set<std::string> oldDirSet = oldInfo.GetAllExtensionDirsInSpecifiedModule(currentModule, userId_);
+        std::set<std::string> newDirSet = item.second.GetAllExtensionDirsInSpecifiedModule(currentModule, userId_);
+        for (const std::string &dir : oldDirSet) {
+            APP_LOGE("LXL  oldDirSet dir: %{pubilc}s", dir.c_str()); 
+            auto it = newDirSet.find(dir);
+            if (it != newDirSet.end()) {
+                continue;
+            }
+            APP_LOGD("remove oldSandboxDir: %{public}s", dir.c_str()); 
+            removeExtensionDirs_.emplace(dir);
+        }
+    }
+    APP_LOGE("LXL GetRemoveDataExtensionDirs  end"); 
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::RemoveOldExtensionDirs() const
+{
+    APP_LOGE("LXL RemoveOldExtensionDirs  start"); 
+    for (const auto &dir : removeExtensionDirs_) {
+        APP_LOGD("RemoveOldExtensionDirs %{public}s", dir.c_str());
+        auto result = InstalldClient::GetInstance()->RemoveDir(dir);
+        CHECK_RESULT(result, "RemoveDir failed %{public}d");
+    }
+    APP_LOGD("RemoveOldExtensionDirs success");
+    APP_LOGE("LXL RemoveOldExtensionDirs  end"); 
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::GetDataExtensionCreateDir(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+    bool oldInfoExisted)
+{
+    APP_LOGE("LXL GetDataExtensionCreateDir  start"); 
+    for (auto &item : newInfos) {
+        auto innerBundleInfo = item.second;
+        auto extensionInfoMap = innerBundleInfo.GetInnerExtensionInfos();
+        for (auto iter = extensionInfoMap.begin(); iter!= extensionInfoMap.end(); iter++) {
+            if (!iter->second.needCreateSandbox) {
+                APP_LOGE("LXL GetDataExtensionCreateDir needCreateSandbox: %{public}d", iter->second.needCreateSandbox); 
+                continue;
+            }
+            std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
+                            + Constants::DATA_EXTENSION_PATH 
+                            + iter->second.bundleName + "_" 
+                            + iter->second.moduleName + "_" 
+                            + iter->second.name;
+            bool dirExist = false;
+            auto result = InstalldClient::GetInstance()->IsExistDir(dir, dirExist);
+            CHECK_RESULT(result, "check IsExistDir failed %{public}d");
+            if (!dirExist) {
+                APP_LOGD("createExtensionDirs_: %{public}s need to be created.", dir.c_str());
+                createExtensionDirs_.emplace(dir);
+            }
+            APP_LOGE("newSandboxPath_: %{public}s need to be created.", dir.c_str());
+            newSandboxPath_.emplace(dir);
+        }
+    }
+    APP_LOGE("LXL GetDataExtensionCreateDir  end"); 
+    return ERR_OK;
+}
+
 ErrCode BaseBundleInstaller::GetGroupDirsChange(const InnerBundleInfo &info,
     const InnerBundleInfo &oldInfo, bool oldInfoExisted)
 {
@@ -2571,6 +2742,18 @@ ErrCode BaseBundleInstaller::GetDataGroupCreateInfos(const InnerBundleInfo &newI
         }
     }
     return ERR_OK;
+}
+void BaseBundleInstaller::DeleteExtensionDirsForException() const
+{
+    APP_LOGE("LXL DeleteExtensionDirsForException  start"); 
+    if (createExtensionDirs_.empty()) {
+        APP_LOGD("CreateExtensionDirs is empty");
+        return;
+    }
+    for (const auto &dir : createExtensionDirs_) {            
+        InstalldClient::GetInstance()->RemoveDir(dir);
+    }
+    APP_LOGE("LXL DeleteExtensionDirsForException  end"); 
 }
 
 void BaseBundleInstaller::DeleteGroupDirsForException() const
