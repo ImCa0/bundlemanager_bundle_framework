@@ -95,6 +95,7 @@ const std::string CAN_OPEN_LINK = "CanOpenLink";
 const std::string GET_ALL_BUNDLE_INFO_BY_DEVELOPER_ID = "GetAllBundleInfoByDeveloperId";
 const std::string GET_DEVELOPER_IDS = "GetDeveloperIds";
 const std::string SWITCH_UNINSTALL_STATE = "SwitchUninstallState";
+const std::string INSTALL_CLONE_APP = "InstallCloneApp";
 constexpr int32_t ENUM_ONE = 1;
 constexpr int32_t ENUM_TWO = 2;
 constexpr int32_t ENUM_THREE = 3;
@@ -4497,6 +4498,93 @@ napi_value SwitchUninstallState(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_undefined(env, &nRet));
     APP_LOGD("call SwitchUninstallState done.");
     return nRet;
+}
+
+static ErrCode InnerInstallCloneApp(std::string &bundleName, int32_t userId, int32_t appIndex)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
+    if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+        APP_LOGE("can not get iBundleInstaller");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode result = iBundleInstaller->InstallCloneApp(bundleName, userId, appIndex);
+    APP_LOGE("InstallCloneApp ErrCode : %{public}d", result);
+    return CommonFunc::ConvertErrCode(result);
+}
+
+void InstallCloneAppExec(napi_env env, void *data)
+{
+    InstallCloneAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<InstallCloneAppCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    APP_LOGD("InstallCloneAppExec param: bundleName = %{public}s, userId = %{public}d, appIndex = %{public}d",
+        asyncCallbackInfo->bundleName.c_str(),
+        asyncCallbackInfo->userId,
+        asyncCallbackInfo->appIndex);
+    ErrCode ret = InnerInstallCloneApp(
+        asyncCallbackInfo->bundleName, asyncCallbackInfo->userId, asyncCallbackInfo->appIndex);
+    APP_LOGD("InnerInstallCloneApp ret is %{public}d", ret);
+    asyncCallbackInfo->err = ret;
+}
+
+void InstallCloneAppComplete(napi_env env, napi_status status, void *data)
+{
+    InstallCloneAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<InstallCloneAppCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    APP_LOGD("InstallCloneAppComplete asyncCallbackInfo.err is %{public}d", asyncCallbackInfo->err);
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->err, &result[1]));
+    } else {
+        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            INSTALL_CLONE_APP, Constants::PERMISSION_INSTALL_BUNDLE);
+    }
+    CommonFunc::NapiReturnDeferred<InstallCloneAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
+napi_value InstallCloneApp(napi_env env, napi_callback_info info)
+{
+    APP_LOGI("begin to InstallCloneApp");
+    NapiArg args(env, info);
+    InstallCloneAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) InstallCloneAppCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return nullptr;
+    }
+    std::unique_ptr<InstallCloneAppCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseString(env, args[ARGS_SIZE_ZERO], asyncCallbackInfo->bundleName)) {
+        APP_LOGE("bundleName %{public}s invalid!", asyncCallbackInfo->bundleName.c_str());
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseInt(env, args[ARGS_SIZE_ONE], asyncCallbackInfo->appIndex)) {
+        APP_LOGE("appIndex %{public}d invalid!", asyncCallbackInfo->appIndex);
+        BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+        return nullptr;
+    }
+    asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+
+    auto promise = CommonFunc::AsyncCallNativeMethod<InstallCloneAppCallbackInfo>(
+        env, asyncCallbackInfo, INSTALL_CLONE_APP, InstallCloneAppExec, InstallCloneAppComplete);
+    callbackPtr.release();
+    APP_LOGI("call napi InstallCloneApp done");
+    return promise;
 }
 }
 }
