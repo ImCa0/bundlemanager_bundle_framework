@@ -118,6 +118,7 @@ const std::string JSON_KEY_PATHREGEX = "pathregex";
 const std::string JSON_KEY_UTD = "utd";
 const std::string JSON_KEY_MAXFILESUPPORTED = "maxfilesupported";
 const std::string JSON_KEY_LINKFEATURE =  "linkfeature";
+const std::string JSON_KEY_CONTINUE_TYPE = "continueType";
 const size_t ABILITY_CAPACITY = 10240; // 10K
 }  // namespace
 
@@ -423,6 +424,11 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
             return false;
         }
         skills.emplace_back(*abilitySkillPtr);
+    int32_t continueTypeSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, continueTypeSize);
+    CONTAINER_SECURITY_VERIFY(parcel, continueTypeSize, &continueType);
+    for (auto i = 0; i < continueTypeSize; i++) {
+        continueType.emplace_back(Str16ToStr8(parcel.ReadString16()));
     }
     return true;
 }
@@ -586,6 +592,9 @@ bool AbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skills.size());
     for (auto &skill : skills) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &skill);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, continueType.size());
+    for (auto &continueTypeItem : continueType) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(continueTypeItem));
     }
     return true;
 }
@@ -743,6 +752,7 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
         {JSON_KEY_SUPPORT_MIME_TYPES, abilityInfo.supportMimeTypes},
         {JSON_KEY_ISOLATION_PROCESS, abilityInfo.isolationProcess},
         {JSON_KEY_SKILLS, abilityInfo.skills}
+        {JSON_KEY_CONTINUE_TYPE, abilityInfo.continueType},
     };
     if (abilityInfo.maxWindowRatio == 0) {
         // maxWindowRatio in json string will be 0 instead of 0.0
@@ -1546,6 +1556,14 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_CONTINUE_TYPE,
+        abilityInfo.continueType,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
     if (parseResult != ERR_OK) {
         APP_LOGE("AbilityInfo from_json error, error code : %{public}d", parseResult);
     }
