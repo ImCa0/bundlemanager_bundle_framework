@@ -116,14 +116,8 @@ static NapiValue GetZStreamInfo(napi_env env, ZipEntity *zipEntity)
 {
     NapiValue obj = NapiValue::CreateObject(env);
     obj.AddProp({
-        NapiValue::DeclareNapiProperty(
-            "nextIn", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_in),
-            zipEntity->zs.get()->avail_in).val_),
         NapiValue::DeclareNapiProperty("availableIn", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_in).val_),
         NapiValue::DeclareNapiProperty("totalIn", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_in).val_),
-        NapiValue::DeclareNapiProperty(
-            "nextOut", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_out),
-            zipEntity->zs.get()->avail_out).val_),
         NapiValue::DeclareNapiProperty(
             "availableOut", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_out).val_),
         NapiValue::DeclareNapiProperty("totalOut", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_out).val_),
@@ -298,14 +292,8 @@ napi_value ZipNExporter::GetZStreamSync(napi_env env, napi_callback_info info)
     NapiValue obj = NapiValue::CreateObject(env);
     obj.AddProp({
         NapiValue::DeclareNapiProperty(
-            "nextIn", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_in),
-            zipEntity->zs.get()->avail_in).val_),
-        NapiValue::DeclareNapiProperty(
             "availableIn", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_in).val_),
         NapiValue::DeclareNapiProperty("totalIn", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_in).val_),
-        NapiValue::DeclareNapiProperty(
-            "nextOut", NapiValue::CreateUint8Array(env, reinterpret_cast<void*>(zipEntity->zs.get()->next_out),
-            zipEntity->zs.get()->avail_out).val_),
         NapiValue::DeclareNapiProperty(
             "availableOut", NapiValue::CreateInt32(env, zipEntity->zs.get()->avail_out).val_),
         NapiValue::DeclareNapiProperty("totalOut", NapiValue::CreateInt64(env, zipEntity->zs.get()->total_out).val_),
@@ -2348,7 +2336,7 @@ napi_value ZipNExporter::InflateCodesUsed(napi_env env, napi_callback_info info)
         if (!arg) {
             return {NapiValue::CreateUndefined(env)};
         }
-        return {NapiValue::CreateInt64(env, arg->errCode)};
+        return {NapiValue::CreateUint32(env, arg->errCode)};
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());

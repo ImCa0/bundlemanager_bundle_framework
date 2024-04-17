@@ -851,7 +851,7 @@ std::tuple<bool, int32_t> CommonFunc::UnwrapInt32Params(napi_env env, napi_value
     NapiValue valueNVal(env, value);
     int32_t valueInt = 0;
     tie(succ, valueInt) = valueNVal.ToInt32();
-    if (!succ) {
+    if (!succ || valueInt < 0) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return {false, 0};
     }
@@ -871,7 +871,7 @@ std::tuple<bool, uint32_t> CommonFunc::UnwrapInt64Params(napi_env env, const Nap
     NapiValue valueNVal(env, funcArg[ArgumentPosition::SECOND]);
     int64_t valueInt = 0;
     tie(succ, valueInt) = valueNVal.ToInt64();
-    if (!succ) {
+    if (!succ || valueInt < 0) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return {false, 0};
     }
