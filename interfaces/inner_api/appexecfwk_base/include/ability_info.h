@@ -188,10 +188,10 @@ struct SkillForAbility : public Parcelable {
     std::vector<std::string> entities;
     std::vector<SkillUriForAbility> uris;
     std::vector<std::string> permissions;
-
+    bool domainVerify = false;
     SkillForAbility() = default;
     SkillForAbility(const std::vector<std::string> &actionsValue, const std::vector<std::string> &entitiesValue,
-        const std::vector<SkillUri> &urisValue, const std::vector<std::string> &permissionsValue);
+        const std::vector<SkillUri> &urisValue, const std::vector<std::string> &permissionsValue, const bool &domainVerify);
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static SkillForAbility *Unmarshalling(Parcel &parcel);

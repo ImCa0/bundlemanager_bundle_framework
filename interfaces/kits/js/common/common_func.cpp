@@ -934,6 +934,9 @@ void CommonFunc::ConvertAbilitySkill(napi_env env, const SkillForAbility &skill,
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermissions, idx, nPermission));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "permissions", nPermissions));
+    napi_value nDomainVerify;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, skill.domainVerify, &nDomainVerify));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "domainVerify", nDomainVerify));
 }
 
 void CommonFunc::ConvertExtensionSkill(napi_env env, const SkillForExtension &skill, napi_value value)

@@ -1603,11 +1603,8 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(int32_t flags, HapModuleInfo &hap
             abilityInfo.metaData.customizeData.clear();
             abilityInfo.metadata.clear();
         }
-                APP_LOGE("## whl ## clear1");
-
         if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL))
             != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL)) {
-                APP_LOGE("## whl ## clear2");
             abilityInfo.skills.clear();
         }
 
@@ -1658,6 +1655,9 @@ void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleIn
             }
             AbilityInfo abilityInfo = ability.second;
             abilityInfo.enabled = isEnabled;
+            if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_SKILL) != GET_BUNDLE_WITH_SKILL) {
+                abilityInfo.skills.clear();
+            }
             bundleInfo.abilityInfos.emplace_back(abilityInfo);
         }
     }
@@ -1672,6 +1672,9 @@ void InnerBundleInfo::GetBundleWithExtension(int32_t flags, BundleInfo &bundleIn
                 continue;
             }
             ExtensionAbilityInfo info = extensionInfo.second;
+            if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_SKILL) != GET_BUNDLE_WITH_SKILL) {
+                info.skills.clear();
+            }
             bundleInfo.extensionInfos.emplace_back(info);
         }
     }

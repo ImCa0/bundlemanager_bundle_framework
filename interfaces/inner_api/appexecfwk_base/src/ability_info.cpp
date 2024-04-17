@@ -118,13 +118,14 @@ const std::string JSON_KEY_PATHREGEX = "pathregex";
 const std::string JSON_KEY_UTD = "utd";
 const std::string JSON_KEY_MAXFILESUPPORTED = "maxfilesupported";
 const std::string JSON_KEY_LINKFEATURE =  "linkfeature";
+const std::string JSON_KEY_DOMAINVERIFY = "domainVerify";
 const size_t ABILITY_CAPACITY = 10240; // 10K
 }  // namespace
 
 SkillForAbility::SkillForAbility(const std::vector<std::string> &actionsValue,
     const std::vector<std::string> &entitiesValue, const std::vector<SkillUri> &urisValue,
-    const std::vector<std::string> &permissionsValue): actions(actionsValue), entities(entitiesValue),
-    permissions(permissionsValue)
+    const std::vector<std::string> &permissionsValue, const bool &domainVerifyValue): actions(actionsValue), entities(entitiesValue),
+    permissions(permissionsValue), domainVerify(domainVerifyValue)
 {
     for (size_t i = 0; i < urisValue.size(); i++) {
         SkillUriForAbility uri;
@@ -182,6 +183,7 @@ bool SkillForAbility::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < permissionsSize; i++) {
         permissions.emplace_back(Str16ToStr8(parcel.ReadString16()));
     }
+    domainVerify = parcel.ReadBool();
     return true;
 }
 
@@ -226,6 +228,7 @@ bool SkillForAbility::Marshalling(Parcel &parcel) const
     for (auto &permission : permissions) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(permission));
     }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, domainVerify);
     return true;
 }
 
@@ -640,6 +643,7 @@ void to_json(nlohmann::json &jsonObject, const SkillForAbility &skill)
         {JSON_KEY_ENTITIES, skill.entities},
         {JSON_KEY_URIS, skill.uris},
         {JSON_KEY_PERMISSIONS, skill.permissions},
+        {JSON_KEY_DOMAINVERIFY, skill.domainVerify}
     };
 }
 

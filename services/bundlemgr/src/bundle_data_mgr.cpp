@@ -719,7 +719,7 @@ ErrCode BundleDataMgr::BatchQueryAbilityInfosV9(
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
-    for (int i = 0; i < wants.size(); i++) {
+    for (size_t i = 0; i < wants.size(); i++) {
         std::vector<AbilityInfo> tmpAbilityInfos;
         ElementName element = wants[i].GetElement();
         std::string bundleName = element.GetBundleName();
@@ -733,7 +733,7 @@ ErrCode BundleDataMgr::BatchQueryAbilityInfosV9(
             if (ret != ERR_OK) {
                 APP_LOGE("explicit queryAbilityInfoV9 error:%{public}d, bundleName:%{public}s, abilityName:%{public}s",
                     ret, bundleName.c_str(), abilityName.c_str());
-                continue;
+                return ret;
             }
             tmpAbilityInfos.emplace_back(abilityInfo);
         } else {
@@ -742,7 +742,7 @@ ErrCode BundleDataMgr::BatchQueryAbilityInfosV9(
             if (ret != ERR_OK) {
                 APP_LOGD("implicit queryAbilityInfosV9 error. action:%{public}s, uri:%{private}s, type:%{public}s",
                     wants[i].GetAction().c_str(), wants[i].GetUriString().c_str(), wants[i].GetType().c_str());
-                continue;
+                return ret;
             }
         }
         for (int j = 0; j < tmpAbilityInfos.size(); j++) {
@@ -753,7 +753,7 @@ ErrCode BundleDataMgr::BatchQueryAbilityInfosV9(
                         tmpAbilityInfos[j].name == info.name;
                 });
             if (it == abilityInfos.end()) {
-                abilityInfos.push_back(tmpAbilityInfos[i]);
+                abilityInfos.push_back(tmpAbilityInfos[j]);
             }
         }
     }
@@ -1309,6 +1309,11 @@ void BundleDataMgr::EmplaceAbilityInfo(const InnerBundleInfo &info, const std::v
         static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA)) {
         abilityInfo.metaData.customizeData.clear();
         abilityInfo.metadata.clear();
+    }
+    if ((static_cast<uint32_t>(flags) &
+        static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_SKILL)) !=
+        static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_SKILL)) {
+        abilityInfo.skills.clear();
     }
     if ((static_cast<uint32_t>(flags) &
         static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_SKILL_URI)) ==
@@ -4191,6 +4196,9 @@ bool BundleDataMgr::ExplicitQueryExtensionInfo(const Want &want, int32_t flags, 
     if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_METADATA) != GET_ABILITY_INFO_WITH_METADATA) {
         extension->metadata.clear();
     }
+    if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_SKILL) != GET_ABILITY_INFO_WITH_SKILL) {
+        extension->skills.clear();
+    }
     extensionInfo = (*extension);
     if ((static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_APPLICATION) == GET_ABILITY_INFO_WITH_APPLICATION) {
         int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
@@ -4616,6 +4624,11 @@ void BundleDataMgr::EmplaceExtensionInfo(const InnerBundleInfo &info, const std:
         static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_METADATA)) !=
         static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_METADATA)) {
         extensionInfo.metadata.clear();
+    }
+    if ((static_cast<uint32_t>(flags) &
+        static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_SKILL)) !=
+        static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_SKILL)) {
+        extensionInfo.skills.clear();
     }
     if ((static_cast<uint32_t>(flags) &
         static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_WITH_SKILL_URI)) ==

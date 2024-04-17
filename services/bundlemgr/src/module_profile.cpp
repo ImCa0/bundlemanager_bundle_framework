@@ -2061,7 +2061,7 @@ bool ToAbilityInfo(
 bool ToAbilitySkills(std::vector<Skill> skills, AbilityInfo &abilityInfo)
 {
     for (Skill &skill : skills) {
-        SkillForAbility tmpSkill(skill.actions, skill.entities, skill.uris, skill.permissions);
+        SkillForAbility tmpSkill(skill.actions, skill.entities, skill.uris, skill.permissions, skill.domainVerify);
         abilityInfo.skills.push_back(tmpSkill);
     }
     return true;
