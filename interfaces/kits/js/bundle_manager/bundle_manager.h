@@ -237,6 +237,13 @@ struct RecoverableApplicationCallbackInfo : public BaseCallbackInfo {
     std::vector<RecoverableApplicationInfo> recoverableApplicationInfos;
 };
 
+struct InstallCloneAppCallbackInfo : public BaseCallbackInfo {
+    explicit InstallCloneAppCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+    std::string bundleName;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    int32_t appIndex;
+};
+
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
