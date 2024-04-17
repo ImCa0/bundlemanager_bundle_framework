@@ -510,7 +510,7 @@ HWTEST_F(BmsBundleOtaUpdateTest, SUB_BMS_OTA_0009, Function | SmallTest | Level3
     auto installer = std::make_unique<SystemBundleInstaller>();
     auto ret = installer->OTAInstallSystemBundle(
         bundleFiles, installParam, Constants::AppType::SYSTEM_APP);
-    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_TRUE(ret);
     auto currentBundleUserIds = dataMgr->GetUserIds(BUNDLE_OTAUPDATETEST_NAME);
     EXPECT_EQ(currentBundleUserIds.size(), 2);
 
