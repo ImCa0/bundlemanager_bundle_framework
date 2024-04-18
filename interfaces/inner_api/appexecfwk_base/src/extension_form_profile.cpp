@@ -83,7 +83,7 @@ struct ExtensionFormProfileInfo {
     bool dataProxyEnabled = false;
     bool isDynamic = true;
     bool transparencyEnabled = false;
-    bool fontScaleFollowSystem = true;
+    bool fontScaleFollowSystem = false;
 };
 
 struct ExtensionFormProfileInfoStruct {

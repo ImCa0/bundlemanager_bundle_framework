@@ -45,7 +45,7 @@ struct ExtensionFormInfo {
     bool dataProxyEnabled = false;
     bool isDynamic = true;
     bool transparencyEnabled = true;
-    bool fontScaleFollowSystem = true;
+    bool fontScaleFollowSystem = false;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
