@@ -1608,7 +1608,7 @@ void InstallCloneAppComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->appIndex, &result[SECOND_PARAM]));
     } else {
         result[FIRST_PARAM] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
-            INSTALL_CLONE_APP, INSTALL_BUNDLE);
+            INSTALL_CLONE_APP, PERMISSION_INSTALL_BUNDLE);
     }
     CommonFunc::NapiReturnDeferred<InstallCloneAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
