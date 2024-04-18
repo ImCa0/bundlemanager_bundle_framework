@@ -652,6 +652,27 @@ static bool ParseUserId(napi_env env, napi_value args, int32_t &userId)
     return true;
 }
 
+static bool ParseAppIndex(napi_env env, napi_value args, int32_t &appIndex)
+{
+    APP_LOGD("start to parse appIndex");
+    PropertyInfo propertyInfo = {
+        .propertyName = APP_INDEX,
+        .isNecessary = false,
+        .propertyType = napi_number
+    };
+    napi_value property = nullptr;
+    bool res = CommonFunc::ParsePropertyFromObject(env, args, propertyInfo, property);
+    if (!res) {
+        APP_LOGE("parse appIndex failed");
+        return res;
+    }
+    if (property != nullptr) {
+        PARSE_PROPERTY(env, property, int32, appIndex);
+    }
+    APP_LOGD("param appIndex is %{public}d", appIndex);
+    return true;
+}
+
 static bool ParseInstallFlag(napi_env env, napi_value args, InstallFlag &installFlag)
 {
     APP_LOGD("start to parse installFlag");
@@ -1603,11 +1624,12 @@ void InstallCloneAppComplete(napi_env env, napi_status status, void *data)
     napi_value result[CALLBACK_PARAM_SIZE] = {0};
     if (asyncCallbackInfo->err == SUCCESS) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[FIRST_PARAM]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->appIndex, &result[SECOND_PARAM]));
     } else {
         result[FIRST_PARAM] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             INSTALL_CLONE_APP, INSTALL_CLONE_PERMISSION);
     }
-    CommonFunc::NapiReturnDeferred<InstallCloneAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
+    CommonFunc::NapiReturnDeferred<InstallCloneAppCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value InstallCloneApp(napi_env env, napi_callback_info info)
@@ -1616,28 +1638,48 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     InstallCloneAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) InstallCloneAppCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGW("asyncCallbackInfo is null");
         return nullptr;
     }
-    if (!args.Init(ARGS_SIZE_THREE, ARGS_SIZE_THREE)) {
-        APP_LOGE("param count invalid.");
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
+        APP_LOGW("param count invalid.");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
-    if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], asyncCallbackInfo->bundleName)) {
-        APP_LOGE("bundleName %{public}s invalid!", asyncCallbackInfo->bundleName.c_str());
-        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
-        return nullptr;
+    size_t argc = args.GetMaxArgc();
+    APP_LOGD("args.GetMaxArgc() = %{public}d.", argc);
+    for (size_t i = 0; i < argc; ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!ParseBundleName(env, args[i], asyncCallbackInfo->bundleName)) {
+                APP_LOGW("parse bundleName failed!");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (!ParseUserId(env, args[i], asyncCallbackInfo->userId)) {
+                APP_LOGW("parse userId failed!");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_TWO) {
+            if (!ParseAppIndex(env, args[i], asyncCallbackInfo->appIndex)) {
+                APP_LOGW("parse userId failed!");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
+                return nullptr;
+            }
+        } else {
+            APP_LOGW("param check error");
+            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+            return nullptr;
+        }
     }
-    if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], asyncCallbackInfo->userId)) {
-        APP_LOGE("appIndex %{public}d invalid!", asyncCallbackInfo->userId);
-        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
-        return nullptr;
+    if (asyncCallbackInfo->userId == Constants::INVALID_USERID) {
+        asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     }
-    if (!CommonFunc::ParseInt(env, args[ARGS_POS_TWO], asyncCallbackInfo->appIndex)) {
-        APP_LOGE("appIndex %{public}d invalid!", asyncCallbackInfo->appIndex);
-        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_INDEX, TYPE_STRING);
-        return nullptr;
+    if (asyncCallbackInfo->appIndex == Constants::INVALID_APPINDEX) {
+        asyncCallbackInfo->appIndex = 0;
     }
 
     auto promise = CommonFunc::AsyncCallNativeMethod<InstallCloneAppCallbackInfo>(

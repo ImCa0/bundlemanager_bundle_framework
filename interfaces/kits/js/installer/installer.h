@@ -79,8 +79,8 @@ struct ExtResourceCallbackInfo : public BaseCallbackInfo {
 struct InstallCloneAppCallbackInfo : public BaseCallbackInfo {
     explicit InstallCloneAppCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
     std::string bundleName;
-    int32_t userId = Constants::UNSPECIFIED_USERID;
-    int32_t appIndex;
+    int32_t userId = Constants::INVALID_USERID;
+    int32_t appIndex = Constants::INVALID_APPINDEX;
 };
 
 napi_value GetBundleInstaller(napi_env env, napi_callback_info info);
