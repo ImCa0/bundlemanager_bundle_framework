@@ -129,18 +129,6 @@ struct InnerModuleInfo {
     std::string appStartup;
 };
 
-struct SkillUri {
-    std::string scheme;
-    std::string host;
-    std::string port;
-    std::string path;
-    std::string pathStartWith;
-    std::string pathRegex;
-    std::string type;
-    std::string utd;
-    int32_t maxFileSupported = 0;
-    std::string linkFeature;
-};
 
 struct Skill {
 public:
@@ -148,6 +136,7 @@ public:
     std::vector<std::string> entities;
     std::vector<SkillUri> uris;
     bool domainVerify = false;
+    std::vector<std::string> permissions;
     bool Match(const OHOS::AAFwk::Want &want) const;
     bool Match(const OHOS::AAFwk::Want &want, size_t &matchUriIndex) const;
     bool MatchLauncher(const OHOS::AAFwk::Want &want) const;

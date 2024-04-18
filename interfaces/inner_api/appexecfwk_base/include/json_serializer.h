@@ -153,6 +153,10 @@ void to_json(nlohmann::json &jsonObject, const ApplicationEnvironment &applicati
 void from_json(const nlohmann::json &jsonObject, ApplicationEnvironment &applicationEnvironment);
 void to_json(nlohmann::json& jsonObject, const BundleCloneInfo& bundleCloneInfo);
 void from_json(const nlohmann::json& jsonObject, BundleCloneInfo& bundleCloneInfo);
+void to_json(nlohmann::json &jsonObject, const SkillForAbility &skill);
+void from_json(const nlohmann::json &jsonObject, SkillForAbility &skill);
+void to_json(nlohmann::json &jsonObject, const SkillForExtension &skill);
+void from_json(const nlohmann::json &jsonObject, SkillForExtension &skill);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif  // FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_JSON_SERIALIZER_H

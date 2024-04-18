@@ -29,6 +29,7 @@ enum ExtensionAbilityInfoFlag {
     GET_EXTENSION_INFO_WITH_APPLICATION = 0x00000004,
     GET_EXTENSION_INFO_WITH_METADATA = 0x00000020,
     GET_EXTENSION_INFO_WITH_SKILL_URI = 0x00000200,
+    GET_EXTENSION_INFO_WITH_SKILL = 0x00000400,
 };
 
 enum class GetExtensionAbilityInfoFlag {
@@ -37,6 +38,7 @@ enum class GetExtensionAbilityInfoFlag {
     GET_EXTENSION_ABILITY_INFO_WITH_APPLICATION = 0x00000002,
     GET_EXTENSION_ABILITY_INFO_WITH_METADATA = 0x00000004,
     GET_EXTENSION_ABILITY_INFO_WITH_SKILL_URI = 0x00000008,
+    GET_EXTENSION_ABILITY_INFO_WITH_SKILL = 0x00000010,
 };
 
 enum class ExtensionAbilityType {
@@ -122,6 +124,46 @@ struct SkillUriForAbilityAndExtension {
     bool isMatch = false;
 };
 
+struct SkillUri {
+    std::string scheme;
+    std::string host;
+    std::string port;
+    std::string path;
+    std::string pathStartWith;
+    std::string pathRegex;
+    std::string type;
+    std::string utd;
+    int32_t maxFileSupported = 0;
+    std::string linkFeature;
+};
+
+struct SkillUriForExtension {
+    std::string scheme;
+    std::string host;
+    std::string port;
+    std::string path;
+    std::string pathStartWith;
+    std::string pathRegex;
+    std::string type;
+    std::string utd;
+    int32_t maxFileSupported = 0;
+};
+
+struct SkillForExtension : public Parcelable {
+    std::vector<std::string> actions;
+    std::vector<std::string> entities;
+    std::vector<SkillUriForExtension> uris;
+    std::vector<std::string> permissions;
+
+    SkillForExtension() = default;
+    SkillForExtension(const std::vector<std::string> &actionsValue, const std::vector<std::string> &entitiesValue,
+        const std::vector<SkillUri> &urisValue, const std::vector<std::string> &permissionsValue);
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static SkillForExtension *Unmarshalling(Parcel &parcel);
+    void Dump(std::string prefix, int fd);
+};
+
 struct ExtensionAbilityInfo : public Parcelable {
     std::string bundleName;
     std::string moduleName;
@@ -155,6 +197,7 @@ struct ExtensionAbilityInfo : public Parcelable {
 
     // for Check flags, add to abilityInfo and extensionAbilityInfo
     std::vector<SkillUriForAbilityAndExtension> skillUri;
+    std::vector<SkillForExtension> skills;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
