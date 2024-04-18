@@ -136,7 +136,8 @@ ErrCode BmsExtensionClient::BatchQueryAbilityInfos(const std::vector<Want> &want
             APP_LOGW("bmsExtensionImpl_ is nullptr");
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
-        ErrCode res = bmsExtensionImpl_->QueryAbilityInfosWithFlag(wants[i], flags, userId, tmpAbilityInfos, isNewVersion);
+        ErrCode res = bmsExtensionImpl_->QueryAbilityInfosWithFlag(wants[i], flags, userId, tmpAbilityInfos,
+            isNewVersion);
         if (res != ERR_OK) {
             APP_LOGD("query ability infos failed due to error code %{public}d", res);
             return res;
@@ -236,7 +237,7 @@ ErrCode BmsExtensionClient::GetBundleInfo(const std::string &bundleName, int32_t
 ErrCode BmsExtensionClient::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId, bool isNewVersion) const
 {
-     APP_LOGD("start to batch query bundle info from bms extension");
+    APP_LOGD("start to batch query bundle info from bms extension");
     auto dataMgr = GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGW("dataMgr is nullptr");

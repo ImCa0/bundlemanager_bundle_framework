@@ -125,8 +125,8 @@ const size_t ABILITY_CAPACITY = 10240; // 10K
 
 SkillForAbility::SkillForAbility(const std::vector<std::string> &actionsValue,
     const std::vector<std::string> &entitiesValue, const std::vector<SkillUri> &urisValue,
-    const std::vector<std::string> &permissionsValue, const bool &domainVerifyValue): actions(actionsValue), entities(entitiesValue),
-    permissions(permissionsValue), domainVerify(domainVerifyValue)
+    const std::vector<std::string> &permissionsValue, const bool &domainVerifyValue): actions(actionsValue),
+        entities(entitiesValue), permissions(permissionsValue), domainVerify(domainVerifyValue)
 {
     for (size_t i = 0; i < urisValue.size(); i++) {
         SkillUriForAbility uri;
@@ -775,92 +775,34 @@ void to_json(nlohmann::json &jsonObject, const AbilityInfo &abilityInfo)
     }
 }
 
-void from_json(const nlohmann::json &jsonObject, SkillUriForAbility &uri){
+void from_json(const nlohmann::json &jsonObject, SkillUriForAbility &uri)
+{
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_SCHEME,
-        uri.scheme,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_HOST,
-        uri.host,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PORT,
-        uri.port,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PATH,
-        uri.path,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PATHSTARTWITH,
-        uri.pathStartWith,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_PATHREGEX,
-        uri.pathRegex,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_TYPE,
-        uri.type,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_UTD,
-        uri.utd,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<int32_t>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_MAXFILESUPPORTED,
-        uri.maxFileSupported,
-        JsonType::NUMBER,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
-        JSON_KEY_LINKFEATURE,
-        uri.linkFeature,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_SCHEME,
+    uri.scheme, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_HOST,
+        uri.host, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PORT,
+        uri.port, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PATH,
+        uri.path, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PATHSTARTWITH,
+        uri.pathStartWith, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PATHREGEX,
+        uri.pathRegex, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_TYPE,
+        uri.type, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_UTD,
+        uri.utd, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, JSON_KEY_MAXFILESUPPORTED,
+        uri.maxFileSupported, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_LINKFEATURE,
+        uri.linkFeature, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
 }
 
-void from_json(const nlohmann::json &jsonObject, SkillForAbility &skill){
+void from_json(const nlohmann::json &jsonObject, SkillForAbility &skill)
+{
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,

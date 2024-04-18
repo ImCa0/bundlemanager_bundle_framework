@@ -826,8 +826,8 @@ ErrCode BundleMgrHostImpl::BatchQueryAbilityInfosV9(
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
-    bool callingPermission = BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
-        Constants::PERMISSION_GET_BUNDLE_INFO});
+    bool callingPermission = BundlePermissionMgr::VerifyCallingPermissionsForAll(
+        { Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED, Constants::PERMISSION_GET_BUNDLE_INFO });
     bool checkResult = false;
     for (int i = 0; i < wants.size(); i++) {
         if (!callingPermission && !BundlePermissionMgr::IsBundleSelfCalling(wants[i].GetElement().GetBundleName())) {

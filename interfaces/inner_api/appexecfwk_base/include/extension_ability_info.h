@@ -202,6 +202,7 @@ struct ExtensionAbilityInfo : public Parcelable {
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static ExtensionAbilityInfo *Unmarshalling(Parcel &parcel);
+    bool MarshallingSkillUri(Parcel &parcel, SkillUriForAbilityAndExtension uri) const;
 };
 
 ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type);

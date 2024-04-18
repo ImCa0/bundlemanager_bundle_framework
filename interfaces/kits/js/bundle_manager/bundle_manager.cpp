@@ -884,9 +884,7 @@ void BatchQueryAbilityInfosExec(napi_env env, void *data)
         std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
         std::string bundleNames = "[";
         for (uint32_t i = 0; i < asyncCallbackInfo->wants.size(); i++) {
-            if (i > 0) {
-                bundleNames += ",";
-            }
+            bundleNames += ((i > 0) ? "," : "");
             bundleNames += asyncCallbackInfo->wants[i].ToString();
         }
         bundleNames += "]";
@@ -917,9 +915,7 @@ void BatchQueryAbilityInfosComplete(napi_env env, napi_status status, void *data
             std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
             std::string bundleNames = "[";
             for (uint32_t i = 0; i < asyncCallbackInfo->wants.size(); i++) {
-                if (i > 0) {
-                    bundleNames += ",";
-                }
+                bundleNames += ((i > 0) ? "," : "");
                 bundleNames += asyncCallbackInfo->wants[i].ToString();
             }
             bundleNames += "]";
@@ -935,9 +931,7 @@ void BatchQueryAbilityInfosComplete(napi_env env, napi_status status, void *data
             CommonFunc::ConvertAbilityInfos(env, asyncCallbackInfo->abilityInfos, result[1]);
             std::string bundleNames = "[";
             for (uint32_t i = 0; i < asyncCallbackInfo->wants.size(); i++) {
-                if (i > 0) {
-                    bundleNames += ",";
-                }
+                bundleNames += ((i > 0) ? "," : "");
                 bundleNames += asyncCallbackInfo->wants[i].ToString();
             }
             bundleNames += "]";
@@ -3368,7 +3362,6 @@ void CreateBundleFlagObject(napi_env env, napi_value value)
         GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SKILL), &nGetBundleInfoWithSkill));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_BUNDLE_INFO_WITH_SKILL",
         nGetBundleInfoWithSkill));
-
 }
 
 static ErrCode InnerGetBundleInfo(const std::string &bundleName, int32_t flags,

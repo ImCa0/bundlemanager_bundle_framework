@@ -170,7 +170,8 @@ struct CompatibleAbilityInfo : public Parcelable {
     void ConvertToAbilityInfo(AbilityInfo& abilityInfo) const;
 };
 
-struct SkillUriForAbility{
+struct SkillUriForAbility
+{
     std::string scheme;
     std::string host;
     std::string port;
@@ -191,7 +192,8 @@ struct SkillForAbility : public Parcelable {
     bool domainVerify = false;
     SkillForAbility() = default;
     SkillForAbility(const std::vector<std::string> &actionsValue, const std::vector<std::string> &entitiesValue,
-        const std::vector<SkillUri> &urisValue, const std::vector<std::string> &permissionsValue, const bool &domainVerify);
+        const std::vector<SkillUri> &urisValue, const std::vector<std::string> &permissionsValue,
+        const bool &domainVerify);
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static SkillForAbility *Unmarshalling(Parcel &parcel);
