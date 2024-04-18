@@ -62,7 +62,6 @@ extern const std::vector<std::string> BUNDLE_EL;
 constexpr int START_USERID = 100;
 constexpr int DEFAULT_USERID = 0;
 constexpr int INVALID_USERID = -1;
-constexpr int INVALID_APPINDEX = -1;
 constexpr int UNSPECIFIED_USERID = -2;
 constexpr int ALL_USERID = -3;
 constexpr int ANY_USERID = -4;

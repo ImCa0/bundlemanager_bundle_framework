@@ -30,6 +30,7 @@
 #include "napi_arg.h"
 #include "napi_constants.h"
 #include "system_ability_definition.h"
+#include "ipc_skeleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -1675,10 +1676,10 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
             return nullptr;
         }
     }
-    if (asyncCallbackInfo->userId == Constants::INVALID_USERID) {
+    if (argc == ARGS_SIZE_ONE) {
         asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
-    }
-    if (asyncCallbackInfo->appIndex == Constants::INVALID_APPINDEX) {
+        asyncCallbackInfo->appIndex = 0;
+    } else if (argc == ARGS_SIZE_TWO) {
         asyncCallbackInfo->appIndex = 0;
     }
 
