@@ -1670,10 +1670,6 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
                 return nullptr;
             }
-        } else {
-            APP_LOGW("param check error");
-            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
-            return nullptr;
         }
     }
     if (argc == ARGS_SIZE_ONE) {
@@ -1682,7 +1678,6 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
     } else if (argc == ARGS_SIZE_TWO) {
         asyncCallbackInfo->appIndex = 0;
     }
-
     auto promise = CommonFunc::AsyncCallNativeMethod<InstallCloneAppCallbackInfo>(
         env, asyncCallbackInfo, INSTALL_CLONE_APP, InstallCloneAppExec, InstallCloneAppComplete);
     APP_LOGI("call napi InstallCloneApp done.");
