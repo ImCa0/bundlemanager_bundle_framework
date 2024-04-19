@@ -82,6 +82,8 @@ ohos_shared_library("appexecfwk_base") {
     "src/shared/shared_bundle_info.cpp",
     "src/shared/shared_module_info.cpp",
     "src/shortcut_info.cpp",
+    "src/skill.cpp",
+    "src/mime_type_mgr.cpp"
   ]
 
   public_configs = [ ":appexecfwk_base_sdk_config" ]
@@ -93,6 +95,7 @@ ohos_shared_library("appexecfwk_base") {
     "LOG_DOMAIN = 0xD001120",
   ]
   cflags = []
+  use_exceptions = true
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
