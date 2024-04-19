@@ -1270,7 +1270,7 @@ napi_value ZipNExporter::DeflateCopy(napi_env env, napi_callback_info info)
 napi_value ZipNExporter::Compress(napi_env env, napi_callback_info info)
 {
     NapiFuncArg funcArg(env, info);
-    if (!funcArg.InitArgs(ArgumentCount::THREE, ArgumentCount::FOUR)) {
+    if (!funcArg.InitArgs(ArgumentCount::TWO, ArgumentCount::THREE)) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
@@ -1315,7 +1315,7 @@ napi_value ZipNExporter::Compress(napi_env env, napi_callback_info info)
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
-    if (funcArg.GetArgc() == ArgumentCount::THREE) {
+    if (funcArg.GetArgc() == ArgumentCount::TWO || funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
@@ -1370,7 +1370,7 @@ napi_value ZipNExporter::Compress2(napi_env env, napi_callback_info info)
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
-    if (funcArg.GetArgc() == ArgumentCount::THREE) {
+    if (funcArg.GetArgc() == ArgumentCount::THREE || funcArg.GetArgc() == ArgumentCount::FOUR) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
@@ -1422,7 +1422,7 @@ napi_value ZipNExporter::CompressBound(napi_env env, napi_callback_info info)
 napi_value ZipNExporter::UnCompress(napi_env env, napi_callback_info info)
 {
     NapiFuncArg funcArg(env, info);
-    if (!funcArg.InitArgs(ArgumentCount::THREE, ArgumentCount::FOUR)) {
+    if (!funcArg.InitArgs(ArgumentCount::TWO, ArgumentCount::THREE)) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
@@ -1467,7 +1467,7 @@ napi_value ZipNExporter::UnCompress(napi_env env, napi_callback_info info)
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
-    if (funcArg.GetArgc() == ArgumentCount::THREE) {
+    if (funcArg.GetArgc() == ArgumentCount::TWO || funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
@@ -1477,7 +1477,7 @@ napi_value ZipNExporter::UnCompress(napi_env env, napi_callback_info info)
 napi_value ZipNExporter::UnCompress2(napi_env env, napi_callback_info info)
 {
     NapiFuncArg funcArg(env, info);
-    if (!funcArg.InitArgs(ArgumentCount::THREE, ArgumentCount::FOUR)) {
+    if (!funcArg.InitArgs(ArgumentCount::TWO, ArgumentCount::THREE)) {
         NapiBusinessError().ThrowErr(env, EINVAL);
         return nullptr;
     }
@@ -1522,7 +1522,7 @@ napi_value ZipNExporter::UnCompress2(napi_env env, napi_callback_info info)
     };
 
     NapiValue thisVar(env, funcArg.GetThisVar());
-    if (funcArg.GetArgc() == ArgumentCount::THREE) {
+    if (funcArg.GetArgc() == ArgumentCount::TWO || funcArg.GetArgc() == ArgumentCount::THREE) {
         return NapiAsyncWorkPromise(env, thisVar).Schedule(PROCEDURE_ZIP_NAME, cbExec, cbCompl).val_;
     }
 
