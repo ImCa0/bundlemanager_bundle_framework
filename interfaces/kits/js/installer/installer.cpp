@@ -1586,8 +1586,8 @@ void InstallCloneAppExec(napi_env env, void *data)
         asyncCallbackInfo->bundleName.c_str(),
         asyncCallbackInfo->userId,
         asyncCallbackInfo->appIndex);
-    ErrCode result = InnerInstallCloneApp(
-        asyncCallbackInfo->bundleName, asyncCallbackInfo->userId, asyncCallbackInfo->appIndex);
+    ErrCode result =
+        InnerInstallCloneApp(asyncCallbackInfo->bundleName, asyncCallbackInfo->userId, asyncCallbackInfo->appIndex);
     asyncCallbackInfo->err = result;
 }
 
@@ -1617,7 +1617,7 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
 {
     APP_LOGI("begin to InstallCloneApp");
     NapiArg args(env, info);
-    InstallCloneAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) InstallCloneAppCallbackInfo(env);
+    std::unique_ptr<InstallCloneAppCallbackInfo> asyncCallbackInfo = std::make_unique<InstallCloneAppCallbackInfo>(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGW("asyncCallbackInfo is null");
         return nullptr;
@@ -1640,15 +1640,13 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
             }
         } else if (i == ARGS_POS_ONE) {
             if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId)) {
-                APP_LOGW("parse userId failed!");
-                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_NUMBER);
-                return nullptr;
+                APP_LOGW("parse userId failed. assign a default value.");
+                asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
             }
         } else if (i == ARGS_POS_TWO) {
             if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->appIndex)) {
-                APP_LOGW("parse appIndex failed!");
-                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_INDEX, TYPE_NUMBER);
-                return nullptr;
+                APP_LOGW("parse appIndex failed. assign a default value 0.");
+                asyncCallbackInfo->appIndex = 0;
             }
         }
     }
@@ -1659,7 +1657,8 @@ napi_value InstallCloneApp(napi_env env, napi_callback_info info)
         asyncCallbackInfo->appIndex = 0;
     }
     auto promise = CommonFunc::AsyncCallNativeMethod<InstallCloneAppCallbackInfo>(
-        env, asyncCallbackInfo, INSTALL_CLONE_APP, InstallCloneAppExec, InstallCloneAppComplete);
+        env, asyncCallbackInfo.get(), INSTALL_CLONE_APP, InstallCloneAppExec, InstallCloneAppComplete);
+    asyncCallbackInfo.release();
     APP_LOGI("call napi InstallCloneApp done.");
     return promise;
 }
