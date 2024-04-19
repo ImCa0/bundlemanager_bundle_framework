@@ -1227,4 +1227,16 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7500, Function | Sma
     res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
     EXPECT_EQ(res, false);
 }
+
+/**
+ * @tc.number: MoveFiles_0100
+ * @tc.name: test function of MoveFiles
+ * @tc.desc: 1. calling MoveFiles of InstalldOperator
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, MoveFiles_0100, Function | SmallTest | Level1)
+{
+    InstalldOperator installdOperator;
+    bool ret = installdOperator.MoveFiles(TEST_FILE_PATH, TEST_ERROR_PATH, true);
+    EXPECT_EQ(ret, true);
+}
 } // OHOS

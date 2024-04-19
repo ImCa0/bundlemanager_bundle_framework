@@ -22,6 +22,7 @@
 #include <string>
 
 #include "appexecfwk_errors.h"
+#include "bms_ecological_rule_mgr_service_client.h"
 #include "bundle_connect_ability_mgr.h"
 #include "bundle_info.h"
 #include "bundle_installer_proxy.h"
@@ -1908,4 +1909,134 @@ HWTEST_F(BmsBundleFreeInstallTest, GetEcologicalCallerInfo_0002, Function | Smal
     ASSERT_NE(bundleDataMgr_, nullptr);
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = bundleDataMgr_;
 }
+
+/**
+ * @tc.number: CheckConnectService_0001
+ * Function: CheckConnectService
+ * @tc.name: test CheckConnectService
+ * @tc.desc: test CheckConnectService success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, CheckConnectService_0001, Function | SmallTest | Level0)
+{
+    BmsEcologicalRuleMgrServiceClient ruleMgrServiceClient;
+    auto ret = ruleMgrServiceClient.CheckConnectService();
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: QueryFreeInstallExperience_0001
+ * Function: QueryFreeInstallExperience
+ * @tc.name: test QueryFreeInstallExperience
+ * @tc.desc: test QueryFreeInstallExperience success
+ */
+HWTEST_F(BmsBundleFreeInstallTest, QueryFreeInstallExperience_0001, Function | SmallTest | Level0)
+{
+    BmsEcologicalRuleMgrServiceClient ruleMgrServiceClient;
+    Want want;
+    BmsCallerInfo callerInfo;
+    callerInfo.packageName = BUNDLE_NAME;
+    BmsExperienceRule rule;
+    auto ret = ruleMgrServiceClient.QueryFreeInstallExperience(want, callerInfo, rule);
+    EXPECT_EQ(ret, AppExecFwk::BmsEcologicalRuleMgrServiceProxy::ERR_FAILED);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_0100
+ * @tc.name: test the start function of InnerSharedBundleInstaller
+ * @tc.desc: 1.Test CheckBundleTypeWithInstalledVersion
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_0100, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleType = BundleType::SHARED;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    installer.oldBundleInfo_ = innerBundleInfo;
+    std::unordered_map<std::string, InnerBundleInfo> parsedBundles;
+    parsedBundles[HAP_FILE_PATH1] = innerBundleInfo;
+    installer.parsedBundles_ = parsedBundles;
+    auto ret = installer.CheckBundleTypeWithInstalledVersion();
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_0200
+ * @tc.name: test the start function of InnerSharedBundleInstaller
+ * @tc.desc: 1.Test CheckBundleTypeWithInstalledVersion
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_0200, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleType = BundleType::SHARED;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    installer.oldBundleInfo_ = innerBundleInfo;
+    std::unordered_map<std::string, InnerBundleInfo> parsedBundles;
+    parsedBundles[HAP_FILE_PATH1] = innerBundleInfo;
+    std::map<std::string, std::vector<InnerModuleInfo>> innerSharedModuleInfos;
+    std::vector<InnerModuleInfo> innerModuleInfos;
+    innerSharedModuleInfos[HAP_FILE_PATH1] = innerModuleInfos;
+    installer.parsedBundles_ = parsedBundles;
+    innerBundleInfo.innerSharedModuleInfos_ = innerSharedModuleInfos;
+    auto ret = installer.CheckBundleTypeWithInstalledVersion();
+    EXPECT_EQ(ret, ERR_OK);
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfos.emplace_back(innerModuleInfo);
+    innerSharedModuleInfos[HAP_FILE_PATH1] = innerModuleInfos;
+    ret = installer.CheckBundleTypeWithInstalledVersion();
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_0400
+ * @tc.name: test the start function of InnerSharedBundleInstaller
+ * @tc.desc: 1.Test CheckBundleTypeWithInstalledVersion
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_0400, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InnerBundleInfo newInfo;
+    auto ret = installer.ExtractSharedBundles("", newInfo);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_0500
+ * @tc.name: test the start function of CopyHspToSecurityDir
+ * @tc.desc: 1.Test CopyHspToSecurityDir
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_0500, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::vector<std::string> bundlePaths = {"stream_install"};
+    auto ret = installer.CopyHspToSecurityDir(bundlePaths);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED);
+
+    bundlePaths.clear();
+    bundlePaths.emplace_back(HSP_FILE_PATH1);
+    ret = installer.CopyHspToSecurityDir(bundlePaths);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_0600
+ * @tc.name: test the start function of ObtainHspFileAndSignatureFilePath
+ * @tc.desc: 1.Test ObtainHspFileAndSignatureFilePath
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_0600, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::vector<std::string> inBundlePaths;
+    std::vector<std::string> bundlePaths;
+    std::string signatureFilePath;
+    auto ret = installer.ObtainHspFileAndSignatureFilePath(inBundlePaths, bundlePaths, signatureFilePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
+
+    inBundlePaths.emplace_back(HSP_FILE_PATH1);
+    ret = installer.ObtainHspFileAndSignatureFilePath(inBundlePaths, bundlePaths, signatureFilePath);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
 } // OHOS

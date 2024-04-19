@@ -56,6 +56,7 @@ const std::string BUNDLE_NAME_TEST = "com.example.l3jsdemo";
 const std::string MODULE_NAME_TEST = "moduleName";
 const std::string MODULE_NAME_LIBRARY_ONE = "library_one";
 const std::string EMPTY_STRING = "";
+const std::string STRING = "string";
 const std::string HAP_PATH_TEST = "/data/test/resource/bms/app_service_test/right.hap";
 const std::string VERSION_ONE_LIBRARY_ONE_PATH = "/data/test/resource/bms/app_service_test/appService_v1_library1.hsp";
 const std::string VERSION_ONE_LIBRARY_TWO_PATH = "/data/test/resource/bms/app_service_test/appService_v1_library2.hsp";
@@ -1026,5 +1027,35 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, RemoveLowerVersionSoDir_0010, Func
     appServiceFwkInstaller.versionUpgrade_ = true;
     res = appServiceFwkInstaller.RemoveLowerVersionSoDir(oldInfo);
     EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: ExtractModule_0100
+ * @tc.name: test function of ExtractModule
+ * @tc.desc: 1. calling ExtractModule of AppServiceFwkInstaller
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, ExtractModule_0100, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller installer;
+    InnerBundleInfo oldInfo,
+    InnerBundleInfo newInfo;
+    std::string bundlePath;
+    auto ret = installer.ExtractModule(oldInfo, newInfo, bundlePath);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: MoveSoToRealPath_0100
+ * @tc.name: test function of MoveSoToRealPath
+ * @tc.desc: 1. calling MoveSoToRealPath of AppServiceFwkInstaller
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, ExtractModule_0100, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller installer;
+    auto ret = installer.MoveSoToRealPath("", "", "");
+    EXPECT_EQ(ret, ERR_OK);
+
+    ret = installer.MoveSoToRealPath(STRING, STRING, "");
+    EXPECT_EQ(ret, ERR_OK);
 }
 }
