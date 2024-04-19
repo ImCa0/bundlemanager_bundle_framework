@@ -1586,14 +1586,14 @@ void InstallCloneAppExec(napi_env env, void *data)
         asyncCallbackInfo->bundleName.c_str(),
         asyncCallbackInfo->userId,
         asyncCallbackInfo->appIndex);
-    ErrCode result =
+    asyncCallbackInfo->err =
         InnerInstallCloneApp(asyncCallbackInfo->bundleName, asyncCallbackInfo->userId, asyncCallbackInfo->appIndex);
-    asyncCallbackInfo->err = result;
 }
 
 void InstallCloneAppComplete(napi_env env, napi_status status, void *data)
 {
     InstallCloneAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<InstallCloneAppCallbackInfo *>(data);
+    std::unique_ptr<InstallCloneAppCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
         return;
