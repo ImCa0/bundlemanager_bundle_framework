@@ -39,6 +39,7 @@ constexpr const char* COMPILE_INSTALL_PARAM_KEY = "persist.bm.install.arkopt";
 constexpr const char* COMPILE_IDLE_PARA_KEY = "persist.bm.idle.arkopt";
 constexpr const char* COMPILE_OPTCODE_RANGE_KEY = "ark.optcode.range";
 const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
+constexpr const char* UPDATE_TYPE_PARA_KEY = "persist.dupdate_engine.update_type";
 }
 
 AOTHandler& AOTHandler::GetInstance()
@@ -243,7 +244,103 @@ void AOTHandler::HandleOTA() const
     APP_LOGI("HandleOTA begin");
     ClearArkCacheDir();
     ResetAOTFlags();
+    auto task = []() {
+        AOTHandler::GetInstance().OTACompile();
+    };
+    std::thread(task).detach();
     APP_LOGI("HandleOTA end");
+}
+
+void AOTHandler::OTACompile() const
+{
+    APP_LOGI("begin");
+    if (!IsSupportARM64()) {
+        APP_LOGI("current device doesn't support arm64, no need to AOT");
+        return;
+    }
+
+    std::string compileMode = system::GetParameter(COMPILE_IDLE_PARA_KEY, Constants::COMPILE_PARTIAL);
+    APP_LOGI("%{public}s = %{public}s", COMPILE_IDLE_PARA_KEY, compileMode.c_str());
+    if (compileMode == Constants::COMPILE_NONE) {
+        APP_LOGI("%{public}s = none, no need to AOT", COMPILE_IDLE_PARA_KEY);
+        return;
+    }
+
+    std::vector<std::string> bundleNames;
+    if (!GetOTACompileList(bundleNames)) {
+        APP_LOGE("get OTA compile bundle list failed");
+        return;
+    }
+
+    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleName) {
+        APP_LOGI("bundleName : %{public}s", bundleName.c_str());
+        InnerBundleInfo info;
+        if (!dataMgr->QueryInnerBundleInfo(bundleName, info)) {
+            APP_LOGE("QueryInnerBundleInfo failed");
+            return;
+        }
+        if (!info.GetIsNewVersion()) {
+            APP_LOGD("not stage model, no need to AOT");
+            return;
+        }
+        std::vector<std::string> moduleNames;
+        info.GetModuleNames(moduleNames);
+        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &info, &compileMode](const auto &moduleName) {
+            HandleIdleWithSingleHap(info, moduleName, compileMode);
+        });
+    });
+    APP_LOGI("end");
+}
+
+bool AOTHandler::GetOTACompileList(std::vector<std::string> &bundleNames) const
+{
+    std::string updateType = system::GetParameter(UPDATE_TYPE_PARA_KEY, "");
+    APP_LOGI("updateType : %{public}s", updateType.c_str());
+    if (updateType == "daytime") {
+        APP_LOGI("daytime scene");
+        sptr<IBundleMgr> proxy = GetMSDPService();
+        if (proxy == nullptr) {
+            APP_LOGE("GetMSDPService failed");
+            return false;
+        }
+        bundleNames = proxy->GetOTACompileList();
+        return true;
+    }
+    if (updateType == "night") {
+        APP_LOGI("night scene");
+        auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+        if (dataMgr == nullptr) {
+            APP_LOGE("dataMgr is null");
+            return false;
+        }
+        bundleNames = dataMgr->GetAllBundleName();
+        return true;
+    }
+    APP_LOGE("invalid update type");
+    return false;
+}
+
+sptr<IBundleMgr> AOTHandler::GetMSDPService() const
+{
+    auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (systemAbilityManager == nullptr) {
+        APP_LOGE("systemAbilityManager is null");
+        return nullptr;
+    }
+    uint32_t cnt = 50;
+    while (cnt > 0) {
+        auto bundleMgrSa = systemAbilityManager->CheckSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+        if (bundleMgrSa != nullptr) {
+            auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
+            if (bundleMgr_ == nullptr) {
+                APP_LOGE("iface_cast failed");
+            }
+            return bundleMgr;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        cnt--;
+    }
+    return nullptr;
 }
 
 void AOTHandler::HandleIdleWithSingleHap(
