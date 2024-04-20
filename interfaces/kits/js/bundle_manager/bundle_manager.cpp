@@ -739,7 +739,7 @@ static void CheckBatchAbilityInfoCache(napi_env env, const Query &query,
 
     uint32_t explicitQueryResultLen = 1;
     if (abilityInfos.size() != explicitQueryResultLen ||
-        abilityInfos[0].uid != IPCSkeleton::GetCallingUid()) {
+        (abilityInfos.size() > 0 && abilityInfos[0].uid != IPCSkeleton::GetCallingUid())) {
         return;
     }
 

@@ -84,8 +84,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetBundleInfoWithIntFlags);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9),
         &BundleMgrHost::HandleGetBundleInfoWithIntFlagsV9);
-    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_INFO_WITH_INT_FLAGS_V9),
-        &BundleMgrHost::HandleBatchGetBundleInfoWithIntFlagsV9);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_INFO),
+        &BundleMgrHost::HandleBatchGetBundleInfo);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_PACK_INFO),
         &BundleMgrHost::HandleGetBundlePackInfo);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_PACK_INFO_WITH_INT_FLAGS),
@@ -607,7 +607,7 @@ ErrCode BundleMgrHost::HandleGetBundleInfoWithIntFlagsV9(MessageParcel &data, Me
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleBatchGetBundleInfoWithIntFlagsV9(MessageParcel &data, MessageParcel &reply)
+ErrCode BundleMgrHost::HandleBatchGetBundleInfo(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t bundleNameCount = data.ReadInt32();
@@ -616,7 +616,6 @@ ErrCode BundleMgrHost::HandleBatchGetBundleInfoWithIntFlagsV9(MessageParcel &dat
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::vector<std::string> bundleNames;
-    std::string bundleNameStr = "";
     for (int i = 0; i < bundleNameCount; i++) {
         std::string bundleName = data.ReadString();
         if (bundleName.empty()) {
@@ -624,14 +623,13 @@ ErrCode BundleMgrHost::HandleBatchGetBundleInfoWithIntFlagsV9(MessageParcel &dat
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
         bundleNames.push_back(bundleName);
-        bundleNameStr += bundleName + " ";
     }
 
     int32_t flags = data.ReadInt32();
     int32_t userId = data.ReadInt32();
     std::vector<BundleInfo> bundleInfos;
     reply.SetDataCapacity(Constants::CAPACITY_SIZE);
-    auto ret = BatchGetBundleInfoV9(bundleNames, flags, bundleInfos, userId);
+    auto ret = BatchGetBundleInfo(bundleNames, flags, bundleInfos, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

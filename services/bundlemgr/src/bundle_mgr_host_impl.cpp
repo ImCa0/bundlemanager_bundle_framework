@@ -264,7 +264,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoV9(
     return res;
 }
 
-ErrCode BundleMgrHostImpl::BatchGetBundleInfoV9(const std::vector<std::string> &bundleNames, int32_t flags,
+ErrCode BundleMgrHostImpl::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
     std::string bundleNameStr = "[";
@@ -295,7 +295,7 @@ ErrCode BundleMgrHostImpl::BatchGetBundleInfoV9(const std::vector<std::string> &
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    auto res = dataMgr->BatchGetBundleInfoV9(bundleNames, flags, bundleInfos, userId);
+    auto res = dataMgr->BatchGetBundleInfo(bundleNames, flags, bundleInfos, userId);
     if (res != ERR_OK) {
         if (isBrokerServiceExisted_) {
             auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();

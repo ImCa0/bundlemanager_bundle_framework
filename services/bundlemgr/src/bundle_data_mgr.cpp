@@ -2169,7 +2169,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     return ERR_OK;
 }
 
-ErrCode BundleDataMgr::BatchGetBundleInfoV9(const std::vector<std::string> &bundleNames, int32_t flags,
+ErrCode BundleDataMgr::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {
     for (size_t i = 0; i < bundleNames.size(); i++) {
@@ -2181,13 +2181,13 @@ ErrCode BundleDataMgr::BatchGetBundleInfoV9(const std::vector<std::string> &bund
             BundleInfo bundleInfo;
             ErrCode ret = GetBundleInfoV9(bundleNames[i], flags, bundleInfo, userId);
             if (ret != ERR_OK) {
-                APP_LOGE("BatchGetBundleInfoV9 failed, error code: %{public}d", ret);
+                APP_LOGE("BatchGetBundleInfo failed, error code: %{public}d", ret);
                 return ret;
             }
             bundleInfos.push_back(bundleInfo);
         }
     }
-    APP_LOGD("BatchGetBundleInfoV9 successfully in user(%{public}d)", userId);
+    APP_LOGD("BatchGetBundleInfo successfully in user(%{public}d)", userId);
     return ERR_OK;
 }
 

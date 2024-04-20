@@ -395,62 +395,58 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     return ERR_OK;
 }
 
-ErrCode BundleMgrProxy::BatchGetBundleInfoV9(const std::vector<Want> &wants, int32_t flags,
+ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<Want> &wants, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
     std::vector<std::string> bundleNames;
     for (size_t i = 0; i < wants.size(); i++) {
         bundleNames.push_back(wants[i].GetElement().GetBundleName());
     }
-    return BatchGetBundleInfoV9(bundleNames, flags, bundleInfos, userId);
+    return BatchGetBundleInfo(bundleNames, flags, bundleInfos, userId);
 }
 
-ErrCode BundleMgrProxy::BatchGetBundleInfoV9(const std::vector<std::string> &bundleNames, int32_t flags,
+ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to batch get bundle info, bundle name count=%{public}u", bundleNames.size());
     if (bundleNames.empty()) {
-        APP_LOGE("fail to BatchGetBundleInfoV9 due to params empty");
+        APP_LOGE("fail to BatchGetBundleInfo due to params empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     for (size_t i = 0; i < bundleNames.size(); i++) {
         APP_LOGD("begin to get bundle info of %{public}s", bundleNames[i].c_str());
         if (bundleNames[i].empty()) {
-            APP_LOGE("fail to BatchGetBundleInfoV9 due to bundleName %{public}u empty", i);
+            APP_LOGE("fail to BatchGetBundleInfo due to bundleName %{public}u empty", i);
             return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
         }
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to BatchGetBundleInfoV9 due to write InterfaceToken fail");
+        APP_LOGE("fail to BatchGetBundleInfo due to write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(bundleNames.size())) {
-        APP_LOGE("fail to BatchGetBundleInfoV9 due to write bundle name count fail");
+        APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     for (size_t i = 0; i < bundleNames.size(); i++) {
         if (!data.WriteString(bundleNames[i])) {
-            APP_LOGE("fail to BatchGetBundleInfoV9 due to write bundle name %{public}u fail", i);
+            APP_LOGE("fail to BatchGetBundleInfo due to write bundle name %{public}u fail", i);
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
     if (!data.WriteInt32(flags)) {
-        APP_LOGE("fail to BatchGetBundleInfoV9 due to write flag fail");
+        APP_LOGE("fail to BatchGetBundleInfo due to write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to BatchGetBundleInfoV9 due to write userId fail");
+        APP_LOGE("fail to BatchGetBundleInfo due to write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!GetVectorFromParcelIntelligentWithErrCode<BundleInfo>(
-        BundleMgrInterfaceCode::BATCH_GET_BUNDLE_INFO_WITH_INT_FLAGS_V9, data, bundleInfos)) {
-        APP_LOGE("fail to BatchGetBundleInfoV9 from server");
-        return false;
-    }
-    return ERR_OK;
+    return GetVectorFromParcelIntelligentWithErrCode<BundleInfo>(
+        BundleMgrInterfaceCode::BATCH_GET_BUNDLE_INFO, data, bundleInfos));
 }
 
 ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
