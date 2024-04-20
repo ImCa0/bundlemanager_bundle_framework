@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,15 +31,15 @@ const std::string JSON_KEY_ACTIONS = "actions";
 const std::string JSON_KEY_ENTITIES = "entities";
 const std::string JSON_KEY_URIS = "uris";
 const std::string JSON_KEY_SKILLS = "skills";
-const std::string JSON_KEY_SCHEME = "shcmeme";
+const std::string JSON_KEY_SCHEME = "scheme";
 const std::string JSON_KEY_HOST = "host";
 const std::string JSON_KEY_PORT = "port";
 const std::string JSON_KEY_PATH = "path";
-const std::string JSON_KEY_PATHSTARTWITH = "pathstartwith";
-const std::string JSON_KEY_PATHREGEX = "pathregex";
+const std::string JSON_KEY_PATHSTARTWITH = "pathStartWith";
+const std::string JSON_KEY_PATHREGEX = "pathRegex";
 const std::string JSON_KEY_UTD = "utd";
-const std::string JSON_KEY_MAXFILESUPPORTED = "maxfilesupported";
-const std::string JSON_KEY_LINKFEATURE =  "linkfeature";
+const std::string JSON_KEY_MAXFILESUPPORTED = "maxFileSupported";
+const std::string JSON_KEY_LINKFEATURE =  "linkFeature";
 const std::string JSON_KEY_DOMAINVERIFY = "domainVerify";
 namespace {
 const std::string PARAM_SEPARATOR = "?";

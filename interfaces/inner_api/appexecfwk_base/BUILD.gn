@@ -68,6 +68,7 @@ ohos_shared_library("appexecfwk_base") {
     "src/free_install/target_ability_info.cpp",
     "src/hap_module_info.cpp",
     "src/install_param.cpp",
+    "src/mime_type_mgr.cpp",
     "src/module_info.cpp",
     "src/overlay/overlay_bundle_info.cpp",
     "src/overlay/overlay_module_info.cpp",
@@ -83,7 +84,6 @@ ohos_shared_library("appexecfwk_base") {
     "src/shared/shared_module_info.cpp",
     "src/shortcut_info.cpp",
     "src/skill.cpp",
-    "src/mime_type_mgr.cpp"
   ]
 
   public_configs = [ ":appexecfwk_base_sdk_config" ]

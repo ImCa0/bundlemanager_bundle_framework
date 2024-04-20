@@ -58,7 +58,6 @@ const std::string MODULE_SRC_PATH = "srcPath";
 const std::string MODULE_HASH_VALUE = "hashValue";
 const std::string PARAM_SEPARATOR = "?";
 const std::string INSTALL_MARK = "installMark";
-const char WILDCARD = '*';
 const std::string MODULE_PROCESS = "process";
 const std::string MODULE_SRC_ENTRANCE = "srcEntrance";
 const std::string MODULE_DEVICE_TYPES = "deviceTypes";

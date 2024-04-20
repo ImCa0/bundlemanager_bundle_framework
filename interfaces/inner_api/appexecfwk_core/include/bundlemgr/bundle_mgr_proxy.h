@@ -134,7 +134,7 @@ public:
      * @param userId Indicates the user ID.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
-    virtual ErrCode BatchGetBundleInfoV9(const std::vector<Want> &wants, int32_t flags,
+    virtual ErrCode BatchGetBundleInfo(const std::vector<Want> &wants, int32_t flags,
         std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
     /**
      * @brief Obtains the BundleInfos based on a given bundle name list through the proxy object.
@@ -144,7 +144,7 @@ public:
      * @param userId Indicates the user ID.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
-    virtual ErrCode BatchGetBundleInfoV9(const std::vector<std::string> &bundleNames, int32_t flags,
+    virtual ErrCode BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
         std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
     /**
      * @brief Obtains the BundleInfo based on calling uid.

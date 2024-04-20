@@ -107,6 +107,7 @@ const std::string JSON_KEY_SUPPORT_MIME_TYPES = "supportMimeTypes";
 const std::string JSON_KEY_ISOLATION_PROCESS = "isolationProcess";
 const std::string JSON_KEY_CONTINUE_TYPE = "continueType";
 const std::string JSON_KEY_APP_INDEX = "appIndex";
+const std::string JSON_KEY_SKILLS = "skills";
 const size_t ABILITY_CAPACITY = 10240; // 10K
 }  // namespace
 
