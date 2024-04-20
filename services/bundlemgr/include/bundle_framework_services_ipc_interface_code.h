@@ -64,6 +64,7 @@ enum class InstalldInterfaceCode : uint32_t {
     CLEAN_BUNDLE_DATA_DIR_BY_NAME,
     CREATE_BUNDLE_DATA_DIR_WITH_VECTOR,
     GET_ALL_BUNDLE_STATS,
+    STOP_AOT,
 };
 
 } // namespace AppExecFwk

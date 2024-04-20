@@ -51,6 +51,8 @@ public:
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
 
     virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) override;
+
+    virtual ErrCode StopAOT() override;
     /**
      * @brief Rename the module directory from temporaily path to the real path.
      * @param oldPath Indicates the old path name.

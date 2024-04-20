@@ -109,6 +109,7 @@ void InstalldHost::Init()
         &InstalldHost::HandRemoveSignProfile);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CREATE_BUNDLE_DATA_DIR_WITH_VECTOR),
         &InstalldHost::HandleCreateBundleDataDirWithVector);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::STOP_AOT), &InstalldHost::HandleStopAOT);
 }
 
 int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -192,6 +193,13 @@ bool InstalldHost::HandleExecuteAOT(MessageParcel &data, MessageParcel &reply)
     }
 
     ErrCode result = ExecuteAOT(*aotArgs);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleStopAOT(MessageParcel &data, MessageParcel &reply)
+{
+    ErrCode result = StopAOT();
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
