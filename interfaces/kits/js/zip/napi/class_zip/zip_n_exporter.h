@@ -30,19 +30,19 @@ public:
     std::vector<napi_property_descriptor> InflateExport();
     std::string GetClassName() override;
 
-    static napi_value Constructor(napi_env env, napi_callback_info cbinfo);
-    static napi_value SetZStream(napi_env env, napi_callback_info cbinfo);
-    static napi_value GetZStream(napi_env env, napi_callback_info cbinfo);
-    static napi_value GetZStreamSync(napi_env env, napi_callback_info cbinfo);
+    static napi_value Constructor(napi_env env, napi_callback_info info);
+    static napi_value SetZStream(napi_env env, napi_callback_info info);
+    static napi_value GetZStream(napi_env env, napi_callback_info info);
+    static napi_value GetZStreamSync(napi_env env, napi_callback_info info);
 
-    static napi_value ZlibVersion(napi_env env, napi_callback_info cbinfo);
-    static napi_value ZError(napi_env env, napi_callback_info cbinfo);
-    static napi_value ZlibCompileFlags(napi_env env, napi_callback_info cbinfo);
+    static napi_value ZlibVersion(napi_env env, napi_callback_info info);
+    static napi_value ZError(napi_env env, napi_callback_info info);
+    static napi_value ZlibCompileFlags(napi_env env, napi_callback_info info);
 
-    static napi_value DeflateInit(napi_env env, napi_callback_info cbinfo);
-    static napi_value DeflateInit2(napi_env env, napi_callback_info cbinfo);
-    static napi_value Deflate(napi_env env, napi_callback_info cbinfo);
-    static napi_value DeflateEnd(napi_env env, napi_callback_info cbinfo);
+    static napi_value DeflateInit(napi_env env, napi_callback_info info);
+    static napi_value DeflateInit2(napi_env env, napi_callback_info info);
+    static napi_value Deflate(napi_env env, napi_callback_info info);
+    static napi_value DeflateEnd(napi_env env, napi_callback_info info);
     static napi_value DeflateBound(napi_env env, napi_callback_info info);
     static napi_value DeflateReset(napi_env env, napi_callback_info info);
     static napi_value DeflateResetKeep(napi_env env, napi_callback_info info);
@@ -51,43 +51,43 @@ public:
     static napi_value DeflateTune(napi_env env, napi_callback_info info);
     static napi_value DeflateSetDictionary(napi_env env, napi_callback_info info);
     static napi_value DeflateGetDictionary(napi_env env, napi_callback_info info);
-    static napi_value DeflateSetHeader(napi_env env, napi_callback_info cbinfo);
+    static napi_value DeflateSetHeader(napi_env env, napi_callback_info info);
 
-    static napi_value DeflatePending(napi_env env, napi_callback_info cbinfo);
-    static napi_value DeflateCopy(napi_env env, napi_callback_info cbinfo);
+    static napi_value DeflatePending(napi_env env, napi_callback_info info);
+    static napi_value DeflateCopy(napi_env env, napi_callback_info info);
 
-    static napi_value Compress(napi_env env, napi_callback_info cbinfo);
-    static napi_value Compress2(napi_env env, napi_callback_info cbinfo);
+    static napi_value Compress(napi_env env, napi_callback_info info);
+    static napi_value Compress2(napi_env env, napi_callback_info info);
     static napi_value CompressBound(napi_env env, napi_callback_info info);
-    static napi_value UnCompress(napi_env env, napi_callback_info cbinfo);
-    static napi_value UnCompress2(napi_env env, napi_callback_info cbinfo);
+    static napi_value UnCompress(napi_env env, napi_callback_info info);
+    static napi_value UnCompress2(napi_env env, napi_callback_info info);
 
-    static napi_value InflateInit(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateInit2(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateSync(napi_env env, napi_callback_info cbinfo);
-    static napi_value Inflate(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateEnd(napi_env env, napi_callback_info cbinfo);
+    static napi_value InflateInit(napi_env env, napi_callback_info info);
+    static napi_value InflateInit2(napi_env env, napi_callback_info info);
+    static napi_value InflateSync(napi_env env, napi_callback_info info);
+    static napi_value Inflate(napi_env env, napi_callback_info info);
+    static napi_value InflateEnd(napi_env env, napi_callback_info info);
 
-    static napi_value InflateSetDictionary(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateGetDictionary(napi_env env, napi_callback_info cbinfo);
+    static napi_value InflateSetDictionary(napi_env env, napi_callback_info info);
+    static napi_value InflateGetDictionary(napi_env env, napi_callback_info info);
 
-    static napi_value InflateResetKeep(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateReset2(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateReset(napi_env env, napi_callback_info cbinfo);
+    static napi_value InflateResetKeep(napi_env env, napi_callback_info info);
+    static napi_value InflateReset2(napi_env env, napi_callback_info info);
+    static napi_value InflateReset(napi_env env, napi_callback_info info);
 
-    static napi_value InflateBackInit(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateBack(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateBackEnd(napi_env env, napi_callback_info cbinfo);
+    static napi_value InflateBackInit(napi_env env, napi_callback_info info);
+    static napi_value InflateBack(napi_env env, napi_callback_info info);
+    static napi_value InflateBackEnd(napi_env env, napi_callback_info info);
 
-    static napi_value InflateCodesUsed(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflatePrime(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateMark(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateValidate(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateUndermine(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateSyncPoint(napi_env env, napi_callback_info cbinfo);
+    static napi_value InflateCodesUsed(napi_env env, napi_callback_info info);
+    static napi_value InflatePrime(napi_env env, napi_callback_info info);
+    static napi_value InflateMark(napi_env env, napi_callback_info info);
+    static napi_value InflateValidate(napi_env env, napi_callback_info info);
+    static napi_value InflateUndermine(napi_env env, napi_callback_info info);
+    static napi_value InflateSyncPoint(napi_env env, napi_callback_info info);
 
-    static napi_value InflateCopy(napi_env env, napi_callback_info cbinfo);
-    static napi_value InflateGetHeader(napi_env env, napi_callback_info cbinfo);
+    static napi_value InflateCopy(napi_env env, napi_callback_info info);
+    static napi_value InflateGetHeader(napi_env env, napi_callback_info info);
 
     ZipNExporter(napi_env env, napi_value exports);
     ~ZipNExporter() override;
