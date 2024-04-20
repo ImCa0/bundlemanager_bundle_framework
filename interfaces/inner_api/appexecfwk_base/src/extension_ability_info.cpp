@@ -27,6 +27,21 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+const std::string JSON_KEY_TYPE = "type";
+const std::string JSON_KEY_PERMISSIONS = "permissions";
+const std::string JSON_KEY_ACTIONS = "actions";
+const std::string JSON_KEY_ENTITIES = "entities";
+const std::string JSON_KEY_URIS = "uris";
+const std::string JSON_KEY_SKILLS = "skills";
+const std::string JSON_KEY_SCHEME = "shcmeme";
+const std::string JSON_KEY_HOST = "host";
+const std::string JSON_KEY_PORT = "port";
+const std::string JSON_KEY_PATH = "path";
+const std::string JSON_KEY_PATHSTARTWITH = "pathstartwith";
+const std::string JSON_KEY_PATHREGEX = "pathregex";
+const std::string JSON_KEY_UTD = "utd";
+const std::string JSON_KEY_MAXFILESUPPORTED = "maxfilesupported";
+const std::string JSON_KEY_LINKFEATURE =  "linkfeature";
 namespace {
 const std::string NAME = "name";
 const std::string SRC_ENTRANCE = "srcEntrance";
@@ -52,6 +67,7 @@ const std::string COMPILE_MODE = "compileMode";
 const std::string UID = "uid";
 const size_t ABILITY_CAPACITY = 10240; // 10K
 const std::string EXTENSION_PROCESS_MODE = "extensionProcessMode";
+const std::string SKILLS = "skills";
 
 const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP = {
     { "form", ExtensionAbilityType::FORM },
@@ -155,6 +171,110 @@ bool ReadMetadataFromParcel(Parcel &parcel, std::vector<Metadata> &metadata)
 }
 }; // namespace
 
+SkillForExtension::SkillForExtension(const std::vector<std::string> &actionsValue,
+    const std::vector<std::string> &entitiesValue, const std::vector<SkillUri> &urisValue,
+    const std::vector<std::string> &permissionsValue): actions(actionsValue), entities(entitiesValue),
+    permissions(permissionsValue)
+{
+    for (size_t i = 0; i < urisValue.size(); i++) {
+        SkillUriForExtension uri;
+        uri.scheme = urisValue[i].scheme;
+        uri.host = urisValue[i].host;
+        uri.port = urisValue[i].port;
+        uri.path = urisValue[i].path;
+        uri.pathStartWith = urisValue[i].pathStartWith;
+        uri.pathRegex = urisValue[i].pathRegex;
+        uri.type = urisValue[i].type;
+        uri.utd = urisValue[i].utd;
+        uri.maxFileSupported = urisValue[i].maxFileSupported;
+        this->uris.emplace_back(uri);
+    }
+}
+
+bool SkillForExtension::ReadFromParcel(Parcel &parcel)
+{
+    int32_t actionsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, actionsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, actionsSize, &actions);
+    for (auto i = 0; i < actionsSize; i++) {
+        actions.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
+
+    int32_t entitiesSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, entitiesSize);
+    CONTAINER_SECURITY_VERIFY(parcel, entitiesSize, &entities);
+    for (auto i = 0; i < entitiesSize; i++) {
+        entities.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
+
+    int32_t urisSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, urisSize);
+    CONTAINER_SECURITY_VERIFY(parcel, urisSize, &uris);
+    for (auto i = 0; i < urisSize; i++) {
+        SkillUriForExtension uri;
+        uri.scheme = Str16ToStr8(parcel.ReadString16());
+        uri.host = Str16ToStr8(parcel.ReadString16());
+        uri.port = Str16ToStr8(parcel.ReadString16());
+        uri.path = Str16ToStr8(parcel.ReadString16());
+        uri.pathStartWith = Str16ToStr8(parcel.ReadString16());
+        uri.pathRegex = Str16ToStr8(parcel.ReadString16());
+        uri.type = Str16ToStr8(parcel.ReadString16());
+        uri.utd = Str16ToStr8(parcel.ReadString16());
+        uri.maxFileSupported = parcel.ReadInt32();
+        uris.emplace_back(uri);
+    }
+
+    int32_t permissionsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissionsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, permissionsSize, &permissions);
+    for (auto i = 0; i < permissionsSize; i++) {
+        permissions.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
+    return true;
+}
+
+SkillForExtension *SkillForExtension::Unmarshalling(Parcel &parcel)
+{
+    SkillForExtension *skill = new (std::nothrow) SkillForExtension();
+    if (skill && !skill->ReadFromParcel(parcel)) {
+        APP_LOGW("read from parcel failed");
+        delete skill;
+        skill = nullptr;
+    }
+    return skill;
+}
+
+bool SkillForExtension::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, actions.size());
+    for (auto &action : actions) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(action));
+    }
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, entities.size());
+    for (auto &entitiy : entities) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(entitiy));
+    }
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uris.size());
+    for (auto &uri : uris) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.scheme));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.host));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.port));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.path));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathStartWith));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathRegex));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.type));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.utd));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uri.maxFileSupported);
+    }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, permissions.size());
+    for (auto &permission : permissions) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(permission));
+    }
+    return true;
+}
+
 bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
 {
     bundleName = Str16ToStr8(parcel.ReadString16());
@@ -203,6 +323,18 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
         return false;
     }
     extensionProcessMode = static_cast<ExtensionProcessMode>(parcel.ReadInt32());
+    int32_t skillsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skillsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, skillsSize, &skills);
+    for (auto i = 0; i < skillsSize; i++) {
+        std::unique_ptr<SkillForExtension> extensionSkillPtr(parcel.ReadParcelable<SkillForExtension>());
+        if (!extensionSkillPtr) {
+            APP_LOGE("ReadParcelable<SkillForExtension> failed");
+            return false;
+        }
+        skills.emplace_back(*extensionSkillPtr);
+    }
+
     return true;
 }
 
@@ -215,6 +347,22 @@ ExtensionAbilityInfo *ExtensionAbilityInfo::Unmarshalling(Parcel &parcel)
         info = nullptr;
     }
     return info;
+}
+
+bool ExtensionAbilityInfo::MarshallingSkillUri(Parcel &parcel, SkillUriForAbilityAndExtension uri) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.scheme));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.host));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.port));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.path));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathStartWith));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathRegex));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.type));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.utd));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uri.maxFileSupported);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.linkFeature));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, uri.isMatch);
+    return true;
 }
 
 bool ExtensionAbilityInfo::Marshalling(Parcel &parcel) const
@@ -254,20 +402,39 @@ bool ExtensionAbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skillUri.size());
     for (auto &uri : skillUri) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.scheme));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.host));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.port));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.path));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathStartWith));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathRegex));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.type));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.utd));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uri.maxFileSupported);
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.linkFeature));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, uri.isMatch);
+        MarshallingSkillUri(parcel, uri);
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(extensionProcessMode));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skills.size());
+    for (auto &skill : skills) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &skill);
+    }
     return true;
+}
+
+void to_json(nlohmann::json &jsonObject, const SkillUriForExtension &uri)
+{
+    jsonObject = nlohmann::json {
+        {JSON_KEY_SCHEME, uri.scheme},
+        {JSON_KEY_HOST, uri.host},
+        {JSON_KEY_PORT, uri.port},
+        {JSON_KEY_PATH, uri.path},
+        {JSON_KEY_PATHSTARTWITH,  uri.pathStartWith},
+        {JSON_KEY_PATHREGEX, uri.pathRegex},
+        {JSON_KEY_TYPE, uri.type},
+        {JSON_KEY_UTD, uri.utd},
+        {JSON_KEY_MAXFILESUPPORTED, uri.maxFileSupported},
+    };
+}
+
+void to_json(nlohmann::json &jsonObject, const SkillForExtension &skill)
+{
+    jsonObject = nlohmann::json {
+        {JSON_KEY_ACTIONS, skill.actions},
+        {JSON_KEY_ENTITIES, skill.entities},
+        {JSON_KEY_URIS, skill.uris},
+        {JSON_KEY_PERMISSIONS, skill.permissions},
+    };
 }
 
 void to_json(nlohmann::json &jsonObject, const ExtensionAbilityInfo &extensionInfo)
@@ -299,8 +466,71 @@ void to_json(nlohmann::json &jsonObject, const ExtensionAbilityInfo &extensionIn
         {PROCESS, extensionInfo.process},
         {COMPILE_MODE, extensionInfo.compileMode},
         {UID, extensionInfo.uid},
-        {EXTENSION_PROCESS_MODE, extensionInfo.extensionProcessMode}
+        {EXTENSION_PROCESS_MODE, extensionInfo.extensionProcessMode},
+        {JSON_KEY_SKILLS, extensionInfo.skills},
     };
+}
+
+void from_json(const nlohmann::json &jsonObject, SkillUriForExtension &uri)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_SCHEME,
+        uri.scheme, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_HOST,
+        uri.host, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PORT,
+        uri.port, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PATH,
+        uri.path, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PATHSTARTWITH,
+        uri.pathStartWith, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_PATHREGEX,
+        uri.pathRegex, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_TYPE,
+        uri.type, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, JSON_KEY_UTD,
+        uri.utd, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, JSON_KEY_MAXFILESUPPORTED,
+        uri.maxFileSupported, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, SkillForExtension &skill)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_ACTIONS,
+        skill.actions,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_ENTITIES,
+        skill.entities,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<SkillUriForExtension>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_URIS,
+        skill.uris,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_PERMISSIONS,
+        skill.permissions,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
 }
 
 void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extensionInfo)
@@ -516,6 +746,14 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extension
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<SkillForExtension>>(jsonObject,
+        jsonObjectEnd,
+        SKILLS,
+        extensionInfo.skills,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
         APP_LOGE("ExtensionAbilityInfo from_json error, error code : %{public}d", parseResult);
     }

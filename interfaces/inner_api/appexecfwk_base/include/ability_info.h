@@ -32,6 +32,7 @@ enum AbilityInfoFlag {
     GET_ABILITY_INFO_SYSTEMAPP_ONLY = 0x00000080,
     GET_ABILITY_INFO_WITH_DISABLE = 0x00000100,
     GET_ABILITY_INFO_WITH_SKILL_URI = 0x00000200,
+    GET_ABILITY_INFO_WITH_SKILL = 0x00000400
 };
 
 enum class GetAbilityInfoFlag {
@@ -43,6 +44,7 @@ enum class GetAbilityInfoFlag {
     GET_ABILITY_INFO_ONLY_SYSTEM_APP = 0x00000010,
     GET_ABILITY_INFO_WITH_SKILL_URI = 0x00000020,
     GET_ABILITY_INFO_WITH_APP_LINKING = 0x00000040,
+    GET_ABILITY_INFO_WITH_SKILL = 0x00000080
 };
 
 enum class AbilityType {
@@ -169,6 +171,35 @@ struct CompatibleAbilityInfo : public Parcelable {
     void ConvertToAbilityInfo(AbilityInfo& abilityInfo) const;
 };
 
+struct SkillUriForAbility {
+    std::string scheme;
+    std::string host;
+    std::string port;
+    std::string path;
+    std::string pathStartWith;
+    std::string pathRegex;
+    std::string type;
+    std::string utd;
+    int32_t maxFileSupported = 0;
+    std::string linkFeature;
+};
+
+struct SkillForAbility : public Parcelable {
+    std::vector<std::string> actions;
+    std::vector<std::string> entities;
+    std::vector<SkillUriForAbility> uris;
+    std::vector<std::string> permissions;
+    bool domainVerify = false;
+    SkillForAbility() = default;
+    SkillForAbility(const std::vector<std::string> &actionsValue, const std::vector<std::string> &entitiesValue,
+        const std::vector<SkillUri> &urisValue, const std::vector<std::string> &permissionsValue,
+        const bool &domainVerify);
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static SkillForAbility *Unmarshalling(Parcel &parcel);
+    void Dump(std::string prefix, int fd);
+};
+
 // configuration information about an ability
 struct AbilityInfo : public Parcelable {
     std::string name;  // ability name, only the main class name
@@ -215,6 +246,7 @@ struct AbilityInfo : public Parcelable {
 
     // for Check flags, add to abilityInfo and extensionAbilityInfo
     std::vector<SkillUriForAbilityAndExtension> skillUri;
+    std::vector<SkillForAbility> skills;
 
     // set when install
     std::string package;  // the "module.package" in config.json
