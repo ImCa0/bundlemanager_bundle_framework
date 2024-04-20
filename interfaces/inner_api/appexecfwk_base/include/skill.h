@@ -38,7 +38,7 @@ struct SkillUri {
     std::string linkFeature;
 };
 
-struct Skill : public Parcelable{
+struct Skill : public Parcelable {
 public:
     std::vector<std::string> actions;
     std::vector<std::string> entities;
