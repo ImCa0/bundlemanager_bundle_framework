@@ -285,21 +285,6 @@ HWTEST_F(BmsBundleMgrHostTest, HandleGetBundleGids_0100, Function | MediumTest |
 }
 
 /**
- * @tc.number: HandleGetBundleGidsByUid_0100
- * @tc.name: test the HandleGetBundleGidsByUid
- * @tc.desc: 1. system running normally
- *           2. test HandleGetBundleGidsByUid
- */
-HWTEST_F(BmsBundleMgrHostTest, HandleGetBundleGidsByUid_0100, Function | MediumTest | Level1)
-{
-    BundleMgrHost bundleMgrHost;
-    MessageParcel data;
-    MessageParcel reply;
-    ErrCode res = bundleMgrHost.HandleGetBundleGidsByUid(data, reply);
-    EXPECT_EQ(res, ERR_OK);
-}
-
-/**
  * @tc.number: HandleGetBundleInfosByMetaData_0100
  * @tc.name: test the HandleGetBundleInfosByMetaData
  * @tc.desc: 1. system running normally

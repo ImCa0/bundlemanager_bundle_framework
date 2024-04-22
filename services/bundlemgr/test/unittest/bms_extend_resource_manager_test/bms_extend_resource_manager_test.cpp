@@ -223,6 +223,10 @@ HWTEST_F(BmsExtendResourceManagerTest, ExtResourceTest_0300, Function | SmallTes
     std::vector<std::string> filePaths;
     auto ret = impl.ProcessAddExtResource(TEST_BUNDLE, filePaths);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    // filePaths.push_back(FILE_PATH);
+    // std::vector<ExtendResourceInfo> extendResourceInfos;
+    // impl.InnerSaveExtendResourceInfo(TEST_BUNDLE, filePaths, extendResourceInfos);
 }
 
 /**

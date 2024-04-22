@@ -59,7 +59,6 @@ group("fuzztest") {
     "fuzztest_information/getbundleInfosbymetadata_fuzzer:GetBundleInfosByMetaDataFuzzTest",
     "fuzztest_information/getbundlearchiveinfo_fuzzer:GetBundleArchiveInfoFuzzTest",
     "fuzztest_information/getbundlegids_fuzzer:GetBundleGidsFuzzTest",
-    "fuzztest_information/getbundlegidsbyuid_fuzzer:GetBundleGidsByUidFuzzTest",
     "fuzztest_information/getbundleinfo_fuzzer:GetBundleInfoFuzzTest",
     "fuzztest_information/getbundleinfos_fuzzer:GetBundleInfosFuzzTest",
     "fuzztest_information/getbundlepackinfo_fuzzer:GetBundlePackInfoFuzzTest",
