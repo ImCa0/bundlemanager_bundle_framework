@@ -338,4 +338,39 @@ HWTEST_F(BmsBundleVerifyManagerTest, VerifyManagerTest_1100, Function | SmallTes
     auto ret1 = impl.GetRealPath(BUNDLE_NAME, USERID, DATA_STORAGE);
     EXPECT_TRUE(ret1.empty());
 }
+
+/**
+ * @tc.number: InnerVerify
+ * @tc.name: test InnerVerify
+ * @tc.desc: 1.InnerVerify test
+ */
+HWTEST_F(BmsBundleVerifyManagerTest, VerifyManagerTest_1300, Function | SmallTest | Level1)
+{
+    VerifyManagerHostImpl impl;
+    std::vector<std::string> abcPaths;
+    std::vector<std::string> abcNames;
+    abcPaths.push_back(FILE_PATH);
+    abcNames.push_back(FILE_PATH);
+    auto ret1 = impl.Verify(abcPaths, abcNames, true);
+    EXPECT_EQ(ret1, ERR_BUNDLE_MANAGER_VERIFY_VERIFY_ABC_FAILED);
+}
+
+/**
+ * @tc.number: InnerVerify
+ * @tc.name: test InnerVerify
+ * @tc.desc: 1.InnerVerify test
+ */
+HWTEST_F(BmsBundleVerifyManagerTest, VerifyManagerTest_1400, Function | SmallTest | Level1)
+{
+    VerifyManagerHostImpl impl;
+    std::vector<std::string> abcPaths;
+    std::vector<std::string> abcNames;
+    abcPaths.push_back(FILE_PATH);
+    abcNames.push_back(FILE_PATH);
+
+    bundleMgrService_->dataMgr_ = std::make_shared<BundleDataMgr>();
+    ASSERT_NE(bundleMgrService_->dataMgr_, nullptr);
+    auto ret1 = impl.InnerVerify(abcPaths, abcNames, true);
+    EXPECT_EQ(ret1, ERR_BUNDLE_MANAGER_VERIFY_VERIFY_ABC_FAILED);
+}
 } // OHOS
