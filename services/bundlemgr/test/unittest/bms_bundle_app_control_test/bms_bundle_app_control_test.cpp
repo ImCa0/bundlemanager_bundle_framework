@@ -76,6 +76,8 @@ public:
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
     void StartInstalldService() const;
     void StartBundleService();
+    void ClearDataMgr();
+    void ResetDataMgr();
 
 private:
     static std::shared_ptr<InstalldService> installdService_;
@@ -114,6 +116,17 @@ void BmsBundleAppControlTest::SetUp()
 
 void BmsBundleAppControlTest::TearDown()
 {}
+
+void BmsBundleAppControlTest::ClearDataMgr()
+{
+    bundleMgrService_->dataMgr_ = nullptr;
+}
+
+void BmsBundleAppControlTest::ResetDataMgr()
+{
+    bundleMgrService_->dataMgr_ = std::make_shared<BundleDataMgr>();
+    ASSERT_NE(bundleMgrService_->dataMgr_, nullptr);
+}
 
 sptr<BundleMgrProxy> BmsBundleAppControlTest::GetBundleMgrProxy()
 {
@@ -1403,6 +1416,12 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4400, Function | Sma
     ErrCode res = impl->GetAbilityRunningControlRule(CALLER_BUNDLE_NAME, userId, disposedRules);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
     EXPECT_EQ(disposedRules.empty(), true);
+
+    ClearDataMgr();
+    res = impl->GetAbilityRunningControlRule(CALLER_BUNDLE_NAME, userId, disposedRules);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+    EXPECT_EQ(disposedRules.empty(), true);
+    ResetDataMgr();
 }
 
 /**
@@ -1419,5 +1438,37 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4500, Function | Sma
     ErrCode res = appControlManager->GetAbilityRunningControlRule(CALLER_BUNDLE_NAME, userId, disposedRules);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
     EXPECT_EQ(disposedRules.empty(), true);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_2800
+ * @tc.name: test SetDisposedRule by AppControlManager
+ * @tc.desc: 1.SetDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4600, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    auto appControlManager = impl->appControlManager_;
+    DisposedRule rule;
+    ErrCode res = appControlManager->GetDisposedRule(CALLER_BUNDLE_NAME, APPID, rule, USERID);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_4700
+ * @tc.name: test SetDisposedRule by AppControlManager
+ * @tc.desc: 1.SetDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4700, Function | SmallTest | Level1)
+{
+    std::shared_ptr<IAppJumpInterceptorlManagerDb> appJumpInterceptorManagerDb
+        = std::make_shared<AppJumpInterceptorManagerRdb>();
+    auto res = appJumpInterceptorManagerDb->SubscribeCommonEvent();
+    EXPECT_TRUE(res);
+
+    AppJumpInterceptorEventSubscriber subscriber = AppJumpInterceptorEventSubscriber(appJumpInterceptorManagerDb);
+    AAFwk::Want want;
+    EventFwk::CommonEventData eventData {want};
+    subscriber.OnReceiveEvent(eventData);
 }
 } // OHOS
