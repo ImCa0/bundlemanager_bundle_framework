@@ -634,32 +634,6 @@ bool BundleDataMgr::QueryAbilityInfo(const Want &want, int32_t flags, int32_t us
     return true;
 }
 
-std::vector<int32_t> GetCloneAppIndexesOfBundle(const std::string &bundleName, const int32_t &requestUserId)
-{
-    std::vector<int32_t> cloneAppIndexes;
-    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-    auto infoItem = bundleInfos_.find(bundleName);
-    if (infoItem == bundleInfos_.end()) {
-        return cloneAppIndexes;
-    }
-    InnerBundleInfo& newInfo = infoItem->second;
-    InnerBundleUserInfo innerBundleUserInfo;
-    if (!newInfo.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo)) {
-        APP_LOGW(BMS_TAG_QUERY_ABILITY, "can not find bundleUserInfo in userId: %{public}d", requestUserId);
-        return cloneAppIndexes;
-    }
-    std::map<std::string, InnerBundleCloneInfo> cloneInfos = innerBundleUserInfo.cloneInfos;
-    if (cloneInfos.empty()) {
-        APP_LOGW(BMS_TAG_QUERY_ABILITY, "no cloneInfos in innerBundleUserInfo, bundleName = %{public}s, userId = %{public}d",
-            bundleName.c_str(), requestUserId);
-        return cloneAppIndexes;
-    }
-    for (auto iter = cloneInfo.begin(); iter != cloneInfos.end(); iter++) {
-        cloneAppIndexes.emplace_back(iter->second.appIndex);
-    }
-    return cloneAppIndexes;
-}
-
 bool BundleDataMgr::QueryAbilityInfos(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
@@ -683,18 +657,6 @@ bool BundleDataMgr::QueryAbilityInfos(
             return false;
         }
         abilityInfos.emplace_back(abilityInfo);
-        // get cloneApp's abilityInfos
-        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesOfBundle(bundleName, requestUserId);
-        if (cloneAppIndexes.empty()) {
-            return true;
-        }
-        for (int32_t appIndex: cloneAppIndexes) {
-            AbilityInfo cloneAbilityInfo;
-            auto ret = QueryCloneAbilityInfo(element, flags, appIndex, cloneAbilityInfo, userId);
-            if (ret == ERR_OK) {
-                abilityInfos.emplace_back(cloneAbilityInfo);
-            }
-        }
         return true;
     }
     // implicit query
