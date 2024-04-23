@@ -29,6 +29,7 @@
 #include "bundle_mgr_service.h"
 #include "json_constants.h"
 #include "json_serializer.h"
+#include "parameters.h"
 #include "parcel.h"
 
 using namespace testing::ext;
@@ -659,7 +660,8 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_1500, Function | SmallTest | Level0)
 HWTEST_F(BmsAOTMgrTest, AOTHandler_1600, Function | SmallTest | Level0)
 {
     system::SetParameter(UPDATE_TYPE, "");
-    bool ret = AOTHandler::GetInstance().GetOTACompileList();
+    std::vector<std::string> bundleNames;
+    bool ret = AOTHandler::GetInstance().GetOTACompileList(bundleNames);
     EXPECT_EQ(ret, false);
 }
 
