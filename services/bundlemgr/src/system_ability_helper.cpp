@@ -20,6 +20,7 @@
 #endif
 
 #include "app_log_wrapper.h"
+#include "hisysevent.h"
 #include "if_system_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
@@ -91,6 +92,10 @@ int SystemAbilityHelper::UpgradeApp(const std::string &bundleName, int32_t uid)
     std::string identity = IPCSkeleton::ResetCallingIdentity();
     auto ret = abilityMgrProxy->UpgradeApp(bundleName, uid, KILL_REASON);
     IPCSkeleton::SetCallingIdentity(identity);
+    int result = HiSysEventWrite(HiviewDFX::HiSysEvent::Domain::FRAMEWORK, "PROCESS_KILL",
+        HiviewDFX::HiSysEvent::EventType::FAULT, "PID", uid, "PROCESS_NAME", bundleName, "MSG", KILL_REASON);
+    APP_LOGI("hisysevent write result=%{public}d, send event [FRAMEWORK,PROCESS_KILL], uid=%{public}d,"
+        " bundleName=%{public}s, msg=%{public}s", result, uid, bundleName.c_str(), KILL_REASON.c_str());
     return ret;
 #else
     return 0;
