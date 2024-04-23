@@ -66,8 +66,11 @@ ErrCode BundleUtil::CheckFilePath(const std::string &bundlePath, std::string &re
     if (!CheckFileType(bundlePath, Constants::INSTALL_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, Constants::HSP_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, Constants::QUICK_FIX_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, Constants::CODE_SIGNATURE_FILE_SUFFIX)) {
-        APP_LOGE("file is not hap, hsp, hqf or sig");
+        !CheckFileType(bundlePath, Constants::CODE_SIGNATURE_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, Constants::PGO_SUFFIX) &&
+        !CheckFileType(bundlePath, Constants::AN_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, Constants::AI_FILE_SUFFIX)) {
+        APP_LOGE("file is not hap, hsp, hqf, sig, ap, an or ai");
         return ERR_APPEXECFWK_INSTALL_INVALID_HAP_NAME;
     }
     if (!PathToRealPath(bundlePath, realPath)) {

@@ -34,6 +34,8 @@ const std::string HSP_FILE_SUFFIX = ".hsp";
 const std::string QUICK_FIX_FILE_SUFFIX = ".hqf";
 const std::string CODE_SIGNATURE_SUFFIX = ".sig";
 const std::string ABC_FILE_SUFFIX = ".abc";
+const std::string AN_FILE_SUFFIX = ".an";
+const std::string AI_FILE_SUFFIX = ".ai";
 const std::string PGO_SUFFIX = ".ap";
 const std::string PATH_SEPARATOR = "/";
 constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
@@ -56,8 +58,10 @@ bool BundleFileUtil::CheckFilePath(const std::string &bundlePath, std::string &r
         !CheckFileType(bundlePath, QUICK_FIX_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, CODE_SIGNATURE_SUFFIX) &&
         !CheckFileType(bundlePath, ABC_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, AN_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, AI_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, PGO_SUFFIX)) {
-        APP_LOGE("file is not hap, hsp or hqf or sig or ap");
+        APP_LOGE("file is not hap, hsp or hqf or sig or an or ai or ap");
         return false;
     }
     if (!PathToRealPath(bundlePath, realPath)) {
