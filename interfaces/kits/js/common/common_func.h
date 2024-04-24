@@ -182,6 +182,8 @@ static void ConvertRouterDataInfos(napi_env env, const std::map<std::string, std
 static void ConvertParameters(napi_env env,
     const std::map<std::string, std::string> &data, napi_value objInfos);
 
+static bool ParseArray(napi_env env, napi_value args, std::vector<napi_value> &valueVec);
+
 class BundleMgrCommonDeathRecipient : public IRemoteObject::DeathRecipient {
     void OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote) override;
 };

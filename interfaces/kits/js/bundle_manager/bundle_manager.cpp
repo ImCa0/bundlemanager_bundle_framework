@@ -62,6 +62,8 @@ constexpr const char* APP_DISTRIBUTION_TYPE_ENUM = "AppDistributionType";
 constexpr const char* ICON_ID = "iconId";
 constexpr const char* LABEL_ID = "labelId";
 constexpr const char* STATE = "state";
+constexpr const char* SOURCE_PATHS = "sourcePaths";
+constexpr const char* DESTINATION_PATH = "destinationPath";
 const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string QUERY_ABILITY_INFOS = "QueryAbilityInfos";
@@ -98,6 +100,7 @@ const std::string GET_ALL_PREINSTALLED_APP_INFOS = "GetAllPreinstalledApplicatio
 const std::string GET_ALL_BUNDLE_INFO_BY_DEVELOPER_ID = "GetAllBundleInfoByDeveloperId";
 const std::string GET_DEVELOPER_IDS = "GetDeveloperIds";
 const std::string SWITCH_UNINSTALL_STATE = "SwitchUninstallState";
+const std::string MIGRATE_DATA = "MigrateData";
 constexpr int32_t ENUM_ONE = 1;
 constexpr int32_t ENUM_TWO = 2;
 constexpr int32_t ENUM_THREE = 3;
@@ -4627,6 +4630,56 @@ napi_value SwitchUninstallState(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_undefined(env, &nRet));
     APP_LOGD("call SwitchUninstallState done.");
     return nRet;
+}
+
+napi_value MigrateData(napi_env env, napi_callback_info info)
+{
+    APP_LOGI("NAPI MigrateData call");
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
+        APP_LOGE("Param count invalid");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    std::vector<napi_value> valueVec;
+    if (!CommonFunc::ParseArray(env, args[ARGS_POS_ZERO], valueVec)) {
+        APP_LOGE("Parse destinationPath failed");
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, SOURCE_PATHS, TYPE_ARRAY_STRING);
+        return nullptr;
+    }
+    std::vector<std::string> sourcePaths;
+    for (auto &value : valueVec) {
+        std::string path;
+        if (!CommonFunc::ParseString(env, value, path)) {
+            APP_LOGE("Parse destinationPath failed");
+            BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, DESTINATION_PATH, TYPE_ARRAY_STRING);
+            return nullptr;
+        }
+        sourcePaths.push_back(path);
+    }
+    std::string destinationPath;
+    if (!CommonFunc::ParseString(env, args[ARGS_POS_ONE], destinationPath)) {
+        APP_LOGE("Parse destinationPath failed");
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, DESTINATION_PATH, TYPE_STRING);
+        return nullptr;
+    }
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("can not get iBundleMgr");
+        BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return nullptr;
+    }
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->MigrateData(sourcePaths, destinationPath));
+    if (ret != NO_ERROR) {
+        APP_LOGE("MigrateData failed");
+        napi_value businessError = BusinessError::CreateCommonError(
+            env, ret, MIGRATE_DATA, Constants::PERMISSION_MIGRATE_DATA);
+        napi_throw(env, businessError);
+        return nullptr;
+    }
+    APP_LOGD("call MigrateData done.");
+    return nullptr;
 }
 }
 }

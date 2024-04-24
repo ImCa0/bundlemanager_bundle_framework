@@ -133,6 +133,11 @@ constexpr const char* ERR_MSG_BUNDLE_CAN_NOT_BE_UNINSTALLED =
     "The specified application can not be uninstalled.";
 constexpr const char* ERR_MSG_START_SHORTCUT =
     "Failed to start shortcut due to specified ability is not supported to be started.";
+constexpr const char* ERR_MSG_MIGRATE_DATA_SOURCE_PATH_INVALID = "The source paths are invalid.";
+constexpr const char* ERR_MSG_MIGRATE_DATA_DESTINATION_PATH_INVALID = "The destination path is invalid.";
+constexpr const char* ERR_MSG_ERROR_MIGRATE_DATA_USER_AUTHENTICATION_FAILED = "User authentication failed.";
+constexpr const char* ERR_MSG_ERROR_MIGRATE_DATA_OTHER_REASON_FAILED =
+    "No permission to access file or no remaining space";
 
 static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_PERMISSION_DENIED_ERROR, ERR_MSG_PERMISSION_DENIED_ERROR },
@@ -204,6 +209,10 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_INVALID_DEVELOPERID, ERR_MSG_INVALID_DEVELOPER_ID },
     { ERROR_BUNDLE_CAN_NOT_BE_UNINSTALLED, ERR_MSG_BUNDLE_CAN_NOT_BE_UNINSTALLED },
     { ERROR_START_SHORTCUT_ERROR, ERR_MSG_START_SHORTCUT },
+    { ERROR_MIGRATE_DATA_SOURCE_PATH_INVALID, ERR_MSG_MIGRATE_DATA_SOURCE_PATH_INVALID },
+    { ERROR_MIGRATE_DATA_DESTINATION_PATH_INVALID, ERR_MSG_MIGRATE_DATA_DESTINATION_PATH_INVALID },
+    { ERROR_MIGRATE_DATA_USER_AUTHENTICATION_FAILED, ERR_MSG_ERROR_MIGRATE_DATA_USER_AUTHENTICATION_FAILED },
+    { ERROR_MIGRATE_DATA_OTHER_REASON_FAILED, ERR_MSG_ERROR_MIGRATE_DATA_OTHER_REASON_FAILED },
 };
 } // namespace
 

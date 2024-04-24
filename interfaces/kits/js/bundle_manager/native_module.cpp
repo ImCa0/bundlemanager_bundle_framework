@@ -158,6 +158,7 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getAllBundleInfoByDeveloperId", GetAllBundleInfoByDeveloperId),
         DECLARE_NAPI_FUNCTION("getDeveloperIds", GetDeveloperIds),
         DECLARE_NAPI_FUNCTION("switchUninstallState", SwitchUninstallState),
+        DECLARE_NAPI_FUNCTION("migrateData", MigrateData),
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));

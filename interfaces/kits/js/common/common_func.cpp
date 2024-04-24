@@ -154,6 +154,10 @@ static std::unordered_map<int32_t, int32_t> ERR_MAP = {
     { ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST, ERROR_INVALID_USER_ID },
     { ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED, ERROR_INVALID_APPINDEX },
+    { ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID, ERROR_MIGRATE_DATA_SOURCE_PATH_INVALID },
+    { ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID, ERROR_MIGRATE_DATA_DESTINATION_PATH_INVALID },
+    { ERR_BUNDLE_MANAGER_MIGRATE_DATA_USER_AUTHENTICATION_FAILED, ERROR_MIGRATE_DATA_USER_AUTHENTICATION_FAILED },
+    { ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED, ERROR_MIGRATE_DATA_OTHER_REASON_FAILED },
 };
 }
 using Want = OHOS::AAFwk::Want;
@@ -225,6 +229,25 @@ bool CommonFunc::ParsePropertyArray(napi_env env, napi_value args, const std::st
     napi_value valueAry = 0;
     for (uint32_t j = 0; j < arrayLength; j++) {
         NAPI_CALL_BASE(env, napi_get_element(env, property, j, &valueAry), false);
+        valueVec.emplace_back(valueAry);
+    }
+    return true;
+}
+
+bool CommonFunc::ParseArray(napi_env env, napi_value args, std::vector<napi_value> &valueVec)
+{
+    bool isArray = false;
+    NAPI_CALL_BASE(env, napi_is_array(env, args, &isArray), false);
+    if (!isArray) {
+        return false;
+    }
+    uint32_t arrayLength = 0;
+    NAPI_CALL_BASE(env, napi_get_array_length(env, args, &arrayLength), false);
+    APP_LOGD("parse array, length=%{public}ud", arrayLength);
+
+    napi_value valueAry = 0;
+    for (uint32_t index = 0; index < arrayLength; ++index) {
+        NAPI_CALL_BASE(env, napi_get_element(env, args, index, &valueAry), false);
         valueVec.emplace_back(valueAry);
     }
     return true;
