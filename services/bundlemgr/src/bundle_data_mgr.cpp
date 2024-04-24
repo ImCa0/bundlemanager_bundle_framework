@@ -659,6 +659,18 @@ bool BundleDataMgr::QueryAbilityInfos(
             return false;
         }
         abilityInfos.emplace_back(abilityInfo);
+        // get cloneApp's abilityInfos
+        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesOfBundle(bundleName, requestUserId);
+        if (cloneAppIndexes.empty()) {
+            return true;
+        }
+        for (int32_t appIndex: cloneAppIndexes) {
+            AbilityInfo cloneAbilityInfo;
+            auto ret = QueryCloneAbilityInfo(element, flags, userId, appIndex, cloneAbilityInfo);
+            if (ret == ERR_OK) {
+                abilityInfos.emplace_back(cloneAbilityInfo);
+            }
+        }
         return true;
     }
     // implicit query
@@ -699,6 +711,18 @@ ErrCode BundleDataMgr::QueryAbilityInfosV9(
             return ret;
         }
         abilityInfos.emplace_back(abilityInfo);
+        // get cloneApp's abilityInfos
+        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesOfBundle(bundleName, requestUserId);
+        if (cloneAppIndexes.empty()) {
+            return ERR_OK;
+        }
+        for (int32_t appIndex: cloneAppIndexes) {
+            AbilityInfo cloneAbilityInfo;
+            auto ret = QueryCloneAbilityInfo(element, flags, userId, appIndex, cloneAbilityInfo);
+            if (ret == ERR_OK) {
+                abilityInfos.emplace_back(cloneAbilityInfo);
+            }
+        }
         return ERR_OK;
     }
     // implicit query
@@ -1542,6 +1566,33 @@ void BundleDataMgr::GetBundleNameAndIndexByName(
         return;
     }
     bundleName = keyName.substr(pos + 1);
+}
+
+std::vector<int32_t> BundleDataMgr::GetCloneAppIndexesOfBundle(
+    const std::string &bundleName, int32_t requestUserId) const
+{
+    std::vector<int32_t> cloneAppIndexes;
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        return cloneAppIndexes;
+    }
+    InnerBundleInfo newInfo = infoItem->second;
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!newInfo.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo)) {
+        LOG_W(BMS_TAG_QUERY_ABILITY, "can not find bundleUserInfo in userId: %{public}d", requestUserId);
+        return cloneAppIndexes;
+    }
+    std::map<std::string, InnerBundleCloneInfo> cloneInfos = innerBundleUserInfo.cloneInfos;
+    if (cloneInfos.empty()) {
+        LOG_W(BMS_TAG_QUERY_ABILITY, "no cloneInfos, bundleName = %{public}s, userId = %{public}d",
+            bundleName.c_str(), requestUserId);
+        return cloneAppIndexes;
+    }
+    for (auto iter = cloneInfos.begin(); iter != cloneInfos.end(); iter++) {
+        cloneAppIndexes.emplace_back(iter->second.appIndex);
+    }
+    return cloneAppIndexes;
 }
 
 void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const

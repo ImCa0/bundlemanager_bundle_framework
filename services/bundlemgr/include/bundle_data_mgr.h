@@ -1057,6 +1057,7 @@ private:
     void GetCloneBundleInfosV9(const InnerBundleInfo& info, int32_t userId, int32_t flags,
         BundleInfo &bundleInfo, std::vector<BundleInfo> &bundleInfos) const;
     void GetBundleNameAndIndexByName(const std::string &keyName, std::string &bundleName, int32_t &appIndex) const;
+    std::vector<int32_t> GetCloneAppIndexesOfBundle(const std::string &bundleName, int32_t requestUserId) const;
 
 private:
     mutable std::shared_mutex bundleInfoMutex_;
