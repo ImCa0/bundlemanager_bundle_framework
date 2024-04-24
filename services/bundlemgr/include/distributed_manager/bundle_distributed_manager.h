@@ -44,6 +44,7 @@ private:
     void SendCallback(int32_t resultCode, const QueryRpcIdParams &queryRpcIdParams);
     int32_t ComparePcIdString(const Want &want, const RpcIdResult &rpcIdResult);
     void OutTimeMonitor(const std::string transactId);
+    void QueryServiceCenterName(const TargetAbilityInfo &targetInfo);
     int GetTransactId() const
     {
         transactId_++;

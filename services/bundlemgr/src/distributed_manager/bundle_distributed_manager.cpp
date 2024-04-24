@@ -171,18 +171,7 @@ bool BundleDistributedManager::QueryRpcIdByAbilityToServiceCenter(const TargetAb
         APP_LOGE("fail to connect ServiceCenter");
         return false;
     }
-    std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
-    std::shared_ptr<BundleDataMgr> bundleDataMgr_ = bms->GetDataMgr();
-    if (bundleDataMgr_ == nullptr) {
-        APP_LOGE("GetDataMgr failed, bundleDataMgr_ is nullptr");
-        SendCallbackRequest(ErrorCode::WAITING_TIMEOUT, targetAbilityInfo.targetInfo.transactId);
-        return true;
-    }
-    std::string bundleName;
-    std::string abilityName;
-    if (!(bundleDataMgr_->QueryAppGalleryAbilityName(bundleName, abilityName))) {
-        APP_LOGE("Fail to query ServiceCenter ability and bundle name");
-        SendCallbackRequest(ErrorCode::CONNECT_FAILED, targetAbilityInfo.targetInfo.transactId);
+    if QueryServiceCenterName(targetAbilityInfo) {
         return true;
     }
     Want serviceCenterWant;
@@ -234,6 +223,25 @@ void BundleDistributedManager::OutTimeMonitor(const std::string transactId)
         this->SendCallbackRequest(ErrorCode::WAITING_TIMEOUT, transactId);
     };
     serialQueue_->ScheduleDelayTask(transactId, OUT_TIME, registerEventListenerFunc);
+}
+
+bool BundleDistributedManager::QueryServiceCenterName(const TargetAbilityInfo &targetAbilityInfo)
+{
+    std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();
+    std::shared_ptr<BundleDataMgr> bundleDataMgr_ = bms->GetDataMgr();
+    if (bundleDataMgr_ == nullptr) {
+        APP_LOGE("GetDataMgr failed, bundleDataMgr_ is nullptr");
+        SendCallbackRequest(ErrorCode::WAITING_TIMEOUT, targetAbilityInfo.targetInfo.transactId);
+        return true;
+    }
+    std::string bundleName;
+    std::string abilityName;
+    if (!(bundleDataMgr_->QueryAppGalleryAbilityName(bundleName, abilityName))) {
+        APP_LOGE("Fail to query ServiceCenter ability and bundle name");
+        SendCallbackRequest(ErrorCode::CONNECT_FAILED, targetAbilityInfo.targetInfo.transactId);
+        return true;
+    }
+    return false;
 }
 
 void BundleDistributedManager::OnQueryRpcIdFinished(const std::string &queryRpcIdResult)
