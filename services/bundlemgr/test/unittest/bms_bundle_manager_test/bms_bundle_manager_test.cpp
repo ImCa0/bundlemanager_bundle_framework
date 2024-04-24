@@ -5795,4 +5795,52 @@ HWTEST_F(BmsBundleManagerTest, GetRecoverableApplicationInfo_0100, Function | Me
     ret = preInstallDataStorage->DeletePreInstallStorageBundleInfo(preInstallBundleInfo);
     EXPECT_TRUE(ret);
 }
+
+/**
+ * @tc.number: Marshalling_0100
+ * @tc.name: test Marshalling
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, Marshalling_0100, Function | SmallTest | Level1)
+{
+    SharedModuleInfo sharedModuleInfo;
+    sharedModuleInfo.name = MODULE_NAME;
+    Parcel parcel;
+    bool ret = sharedModuleInfo.Marshalling(parcel);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: Marshalling_0200
+ * @tc.name: test Marshalling
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, Marshalling_0200, Function | SmallTest | Level1)
+{
+    SharedModuleInfo sharedModuleInfo;
+    sharedModuleInfo.name = MODULE_NAME;
+    Parcel parcel;
+    sharedModuleInfo.Marshalling(parcel);
+    auto ret = sharedModuleInfo.Unmarshalling(parcel);
+    EXPECT_NE(ret, nullptr);
+    EXPECT_EQ(sharedModuleInfo.name, MODULE_NAME);
+}
+
+/**
+ * @tc.number: Marshalling_0300
+ * @tc.name: test Marshalling
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, Marshalling_0300, Function | SmallTest | Level1)
+{
+    InstallParam installParam;
+    std::map<std::string, std::string> hashParams;
+    hashParams.insert(pair<string, string>(TYPE_001, TYPE_002));
+    installParam.hashParams = hashParams;
+    installParam.sharedBundleDirPaths = std::vector<std::string>{INVALID_PATH};
+    Parcel parcel;
+    bool ret = installParam.Marshalling(parcel);
+    EXPECT_EQ(ret, true);
+}
+
 } // OHOS
