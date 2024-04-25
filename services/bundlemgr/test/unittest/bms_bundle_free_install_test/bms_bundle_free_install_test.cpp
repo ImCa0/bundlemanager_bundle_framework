@@ -1927,7 +1927,8 @@ HWTEST_F(BmsBundleFreeInstallTest, ProcessPreloadRequestToServiceCenter_0002, Fu
 
     auto bundleDataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = bundleDataMgr_;
-    connectAbilityMgr->ProcessPreloadRequestToServiceCenter(ServiceCenterFunction::CONNECT_PRELOAD_INSTALL, targetAbilityInfo);
+    connectAbilityMgr->ProcessPreloadRequestToServiceCenter(
+        ServiceCenterFunction::CONNECT_PRELOAD_INSTALL, targetAbilityInfo);
     ASSERT_NE(bundleDataMgr_, nullptr);
 
     connectAbilityMgr->PreloadRequest(ServiceCenterFunction::CONNECT_PRELOAD_INSTALL, targetAbilityInfo);
