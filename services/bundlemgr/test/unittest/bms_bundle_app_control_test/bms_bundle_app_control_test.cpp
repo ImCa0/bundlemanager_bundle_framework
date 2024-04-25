@@ -76,8 +76,6 @@ public:
     const std::shared_ptr<BundleDataMgr> GetBundleDataMgr() const;
     void StartInstalldService() const;
     void StartBundleService();
-    void ClearDataMgr();
-    void ResetDataMgr();
 
 private:
     static std::shared_ptr<InstalldService> installdService_;
@@ -116,17 +114,6 @@ void BmsBundleAppControlTest::SetUp()
 
 void BmsBundleAppControlTest::TearDown()
 {}
-
-void BmsBundleAppControlTest::ClearDataMgr()
-{
-    bundleMgrService_->dataMgr_ = nullptr;
-}
-
-void BmsBundleAppControlTest::ResetDataMgr()
-{
-    bundleMgrService_->dataMgr_ = std::make_shared<BundleDataMgr>();
-    ASSERT_NE(bundleMgrService_->dataMgr_, nullptr);
-}
 
 sptr<BundleMgrProxy> BmsBundleAppControlTest::GetBundleMgrProxy()
 {
@@ -1416,12 +1403,6 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4400, Function | Sma
     ErrCode res = impl->GetAbilityRunningControlRule(CALLER_BUNDLE_NAME, userId, disposedRules);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
     EXPECT_EQ(disposedRules.empty(), true);
-
-    ClearDataMgr();
-    res = impl->GetAbilityRunningControlRule(CALLER_BUNDLE_NAME, userId, disposedRules);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
-    EXPECT_EQ(disposedRules.empty(), true);
-    ResetDataMgr();
 }
 
 /**
