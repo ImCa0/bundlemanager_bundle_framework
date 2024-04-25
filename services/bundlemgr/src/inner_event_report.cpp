@@ -445,7 +445,7 @@ void InnerEventReport::InnerEventWrite(
     Types... keyValues)
 {
     HiSysEventWrite(
-        OHOS::HiviewDFX::HiSysEvent::Domain::BUNDLE_MANAGER,
+        OHOS::HiviewDFX::HiSysEvent::Domain::BUNDLEMANAGER_UE,
         eventName,
         static_cast<OHOS::HiviewDFX::HiSysEvent::EventType>(type),
         keyValues...);
