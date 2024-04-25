@@ -737,7 +737,7 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0022, Function | Sma
     ClearDataMgr();
     res = connectAbilityMgr->SendRequestToServiceCenter(flag, targetAbilityInfo, want, USERID, freeInstallParams);
     EXPECT_FALSE(res);
-    ResetDataMgr();
+    ScopeGuard stateGuard([&] { ResetDataMgr(); });
 }
 
 /**
@@ -1933,8 +1933,5 @@ HWTEST_F(BmsBundleFreeInstallTest, ProcessPreloadRequestToServiceCenter_0002, Fu
 
     connectAbilityMgr->PreloadRequest(ServiceCenterFunction::CONNECT_PRELOAD_INSTALL, targetAbilityInfo);
     connectAbilityMgr->LoadDownloadService();
-    std::vector<std::string> callingBundleNames;
-    callingBundleNames.push_back(BUNDLE_NAME_DEMO);
-    callingBundleNames.push_back(BUNDLE_NAME);
 }
 } // OHOS
