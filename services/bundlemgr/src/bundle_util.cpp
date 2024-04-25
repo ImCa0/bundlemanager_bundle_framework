@@ -829,5 +829,28 @@ std::string BundleUtil::ExtractGroupIdByDevelopId(const std::string &developerId
     // If '.' If it is not the first place, there is a groupId, and the groupId is returned
     return developerId.substr(0, dot_position);
 }
+
+std::string BundleUtil::GetCloneBundleIdKey(const std::string &bundleName, const int32_t appIndex)
+{
+    return std::to_string(appIndex) + Constants::CLONE_DIR_PATH_PREFIX + Constants::FILE_UNDERLINE + bundleName;
+}
+
+void BundleUtil::GetBundleNameAndIndexByName(
+    const std::string &keyName, std::string &bundleName, int32_t &appIndex)
+{
+    bundleName = keyName;
+    appIndex = 0;
+    std::string delimiter = Constants::CLONE_DIR_PATH_PREFIX + Constants::FILE_UNDERLINE;
+    auto pos = keyName.find(delimiter);
+    if (pos == std::string::npos) {
+        return;
+    }
+    std::string index = keyName.substr(0, pos);
+    if (!OHOS::StrToInt(index, appIndex)) {
+        appIndex = 0;
+        return;
+    }
+    bundleName = keyName.substr(pos + delimiter.length());
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

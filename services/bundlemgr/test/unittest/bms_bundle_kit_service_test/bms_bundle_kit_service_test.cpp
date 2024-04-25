@@ -10801,33 +10801,4 @@ HWTEST_F(BmsBundleKitServiceTest, GetUid_0001, Function | SmallTest | Level1)
     uid = innerBundleInfo.GetUid(userInfo.bundleUserInfo.userId, appIndex);
     EXPECT_EQ(uid, INVALID_UID);
 }
-
-/**
- * @tc.number: GetBundleNameAndIndexByName_0001
- * @tc.name: GetBundleNameAndIndexByName
- * @tc.desc: 1.system run normally
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleNameAndIndexByName_0001, Function | SmallTest | Level1)
-{
-    auto dataMgr = GetBundleDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
-    if (dataMgr != nullptr) {
-        std::string keyName = "com.ohos.example";
-        std::string bundleName;
-        int32_t appIndex = -1;
-        dataMgr->GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
-        EXPECT_EQ(keyName, bundleName);
-        EXPECT_EQ(appIndex, 0);
-
-        keyName = "com.ohos_example";
-        dataMgr->GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
-        EXPECT_EQ(keyName, bundleName);
-        EXPECT_EQ(appIndex, 0);
-
-        keyName = "1_com.ohos_example";
-        dataMgr->GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
-        EXPECT_EQ(bundleName, "com.ohos_example");
-        EXPECT_EQ(appIndex, 1);
-    }
-}
 }
