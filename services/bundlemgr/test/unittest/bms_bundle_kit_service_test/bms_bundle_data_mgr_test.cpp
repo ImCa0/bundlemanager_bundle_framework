@@ -4195,7 +4195,7 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryAbilityInfos_0002, Function | Medium
 HWTEST_F(BmsBundleDataMgrTest, GetUidByBundleName_0001, Function | MediumTest | Level1)
 {
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
-    EXPECT_NE(bmsExtensionClient, nullptr);
+    ASSERT_NE(bmsExtensionClient, nullptr);
     int32_t userId = USERID;
     int32_t uid = TEST_UID;
     ErrCode ret = bmsExtensionClient->GetUidByBundleName(BUNDLE_NAME_TEST, userId, uid);
