@@ -1521,23 +1521,6 @@ void BundleDataMgr::GetCloneBundleInfosV9(const InnerBundleInfo& info, int32_t u
     }
 }
 
-void BundleDataMgr::GetBundleNameAndIndexByName(
-    const std::string &keyName, std::string &bundleName, int32_t &appIndex) const
-{
-    bundleName = keyName;
-    appIndex = 0;
-    auto pos = keyName.find(Constants::FILE_UNDERLINE);
-    if (pos == std::string::npos) {
-        return;
-    }
-    std::string index = keyName.substr(0, pos);
-    if (!OHOS::StrToInt(index, appIndex)) {
-        appIndex = 0;
-        return;
-    }
-    bundleName = keyName.substr(pos + 1);
-}
-
 void BundleDataMgr::AddAppDetailAbilityInfo(InnerBundleInfo &info) const
 {
     AbilityInfo appDetailAbility;
@@ -2547,6 +2530,7 @@ bool BundleDataMgr::GetBundleNameForUid(const int32_t uid, std::string &bundleNa
 ErrCode BundleDataMgr::GetBundleNameAndIndexForUid(const int32_t uid, std::string &bundleName,
     int32_t &appIndex) const
 {
+    APP_LOGE("chenwei, BundleDataMgr, go into GetBundleNameAndIndexForUid, uid=%{public}d", uid);
     InnerBundleInfo innerBundleInfo;
     if (GetInnerBundleInfoAndIndexByUid(uid, innerBundleInfo, appIndex) != ERR_OK) {
         if (sandboxAppHelper_ == nullptr) {
@@ -2558,7 +2542,8 @@ ErrCode BundleDataMgr::GetBundleNameAndIndexForUid(const int32_t uid, std::strin
     }
 
     bundleName = innerBundleInfo.GetBundleName();
-    APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s", uid, bundleName.c_str());
+    APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s, appIndex %{public}d",
+        uid, bundleName.c_str(), appIndex);
     return ERR_OK;
 }
 
@@ -2575,6 +2560,10 @@ ErrCode BundleDataMgr::GetInnerBundleInfoAndIndexByUid(const int32_t uid, InnerB
     std::string keyName;
     {
         std::lock_guard<std::mutex> bundleIdLock(bundleIdMapMutex_);
+        APP_LOGE("chenwei, BundleDataMgr, go into GetInnerBundleInfoAndIndexByUid, uid = %{public}d", uid);
+        for (const auto &innerBundleId : bundleIdMap_) {
+            APP_LOGE("bundleIdMap_: bundleId = %{public}d, bundleName = %{public}s", innerBundleId.first, innerBundleId.second.c_str());
+        }
         auto bundleIdIter = bundleIdMap_.find(bundleId);
         if (bundleIdIter == bundleIdMap_.end()) {
             APP_LOGW("uid %{public}d is not existed.", uid);
@@ -2583,7 +2572,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoAndIndexByUid(const int32_t uid, InnerB
         keyName = bundleIdIter->second;
     }
     std::string bundleName = keyName;
-    GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
+    BundleUtil::GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
 
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto bundleInfoIter = bundleInfos_.find(bundleName);

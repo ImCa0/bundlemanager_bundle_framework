@@ -184,6 +184,8 @@ public:
     static std::string GetHexHash(const std::string &s);
     static void RecursiveHash(std::string& s);
     static std::string ExtractGroupIdByDevelopId(const std::string &developerId);
+    static std::string GetCloneBundleIdKey(const std::string &bundleName, const int32_t appIndex);
+    static void GetBundleNameAndIndexByName(const std::string &keyName, std::string &bundleName, int32_t &appIndex);
 private:
     static std::mutex g_mutex;
 };
