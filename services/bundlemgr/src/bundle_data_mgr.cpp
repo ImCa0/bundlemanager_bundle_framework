@@ -716,6 +716,61 @@ ErrCode BundleDataMgr::QueryAbilityInfosV9(
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::BatchQueryAbilityInfosV9(
+    const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
+{
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    for (int i = 0; i < wants.size(); i++) {
+        std::vector<AbilityInfo> tmpAbilityInfos;
+        ElementName element = wants[i].GetElement();
+        std::string bundleName = element.GetBundleName();
+        std::string abilityName = element.GetAbilityName();
+        APP_LOGD("QueryAbilityInfosV9 bundle name:%{public}s, ability name:%{public}s",
+            bundleName.c_str(), abilityName.c_str());
+        // explicit query
+        if (!bundleName.empty() && !abilityName.empty()) {
+            AbilityInfo abilityInfo;
+            ErrCode ret = ExplicitQueryAbilityInfoV9(wants[i], flags, requestUserId, abilityInfo);
+            if (ret != ERR_OK) {
+                APP_LOGE("explicit queryAbilityInfoV9 error:%{public}d, bundleName:%{public}s, abilityName:%{public}s",
+                    ret, bundleName.c_str(), abilityName.c_str());
+                return ret;
+            }
+            tmpAbilityInfos.emplace_back(abilityInfo);
+        } else {
+            // implicit query
+            ErrCode ret = ImplicitQueryAbilityInfosV9(wants[i], flags, requestUserId, tmpAbilityInfos);
+            if (ret != ERR_OK) {
+                APP_LOGD("implicit queryAbilityInfosV9 error. action:%{public}s, uri:%{private}s, type:%{public}s",
+                    wants[i].GetAction().c_str(), wants[i].GetUriString().c_str(), wants[i].GetType().c_str());
+                return ret;
+            }
+        }
+        for (int j = 0; j < tmpAbilityInfos.size(); j++) {
+            auto it = std::find_if(abilityInfos.begin(), abilityInfos.end(),
+                [&](const AbilityInfo& info) {
+                    return tmpAbilityInfos[j].bundleName == info.bundleName && 
+                        tmpAbilityInfos[j].moduleName == info.moduleName &&
+                        tmpAbilityInfos[j].name == info.name;
+                });
+            if (it == abilityInfos.end()) {
+                abilityInfos.push_back(tmpAbilityInfos[j]);
+            }
+        }
+    }
+
+    if (abilityInfos.empty()) {
+        APP_LOGW("no matching abilityInfo.");
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    }
+
+    return ERR_OK;
+}
+
 bool BundleDataMgr::ExplicitQueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, int32_t appIndex) const
 {
@@ -2100,6 +2155,28 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     ProcessBundleRouterMap(bundleInfo, flags);
     LOG_D(BMS_TAG_QUERY_BUNDLE, "get bundleInfo(%{public}s) successfully in user(%{public}d)",
         bundleName.c_str(), userId);
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::BatchGetBundleInfoV9(const std::vector<std::string> &bundleNames, int32_t flags,
+    std::vector<BundleInfo> &bundleInfos, int32_t userId) const
+{
+    for (size_t i = 0; i < bundleNames.size(); i++) {
+        auto it = std::find_if(bundleInfos.begin(), bundleInfos.end(),
+            [&](const BundleInfo& info) {
+                return bundleNames[i] == info.name;
+            });
+        if (it == bundleInfos.end()) {
+            BundleInfo bundleInfo;
+            ErrCode ret = GetBundleInfoV9(bundleNames[i], flags, bundleInfo, userId);
+            if (ret != ERR_OK) {
+                APP_LOGE("BatchGetBundleInfoV9 failed, error code: %{public}d", ret);
+                return ret;
+            }
+            bundleInfos.push_back(bundleInfo);
+        }
+    }
+    APP_LOGD("BatchGetBundleInfoV9 successfully in user(%{public}d)", userId);
     return ERR_OK;
 }
 
