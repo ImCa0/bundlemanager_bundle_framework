@@ -2304,9 +2304,9 @@ std::string BundleMgrHostImpl::GetAppType(const std::string &bundleName)
     return appType;
 }
 
-int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const int userId)
+int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const int32_t userId, int32_t appIndex)
 {
-    APP_LOGD("bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    APP_LOGD("bundleName : %{public}s, userId : %{public}d, appIndex : %{public}d", bundleName.c_str(), userId, appIndex);
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED) &&
         !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
         APP_LOGE("verify token type failed");
@@ -2319,7 +2319,7 @@ int BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, const i
     }
     BundleInfo bundleInfo;
     int32_t uid = Constants::INVALID_UID;
-    ErrCode ret = dataMgr->GetBundleInfoV9(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
+    ErrCode ret = dataMgr->GetBundleInfoV9(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId, appIndex);
     if (ret == ERR_OK) {
         uid = bundleInfo.uid;
         APP_LOGD("get bundle uid success, uid is %{public}d", uid);

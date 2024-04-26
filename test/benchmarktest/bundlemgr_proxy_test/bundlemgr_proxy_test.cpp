@@ -40,6 +40,7 @@ const std::string COMMON_EVENT_EVENT = "usual.event.PACKAGE_ADDED";
 constexpr int32_t DEFAULT_USERID = 100;
 constexpr int32_t BENCHMARK_TIMES = 1000;
 
+
 class BundleStatusCallbackImpl : public BundleStatusCallbackHost {
 public:
     BundleStatusCallbackImpl() = default;
@@ -278,7 +279,6 @@ static void BenchmarkTestGetBundleInfosByFlags(benchmark::State &state)
  * @tc.type: FUNC
  * @tc.require: Issue Number
  */
-
 static void BenchmarkTestGetUidByBundleName(benchmark::State &state)
 {
     sptr<IBundleMgr> bundleMgrProxy = BundleMgrProxyTest::GetBundleMgrProxy();

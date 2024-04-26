@@ -704,7 +704,7 @@ public:
 
     virtual std::string GetAppType(const std::string &bundleName) override;
 
-    virtual int GetUidByBundleName(const std::string &bundleName, const int userId) override;
+    virtual int GetUidByBundleName(const std::string &bundleName, const int32_t userId, int32_t appIndex = 0) override;
 
     virtual int GetUidByDebugBundleName(const std::string &bundleName, const int userId) override;
 
