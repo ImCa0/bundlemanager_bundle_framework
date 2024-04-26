@@ -735,9 +735,9 @@ HWTEST_F(BmsBundleFreeInstallTest, BmsBundleFreeInstallTest_0022, Function | Sma
     EXPECT_FALSE(res);
 
     ClearDataMgr();
+    ScopeGuard stateGuard([&] { ResetDataMgr(); });
     res = connectAbilityMgr->SendRequestToServiceCenter(flag, targetAbilityInfo, want, USERID, freeInstallParams);
     EXPECT_FALSE(res);
-    ScopeGuard stateGuard([&] { ResetDataMgr(); });
 }
 
 /**
