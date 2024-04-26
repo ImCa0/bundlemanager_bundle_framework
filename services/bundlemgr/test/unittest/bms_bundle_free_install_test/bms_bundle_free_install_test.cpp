@@ -1923,8 +1923,9 @@ HWTEST_F(BmsBundleFreeInstallTest, GetEcologicalCallerInfo_0002, Function | Smal
 HWTEST_F(BmsBundleFreeInstallTest, ProcessPreloadRequestToServiceCenter_0002, Function | SmallTest | Level0)
 {
     auto connectAbilityMgr = GetBundleConnectAbilityMgr();
-    TargetAbilityInfo targetAbilityInfo;
+    ASSERT_NE(connectAbilityMgr, nullptr);
 
+    TargetAbilityInfo targetAbilityInfo;
     auto bundleDataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_;
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = bundleDataMgr_;
     connectAbilityMgr->ProcessPreloadRequestToServiceCenter(
