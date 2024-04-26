@@ -56,6 +56,7 @@ ErrCode AppControlManagerHostImpl::AddAppInstallControlRule(const std::vector<st
         LOG_E(BMS_TAG_APP_CONTROL, "callingName is invalid");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
+    LOG_I(BMSTag::APP_CONTROL, "AddAppInstallControlRule, callingName: %{public}s", callingName.c_str());
     if (ruleType.empty()) {
         LOG_E(BMS_TAG_APP_CONTROL, "controlRuleType is invalid");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_RULE_TYPE_INVALID;
@@ -147,6 +148,7 @@ ErrCode AppControlManagerHostImpl::AddAppRunningControlRule(
         LOG_E(BMS_TAG_APP_CONTROL, "callingName is invalid");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
+    LOG_I(BMSTag::APP_CONTROL, "AddAppRunningControlRule, callingName: %{public}s", callingName.c_str());
     return appControlManager_->AddAppRunningControlRule(callingName, controlRules, userId);
 }
 
