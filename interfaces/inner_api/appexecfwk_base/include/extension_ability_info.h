@@ -93,7 +93,8 @@ enum class ExtensionAbilityType {
     SYS_COMMON_UI = 500,
     AUTO_FILL_PASSWORD = 501,
     VPN = 502,
-    AUTO_FILL_SMART = 503
+    AUTO_FILL_SMART = 503,
+    SYSDIALOG_FILEDOWNLOAD = 488
 };
 
 enum class CompileMode {
