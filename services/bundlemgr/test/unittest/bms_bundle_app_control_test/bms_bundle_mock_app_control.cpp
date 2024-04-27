@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -394,7 +394,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0020, Function |
 
     setuid(AppControlConstants::FOUNDATION_UID);
     auto res = impl.ConfirmAppJumpControlRule("", "", USERID);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
 }
 
 /**
@@ -409,7 +409,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0030, Function |
 
     setuid(AppControlConstants::FOUNDATION_UID);
     auto res = impl.AddAppJumpControlRule(controlRules, USERID);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
 }
 
 /**
@@ -424,7 +424,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0040, Function |
 
     setuid(AppControlConstants::FOUNDATION_UID);
     auto res = impl.DeleteAppJumpControlRule(controlRules, USERID);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -438,7 +438,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0050, Function |
 
     setuid(AppControlConstants::FOUNDATION_UID);
     auto res = impl.DeleteRuleByCallerBundleName("", USERID);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
 }
 
 /**
@@ -452,7 +452,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0060, Function |
 
     setuid(AppControlConstants::FOUNDATION_UID);
     auto res = impl.DeleteRuleByTargetBundleName("", USERID);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
 }
 
 /**

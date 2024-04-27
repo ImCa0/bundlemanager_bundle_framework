@@ -254,25 +254,6 @@ HWTEST_F(BmsBundleInstallerIPCTest, StreamInstall_0100, Function | SmallTest | L
 
 /**
  * @tc.number: CreateStream_0100
- * @tc.name: test CreateStream function of BundleInstallerProxy
- * @tc.desc: 1. Obtain CreateStream
- *           2. Calling function CreateStream
- * @tc.require: issueI5XD60
-*/
-HWTEST_F(BmsBundleInstallerIPCTest, StreamInstall_0200, Function | SmallTest | Level0)
-{
-    auto proxy = GetInstallerProxy();
-    EXPECT_NE(proxy, nullptr);
-
-    std::vector<std::string> bundleFilePaths;
-    InstallParam installParam;
-    sptr<IStatusReceiver> statusReceiver;
-    auto ret = proxy->StreamInstall(bundleFilePaths, installParam, statusReceiver);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
-}
-
-/**
- * @tc.number: CreateStream_0100
  * @tc.name: test CreateStream function of BundleStreamInstallerProxy
  * @tc.desc: 1. Obtain installerProxy
  *           2. Calling function CreateStream

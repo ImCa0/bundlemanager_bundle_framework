@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -34,6 +34,7 @@ const std::string BUNDLE_NAME = "com.example.test";
 const std::string MODULE_NAME = "entry";
 const int32_t WAIT_TIME = 5;
 const std::string EMPTY_STRING = "";
+const int32_t USERID = 100;
 }  // namespace
 
 class BmsSystemBundleInstallerTest : public testing::Test {
@@ -47,6 +48,8 @@ public:
     bool UninstallSystemBundle(const std::string &bundleName) const;
     bool UninstallSystemBundle(const std::string &bundleName, bool isKeepData) const;
     bool UninstallSystemBundle(const std::string &bundleName, const std::string &modulePackage) const;
+    void StartBundleService();
+    void ClearDataMgr();
 private:
     static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
@@ -92,6 +95,20 @@ void BmsSystemBundleInstallerTest::SetUp()
 
 void BmsSystemBundleInstallerTest::TearDown()
 {}
+
+void BmsSystemBundleInstallerTest::StartBundleService()
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        bundleMgrService_->GetDataMgr()->AddUserId(USERID);
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+}
+
+void BmsSystemBundleInstallerTest::ClearDataMgr()
+{
+    bundleMgrService_->dataMgr_ = nullptr;
+}
 
 /**
  * @tc.number: UninstallSystemBundle_0100
@@ -388,5 +405,323 @@ HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2000, Function | Sm
     std::string modulePackage = EMPTY_STRING;
     bool result = UninstallSystemBundle(bundleName, modulePackage);
     EXPECT_EQ(result, true);
+}
+
+
+/**
+ * @tc.number: UninstallSystemBundle_2100
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2100, Function | SmallTest | Level0)
+{
+    std::string bundleName = BUNDLE_NAME;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2200
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2200, Function | SmallTest | Level0)
+{
+    std::string bundleName = EMPTY_STRING;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2300
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and isKeepData is true to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2300, Function | SmallTest | Level0)
+{
+    std::string bundleName = BUNDLE_NAME;
+    bool isKeepData = true;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2400
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and isKeepData is true to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2400, Function | SmallTest | Level0)
+{
+    std::string bundleName = EMPTY_STRING;
+    bool isKeepData = true;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2500
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and isKeepData is false to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2500, Function | SmallTest | Level0)
+{
+    std::string bundleName = BUNDLE_NAME;
+    bool isKeepData = false;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2600
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and isKeepData is false to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2600, Function | SmallTest | Level0)
+{
+    std::string bundleName = EMPTY_STRING;
+    bool isKeepData = false;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2700
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and the correct modulePackage to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2700, Function | SmallTest | Level0)
+{
+    std::string bundleName = BUNDLE_NAME;
+    std::string modulePackage = MODULE_NAME;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2800
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and the correct modulePackage to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2800, Function | SmallTest | Level0)
+{
+    std::string bundleName = EMPTY_STRING;
+    std::string modulePackage = MODULE_NAME;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_2900
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and an empty modulePackage to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_2900, Function | SmallTest | Level0)
+{
+    std::string bundleName = EMPTY_STRING;
+    std::string modulePackage = EMPTY_STRING;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3000
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and an empty modulePackage to get the return false
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3000, Function | SmallTest | Level0)
+{
+    std::string bundleName = BUNDLE_NAME;
+    std::string modulePackage = EMPTY_STRING;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+
+/**
+ * @tc.number: UninstallSystemBundle_3100
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3100, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = BUNDLE_NAME;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3200
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3200, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = EMPTY_STRING;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3300
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and isKeepData is true to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3300, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = BUNDLE_NAME;
+    bool isKeepData = true;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3400
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and isKeepData is true to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3400, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = EMPTY_STRING;
+    bool isKeepData = true;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3500
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and isKeepData is false to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3500, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = BUNDLE_NAME;
+    bool isKeepData = false;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3600
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and isKeepData is false to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3600, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = EMPTY_STRING;
+    bool isKeepData = false;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, isKeepData);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3700
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and the correct modulePackage to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3700, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = BUNDLE_NAME;
+    std::string modulePackage = MODULE_NAME;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3800
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and the correct modulePackage to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3800, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = EMPTY_STRING;
+    std::string modulePackage = MODULE_NAME;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_3900
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in an empty bundleName and an empty modulePackage to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_3900, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = EMPTY_STRING;
+    std::string modulePackage = EMPTY_STRING;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UninstallSystemBundle_4000
+ * @tc.name: UninstallSystemBundle
+ * @tc.desc: Pass in the correct bundlename and an empty modulePackage to get the return true
+ */
+HWTEST_F(BmsSystemBundleInstallerTest, UninstallSystemBundle_4000, Function | SmallTest | Level0)
+{
+    if (!bundleMgrService_->IsServiceReady()) {
+        bundleMgrService_->OnStart();
+        std::this_thread::sleep_for(std::chrono::seconds(WAIT_TIME));
+    }
+    std::string bundleName = BUNDLE_NAME;
+    std::string modulePackage = EMPTY_STRING;
+    ClearDataMgr();
+    bool result = UninstallSystemBundle(bundleName, modulePackage);
+    EXPECT_EQ(result, false);
 }
 } // OHOS

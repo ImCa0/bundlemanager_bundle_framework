@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -101,8 +101,8 @@ HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0300, TestSiz
 {
     GTEST_LOG_(INFO) << "RemoveBundleAndDataDirTest_0300 start";
     int32_t userId = 0;
-    bool result = bundleExceptionHandler_->RemoveBundleAndDataDir(EMPTY_STRING, BUNDLE_OR_MOUDLE_DIR, userId);
-    EXPECT_EQ(result, false);
+    bool result = bundleExceptionHandler_->RemoveBundleAndDataDir(BUNDLE_DIR_NAME, BUNDLE_OR_MOUDLE_DIR, userId);
+    EXPECT_EQ(result, true);
     GTEST_LOG_(INFO) << "RemoveBundleAndDataDirTest_0300 end";
 }
 
@@ -114,8 +114,8 @@ HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0300, TestSiz
 HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0400, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "RemoveBundleAndDataDirTest_0400 start";
-    int32_t userId = 100;
-    bool result = bundleExceptionHandler_->RemoveBundleAndDataDir(EMPTY_STRING, EMPTY_STRING, userId);
+    int32_t userId = 0;
+    bool result = bundleExceptionHandler_->RemoveBundleAndDataDir(EMPTY_STRING, BUNDLE_OR_MOUDLE_DIR, userId);
     EXPECT_EQ(result, false);
     GTEST_LOG_(INFO) << "RemoveBundleAndDataDirTest_0400 end";
 }
@@ -137,6 +137,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0100, TestSize.L
     bundleExceptionHandler_->HandleInvalidBundle(info, isBundleValid);
     auto data = info.GetInstallMark();
     EXPECT_EQ(isBundleValid, true);
+    EXPECT_EQ(data.bundleName, "com.ohos.launcher");
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0100 end";
 }
 
@@ -154,6 +155,11 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0200, TestSize.L
     info.SetBundleStatus(data);
     bundleExceptionHandler_->HandleInvalidBundle(info, isBundleValid);
     EXPECT_EQ(info.GetBundleStatus(), InnerBundleInfo::BundleStatus::ENABLED);
+    InnerBundleInfo info1;
+    const InnerBundleInfo::BundleStatus data1 = InnerBundleInfo::BundleStatus::DISABLED;
+    info1.SetBundleStatus(data1);
+    bundleExceptionHandler_->HandleInvalidBundle(info1, isBundleValid);
+    EXPECT_EQ(info1.GetBundleStatus(), InnerBundleInfo::BundleStatus::DISABLED);
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0200 end";
 }
 
@@ -187,7 +193,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0400, TestSize.L
     info.SetInstallMark(BUNDLE_NAME, Package_NAME, InstallExceptionStatus::INSTALL_START);
     bundleExceptionHandler_->HandleInvalidBundle(info, isBundleValid);
     auto data = info.GetInstallMark();
-    EXPECT_EQ(isBundleValid, true);
+    EXPECT_EQ(data.bundleName, "com.ohos.launcher");
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0400 end";
 }
 
@@ -247,6 +253,8 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0700, TestSize.L
     info.SetInstallMark(BUNDLE_NAME, Package_NAME, InstallExceptionStatus::UNINSTALL_BUNDLE_START);
     bundleExceptionHandler_->HandleInvalidBundle(info, isBundleValid);
     EXPECT_EQ(isBundleValid, true);
+    auto data = info.GetInstallMark();
+    EXPECT_EQ(data.bundleName, "com.ohos.launcher");
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0700 end";
 }
 

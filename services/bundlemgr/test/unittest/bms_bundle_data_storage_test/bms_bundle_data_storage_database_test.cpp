@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1864,13 +1864,17 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0400, Function | Smal
 {
     InnerBundleInfo info;
     BundleInfo bundleInfo;
+    bundleInfo.name = NAME;
+    info.SetBaseBundleInfo(bundleInfo);
+    EXPECT_EQ(info.baseBundleInfo_->name, NAME);
     ApplicationInfo applicationInfo;
     applicationInfo.bundleName = NAME;
-    info.SetBaseBundleInfo(bundleInfo);
     info.SetBaseApplicationInfo(applicationInfo);
+    EXPECT_EQ(info.baseApplicationInfo_->bundleName, NAME);
     nlohmann::json jsonObject;
-    info.FromJson(jsonObject);
+    auto ret = info.FromJson(jsonObject);
     EXPECT_EQ(applicationInfo.bundleName, NAME);
+    EXPECT_TRUE(ret);
 }
 
 /**
@@ -1967,7 +1971,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0900, Function | Smal
     hapModuleInfo.name = NAME;
     const int32_t flags = 0;
     info.GetModuleWithHashValue(flags, "", hapModuleInfo);
-    EXPECT_EQ(hapModuleInfo.name, NAME);
+    EXPECT_EQ(hapModuleInfo.hashValue.size(), 0);
 }
 
 /**

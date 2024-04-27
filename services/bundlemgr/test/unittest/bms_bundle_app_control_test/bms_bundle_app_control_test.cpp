@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -630,18 +630,8 @@ HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0100, Function | SmallTest | Le
     want.SetAction("action.system.home");
     auto res = appControlManagerDb_->SetDisposedStatus(CALLING_NAME, APPID, want, 100);
     EXPECT_EQ(res, ERR_OK);
-}
-
-/**
- * @tc.number: DisposedStatus_0200
- * @tc.name: test deleting disposed status
- * @tc.require: issueI5MZ8C
- * @tc.desc: 1.DeleteDisposedStatus test
- */
-HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0200, Function | SmallTest | Level1)
-{
-    auto res = appControlManagerDb_->DeleteDisposedStatus(CALLING_NAME, APPID, USERID);
-    EXPECT_EQ(res, ERR_OK);
+    auto delRes = appControlManagerDb_->DeleteDisposedStatus(CALLING_NAME, APPID, USERID);
+    EXPECT_EQ(delRes, ERR_OK);
 }
 
 /**
@@ -659,6 +649,8 @@ HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0300, Function | SmallTest | Le
     res = appControlManagerDb_->GetDisposedStatus(CALLING_NAME, APPID, want, USERID);
     EXPECT_EQ(res, ERR_OK);
     EXPECT_EQ(want.GetAction(), "action.system.home");
+    auto delRes = appControlManagerDb_->DeleteDisposedStatus(CALLING_NAME, APPID, USERID);
+    EXPECT_EQ(delRes, ERR_OK);
 }
 
 /**
