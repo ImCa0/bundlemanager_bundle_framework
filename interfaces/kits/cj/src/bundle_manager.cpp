@@ -69,8 +69,8 @@ int checkExtensionAbilityInfoExist(const std::string& abilityName, const AppExec
     return ERROR_ABILITY_NOT_EXIST;
 }
 
-std::tuple<bool, int> checkExtensionName(const AppExecFwk::ExtensionAbilityInfo& extensionInfo, const std::string& moduleName,
-const std::string& abilityName, AppExecFwk::ExtensionAbilityInfo& targetExtensionInfo)
+std::tuple<bool, int> checkExtensionName(const AppExecFwk::ExtensionAbilityInfo& extensionInfo,
+    const std::string& moduleName, const std::string& abilityName, AppExecFwk::ExtensionAbilityInfo& targetExtensionInfo)
 {
     bool flag = false;
     if (extensionInfo.moduleName == moduleName) {
@@ -160,7 +160,7 @@ int checkAbilityInfoExist(const std::string& abilityName, const AppExecFwk::Abil
 }
 
 std::tuple<bool, int> checkAbilityName(const AppExecFwk::AbilityInfo& abilityInfo, const std::string& moduleName,
-const std::string& abilityName, AppExecFwk::AbilityInfo& targetAbilityInfo)
+    const std::string& abilityName, AppExecFwk::AbilityInfo& targetAbilityInfo)
 {
     bool flag = false;
     if (abilityInfo.moduleName == moduleName) {
