@@ -57,7 +57,9 @@ struct GetBundleNameByUidCallbackInfo : public BaseCallbackInfo {
 
     int32_t uid = 0;
     std::string bundleName;
+    int32_t appIndex = 0;
 };
+
 struct AbilityCallbackInfo : public BaseCallbackInfo {
     explicit AbilityCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
 
@@ -265,6 +267,7 @@ struct PreinstalledApplicationInfosCallbackInfo : public BaseCallbackInfo {
 
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
+napi_value GetNameAndIndexForUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);

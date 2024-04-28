@@ -33,6 +33,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_BUNDLE_NAME_FOR_UID,
     GET_BUNDLES_FOR_UID,
     GET_NAME_FOR_UID,
+    GET_NAME_AND_APPINDEX_FOR_UID,
     GET_BUNDLE_GIDS,
     GET_BUNDLE_GIDS_BY_UID,
     GET_APP_TYPE,
