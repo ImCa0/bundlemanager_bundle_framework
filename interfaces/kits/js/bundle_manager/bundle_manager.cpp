@@ -247,15 +247,15 @@ napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
     return promise;
 }
 
-static ErrCode InnerGetBundleNameByUid(int32_t uid, std::string &bundleName)
+static ErrCode InnerGetNameAndIndexForUid(int32_t uid, std::string &bundleName, int32_t &appIndex)
 {
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("iBundleMgr is null");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    ErrCode ret = iBundleMgr->GetNameForUid(uid, bundleName);
-    APP_LOGD("GetNameForUid ErrCode : %{public}d", ret);
+    ErrCode ret = iBundleMgr->GetNameAndIndexForUid(uid, bundleName, appIndex);
+    APP_LOGD("GetNameAndIndexForUid ErrCode : %{public}d", ret);
     return CommonFunc::ConvertErrCode(ret);
 }
 
@@ -301,29 +301,27 @@ static void ProcessApplicationInfos(
     }
 }
 
-void GetBundleNameByUidExec(napi_env env, void *data)
+void GetBundleNameAndIndexByName(
+    const std::string &keyName, std::string &bundleName, int32_t &appIndex)
 {
-    GetBundleNameByUidCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleNameByUidCallbackInfo *>(data);
-    if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+    bundleName = keyName;
+    appIndex = 0;
+    // for clone bundle name
+    auto pos = keyName.find(Constants::CLONE_BUNDLE_PREFIX);
+    if ((pos == std::string::npos) || (pos == 0)) {
         return;
     }
-    bool queryOwn = (asyncCallbackInfo->uid == IPCSkeleton::GetCallingUid());
-    if (queryOwn) {
-        std::lock_guard<std::mutex> lock(g_ownBundleNameMutex);
-        if (!g_ownBundleName.empty()) {
-            APP_LOGD("query own bundleName, has cache, no need to query from host");
-            asyncCallbackInfo->bundleName = g_ownBundleName;
-            asyncCallbackInfo->err = NO_ERROR;
-            return;
-        }
+    std::string index = keyName.substr(0, pos);
+    if (!OHOS::StrToInt(index, appIndex)) {
+        appIndex = 0;
+        return;
     }
-    asyncCallbackInfo->err = InnerGetBundleNameByUid(asyncCallbackInfo->uid, asyncCallbackInfo->bundleName);
-    if ((asyncCallbackInfo->err == NO_ERROR) && queryOwn && g_ownBundleName.empty()) {
-        APP_LOGD("put own bundleName to cache");
-        std::lock_guard<std::mutex> lock(g_ownBundleNameMutex);
-        g_ownBundleName = asyncCallbackInfo->bundleName;
-    }
+    bundleName = keyName.substr(pos + Constants::CLONE_BUNDLE_PREFIX.size());
+}
+
+std::string GetCloneBundleIdKey(const std::string &bundleName, const int32_t appIndex)
+{
+    return std::to_string(appIndex) + Constants::CLONE_BUNDLE_PREFIX + bundleName;
 }
 
 void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
@@ -344,6 +342,67 @@ void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
             GET_BUNDLE_NAME_BY_UID, BUNDLE_PERMISSIONS);
     }
     CommonFunc::NapiReturnDeferred<GetBundleNameByUidCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
+void GetNameAndIndexForUidExec(napi_env env, void *data)
+{
+    GetBundleNameByUidCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<GetBundleNameByUidCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    bool queryOwn = (asyncCallbackInfo->uid == IPCSkeleton::GetCallingUid());
+    if (queryOwn) {
+        std::lock_guard<std::mutex> lock(g_ownBundleNameMutex);
+        if (!g_ownBundleName.empty()) {
+            APP_LOGD("query own bundleName and appIndex, has cache, no need to query from host");
+            GetBundleNameAndIndexByName(g_ownBundleName, asyncCallbackInfo->bundleName, asyncCallbackInfo->appIndex);
+            asyncCallbackInfo->err = NO_ERROR;
+            return;
+        }
+    }
+    asyncCallbackInfo->err = InnerGetNameAndIndexForUid(
+        asyncCallbackInfo->uid, asyncCallbackInfo->bundleName, asyncCallbackInfo->appIndex);
+    if ((asyncCallbackInfo->err == NO_ERROR) && queryOwn && g_ownBundleName.empty()) {
+        APP_LOGD("put own bundleName and appIndex to cache");
+        std::string bundleNameCached = asyncCallbackInfo->bundleName;
+        if (asyncCallbackInfo->appIndex > 0) {
+            bundleNameCached = GetCloneBundleIdKey(asyncCallbackInfo->bundleName, asyncCallbackInfo->appIndex);
+        }
+        std::lock_guard<std::mutex> lock(g_ownBundleNameMutex);
+        g_ownBundleName = bundleNameCached;
+    }
+}
+
+void GetNameAndIndexForUidComplete(napi_env env, napi_status status, void *data)
+{
+    GetBundleNameByUidCallbackInfo *asyncCallbackInfo =
+        reinterpret_cast<GetBundleNameByUidCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        return;
+    }
+    std::unique_ptr<GetBundleNameByUidCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[2] = {0};
+    if (asyncCallbackInfo->err == SUCCESS) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_POS_ZERO]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[ARGS_POS_ONE]));
+
+        napi_value nName;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->bundleName.c_str(),
+            NAPI_AUTO_LENGTH, &nName));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result[ARGS_POS_ONE], "name", nName));
+
+        napi_value nAppIndex;
+        NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, asyncCallbackInfo->appIndex, &nAppIndex));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, result[ARGS_POS_ONE], "appIndex", nAppIndex));
+    } else {
+        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            "GetBundleNameAndAppIndexByUid", BUNDLE_PERMISSIONS);
+    }
+    CommonFunc::NapiReturnDeferred<GetBundleNameByUidCallbackInfo>(
+        env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 void GetApplicationInfoComplete(napi_env env, napi_status status, void *data)
@@ -443,9 +502,37 @@ napi_value GetBundleNameByUid(napi_env env, napi_callback_info info)
         }
     }
     auto promise = CommonFunc::AsyncCallNativeMethod<GetBundleNameByUidCallbackInfo>(
-        env, asyncCallbackInfo, GET_BUNDLE_NAME_BY_UID, GetBundleNameByUidExec, GetBundleNameByUidComplete);
+        env, asyncCallbackInfo, GET_BUNDLE_NAME_BY_UID, GetNameAndIndexForUidExec, GetBundleNameByUidComplete);
     callbackPtr.release();
     APP_LOGD("call GetBundleNameByUid done");
+    return promise;
+}
+
+napi_value GetNameAndIndexForUid(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("begin to GetNameAndIndexForUid");
+    NapiArg args(env, info);
+    GetBundleNameByUidCallbackInfo *asyncCallbackInfo =
+        new (std::nothrow) GetBundleNameByUidCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return nullptr;
+    }
+    std::unique_ptr<GetBundleNameByUidCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
+        APP_LOGE("param count invalid.");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseInt(env, args[ARGS_POS_ZERO], asyncCallbackInfo->uid)) {
+        APP_LOGW("parse uid failed!");
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, "uid", TYPE_NUMBER);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<GetBundleNameByUidCallbackInfo>(env, asyncCallbackInfo,
+        "GetBundleNameAndAppIndexByUid", GetNameAndIndexForUidExec, GetNameAndIndexForUidComplete);
+    callbackPtr.release();
+    APP_LOGD("call GetNameAndIndexForUid done");
     return promise;
 }
 
