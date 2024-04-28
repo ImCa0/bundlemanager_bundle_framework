@@ -4125,6 +4125,7 @@ void BaseBundleInstaller::ResetInstallProperties()
     singletonState_ = SingletonState::DEFAULT;
     accessTokenId_ = 0;
     sysEventInfo_.Reset();
+    bundleName_.clear();
     moduleName_.clear();
     verifyCodeParams_.clear();
     pgoParams_.clear();
