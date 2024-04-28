@@ -956,7 +956,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // copy the haps to the dir which cannot be accessed from caller
     result = CopyHapsToSecurityDir(installParam, bundlePaths);
     CHECK_RESULT(result, "copy file failed %{public}d");
-
+    // check singleton for pre hap install int user 0
+    result = CheckSingletonForPreInstallHap(installParam, bundlePaths);
+    CHECK_RESULT(result, "copy file failed %{public}d");
     // check syscap
     result = CheckSysCap(bundlePaths);
     CHECK_RESULT(result, "hap syscap check failed %{public}d");
@@ -5242,6 +5244,17 @@ bool BaseBundleInstaller::VerifyActivationLock() const
     }
     // otherwise, pass
     return true;
+}
+
+ErrCode BaseBundleInstaller::CheckSingletonForPreInstallHap(const InstallParam &installParam,
+    const std::vector<std::string> &paths)
+{
+    APP_LOGD("start check pre hap singleton");
+    if (!bundleInstallChecker_->CheckSingletonForPreInstallHap(installParam, paths, bundleName_)) {
+        APP_LOGI("bundleName:%{public}s can not install in user 0, need return", bundleName_.c_str());
+        return ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON;
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

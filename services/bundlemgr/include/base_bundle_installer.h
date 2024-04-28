@@ -682,6 +682,8 @@ private:
     void RemoveOldExtensionDirs() const;
     void RemoveBundleExtensionDir(const std::string &bundleName) const;
 
+    ErrCode CheckSingletonForPreInstallHap(const InstallParam &installParam, const std::vector<std::string> &path);
+
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
     std::string bundleName_;

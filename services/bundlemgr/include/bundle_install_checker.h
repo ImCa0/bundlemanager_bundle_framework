@@ -174,7 +174,11 @@ public:
 
     void SetCheckResultMsg(const std::string checkResultMsg);
 
+    bool CheckSingletonForPreInstallHap(const InstallParam &installParam, const std::vector<std::string> &paths,
+        std::string &bundleName) const;
+
 private:
+    bool GetSingletonNoCheckSignature(const std::string &bundleName) const;
 
     ErrCode ParseBundleInfo(
         const std::string &bundleFilePath,
