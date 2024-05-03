@@ -1432,6 +1432,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4600, Function | Sma
     auto appControlManager = impl->appControlManager_;
     ASSERT_NE(appControlManager, nullptr);
     DisposedRule rule;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
     ErrCode res = appControlManager->GetDisposedRule(CALLER_BUNDLE_NAME, APPID, rule, USERID);
     EXPECT_EQ(res, ERR_OK);
 }
@@ -1453,5 +1454,64 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_4700, Function | Sma
     AAFwk::Want want;
     EventFwk::CommonEventData eventData {want};
     subscriber.OnReceiveEvent(eventData);
+}
+
+/**
+ * @tc.number: BMS_GetExtendResourceManager_0100
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleAppControlTest, BMS_GetExtendResourceManager_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IExtendResourceManager> extendResourceManagerProxy = bundleMgrProxy->GetExtendResourceManager();
+    EXPECT_NE(extendResourceManagerProxy, nullptr);
+}
+
+/**
+ * @tc.number: BMS_GetAllBundleInfoByDeveloperId_0100
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleAppControlTest, BMS_GetAllBundleInfoByDeveloperId_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::string developerId;
+    std::vector<BundleInfo> bundleInfos;
+    int32_t userId = Constants::START_USERID;
+    ErrCode res = bundleMgrProxy->GetAllBundleInfoByDeveloperId(developerId, bundleInfos, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INVALID_DEVELOPERID);
+}
+
+/**
+ * @tc.number: BMS_GetDeveloperIds_0100
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleAppControlTest, BMS_GetDeveloperIds_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::string appDistributionType;
+    std::vector<std::string> developerIdList;
+    int32_t userId = Constants::START_USERID;
+    ErrCode res = bundleMgrProxy->GetDeveloperIds(appDistributionType, developerIdList, userId);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: BMS_GetDeveloperIds_0100
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleAppControlTest, BMS_QueryCloneAbilityInfo_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    const ElementName element;
+    int32_t flags = 0;
+    int32_t appIndex  = 0;
+    AbilityInfo abilityInfo;
+    int32_t userId = Constants::START_USERID;
+    ErrCode res = bundleMgrProxy->QueryCloneAbilityInfo(element, flags, appIndex, abilityInfo, userId);
+    EXPECT_EQ(res, ERR_APPEXECFWK_CLONE_QUERY_PARAM_ERROR);
 }
 } // OHOS
