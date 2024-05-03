@@ -34,6 +34,7 @@ ohos_unittest("BmsAOTMgrTest") {
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
   sources += [
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
+    "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
@@ -64,7 +65,9 @@ ohos_unittest("BmsAOTMgrTest") {
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
+    "code_signature:libcode_sign_utils",
     "common_event_service:cesfwk_innerkits",
+    "ets_runtime:libcompiler_service",
     "eventhandler:libeventhandler",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
@@ -90,8 +93,10 @@ ohos_unittest("BmsAOTMgrTest") {
       "ability_runtime:ability_manager",
       "ability_runtime:app_manager",
       "battery_manager:batterysrv_client",
+      "code_signature:libcode_sign_utils",
       "device_usage_statistics:usagestatsinner",
       "display_manager:displaymgr",
+      "ets_runtime:libcompiler_service",
       "power_manager:powermgr_client",
       "syscap_codec:syscap_interface_shared",
     ]
