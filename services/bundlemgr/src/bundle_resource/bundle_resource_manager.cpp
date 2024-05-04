@@ -457,7 +457,7 @@ bool BundleResourceManager::UpdateBundleIcon(const std::string &bundleName, Reso
 
 void BundleResourceManager::InnerProcessResourceInfos(
     std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
-    std::vector<ResourceInfo> resourceInfos)
+    std::vector<ResourceInfo> &resourceInfos)
 {
     bool isExistDefaultIcon = (resourceInfosMap.find(GLOBAL_RESOURCE_BUNDLE_NAME) != resourceInfosMap.end());
     for (auto &item : resourceInfosMap) {
