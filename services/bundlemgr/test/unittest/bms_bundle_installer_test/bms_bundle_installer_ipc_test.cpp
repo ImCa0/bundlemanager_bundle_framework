@@ -32,6 +32,7 @@ const std::string HSPNAME = "hspName";
 const char* DATA = "data";
 size_t DATA_SIZE = 4;
 const std::string OVER_MAX_NAME_SIZE(260, 'x');
+const std::string THIRD_BASE_BUNDLE_NAME = "com.third.hiworld.example";
 constexpr int32_t TEST_INSTALLER_ID = 1024;
 constexpr int32_t DEFAULT_INSTALLER_ID = 0;
 constexpr int32_t TEST_INSTALLER_UID = 100;
@@ -957,5 +958,53 @@ HWTEST_F(BmsBundleInstallerIPCTest, CreatePgoFileStream_0100, Function | SmallTe
 
     res = impl.CreatePgoFileStream("", HSPNAME);
     EXPECT_EQ(res, Constants::DEFAULT_STREAM_FD);
+}
+
+/**
+ * @tc.number: BMS_UninstallAndRecover_0100
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleInstallerIPCTest, BMS_UninstallAndRecover_0100, Function | MediumTest | Level1)
+{
+    sptr<BundleInstallerProxy> installerProxy = GetInstallerProxy();
+    InstallParam installParam;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.userId = TEST_INSTALLER_UID;
+    std::string bundleName = THIRD_BASE_BUNDLE_NAME;
+    sptr<IStatusReceiver> statusReceiver = nullptr;
+    bool res = installerProxy->UninstallAndRecover(bundleName, installParam, statusReceiver);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: BMS_UninstallAndRecover_0200
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleInstallerIPCTest, BMS_UninstallAndRecover_0200, Function | MediumTest | Level1)
+{
+    sptr<BundleInstallerProxy> installerProxy = GetInstallerProxy();
+    InstallParam installParam;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.userId = TEST_INSTALLER_UID;
+    std::string bundleName = THIRD_BASE_BUNDLE_NAME;
+    sptr<IStatusReceiver> statusReceiver;
+    bool res = installerProxy->UninstallAndRecover(bundleName, installParam, statusReceiver);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: BMS_InstallCloneApp_0100
+ * @tc.name: test StreamInstall
+ * @tc.desc: 1.test StreamInstall
+ */
+HWTEST_F(BmsBundleInstallerIPCTest, BMS_InstallCloneApp_0100, Function | MediumTest | Level1)
+{
+    sptr<BundleInstallerProxy> installerProxy = GetInstallerProxy();
+    std::string bundleName = "";
+    int32_t appIndex = 1;
+    ErrCode ret = installerProxy->InstallCloneApp(bundleName, TEST_INSTALLER_UID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR);
 }
 } // OHOS
