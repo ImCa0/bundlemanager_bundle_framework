@@ -103,8 +103,13 @@ private:
 
     void SendBundleResourcesChangedEvent(int32_t userId);
 
+    void InnerProcessResourceInfos(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        std::vector<ResourceInfo> &resourceInfos);
+
     std::shared_ptr<BundleResourceRdb> bundleResourceRdb_;
     std::mutex mutex_;
+
+    std::atomic_uint taskNum_ = 0;
 };
 } // AppExecFwk
 } // OHOS

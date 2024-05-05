@@ -173,6 +173,8 @@ bool BundleResourceManager::AddResourceInfos(std::map<std::string, std::vector<R
         APP_LOGE("resourceInfosMap is empty.");
         return false;
     }
+    ++taskNum_;
+    uint32_t tempNum = taskNum_;
     std::lock_guard<std::mutex> guard(mutex_);
     APP_LOGI("bundle resource hold mutex");
     std::shared_ptr<ThreadPool> threadPool = std::make_shared<ThreadPool>(THREAD_POOL_NAME);
@@ -187,6 +189,11 @@ bool BundleResourceManager::AddResourceInfos(std::map<std::string, std::vector<R
         currentUserId = Constants::START_USERID;
     }
     for (const auto &item : resourceInfosMap) {
+        if (tempNum != static_cast<uint32_t>(taskNum_)) {
+            threadPool->Stop();
+            APP_LOGW("need stop this thread, new first");
+            return false;
+        }
         std::string bundleName = item.first;
         auto task = [currentUserId, bundleName, &resourceInfosMap]() {
             // need to parse label and icon
@@ -198,22 +205,12 @@ bool BundleResourceManager::AddResourceInfos(std::map<std::string, std::vector<R
         threadPool->AddTask(task);
     }
     while (threadPool->GetCurTaskNum() > 0) {
-        APP_LOGI("sleep");
         std::this_thread::sleep_for(std::chrono::milliseconds(CHECK_INTERVAL));
     }
     threadPool->Stop();
     APP_LOGI("All tasks has executed end");
-    bool isExistDefaultIcon = (resourceInfosMap.find(GLOBAL_RESOURCE_BUNDLE_NAME) != resourceInfosMap.end());
     std::vector<ResourceInfo> resourceInfos;
-    for (auto &item : resourceInfosMap) {
-        for (auto &resourceInfo : item.second) {
-            if (resourceInfo.label_.empty() || resourceInfo.icon_.empty()) {
-                ProcessResourceInfo(isExistDefaultIcon ? resourceInfosMap[GLOBAL_RESOURCE_BUNDLE_NAME] :
-                    std::vector<ResourceInfo>(), resourceInfo);
-            }
-            resourceInfos.emplace_back(resourceInfo);
-        }
-    }
+    InnerProcessResourceInfos(resourceInfosMap, resourceInfos);
     APP_LOGI("resource info size:%{public}zu", resourceInfos.size());
     return bundleResourceRdb_->AddResourceInfos(resourceInfos);
 }
@@ -456,6 +453,22 @@ bool BundleResourceManager::UpdateBundleIcon(const std::string &bundleName, Reso
 
     APP_LOGI("UpdateBundleIcon %{public}s, size: %{public}zu", bundleName.c_str(), resourceInfos.size());
     return SaveResourceInfos(resourceInfos);
+}
+
+void BundleResourceManager::InnerProcessResourceInfos(
+    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    std::vector<ResourceInfo> &resourceInfos)
+{
+    bool isExistDefaultIcon = (resourceInfosMap.find(GLOBAL_RESOURCE_BUNDLE_NAME) != resourceInfosMap.end());
+    for (auto &item : resourceInfosMap) {
+        for (auto &resourceInfo : item.second) {
+            if (resourceInfo.label_.empty() || resourceInfo.icon_.empty()) {
+                ProcessResourceInfo(isExistDefaultIcon ? resourceInfosMap[GLOBAL_RESOURCE_BUNDLE_NAME] :
+                    std::vector<ResourceInfo>(), resourceInfo);
+            }
+            resourceInfos.emplace_back(resourceInfo);
+        }
+    }
 }
 } // AppExecFwk
 } // OHOS
