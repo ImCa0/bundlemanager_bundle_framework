@@ -527,7 +527,7 @@ bool ParseDiposedRule(napi_env env, napi_value nRule, DisposedRule &rule)
         APP_LOGW("componentType parseInt failed");
         return false;
     }
-    if (componentType > static_cast<int32_t>(ComponentType::BLOCK_APPLICATION_WITH_RESULT) ||
+    if (componentType > static_cast<int32_t>(ComponentType::UI_EXTENSION) ||
         componentType < static_cast<int32_t>(ComponentType::UI_ABILITY)) {
         APP_LOGW("componentType not valid");
         return false;
@@ -539,7 +539,7 @@ bool ParseDiposedRule(napi_env env, napi_value nRule, DisposedRule &rule)
         APP_LOGW("disposedType parseInt failed");
         return false;
     }
-    if (disposedType > static_cast<int32_t>(DisposedType::NON_BLOCK) ||
+    if (disposedType > static_cast<int32_t>(DisposedType::BLOCK_APPLICATION_WITH_RESULT) ||
         disposedType < static_cast<int32_t>(DisposedType::BLOCK_APPLICATION)) {
         APP_LOGW("disposedType not valid");
         return false;
