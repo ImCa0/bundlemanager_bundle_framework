@@ -34,6 +34,7 @@ enum class DisposedType {
     BLOCK_APPLICATION = 1,
     BLOCK_ABILITY = 2,
     NON_BLOCK = 3,
+    BLOCK_APPLICATION_WITH_RESULT = 4,
 };
 
 enum class ControlType {
