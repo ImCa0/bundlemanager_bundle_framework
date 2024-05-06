@@ -28,10 +28,11 @@ class BundleResourceImageInfo {
 public:
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     bool ConvertToString(const std::shared_ptr<Media::PixelMap> pixelMap, std::string &imageInfo);
+#endif
+    bool ConvertToString(const std::unique_ptr<uint8_t[]> jsonBuf, int32_t len, std::string &imageInfo);
 
 private:
     bool EncodeBase64(const std::string &originalData, std::string &dstData);
-#endif
 };
 } // AppExecFwk
 } // OHOS

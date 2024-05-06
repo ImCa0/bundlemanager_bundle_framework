@@ -20,6 +20,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_resource_configuration.h"
+#include "bundle_resource_image_info.h"
 #include "bundle_system_state.h"
 #include "bundle_resource_drawable.h"
 #include "json_util.h"
@@ -251,16 +252,6 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         APP_LOGE("iconId is 0 or less than 0");
         return false;
     }
-    // density 0
-    BundleResourceDrawable drawable;
-    if (!drawable.GetIconResourceByDrawable(resourceInfo.iconId_, 0, resourceManager, resourceInfo)) {
-        APP_LOGE("key:%{public}s parse image failed iconId:%{public}d, ", resourceInfo.GetKey().c_str(),
-            resourceInfo.iconId_);
-        return false;
-    }
-    if (!resourceInfo.foreground_.empty() && !resourceInfo.background_.empty()) {
-        return true;
-    }
     // parse json
     std::string type;
     size_t len;
@@ -273,16 +264,30 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
     }
     transform(type.begin(), type.end(), type.begin(), ::tolower);
     if (type == TYPE_JSON) {
-        // first parse theme resource, if theme not exist, then parse normal resource
-        if (ParseThemeIcon(resourceManager, 0, resourceInfo)) {
+        APP_LOGI("start parse layered image");
+        // density 0
+        BundleResourceDrawable drawable;
+        if (!drawable.GetIconResourceByDrawable(resourceInfo.iconId_, 0, resourceManager, resourceInfo)) {
+            APP_LOGE("key:%{public}s parse image failed iconId:%{public}d, ", resourceInfo.GetKey().c_str(),
+                resourceInfo.iconId_);
+            return false;
+        }
+        if (!resourceInfo.foreground_.empty() && !resourceInfo.background_.empty()) {
             return true;
         }
         return ParseForegroundAndBackgroundResource(resourceManager,
             std::string(reinterpret_cast<char*>(jsonBuf.get()), len), 0, resourceInfo);
     } else {
+        // base64 encode
+        APP_LOGI("start parse based image");
         resourceInfo.foreground_.resize(len);
         for (size_t index = 0; index < len; ++index) {
             resourceInfo.foreground_[index] = jsonBuf[index];
+        }
+        BundleResourceImageInfo info;
+        if (!info.ConvertToString(std::move(jsonBuf), len, resourceInfo.icon_)) {
+            APP_LOGE("key:%{public}s parse base 64 icon failed", resourceInfo.GetKey().c_str());
+            return false;
         }
     }
     return true;
