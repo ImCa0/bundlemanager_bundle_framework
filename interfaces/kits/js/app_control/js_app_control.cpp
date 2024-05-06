@@ -527,7 +527,7 @@ bool ParseDiposedRule(napi_env env, napi_value nRule, DisposedRule &rule)
         APP_LOGW("componentType parseInt failed");
         return false;
     }
-    if (componentType > static_cast<int32_t>(ComponentType::UI_EXTENSION) ||
+    if (componentType > static_cast<int32_t>(ComponentType::BLOCK_APPLICATION_WITH_RESULT) ||
         componentType < static_cast<int32_t>(ComponentType::UI_ABILITY)) {
         APP_LOGW("componentType not valid");
         return false;
@@ -709,6 +709,11 @@ void CreateDisposedType(napi_env env, napi_value value)
         &nNonBlock));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "NON_BLOCK",
         nNonBlock));
+    napi_value nBlockApplictionWithResult;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(DisposedType::BLOCK_APPLICATION_WITH_RESULT),
+        &nBlockApplictionWithResult));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "BLOCK_APPLICATION_WITH_RESULT",
+        nBlockApplictionWithResult));
 }
 
 void CreateControlType(napi_env env, napi_value value)
