@@ -950,7 +950,7 @@ void BmsBundleKitServiceTest::CheckAbilityInfo(
 
 void BmsBundleKitServiceTest::CheckSkillInfos(const std::vector<Skill> &skills) const
 {
-     for (auto skill : skills) {
+    for (auto skill : skills) {
         EXPECT_EQ(skill.actions[0], ACTION);
         EXPECT_EQ(skill.entities[0], ENTITY);
         EXPECT_EQ(skill.uris[0].scheme, URI_SCHEME);
@@ -967,7 +967,7 @@ void BmsBundleKitServiceTest::CheckSkillInfos(const std::vector<Skill> &skills) 
         EXPECT_EQ(skill.entities[0], ENTITY);
         EXPECT_EQ(skill.domainVerify, true);
         EXPECT_EQ(skill.permissions[0], SKILL_PERMISSION);
-     }
+    }
 }
 
 void BmsBundleKitServiceTest::CheckAbilityInfos(const std::string &bundleName, const std::string &abilityName,
@@ -6905,9 +6905,6 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosV9_0900, Function | SmallTest
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     Want want;
-    // want.SetAction("action.system.home");
-    // want.AddEntity("entity.system.home");
-    // want.SetElementName("", BUNDLE_NAME_TEST, "", "");
     want.SetElementName(BUNDLE_NAME_TEST, ABILITY_NAME_TEST);
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     std::vector<AbilityInfo> result;
@@ -6934,7 +6931,7 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosV9_1000, Function | SmallTest
     std::vector<AbilityInfo> result;
     uint32_t flags = static_cast<int32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_DEFAULT) |
         static_cast<int32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_SKILL);
-    ErrCode ret = hostImpl->QueryAbilityInfosV9(want, flags ,0, result);
+    ErrCode ret = hostImpl->QueryAbilityInfosV9(want, flags , 0, result);
     CheckAbilityInfos(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, flags, result);
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
@@ -9468,8 +9465,6 @@ HWTEST_F(BmsBundleKitServiceTest, ImplicitQueryAbilityInfos_0300, Function | Sma
         want, flags, DEFAULT_USERID, abilityInfos, appIndex);
     EXPECT_EQ(abilityInfos.size(), 0);
 }
-
-
 
 /**
  * @tc.number: ImplicitQueryAbilityInfos_0400
