@@ -6931,7 +6931,7 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfosV9_1000, Function | SmallTest
     std::vector<AbilityInfo> result;
     uint32_t flags = static_cast<int32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_DEFAULT) |
         static_cast<int32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_SKILL);
-    ErrCode ret = hostImpl->QueryAbilityInfosV9(want, flags , 0, result);
+    ErrCode ret = hostImpl->QueryAbilityInfosV9(want, flags, 0, result);
     CheckAbilityInfos(BUNDLE_NAME_TEST, ABILITY_NAME_TEST, flags, result);
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }

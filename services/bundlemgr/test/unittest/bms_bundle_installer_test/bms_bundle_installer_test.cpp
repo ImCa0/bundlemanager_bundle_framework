@@ -1149,7 +1149,7 @@ HWTEST_F(BmsBundleInstallerTest, QueryExtensionAbilityInfos_1400, Function | Sma
     auto dataMgr = GetBundleDataMgr();
     EXPECT_NE(dataMgr, nullptr);
     AAFwk::Want want;
-    want.SetElementName(BUNDLE_BACKUP_NAME, "FormName");
+    want.SetElementName(SYSTEMFIEID_NAME, "FormName");
     std::vector<ExtensionAbilityInfo> infos;
     bool result = dataMgr->QueryExtensionAbilityInfos(want, GET_EXTENSION_INFO_WITH_SKILL, USERID, infos);
     EXPECT_TRUE(result);
