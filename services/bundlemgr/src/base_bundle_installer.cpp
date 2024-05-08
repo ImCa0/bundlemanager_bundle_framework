@@ -1088,6 +1088,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CreateNewExtensionDirs(newInfos);
     ScopeGuard extensionDirGuard([&] { RemoveCreatedExtensionDirsForException(); });
 
+    //  LXL create Screen Lock File Protection Dir 测试完回来处理
+    CreateNewScreenLockFileProtectionDirs(newInfos, oldInfo);
+    ScopeGuard ScreenLockFileProtectionDirGuard([&] { DeleteScreenLockFileProtectionDir(); });
+
     // install cross-app hsp which has rollback operation in sharedBundleInstaller when some one failure occurs
     result = sharedBundleInstaller.Install(sysEventInfo_);
     CHECK_RESULT_WITH_ROLLBACK(result, "install cross-app shared bundles failed %{public}d", newInfos, oldInfo);
@@ -1125,6 +1129,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     UpdateAppInstallControlled(userId_);
     groupDirGuard.Dismiss();
     extensionDirGuard.Dismiss();
+    ScreenLockFileProtectionDirGuard.Dismiss();
     RemoveOldGroupDirs();
     RemoveOldExtensionDirs();
     /* process quick fix when install new moudle */
@@ -1307,6 +1312,11 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     auto res = RemoveDataGroupDirs(oldInfo.GetBundleName(), userId_);
     CHECK_RESULT(res, "RemoveDataGroupDirs failed %{public}d");
     RemoveBundleExtensionDir(oldInfo.GetBundleName());
+    bool screenLockFileProtectionEnabled = oldInfo.GetBaseApplicationInfo().screenLockFileProtectionEnabled;
+    APP_LOGE(" LXL screenLockFileProtectionEnabled = %{public}d", screenLockFileProtectionEnabled);
+    if (screenLockFileProtectionEnabled) {
+        RemoveBundleScreenLockFileProtection(oldInfo.GetBundleName());
+    }
 
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         APP_LOGD("only delete userinfo %{public}d", userId_);
@@ -2578,6 +2588,124 @@ ErrCode BaseBundleInstaller::RemoveOldGroupDirs() const
     }
     APP_LOGD("RemoveOldGroupDirs success");
     return ERR_OK;
+}
+
+// LXL
+std::string BaseBundleInstaller::GenerateScreenLockFileProtectionDirs()
+{
+    std::string dir = Constants::SCREEN_LOCK_FILE_DATA_PATH
+                    + Constants::PATH_SEPARATOR + std::to_string(userId_) 
+                    + "/EAppFile/" // 可以干掉
+                    + bundleName_;
+    return dir;
+}
+
+bool BaseBundleInstaller::EncryptionScreenLockFileProtectionDirs(const std::string &dir, InnerBundleInfo &oldInfo)
+{
+    InnerBundleInfo newInfos;
+    bool isExist = false;
+    if (!GetInnerBundleInfo(newInfos, isExist) || !isExist) {
+        APP_LOGE(" ## LXL ##  call GetInnerBundleInfo is not Exist app"); 
+        return false;
+    }
+    InnerBundleUserInfo newInnerBundleUserInfo;
+    if (!newInfos.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
+        APP_LOGE("bundle(%{public}s) get user(%{public}d) failed.",
+            newInfos.GetBundleName().c_str(), userId_);
+        return false;
+    }
+    int32_t uid = newInnerBundleUserInfo.uid;
+    std::string bundleName = newInfos.GetBundleName();
+    APP_LOGE(" LXL uid =  %{public}u\n", uid);
+    std::string keyId = "";
+    //auto ret = Security::AccessToken::El5FilekeyManagerKit::GenerateAppKey(uid, bundleName, keyId); // keyId 进行填写值
+    auto result = InstalldClient::GetInstance()->SetEncryptionDir(uid, bundleName, dir, keyId);
+    APP_LOGE(" LXL  call SetEncryptionDir keyId = %{public}s\n", keyId.c_str());
+    if (result != ERR_OK) {
+        APP_LOGW(" LXL Get Encryption Path KeyId dir failed");
+        return false;
+    }
+    APP_LOGE(" LXL keyId = %{public}s\n", keyId.c_str());
+    APP_LOGE(" LXL GenerateAppKey  KeyId dir failed dir = %{public}s", dir.c_str());
+    newInnerBundleUserInfo.keyId = keyId;
+    newInfos.SetkeyId(userId_, keyId);
+
+    APP_LOGE(" LXL newInnerBundleUserInfo.keyId  =  %{public}s\n", newInnerBundleUserInfo.keyId.c_str());
+    if(!dataMgr_->UpdateInnerBundleInfo(newInfos)) {
+        APP_LOGE(" LXL save UpdateInnerBundleInfo failed %{publlic}s", bundleName_.c_str());
+        return false;
+    }
+    return true;
+}
+
+void BaseBundleInstaller::CreateNewScreenLockFileProtectionDirs(std::unordered_map<std::string, InnerBundleInfo> &infos, InnerBundleInfo &oldInfo)
+{
+    APP_LOGE(" LXL CreateNewScreenLockFileProtectionDirs  start");
+    if (infos.empty()) {
+        APP_LOGE("innerBundleInfo infos is empty.");
+        return;
+    }
+    APP_LOGE(" LXL  caLL CreateNewScreenLockFileProtectionDirs");
+    for (auto &item : infos) {
+        auto innerBundleInfo = item.second;
+        bool ScreenLockFileProtection = innerBundleInfo.GetBaseApplicationInfo().screenLockFileProtectionEnabled;
+        if (!ScreenLockFileProtection) {
+            APP_LOGE(" ## LXL ##  IsScreenLockFileProtectionEnabled is false");
+            continue;
+        }
+        std::string dir = GenerateScreenLockFileProtectionDirs();
+        APP_LOGE("LXL  caLL CreateNewScreenLockFileProtectionDirs dir = %{public}s", dir.c_str());
+        bool dirExist = false;
+        auto result = InstalldClient::GetInstance()->IsExistDir(dir, dirExist);
+        if (result != ERR_OK || !dirExist) {
+            APP_LOGD("ScreenLockFileProtectionDirs : %{public}s need to be created.", dir.c_str());
+            auto result = InstalldClient::GetInstance()->CreateBundleDir(dir);
+            if (result != ERR_OK) {
+                APP_LOGW("create New Screen Lock File Protection dir %{public}s failed.", dir.c_str());
+            }
+            if (!EncryptionScreenLockFileProtectionDirs(dir, oldInfo)) {
+            APP_LOGE("Encryption failed dir %{public}s failed.", dir.c_str());
+            }
+        }
+        break;
+    }
+}
+
+void BaseBundleInstaller::RemoveBundleScreenLockFileProtection(const std::string &bundleName)
+{
+    if (bundleName.empty()) {
+        APP_LOGW("bundleName is empty");
+        return;
+    }
+    std::string dir = GenerateScreenLockFileProtectionDirs();
+    auto result = InstalldClient::GetInstance()->RemoveDir(dir);
+    if (result != ERR_OK) {
+        APP_LOGW("remove Screen Lock File Protectio dir %{public}s failed", dir.c_str());
+    }
+    // 删除路径后要删除KeyID也就是说要更新bundleInfo里面的信息
+    InnerBundleInfo infos;
+    bool isBundleExist = false;
+    if (!GetInnerBundleInfo(infos, isBundleExist) || !isBundleExist) {
+        return;
+    }
+
+    InnerBundleUserInfo newInnerBundleUserInfo;
+    if (!infos.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
+        APP_LOGE("bundle(%{public}s) get user(%{public}d) failed.",
+            infos.GetBundleName().c_str(), userId_);
+        return;
+    }
+    std::string KeyId = newInnerBundleUserInfo.keyId;
+    // 调用文件系统的删除KeyId 函数
+    // auto ret = Security::AccessToken::El5FilekeyManagerKit::DeleteAppKey(KeyId);
+    InstalldClient::GetInstance()->DeleteEncryptionKeyId(KeyId);
+}
+
+void BaseBundleInstaller::DeleteScreenLockFileProtectionDir()
+{
+    APP_LOGE("LXL DeleteScreenLockFileProtectionDir  start"); 
+    InstalldClient::GetInstance()->RemoveDir(GenerateScreenLockFileProtectionDirs());
+    APP_LOGE("LXL DeleteScreenLockFileProtectionDir  end"); 
 }
 
 ErrCode BaseBundleInstaller::CreateGroupDirs() const

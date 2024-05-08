@@ -423,6 +423,22 @@ ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32
     return CallService(&IInstalld::DeliverySignProfile, bundleName, profileBlockLength, profileBlock);
 }
 
+ErrCode InstalldClient::SetEncryptionDir(int32_t uid, const std::string &bundleName, const std::string &filePath, std::string &keyId)
+{
+    if (filePath.empty() || bundleName.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::SetEncryptionDir, uid, bundleName, filePath, keyId);
+}
+
+ErrCode InstalldClient::DeleteEncryptionKeyId(std::string &keyId)
+{
+    if (keyId.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::DeleteEncryptionKeyId, keyId);
+}
+
 ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 {
     if (bundleName.empty()) {

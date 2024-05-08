@@ -75,7 +75,6 @@ protected:
         std::vector<std::string> newBundles; // record newly installed bundle, uninstall when rollback
         std::unordered_map<std::string, InnerBundleInfo> backupBundles; // record initial InnerBundleInfo
     };
-
     /**
      * @brief The main function for system and normal bundle install.
      * @param bundlePath Indicates the path for storing the HAP file of the application
@@ -654,6 +653,11 @@ private:
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
     void SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void ForceWriteToDisk() const;
+    void DeleteScreenLockFileProtectionDir();
+    void CreateNewScreenLockFileProtectionDirs(std::unordered_map<std::string, InnerBundleInfo> &infos, InnerBundleInfo &oldInfo);
+    void RemoveBundleScreenLockFileProtection(const std::string &bundleName);
+    bool EncryptionScreenLockFileProtectionDirs(const std::string &bundleDir, InnerBundleInfo &oldInfo);
+    std::string GenerateScreenLockFileProtectionDirs();
 #ifdef APP_DOMAIN_VERIFY_ENABLED
     void PrepareSkillUri(const std::vector<Skill> &skills, std::vector<AppDomainVerify::SkillUri> &skillUris) const;
 #endif

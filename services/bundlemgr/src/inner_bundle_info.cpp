@@ -1964,6 +1964,16 @@ void InnerBundleInfo::SetAccessTokenIdEx(
     infoItem->second.accessTokenIdEx = accessTokenIdEx.tokenIDEx;
 }
 
+void InnerBundleInfo::SetkeyId(const int32_t userId, std::string keyId)
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        return;
+    }
+    infoItem->second.keyId = keyId;
+}
+
 void InnerBundleInfo::SetBundleUpdateTime(const int64_t time, int32_t userId)
 {
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
@@ -3348,6 +3358,24 @@ bool InnerBundleInfo::IsGwpAsanEnabled() const
     }
     return false;
 }
+
+bool InnerBundleInfo::IsScreenLockFileProtectionEnabled() const
+{
+    for (const auto &item : innerModuleInfos_) {
+        if (item.second.screenLockFileProtectionEnabled) {
+            return true;
+        }
+    }
+    for (const auto &[moduleName, modules] : innerSharedModuleInfos_) {
+        for (const auto &module : modules) {
+            if (module.screenLockFileProtectionEnabled) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 
 bool InnerBundleInfo::GetUninstallState() const
 {

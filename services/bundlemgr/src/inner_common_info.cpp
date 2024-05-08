@@ -94,6 +94,7 @@ const std::string MODULE_QUERY_SCHEMES = "querySchemes";
 const std::string MODULE_APP_ENVIRONMENTS = "appEnvironments";
 const std::string MODULE_ASAN_ENABLED = "asanEnabled";
 const std::string MODULE_GWP_ASAN_ENABLED = "gwpAsanEnabled";
+const std::string MODULE_SCREEN_LOCK_FILE_PROTECTION_ENABLED = "screenLockFileProtectionEnabled";
 const std::string MODULE_PACKAGE_NAME = "packageName";
 const std::string MODULE_APP_STARTUP = "appStartup";
 }  // namespace
@@ -201,6 +202,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_APP_ENVIRONMENTS, info.appEnvironments},
         {MODULE_ASAN_ENABLED, info.asanEnabled},
         {MODULE_GWP_ASAN_ENABLED, info.gwpAsanEnabled},
+        {MODULE_SCREEN_LOCK_FILE_PROTECTION_ENABLED, info.screenLockFileProtectionEnabled},
         {MODULE_PACKAGE_NAME, info.packageName},
         {MODULE_APP_STARTUP, info.appStartup},
     };
@@ -740,6 +742,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_SCREEN_LOCK_FILE_PROTECTION_ENABLED,
+        info.screenLockFileProtectionEnabled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);  
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MODULE_PACKAGE_NAME,
