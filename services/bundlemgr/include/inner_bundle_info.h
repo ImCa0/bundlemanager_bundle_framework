@@ -318,6 +318,7 @@ public:
     BMS_DEFINE_PROPERTY_MEMBER_FILED(ApplicationBundleType, baseApplicationInfo_, bundleType, BundleType);
     BMS_DEFINE_PROPERTY(AppProvisionMetadata, provisionMetadatas_, std::vector<Metadata>);
     BMS_DEFINE_PROPERTY_MEMBER_FILED(GwpAsanEnabled, baseApplicationInfo_, gwpAsanEnabled, bool);
+    BMS_DEFINE_PROPERTY_MEMBER_FILED(ScreenLockFileProtectionEnabled, baseApplicationInfo_, screenLockFileProtectionEnabled, bool);
     BMS_DEFINE_PROPERTY_MEMBER_FILED(
         ApplicationReservedFlag, baseApplicationInfo_, applicationReservedFlag, uint32_t);
     BMS_DEFINE_PROPERTY_MEMBER_FILED(
@@ -969,6 +970,8 @@ public:
     void GetDeveloperidAndOdid(std::string &developerId, std::string &odid) const;
     bool IsAsanEnabled() const;
     bool IsGwpAsanEnabled() const;
+    bool IsScreenLockFileProtectionEnabled() const;
+    void SetkeyId(const int32_t userId, std::string keyId);
     bool GetUninstallState() const;
     void SetUninstallState(const bool &uninstallState);
     ErrCode AddCloneBundle(const InnerBundleCloneInfo &attr);

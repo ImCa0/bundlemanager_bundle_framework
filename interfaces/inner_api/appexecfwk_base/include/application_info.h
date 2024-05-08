@@ -226,6 +226,7 @@ struct ApplicationInfo : public Parcelable {
     std::string vendor;
     bool gwpAsanEnabled = false;
 
+    bool screenLockFileProtectionEnabled = false;
     // apl
     std::string appPrivilegeLevel = AVAILABLELEVEL_NORMAL;
     // provision

@@ -346,6 +346,18 @@ public:
     {
         return ERR_OK;
     }
+
+    virtual ErrCode SetEncryptionDir(int32_t uid, const std::string &bundleName,
+        const std::string &filePath, std::string &keyId)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode DeleteEncryptionKeyId(std::string &keyId)
+    {
+        return ERR_OK;
+    }
+
 };
 
 #define INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                        \

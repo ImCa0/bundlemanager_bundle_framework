@@ -189,6 +189,10 @@ public:
 
     virtual ErrCode RemoveSignProfile(const std::string &bundleName) override;
 
+    virtual ErrCode SetEncryptionDir(int32_t uid, const std::string &bundleName,
+        const std::string &filePath, std::string &keyId) override;
+    virtual ErrCode DeleteEncryptionKeyId(std::string &keyId) override;
+
 private:
     ErrCode TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,
         MessageOption &option);

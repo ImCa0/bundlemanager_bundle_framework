@@ -473,5 +473,23 @@ ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, cons
     }
     return CallService(&IInstalld::ExtractEncryptedSoFiles, hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid);
 }
+
+// LXL
+ErrCode InstalldClient::SetEncryptionDir(int32_t uid, const std::string &bundleName, const std::string &filePath, std::string &keyId)
+{
+    if (filePath.empty() || bundleName.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::SetEncryptionDir, uid, bundleName, filePath, keyId);
+}
+
+ErrCode InstalldClient::DeleteEncryptionKeyId(std::string &keyId)
+{
+    if (keyId.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::DeleteEncryptionKeyId, keyId);
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS

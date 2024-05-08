@@ -201,6 +201,11 @@ public:
 
     ErrCode RemoveSignProfile(const std::string &bundleName);
 
+    // LXL
+    ErrCode SetEncryptionDir(int32_t uid, const std::string &bundleName,
+        const std::string &filePath, std::string &keyId);
+    ErrCode DeleteEncryptionKeyId(std::string &keyId);
+
 private:
     /**
      * @brief Get the installd proxy object.

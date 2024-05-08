@@ -191,6 +191,10 @@ private:
 
     void InitEventHandler();
 
+    bool HandSetEncryptionDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandDeleteEncryptionKeyId(MessageParcel &data, MessageParcel &reply);
+
     using InstalldFunc = bool (InstalldHost::*)(MessageParcel &, MessageParcel &);
     std::unordered_map<uint32_t, InstalldFunc> funcMap_;
     std::mutex unloadTaskMutex_;

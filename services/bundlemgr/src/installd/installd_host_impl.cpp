@@ -1307,5 +1307,40 @@ bool InstalldHostImpl::CheckPathValid(const std::string &path, const std::string
     }
     return true;
 }
+
+ErrCode InstalldHostImpl::SetEncryptionDir(int32_t uid, const std::string &bundleName, const std::string &filePath, std::string &keyId)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (filePath.empty() || bundleName.empty() ) {
+        APP_LOGE("Calling the function SetEncryptionDir with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    if (!InstalldOperator::EncryptionPaths(uid, bundleName, filePath, keyId)) {
+        APP_LOGE("EncryptionPaths fail");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::DeleteEncryptionKeyId(std::string &keyId)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (keyId.empty()) {
+        APP_LOGE("Calling the function DeleteEncryptionKeyId with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    if (!InstalldOperator::DeleteKeyId(keyId)) {
+        APP_LOGE("EncryptionPaths fail");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return ERR_OK;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
