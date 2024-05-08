@@ -15,7 +15,7 @@
 #define private public
 
 #include <gtest/gtest.h>
-
+#include "app_log_wrapper.h"
 #include <chrono>
 #include <cstdio>
 #include <dirent.h>
@@ -61,6 +61,7 @@ const std::string WRONG_BUNDLE_NAME = "wrong_bundle_name.ha";
 const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
 const std::string BUNDLE_CODE_DIR = "/data/app/el1/bundle/public/com.example.l3jsdemo";
 const int32_t USERID = 100;
+const int32_t APPINDEX = 1;
 const int32_t FLAG = 0;
 const int32_t WRONG_UID = -1;
 const int32_t WAIT_TIME = 5; // init mocked bms
@@ -4940,6 +4941,19 @@ HWTEST_F(BmsBundleManagerTest, GetInstallerIdTest_001, Function | SmallTest | Le
     impl.SetInstallerId(USERID);
     installedUid = impl.GetInstallerId();
     EXPECT_EQ(installedUid, USERID);
+}
+
+/**
+ * @tc.number: GetUidByBundleName_0100
+ * @tc.name: test GetUidByBundleName
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetUidByBundleName_0100, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int ret = hostImpl->GetUidByBundleName(BUNDLE_NAME, USERID, APPINDEX);
+    APP_LOGD("GetUidByBundleName result : %{public}d",  ret);
+    EXPECT_EQ(ret, Constants::INVALID_UID);
 }
 
 /**

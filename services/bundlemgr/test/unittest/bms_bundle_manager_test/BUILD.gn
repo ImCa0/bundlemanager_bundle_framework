@@ -72,6 +72,7 @@ ohos_unittest("BmsBundleManagerTest") {
     "init:libbegetutil",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "hilog:libhilog",
   ]
   external_deps += bundle_install_external_deps
 

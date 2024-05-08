@@ -637,7 +637,7 @@ ErrCode BundleMgrProxy::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> 
         BundleMgrInterfaceCode::GET_BUNDLE_INFOS_WITH_INT_FLAGS_V9, data, bundleInfos);
 }
 
-int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int userId)
+int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int32_t userId, int32_t appIndex)
 {
     if (bundleName.empty()) {
         APP_LOGE("failed to GetUidByBundleName due to bundleName empty");
@@ -656,6 +656,10 @@ int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int 
         return Constants::INVALID_UID;
     }
     if (!data.WriteInt32(userId)) {
+        APP_LOGE("failed to GetUidByBundleName due to write uid fail");
+        return Constants::INVALID_UID;
+    }
+    if (!data.WriteInt32(appIndex)) {
         APP_LOGE("failed to GetUidByBundleName due to write uid fail");
         return Constants::INVALID_UID;
     }
