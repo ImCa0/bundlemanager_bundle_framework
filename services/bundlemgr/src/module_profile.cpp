@@ -127,7 +127,7 @@ const size_t MAX_QUERYSCHEMES_LENGTH = 50;
 
 const std::map<std::string, MultiAppModeType> MULTI_APP_MODE_MAP = {
     {"multiInstance", MultiAppModeType::MULTI_INSTANCE},
-    {"appClone", MultiAppModeType::APP_CLONE}
+    {"appTwin", MultiAppModeType::APP_TWIN}
 };
 
 struct DeviceConfig {
