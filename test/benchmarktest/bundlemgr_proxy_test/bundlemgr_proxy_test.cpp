@@ -349,6 +349,26 @@ static void BenchmarkTestGetNameForUid(benchmark::State &state)
 }
 
 /**
+ * @tc.name: BenchmarkTestGetNameAndIndexForUid
+ * @tc.desc: Testcase for testing GetNameAndIndexForUid.
+ * @tc.type: FUNC
+ * @tc.require: Issue Number
+ */
+static void BenchmarkTestGetNameAndIndexForUid(benchmark::State &state)
+{
+    std::string name;
+    int32_t appIndex = 0;
+    sptr<IBundleMgr> bundleMgrProxy = BundleMgrProxyTest::GetBundleMgrProxy();
+    for (auto _ : state) {
+        if (bundleMgrProxy == nullptr) {
+            break;
+        }
+        /* @tc.steps: step1.call GetNameAndIndexForUid in loop */
+        bundleMgrProxy->GetNameAndIndexForUid(Constants::INVALID_UID, name, appIndex);
+    }
+}
+
+/**
  * @tc.name: BenchmarkTestGetAppType
  * @tc.desc: Testcase for testing GetAppType.
  * @tc.type: FUNC
@@ -1348,6 +1368,7 @@ BENCHMARK(BenchmarkTestGetUidByBundleName)->Iterations(BENCHMARK_TIMES);
 BENCHMARK(BenchmarkTestGetAppIdByBundleName)->Iterations(BENCHMARK_TIMES);
 BENCHMARK(BenchmarkTestGetBundlesForUid)->Iterations(BENCHMARK_TIMES);
 BENCHMARK(BenchmarkTestGetNameForUid)->Iterations(BENCHMARK_TIMES);
+BENCHMARK(BenchmarkTestGetNameAndIndexForUid)->Iterations(BENCHMARK_TIMES);
 BENCHMARK(BenchmarkTestGetAppType)->Iterations(BENCHMARK_TIMES);
 BENCHMARK(BenchmarkTestCheckIsSystemAppByUid)->Iterations(BENCHMARK_TIMES);
 BENCHMARK(BenchmarkTestGetBundleInfosByMetaData)->Iterations(BENCHMARK_TIMES);
