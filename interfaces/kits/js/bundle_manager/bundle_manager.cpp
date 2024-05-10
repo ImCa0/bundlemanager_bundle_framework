@@ -108,7 +108,7 @@ constexpr int32_t ENUM_SIX = 6;
 constexpr int32_t ENUM_SEVEN = 7;
 constexpr const char* UNSPECIFIED = "UNSPECIFIED";
 constexpr const char* MULTI_INSTANCE = "MULTI_INSTANCE";
-constexpr const char* APP_CLONE = "APP_CLONE";
+constexpr const char* APP_TWIN = "APP_TWIN";
 } // namespace
 using namespace OHOS::AAFwk;
 static std::shared_ptr<ClearCacheListener> g_clearCacheListener;
@@ -4836,10 +4836,10 @@ void CreateMultiAppModeTypeObject(napi_env env, napi_value value)
         &nMultiInstance));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, MULTI_INSTANCE, nMultiInstance));
 
-    napi_value nAppClone;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(MultiAppModeType::APP_CLONE),
-        &nAppClone));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, APP_CLONE, nAppClone));
+    napi_value nAppTwin;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(MultiAppModeType::APP_TWIN),
+        &nAppTwin));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, APP_TWIN, nAppTwin));
 }
 }
 }

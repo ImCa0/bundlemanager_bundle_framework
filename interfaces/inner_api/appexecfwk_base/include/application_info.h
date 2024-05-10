@@ -73,7 +73,7 @@ enum class ApplicationReservedFlag {
 enum class MultiAppModeType {
     UNSPECIFIED = 0,
     MULTI_INSTANCE = 1,
-    APP_CLONE = 2,
+    APP_TWIN = 2,
 };
 
 struct MultiAppModeData : public Parcelable {
