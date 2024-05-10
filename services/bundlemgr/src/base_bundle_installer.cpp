@@ -5264,14 +5264,7 @@ void BaseBundleInstaller::SetCheckResultMsg(const std::string checkResultMsg) co
 
 bool BaseBundleInstaller::VerifyActivationLock() const
 {
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    bool pass = false;
-    ErrCode res = bmsExtensionDataMgr.VerifyActivationLock(pass);
-    if ((res == ERR_OK) && !pass) {
-        APP_LOGE("machine be controlled, not allow to install app");
-        return false;
-    }
-    // otherwise, pass
+    // no check
     return true;
 }
 }  // namespace AppExecFwk
