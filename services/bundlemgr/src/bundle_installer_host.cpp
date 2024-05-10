@@ -769,6 +769,11 @@ ErrCode BundleInstallerHost::InstallCloneApp(const std::string &bundleName, int3
         APP_LOGE("InstallCloneApp permission denied");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
+
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+
     std::shared_ptr<BundleCloneInstaller> installer = std::make_shared<BundleCloneInstaller>();
     return installer->InstallCloneApp(bundleName, userId, appIndex);
 }

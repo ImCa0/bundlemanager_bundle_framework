@@ -154,7 +154,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
 {
     if (bundleName.empty()) {
         APP_LOGE("the bundle name is empty");
-        return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
+        return ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR;
     }
 
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
@@ -183,6 +183,12 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
         APP_LOGE("the origin application is not installed at current user");
         return ERR_APPEXECFWK_CLONE_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
+    }
+
+    auto multiAppModeData = info.GetMultiAppModeData();
+    if (multiAppModeData.type != MultiAppModeType::APP_CLONE) {
+        APP_LOGE("bundleName:%{public}s is not clone app", bundleName.c_str());
+        return ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR;
     }
 
     if (appIndex == 0) {
