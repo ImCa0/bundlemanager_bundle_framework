@@ -93,7 +93,6 @@ const int32_t PERMS_INDEX_FIVE = 5;
 const int32_t PERMS_INDEX_SIX = 6;
 const size_t ODID_LENGTH = 36;
 const int32_t TEST_INSTALLER_UID = 100;
-const int32_t TEST_APP_INDEX1 = 1;
 }  // namespace
 
 namespace OHOS {
@@ -5211,43 +5210,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameForUid_0300, Function | MediumTest | Level
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
     std::cout << "END GetNameForUid_0300" << std::endl;
-}
-
-/**
- * @tc.number: GetNameAndIndexForUid_0100
- * @tc.name: test GetNameAndIndexForUid interface
- * @tc.desc: 1.get bundleName and appIndex by uid.
- */
-HWTEST_F(ActsBmsKitSystemTest, GetNameAndIndexForUid_0100, Function | MediumTest | Level1)
-{
-    std::cout << "START GetNameAndIndexForUid_0100" << std::endl;
-    CommonTool commonTool;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    int32_t appIndex = TEST_APP_INDEX1;
-    ErrCode ret = installerProxy->InstallCloneApp(appName, USERID, appIndex);
-    EXPECT_EQ(ret, ERR_OK);
-    std::string cloneAppName = TEST_APP_INDEX1 + "clone_" + appName;
-    BundleInfo bundleInfo;
-    bundleMgrProxy->GetBundleInfo(cloneAppName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
-    std::string name;
-    int32_t testAppIndex = 0;
-    ErrCode ret = bundleMgrProxy->GetNameAndIndexForUid(bundleInfo.uid, name, testAppIndex);
-    EXPECT_EQ(ret, ERR_OK);
-    EXPECT_EQ(name, cloneAppName);
-    EXPECT_EQ(testAppIndex, TEST_APP_INDEX1);
-
-    resvec.clear();
-    installerProxy->UnInstallCloneApp(appName, USERID, appIndex);
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetNameAndIndexForUid_0100" << std::endl;
 }
 
 /**

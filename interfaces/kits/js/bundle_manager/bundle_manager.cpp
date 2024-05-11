@@ -101,6 +101,7 @@ const std::string GET_ALL_PREINSTALLED_APP_INFOS = "GetAllPreinstalledApplicatio
 const std::string GET_ALL_BUNDLE_INFO_BY_DEVELOPER_ID = "GetAllBundleInfoByDeveloperId";
 const std::string GET_DEVELOPER_IDS = "GetDeveloperIds";
 const std::string SWITCH_UNINSTALL_STATE = "SwitchUninstallState";
+const std::string CLONE_BUNDLE_PREFIX = "clone_";
 constexpr int32_t ENUM_ONE = 1;
 constexpr int32_t ENUM_TWO = 2;
 constexpr int32_t ENUM_THREE = 3;
@@ -312,7 +313,7 @@ void GetBundleNameAndIndexByName(
     bundleName = keyName;
     appIndex = 0;
     // for clone bundle name
-    auto pos = keyName.find(Constants::CLONE_BUNDLE_PREFIX);
+    auto pos = keyName.find(CLONE_BUNDLE_PREFIX);
     if ((pos == std::string::npos) || (pos == 0)) {
         return;
     }
@@ -321,12 +322,12 @@ void GetBundleNameAndIndexByName(
         appIndex = 0;
         return;
     }
-    bundleName = keyName.substr(pos + Constants::CLONE_BUNDLE_PREFIX.size());
+    bundleName = keyName.substr(pos + CLONE_BUNDLE_PREFIX.size());
 }
 
 std::string GetCloneBundleIdKey(const std::string &bundleName, const int32_t appIndex)
 {
-    return std::to_string(appIndex) + Constants::CLONE_BUNDLE_PREFIX + bundleName;
+    return std::to_string(appIndex) + CLONE_BUNDLE_PREFIX + bundleName;
 }
 
 void GetBundleNameByUidExec(napi_env env, void *data)
