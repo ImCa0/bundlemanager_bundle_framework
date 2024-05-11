@@ -805,6 +805,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxAbilityInfoTest002, TestSize.L
  */
 HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxAbilityInfosTest001, TestSize.Level1)
 {
+    
     auto name = std::string("GetSandboxAbilityInfosTest001");
     GTEST_LOG_(INFO) << name << " start";
     std::string bundleFilePath = THIRD_PATH + "bundleClient1.hap";
