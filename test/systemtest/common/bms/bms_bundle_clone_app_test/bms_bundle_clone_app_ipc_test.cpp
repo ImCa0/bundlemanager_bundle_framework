@@ -21,6 +21,10 @@
 #include "bundle_installer_proxy.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
+#include "accesstoken_kit.h"
+#include "token_setproc.h"
+#include "nativetoken_kit.h"
+#include "accesstoken_manager_client.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -62,6 +66,23 @@ BmsBundleCloneAppIPCTest::~BmsBundleCloneAppIPCTest()
 
 void BmsBundleCloneAppIPCTest::SetUpTestCase()
 {
+    const int32_t permsNum = 2;
+    const char *perms[permsNum];
+    perms[0] = Constants::PERMISSION_INSTALL_CLONE_BUNDLE;
+    perms[1] = Constants::PERMISSION_UNINSTALL_CLONE_BUNDLE;
+    NativeTokenInfoParams infoInstance = {
+        .dcapsNum = 0,
+        .permsNum = permsNum,
+        .aclsNum = 0,
+        .dcaps = NULL,
+        .perms = perms,
+        .acls = NULL,
+        .processName = "clone_app_ipc_test",
+        .aplStr = "system_core",
+    };
+    uint64_t tokenId = GetAccessTokenId(&infoInstance);
+    SetSelfTokenID(tokenId);
+    OHOS::Security::AccessToken::AccessTokenKit::ReloadNativeTokenInfo();
 }
 
 void BmsBundleCloneAppIPCTest::TearDownTestCase()
@@ -110,7 +131,7 @@ sptr<IBundleInstaller> BmsBundleCloneAppIPCTest::GetInstallerProxy()
     return installerProxy;
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest001_AppNotExist, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest001_AppNotExist, Function | MediumTest | Level1)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
@@ -124,7 +145,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest001_AppNotExist, Function 
     EXPECT_EQ(result, ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_EXISTED);
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest002_UserNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest002_UserNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
@@ -138,19 +159,19 @@ HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest002_UserNotFound, Function
     EXPECT_EQ(result, ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST);
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest003_AppIndexNotValid, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest003_AppIndexNotValid, Function | MediumTest | Level1)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
         APP_LOGE("get bundle installer Failure.");
         return;
     }
-    const std::string bundleName = "ohos.samples.etsclock";
+    const std::string bundleName = "com.example.myapplication";
     const int32_t userId = 100;
     int32_t appIndex = 0;
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest003_BundleNameEmpty, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest003_BundleNameEmpty, Function | MediumTest | Level1)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {
@@ -164,7 +185,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, InstallCloneAppTest003_BundleNameEmpty, Funct
     EXPECT_EQ(result, ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR);
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest001_UserNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest001_UserNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -192,7 +213,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest001_UserNotFound, Fun
     }
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest002_AppNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest002_AppNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -221,7 +242,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest002_AppNotFound, Func
     }
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest003_AppIndexNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest003_AppIndexNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -250,7 +271,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, QueryCloneAppAbilityTest003_AppIndexNotFound,
     }
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest001_AppNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest001_AppNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -271,7 +292,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest001_AppNotFound, Functi
     }
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest002_UserNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest002_UserNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -292,7 +313,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest002_UserNotFound, Funct
     }
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest003_AppIndexNotFound, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest003_AppIndexNotFound, Function | MediumTest | Level1)
 {
     sptr<IBundleMgr> bundleMgrProxy = GetBundleMgrProxy();
     if (!bundleMgrProxy) {
@@ -313,7 +334,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoTest003_AppIndexNotFound, F
     }
 }
 
-HWTEST_F(BmsBundleCloneAppIPCTest, UninstallCloneAppTest001_AppNotExist, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleCloneAppIPCTest, UninstallCloneAppTest001_AppNotExist, Function | MediumTest | Level1)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
     if (!installerProxy) {

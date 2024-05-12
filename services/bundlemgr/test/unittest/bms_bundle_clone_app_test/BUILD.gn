@@ -219,7 +219,7 @@ ohos_unittest("BmsBundleCloneAppDataStructTest") {
   }
 }
 
-ohos_unittest("BmsBundleCloneAppIpcTest") {
+ohos_unittest("BmsBundleCloneAppIpcTest1") {
   use_exceptions = true
   module_out_path = module_output_path
   include_dirs = [ "//third_party/jsoncpp/include" ]
@@ -371,6 +371,6 @@ group("unittest") {
   deps = [
     ":BmsBundleCloneAppBundleLogicTest",
     ":BmsBundleCloneAppDataStructTest",
-    ":BmsBundleCloneAppIpcTest",
+    ":BmsBundleCloneAppIpcTest1",
   ]
 }
