@@ -25,6 +25,7 @@ namespace AppExecFwk {
 struct InnerBundleUserInfo {
     BundleUserInfo bundleUserInfo;
     int32_t uid = Constants::INVALID_UID;
+    std::string keyId;
     std::vector<int32_t> gids;
     uint32_t accessTokenId = 0;
     uint64_t accessTokenIdEx = 0;

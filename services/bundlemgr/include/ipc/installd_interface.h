@@ -342,6 +342,17 @@ public:
         return ERR_OK;
     }
 
+    virtual ErrCode SetEncryptionDir(int32_t uid, const std::string &bundleName,
+        const std::string &filePath, std::string &keyId)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode DeleteEncryptionKeyId(std::string &keyId)
+    {
+        return ERR_OK;
+    }
+
     virtual ErrCode RemoveSignProfile(const std::string &bundleName)
     {
         return ERR_OK;

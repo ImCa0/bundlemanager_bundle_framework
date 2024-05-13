@@ -673,6 +673,42 @@ ErrCode InstalldProxy::DeliverySignProfile(const std::string &bundleName, int32_
     }
     return ERR_OK;
 }
+ErrCode InstalldProxy::SetEncryptionDir(int32_t uid, const std::string &bundleName, const std::string &filePath, std::string &keyId)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, Int32, uid);
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(filePath));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(keyId));
+
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::SET_ENCRYPTION_DIR, data, reply, option);
+    if (ret != ERR_OK) {
+        APP_LOGE("TransactInstalldCmd failed");
+        return ret;
+    }
+    return ERR_OK;
+
+}
+
+ErrCode InstalldProxy::DeleteEncryptionKeyId(std::string &keyId)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(keyId));
+
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::DELETE_ENCRYPTION_KEYID, data, reply, option);
+    if (ret != ERR_OK) {
+        APP_LOGE("TransactInstalldCmd failed");
+        return ret;
+    }
+    return ERR_OK;
+
+}
 
 ErrCode InstalldProxy::RemoveSignProfile(const std::string &bundleName)
 {

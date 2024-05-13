@@ -105,6 +105,10 @@ void InstalldHost::Init()
         &InstalldHost::HandVerifyCodeSignatureForHap);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::DELIVERY_SIGN_PROFILE),
         &InstalldHost::HandDeliverySignProfile);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::SET_ENCRYPTION_DIR),
+        &InstalldHost::HandSetEncryptionDir);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::DELETE_ENCRYPTION_KEYID),
+        &InstalldHost::HandDeleteEncryptionKeyId);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::REMOVE_SIGN_PROFILE),
         &InstalldHost::HandRemoveSignProfile);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CREATE_BUNDLE_DATA_DIR_WITH_VECTOR),
@@ -635,6 +639,27 @@ bool InstalldHost::HandDeliverySignProfile(MessageParcel &data, MessageParcel &r
         return false;
     }
     ErrCode result = DeliverySignProfile(bundleName, profileBlockLength, profileBlock);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandSetEncryptionDir(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t uid = data.ReadInt32();
+    std::string bundleName = Str16ToStr8(data.ReadString16());
+    std::string filePath = Str16ToStr8(data.ReadString16());
+    std::string keyId = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = SetEncryptionDir(uid, bundleName, filePath, keyId);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandDeleteEncryptionKeyId(MessageParcel &data, MessageParcel &reply)
+{
+    std::string keyId = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = DeleteEncryptionKeyId(keyId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

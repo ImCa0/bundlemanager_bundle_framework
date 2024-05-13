@@ -244,6 +244,8 @@ struct App {
     std::string compileSdkVersion;
     std::string compileSdkType = Profile::COMPILE_SDK_TYPE_OPEN_HARMONY;
     bool gwpAsanEnabled = false;
+    bool screenLockFileProtectionEnabled = false;
+
     bool tsanEnabled = false;
     std::vector<ApplicationEnvironment> appEnvironments;
     MultiAppMode multiAppMode;
@@ -1257,6 +1259,14 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
+        APP_SCREEN_LOCK_FILE_PROTECTION_ENABLED,
+        app.screenLockFileProtectionEnabled,
+        JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY); 
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
         APP_TSAN_ENABLED,
         app.tsanEnabled,
         JsonType::BOOLEAN,
@@ -1998,6 +2008,7 @@ bool ToApplicationInfo(
     applicationInfo.compileSdkVersion = app.compileSdkVersion;
     applicationInfo.compileSdkType = app.compileSdkType;
     applicationInfo.gwpAsanEnabled = app.gwpAsanEnabled;
+    applicationInfo.screenLockFileProtectionEnabled = app.screenLockFileProtectionEnabled;
     applicationInfo.tsanEnabled = app.tsanEnabled;
     applicationInfo.appEnvironments = app.appEnvironments;
 
@@ -2380,6 +2391,7 @@ bool ToInnerBundleInfo(
     }
     innerModuleInfo.asanEnabled = applicationInfo.asanEnabled;
     innerModuleInfo.gwpAsanEnabled = applicationInfo.gwpAsanEnabled;
+    innerModuleInfo.screenLockFileProtectionEnabled = applicationInfo.screenLockFileProtectionEnabled;
     SetInstallationFree(innerModuleInfo, applicationInfo.bundleType);
 
     BundleInfo bundleInfo;

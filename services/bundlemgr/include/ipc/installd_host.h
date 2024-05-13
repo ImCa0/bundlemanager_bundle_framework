@@ -183,6 +183,8 @@ private:
 
     bool HandDeliverySignProfile(MessageParcel &data, MessageParcel &reply);
 
+    bool HandSetEncryptionDir(MessageParcel &data, MessageParcel &reply);
+
     bool HandRemoveSignProfile(MessageParcel &data, MessageParcel &reply);
 
     void AddCloseInstalldTask();

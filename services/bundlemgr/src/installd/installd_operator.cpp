@@ -46,6 +46,7 @@
 #include "bundle_util.h"
 #include "directory_ex.h"
 #include "parameters.h"
+#include "el5_filekey_manager_kit.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -102,6 +103,20 @@ static bool EndsWith(const std::string &sourceString, const std::string &targetS
     return false;
 }
 } // namespace
+
+#define FSCRYPT_KEY_DESCRIPTOR_SIZE 8
+
+#define HMFS_IOCTL_MAGIC 0xf5
+#define HMFS_IOC_SET_ASDP_ENCRYPTION_POLICY _IOW(HMFS_IOCTL_MAGIC, 84, struct fscrypt_asdp_policy)
+#define FORCE_PROTECT 0x0
+//#define DELAY_PROTECT 0x1
+struct fscrypt_asdp_policy {
+    char version;
+    int32_t asdp_class;
+    char flags;
+    char reserved;
+    char app_key2_descriptor[FSCRYPT_KEY_DESCRIPTOR_SIZE];
+} __attribute__((__packed__));
 
 bool InstalldOperator::IsExistFile(const std::string &path)
 {
@@ -1956,5 +1971,51 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
     return ret;
 }
 #endif
+bool InstalldOperator::EncryptionPaths(int32_t uid, const std::string &bundleName, const std::string &filePath, std::string &keyId)
+{
+    uint32_t Uid = static_cast<uint32_t>(uid);
+    auto ret = Security::AccessToken::El5FilekeyManagerKit::GenerateAppKey(Uid, bundleName, keyId); // keyId ½øÐÐÌîÐ´Öµ
+    if (ret != 0) {
+        APP_LOGE("Call GenerateAppKey failed ret = %{public}d", ret);
+        return false;
+    }
+    APP_LOGE("keyId = %{public}s", keyId.c_str());
+    if (keyId.empty()) {
+        return false;
+    }
+    struct fscrypt_asdp_policy policy;
+    policy.version = 0;
+    policy.asdp_class = FORCE_PROTECT;
+    strcpy(policy.app_key2_descriptor, keyId.c_str());
+
+    /* open filePath */
+    auto fd = open(filePath.c_str(), O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) {
+        APP_LOGE("open filePath failed");
+        return false;
+    }
+    /* call ioctl */
+    auto result = ioctl(fd, HMFS_IOC_SET_ASDP_ENCRYPTION_POLICY, &policy);
+    if (result == 0) {
+        APP_LOGE("ioctl successfully");
+        close(fd);
+        return true;
+    }
+    close(fd);
+    return false;
+}
+
+bool InstalldOperator::DeleteKeyId(std::string &keyId)
+{
+    if (keyId.empty()) {
+        return false;
+    }
+    auto ret = Security::AccessToken::El5FilekeyManagerKit::DeleteAppKey(keyId);
+    if (ret != 0) {
+        APP_LOGE("Call DeleteAppKey failed ret = %{public}d", ret);
+        return false;
+    }
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

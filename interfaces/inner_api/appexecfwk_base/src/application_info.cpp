@@ -117,6 +117,7 @@ const std::string APPLICATION_COMPILE_SDK_TYPE = "compileSdkType";
 const std::string APPLICATION_RESOURCES_APPLY = "resourcesApply";
 const std::string APPLICATION_ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
 const std::string APPLICATION_GWP_ASAN_ENABLED = "GWPAsanEnabled";
+const std::string APPLICATION_SCREEN_LOCK_FILE_PROTECTION_ENABLED = "screenLockFileProtectionEnabled";
 const std::string APPLICATION_RESERVED_FLAG = "applicationReservedFlag";
 const std::string APPLICATION_TSAN_ENABLED = "tsanEnabled";
 const std::string APPLICATION_ORGANIZATION = "organization";
@@ -509,6 +510,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     }
 
     gwpAsanEnabled = parcel.ReadBool();
+    screenLockFileProtectionEnabled = parcel.ReadBool();
     applicationReservedFlag = parcel.ReadUint32();
     tsanEnabled = parcel.ReadBool();
     organization = Str16ToStr8(parcel.ReadString16());
@@ -683,6 +685,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, item);
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, gwpAsanEnabled);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, screenLockFileProtectionEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, applicationReservedFlag);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, tsanEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(organization));
@@ -901,6 +904,7 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_COMPILE_SDK_TYPE, applicationInfo.compileSdkType},
         {APPLICATION_RESOURCES_APPLY, applicationInfo.resourcesApply},
         {APPLICATION_GWP_ASAN_ENABLED, applicationInfo.gwpAsanEnabled},
+        {APPLICATION_SCREEN_LOCK_FILE_PROTECTION_ENABLED, applicationInfo.screenLockFileProtectionEnabled},
         {APPLICATION_RESERVED_FLAG, applicationInfo.applicationReservedFlag},
         {APPLICATION_TSAN_ENABLED, applicationInfo.tsanEnabled},
         {APPLICATION_ORGANIZATION, applicationInfo.organization},
@@ -1081,6 +1085,8 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.resourcesApply, JsonType::ARRAY, false, parseResult, ArrayType::NUMBER);
     GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_GWP_ASAN_ENABLED,
         applicationInfo.gwpAsanEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_SCREEN_LOCK_FILE_PROTECTION_ENABLED,
+        applicationInfo.screenLockFileProtectionEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);  
     GetValueIfFindKey<uint32_t>(jsonObject, jsonObjectEnd, APPLICATION_RESERVED_FLAG,
         applicationInfo.applicationReservedFlag, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_TSAN_ENABLED,
