@@ -21,6 +21,9 @@
 #include "bundle_installer_proxy.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
+#include "accesstoken_kit.h"
+#include "token_setproc.h"
+#include "nativetoken_kit.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -29,6 +32,8 @@ namespace {
 const std::string HSPNAME = "hspName";
 const char* DATA = "data";
 size_t DATA_SIZE = 4;
+int32_t PARAM_INDEX_TWO = 2;
+int32_t PARAM_INDEX_THREE = 3;
 const std::string OVER_MAX_NAME_SIZE(260, 'x');
 constexpr int32_t TEST_INSTALLER_ID = 1024;
 constexpr int32_t DEFAULT_INSTALLER_ID = 0;
@@ -62,6 +67,25 @@ BmsBundleCloneAppIPCTest::~BmsBundleCloneAppIPCTest()
 
 void BmsBundleCloneAppIPCTest::SetUpTestCase()
 {
+    const int32_t permsNum = DATA_SIZE;
+    const char *perms[permsNum];
+    perms[0] = Constants::PERMISSION_INSTALL_CLONE_BUNDLE;
+    perms[1] = Constants::PERMISSION_UNINSTALL_CLONE_BUNDLE;
+    perms[PARAM_INDEX_TWO] = Constants::PERMISSION_INSTALL_BUNDLE;
+    perms[PARAM_INDEX_THREE] = Constants::PERMISSION_UNINSTALL_BUNDLE;
+    NativeTokenInfoParams infoInstance = {
+        .dcapsNum = 0,
+        .permsNum = permsNum,
+        .aclsNum = 0,
+        .dcaps = NULL,
+        .perms = perms,
+        .acls = NULL,
+        .processName = "clone_app_ipc_test",
+        .aplStr = "system_core",
+    };
+    uint64_t tokenId = GetAccessTokenId(&infoInstance);
+    SetSelfTokenID(tokenId);
+    OHOS::Security::AccessToken::AccessTokenKit::ReloadNativeTokenInfo();
 }
 
 void BmsBundleCloneAppIPCTest::TearDownTestCase()

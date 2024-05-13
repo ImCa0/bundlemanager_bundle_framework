@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": true,
+      "cwd": "d:/project/oh_system/cw_bundle_framework3/bundlemanager_bundle_framework_3/services/bundlemgr/test/unittest/bms_bundle_clone_app_test",
+      "program": "d:/project/oh_system/cw_bundle_framework3/bundlemanager_bundle_framework_3/services/bundlemgr/test/unittest/bms_bundle_clone_app_test/build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}
