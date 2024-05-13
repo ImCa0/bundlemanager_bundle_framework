@@ -41,6 +41,7 @@
 #include "app_log_wrapper.h"
 #include "app_provision_info_manager.h"
 #include "bms_extension_data_mgr.h"
+#include "bundle_clone_installer.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
 #include "bundle_mgr_service.h"
@@ -73,15 +74,15 @@ namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
 namespace {
-const std::string ARK_CACHE_PATH = "/data/local/ark-cache/";
-const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
-const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
-const std::string LOG = "log";
-const std::string HSP_VERSION_PREFIX = "v";
-const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
-const std::string APP_INSTALL_PATH = "/data/app/el1/bundle";
-const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
-const std::string SKILL_URI_SCHEME_HTTPS = "https";
+constexpr const char* ARK_CACHE_PATH = "/data/local/ark-cache/";
+constexpr const char* ARK_PROFILE_PATH = "/data/local/ark-profile/";
+constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+constexpr const char* LOG = "log";
+constexpr const char* HSP_VERSION_PREFIX = "v";
+constexpr const char* PRE_INSTALL_HSP_PATH = "/shared_bundles/";
+constexpr const char* APP_INSTALL_PATH = "/data/app/el1/bundle";
+constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
+constexpr const char* SKILL_URI_SCHEME_HTTPS = "https";
 constexpr int32_t DATA_GROUP_DIR_MODE = 02770;
 
 #ifdef STORAGE_SERVICE_ENABLE
@@ -101,6 +102,10 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
     "com.ohos.mms",
     "com.ohos.FusionSearch"
 };
+constexpr const char* DATA_EXTENSION_PATH = "/extension/";
+constexpr const char* BMS_ACTIVATION_LOCK = "persist.bms.activation-lock";
+constexpr const char* BMS_TRUE = "true";
+const int32_t BMS_ACTIVATION_LOCK_VAL_LEN = 20;
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
@@ -198,7 +203,9 @@ ErrCode BaseBundleInstaller::InstallBundle(
             .uid = uid,
             .accessTokenId = accessTokenId_,
             .isModuleUpdate = isModuleUpdate_,
-            .appDistributionType = appDistributionType_
+            .appDistributionType = appDistributionType_,
+            .bundleType = static_cast<int32_t>(bundleType_),
+            .atomicServiceModuleUpgrade = atomicServiceModuleUpgrade_
         };
         if (installParam.allUser) {
             AddBundleStatus(installRes);
@@ -239,7 +246,9 @@ ErrCode BaseBundleInstaller::InstallBundleByBundleName(
             .type = NotifyType::INSTALL,
             .uid = uid,
             .accessTokenId = accessTokenId_,
-            .appDistributionType = appDistributionType_
+            .appDistributionType = appDistributionType_,
+            .bundleType = static_cast<int32_t>(bundleType_),
+            .atomicServiceModuleUpgrade = atomicServiceModuleUpgrade_
         };
         if (installParam.concentrateSendEvent) {
             AddNotifyBundleEvents(installRes);
@@ -273,7 +282,8 @@ ErrCode BaseBundleInstaller::Recover(
             .type = NotifyType::INSTALL,
             .uid = uid,
             .accessTokenId = accessTokenId_,
-            .appDistributionType = appDistributionType_
+            .appDistributionType = appDistributionType_,
+            .bundleType = static_cast<int32_t>(bundleType_)
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -301,6 +311,9 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     // uninstall all sandbox app before
     UninstallAllSandboxApps(bundleName, installParam.userId);
 
+    std::shared_ptr<BundleCloneInstaller> cloneInstaller = std::make_shared<BundleCloneInstaller>();
+    cloneInstaller->UninstallAllCloneApps(bundleName, installParam.userId);
+
     int32_t uid = Constants::INVALID_UID;
     bool isUninstalledFromBmsExtension = false;
     ErrCode result = ProcessBundleUninstall(bundleName, installParam, uid);
@@ -318,7 +331,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
             .accessTokenId = accessTokenId_,
             .isAgingUninstall = installParam.isAgingUninstall,
             .isBmsExtensionUninstalled = isUninstalledFromBmsExtension,
-            .appId = uninstallBundleAppId_
+            .appId = uninstallBundleAppId_,
+            .bundleType = static_cast<int32_t>(bundleType_)
         };
 
         if (installParam.concentrateSendEvent) {
@@ -511,7 +525,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             .accessTokenId = accessTokenId_,
             .isAgingUninstall = installParam.isAgingUninstall,
             .isBmsExtensionUninstalled = isUninstalledFromBmsExtension,
-            .appId = uninstallBundleAppId_
+            .appId = uninstallBundleAppId_,
+            .bundleType = static_cast<int32_t>(bundleType_)
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             APP_LOGW("notify status failed for installation");
@@ -757,6 +772,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     CHECK_RESULT(result, "update MDM app failed %{public}d");
 
     if (isAppExist_) {
+        SetAtomicServiceModuleUpgrade(oldInfo);
         if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
             APP_LOGE("old bundle info is shared package");
             return ERR_APPEXECFWK_INSTALL_COMPATIBLE_POLICY_NOT_SAME;
@@ -878,6 +894,19 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     return result;
 }
 
+void BaseBundleInstaller::SetAtomicServiceModuleUpgrade(const InnerBundleInfo &oldInfo)
+{
+    std::vector<std::string> moduleNames;
+    oldInfo.GetModuleNames(moduleNames);
+    for (const std::string &moduleName : moduleNames) {
+        int32_t flag = static_cast<int32_t>(oldInfo.GetModuleUpgradeFlag(moduleName));
+        if (flag) {
+            atomicServiceModuleUpgrade_ = flag;
+            return;
+        }
+    }
+}
+
 ErrCode BaseBundleInstaller::CheckAppService(
     const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo, bool isAppExist)
 {
@@ -939,6 +968,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     if (inBundlePaths.empty() && sharedBundleInstaller.NeedToInstall()) {
         result = sharedBundleInstaller.Install(sysEventInfo_);
         sync();
+        bundleType_ = BundleType::SHARED;
         APP_LOGI("install cross-app shared bundles only, result : %{public}d", result);
         return result;
     }
@@ -1261,6 +1291,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGE("UninstallAndRecover bundle is not pre-install app.");
         return ERR_APPEXECFWK_UNINSTALL_AND_RECOVER_NOT_PREINSTALLED_BUNDLE;
     }
+    bundleType_ = oldInfo.GetApplicationBundleType();
     uninstallBundleAppId_ = oldInfo.GetAppId();
     versionCode_ = oldInfo.GetVersionCode();
     ScopeGuard enableGuard([&] { dataMgr_->EnableBundle(bundleName); });
@@ -3068,6 +3099,9 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         APP_LOGE("parse hap file failed due to errorCode : %{public}d", ret);
         return ret;
     }
+    if (!infos.empty()) {
+        bundleType_ = infos.begin()->second.GetApplicationBundleType();
+    }
     GenerateOdid(infos, hapVerifyRes);
     ProcessDataGroupInfo(bundlePaths, infos, installParam.userId, hapVerifyRes);
     isContainEntry_ = bundleInstallChecker_->IsContainEntry();
@@ -3097,7 +3131,7 @@ void BaseBundleInstaller::UpdateExtensionSandboxInfo(std::unordered_map<std::str
                 continue;
             }
             std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-                            + Constants::DATA_EXTENSION_PATH
+                            + DATA_EXTENSION_PATH
                             + iter->second.bundleName + Constants::PATH_SEPARATOR
                             + iter->second.moduleName + Constants::PATH_SEPARATOR
                             + iter->second.name;
@@ -3173,7 +3207,7 @@ void BaseBundleInstaller::GetRemoveExtensionDirs(
         for (const std::string &oldModuleName : oldModuleNames) {
             if (newModules.find(oldModuleName) == newModules.end()) {
                 std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-                            + Constants::DATA_EXTENSION_PATH
+                            + DATA_EXTENSION_PATH
                             + oldInfo.GetBundleName() + Constants::PATH_SEPARATOR
                             + oldModuleName;
                 APP_LOGI("dir %{public}s need to be removed", dir.c_str());
@@ -3251,7 +3285,7 @@ void BaseBundleInstaller::CheckRemoveExtensionBundleDir(
         return;
     }
     std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-        + Constants::DATA_EXTENSION_PATH + oldInfo.GetBundleName();
+        + DATA_EXTENSION_PATH + oldInfo.GetBundleName();
     if (isFeatureNeedUninstall_) {
         if (!oldInfo.GetAllExtensionDirs(userId_).empty()) {
             removeExtensionDirs_.clear();
@@ -3300,7 +3334,7 @@ void BaseBundleInstaller::CheckRemoveExtensionModuleDir(
         // current module need not to create extension dir
         if (!oldInfo.GetAllExtensionDirsInSpecifiedModule(curModuleName, userId_).empty()) {
             std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-                    + Constants::DATA_EXTENSION_PATH + oldInfo.GetBundleName()
+                    + DATA_EXTENSION_PATH + oldInfo.GetBundleName()
                     + curModuleName;
             APP_LOGI("need to remove extension dir for module, dir is %{public}s", dir.c_str());
             removeExtensionDirs_.emplace_back(dir);
@@ -3326,7 +3360,7 @@ void BaseBundleInstaller::CheckRemoveExtensionModuleDirWhenUpgrade(const std::ve
     }
     for (const std::string &moduleName : oldModules) {
         std::string dir = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-                    + Constants::DATA_EXTENSION_PATH + oldInfo.GetBundleName()
+                    + DATA_EXTENSION_PATH + oldInfo.GetBundleName()
                     + moduleName;
         if (oldInfo.GetAllExtensionDirsInSpecifiedModule(moduleName, userId_).empty()) {
             APP_LOGI("dir %{public}s not existed", dir.c_str());
@@ -3363,7 +3397,7 @@ void BaseBundleInstaller::RemoveBundleExtensionDir(const std::string &bundleName
         return;
     }
     std::string dir =  Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR + std::to_string(userId_)
-        + Constants::DATA_EXTENSION_PATH + bundleName;
+        + DATA_EXTENSION_PATH + bundleName;
     auto result = InstalldClient::GetInstance()->RemoveDir(dir);
     if (result != ERR_OK) {
         APP_LOGW("remove extension dir %{public}s failed", dir.c_str());
@@ -5233,12 +5267,19 @@ void BaseBundleInstaller::SetCheckResultMsg(const std::string checkResultMsg) co
 
 bool BaseBundleInstaller::VerifyActivationLock() const
 {
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    bool pass = false;
-    ErrCode res = bmsExtensionDataMgr.VerifyActivationLock(pass);
-    if ((res == ERR_OK) && !pass) {
-        APP_LOGE("machine be controlled, not allow to install app");
-        return false;
+    char enableActivationLock[BMS_ACTIVATION_LOCK_VAL_LEN] = {0};
+    int32_t ret = GetParameter(BMS_ACTIVATION_LOCK, "", enableActivationLock, BMS_ACTIVATION_LOCK_VAL_LEN);
+    if (ret <= 0) {
+        return true;
+    }
+    if (std::strcmp(enableActivationLock, BMS_TRUE) == 0) {
+        BmsExtensionDataMgr bmsExtensionDataMgr;
+        bool pass = false;
+        ErrCode res = bmsExtensionDataMgr.VerifyActivationLock(pass);
+        if ((res == ERR_OK) && !pass) {
+            APP_LOGE("machine be controlled, not allow to install app");
+            return false;
+        }
     }
     // otherwise, pass
     return true;

@@ -767,7 +767,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_1000, Function | MediumTest | Level
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].buildFunction,
         ROUTER_INDEX_ONE_BUILD_FUNCTION);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), PERMS_INDEX_TWO);
+    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 31);
     resvec.clear();
     Uninstall(ROUTER_MAP_TEST_BUNDLE_NAME, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -1326,7 +1326,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0024, Function | MediumTest | Lev
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].buildFunction,
         ROUTER_INDEX_ONE_BUILD_FUNCTION);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), PERMS_INDEX_TWO);
+    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 31);
     resvec.clear();
     Uninstall(ROUTER_MAP_TEST_BUNDLE_NAME, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -2583,7 +2583,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0300, Function | MediumTest | Level2)
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-        if (std::strcmp(appType.c_str(), (Constants::EMPTY_STRING).c_str()) != 0) {
+        if (std::strcmp(appType.c_str(), Constants::EMPTY_STRING) != 0) {
             APP_LOGI("GetAppType_0300 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2639,7 +2639,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0500, Function | MediumTest | Level2)
         std::string appType = bundleMgrProxy->GetAppType(appName);
         EXPECT_EQ(appType, Constants::EMPTY_STRING);
 
-        if (std::strcmp(appType.c_str(), (Constants::EMPTY_STRING).c_str()) != 0) {
+        if (std::strcmp(appType.c_str(), Constants::EMPTY_STRING) != 0) {
             APP_LOGI("GetAppType_0500 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2736,7 +2736,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0300, Function | MediumTest | Lev
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-        if (std::strcmp(abilityLabel.c_str(), (Constants::EMPTY_STRING).c_str()) != 0) {
+        if (std::strcmp(abilityLabel.c_str(), Constants::EMPTY_STRING) != 0) {
             APP_LOGI("GetAbilityLabel_0300 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2781,7 +2781,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0400, Function | MediumTest | Lev
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-        if (std::strcmp(abilityLabel.c_str(), (Constants::EMPTY_STRING).c_str()) != 0) {
+        if (std::strcmp(abilityLabel.c_str(), Constants::EMPTY_STRING) != 0) {
             APP_LOGI("GetAbilityLabel_0400 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2838,7 +2838,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0600, Function | MediumTest | Lev
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(appName, abilityName);
         EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
 
-        if (std::strcmp(abilityLabel.c_str(), (Constants::EMPTY_STRING).c_str()) != 0) {
+        if (std::strcmp(abilityLabel.c_str(), Constants::EMPTY_STRING) != 0) {
             APP_LOGI("GetAbilityLabel_0600 failed - cycle count: %{public}d", i);
             break;
         }

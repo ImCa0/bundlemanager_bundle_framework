@@ -33,6 +33,7 @@ namespace AppExecFwk {
 namespace {
 const std::string COMPRESS_NATIVE_LIBS = "persist.bms.supportCompressNativeLibs";
 const int32_t THRESHOLD_VAL_LEN = 40;
+constexpr uint8_t MAX_MODULE_NAME = 31;
 bool IsSupportCompressNativeLibs()
 {
     char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
@@ -208,8 +209,8 @@ struct Extension {
 };
 
 struct MultiAppMode {
-    std::string type;
-    int32_t maxAdditionalNumber;
+    std::string multiAppModeType;
+    int32_t maxCount;
 };
 
 struct App {
@@ -892,7 +893,7 @@ void from_json(const nlohmann::json &jsonObject, MultiAppMode &multiAppMode)
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         MULTI_APP_MODE_TYPE,
-        multiAppMode.type,
+        multiAppMode.multiAppModeType,
         JsonType::STRING,
         false,
         g_parseResult,
@@ -900,7 +901,7 @@ void from_json(const nlohmann::json &jsonObject, MultiAppMode &multiAppMode)
     GetValueIfFindKey<int32_t>(jsonObject,
         jsonObjectEnd,
         MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER,
-        multiAppMode.maxAdditionalNumber,
+        multiAppMode.maxCount,
         JsonType::NUMBER,
         false,
         g_parseResult,
@@ -1636,7 +1637,7 @@ bool CheckModuleNameIsValid(const std::string &moduleName)
     if (moduleName.empty()) {
         return false;
     }
-    if (moduleName.size() > Constants::MAX_MODULE_NAME) {
+    if (moduleName.size() > MAX_MODULE_NAME) {
         return false;
     }
     if (moduleName.find(Constants::RELATIVE_PATH) != std::string::npos) {
@@ -2000,8 +2001,14 @@ bool ToApplicationInfo(
     applicationInfo.tsanEnabled = app.tsanEnabled;
     applicationInfo.appEnvironments = app.appEnvironments;
 
-    applicationInfo.multiAppMode.type = ToMultiAppModeType(app.multiAppMode.type);
-    applicationInfo.multiAppMode.maxAdditionalNumber = app.multiAppMode.maxAdditionalNumber;
+    applicationInfo.multiAppMode.multiAppModeType = ToMultiAppModeType(app.multiAppMode.multiAppModeType);
+    applicationInfo.multiAppMode.maxCount = app.multiAppMode.maxCount;
+    if (applicationInfo.multiAppMode.multiAppModeType == MultiAppModeType::APP_CLONE) {
+        int32_t maxNumber = applicationInfo.multiAppMode.maxCount;
+        if (maxNumber <= Constants::INITIAL_APP_INDEX || maxNumber > Constants::CLONE_APP_INDEX_MAX) {
+            return false;
+        }
+    }
     applicationInfo.maxChildProcess = app.maxChildProcess;
     return true;
 }

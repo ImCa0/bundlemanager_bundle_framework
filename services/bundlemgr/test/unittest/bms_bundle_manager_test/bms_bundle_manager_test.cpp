@@ -80,6 +80,7 @@ const std::string OVER_MAX_SIZE(300, 'x');
 const std::string ABILITY_NAME = "com.example.l3jsdemo.entry.EntryAbility";
 const std::string EMPTY_STRING = "";
 const std::string MENU_VALUE = "value";
+constexpr const char* TYPE_ONLY_MATCH_WILDCARD = "reserved/wildcard";
 const size_t NUMBER_ONE = 1;
 const uint32_t BUNDLE_BACKUP_VERSION = 1000000;
 const uint32_t BUNDLE_BACKUP_LABEL_ID = 16777216;
@@ -1906,7 +1907,7 @@ HWTEST_F(BmsBundleManagerTest, SkillFalse_0004, Function | SmallTest | Level1)
 {
     struct Skill skill;
     skill.actions.emplace_back("action001");
-    bool ret = skill.MatchType(Constants::TYPE_ONLY_MATCH_WILDCARD, "*/*");
+    bool ret = skill.MatchType(TYPE_ONLY_MATCH_WILDCARD, "*/*");
     EXPECT_EQ(ret, true);
 }
 
@@ -2300,11 +2301,11 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_0700, Function | MediumTest | L
     ret = hostImpl->GetSandboxBundleInfo(TEST_BUNDLE_NAME, appIndex, USERID, info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
 
-    appIndex = 101;
+    appIndex = 1 + Constants::MAX_SANDBOX_APP_INDEX;
     ret = hostImpl->GetSandboxBundleInfo(TEST_BUNDLE_NAME, appIndex, USERID, info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR);
 
-    appIndex = 1;
+    appIndex = Constants::INITIAL_SANDBOX_APP_INDEX + 1;
     ret = hostImpl->GetSandboxBundleInfo(
         TEST_BUNDLE_NAME, appIndex, Constants::INVALID_USERID, info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_SANDBOX_QUERY_INVALID_USER_ID);
@@ -2728,7 +2729,7 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1900, Function | MediumTest | L
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
     int32_t status = 0;
     uint32_t resId = 0;
-    int32_t appIndex = 1;
+    int32_t appIndex = Constants::INITIAL_SANDBOX_APP_INDEX + 1;
     size_t len = 1;
     bool isEnabled = true;
     std::vector<ExtensionAbilityInfo> extensionInfos;

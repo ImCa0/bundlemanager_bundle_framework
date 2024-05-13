@@ -78,7 +78,8 @@ constexpr const char* BUNDLE_TYPE = "bundleType";
 constexpr const char* CODE_PATHS = "codePaths";
 constexpr const char* APP_INDEX = "appIndex";
 constexpr const char* SKILLS = "skills";
-constexpr const char* MAX_ADDITIONAL_NUMBER = "maxAdditionalNumber";
+constexpr const char* MAX_ADDITIONAL_NUMBER = "maxCount";
+constexpr const char* MULTI_APP_MODE_TYPE = "multiAppModeType";
 constexpr const char* MULTI_APP_MODE = "multiAppMode";
 
 static std::unordered_map<int32_t, int32_t> ERR_MAP = {
@@ -157,6 +158,15 @@ static std::unordered_map<int32_t, int32_t> ERR_MAP = {
     { ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST, ERROR_INVALID_USER_ID },
     { ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED, ERROR_INVALID_APPINDEX },
+    { ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME, ERROR_BUNDLE_NOT_EXIST },
+    { ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
+    { ERR_APPEXECFWK_CLONE_UNINSTALL_USER_NOT_EXIST, ERROR_INVALID_USER_ID },
+    { ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_EXISTED, ERROR_BUNDLE_NOT_EXIST },
+    { ERR_APPEXECFWK_CLONE_UNINSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID, ERROR_BUNDLE_NOT_EXIST },
+    { ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_CLONED, ERROR_INVALID_APPINDEX },
+    { ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED, ERROR_INSTALL_FAILED_CONTROLLED },
+    { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXCEED_MAX_NUMBER, ERROR_INVALID_APPINDEX },
+    { ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_SUPPORTED_MULTI_TYPE, ERROR_BUNDLE_NOT_EXIST },
 };
 }
 using Want = OHOS::AAFwk::Want;
@@ -919,17 +929,6 @@ void CommonFunc::ConvertAbilitySkill(napi_env env, const Skill &skill, napi_valu
         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, skill.domainVerify, &nDomainVerify));
         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "domainVerify", nDomainVerify));
     }
-
-    napi_value nPermissions;
-    size = skill.permissions.size();
-    NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nPermissions));
-    for (size_t idx = 0; idx < size; ++idx) {
-        napi_value nPermission;
-        NAPI_CALL_RETURN_VOID(
-            env, napi_create_string_utf8(env, skill.permissions[idx].c_str(), NAPI_AUTO_LENGTH, &nPermission));
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermissions, idx, nPermission));
-    }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "permissions", nPermissions));
 }
 
 
@@ -1464,13 +1463,13 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMultiAppMode));
 
     napi_value nMultiAppModeType;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(appInfo.multiAppMode.type),
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(appInfo.multiAppMode.multiAppModeType),
         &nMultiAppModeType));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nMultiAppMode, TYPE, nMultiAppModeType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nMultiAppMode, MULTI_APP_MODE_TYPE, nMultiAppModeType));
 
-    napi_value nMaxNumber;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.multiAppMode.maxAdditionalNumber, &nMaxNumber));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nMultiAppMode, MAX_ADDITIONAL_NUMBER, nMaxNumber));
+    napi_value nMaxCount;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.multiAppMode.maxCount, &nMaxCount));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nMultiAppMode, MAX_ADDITIONAL_NUMBER, nMaxCount));
 
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, MULTI_APP_MODE, nMultiAppMode));
 }
@@ -1742,32 +1741,10 @@ void CommonFunc::ConvertRouterItem(napi_env env, const RouterItem &routerItem, n
         env, routerItem.buildFunction.c_str(), NAPI_AUTO_LENGTH, &nBuildFunction));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, BUILD_FUNCTION, nBuildFunction));
 
-    napi_value nDataArray;
-    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nDataArray));
-    ConvertRouterDataInfos(env, routerItem.data, nDataArray);
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, DATA, nDataArray));
-}
-
-void CommonFunc::ConvertRouterDataInfos(napi_env env,
-    const std::map<std::string, std::string> &data, napi_value objInfos)
-{
-    size_t index = 0;
-    for (const auto &item : data) {
-        napi_value objInfo = nullptr;
-        napi_create_object(env, &objInfo);
-
-        napi_value nKey;
-        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
-            env, item.first.c_str(), NAPI_AUTO_LENGTH, &nKey));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objInfo, KEY, nKey));
-
-        napi_value nValue;
-        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
-            env, item.second.c_str(), NAPI_AUTO_LENGTH, &nValue));
-        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objInfo, VALUE, nValue));
-
-        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, objInfos, index++, objInfo));
-    }
+    napi_value nData;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+        env, routerItem.data.c_str(), NAPI_AUTO_LENGTH, &nData));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, DATA, nData));
 }
 
 void CommonFunc::ConvertDependency(napi_env env, const Dependency &dependency, napi_value value)

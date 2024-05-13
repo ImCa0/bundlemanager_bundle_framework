@@ -592,7 +592,7 @@ std::tuple<bool, void *, size_t, void *, int64_t> CommonFunc::GetCompressArg(nap
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         int64_t sourceLenIn = 0;
         NapiValue sourceLenNVal(env, funcArg[ArgumentPosition::THIRD]);
-        tie(succ, sourceLenIn) = sourceLenNVal.ToInt64();
+        tie(succ, sourceLenIn) = sourceLenNVal.ToInt64(sourceLen);
         if (!succ || sourceLenIn < 0) {
             NapiBusinessError().ThrowErr(env, EINVAL);
             return { false, nullptr, 0, nullptr, 0 };
@@ -636,7 +636,7 @@ std::tuple<bool, void *, size_t, void *, size_t, int32_t> CommonFunc::GetCompres
     if (funcArg.GetArgc() == ArgumentCount::FOUR) {
         int64_t sourceLenIn = 0;
         NapiValue sourceLenNVal(env, funcArg[ArgumentPosition::FOURTH]);
-        tie(succ, sourceLenIn) = sourceLenNVal.ToInt64();
+        tie(succ, sourceLenIn) = sourceLenNVal.ToInt64(sourceLen);
         if (!succ || sourceLenIn < 0) {
             NapiBusinessError().ThrowErr(env, EINVAL);
             return {false, nullptr, 0, nullptr, 0, 0};
@@ -671,7 +671,7 @@ std::tuple<bool, void *, size_t, void *, int64_t> CommonFunc::GetUnCompressArg(n
     if (funcArg.GetArgc() == ArgumentCount::THREE) {
         int64_t sourceLenIn = 0;
         NapiValue sourceLenNVal(env, funcArg[ArgumentPosition::THIRD]);
-        tie(succ, sourceLenIn) = sourceLenNVal.ToInt64();
+        tie(succ, sourceLenIn) = sourceLenNVal.ToInt64(sourceLen);
         if (!succ || sourceLenIn < 0) {
             NapiBusinessError().ThrowErr(env, EINVAL);
             return { false, nullptr, 0, nullptr, 0 };
@@ -1094,30 +1094,6 @@ std::tuple<bool, gzFile_s, HasGZFileMember> CommonFunc::GetGZFileArg(napi_env en
         hasGZFileMember.hasPos = true;
     }
     return {true, gzs, hasGZFileMember};
-}
-
-std::tuple<bool, std::unique_ptr<char[]>, std::unique_ptr<char[]>> CommonFunc::GetGZOpenWArg(
-    napi_env env, const NapiFuncArg &funcArg)
-{
-    bool succ = false;
-    std::unique_ptr<char[]> path = nullptr;
-    size_t bufferLen = 0;
-    NapiValue pathNVal(env, funcArg[ArgumentPosition::FIRST]);
-    tie(succ, path, bufferLen) = pathNVal.ToUTF8String();
-    if (!succ) {
-        NapiBusinessError().ThrowErr(env, EINVAL);
-        return {false, nullptr, nullptr};
-    }
-
-    std::unique_ptr<char[]> mode = nullptr;
-    bufferLen = 0;
-    NapiValue modeNVal(env, funcArg[ArgumentPosition::SECOND]);
-    tie(succ, mode, bufferLen) = modeNVal.ToUTF8String();
-    if (!succ) {
-        NapiBusinessError().ThrowErr(env, EINVAL);
-        return {false, nullptr, nullptr};
-    }
-    return {true, std::move(path), std::move(mode)};
 }
 
 std::tuple<bool, uint32_t> CommonFunc::GetGZBufferArg(napi_env env, const NapiFuncArg &funcArg)

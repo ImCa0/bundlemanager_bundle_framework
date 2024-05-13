@@ -170,6 +170,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     BATCH_QUERY_ABILITY_INFOS,
     BATCH_GET_BUNDLE_INFO,
     GET_CLONE_BUNDLE_INFO,
+    COPY_AP,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
@@ -216,6 +217,7 @@ enum class BundleInstallerInterfaceCode : uint32_t {
     DESTORY_STREAM_INSTALLER,
     UNINSTALL_AND_RECOVER,
     INSTALL_CLONE_APP,
+    UNINSTALL_CLONE_APP,
 };
 
 /* SAID: 401-28 Interface No.28 subservice also provides the following interfaces */
