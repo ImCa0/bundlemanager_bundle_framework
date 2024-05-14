@@ -926,7 +926,7 @@ public:
     ErrCode QueryCloneAbilityInfo(const ElementName &element, int32_t flags, int32_t userId,
         int32_t appIndex, AbilityInfo &abilityInfo) const;
     ErrCode GetCloneBundleInfo(const std::string &bundleName, int32_t flags, int32_t appIndex,
-        BundleInfo &bundleInfo, int32_t userId) const;
+        BundleInfo &bundleInfo, int32_t userId);
     std::vector<int32_t> GetCloneAppIndexes(const std::string &bundleName, int32_t userId) const;
 private:
     /**
@@ -971,6 +971,8 @@ private:
     bool ImplicitQueryAbilityInfos(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     ErrCode ImplicitQueryAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
+    ErrCode ImplicitQueryAbilityInfosV9Chenwei(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     bool CheckAbilityInfoFlagExist(int32_t flags, AbilityInfoFlag abilityInfoFlag) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags,
@@ -1083,8 +1085,16 @@ private:
     void GetCloneBundleInfos(const InnerBundleInfo& info, int32_t userId,
         BundleInfo &bundleInfo, std::vector<BundleInfo> &bundleInfos) const;
     void GetBundleNameAndIndexByName(const std::string &keyName, std::string &bundleName, int32_t &appIndex) const;
-    void GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos, const std::string &bundleName,
-        const ElementName &element, int32_t flags, int32_t userId) const;
+    void GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos, const ElementName &element,
+        int32_t flags, int32_t userId) const;
+    ErrCode CheckIsAppEnabledWithBundleName(const std::string &bundleName, int32_t userId,
+        bool &isAppEnabled, InnerBundleInfo &innerBundleInfo, int32_t appIndex = 0) const;
+    bool GetCloneAbilityWhenMainIsDisabled(const Want &want,
+        const std::string &bundleName, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+    void GetCloneAbilityWhenMainIsEnabled(
+        std::vector<AbilityInfo> &abilityInfos, int32_t flags, int32_t userId) const;
+    void ChangeBundleEnabled(const std::string &bundleName, int32_t appIndex);
+    void ChangeDisabledAbilities(const std::string &bundleName, std::vector<std::string> abilities, int32_t appIndex);
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;
