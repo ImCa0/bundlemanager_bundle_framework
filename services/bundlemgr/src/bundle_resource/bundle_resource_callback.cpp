@@ -102,9 +102,6 @@ bool BundleResourceCallback::OnSystemLanguageChange(const std::string &language)
         currentUserId = Constants::START_USERID;
     }
 
-    if (!manager->DeleteAllResourceInfo()) {
-        APP_LOGW("DeleteAllResourceInfo currentUserId : %{public}d failed", currentUserId);
-    }
     if (!manager->AddAllResourceInfo(currentUserId)) {
         APP_LOGE("AddAllResourceInfo currentUserId : %{public}d failed", currentUserId);
         return false;
@@ -225,9 +222,6 @@ bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme)
         currentUserId = Constants::START_USERID;
     }
 
-    if (!manager->DeleteAllResourceInfo()) {
-        APP_LOGW("DeleteAllResourceInfo currentUserId : %{public}d failed", currentUserId);
-    }
     if (!manager->AddAllResourceInfo(currentUserId)) {
         APP_LOGE("AddAllResourceInfo currentUserId : %{public}d failed", currentUserId);
         return false;

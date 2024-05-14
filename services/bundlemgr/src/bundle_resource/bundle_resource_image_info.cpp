@@ -25,7 +25,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-#ifdef BUNDLE_FRAMEWORK_GRAPHICS
 namespace {
 constexpr uint8_t BIT_SIX = 6;
 constexpr uint8_t BIT_FOUR = 4;
@@ -39,10 +38,13 @@ const std::vector<char> g_codes = {
     'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/'
 };
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
 const std::string FORMAT = "image/png";
+#endif
 const std::string IMAGE_HEADER_INFO = "data:image/png;base64,";
 }
 
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
 bool BundleResourceImageInfo::ConvertToString(
     const std::shared_ptr<Media::PixelMap> pixelMap, std::string &imageInfo)
 {
@@ -82,6 +84,7 @@ bool BundleResourceImageInfo::ConvertToString(
     APP_LOGD("end");
     return true;
 }
+#endif
 
 bool BundleResourceImageInfo::EncodeBase64(
     const std::string &originalData,
@@ -124,6 +127,43 @@ bool BundleResourceImageInfo::EncodeBase64(
     APP_LOGD("end");
     return true;
 }
-#endif
+
+bool BundleResourceImageInfo::ConvertToString(
+    const std::unique_ptr<uint8_t[]> jsonBuf, int32_t len, std::string &imageInfo)
+{
+   if ((jsonBuf == nullptr) || (len <= 0)) {
+        APP_LOGE("jsonBuf is nullptr or len is less than 0");
+        return false;
+   }
+    std::string base64data = IMAGE_HEADER_INFO;
+    int32_t i = 0;
+    // encode in groups of every 3 bytes
+    for (i = 0; i < len - LEN_THREE; i += LEN_THREE) {
+        uint8_t byte1 = jsonBuf[i];
+        uint8_t byte2 = jsonBuf[i + BIT_ONE];
+        uint8_t byte3 = jsonBuf[i + BIT_TWO];
+        base64data += g_codes[byte1 >> BIT_TWO];
+        base64data += g_codes[((byte1 & 0x3) << BIT_FOUR) | (byte2 >> BIT_FOUR)];
+        base64data += g_codes[((byte2 & 0xF) << BIT_TWO) | (byte3 >> BIT_SIX)];
+        base64data += g_codes[byte3 & 0x3F];
+    }
+    // Handle the case where there is one element left
+    if (len % LEN_THREE == 1) {
+        uint8_t byte1 = jsonBuf[i];
+        base64data += g_codes[byte1 >> BIT_TWO];
+        base64data += g_codes[(byte1 & 0x3) << BIT_FOUR];
+        base64data += '=';
+        base64data += '=';
+    } else {
+        uint8_t byte1 = jsonBuf[i];
+        uint8_t byte2 = jsonBuf[i + BIT_ONE];
+        base64data += g_codes[byte1 >> BIT_TWO];
+        base64data += g_codes[((byte1 & 0x3) << BIT_FOUR) | (byte2 >> BIT_FOUR)];
+        base64data += g_codes[(byte2 & 0xF) << BIT_TWO];
+        base64data += '=';
+    }
+    imageInfo = base64data;
+    return true;
+}
 } // AppExecFwk
 } // OHOS
