@@ -97,6 +97,7 @@ enum class InstallErrorCode {
     STATUS_USER_FAILURE_INVALID = 0X51,
     STATUS_USER_CREATE_FAILED = 0X52,
     STATUS_USER_REMOVE_FAILED = 0X53,
+    STATUS_NATIVE_HNP_EXTRACT_FAILED = 0x54,
 };
 
 const std::string PERMISSION_CHANGE = "permissionChange";
@@ -238,6 +239,16 @@ static void ConvertCustomizeData(napi_env env, napi_value objCustomizeData, cons
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objCustomizeData, "extra", nExtra));
 }
 
+static void ConvertInnerHnpPackage(napi_env env, napi_value value, const HnpPackage &hnpPackage)
+{
+    napi_value nPackage;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hnpPackage.package.c_str(), NAPI_AUTO_LENGTH, &nPackage));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "package", nPackage));
+    napi_value nType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hnpPackage.type.c_str(), NAPI_AUTO_LENGTH, &nType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "type", nType));
+}
+
 static void ConvertInnerMetadata(napi_env env, napi_value value, const Metadata &metadata)
 {
     napi_value nName;
@@ -374,6 +385,22 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nModuleInfos, idx, objModuleInfos));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "moduleInfos", nModuleInfos));
+
+    napi_value nHnpPackage;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHnpPackage));
+    for (const auto &item : appInfo.hnpPackages) {
+        napi_value nInnerHnpPackage;
+        size_t len = item.second.size();
+        NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, len, &nInnerHnpPackage));
+        for (size_t index = 0; index < len; ++index) {
+            napi_value nHnp;
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHnp));
+            ConvertInnerHnpPackage(env, nHnp, item.second[index]);
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nInnerHnpPackage, index, nHnp));
+        }
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHnpPackage, item.first.c_str(), nInnerHnpPackage));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "hnpPackage", nHnpPackage));
 
     napi_value nMetaData;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));
@@ -3308,6 +3335,10 @@ void CreateInstallErrorCodeObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env,
         napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT), &nNoSpaceLeft));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_FAILED_NO_SPACE_LEFT", nNoSpaceLeft));
+    napi_value nHnpExtractFailed;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_NATIVE_HNP_EXTRACT_FAILED), &nHnpExtractFailed));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_NATIVE_HNP_EXTRACT_FAILED", nHnpExtractFailed));
     napi_value nRecoverFailure;
     NAPI_CALL_RETURN_VOID(env,
         napi_create_int32(env,
@@ -4971,6 +5002,12 @@ static void ConvertInstallResult(InstallResult &installResult)
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT);
             installResult.resultMsg = "STATUS_FAILED_NO_SPACE_LEFT";
             break;
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NATIVE_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_NATIVE_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED):
+            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_NATIVE_HNP_EXTRACT_FAILED);
+            installResult.resultMsg = "STATUS_NATIVE_HNP_EXTRACT_FAILED";
+            break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED);
@@ -5038,6 +5075,10 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
         APP_LOGE("install failed due to no space left");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT;
         installResult.resultMsg = "STATUS_FAILED_NO_SPACE_LEFT";
+    } else if (res == ERR_APPEXECFWK_NATIVE_HNP_EXTRACT_FAILED) {
+        APP_LOGE("install failed native hnp extract failed");
+        installResult.resultCode = IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED;
+        installResult.resultMsg = "STATUS_NATIVE_HNP_EXTRACT_FAILED";
     } else {
         installResult.resultCode = callback->GetResultCode();
         APP_LOGD("InnerInstall resultCode %{public}d", installResult.resultCode);

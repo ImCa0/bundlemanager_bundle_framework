@@ -19,6 +19,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <sstream>
 
 #include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
@@ -84,11 +85,17 @@ public:
     static bool IsNativeSo(const std::string &entryName, const std::string &cpuAbi);
 
     static bool ExtractFiles(const ExtractParam &extractParam);
+    static bool ExtractFiles(const std::string hnpPackageInfo, const ExtractParam &extractParam);
     static void ExtractTargetFile(
         const BundleExtractor &extractor,
         const std::string &entryName,
         const std::string &targetPath,
         const std::string &cpuAbi,
+        const ExtractFileType &extractFileType = ExtractFileType::SO);
+    static void ExtractTargetHnpFile(
+        const BundleExtractor &extractor,
+        const std::string &entryName,
+        const std::string &targetPath,
         const ExtractFileType &extractFileType = ExtractFileType::SO);
 
     static bool DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,

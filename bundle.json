@@ -82,7 +82,8 @@
                 "code_crypto_metadata_process",
                 "ets_runtime",
                 "json",
-                "zlib"
+                "zlib",
+                "appspawn"
             ],
             "third_party": [
                 "libuv",

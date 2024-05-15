@@ -40,6 +40,7 @@ config("bundlemgr_common_config") {
     "include/verify",
     "../../interfaces/inner_api/appexecfwk_base/include",
     "../../interfaces/inner_api/bundlemgr_extension/include",
+    "//base/startup/appspawn/interfaces/innerkits/hnp/include/",
   ]
 
   include_dirs += bundle_mgr_impl_include_dirs
@@ -257,6 +258,7 @@ ohos_shared_library("libbms") {
     "samgr:samgr_proxy",
     "syscap_codec:syscap_interface_shared",
     "zlib:shared_libz",
+    "appspawn:hnpapi"
   ]
 
   if (bundle_framework_power_mgr_enable) {

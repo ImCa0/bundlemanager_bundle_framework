@@ -67,6 +67,17 @@ public:
         return ERR_OK;
     }
 
+    /**
+     * @brief Extract the hnpfiles.
+     * @param hnpPackageInfo Indicates the hnpPackageInfo.
+     * @param extractParam Indicates the extractParam.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam) 
+    {
+        return ERR_OK;
+    }
+	
     virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs)
     {
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;

@@ -59,6 +59,14 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return CallService(&IInstalld::ExtractFiles, extractParam);
 }
 
+ErrCode InstalldClient::ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
+{
+    if (extractParam.srcPath.empty() || extractParam.targetPath.empty() || hnpPackageInfo.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::ExtractHnpFiles, hnpPackageInfo, extractParam);
+}
+
 ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
 {
     return CallService(&IInstalld::ExecuteAOT, aotArgs);

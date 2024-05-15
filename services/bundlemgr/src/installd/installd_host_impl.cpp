@@ -153,6 +153,28 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
+{
+    APP_LOGD("ExtractHnpFiles hnpPackageInfo %{public}s", hnpPackageInfo.c_str());
+    APP_LOGD("ExtractHnpFiles extractParam %{public}s", extractParam.ToString().c_str());
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        APP_LOGE("installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+
+    if (extractParam.srcPath.empty() || extractParam.targetPath.empty() || hnpPackageInfo.empty()) {
+        APP_LOGE("Calling the function ExtractFiles with invalid param");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    if (!InstalldOperator::ExtractFiles(hnpPackageInfo,extractParam)) {
+        APP_LOGE("extract failed errno:%{public}d", errno);
+        return ERR_APPEXECFWK_NATIVE_HNP_EXTRACT_FAILED;
+    }
+
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
 {
     APP_LOGD("begin to execute AOT, args : %{public}s", aotArgs.ToString().c_str());
