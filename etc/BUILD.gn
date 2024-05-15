@@ -11,7 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//base/startup/init/services/etc/param/param_fixer.gni")
 import("//build/ohos.gni")
 
 ohos_prebuilt_etc("bms.para.dac") {
@@ -19,21 +18,4 @@ ohos_prebuilt_etc("bms.para.dac") {
   part_name = "bundle_framework"
   subsystem_name = "bundlemanager"
   module_install_dir = "etc/param"
-}
-
-ohos_prebuilt_para("bms.para") {
-    source = "bms.para"
-    part_name = "init"
-    subsystem_name = "startup"
-    extra_paras = []
-    if (build_variant == "user") {
-      extra_paras += [
-        "const.bms.activationlock=true"
-      ]
-    } else if (build_variant == "root") {
-      extra_paras += [
-        "const.bms.activationlock=false"
-      ]
-    }
-    module_install_dir = "etc/param"
 }
