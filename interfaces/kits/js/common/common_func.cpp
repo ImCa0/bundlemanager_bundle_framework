@@ -48,6 +48,7 @@ constexpr const char* IS_VISIBLE = "isVisible";
 constexpr const char* EXPORTED = "exported";
 constexpr const char* PERMISSIONS = "permissions";
 constexpr const char* META_DATA = "metadata";
+constexpr const char* HNP_PACKAGES = "hnpPackages";
 constexpr const char* ENABLED = "enabled";
 constexpr const char* EXCLUDE_FROM_DOCK = "excludeFromDock";
 constexpr const char* READ_PERMISSION = "readPermission";
@@ -167,6 +168,8 @@ static std::unordered_map<int32_t, int32_t> ERR_MAP = {
     { ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED, ERROR_INSTALL_FAILED_CONTROLLED },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXCEED_MAX_NUMBER, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_SUPPORTED_MULTI_TYPE, ERROR_BUNDLE_NOT_EXIST },
+	{ ERR_APPEXECFWK_NATIVE_INSTALL_FAILED, ERROR_INSTALL_NATIVE_FAILED},
+	{ ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED, ERROR_UNINSTALL_NATIVE_FAILED},
 };
 }
 using Want = OHOS::AAFwk::Want;
@@ -831,6 +834,17 @@ void CommonFunc::ConvertMetadata(napi_env env, const Metadata &metadata, napi_va
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "resource", nResource));
 }
 
+void CommonFunc::ConvertHnpPackage(napi_env env, napi_value value, const HnpPackage &hnpPackage)
+{
+    napi_value nPackage;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hnpPackage.package.c_str(), NAPI_AUTO_LENGTH, &nPackage));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "package", nPackage));
+
+    napi_value nType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hnpPackage.type.c_str(), NAPI_AUTO_LENGTH, &nType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "type", nType));
+}
+
 void CommonFunc::ConvertAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos, napi_value value)
 {
     for (size_t index = 0; index < abilityInfos.size(); ++index) {
@@ -1379,6 +1393,22 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, appInfo.codePath.c_str(), NAPI_AUTO_LENGTH, &nCodePath));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "codePath", nCodePath));
+
+    napi_value nHnpPackage;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHnpPackage));
+    for (const auto &item : appInfo.hnpPackages) {
+        napi_value nHnpPackageArray;
+        size_t len = item.second.size();
+        NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, len, &nHnpPackageArray));
+        for (size_t index = 0; index < len; ++index) {
+            napi_value nHnp;
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHnp));
+            ConvertHnpPackage(env, nHnp, item.second[index]);
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nHnpPackageArray, index, nHnp));
+        }
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHnpPackage, item.first.c_str(), nHnpPackageArray));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, HNP_PACKAGES, nHnpPackage));
 
     napi_value nMetaData;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));

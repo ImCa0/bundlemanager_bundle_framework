@@ -50,6 +50,14 @@ public:
      */
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
 
+    /**
+     * @brief Extract the hnpFiles.
+     * @param hnpPackageInfo Indicates the hnpPackageInfo.
+     * @param extractParam Indicates the extractParam.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam) override;
+
     virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) override;
 
     virtual ErrCode StopAOT() override;

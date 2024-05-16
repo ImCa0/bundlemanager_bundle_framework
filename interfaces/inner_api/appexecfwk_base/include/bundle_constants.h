@@ -36,6 +36,7 @@ constexpr const char* TMP_SUFFIX = "_tmp";
 constexpr const char* BUNDLE_CODE_DIR = "/data/app/el1/bundle/public";
 constexpr const char* BUNDLE_APP_DATA_BASE_DIR = "/data/app/";
 constexpr const char* BASE = "/base/";
+constexpr const char* HNP = "/hnp/";
 constexpr const char* DATABASE = "/database/";
 constexpr const char* LOG = "/log/";
 constexpr const char* HAPS = "/haps/";

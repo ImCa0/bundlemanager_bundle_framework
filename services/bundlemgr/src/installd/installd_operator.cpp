@@ -39,6 +39,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <sstream>
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -263,6 +264,69 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
     return true;
 }
 
+bool InstalldOperator::ExtractFiles(const std::string hnpPackageInfo, const ExtractParam &extractParam)
+{
+    std::map<std::string, std::string> hnpPackageInfoMap;
+    std::stringstream hnpPackageInfoString(hnpPackageInfo);
+    std::string keyValue;
+    while (getline(hnpPackageInfoString, keyValue, '}')) {
+        size_t pos = keyValue.find(":");
+        if (pos != std::string::npos) {
+            std::string key = keyValue.substr(1, pos-1);
+            std::string value = keyValue.substr(pos + 1);
+            hnpPackageInfoMap[key] = value;
+        }
+    }
+
+    BundleExtractor extractor(extractParam.srcPath);
+    if (!extractor.Init()) {
+        APP_LOGE("extractor init failed");
+        return false;
+    }
+
+    std::vector<std::string> entryNames;
+    if (!extractor.GetZipFileNames(entryNames) || entryNames.empty()) {
+        APP_LOGE("get entryNames failed");
+        return false;
+    }
+    std::string targetPathAndName = "";
+    for (const auto &entryName : entryNames) {
+        if (strcmp(entryName.c_str(), ".") == 0 ||
+            strcmp(entryName.c_str(), "..") == 0) {
+            continue;
+        }
+        if (entryName.back() == ServiceConstants::PATH_SEPARATOR[0]) {
+            continue;
+        }
+        // handle native file
+        if (IsNativeFile(entryName, extractParam)) {
+            std::string prefix;
+
+            if (!DeterminePrefix(extractParam.extractFileType, extractParam.cpuAbi, prefix)) {
+                APP_LOGE("determine prefix failed");
+                return false;
+            }
+            
+            std::string targetName = entryName.substr(prefix.length());
+            if(hnpPackageInfoMap.find(targetName) == hnpPackageInfoMap.end()) {
+                APP_LOGE("illegal native bundle");
+                continue;
+            }
+            targetPathAndName = extractParam.targetPath + hnpPackageInfoMap[targetName] 
+                                + ServiceConstants::PATH_SEPARATOR + targetName;
+            ExtractTargetHnpFile(extractor, entryName, targetPathAndName, extractParam.extractFileType);
+            hnpPackageInfoMap.erase(targetName);
+            continue;
+        }
+    }
+
+    if(hnpPackageInfoMap.size() > 0) {
+        return false;
+    }
+    APP_LOGD("InstalldOperator::ExtractFiles end");
+    return true;
+}
+
 bool InstalldOperator::IsNativeFile(
     const std::string &entryName, const ExtractParam &extractParam)
 {
@@ -293,7 +357,8 @@ bool InstalldOperator::IsNativeFile(
     }
 
     if (!checkSuffix && extractParam.extractFileType != ExtractFileType::RES_FILE
-        && extractParam.extractFileType != ExtractFileType::SO) {
+        && extractParam.extractFileType != ExtractFileType::SO
+		&& extractParam.extractFileType != ExtractFileType::HNPS_FILE) {
         APP_LOGD("file type error.");
         return false;
     }
@@ -334,6 +399,37 @@ bool InstalldOperator::IsDiffFiles(const std::string &entryName,
     }
     APP_LOGD("find native diff, entryName : %{public}s", entryName.c_str());
     return true;
+}
+
+void InstalldOperator::ExtractTargetHnpFile(const BundleExtractor &extractor, const std::string &entryName,
+    const std::string &targetPath, const ExtractFileType &extractFileType)
+{
+    std::string path = targetPath;
+    std::string dir = GetPathDir(path);
+    if (!IsExistDir(dir) && !MkRecursiveDir(dir, true)) {
+        APP_LOGE("create dir %{public}s failed", dir.c_str());
+        return;
+    }
+    bool ret = extractor.ExtractFile(entryName, path);
+    if (!ret) {
+        APP_LOGE("extract file failed, entryName : %{public}s", entryName.c_str());
+        return;
+    }
+    mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
+    if (extractFileType == ExtractFileType::AP) {
+        struct stat buf = {};
+        if (stat(targetPath.c_str(), &buf) != 0) {
+            APP_LOGE("fail to stat errno:%{public}d", errno);
+            return;
+        }
+        ChangeFileAttr(path, buf.st_uid, buf.st_gid);
+        mode = (buf.st_uid == buf.st_gid) ? (S_IRUSR | S_IWUSR) : (S_IRUSR | S_IWUSR | S_IRGRP);
+    }
+    if (!OHOS::ChangeModeFile(path, mode)) {
+        APP_LOGE("ChangeModeFile %{public}s failed, errno: %{public}d", path.c_str(), errno);
+        return;
+    }
+    APP_LOGD("extract file success, path : %{public}s", path.c_str());
 }
 
 void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const std::string &entryName,
@@ -407,6 +503,14 @@ bool InstalldOperator::DeterminePrefix(const ExtractFileType &extractFileType, c
             prefix = ServiceConstants::RES_FILE_PATH;
             break;
         }
+		case ExtractFileType::HNPS_FILE: {
+            if(ServiceConstants::ABI_MAP.find(cpuAbi) == ServiceConstants::ABI_MAP.end()) {
+                APP_LOGE("illegal cpuAbi");
+                return false;
+            }
+            prefix = ServiceConstants::HNPS + ServiceConstants::ABI_MAP.at(cpuAbi) + ServiceConstants::PATH_SEPARATOR;
+            break;
+        }
         default: {
             return false;
         }
@@ -430,6 +534,9 @@ bool InstalldOperator::DetermineSuffix(const ExtractFileType &extractFileType, s
             break;
         }
         case ExtractFileType::RES_FILE: {
+            break;
+        }
+		case ExtractFileType::HNPS_FILE: {
             break;
         }
         default: {

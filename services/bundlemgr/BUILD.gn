@@ -257,6 +257,7 @@ ohos_shared_library("libbms") {
     "samgr:samgr_proxy",
     "syscap_codec:syscap_interface_shared",
     "zlib:shared_libz",
+    "appspawn:hnpapi"
   ]
 
   if (bundle_framework_power_mgr_enable) {
