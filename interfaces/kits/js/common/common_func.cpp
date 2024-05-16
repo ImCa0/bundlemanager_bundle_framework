@@ -48,7 +48,7 @@ constexpr const char* IS_VISIBLE = "isVisible";
 constexpr const char* EXPORTED = "exported";
 constexpr const char* PERMISSIONS = "permissions";
 constexpr const char* META_DATA = "metadata";
-constexpr const char* HNP_PACKAGE = "hnpPackage";
+constexpr const char* HNP_PACKAGES = "hnpPackages";
 constexpr const char* ENABLED = "enabled";
 constexpr const char* EXCLUDE_FROM_DOCK = "excludeFromDock";
 constexpr const char* READ_PERMISSION = "readPermission";
@@ -168,8 +168,8 @@ static std::unordered_map<int32_t, int32_t> ERR_MAP = {
     { ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED, ERROR_INSTALL_FAILED_CONTROLLED },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXCEED_MAX_NUMBER, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_SUPPORTED_MULTI_TYPE, ERROR_BUNDLE_NOT_EXIST },
-    { ERR_APPEXECFWK_NATIVE_INSTALL_FAILED, ERROR_INSTALL_NATIVE_FAILED},
-    { ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED, ERROR_UNINSTALL_NATIVE_FAILED},
+	{ ERR_APPEXECFWK_NATIVE_INSTALL_FAILED, ERROR_INSTALL_NATIVE_FAILED},
+	{ ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED, ERROR_UNINSTALL_NATIVE_FAILED},
 };
 }
 using Want = OHOS::AAFwk::Want;
@@ -1408,7 +1408,7 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
         }
         NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHnpPackage, item.first.c_str(), nHnpPackageArray));
     }
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, HNP_PACKAGE, nHnpPackage));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, HNP_PACKAGES, nHnpPackage));
 
     napi_value nMetaData;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));

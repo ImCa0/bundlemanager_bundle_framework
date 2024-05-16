@@ -19,10 +19,9 @@
 #include <map>
 #include <unordered_map>
 #include <string>
-#include <sstream>
 
 #include "nocopyable.h"
-#include "hnp_api.h"
+
 #include "access_token.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"
@@ -225,7 +224,7 @@ private:
      * @param uid Indicates the uid of the application.
      * @return Returns ERR_OK if the native bundle install successfully; returns error code otherwise.
      */
-    ErrCode ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &uid);
+    ErrCode ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &userId);
     /**
      * @brief The process of uninstalling a native bundle.
      * @param info Indicates the InnerBundleInfo parsed from the config.json in the HAP package.
@@ -233,7 +232,7 @@ private:
      * @param bundleName Indicates the bundleName of the application.
      * @return Returns ERR_OK if the native bundle uninstall successfully; returns error code otherwise.
      */
-    ErrCode ProcessBundleUnInstallNative(InnerBundleInfo &info, int32_t &uid, std::string bundleName);
+    ErrCode ProcessBundleUnInstallNative(InnerBundleInfo &info, int32_t &userId, std::string bundleName);
     /**
      * @brief The process of updating an exist bundle.
      * @param oldInfo Indicates the exist InnerBundleInfo object get from the database.

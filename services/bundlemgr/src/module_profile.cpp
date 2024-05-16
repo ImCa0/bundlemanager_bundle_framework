@@ -270,7 +270,7 @@ struct Module {
     std::string virtualMachine = MODULE_VIRTUAL_MACHINE_DEFAULT_VALUE;
     std::string pages;
     std::vector<Metadata> metadata;
-    std::vector<HnpPackage> hnpPackage;
+    std::vector<HnpPackage> hnpPackages;
     std::vector<Ability> abilities;
     std::vector<Extension> extensionAbilities;
     std::vector<RequestPermission> requestPermissions;
@@ -1441,7 +1441,7 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
      GetValueIfFindKey<std::vector<HnpPackage>>(jsonObject,
         jsonObjectEnd,
         MODULE_HNP_PACKAGE,
-        module.hnpPackage,
+        module.hnpPackages,
         JsonType::ARRAY,
         false,
         g_parseResult,
@@ -1649,7 +1649,7 @@ void GetMetadata(std::vector<Metadata> &metadata, const std::vector<Profile::Met
     }
 }
 
-void GetHnppackage(std::vector<HnpPackage> &hnpPackage, const std::vector<Profile::HnpPackage> &profileHnpPackage)
+void GetHnpPackage(std::vector<HnpPackage> &hnpPackage, const std::vector<Profile::HnpPackage> &profileHnpPackage)
 {
     for (const Profile::HnpPackage &item : profileHnpPackage) {
         HnpPackage tmpHnpPackage;
@@ -2305,14 +2305,14 @@ bool ToInnerModuleInfo(
     const OverlayMsg &overlayMsg,
     InnerModuleInfo &innerModuleInfo)
 {
-    APP_LOGD("transform ModuleJson to InnerModuleInfo");  
+    APP_LOGD("transform ModuleJson to InnerModuleInfo");
     innerModuleInfo.name = moduleJson.module.name;
     innerModuleInfo.modulePackage = moduleJson.module.name;
     innerModuleInfo.moduleName = moduleJson.module.name;
     innerModuleInfo.description = moduleJson.module.description;
     innerModuleInfo.descriptionId = moduleJson.module.descriptionId;
     GetMetadata(innerModuleInfo.metadata, moduleJson.module.metadata);
-    GetHnppackage(innerModuleInfo.hnpPackage, moduleJson.module.hnpPackage);
+    GetHnpPackage(innerModuleInfo.hnpPackages, moduleJson.module.hnpPackages);
     innerModuleInfo.distro.deliveryWithInstall = moduleJson.module.deliveryWithInstall;
     innerModuleInfo.distro.installationFree = moduleJson.module.installationFree;
     innerModuleInfo.distro.moduleName = moduleJson.module.name;

@@ -136,9 +136,9 @@ constexpr const char* ERR_MSG_START_SHORTCUT =
 constexpr const char* ERR_MSG_INSTALL_FAILED_CONTROLLED =
     "Failed to install the HAP because the device has been controlled.";
 constexpr const char* ERR_MSG_NATIVE_INSTALL_FAILED =
-    "Failed to install the HAP because install the native package failed.";
+    "Failed to install the HAP because installing the native package failed.";
 constexpr const char* ERR_MSG_NATIVE_UNINSTALL_FAILED =
-    "Failed to uninstall the HAP because uninstall the native package failed.";
+    "Failed to uninstall the HAP because uninstalling the native package failed.";
 
 static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_PERMISSION_DENIED_ERROR, ERR_MSG_PERMISSION_DENIED_ERROR },

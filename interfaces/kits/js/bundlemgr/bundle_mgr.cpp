@@ -97,7 +97,6 @@ enum class InstallErrorCode {
     STATUS_USER_FAILURE_INVALID = 0X51,
     STATUS_USER_CREATE_FAILED = 0X52,
     STATUS_USER_REMOVE_FAILED = 0X53,
-    STATUS_NATIVE_HNP_EXTRACT_FAILED = 0x54,
 };
 
 const std::string PERMISSION_CHANGE = "permissionChange";
@@ -3335,10 +3334,6 @@ void CreateInstallErrorCodeObject(napi_env env, napi_value value)
     NAPI_CALL_RETURN_VOID(env,
         napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT), &nNoSpaceLeft));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_FAILED_NO_SPACE_LEFT", nNoSpaceLeft));
-    napi_value nHnpExtractFailed;
-    NAPI_CALL_RETURN_VOID(env,
-        napi_create_int32(env, static_cast<int32_t>(InstallErrorCode::STATUS_NATIVE_HNP_EXTRACT_FAILED), &nHnpExtractFailed));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "STATUS_NATIVE_HNP_EXTRACT_FAILED", nHnpExtractFailed));
     napi_value nRecoverFailure;
     NAPI_CALL_RETURN_VOID(env,
         napi_create_int32(env,
@@ -4901,6 +4896,9 @@ static void ConvertInstallResult(InstallResult &installResult)
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_CHECK_HAP_HASH_PARAM):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_VERIFY_SOURCE_INIT_FAIL):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DEPENDENT_MODULE_NOT_EXIST):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NATIVE_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_NATIVE_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_DEBUG_NOT_SAME):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
@@ -5002,12 +5000,6 @@ static void ConvertInstallResult(InstallResult &installResult)
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_FAILED_NO_SPACE_LEFT);
             installResult.resultMsg = "STATUS_FAILED_NO_SPACE_LEFT";
             break;
-        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NATIVE_FAILED):
-        case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_NATIVE_FAILED):
-        case static_cast<int32_t>(IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED):
-            installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_NATIVE_HNP_EXTRACT_FAILED);
-            installResult.resultMsg = "STATUS_NATIVE_HNP_EXTRACT_FAILED";
-            break;
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_GRANT_REQUEST_PERMISSIONS_FAILED);
@@ -5078,7 +5070,7 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
     } else if (res == ERR_APPEXECFWK_NATIVE_HNP_EXTRACT_FAILED) {
         APP_LOGE("install failed native hnp extract failed");
         installResult.resultCode = IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED;
-        installResult.resultMsg = "STATUS_NATIVE_HNP_EXTRACT_FAILED";
+        installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
     } else {
         installResult.resultCode = callback->GetResultCode();
         APP_LOGD("InnerInstall resultCode %{public}d", installResult.resultCode);

@@ -168,7 +168,7 @@ public:
     ErrCode CopyFiles(const std::string &sourceDir, const std::string &destinationDir);
 
     ErrCode ExtractFiles(const ExtractParam &extractParam);
-    ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam); 
+    ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam);
 
     ErrCode GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
         std::vector<std::string> &fileNames);

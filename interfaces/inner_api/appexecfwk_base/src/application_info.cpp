@@ -81,6 +81,8 @@ const std::string APPLICATION_UID = "uid";
 const std::string APPLICATION_PERMISSIONS = "permissions";
 const std::string APPLICATION_MODULE_SOURCE_DIRS = "moduleSourceDirs";
 const std::string APPLICATION_HNP_PACKAGES = "hnpPackages";
+const std::string APPLICATION_HNP_PACKAGES_PACKAGE = "package";
+const std::string APPLICATION_HNP_PACKAGES_TYPE = "type";
 const std::string APPLICATION_MODULE_INFOS = "moduleInfos";
 const std::string APPLICATION_META_DATA_CONFIG_JSON = "metaData";
 const std::string APPLICATION_META_DATA_MODULE_JSON = "metadata";
@@ -871,8 +873,8 @@ void from_json(const nlohmann::json &jsonObject, MultiAppModeData &multiAppMode)
 void to_json(nlohmann::json &jsonObject, const HnpPackage &hnpPackage)
 {
     jsonObject = nlohmann::json {
-        {"package", hnpPackage.package},
-        {"type", hnpPackage.type},
+        {APPLICATION_HNP_PACKAGES_PACKAGE, hnpPackage.package},
+        {APPLICATION_HNP_PACKAGES_TYPE, hnpPackage.type},
     };
 }
 
@@ -882,7 +884,7 @@ void from_json(const nlohmann::json &jsonObject, HnpPackage &hnpPackage)
     int32_t parseResult = ERR_OK;
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        "package",
+        APPLICATION_HNP_PACKAGES_PACKAGE,
         hnpPackage.package,
         JsonType::STRING,
         true,
@@ -890,7 +892,7 @@ void from_json(const nlohmann::json &jsonObject, HnpPackage &hnpPackage)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        "type",
+        APPLICATION_HNP_PACKAGES_TYPE,
         hnpPackage.type,
         JsonType::STRING,
         true,

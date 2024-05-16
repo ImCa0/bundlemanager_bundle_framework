@@ -19,7 +19,6 @@
 #include <mutex>
 #include <string>
 #include <vector>
-#include <sstream>
 
 #include "aot/aot_args.h"
 #include "appexecfwk_errors.h"

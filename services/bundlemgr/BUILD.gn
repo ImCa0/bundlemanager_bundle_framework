@@ -40,7 +40,6 @@ config("bundlemgr_common_config") {
     "include/verify",
     "../../interfaces/inner_api/appexecfwk_base/include",
     "../../interfaces/inner_api/bundlemgr_extension/include",
-    "//base/startup/appspawn/interfaces/innerkits/hnp/include/",
   ]
 
   include_dirs += bundle_mgr_impl_include_dirs
