@@ -103,7 +103,7 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
     "com.ohos.FusionSearch"
 };
 constexpr const char* DATA_EXTENSION_PATH = "/extension/";
-constexpr const char* BMS_ACTIVATION_LOCK = "persist.bms.activation-lock";
+constexpr const char* BMS_ACTIVATION_LOCK = "const.bms.activationlock";
 constexpr const char* BMS_TRUE = "true";
 const int32_t BMS_ACTIVATION_LOCK_VAL_LEN = 20;
 
