@@ -16,6 +16,7 @@
 #include "extension_ability_info.h"
 
 #include <fcntl.h>
+#include <set>
 #include <string>
 #include <unistd.h>
 
@@ -27,6 +28,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+const std::string JSON_KEY_SKILLS = "skills";
 namespace {
 const std::string NAME = "name";
 const std::string SRC_ENTRANCE = "srcEntrance";
@@ -52,6 +54,11 @@ const std::string COMPILE_MODE = "compileMode";
 const std::string UID = "uid";
 const size_t ABILITY_CAPACITY = 10240; // 10K
 const std::string EXTENSION_PROCESS_MODE = "extensionProcessMode";
+const std::string NEED_CREATE_SANDBOX = "needCreateSandbox";
+const std::string EXTENSION_SANDBOX_PATH = "sandboxPath";
+const std::string DATA_GROUP_IDS = "dataGroupIds";
+const std::string JSON_KEY_VALID_DATA_GROUP_IDS = "validDataGroupIds";
+const std::string SKILLS = "skills";
 
 const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP = {
     { "form", ExtensionAbilityType::FORM },
@@ -77,7 +84,7 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "adsService", ExtensionAbilityType::ADS_SERVICE },
     { "embeddedUI", ExtensionAbilityType::EMBEDDED_UI },
     { "insightIntentUI", ExtensionAbilityType::INSIGHT_INTENT_UI },
-    { "accessView", ExtensionAbilityType::ACCESS_VIEW },
+    { "statusBarView", ExtensionAbilityType::STATUS_BAR_VIEW },
     { "autoFill/password", ExtensionAbilityType::AUTO_FILL_PASSWORD },
     { "appAccountAuthorization", ExtensionAbilityType::APP_ACCOUNT_AUTHORIZATION },
     { "ui", ExtensionAbilityType::UI },
@@ -103,10 +110,24 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "sysPicker/camera", ExtensionAbilityType::SYSPICKER_CAMERA },
     { "sysPicker/navigation", ExtensionAbilityType::SYSPICKER_NAVIGATION },
     { "sysPicker/appSelector", ExtensionAbilityType::SYSPICKER_APPSELECTOR },
+    { "sysPicker/filePicker", ExtensionAbilityType::SYSPICKER_FILEPICKER },
     { "sys/commonUI", ExtensionAbilityType::SYS_COMMON_UI },
     { "vpn", ExtensionAbilityType::VPN },
     { "autoFill/smart", ExtensionAbilityType::AUTO_FILL_SMART },
     { "liveViewLockScreen", ExtensionAbilityType::LIVEVIEW_LOCKSCREEN }
+};
+
+// the new extension type does not need to be added here
+const std::set<std::string> NOT_NEED_CREATE_SANBOX_MODE = {
+    "form", "workScheduler", "service", "accessibility", "dataShare", "fileShare", "staticSubscriber", "wallpaper",
+    "backup", "window", "enterpriseAdmin", "fileAccess", "thumbnail", "preview", "print", "share", "push", "driver",
+    "action", "adsService", "embeddedUI", "insightIntentUI", "statusBarView", "autoFill/password",
+    "appAccountAuthorization", "ui", "remoteNotification", "remoteLocation", "voip", "accountLogout",
+    "sysDialog/userAuth", "sysDialog/common", "sysPicker/mediaControl", "sysDialog/atomicServicePanel",
+    "sysDialog/power", "sysPicker/share", "hms/account", "ads", "sysDialog/meetimeCall",
+    "sysDialog/meetimeContact", "sysDialog/meetimeMessage", "sysDialog/print", "sysPicker/meetimeContact",
+    "sysPicker/meetimeCallLog", "sysPicker/photoPicker", "sysPicker/camera", "sysPicker/navigation",
+    "sysPicker/appSelector", "sys/commonUI", "vpn", "autoFill/smart", "liveViewLockScreen"
 };
 
 const std::unordered_map<std::string, ExtensionProcessMode> EXTENSION_PROCESS_MODE_MAP = {
@@ -203,6 +224,39 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
         return false;
     }
     extensionProcessMode = static_cast<ExtensionProcessMode>(parcel.ReadInt32());
+    needCreateSandbox = parcel.ReadBool();
+    int32_t sandboxPathMapSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, sandboxPathMapSize);
+    CONTAINER_SECURITY_VERIFY(parcel, sandboxPathMapSize, &sandboxPath);
+    for (auto i = 0; i < sandboxPathMapSize; i++) {
+        std::string key = Str16ToStr8(parcel.ReadString16());
+        std::string sanBoxPaths = Str16ToStr8(parcel.ReadString16());
+        sandboxPath[key] = sanBoxPaths;
+    }
+    int32_t dataGroupIdsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, dataGroupIdsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, dataGroupIdsSize, &dataGroupIds);
+    for (auto i = 0; i < dataGroupIdsSize; i++) {
+        dataGroupIds.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
+    int32_t validDataGroupIdsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, validDataGroupIdsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, validDataGroupIdsSize, &validDataGroupIds);
+    for (auto i = 0; i < validDataGroupIdsSize; i++) {
+        dataGroupIds.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
+    int32_t skillsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skillsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, skillsSize, &skills);
+    for (auto i = 0; i < skillsSize; i++) {
+        std::unique_ptr<Skill> extensionSkillPtr(parcel.ReadParcelable<Skill>());
+        if (!extensionSkillPtr) {
+            APP_LOGE("ReadParcelable<SkillForExtension> failed");
+            return false;
+        }
+        skills.emplace_back(*extensionSkillPtr);
+    }
+
     return true;
 }
 
@@ -215,6 +269,22 @@ ExtensionAbilityInfo *ExtensionAbilityInfo::Unmarshalling(Parcel &parcel)
         info = nullptr;
     }
     return info;
+}
+
+bool ExtensionAbilityInfo::MarshallingSkillUri(Parcel &parcel, SkillUriForAbilityAndExtension uri) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.scheme));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.host));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.port));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.path));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathStartWith));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathRegex));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.type));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.utd));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uri.maxFileSupported);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.linkFeature));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, uri.isMatch);
+    return true;
 }
 
 bool ExtensionAbilityInfo::Marshalling(Parcel &parcel) const
@@ -254,19 +324,27 @@ bool ExtensionAbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skillUri.size());
     for (auto &uri : skillUri) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.scheme));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.host));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.port));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.path));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathStartWith));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.pathRegex));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.type));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.utd));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uri.maxFileSupported);
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uri.linkFeature));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, uri.isMatch);
+        MarshallingSkillUri(parcel, uri);
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(extensionProcessMode));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, needCreateSandbox);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, sandboxPath.size());
+    for (auto &item : sandboxPath) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel,  Str8ToStr16(item.first));
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(item.second));
+    }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, dataGroupIds.size());
+    for (auto &dataGroupId : dataGroupIds) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dataGroupId));
+    }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, validDataGroupIds.size());
+    for (auto &dataGroupId : validDataGroupIds) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dataGroupId));
+    }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skills.size());
+    for (auto &skill : skills) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &skill);
+    }
     return true;
 }
 
@@ -299,7 +377,12 @@ void to_json(nlohmann::json &jsonObject, const ExtensionAbilityInfo &extensionIn
         {PROCESS, extensionInfo.process},
         {COMPILE_MODE, extensionInfo.compileMode},
         {UID, extensionInfo.uid},
-        {EXTENSION_PROCESS_MODE, extensionInfo.extensionProcessMode}
+        {EXTENSION_PROCESS_MODE, extensionInfo.extensionProcessMode},
+        {NEED_CREATE_SANDBOX, extensionInfo.needCreateSandbox},
+        {EXTENSION_SANDBOX_PATH, extensionInfo.sandboxPath},
+        {DATA_GROUP_IDS, extensionInfo.dataGroupIds},
+        {JSON_KEY_VALID_DATA_GROUP_IDS, extensionInfo.validDataGroupIds},
+        {JSON_KEY_SKILLS, extensionInfo.skills},
     };
 }
 
@@ -516,6 +599,46 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extension
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        NEED_CREATE_SANDBOX,
+        extensionInfo.needCreateSandbox,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::map<std::string, std::string>>(jsonObject,
+        jsonObjectEnd,
+        EXTENSION_SANDBOX_PATH,
+        extensionInfo.sandboxPath,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        DATA_GROUP_IDS,
+        extensionInfo.dataGroupIds,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_VALID_DATA_GROUP_IDS,
+        extensionInfo.validDataGroupIds,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<Skill>>(jsonObject,
+        jsonObjectEnd,
+        SKILLS,
+        extensionInfo.skills,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
         APP_LOGE("ExtensionAbilityInfo from_json error, error code : %{public}d", parseResult);
     }
@@ -548,6 +671,11 @@ ExtensionProcessMode ConvertToExtensionProcessMode(const std::string &extensionP
     }
 
     return ExtensionProcessMode::UNDEFINED;
+}
+
+void ExtensionAbilityInfo::UpdateNeedCreateSandbox()
+{
+    needCreateSandbox = (NOT_NEED_CREATE_SANBOX_MODE.find(extensionTypeName) == NOT_NEED_CREATE_SANBOX_MODE.end());
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

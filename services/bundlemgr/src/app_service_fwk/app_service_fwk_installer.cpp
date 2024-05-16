@@ -22,6 +22,7 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
 #include "installd_client.h"
+#include "preinstalled_application_info.h"
 #include "scope_guard.h"
 
 namespace OHOS {
@@ -45,12 +46,12 @@ std::string ObtainTempSoPath(
     auto pos = tempSoPath.find(moduleName);
     if (pos == std::string::npos) {
         tempSoPath = moduleName + AppExecFwk::Constants::TMP_SUFFIX
-            + AppExecFwk::Constants::PATH_SEPARATOR + tempSoPath;
+            + AppExecFwk::ServiceConstants::PATH_SEPARATOR + tempSoPath;
     } else {
         std::string innerTempStr = moduleName + AppExecFwk::Constants::TMP_SUFFIX;
         tempSoPath.replace(pos, moduleName.length(), innerTempStr);
     }
-    return tempSoPath + AppExecFwk::Constants::PATH_SEPARATOR;
+    return tempSoPath + AppExecFwk::ServiceConstants::PATH_SEPARATOR;
 };
 
 void BuildCheckParam(
@@ -66,6 +67,7 @@ void BuildCheckParam(
     checkParam.installEtpMdmBundlePermissionStatus = installParam.installEtpMdmBundlePermissionStatus;
     checkParam.isCallByShell = installParam.isCallByShell;
     checkParam.needSendEvent = installParam.needSendEvent;
+    checkParam.specifiedDistributionType = installParam.specifiedDistributionType;
 };
 }
 
@@ -167,6 +169,18 @@ void AppServiceFwkInstaller::SavePreInstallBundleInfo(
         preInstallBundleInfo.AddBundlePath(item.first);
     }
     preInstallBundleInfo.SetRemovable(false);
+
+    for (const auto &innerBundleInfo : newInfos) {
+        auto applicationInfo = innerBundleInfo.second.GetBaseApplicationInfo();
+        preInstallBundleInfo.SetLabelId(applicationInfo.labelResource.id);
+        preInstallBundleInfo.SetIconId(applicationInfo.iconResource.id);
+        preInstallBundleInfo.SetModuleName(applicationInfo.labelResource.moduleName);
+        auto bundleInfo = innerBundleInfo.second.GetBaseBundleInfo();
+        if (!bundleInfo.hapModuleInfos.empty() &&
+            bundleInfo.hapModuleInfos[0].moduleType == ModuleType::ENTRY) {
+            break;
+        }
+    }
     if (!dataMgr_->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo)) {
         APP_LOGE("SavePreInstallBundleInfo for bundleName_ failed.");
     }
@@ -253,7 +267,6 @@ void AppServiceFwkInstaller::GenerateOdid(
     }
     std::string odid;
     dataMgr_->GenerateOdid(developerId, odid);
-    APP_LOGI("GenerateOdid, developerId %{public}s odid %{private}s", developerId.c_str(), odid.c_str());
 
     for (auto &item : infos) {
         item.second.UpdateOdid(developerId, odid);
@@ -356,19 +369,19 @@ ErrCode AppServiceFwkInstaller::ExtractModule(
 {
     ErrCode result = ERR_OK;
     std::string bundleDir =
-        AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::Constants::PATH_SEPARATOR + bundleName_;
+        AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::ServiceConstants::PATH_SEPARATOR + bundleName_;
     result = MkdirIfNotExist(bundleDir);
     CHECK_RESULT(result, "Check bundle dir failed %{public}d");
 
     newInfo.SetAppCodePath(bundleDir);
     uint32_t versionCode = newInfo.GetVersionCode();
     std::string versionDir = bundleDir
-        + AppExecFwk::Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
+        + AppExecFwk::ServiceConstants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
     result = MkdirIfNotExist(versionDir);
     CHECK_RESULT(result, "Check version dir failed %{public}d");
 
     auto &moduleName = newInfo.GetInnerModuleInfos().begin()->second.moduleName;
-    std::string moduleDir = versionDir + AppExecFwk::Constants::PATH_SEPARATOR + moduleName;
+    std::string moduleDir = versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR + moduleName;
     result = MkdirIfNotExist(moduleDir);
     CHECK_RESULT(result, "Check module dir failed %{public}d");
 
@@ -387,19 +400,19 @@ ErrCode AppServiceFwkInstaller::ExtractModule(InnerBundleInfo &oldInfo,
 {
     ErrCode result = ERR_OK;
     std::string bundleDir =
-        AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::Constants::PATH_SEPARATOR + bundleName_;
+        AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::ServiceConstants::PATH_SEPARATOR + bundleName_;
     result = MkdirIfNotExist(bundleDir);
     CHECK_RESULT(result, "Check bundle dir failed %{public}d");
 
     oldInfo.SetAppCodePath(bundleDir);
     uint32_t versionCode = newInfo.GetVersionCode();
     std::string versionDir = bundleDir
-        + AppExecFwk::Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
+        + AppExecFwk::ServiceConstants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
     result = MkdirIfNotExist(versionDir);
     CHECK_RESULT(result, "Check version dir failed %{public}d");
 
     auto &moduleName = newInfo.GetInnerModuleInfos().begin()->second.moduleName;
-    std::string moduleDir = versionDir + AppExecFwk::Constants::PATH_SEPARATOR + moduleName;
+    std::string moduleDir = versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR + moduleName;
     result = MkdirIfNotExist(moduleDir);
     CHECK_RESULT(result, "Check module dir failed %{public}d");
 
@@ -446,7 +459,7 @@ ErrCode AppServiceFwkInstaller::ProcessNativeLibrary(
         }
 
         std::string tempSoPath =
-            versionDir + AppExecFwk::Constants::PATH_SEPARATOR + tempNativeLibraryPath;
+            versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR + tempNativeLibraryPath;
         APP_LOGD("TempSoPath=%{public}s,cpuAbi=%{public}s, bundlePath=%{public}s",
             tempSoPath.c_str(), cpuAbi.c_str(), bundlePath.c_str());
         auto result = InstalldClient::GetInstance()->ExtractModuleFiles(
@@ -500,8 +513,8 @@ ErrCode AppServiceFwkInstaller::MoveSoToRealPath(
     const std::string &nativeLibraryPath)
 {
     // 1. move so files to real installation dir
-    std::string realSoPath = versionDir + AppExecFwk::Constants::PATH_SEPARATOR
-        + nativeLibraryPath + AppExecFwk::Constants::PATH_SEPARATOR;
+    std::string realSoPath = versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR
+        + nativeLibraryPath + AppExecFwk::ServiceConstants::PATH_SEPARATOR;
     ErrCode result = MkdirIfNotExist(realSoPath);
     CHECK_RESULT(result, "Check module dir failed %{public}d");
     std::string tempNativeLibraryPath = ObtainTempSoPath(moduleName, nativeLibraryPath);
@@ -511,7 +524,7 @@ ErrCode AppServiceFwkInstaller::MoveSoToRealPath(
     }
 
     std::string tempSoPath =
-        versionDir + AppExecFwk::Constants::PATH_SEPARATOR + tempNativeLibraryPath;
+        versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR + tempNativeLibraryPath;
     APP_LOGD("Move so files from path %{public}s to path %{public}s",
         tempSoPath.c_str(), realSoPath.c_str());
     result = InstalldClient::GetInstance()->MoveFiles(tempSoPath, realSoPath);
@@ -521,7 +534,7 @@ ErrCode AppServiceFwkInstaller::MoveSoToRealPath(
     }
 
     // 2. remove so temp dir
-    std::string deleteTempDir = versionDir + AppExecFwk::Constants::PATH_SEPARATOR
+    std::string deleteTempDir = versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR
         + moduleName + AppExecFwk::Constants::TMP_SUFFIX;
     result = InstalldClient::GetInstance()->RemoveDir(deleteTempDir);
     if (result != ERR_OK) {
@@ -825,10 +838,10 @@ ErrCode AppServiceFwkInstaller::RemoveLowerVersionSoDir(const InnerBundleInfo &o
         return ERR_OK;
     }
     std::string bundleDir =
-        AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::Constants::PATH_SEPARATOR + bundleName_;
+        AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::ServiceConstants::PATH_SEPARATOR + bundleName_;
     uint32_t versionCode = oldInfo.GetVersionCode();
     std::string versionDir = bundleDir
-        + AppExecFwk::Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
+        + AppExecFwk::ServiceConstants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
 
     return InstalldClient::GetInstance()->RemoveDir(versionDir);
 }

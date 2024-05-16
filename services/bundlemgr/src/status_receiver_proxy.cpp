@@ -31,7 +31,7 @@ namespace {
 // struct for transform internal error code/message to result which open to developer
 struct ReceivedResult {
     int32_t clientCode = -1;
-    std::string clientMessage;
+    const char* clientMessage;
 };
 
 const char* MSG_SUCCESS = "[SUCCESS]";
@@ -622,6 +622,9 @@ void StatusReceiverProxy::OnFinished(const int32_t resultCode, const std::string
     APP_LOGI("result from service is %{public}d, %{public}s", resultCode, resultMsg.c_str());
     // transform service error code to client error code.
     TransformResult(resultCode);
+    if (!resultMsg.empty()) {
+        resultMsg_ = resultMsg;
+    }
     CloseStreamInstaller(streamInstallerId_);
     MessageParcel data;
     MessageParcel reply;

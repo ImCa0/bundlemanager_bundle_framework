@@ -96,7 +96,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     auto newAppIndex = sandboxDataMgr_->GenerateSandboxAppIndex(bundleName_);
-    if (newAppIndex == Constants::INITIAL_APP_INDEX) {
+    if (newAppIndex == Constants::INITIAL_SANDBOX_APP_INDEX) {
         APP_LOGE("invalid app index generated");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
     }
@@ -264,7 +264,7 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
         APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
         return result;
     }
-    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
+    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
         Constants::DATABASE + innerDataDir;
     info.SetAppDataBaseDir(dataBaseDir);
     APP_LOGI("CreateSandboxDataDir successfully");
@@ -322,7 +322,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
         auto pos = info.first.find(bundleName);
         if (pos != std::string::npos && pos > 1) {
             std::string appIndexStr = info.first.substr(0, pos - 1);
-            int32_t appIndex = Constants::INITIAL_APP_INDEX;
+            int32_t appIndex = Constants::INITIAL_SANDBOX_APP_INDEX;
             if (!StrToInt(appIndexStr, appIndex)) {
                 APP_LOGE("UninstallAllSandboxApps obtain appIndex failed");
                 return;

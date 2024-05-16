@@ -131,6 +131,9 @@ public:
     size_t GetCurTaskNum();
     int32_t GetThreadsNum();
 
+    virtual ErrCode InstallCloneApp(const std::string &bundleName, int32_t userId, int32_t& appIndex) override;
+
+    virtual ErrCode UninstallCloneApp(const std::string &bundleName, int32_t userId, int32_t appIndex) override;
 private:
     /**
      * @brief Handles the Install function called from a IBundleInstaller proxy object.
@@ -196,6 +199,9 @@ private:
     void HandleCreateStreamInstaller(MessageParcel &data, MessageParcel &reply);
     void HandleDestoryBundleStreamInstaller(MessageParcel &data, MessageParcel &reply);
     void HandleUninstallAndRecoverMessage(MessageParcel &data);
+
+    void HandleInstallCloneApp(MessageParcel &data, MessageParcel &reply);
+    void HandleUninstallCloneApp(MessageParcel &data, MessageParcel &reply);
 private:
     InstallParam CheckInstallParam(const InstallParam &installParam);
     bool IsPermissionVaild(const InstallParam &installParam, InstallParam &installParam2);

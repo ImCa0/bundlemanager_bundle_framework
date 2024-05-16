@@ -84,7 +84,6 @@ const std::string HAP_MODULE_INFO_FILE_CONTEXT_MENU = "fileContextMenu";
 const std::string HAP_MODULE_INFO_ROUTER_MAP = "routerMap";
 const std::string HAP_MODULE_INFO_ROUTER_ARRAY = "routerArray";
 const std::string ROUTER_ITEM_KEY_NAME = "name";
-const std::string ROUTER_ITEM_KEY_PAGE_MODULE = "pageModule";
 const std::string ROUTER_ITEM_KEY_PAGE_SOURCE_FILE = "pageSourceFile";
 const std::string ROUTER_ITEM_KEY_BUILD_FUNCTION = "buildFunction";
 const std::string ROUTER_ITEM_KEY_DATA = "data";
@@ -303,18 +302,10 @@ void from_json(const nlohmann::json &jsonObject, ProxyData &proxyData)
 bool RouterItem::ReadFromParcel(Parcel &parcel)
 {
     name = Str16ToStr8(parcel.ReadString16());
-    pageModule = Str16ToStr8(parcel.ReadString16());
     pageSourceFile = Str16ToStr8(parcel.ReadString16());
     buildFunction = Str16ToStr8(parcel.ReadString16());
 
-    int32_t dataSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, dataSize);
-    CONTAINER_SECURITY_VERIFY(parcel, dataSize, &data);
-    for (int32_t i = 0; i < dataSize; ++i) {
-        std::string key = Str16ToStr8(parcel.ReadString16());
-        std::string value = Str16ToStr8(parcel.ReadString16());
-        data.emplace(key, value);
-    }
+    data = Str16ToStr8(parcel.ReadString16());
     ohmurl = Str16ToStr8(parcel.ReadString16());
     bundleName = Str16ToStr8(parcel.ReadString16());
     moduleName = Str16ToStr8(parcel.ReadString16());
@@ -335,15 +326,9 @@ RouterItem *RouterItem::Unmarshalling(Parcel &parcel)
 bool RouterItem::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(name));
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(pageModule));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(pageSourceFile));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(buildFunction));
-
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(data.size()));
-    for (const auto &dataItem : data) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dataItem.first));
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dataItem.second));
-    }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(data));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(ohmurl));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleName));
@@ -354,7 +339,6 @@ void to_json(nlohmann::json &jsonObject, const RouterItem &routerItem)
 {
     jsonObject = nlohmann::json {
         {ROUTER_ITEM_KEY_NAME, routerItem.name},
-        {ROUTER_ITEM_KEY_PAGE_MODULE, routerItem.pageModule},
         {ROUTER_ITEM_KEY_PAGE_SOURCE_FILE, routerItem.pageSourceFile},
         {ROUTER_ITEM_KEY_BUILD_FUNCTION, routerItem.buildFunction},
         {ROUTER_ITEM_KEY_DATA, routerItem.data},
@@ -378,14 +362,6 @@ void from_json(const nlohmann::json &jsonObject, RouterItem &routerItem)
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
-        ROUTER_ITEM_KEY_PAGE_MODULE,
-        routerItem.pageModule,
-        JsonType::STRING,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
-        jsonObjectEnd,
         ROUTER_ITEM_KEY_PAGE_SOURCE_FILE,
         routerItem.pageSourceFile,
         JsonType::STRING,
@@ -398,14 +374,6 @@ void from_json(const nlohmann::json &jsonObject, RouterItem &routerItem)
         routerItem.buildFunction,
         JsonType::STRING,
         true,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::map<std::string, std::string>>(jsonObject,
-        jsonObjectEnd,
-        ROUTER_ITEM_KEY_DATA,
-        routerItem.data,
-        JsonType::OBJECT,
-        false,
         parseResult,
         ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject,

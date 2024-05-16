@@ -84,7 +84,6 @@ static bool ParseBundleStatusCallback(napi_env env,
     OHOS::sptr<BundleStatusCallback>& bundleStatusCallback, napi_value args)
 {
     APP_LOGD("parse bundleStatusCallback begin");
-    napi_status status;
     napi_valuetype valueType;
     NAPI_CALL_BASE(env, napi_typeof(env, args, &valueType), false);
     if (valueType != napi_object) {
@@ -95,7 +94,7 @@ static bool ParseBundleStatusCallback(napi_env env,
     // parse added callback
     napi_ref addCallback = nullptr;
     napi_value addValue = nullptr;
-    status = napi_get_named_property(env, args, "add", &addValue);
+    napi_status status = napi_get_named_property(env, args, "add", &addValue);
     NAPI_ASSERT_BASE(env, status == napi_ok, "property name incorrect!", false);
     napi_typeof(env, addValue, &valueType);
     if (valueType != napi_function) {
@@ -330,6 +329,28 @@ static bool ParseLauncherAbilityInfo(
     return true;
 }
 
+static void ConvertParameters(napi_env env,
+    const std::map<std::string, std::string> &data, napi_value objInfos)
+{
+    size_t index = 0;
+    for (const auto &item : data) {
+        napi_value objInfo = nullptr;
+        napi_create_object(env, &objInfo);
+
+        napi_value nKey;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+            env, item.first.c_str(), NAPI_AUTO_LENGTH, &nKey));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objInfo, "key", nKey));
+
+        napi_value nValue;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+            env, item.second.c_str(), NAPI_AUTO_LENGTH, &nValue));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objInfo, "value", nValue));
+
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, objInfos, index++, objInfo));
+    }
+}
+
 static void ConvertShortcutIntent(napi_env env, napi_value objShortcutInfo,
                                   const OHOS::AppExecFwk::ShortcutIntent &shortcutIntent)
 {
@@ -347,6 +368,11 @@ static void ConvertShortcutIntent(napi_env env, napi_value objShortcutInfo,
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, shortcutIntent.targetClass.c_str(), NAPI_AUTO_LENGTH, &nTargetClass));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "targetClass", nTargetClass));
+
+    napi_value nParameters;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nParameters));
+    ConvertParameters(env, shortcutIntent.parameters, nParameters);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objShortcutInfo, "parameters", nParameters));
 }
 
 static void ConvertShortcutInfo(
@@ -525,6 +551,7 @@ static napi_value JSLauncherServiceOn(napi_env env, napi_callback_info info)
     napi_create_async_work(
         env, nullptr, resource,
         [](napi_env env, void* data) {
+            APP_LOGI("JSLauncherServiceOn asyn work done");
         },
         [](napi_env env, napi_status status, void* data) {
             AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext *>(data);
@@ -660,7 +687,10 @@ static napi_value JSLauncherServiceOff(napi_env env, napi_callback_info info)
     napi_value resource = nullptr;
     napi_create_string_utf8(env, "JSLauncherServiceOn", NAPI_AUTO_LENGTH, &resource);
     napi_create_async_work(
-        env, nullptr, resource, [](napi_env env, void* data) {}, LauncherServiceOffComplete,
+        env, nullptr, resource,
+        [](napi_env env, void* data) {
+            APP_LOGI("JSLauncherServiceOn asyn work done");
+        }, LauncherServiceOffComplete,
         reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
     napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
     return promise;
@@ -794,6 +824,10 @@ static napi_value JSGetLauncherAbilityInfos(napi_env env, napi_callback_info inf
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 2 parameter");
     AsyncHandleBundleContext *asyncCallbackInfo = new (std::nothrow) AsyncHandleBundleContext();
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("failed to get callback info");
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
 
     for (size_t i = 0; i < argc; ++i) {
@@ -839,15 +873,13 @@ static napi_value JSGetLauncherAbilityInfos(napi_env env, napi_callback_info inf
             if (asyncCallbackInfo->err) {
                 napi_create_int32(env, asyncCallbackInfo->err, &result[0]);
                 napi_get_undefined(env, &result[INDEX_ONE]);
+            } else if (asyncCallbackInfo->ret) {
+                napi_create_uint32(env, OPERATION_SUCESS, &result[0]);
+                napi_create_array(env, &result[INDEX_ONE]);
+                ParseLauncherAbilityInfo(env, result[INDEX_ONE], asyncCallbackInfo->launcherAbilityInfos);
             } else {
-                if (asyncCallbackInfo->ret) {
-                  napi_create_uint32(env, OPERATION_SUCESS, &result[0]);
-                  napi_create_array(env, &result[INDEX_ONE]);
-                  ParseLauncherAbilityInfo(env, result[INDEX_ONE], asyncCallbackInfo->launcherAbilityInfos);
-                } else {
-                  napi_create_uint32(env, OPERATION_FAILED, &result[0]);
-                  napi_get_undefined(env, &result[INDEX_ONE]);
-                }
+                napi_create_uint32(env, OPERATION_FAILED, &result[0]);
+                napi_get_undefined(env, &result[INDEX_ONE]);
             }
             // return callback or promise
             if (asyncCallbackInfo->deferred) {
@@ -900,6 +932,10 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
     NAPI_ASSERT(env, argc >= requireArgc, "requires 1 parameter");
     AsyncHandleBundleContext *asyncCallbackInfo = new (std::nothrow) AsyncHandleBundleContext();
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("failed to get callback info");
+        return nullptr;
+    }
     asyncCallbackInfo->env = env;
 
     for (size_t i = 0; i < argc; ++i) {
@@ -972,7 +1008,6 @@ static napi_value JSGetShortcutInfos(napi_env env, napi_callback_info info)
         },
         reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
     napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
     return promise;
 }
 

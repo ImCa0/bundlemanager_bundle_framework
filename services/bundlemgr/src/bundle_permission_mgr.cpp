@@ -29,6 +29,8 @@ namespace {
 // pre bundle profile
 constexpr const char* INSTALL_LIST_PERMISSIONS_CONFIG = "/etc/app/install_list_permissions.json";
 constexpr const char* SCENEBOARD_BUNDLE_NAME = "com.ohos.sceneboard";
+// install list permissions file
+constexpr const char* INSTALL_LIST_PERMISSIONS_FILE_PATH = "/system/etc/app/install_list_permissions.json";
 const int32_t BASE_API_VERSION = 1000;
 }
 
@@ -49,7 +51,7 @@ bool BundlePermissionMgr::Init()
         permissionFileList.push_back(item + INSTALL_LIST_PERMISSIONS_CONFIG);
     }
 #else
-    permissionFileList.emplace_back(Constants::INSTALL_LIST_PERMISSIONS_FILE_PATH);
+    permissionFileList.emplace_back(INSTALL_LIST_PERMISSIONS_FILE_PATH);
 #endif
     BundleParser bundleParser;
     std::set<DefaultPermission> permissions;
@@ -273,7 +275,8 @@ bool BundlePermissionMgr::GetRequestPermissionStates(
             }
         } else {
             APP_LOGE("request permission name : %{public}s is not exit in AccessTokenMgr", req.c_str());
-            bundleInfo.reqPermissionStates.emplace_back(Constants::PERMISSION_NOT_GRANTED);
+            bundleInfo.reqPermissionStates.emplace_back(
+                static_cast<int32_t>(AccessToken::PermissionState::PERMISSION_DENIED));
         }
     }
     return true;
@@ -285,12 +288,12 @@ bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permi
     APP_LOGD("VerifyCallingPermission permission %{public}s, callerToken : %{public}u",
         permissionName.c_str(), callerToken);
     if (AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName) ==
-        AccessToken::PermissionState::PERMISSION_DENIED) {
-        APP_LOGE("permission %{public}s denied, callerToken : %{public}u", permissionName.c_str(),
-            callerToken);
-        return false;
+        AccessToken::PermissionState::PERMISSION_GRANTED) {
+        return true;
     }
-    return true;
+    APP_LOGE("permission %{public}s denied, callerToken : %{public}u", permissionName.c_str(),
+        callerToken);
+    return false;
 }
 
 bool BundlePermissionMgr::VerifyCallingPermissionsForAll(const std::vector<std::string> &permissionNames)
@@ -667,7 +670,7 @@ int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo
 int32_t BundlePermissionMgr::UpdateHapToken(
     Security::AccessToken::AccessTokenIDEx& tokenIdeEx, const InnerBundleInfo &innerBundleInfo)
 {
-    APP_LOGI("start bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
+    APP_LOGI("start, update hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     AccessToken::UpdateHapInfoParams updateHapInfoParams;
     updateHapInfoParams.appIDDesc = innerBundleInfo.GetAppId();
     updateHapInfoParams.apiVersion = innerBundleInfo.GetBaseApplicationInfo().apiTargetVersion;
@@ -682,6 +685,7 @@ int32_t BundlePermissionMgr::UpdateHapToken(
             innerBundleInfo.GetBundleName().c_str(), ret);
         return ret;
     }
+    APP_LOGI("end, update hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     return ERR_OK;
 }
 }  // namespace AppExecFwk

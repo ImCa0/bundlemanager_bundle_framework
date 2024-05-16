@@ -16,10 +16,11 @@
 #ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_EXTENSION_INFO_H
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_EXTENSION_INFO_H
 
+#include <map>
 #include <string>
-
 #include "application_info.h"
 #include "parcel.h"
+#include "skill.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -29,6 +30,7 @@ enum ExtensionAbilityInfoFlag {
     GET_EXTENSION_INFO_WITH_APPLICATION = 0x00000004,
     GET_EXTENSION_INFO_WITH_METADATA = 0x00000020,
     GET_EXTENSION_INFO_WITH_SKILL_URI = 0x00000200,
+    GET_EXTENSION_INFO_WITH_SKILL = 0x00000400,
 };
 
 enum class GetExtensionAbilityInfoFlag {
@@ -37,6 +39,7 @@ enum class GetExtensionAbilityInfoFlag {
     GET_EXTENSION_ABILITY_INFO_WITH_APPLICATION = 0x00000002,
     GET_EXTENSION_ABILITY_INFO_WITH_METADATA = 0x00000004,
     GET_EXTENSION_ABILITY_INFO_WITH_SKILL_URI = 0x00000008,
+    GET_EXTENSION_ABILITY_INFO_WITH_SKILL = 0x00000010,
 };
 
 enum class ExtensionAbilityType {
@@ -72,7 +75,7 @@ enum class ExtensionAbilityType {
     REMOTE_LOCATION = 261,
     VOIP = 262,
     ACCOUNTLOGOUT = 263,
-    ACCESS_VIEW = 264,
+    STATUS_BAR_VIEW = 264,
     LIVEVIEW_LOCKSCREEN = 265,
     SYSDIALOG_USERAUTH = 300,
     SYSDIALOG_COMMON = 301,
@@ -90,6 +93,7 @@ enum class ExtensionAbilityType {
     SYSPICKER_CAMERA = 405,
     SYSPICKER_NAVIGATION = 406,
     SYSPICKER_APPSELECTOR = 407,
+    SYSPICKER_FILEPICKER = 408,
     SYS_COMMON_UI = 500,
     AUTO_FILL_PASSWORD = 501,
     VPN = 502,
@@ -155,10 +159,19 @@ struct ExtensionAbilityInfo : public Parcelable {
 
     // for Check flags, add to abilityInfo and extensionAbilityInfo
     std::vector<SkillUriForAbilityAndExtension> skillUri;
+    std::vector<Skill> skills;
+
+    bool needCreateSandbox = false;
+    // key:userId, value:dirPath
+    std::map<std::string, std::string> sandboxPath;
+    std::vector<std::string> dataGroupIds;
+    std::vector<std::string> validDataGroupIds;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static ExtensionAbilityInfo *Unmarshalling(Parcel &parcel);
+    void UpdateNeedCreateSandbox();
+    bool MarshallingSkillUri(Parcel &parcel, SkillUriForAbilityAndExtension uri) const;
 };
 
 ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type);

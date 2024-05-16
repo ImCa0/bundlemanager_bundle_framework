@@ -25,6 +25,7 @@
 #include "clean_cache_callback_interface.h"
 #include "element_name.h"
 #include "iremote_proxy.h"
+#include "preinstalled_application_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -126,6 +127,26 @@ public:
      */
     virtual ErrCode GetBundleInfoV9(const std::string &bundleName, int32_t flags,
         BundleInfo &bundleInfo, int32_t userId) override;
+    /**
+     * @brief Obtains the BundleInfos by the given want list through the proxy object.
+     * @param wants Indicates the imformation of the abilities to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates the obtained BundleInfo list object.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode BatchGetBundleInfo(const std::vector<Want> &wants, int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
+    /**
+     * @brief Obtains the BundleInfos based on a given bundle name list through the proxy object.
+     * @param bundleNames Indicates the application bundle name list to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates the obtained BundleInfo list object.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
     /**
      * @brief Obtains the BundleInfo based on calling uid.
      * @param bundleName Indicates the application bundle name to be queried.
@@ -234,6 +255,14 @@ public:
      */
     virtual ErrCode GetNameForUid(const int uid, std::string &name) override;
     /**
+     * @brief Obtains the formal name associated with the given UID.
+     * @param uid Indicates the uid.
+     * @param name Indicates the obtained formal bundleName.
+     * @param name Indicates the obtained appIndex.
+     * @return Returns ERR_OK if execute success; returns errCode otherwise.
+     */
+    virtual ErrCode GetNameAndIndexForUid(const int32_t uid, std::string &bundleName, int32_t &appIndex) override;
+    /**
      * @brief Obtains an array of all group IDs associated with a specified bundle through the proxy object.
      * @param bundleName Indicates the bundle name.
      * @param gids Indicates the group IDs associated with the specified bundle.
@@ -335,7 +364,16 @@ public:
      */
     virtual ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
-
+    /**
+     * @brief Query the AbilityInfo of list by the given Wants.
+     * @param wants Indicates the information of the abilities.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode BatchQueryAbilityInfos(const std::vector<Want> &wants, int32_t flags, int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos) override;
     /**
      * @brief Query the launcher AbilityInfo of list by the given Want.
      * @param want Indicates the information of the ability.
@@ -526,6 +564,14 @@ public:
      * @return Returns result of the operation.
      */
     virtual ErrCode CompileReset(const std::string &bundleName, bool isAllBundle) override;
+    /**
+     * @brief copy ap file to /data/local/pgo through the proxy object.
+     * @param bundleName Indicates the bundle name if needed.
+     * @param isAllBundle Does it represent all bundlenames.
+     * @param results Indicates the copy ap information result.
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    virtual ErrCode CopyAp(const std::string &bundleName, bool isAllBundle, std::vector<std::string> &results) override;
     /**
      * @brief Checks whether a specified application is enabled through the proxy object.
      * @param bundleName Indicates the bundle name of the application.
@@ -932,7 +978,41 @@ public:
      */
     virtual ErrCode GetDeveloperIds(const std::string &appDistributionType,
         std::vector<std::string> &developerIdList, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+    /**
+     * @brief Switch uninstall state of a specified application.
+     * @param bundleName Indicates the bundle name of the application.
+     * @param state Indicates whether the specified application can be uninstalled.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode SwitchUninstallState(const std::string &bundleName, const bool &state) override;
 
+    /**
+     * @brief Get preinstalled application infos.
+     * @param preinstalledApplicationInfos Indicates all of the obtained PreinstalledApplicationInfo objects.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode GetAllPreinstalledApplicationInfos(
+        std::vector<PreinstalledApplicationInfo> &preinstalledApplicationInfos) override;
+
+    /**
+     * @brief Query the AbilityInfo by continueType.
+     * @param bundleName Indicates the bundle name of the application.
+     * @param continueType Indicates the continue type of the ability.
+     * @param abilityInfo Indicates the obtained AbilityInfo object.
+     * @param userId Indicates the information of the user.
+     * @return Returns true if the AbilityInfos is successfully obtained; returns false otherwise.
+     */
+    virtual ErrCode QueryAbilityInfoByContinueType(const std::string &bundleName, const std::string &continueType,
+        AbilityInfo &abilityInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+    
+    virtual ErrCode QueryCloneAbilityInfo(const ElementName &element,
+        int32_t flags, int32_t appIndex, AbilityInfo &abilityInfo, int32_t userId) override;
+    
+    virtual ErrCode GetCloneBundleInfo(const std::string &bundleName, int32_t flag, int32_t appIndex,
+        BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    virtual ErrCode GetCloneAppIndexes(const std::string &bundleName, std::vector<int32_t> &appIndexes,
+        int32_t userId = Constants::UNSPECIFIED_USERID) override;
 private:
     /**
      * @brief Send a command message from the proxy object.

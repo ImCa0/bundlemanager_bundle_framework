@@ -22,9 +22,11 @@
 #include "app_log_wrapper.h"
 #include "app_privilege_capability.h"
 #include "bundle_constants.h"
+#include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "common_profile.h"
 #include "parameter.h"
+#include "parameters.h"
 #include "string_ex.h"
 
 namespace OHOS {
@@ -32,6 +34,7 @@ namespace AppExecFwk {
 namespace {
 const std::string COMPRESS_NATIVE_LIBS = "persist.bms.supportCompressNativeLibs";
 const int32_t THRESHOLD_VAL_LEN = 40;
+constexpr uint8_t MAX_MODULE_NAME = 31;
 bool IsSupportCompressNativeLibs()
 {
     char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
@@ -97,6 +100,7 @@ const std::unordered_map<std::string, DisplayOrientation> DISPLAY_ORIENTATION_MA
     {"unspecified", DisplayOrientation::UNSPECIFIED},
     {"landscape", DisplayOrientation::LANDSCAPE},
     {"portrait", DisplayOrientation::PORTRAIT},
+    {"follow_recent", DisplayOrientation::FOLLOWRECENT},
     {"landscape_inverted", DisplayOrientation::LANDSCAPE_INVERTED},
     {"portrait_inverted", DisplayOrientation::PORTRAIT_INVERTED},
     {"auto_rotation", DisplayOrientation::AUTO_ROTATION},
@@ -105,7 +109,9 @@ const std::unordered_map<std::string, DisplayOrientation> DISPLAY_ORIENTATION_MA
     {"auto_rotation_restricted", DisplayOrientation::AUTO_ROTATION_RESTRICTED},
     {"auto_rotation_landscape_restricted", DisplayOrientation::AUTO_ROTATION_LANDSCAPE_RESTRICTED},
     {"auto_rotation_portrait_restricted", DisplayOrientation::AUTO_ROTATION_PORTRAIT_RESTRICTED},
-    {"locked", DisplayOrientation::LOCKED}
+    {"locked", DisplayOrientation::LOCKED},
+    {"auto_rotation_unspecified", DisplayOrientation::AUTO_ROTATION_UNSPECIFIED},
+    {"follow_desktop", DisplayOrientation::FOLLOW_DESKTOP},
 };
 const std::unordered_map<std::string, SupportWindowMode> WINDOW_MODE_MAP = {
     {"fullscreen", SupportWindowMode::FULLSCREEN},
@@ -119,6 +125,11 @@ const std::unordered_map<std::string, BundleType> BUNDLE_TYPE_MAP = {
     {"appService", BundleType::APP_SERVICE_FWK}
 };
 const size_t MAX_QUERYSCHEMES_LENGTH = 50;
+
+const std::map<std::string, MultiAppModeType> MULTI_APP_MODE_MAP = {
+    {"multiInstance", MultiAppModeType::MULTI_INSTANCE},
+    {"appClone", MultiAppModeType::APP_CLONE}
+};
 
 struct DeviceConfig {
     // pair first : if exist in module.json then true, otherwise false
@@ -173,6 +184,7 @@ struct Ability {
     bool excludeFromDock = false;
     std::string preferMultiWindowOrientation = "default";
     bool isolationProcess = false;
+    std::vector<std::string> continueType;
 };
 
 struct Extension {
@@ -194,6 +206,12 @@ struct Extension {
     std::vector<Skill> skills;
     std::vector<Metadata> metadata;
     std::string extensionProcessMode;
+    std::vector<std::string> dataGroupIds;
+};
+
+struct MultiAppMode {
+    std::string multiAppModeType;
+    int32_t maxCount;
 };
 
 struct App {
@@ -229,6 +247,8 @@ struct App {
     bool gwpAsanEnabled = false;
     bool tsanEnabled = false;
     std::vector<ApplicationEnvironment> appEnvironments;
+    MultiAppMode multiAppMode;
+    int32_t maxChildProcess = OHOS::system::GetIntParameter(MAX_CHILD_PROCESS, 0);
 };
 
 struct Module {
@@ -607,6 +627,14 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_CONTINUE_TYPE,
+        ability.continueType,
+        JsonType::ARRAY,
+        false,
+        g_parseResult,
+        ArrayType::STRING);
 }
 
 void from_json(const nlohmann::json &jsonObject, Extension &extension)
@@ -778,6 +806,14 @@ void from_json(const nlohmann::json &jsonObject, Extension &extension)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        DATA_GROUP_IDS,
+        extension.dataGroupIds,
+        JsonType::ARRAY,
+        false,
+        g_parseResult,
+        ArrayType::STRING);
 }
 
 void from_json(const nlohmann::json &jsonObject, DeviceConfig &deviceConfig)
@@ -849,6 +885,28 @@ void from_json(const nlohmann::json &jsonObject, DeviceConfig &deviceConfig)
             g_parseResult,
             ArrayType::NOT_ARRAY);
     }
+}
+
+void from_json(const nlohmann::json &jsonObject, MultiAppMode &multiAppMode)
+{
+    // these are required fields.
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MULTI_APP_MODE_TYPE,
+        multiAppMode.multiAppModeType,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER,
+        multiAppMode.maxCount,
+        JsonType::NUMBER,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, App &app)
@@ -1214,6 +1272,22 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         g_parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<MultiAppMode>(jsonObject,
+        jsonObjectEnd,
+        APP_MULTI_APP_MODE,
+        app.multiAppMode,
+        JsonType::OBJECT,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        APP_MAX_CHILD_PROCESS,
+        app.maxChildProcess,
+        JsonType::NUMBER,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1564,7 +1638,7 @@ bool CheckModuleNameIsValid(const std::string &moduleName)
     if (moduleName.empty()) {
         return false;
     }
-    if (moduleName.size() > Constants::MAX_MODULE_NAME) {
+    if (moduleName.size() > MAX_MODULE_NAME) {
         return false;
     }
     if (moduleName.find(Constants::RELATIVE_PATH) != std::string::npos) {
@@ -1592,8 +1666,8 @@ void UpdateNativeSoAttrs(
             innerBundleInfo.SetNativeLibraryPath(soRelativePath);
         }
         if (!soRelativePath.empty()) {
-            innerBundleInfo.SetModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
-            innerBundleInfo.SetSharedModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+            innerBundleInfo.SetModuleNativeLibraryPath(ServiceConstants::LIBS + cpuAbi);
+            innerBundleInfo.SetSharedModuleNativeLibraryPath(ServiceConstants::LIBS + cpuAbi);
         }
         innerBundleInfo.SetModuleCpuAbi(cpuAbi);
         return;
@@ -1604,9 +1678,9 @@ void UpdateNativeSoAttrs(
     }
 
     innerBundleInfo.SetModuleNativeLibraryPath(
-        innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
+        innerBundleInfo.GetCurModuleName() + ServiceConstants::PATH_SEPARATOR + soRelativePath);
     innerBundleInfo.SetSharedModuleNativeLibraryPath(
-        innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
+        innerBundleInfo.GetCurModuleName() + ServiceConstants::PATH_SEPARATOR + soRelativePath);
     innerBundleInfo.SetModuleCpuAbi(cpuAbi);
 }
 
@@ -1629,17 +1703,17 @@ bool ParserNativeSo(
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
     std::string cpuAbi;
     std::string soRelativePath;
-    bool soExist = bundleExtractor.IsDirExist(Constants::LIBS);
+    bool soExist = bundleExtractor.IsDirExist(ServiceConstants::LIBS);
     if (!soExist) {
         APP_LOGD("so not exist");
         if (isDefault) {
-            cpuAbi = isSystemLib64Exist ? Constants::ARM64_V8A : Constants::ARM_EABI_V7A;
+            cpuAbi = isSystemLib64Exist ? ServiceConstants::ARM64_V8A : ServiceConstants::ARM_EABI_V7A;
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, false, innerBundleInfo);
             return true;
         }
 
         for (const auto &abi : abiList) {
-            if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end()) {
+            if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end()) {
                 cpuAbi = abi;
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, false, innerBundleInfo);
                 return true;
@@ -1653,9 +1727,9 @@ bool ParserNativeSo(
     bool isLibIsolated = moduleJson.module.isLibIsolated;
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
-                cpuAbi = Constants::ARM64_V8A;
-                soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM64_V8A);
+            if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM64_V8A)) {
+                cpuAbi = ServiceConstants::ARM64_V8A;
+                soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM64_V8A);
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
                 return true;
             }
@@ -1663,16 +1737,16 @@ bool ParserNativeSo(
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
-            cpuAbi = Constants::ARM_EABI_V7A;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI_V7A);
+        if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM_EABI_V7A)) {
+            cpuAbi = ServiceConstants::ARM_EABI_V7A;
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM_EABI_V7A);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
-            cpuAbi = Constants::ARM_EABI;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI);
+        if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM_EABI)) {
+            cpuAbi = ServiceConstants::ARM_EABI;
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM_EABI);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
@@ -1682,10 +1756,11 @@ bool ParserNativeSo(
 
     for (const auto &abi : abiList) {
         std::string libsPath;
-        libsPath.append(Constants::LIBS).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        libsPath.append(ServiceConstants::LIBS).append(abi).append(ServiceConstants::PATH_SEPARATOR);
+        if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end() &&
+            bundleExtractor.IsDirExist(libsPath)) {
             cpuAbi = abi;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(abi);
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(abi);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
@@ -1773,7 +1848,7 @@ bool ParserArkNativeFilePath(
         std::find(abiList.begin(), abiList.end(), Constants::ABI_DEFAULT) != abiList.end();
     bool isSystemLib64Exist = BundleUtil::IsExistDir(Constants::SYSTEM_LIB64);
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
-    bool anExist = bundleExtractor.IsDirExist(Constants::AN);
+    bool anExist = bundleExtractor.IsDirExist(ServiceConstants::AN);
     if (!anExist) {
         APP_LOGD("an not exist");
         return true;
@@ -1782,21 +1857,21 @@ bool ParserArkNativeFilePath(
     APP_LOGD("an exist");
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM64_V8A)) {
-                innerBundleInfo.SetArkNativeFileAbi(Constants::ARM64_V8A);
+            if (bundleExtractor.IsDirExist(ServiceConstants::AN + ServiceConstants::ARM64_V8A)) {
+                innerBundleInfo.SetArkNativeFileAbi(ServiceConstants::ARM64_V8A);
                 return true;
             }
 
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM_EABI_V7A)) {
-            innerBundleInfo.SetArkNativeFileAbi(Constants::ARM_EABI_V7A);
+        if (bundleExtractor.IsDirExist(ServiceConstants::AN + ServiceConstants::ARM_EABI_V7A)) {
+            innerBundleInfo.SetArkNativeFileAbi(ServiceConstants::ARM_EABI_V7A);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM_EABI)) {
-            innerBundleInfo.SetArkNativeFileAbi(Constants::ARM_EABI);
+        if (bundleExtractor.IsDirExist(ServiceConstants::AN + ServiceConstants::ARM_EABI)) {
+            innerBundleInfo.SetArkNativeFileAbi(ServiceConstants::ARM_EABI);
             return true;
         }
 
@@ -1805,14 +1880,24 @@ bool ParserArkNativeFilePath(
 
     for (const auto &abi : abiList) {
         std::string libsPath;
-        libsPath.append(Constants::AN).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        libsPath.append(ServiceConstants::AN).append(abi).append(ServiceConstants::PATH_SEPARATOR);
+        if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end() &&
+            bundleExtractor.IsDirExist(libsPath)) {
             innerBundleInfo.SetArkNativeFileAbi(abi);
             return true;
         }
     }
 
     return false;
+}
+
+MultiAppModeType ToMultiAppModeType(const std::string &type)
+{
+    auto iter = Profile::MULTI_APP_MODE_MAP.find(type);
+    if (iter != Profile::MULTI_APP_MODE_MAP.end()) {
+        return iter->second;
+    }
+    return MultiAppModeType::UNSPECIFIED;
 }
 
 bool ToApplicationInfo(
@@ -1918,6 +2003,16 @@ bool ToApplicationInfo(
     applicationInfo.gwpAsanEnabled = app.gwpAsanEnabled;
     applicationInfo.tsanEnabled = app.tsanEnabled;
     applicationInfo.appEnvironments = app.appEnvironments;
+
+    applicationInfo.multiAppMode.multiAppModeType = ToMultiAppModeType(app.multiAppMode.multiAppModeType);
+    applicationInfo.multiAppMode.maxCount = app.multiAppMode.maxCount;
+    if (applicationInfo.multiAppMode.multiAppModeType == MultiAppModeType::APP_CLONE) {
+        int32_t maxNumber = applicationInfo.multiAppMode.maxCount;
+        if (maxNumber <= Constants::INITIAL_APP_INDEX || maxNumber > Constants::CLONE_APP_INDEX_MAX) {
+            return false;
+        }
+    }
+    applicationInfo.maxChildProcess = app.maxChildProcess;
     return true;
 }
 
@@ -2055,9 +2150,29 @@ bool ToAbilityInfo(
     abilityInfo.minWindowWidth = ability.minWindowWidth;
     abilityInfo.maxWindowHeight = ability.maxWindowHeight;
     abilityInfo.minWindowHeight = ability.minWindowHeight;
+    if (ability.continueType.empty()) {
+        abilityInfo.continueType.emplace_back(ability.name);
+    } else {
+        abilityInfo.continueType = ability.continueType;
+    }
     return true;
 }
 
+bool ToAbilitySkills(std::vector<Skill> skills, AbilityInfo &abilityInfo)
+{
+    for (Skill &skill : skills) {
+        abilityInfo.skills.push_back(skill);
+    }
+    return true;
+}
+
+bool ToExtensionAbilitySkills(std::vector<Skill> skills, ExtensionAbilityInfo &extensionInfo)
+{
+    for (Skill &skill : skills) {
+        extensionInfo.skills.push_back(skill);
+    }
+    return true;
+}
 bool ToExtensionInfo(
     const Profile::ModuleJson &moduleJson,
     const Profile::Extension &extension,
@@ -2096,6 +2211,10 @@ bool ToExtensionInfo(
 
     extensionInfo.compileMode = ConvertCompileMode(moduleJson.module.compileMode);
     extensionInfo.extensionProcessMode = ConvertToExtensionProcessMode(extension.extensionProcessMode);
+    extensionInfo.UpdateNeedCreateSandbox();
+    for (const std::string &dataGroup : extension.dataGroupIds) {
+        extensionInfo.dataGroupIds.emplace_back(dataGroup);
+    }
 
     return true;
 }
@@ -2289,6 +2408,7 @@ bool ToInnerBundleInfo(
         innerModuleInfo.abilityKeys.emplace_back(key);
         innerModuleInfo.skillKeys.emplace_back(key);
         innerBundleInfo.InsertSkillInfo(key, ability.skills);
+        ToAbilitySkills(ability.skills, abilityInfo);
         innerBundleInfo.InsertAbilitiesInfo(key, abilityInfo);
         if (findEntry) {
             continue;
@@ -2352,10 +2472,10 @@ bool ToInnerBundleInfo(
         innerModuleInfo.extensionKeys.emplace_back(key);
         innerModuleInfo.extensionSkillKeys.emplace_back(key);
         innerBundleInfo.InsertExtensionSkillInfo(key, extension.skills);
+        ToExtensionAbilitySkills(extension.skills, extensionInfo);
         innerBundleInfo.InsertExtensionInfo(key, extensionInfo);
     }
-    if (!findEntry && !transformParam.isPreInstallApp &&
-        innerModuleInfo.distro.moduleType != Profile::MODULE_TYPE_SHARED) {
+    if (!findEntry && !transformParam.isPreInstallApp) {
         applicationInfo.needAppDetail = true;
         if (BundleUtil::IsExistDir(Constants::SYSTEM_LIB64)) {
             applicationInfo.appDetailAbilityLibraryPath = Profile::APP_DETAIL_ABILITY_LIBRARY_PATH_64;

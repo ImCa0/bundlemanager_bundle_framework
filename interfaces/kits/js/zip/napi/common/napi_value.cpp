@@ -154,7 +154,7 @@ tuple<bool, int64_t> NapiValue::ToInt64() const
 
 tuple<bool, int64_t> NapiValue::ToInt64(int64_t defaultValue) const
 {
-    if (TypeIs(napi_undefined) || TypeIs(napi_function)) {
+    if (TypeIs(napi_undefined) || TypeIs(napi_function) || TypeIs(napi_null)) {
         return make_tuple(true, defaultValue);
     }
     return ToInt64();
@@ -184,9 +184,8 @@ tuple<bool, uint64_t, bool> NapiValue::ToUint64() const
 
 tuple<bool, vector<string>, uint32_t> NapiValue::ToStringArray()
 {
-    napi_status status;
     uint32_t size;
-    status = napi_get_array_length(env_, val_, &size);
+    napi_status status = napi_get_array_length(env_, val_, &size);
     vector<string> stringArray;
     napi_value result;
     for (uint32_t i = 0; i < size; i++) {
@@ -308,6 +307,13 @@ NapiValue NapiValue::CreateInt32(napi_env env, int32_t val)
 {
     napi_value res = nullptr;
     napi_create_int32(env, val, &res);
+    return {env, res};
+}
+
+NapiValue NapiValue::CreateUint32(napi_env env, uint32_t val)
+{
+    napi_value res = nullptr;
+    napi_create_uint32(env, val, &res);
     return {env, res};
 }
 

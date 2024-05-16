@@ -32,6 +32,7 @@ enum AbilityInfoFlag {
     GET_ABILITY_INFO_SYSTEMAPP_ONLY = 0x00000080,
     GET_ABILITY_INFO_WITH_DISABLE = 0x00000100,
     GET_ABILITY_INFO_WITH_SKILL_URI = 0x00000200,
+    GET_ABILITY_INFO_WITH_SKILL = 0x00000400
 };
 
 enum class GetAbilityInfoFlag {
@@ -42,6 +43,8 @@ enum class GetAbilityInfoFlag {
     GET_ABILITY_INFO_WITH_DISABLE = 0x00000008,
     GET_ABILITY_INFO_ONLY_SYSTEM_APP = 0x00000010,
     GET_ABILITY_INFO_WITH_SKILL_URI = 0x00000020,
+    GET_ABILITY_INFO_WITH_APP_LINKING = 0x00000040,
+    GET_ABILITY_INFO_WITH_SKILL = 0x00000080
 };
 
 enum class AbilityType {
@@ -85,6 +88,8 @@ enum class DisplayOrientation {
     AUTO_ROTATION_LANDSCAPE_RESTRICTED,
     AUTO_ROTATION_PORTRAIT_RESTRICTED,
     LOCKED,
+    AUTO_ROTATION_UNSPECIFIED,
+    FOLLOW_DESKTOP,
 };
 
 enum class LaunchMode {
@@ -97,6 +102,11 @@ enum class SupportWindowMode {
     FULLSCREEN = 0,
     SPLIT,
     FLOATING,
+};
+
+enum class LinkType {
+    DEEP_LINK = 0,
+    APP_LINK,
 };
 
 struct AbilityInfo;
@@ -213,6 +223,7 @@ struct AbilityInfo : public Parcelable {
 
     // for Check flags, add to abilityInfo and extensionAbilityInfo
     std::vector<SkillUriForAbilityAndExtension> skillUri;
+    std::vector<Skill> skills;
 
     // set when install
     std::string package;  // the "module.package" in config.json
@@ -256,6 +267,7 @@ struct AbilityInfo : public Parcelable {
     // for NAPI, save self query cache
     int32_t uid = -1;
     CompileMode compileMode = CompileMode::JS_BUNDLE;
+    int32_t appIndex = 0;
 
     // unused
     std::string originalBundleName;
@@ -278,6 +290,8 @@ struct AbilityInfo : public Parcelable {
     int64_t installTime = 0;
     std::vector<std::string> supportExtNames;
     std::vector<std::string> supportMimeTypes;
+    std::vector<std::string> continueType;
+    LinkType linkType = LinkType::DEEP_LINK;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

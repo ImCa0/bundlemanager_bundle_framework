@@ -30,17 +30,18 @@
 #include "clean_cache_callback_interface.h"
 #include "common_event_info.h"
 #include "data_group_info.h"
-#include "../app_control/app_control_interface.h"
-#include "../bundle_resource/bundle_resource_interface.h"
-#include "../default_app/default_app_interface.h"
-#include "../extend_resource/extend_resource_manager_interface.h"
-#include "../overlay/overlay_manager_interface.h"
-#include "../quick_fix/quick_fix_manager_interface.h"
-#include "../verify/verify_manager_interface.h"
+#include "app_control_interface.h"
+#include "bundle_resource_interface.h"
+#include "default_app_interface.h"
+#include "extend_resource_manager_interface.h"
+#include "overlay_manager_interface.h"
+#include "quick_fix_manager_interface.h"
+#include "verify_manager_interface.h"
 #include "distributed_bundle_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
 #include "permission_define.h"
+#include "preinstalled_application_info.h"
 #include "recoverable_application_info.h"
 #include "shared/base_shared_bundle_info.h"
 #include "shared/shared_bundle_info.h"
@@ -177,6 +178,32 @@ public:
      */
     virtual ErrCode GetBundleInfoV9(const std::string &bundleName, int32_t flags,
         BundleInfo &bundleInfo, int32_t userId)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    /**
+     * @brief Obtains the BundleInfos by the given want list through the proxy object.
+     * @param wants Indicates the imformation of the abilities to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates the obtained BundleInfo list object.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode BatchGetBundleInfo(const std::vector<Want> &wants, int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    /**
+     * @brief Batch obtains the BundleInfos based on a given bundle name list.
+     * @param bundleNames Indicates the application bundle name list to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates the obtained BundleInfo list object.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
+     */
+    virtual ErrCode BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -328,6 +355,17 @@ public:
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     /**
+     * @brief Obtains the formal name associated with the given UID.
+     * @param uid Indicates the uid.
+     * @param bundleName Indicates the obtained formal bundleName.
+     * @param name Indicates the obtained appIndex.
+     * @return Returns ERR_OK if execute success; returns errCode otherwise.
+     */
+    virtual ErrCode GetNameAndIndexForUid(const int32_t uid, std::string &bundleName, int32_t &appIndex)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    /**
      * @brief Obtains an array of all group IDs associated with a specified bundle.
      * @param bundleName Indicates the bundle name.
      * @param gids Indicates the group IDs associated with the specified bundle.
@@ -465,6 +503,19 @@ public:
      */
     virtual ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    /**
+     * @brief Query the AbilityInfo of list by the given Wants.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode BatchQueryAbilityInfos(
+        const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
     {
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -745,6 +796,17 @@ public:
     virtual ErrCode CompileReset(const std::string &bundleName, bool isAllBundle)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    /**
+     * @brief copy ap file to /data/local/pgo
+     * @param bundleName Indicates the bundle name if needed.
+     * @param isAllBundle Does it represent all bundlenames.
+     * @param results Indicates the copy ap information result.
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    virtual ErrCode CopyAp(const std::string &bundleName, bool isAllBundle, std::vector<std::string> &results)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     /**
      * @brief Checks whether a specified application is enabled.
@@ -1320,6 +1382,17 @@ public:
     }
 
     /**
+     * @brief Get preinstalled application infos.
+     * @param preinstalledApplicationInfos Indicates all of the obtained PreinstalledApplicationInfo objects.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode GetAllPreinstalledApplicationInfos(
+        std::vector<PreinstalledApplicationInfo> &preinstalledApplicationInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    /**
      * @brief Check whether the link can be opened.
      * @param link link Indicates the link to be opened.
      * @param canOpen Indicates whether the link can be opened.
@@ -1344,6 +1417,35 @@ public:
 
     virtual ErrCode GetDeveloperIds(const std::string &appDistributionType,
         std::vector<std::string> &developerIdList, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode SwitchUninstallState(const std::string &bundleName, const bool &state)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode QueryAbilityInfoByContinueType(const std::string &bundleName, const std::string &continueType,
+        AbilityInfo &abilityInfo, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode QueryCloneAbilityInfo(const ElementName &element,
+        int32_t flags, int32_t appIndex, AbilityInfo &abilityInfo, int32_t userId)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetCloneBundleInfo(const std::string &bundleName, int32_t flag, int32_t appIndex,
+        BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetCloneAppIndexes(const std::string &bundleName, std::vector<int32_t> &appIndexes,
+        int32_t userId = Constants::UNSPECIFIED_USERID)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

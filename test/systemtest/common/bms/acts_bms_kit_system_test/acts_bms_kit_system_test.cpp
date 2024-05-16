@@ -63,6 +63,7 @@ const std::string OPERATION_FAILED = "Failure";
 const std::string OPERATION_SUCCESS = "Success";
 const std::string APPID = "com.third.hiworld.example1_BNtg4JBClbl92Rgc3jm/"
     "RfcAdrHXaM8F0QOiwVEhnV5ebE5jNIYnAx+weFRT3QTyUjRNdhmc2aAzWyi+5t5CoBM=";
+const std::string FINGER_PRINT = "8E93863FC32EE238060BF69A9B37E2608FFFB21F93C862DD511CBAC9F30024B5";
 const std::string DEFAULT_APP_BUNDLE_NAME = "com.test.defaultApp";
 const std::string DEFAULT_APP_MODULE_NAME = "module01";
 const std::string DEFAULT_APP_VIDEO = "VIDEO";
@@ -75,6 +76,7 @@ const std::string ROUTER_INDEX_ZERO_PATH = "entry/src/index";
 const std::string ROUTER_INDEX_ZERO_BUILD_FUNCTION = "myFunction";
 const std::string ROUTER_INDEX_ONE_URL = "DynamicPage2";
 const std::string ROUTER_INDEX_ONE_BUILD_FUNCTION = "myBuilder";
+const std::string CONTROL_MESSAGE = "msg1_cantRun";
 const int COMPATIBLEVERSION = 3;
 const int TARGETVERSION = 3;
 const int32_t USERID = 100;
@@ -88,7 +90,9 @@ const int32_t PERMS_INDEX_TWO = 2;
 const int32_t PERMS_INDEX_THREE = 3;
 const int32_t PERMS_INDEX_FORE = 4;
 const int32_t PERMS_INDEX_FIVE = 5;
+const int32_t PERMS_INDEX_SIX = 6;
 const size_t ODID_LENGTH = 36;
+const int32_t TEST_INSTALLER_UID = 100;
 }  // namespace
 
 namespace OHOS {
@@ -289,7 +293,7 @@ void ActsBmsKitSystemTest::TearDown()
 
 void ActsBmsKitSystemTest::StartProcess()
 {
-    const int32_t permsNum = 6;
+    const int32_t permsNum = 7;
     uint64_t tokenId;
     const char *perms[permsNum];
     perms[PERMS_INDEX_ZERO] = "ohos.permission.GET_DEFAULT_APPLICATION";
@@ -298,6 +302,7 @@ void ActsBmsKitSystemTest::StartProcess()
     perms[PERMS_INDEX_THREE] = "ohos.permission.GET_INSTALLED_BUNDLE_LIST";
     perms[PERMS_INDEX_FORE] = "ohos.permission.CHANGE_ABILITY_ENABLED_STATE";
     perms[PERMS_INDEX_FIVE] = "ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
+    perms[PERMS_INDEX_SIX] = "ohos.permission.CHANGE_BUNDLE_UNINSTALL_STATE";
     NativeTokenInfoParams infoInstance = {
         .dcapsNum = 0,
         .permsNum = permsNum,
@@ -752,21 +757,17 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_1000, Function | MediumTest | Level
     ASSERT_FALSE(bundleInfo.hapModuleInfos.empty());
     ASSERT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray.size(), PERMS_INDEX_TWO);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].name, ROUTER_INDEX_ZERO_URL);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].pageModule,
-        ROUTER_INDEX_ZERO_MDOULE_NAME);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].pageSourceFile,
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].buildFunction,
         ROUTER_INDEX_ZERO_BUILD_FUNCTION);
 
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].name, ROUTER_INDEX_ONE_URL);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].pageModule,
-        ROUTER_INDEX_ZERO_MDOULE_NAME);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].pageSourceFile,
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].buildFunction,
         ROUTER_INDEX_ONE_BUILD_FUNCTION);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), PERMS_INDEX_TWO);
+    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 31);
     resvec.clear();
     Uninstall(ROUTER_MAP_TEST_BUNDLE_NAME, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -1315,21 +1316,17 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0024, Function | MediumTest | Lev
     ASSERT_FALSE(bundleInfo.hapModuleInfos.empty());
     ASSERT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray.size(), PERMS_INDEX_TWO);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].name, ROUTER_INDEX_ZERO_URL);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].pageModule,
-        ROUTER_INDEX_ZERO_MDOULE_NAME);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].pageSourceFile,
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ZERO].buildFunction,
         ROUTER_INDEX_ZERO_BUILD_FUNCTION);
 
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].name, ROUTER_INDEX_ONE_URL);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].pageModule,
-        ROUTER_INDEX_ZERO_MDOULE_NAME);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].pageSourceFile,
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].buildFunction,
         ROUTER_INDEX_ONE_BUILD_FUNCTION);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), PERMS_INDEX_TWO);
+    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 31);
     resvec.clear();
     Uninstall(ROUTER_MAP_TEST_BUNDLE_NAME, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -6288,6 +6285,227 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0400, Function | SmallTest | 
 }
 
 /**
+ * @tc.number: GetAllBundleInfoByDeveloperId_0001
+ * @tc.name: test query bundle information
+ * @tc.desc: 1.get information failed
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllBundleInfoByDeveloperId_0001, Function | MediumTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string developerId = "testDev";
+    std::vector<BundleInfo> bundleInfos;
+    auto res = bundleMgrProxy->GetAllBundleInfoByDeveloperId(developerId, bundleInfos, USERID);
+    EXPECT_NE(res, ERR_OK);
+    EXPECT_TRUE(bundleInfos.empty());
+}
+
+/**
+ * @tc.number: GetDeveloperIds_0001
+ * @tc.name: test query bundle information
+ * @tc.desc: 1.get information failed
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetDeveloperIds_0001, Function | MediumTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string appDistributionType = "none";
+    std::vector<std::string> developerIdList;
+    auto res = bundleMgrProxy->GetDeveloperIds(appDistributionType, developerIdList, USERID);
+    EXPECT_EQ(res, ERR_OK);
+    EXPECT_TRUE(developerIdList.empty());
+}
+
+/**
+ * @tc.number: GetExtendResourceManager_0100
+ * @tc.name: test GetExtendResourceManager proxy
+ * @tc.desc: GetExtendResourceManager success
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetExtendResourceManager_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IExtendResourceManager> extendResourceManagerProxy = bundleMgrProxy->GetExtendResourceManager();
+    EXPECT_NE(extendResourceManagerProxy, nullptr);
+}
+
+/**
+ * @tc.number: QueryCloneAbilityInfo_0100
+ * @tc.name: test QueryCloneAbilityInfo proxy
+ * @tc.desc: QueryCloneAbilityInfo param error
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryCloneAbilityInfo_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    const ElementName element;
+    int32_t flags = 0;
+    int32_t appIndex  = 0;
+    AbilityInfo abilityInfo;
+    int32_t userId = Constants::START_USERID;
+    ErrCode res = bundleMgrProxy->QueryCloneAbilityInfo(element, flags, appIndex, abilityInfo, userId);
+    EXPECT_EQ(res, ERR_APPEXECFWK_CLONE_QUERY_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: UninstallAndRecover_0100
+ * @tc.name: test UninstallAndRecover proxy
+ * @tc.desc: UninstallAndRecover return false
+ */
+HWTEST_F(ActsBmsKitSystemTest, UninstallAndRecover_0100, Function | MediumTest | Level1)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    InstallParam installParam;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.userId = TEST_INSTALLER_UID;
+    std::string bundleName = BASE_BUNDLE_NAME;
+    sptr<IStatusReceiver> statusReceiver = nullptr;
+    bool res = installerProxy->UninstallAndRecover(bundleName, installParam, statusReceiver);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: UninstallAndRecover_0200
+ * @tc.name: test UninstallAndRecover proxy
+ * @tc.desc: UninstallAndRecover return false
+ */
+HWTEST_F(ActsBmsKitSystemTest, UninstallAndRecover_0200, Function | MediumTest | Level1)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    InstallParam installParam;
+    installParam.installFlag = InstallFlag::NORMAL;
+    installParam.userId = TEST_INSTALLER_UID;
+    std::string bundleName = BASE_BUNDLE_NAME;
+    sptr<IStatusReceiver> statusReceiver;
+    bool res = installerProxy->UninstallAndRecover(bundleName, installParam, statusReceiver);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstallCloneApp_0100
+ * @tc.name: test InstallCloneApp proxy
+ * @tc.desc: InstallCloneApp param error
+ */
+HWTEST_F(ActsBmsKitSystemTest, InstallCloneApp_0100, Function | MediumTest | Level1)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    std::string bundleName = "";
+    int32_t appIndex = 1;
+    ErrCode ret = installerProxy->InstallCloneApp(bundleName, TEST_INSTALLER_UID, appIndex);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: BatchGetBundleInfo_0100
+ * @tc.name: test BatchGetBundleInfo proxy
+ * @tc.desc: BatchGetBundleInfo bundlenames
+ */
+HWTEST_F(ActsBmsKitSystemTest, BatchGetBundleInfo_0100, Function | MediumTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    std::vector<std::string> bundleNames;
+    bundleNames.push_back(appName);
+    std::vector<BundleInfo> bundleInfos;
+    int32_t flag = static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode res = bundleMgrProxy->BatchGetBundleInfo(bundleNames, flag, bundleInfos, USERID);
+    EXPECT_EQ(res, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: BatchGetBundleInfo_0200
+ * @tc.name: test BatchGetBundleInfo proxy
+ * @tc.desc: BatchGetBundleInfo wants
+ */
+HWTEST_F(ActsBmsKitSystemTest, BatchGetBundleInfo_0200, Function | MediumTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    Want want;
+    ElementName name;
+    name.SetBundleName(appName);
+    want.SetElement(name);
+    std::vector<Want> wants;
+    wants.push_back(want);
+    std::vector<BundleInfo> bundleInfos;
+    int32_t flag = static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT);
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ErrCode res = bundleMgrProxy->BatchGetBundleInfo(wants, flag, bundleInfos, USERID);
+    EXPECT_EQ(res, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: BatchQueryAbilityInfos_0100
+ * @tc.name: test BatchQueryAbilityInfos proxy
+ * @tc.desc: BatchGetBundleInfo wants
+ */
+HWTEST_F(ActsBmsKitSystemTest, BatchQueryAbilityInfos_0100, Function | MediumTest | Level1)
+{
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    std::string abilityName = BASE_ABILITY_NAME;
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    Want want;
+    ElementName name;
+    name.SetAbilityName(abilityName);
+    name.SetBundleName(appName);
+    want.SetElement(name);
+    std::vector<Want> wants;
+    wants.push_back(want);
+    std::vector<AbilityInfo> AbilityInfo;
+    auto ret = bundleMgrProxy->BatchQueryAbilityInfos(wants, static_cast<int32_t>(
+        GetAbilityInfoFlag::GET_ABILITY_INFO_DEFAULT), USERID, AbilityInfo);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+}
+
+/**
+ * @tc.number: GetAllBundleStats_0100
+ * @tc.name: test GetAllBundleStats proxy
+ * @tc.desc: get bundle stats
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllBundleStats_0100, Function | MediumTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<int64_t> bundleStats;
+    ErrCode res = bundleMgrProxy->GetAllBundleStats(USERID, bundleStats);
+    EXPECT_TRUE(res);
+}
+
+/**
  * @tc.number: GetBundleUserMgr_0100
  * @tc.name: test GetBundleUserMgr proxy
  * @tc.desc: 1.system run normally
@@ -7000,6 +7218,33 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfoV9_0200, Function | MediumTes
         bundleMgrProxy->GetBundleArchiveInfoV9("", 0, bundleInfo);
     EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_INVALID_HAP_PATH);
     std::cout << "END GetBundleArchiveInfoV9_0200" << std::endl;
+}
+
+/**
+ * @tc.number: GetBundleArchiveInfoV9_0300
+ * @tc.name: test query archive information
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.query archive information with signature information
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetBundleArchiveInfoV9_0300, Function | MediumTest | Level1)
+{
+    std::cout << "START GetBundleArchiveInfoV9_0300" << std::endl;
+    BundleInfo bundleInfo;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle3.hap";
+    ErrCode getInfoResult = bundleMgrProxy->GetBundleArchiveInfoV9(hapFilePath,
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION), bundleInfo);
+    EXPECT_EQ(getInfoResult, ERR_OK);
+    EXPECT_EQ(bundleInfo.signatureInfo.appId, APPID);
+    EXPECT_EQ(bundleInfo.signatureInfo.fingerprint, FINGER_PRINT);
+    EXPECT_EQ(bundleInfo.signatureInfo.appIdentifier, "");
+    EXPECT_EQ(bundleInfo.applicationInfo.appPrivilegeLevel, "system_core");
+    EXPECT_EQ(bundleInfo.applicationInfo.appProvisionType, "release");
+    EXPECT_EQ(bundleInfo.applicationInfo.appDistributionType, "os_integration");
+    std::cout << "END GetBundleArchiveInfoV9_0300" << std::endl;
 }
 
 /**
@@ -8524,6 +8769,232 @@ HWTEST_F(ActsBmsKitSystemTest, GetOdid_0002, Function | MediumTest | Level1)
     EXPECT_TRUE(odid.empty());
 
     std::cout << "END GetOdid_0002" << std::endl;
+}
+
+/**
+ * @tc.number: AppControlCache_0001
+ * @tc.name: test app control cache
+ * @tc.desc: test app control cache
+ */
+HWTEST_F(ActsBmsKitSystemTest, AppControlCache_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START AppControlCache_0001" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle24.hap";
+    std::string appName = BASE_BUNDLE_NAME + "1";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    sptr<IAppControlMgr> appControlProxy = bundleMgrProxy->GetAppControlProxy();
+    setuid(3057);
+    std::vector<AppRunningControlRule> controlRules;
+    AppRunningControlRule controlRule;
+    controlRule.appId = APPID;
+    controlRule.controlMessage = CONTROL_MESSAGE;
+    controlRules.emplace_back(controlRule);
+    ErrCode res = appControlProxy->AddAppRunningControlRule(controlRules, USERID);
+    EXPECT_EQ(res, ERR_OK);
+    setuid(5523);
+    AppRunningControlRuleResult controlRuleResult;
+    res = appControlProxy->GetAppRunningControlRule(appName, USERID, controlRuleResult);
+    EXPECT_EQ(res, ERR_OK);
+    EXPECT_EQ(controlRuleResult.controlMessage, CONTROL_MESSAGE);
+    setuid(3057);
+    res = appControlProxy->DeleteAppRunningControlRule(USERID);
+    EXPECT_EQ(res, ERR_OK);
+    setuid(5523);
+    AppRunningControlRuleResult controlRuleResult2;
+    res = appControlProxy->GetAppRunningControlRule(appName, USERID, controlRuleResult2);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_SET_CONTROL);
+    EXPECT_EQ(controlRuleResult2.controlMessage, "");
+    Uninstall(appName, resvec);
+    std::cout << "END AppControlCache_0001" << std::endl;
+}
+
+/**
+ * @tc.number: SwitchUninstallState_0001
+ * @tc.name: test SwitchUninstallState interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the app
+ *           3.call SwitchUninstallState
+ */
+HWTEST_F(ActsBmsKitSystemTest, SwitchUninstallState_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START SwitchUninstallState_0001" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    auto queryResult = bundleMgrProxy->SwitchUninstallState(appName, false);
+    EXPECT_EQ(queryResult, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_NE(uninstallResult, "Success");
+
+    queryResult = bundleMgrProxy->SwitchUninstallState(appName, true);
+    EXPECT_EQ(queryResult, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END SwitchUninstallState_0001" << std::endl;
+}
+
+/**
+ * @tc.number: SwitchUninstallState_0002
+ * @tc.name: test SwitchUninstallState interface
+ * @tc.desc: SwitchUninstallState failed for bundleName is empty
+ */
+HWTEST_F(ActsBmsKitSystemTest, SwitchUninstallState_0002, Function | MediumTest | Level1)
+{
+    std::cout << "START SwitchUninstallState_0002" << std::endl;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    auto queryResult = bundleMgrProxy->SwitchUninstallState("", false);
+    EXPECT_NE(queryResult, ERR_OK);
+
+    std::cout << "END SwitchUninstallState_0002" << std::endl;
+}
+
+/**
+ * @tc.number: QueryAbilityInfoByContinueType_0001
+ * @tc.name: test query ability information
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.get ability successfully
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfoByContinueType_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START QueryAbilityInfoByContinueType_0001" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string continueType = "BROWSER";
+    AbilityInfo abilityInfo;
+    auto getInfoResult = bundleMgrProxy->QueryAbilityInfoByContinueType(appName, continueType, abilityInfo, USERID);
+    EXPECT_EQ(getInfoResult, ERR_OK);
+    EXPECT_EQ(abilityInfo.bundleName, appName);
+    EXPECT_EQ(abilityInfo.continueType[0], continueType);
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END QueryAbilityInfoByContinueType_0001" << std::endl;
+}
+
+/**
+ * @tc.number: QueryAbilityInfoByContinueType_0002
+ * @tc.name: test query ability information
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.get ability failed
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfoByContinueType_0002, Function | MediumTest | Level1)
+{
+    std::cout << "START QueryAbilityInfoByContinueType_0002" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string continueType = "BROWSER1";
+    AbilityInfo abilityInfo;
+    auto getInfoResult = bundleMgrProxy->QueryAbilityInfoByContinueType(appName, continueType, abilityInfo, USERID);
+    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END QueryAbilityInfoByContinueType_0002" << std::endl;
+}
+
+/**
+ * @tc.number: QueryAbilityInfoByContinueType_0003
+ * @tc.name: test query ability information
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.get ability failed
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfoByContinueType_0003, Function | MediumTest | Level1)
+{
+    std::cout << "START QueryAbilityInfoByContinueType_0003" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string continueType = "BROWSER";
+    AbilityInfo abilityInfo;
+    auto getInfoResult = bundleMgrProxy->QueryAbilityInfoByContinueType(appName, continueType, abilityInfo, 110);
+    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END QueryAbilityInfoByContinueType_0003" << std::endl;
+}
+
+/**
+ * @tc.number: QueryAbilityInfoByContinueType_0004
+ * @tc.name: test query ability information
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.get ability failed
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfoByContinueType_0004, Function | MediumTest | Level1)
+{
+    std::cout << "START QueryAbilityInfoByContinueType_0004" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string continueType = "BROWSER";
+    AbilityInfo abilityInfo;
+    auto getInfoResult = bundleMgrProxy->QueryAbilityInfoByContinueType("appName", continueType, abilityInfo, USERID);
+    EXPECT_EQ(getInfoResult, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END QueryAbilityInfoByContinueType_0004" << std::endl;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

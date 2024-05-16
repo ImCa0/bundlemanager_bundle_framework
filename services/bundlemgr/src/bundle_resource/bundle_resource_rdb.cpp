@@ -24,9 +24,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace {
-const std::string IMAGE_PNG = "data:image/png";
-}
 BundleResourceRdb::BundleResourceRdb()
 {
     APP_LOGI("create");
@@ -129,10 +126,10 @@ bool BundleResourceRdb::DeleteResourceInfo(const std::string &key)
      * 1. bundleName
      * 2. bundleName/moduleName/abilityName
      */
-    if (key.find(Constants::SEPARATOR) == std::string::npos) {
+    if (key.find(ServiceConstants::PATH_SEPARATOR) == std::string::npos) {
         NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
         // need delete both bundle resource and launcher ability resource
-        absRdbPredicates.BeginsWith(BundleResourceConstants::NAME, key + Constants::SEPARATOR);
+        absRdbPredicates.BeginsWith(BundleResourceConstants::NAME, key + ServiceConstants::PATH_SEPARATOR);
         if (!rdbDataManager_->DeleteData(absRdbPredicates)) {
             APP_LOGW("delete key:%{public}s failed", key.c_str());
         }
@@ -147,9 +144,9 @@ bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     std::string systemState = BundleSystemState::GetInstance().ToString();
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
-    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    auto absSharedResultSet = rdbDataManager_->QueryByStep(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("QueryData failed, systemState:%{public}s", systemState.c_str());
+        APP_LOGE("QueryByStep failed, systemState:%{public}s", systemState.c_str());
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
@@ -170,14 +167,14 @@ bool BundleResourceRdb::GetAllResourceName(std::vector<std::string> &keyNames)
             continue;
         }
         // icon is invalid, need add again
-        std::string icon;
-        ret = absSharedResultSet->GetString(BundleResourceConstants::INDEX_ICON, icon);
+        std::vector<uint8_t> foreground;
+        ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_FOREGROUND, foreground);
         if (ret != NativeRdb::E_OK) {
-            APP_LOGE("GetString icon failed, ret: %{public}d, systemState:%{public}s", ret, systemState.c_str());
+            APP_LOGE("GetString foreground failed, ret: %{public}d, systemState:%{public}s", ret, systemState.c_str());
             return false;
         }
-        if ((icon.substr(0, IMAGE_PNG.size()) != IMAGE_PNG) || icon.empty()) {
-            APP_LOGW("keyName:%{public}s icon is invalid, need add again", name.c_str());
+        if (foreground.empty()) {
+            APP_LOGW("keyName:%{public}s foreground is invalid, need add again", name.c_str());
             continue;
         }
         // label is invalid, need add again
@@ -201,9 +198,9 @@ bool BundleResourceRdb::IsCurrentColorModeExist()
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     std::string systemState = BundleSystemState::GetInstance().ToString();
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
-    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    auto absSharedResultSet = rdbDataManager_->QueryByStep(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("QueryData failed, systemState:%{public}s", systemState.c_str());
+        APP_LOGE("QueryByStep failed, systemState:%{public}s", systemState.c_str());
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
@@ -237,9 +234,9 @@ bool BundleResourceRdb::GetBundleResourceInfo(
     std::string systemState = BundleSystemState::GetInstance().ToString();
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
 
-    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    auto absSharedResultSet = rdbDataManager_->QueryByStep(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("bundleName:%{public}s failed due rdb QueryData failed, systemState:%{public}s",
+        APP_LOGE("bundleName:%{public}s failed due rdb QueryByStep failed, systemState:%{public}s",
             bundleName.c_str(), systemState.c_str());
         return false;
     }
@@ -269,9 +266,9 @@ bool BundleResourceRdb::GetLauncherAbilityResourceInfo(
     std::string systemState = BundleSystemState::GetInstance().ToString();
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
 
-    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    auto absSharedResultSet = rdbDataManager_->QueryByStep(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("bundleName:%{public}s failed due rdb QueryData failed, systemState:%{public}s",
+        APP_LOGE("bundleName:%{public}s failed due rdb QueryByStep failed, systemState:%{public}s",
             bundleName.c_str(), systemState.c_str());
         return false;
     }
@@ -309,7 +306,7 @@ bool BundleResourceRdb::GetAllBundleResourceInfo(const uint32_t flags,
     std::string systemState = BundleSystemState::GetInstance().ToString();
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
 
-    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    auto absSharedResultSet = rdbDataManager_->QueryByStep(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("absSharedResultSet is nullptr, systemState:%{public}s", systemState.c_str());
         return false;
@@ -348,7 +345,7 @@ bool BundleResourceRdb::GetAllLauncherAbilityResourceInfo(const uint32_t flags,
     std::string systemState = BundleSystemState::GetInstance().ToString();
     absRdbPredicates.EqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
 
-    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    auto absSharedResultSet = rdbDataManager_->QueryByStep(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
         APP_LOGE("absSharedResultSet is nullptr, systemState:%{public}s", systemState.c_str());
         return false;
@@ -379,7 +376,7 @@ bool BundleResourceRdb::GetAllLauncherAbilityResourceInfo(const uint32_t flags,
 }
 
 bool BundleResourceRdb::ConvertToBundleResourceInfo(
-    const std::shared_ptr<NativeRdb::AbsSharedResultSet> &absSharedResultSet,
+    const std::shared_ptr<NativeRdb::ResultSet> &absSharedResultSet,
     const uint32_t flags,
     BundleResourceInfo &bundleResourceInfo)
 {
@@ -413,7 +410,7 @@ bool BundleResourceRdb::ConvertToBundleResourceInfo(
 
     bool getDrawable = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR)) ==
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR);
-    if (getAll || getDrawable) {
+    if (getDrawable) {
         ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_FOREGROUND, bundleResourceInfo.foreground);
         CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetBlob foreground, ret: %{public}d");
 
@@ -424,7 +421,7 @@ bool BundleResourceRdb::ConvertToBundleResourceInfo(
 }
 
 bool BundleResourceRdb::ConvertToLauncherAbilityResourceInfo(
-    const std::shared_ptr<NativeRdb::AbsSharedResultSet> &absSharedResultSet,
+    const std::shared_ptr<NativeRdb::ResultSet> &absSharedResultSet,
     const uint32_t flags,
     LauncherAbilityResourceInfo &launcherAbilityResourceInfo)
 {
@@ -458,7 +455,7 @@ bool BundleResourceRdb::ConvertToLauncherAbilityResourceInfo(
 
     bool getDrawable = (flags & static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR)) ==
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR);
-    if (getAll || getDrawable) {
+    if (getDrawable) {
         ret = absSharedResultSet->GetBlob(BundleResourceConstants::INDEX_FOREGROUND,
             launcherAbilityResourceInfo.foreground);
         CHECK_RDB_RESULT_RETURN_IF_FAIL(ret, "GetBlob foreground, ret: %{public}d");

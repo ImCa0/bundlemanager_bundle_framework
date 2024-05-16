@@ -74,6 +74,16 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
   ]
   external_deps += bundle_install_external_deps
 
+  if (code_signature_enable) {
+    sources += [ "${services_path}/bundlemgr/src/code_sign_helper.cpp" ]
+    include_dirs += [ "${services_path}/bundlemgr/include" ]
+    external_deps += [
+      "code_signature:libcode_sign_utils",
+      "ets_runtime:libcompiler_service",
+    ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
+  }
+
   if (bundle_framework_power_mgr_enable) {
     external_deps += aot_external_deps
   }
@@ -143,6 +153,7 @@ ohos_unittest("BmsBundleOverlayInfoTest") {
   deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
+    "ability_base:want",
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_single",

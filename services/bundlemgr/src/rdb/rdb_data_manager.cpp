@@ -21,6 +21,7 @@
 #include "scope_guard.h"
 
 #include <thread>
+#include <unistd.h>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -57,6 +58,11 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
     NativeRdb::RdbStoreConfig rdbStoreConfig(bmsRdbConfig_.dbPath + bmsRdbConfig_.dbName);
     rdbStoreConfig.SetSecurityLevel(NativeRdb::SecurityLevel::S1);
     rdbStoreConfig.SetWriteTime(WRITE_TIMEOUT);
+    // for check db exist or not
+    if (access(rdbStoreConfig.GetPath().c_str(), F_OK) != 0) {
+        APP_LOGW("bms db :%{public}s is not exist, need to create. errno:%{public}d",
+            rdbStoreConfig.GetPath().c_str(), errno);
+    }
     int32_t errCode = NativeRdb::E_OK;
     BmsRdbOpenCallback bmsRdbOpenCallback(bmsRdbConfig_);
     rdbStore_ = NativeRdb::RdbHelper::GetRdbStore(
@@ -66,6 +72,9 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
         errCode);
     if (rdbStore_ != nullptr) {
         DelayCloseRdbStore();
+    }
+    if ((rdbStore_ == nullptr) || (errCode != NativeRdb::E_OK)) {
+        APP_LOGE("GetRdbStore failed, errCode:%{public}d", errCode);
     }
     return rdbStore_;
 }
@@ -332,6 +341,27 @@ void RdbDataManager::DelayCloseRdbStore()
     };
     std::thread closeRdbStoreThread(task);
     closeRdbStoreThread.detach();
+}
+
+std::shared_ptr<NativeRdb::ResultSet> RdbDataManager::QueryByStep(
+    const NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    APP_LOGD("QueryByStep start");
+    auto rdbStore = GetRdbStore();
+    if (rdbStore == nullptr) {
+        APP_LOGE("RdbStore is null");
+        return nullptr;
+    }
+    if (absRdbPredicates.GetTableName() != bmsRdbConfig_.tableName) {
+        APP_LOGE("RdbStore table is invalid");
+        return nullptr;
+    }
+    auto absSharedResultSet = rdbStore->QueryByStep(absRdbPredicates, std::vector<std::string>());
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet failed");
+        return nullptr;
+    }
+    return absSharedResultSet;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

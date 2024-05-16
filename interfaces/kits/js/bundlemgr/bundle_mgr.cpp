@@ -1282,8 +1282,7 @@ static napi_value ParseStringArray(napi_env env, std::vector<std::string> &strin
     }
     // create result code
     napi_value result;
-    napi_status status;
-    status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
+    napi_status status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
     NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
     return result;
 }
@@ -1579,7 +1578,6 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
 
 static napi_value ParseString(napi_env env, std::string &param, napi_value args)
 {
-    napi_status status;
     napi_valuetype valuetype;
     NAPI_CALL(env, napi_typeof(env, args, &valuetype));
     NAPI_ASSERT(env, valuetype == napi_string, "Wrong argument type. String expected.");
@@ -1587,7 +1585,7 @@ static napi_value ParseString(napi_env env, std::string &param, napi_value args)
     APP_LOGD("param=%{public}s.", param.c_str());
     // create result code
     napi_value result;
-    status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
+    napi_status status = napi_create_int32(env, NAPI_RETURN_ONE, &result);
     NAPI_ASSERT(env, status == napi_ok, "napi_create_int32 error!");
     return result;
 }
@@ -2458,7 +2456,6 @@ void GetBundleGidsExecute(napi_env env, void *data)
     }
 
     bool ret = InnerGetBundleGids(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->gids);
-
     if (!ret) {
         asyncCallbackInfo->err = NAPI_RETURN_FAILED;
     }
@@ -4607,7 +4604,6 @@ napi_value GetAbilityLabel(napi_env env, napi_callback_info info)
     }
     std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value ret = GetAbilityLabelWrap(env, info, asyncCallbackInfo);
-
     if (ret == nullptr) {
         APP_LOGD("ret == nullptr");
         ret = WrapVoidToJS(env);
@@ -5030,7 +5026,6 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
     sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
     iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
     ErrCode res = iBundleInstaller->StreamInstall(bundleFilePath, installParam, callback);
-
     if (res == ERR_APPEXECFWK_INSTALL_PARAM_ERROR) {
         APP_LOGE("install param error");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_PARAM_ERROR;

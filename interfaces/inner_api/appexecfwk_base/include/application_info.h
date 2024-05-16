@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -68,6 +68,20 @@ enum class CompatiblePolicy {
 
 enum class ApplicationReservedFlag {
     ENCRYPTED_APPLICATION = 0x00000001,
+};
+
+enum class MultiAppModeType {
+    UNSPECIFIED = 0,
+    MULTI_INSTANCE = 1,
+    APP_CLONE = 2,
+};
+
+struct MultiAppModeData : public Parcelable {
+    MultiAppModeType multiAppModeType = MultiAppModeType::UNSPECIFIED;
+    int32_t maxCount = 0;
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static MultiAppModeData *Unmarshalling(Parcel &parcel);
 };
 
 struct Metadata : public Parcelable {
@@ -223,6 +237,7 @@ struct ApplicationInfo : public Parcelable {
     uint64_t accessTokenIdEx = 0;
     bool enabled = false;
     int32_t uid = -1;
+    int32_t appIndex = 0;
 
     // native so
     std::string nativeLibraryPath;
@@ -272,6 +287,9 @@ struct ApplicationInfo : public Parcelable {
 
     std::string organization;
     std::vector<ApplicationEnvironment> appEnvironments;
+
+    MultiAppModeData multiAppMode;
+    int32_t maxChildProcess = 0;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

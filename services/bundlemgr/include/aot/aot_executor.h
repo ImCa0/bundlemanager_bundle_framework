@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,6 +18,7 @@
 
 #include <mutex>
 #include <nlohmann/json.hpp>
+#include <unordered_map>
 
 #include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
@@ -25,10 +26,16 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+struct AOTState {
+    bool running = false;
+    std::string outputPath;
+};
+
 class AOTExecutor final {
 public:
     static AOTExecutor& GetInstance();
-    void ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const;
+    void ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret);
+    ErrCode StopAOT();
 private:
     AOTExecutor() = default;
     ~AOTExecutor() = default;
@@ -39,10 +46,14 @@ private:
     bool GetAbcFileInfo(const std::string &hapPath, uint32_t &offset, uint32_t &length) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     nlohmann::json GetSubjectInfo(const AOTArgs &aotArgs) const;
-    void ExecuteInChildProcess(const AOTArgs &aotArgs) const;
-    void ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const;
+    void MapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap);
+    ErrCode EnforceCodeSign(const AOTArgs &aotArgs, const std::vector<int16_t> &sigData) const;
+    ErrCode StartAOTCompiler(const AOTArgs &aotArgs, std::vector<int16_t> &sigData);
+    void InitState(const AOTArgs &aotArgs);
+    void ResetState();
 private:
-    mutable std::mutex mutex_;
+    mutable std::mutex stateMutex_;
+    AOTState state_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -43,6 +43,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "directory_ex.h"
 #include "parameters.h"
@@ -53,13 +54,17 @@ namespace {
 static const char LIB_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib/libdiff_patch_shared.z.so";
 static const char LIB64_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib64/libdiff_patch_shared.z.so";
 static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
-static std::string PREFIX_RESOURCE_PATH = "/resources/rawfile/";
-static std::string PREFIX_TARGET_PATH = "/print_service/";
-static const std::string SO_SUFFIX_REGEX = "\\.so\\.[0-9][0-9]*$";
+constexpr const char* PREFIX_RESOURCE_PATH = "/resources/rawfile/";
+constexpr const char* PREFIX_TARGET_PATH = "/print_service/";
 static constexpr int32_t INSTALLS_UID = 3060;
 static constexpr int32_t MODE_BASE = 07777;
-static const std::string PROC_MOUNTS_PATH = "/proc/mounts";
-static const std::string QUOTA_DEVICE_DATA_PATH = "/data";
+constexpr const char* PROC_MOUNTS_PATH = "/proc/mounts";
+constexpr const char* QUOTA_DEVICE_DATA_PATH = "/data";
+constexpr const char* CACHE_DIR = "cache";
+constexpr const char* BUNDLE_BASE_CODE_DIR = "/data/app/el1/bundle";
+constexpr const char* AP_PATH = "ap/";
+constexpr const char* AI_SUFFIX = ".ai";
+constexpr const char* DIFF_SUFFIX = ".diff";
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
 #endif
@@ -79,7 +84,7 @@ static std::string HandleScanResult(
         return subName;
     }
 
-    return dir + Constants::PATH_SEPARATOR + subName;
+    return dir + ServiceConstants::PATH_SEPARATOR + subName;
 }
 
 static bool StartsWith(const std::string &sourceString, const std::string &targetPrefix)
@@ -94,10 +99,6 @@ static bool EndsWith(const std::string &sourceString, const std::string &targetS
     }
     if (sourceString.rfind(targetSuffix) == (sourceString.length() - targetSuffix.length())) {
         return true;
-    }
-    if (targetSuffix == Constants::SO_SUFFIX) {
-        std::regex soRegex(SO_SUFFIX_REGEX);
-        return std::regex_search(sourceString, soRegex);
     }
     return false;
 }
@@ -223,7 +224,7 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
     }
 
     if ((extractParam.extractFileType == ExtractFileType::AP) &&
-        !extractor.IsDirExist(Constants::AP)) {
+        !extractor.IsDirExist(AP_PATH)) {
         APP_LOGD("hap has no ap files and does not need to be extracted.");
         return true;
     }
@@ -239,7 +240,7 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
             strcmp(entryName.c_str(), "..") == 0) {
             continue;
         }
-        if (entryName.back() == Constants::PATH_SEPARATOR[0]) {
+        if (entryName.back() == ServiceConstants::PATH_SEPARATOR[0]) {
             continue;
         }
         // handle native file
@@ -283,7 +284,8 @@ bool InstalldOperator::IsNativeFile(
         }
     }
 
-    if (!checkSuffix && extractParam.extractFileType != ExtractFileType::RES_FILE) {
+    if (!checkSuffix && extractParam.extractFileType != ExtractFileType::RES_FILE
+        && extractParam.extractFileType != ExtractFileType::SO) {
         APP_LOGD("file type error.");
         return false;
     }
@@ -296,13 +298,9 @@ bool InstalldOperator::IsNativeFile(
 bool InstalldOperator::IsNativeSo(const std::string &entryName, const std::string &cpuAbi)
 {
     APP_LOGD("IsNativeSo, entryName : %{public}s", entryName.c_str());
-    std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+    std::string prefix = ServiceConstants::LIBS + cpuAbi + ServiceConstants::PATH_SEPARATOR;
     if (!StartsWith(entryName, prefix)) {
         APP_LOGD("entryName not start with %{public}s", prefix.c_str());
-        return false;
-    }
-    if (!EndsWith(entryName, Constants::SO_SUFFIX)) {
-        APP_LOGD("file name not so format.");
         return false;
     }
     APP_LOGD("find native so, entryName : %{public}s", entryName.c_str());
@@ -317,12 +315,12 @@ bool InstalldOperator::IsDiffFiles(const std::string &entryName,
         APP_LOGD("current hap not include diff");
         return false;
     }
-    std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+    std::string prefix = ServiceConstants::LIBS + cpuAbi + ServiceConstants::PATH_SEPARATOR;
     if (!StartsWith(entryName, prefix)) {
         APP_LOGD("entryName not start with %{public}s", prefix.c_str());
         return false;
     }
-    if (!EndsWith(entryName, Constants::DIFF_SUFFIX)) {
+    if (!EndsWith(entryName, DIFF_SUFFIX)) {
         APP_LOGD("file name not diff format.");
         return false;
     }
@@ -352,7 +350,7 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
         path += Constants::FILE_SEPARATOR_CHAR;
     }
     path += targetName;
-    if (targetName.find(Constants::PATH_SEPARATOR) != std::string::npos) {
+    if (targetName.find(ServiceConstants::PATH_SEPARATOR) != std::string::npos) {
         std::string dir = GetPathDir(path);
         if (!IsExistDir(dir) && !MkRecursiveDir(dir, true)) {
             APP_LOGE("create dir %{public}s failed", dir.c_str());
@@ -386,19 +384,19 @@ bool InstalldOperator::DeterminePrefix(const ExtractFileType &extractFileType, c
 {
     switch (extractFileType) {
         case ExtractFileType::SO: {
-            prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+            prefix = ServiceConstants::LIBS + cpuAbi + ServiceConstants::PATH_SEPARATOR;
             break;
         }
         case ExtractFileType::AN: {
-            prefix = Constants::AN + cpuAbi + Constants::PATH_SEPARATOR;
+            prefix = ServiceConstants::AN + cpuAbi + ServiceConstants::PATH_SEPARATOR;
             break;
         }
         case ExtractFileType::AP: {
-            prefix = Constants::AP;
+            prefix = AP_PATH;
             break;
         }
         case ExtractFileType::RES_FILE: {
-            prefix = Constants::RES_FILE_PATH;
+            prefix = ServiceConstants::RES_FILE_PATH;
             break;
         }
         default: {
@@ -412,12 +410,11 @@ bool InstalldOperator::DetermineSuffix(const ExtractFileType &extractFileType, s
 {
     switch (extractFileType) {
         case ExtractFileType::SO: {
-            suffixes.emplace_back(Constants::SO_SUFFIX);
             break;
         }
         case ExtractFileType::AN: {
             suffixes.emplace_back(Constants::AN_SUFFIX);
-            suffixes.emplace_back(Constants::AI_SUFFIX);
+            suffixes.emplace_back(AI_SUFFIX);
             break;
         }
         case ExtractFileType::AP: {
@@ -461,7 +458,7 @@ bool InstalldOperator::RenameDir(const std::string &oldPath, const std::string &
 
 std::string InstalldOperator::GetPathDir(const std::string &path)
 {
-    std::size_t pos = path.rfind(Constants::PATH_SEPARATOR);
+    std::size_t pos = path.rfind(ServiceConstants::PATH_SEPARATOR);
     if (pos == std::string::npos) {
         return std::string();
     }
@@ -474,14 +471,14 @@ bool InstalldOperator::ChangeDirOwnerRecursively(const std::string &path, const 
     bool ret = true;
     DIR *dir = opendir(path.c_str());
     if (dir == nullptr) {
-        APP_LOGE("fail to opendir:%{public}s, errno:%{public}d", path.c_str(), errno);
+        APP_LOGD("fail to opendir:%{public}s, errno:%{public}d", path.c_str(), errno);
         return false;
     }
 
     while (true) {
         struct dirent *ptr = readdir(dir);
         if (ptr == nullptr) {
-            APP_LOGE("fail to readdir errno:%{public}d", errno);
+            APP_LOGD("fail to readdir errno:%{public}d", errno);
             break;
         }
 
@@ -497,7 +494,7 @@ bool InstalldOperator::ChangeDirOwnerRecursively(const std::string &path, const 
 
         if (access(subPath.c_str(), F_OK) == 0) {
             if (!ChangeFileAttr(subPath, uid, gid)) {
-                APP_LOGE("Failed to ChangeFileAttr %{public}s, uid=%{public}d", subPath.c_str(), uid);
+                APP_LOGD("Failed to ChangeFileAttr %{public}s, uid=%{public}d", subPath.c_str(), uid);
                 closedir(dir);
                 return false;
             }
@@ -508,7 +505,7 @@ bool InstalldOperator::ChangeDirOwnerRecursively(const std::string &path, const 
     std::string currentPath = OHOS::ExcludeTrailingPathDelimiter(path);
     if (access(currentPath.c_str(), F_OK) == 0) {
         if (!ChangeFileAttr(currentPath, uid, gid)) {
-            APP_LOGE("Failed to ChangeFileAttr %{public}s, uid=%{public}d", currentPath.c_str(), uid);
+            APP_LOGD("Failed to ChangeFileAttr %{public}s, uid=%{public}d", currentPath.c_str(), uid);
             return false;
         }
     }
@@ -608,8 +605,9 @@ bool InstalldOperator::RenameFile(const std::string &oldPath, const std::string 
 
 bool InstalldOperator::IsValidPath(const std::string &rootDir, const std::string &path)
 {
-    if (rootDir.find(Constants::PATH_SEPARATOR) != 0 ||
-        rootDir.rfind(Constants::PATH_SEPARATOR) != (rootDir.size() - 1) || rootDir.find("..") != std::string::npos) {
+    if (rootDir.find(ServiceConstants::PATH_SEPARATOR) != 0 ||
+        rootDir.rfind(ServiceConstants::PATH_SEPARATOR) != (rootDir.size() - 1) ||
+        rootDir.find("..") != std::string::npos) {
         return false;
     }
     if (path.find("..") != std::string::npos) {
@@ -623,7 +621,7 @@ bool InstalldOperator::IsValidCodePath(const std::string &codePath)
     if (codePath.empty()) {
         return false;
     }
-    return IsValidPath(Constants::BUNDLE_BASE_CODE_DIR + Constants::PATH_SEPARATOR, codePath);
+    return IsValidPath(BUNDLE_BASE_CODE_DIR + ServiceConstants::PATH_SEPARATOR, codePath);
 }
 
 bool InstalldOperator::DeleteFiles(const std::string &dataPath)
@@ -674,7 +672,7 @@ bool InstalldOperator::DeleteFilesExceptDirs(const std::string &dataPath, const 
             APP_LOGE("fail to readdir errno:%{public}d", errno);
             break;
         }
-        std::string dirName = Constants::PATH_SEPARATOR + std::string(ptr->d_name);
+        std::string dirName = ServiceConstants::PATH_SEPARATOR + std::string(ptr->d_name);
         if (std::find(dirsToKeep.begin(), dirsToKeep.end(), dirName) != dirsToKeep.end()) {
             continue;
         }
@@ -741,7 +739,11 @@ bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int u
         APP_LOGE("chmod path:%{public}s mode:%{public}d failed, errno:%{public}d", path.c_str(), mode, errno);
         return false;
     }
-    return ChangeDirOwnerRecursively(path, uid, gid);
+    if (!ChangeDirOwnerRecursively(path, uid, gid)) {
+        APP_LOGE("ChangeDirOwnerRecursively failed, errno: %{public}d", errno);
+        return false;
+    }
+    return true;
 }
 
 int64_t InstalldOperator::GetDiskUsage(const std::string &dir, bool isRealPath)
@@ -809,7 +811,7 @@ void InstalldOperator::TraverseCacheDirectory(const std::string &currentPath, st
         if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
             continue;
         }
-        if (ptr->d_type == DT_DIR && strcmp(ptr->d_name, Constants::CACHE_DIR) == 0) {
+        if (ptr->d_type == DT_DIR && strcmp(ptr->d_name, CACHE_DIR) == 0) {
             std::string currentDir = filePath + std::string(ptr->d_name);
             cacheDirs.emplace_back(currentDir);
             continue;
@@ -982,7 +984,7 @@ bool InstalldOperator::ScanSoFiles(const std::string &newSoPath, const std::stri
             }
             std::string relativePath = currentFile.substr(prefixPath.size());
             paths.emplace_back(relativePath);
-            std::string subNewSoPath = GetPathDir(newSoPath + Constants::PATH_SEPARATOR + relativePath);
+            std::string subNewSoPath = GetPathDir(newSoPath + ServiceConstants::PATH_SEPARATOR + relativePath);
             if (!IsExistDir(subNewSoPath) && !MkRecursiveDir(subNewSoPath, true)) {
                 APP_LOGE("ScanSoFiles create subNewSoPath (%{public}s) failed", filePath.c_str());
                 closedir(dir);
@@ -1043,7 +1045,7 @@ bool InstalldOperator::ExtractDiffFiles(const std::string &filePath, const std::
             strcmp(entryName.c_str(), "..") == 0) {
             continue;
         }
-        if (entryName.back() == Constants::PATH_SEPARATOR[0]) {
+        if (entryName.back() == ServiceConstants::PATH_SEPARATOR[0]) {
             continue;
         }
         // handle diff file
@@ -1159,12 +1161,12 @@ bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::s
     }
     std::vector<std::string> newSoList;
     for (const auto &diffFileName : diffFileNames) {
-        std::string soFileName = diffFileName.substr(0, diffFileName.rfind(Constants::DIFF_SUFFIX));
+        std::string soFileName = diffFileName.substr(0, diffFileName.rfind(DIFF_SUFFIX));
         APP_LOGD("ApplyDiffPatch soName: %{public}s, diffName: %{public}s", soFileName.c_str(), diffFileName.c_str());
         if (find(oldSoFileNames.begin(), oldSoFileNames.end(), soFileName) != oldSoFileNames.end()) {
-            int32_t ret = applyPatch(realDiffFilePath + Constants::PATH_SEPARATOR + diffFileName,
-                                     realOldSoPath + Constants::PATH_SEPARATOR + soFileName,
-                                     realNewSoPath + Constants::PATH_SEPARATOR + soFileName);
+            int32_t ret = applyPatch(realDiffFilePath + ServiceConstants::PATH_SEPARATOR + diffFileName,
+                                     realOldSoPath + ServiceConstants::PATH_SEPARATOR + soFileName,
+                                     realNewSoPath + ServiceConstants::PATH_SEPARATOR + soFileName);
             if (ret != ERR_OK) {
                 APP_LOGE("ApplyDiffPatch failed, applyPatch errcode: %{public}d", ret);
                 for (const auto &file : newSoList) {
@@ -1173,7 +1175,7 @@ bool InstalldOperator::ApplyDiffPatch(const std::string &oldSoPath, const std::s
                 CloseHandle(&handle);
                 return false;
             }
-            newSoList.emplace_back(realNewSoPath + Constants::PATH_SEPARATOR + soFileName);
+            newSoList.emplace_back(realNewSoPath + ServiceConstants::PATH_SEPARATOR + soFileName);
         }
     }
     CloseHandle(&handle);
@@ -1210,7 +1212,7 @@ bool InstalldOperator::ObtainQuickFixFileDir(const std::string &dir, std::vector
             continue;
         }
 
-        std::string curPath = dir + Constants::PATH_SEPARATOR + currentName;
+        std::string curPath = dir + ServiceConstants::PATH_SEPARATOR + currentName;
         struct stat s;
         if (stat(curPath.c_str(), &s) == 0) {
             // directory
@@ -1256,10 +1258,10 @@ bool InstalldOperator::CopyFiles(const std::string &sourceDir, const std::string
             continue;
         }
 
-        std::string curPath = sourceDir + Constants::PATH_SEPARATOR + currentName;
+        std::string curPath = sourceDir + ServiceConstants::PATH_SEPARATOR + currentName;
         struct stat s;
         if ((stat(curPath.c_str(), &s) == 0) && (s.st_mode & S_IFREG)) {
-            std::string innerDesStr = destinationDir + Constants::PATH_SEPARATOR + currentName;
+            std::string innerDesStr = destinationDir + ServiceConstants::PATH_SEPARATOR + currentName;
             if (CopyFile(curPath, innerDesStr)) {
                 ChangeFileAttr(innerDesStr, Constants::FOUNDATION_UID, Constants::BMS_GID);
             }
@@ -1280,9 +1282,9 @@ bool InstalldOperator::GetNativeLibraryFileNames(const std::string &filePath, co
     if (!extractor.GetZipFileNames(entryNames)) {
         return false;
     }
-    std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+    std::string prefix = ServiceConstants::LIBS + cpuAbi + ServiceConstants::PATH_SEPARATOR;
     for (const auto &entryName : entryNames) {
-        if (StartsWith(entryName, prefix) && EndsWith(entryName, Constants::SO_SUFFIX)) {
+        if (StartsWith(entryName, prefix)) {
             fileNames.push_back(entryName.substr(prefix.length(), entryName.length()));
         }
     }
@@ -1297,7 +1299,7 @@ bool InstalldOperator::PrepareEntryMap(const CodeSignatureParam &codeSignaturePa
     if (codeSignatureParam.targetSoPath.empty()) {
         return false;
     }
-    const std::string prefix = Constants::LIBS + codeSignatureParam.cpuAbi + Constants::PATH_SEPARATOR;
+    const std::string prefix = ServiceConstants::LIBS + codeSignatureParam.cpuAbi + ServiceConstants::PATH_SEPARATOR;
     for_each(soEntryFiles.begin(), soEntryFiles.end(),
         [&entryMap, &prefix, &codeSignatureParam](const auto &entry) {
         std::string fileName = entry.substr(prefix.length());
@@ -1409,7 +1411,7 @@ bool InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncrypti
     Security::CodeCrypto::EntryMap entryMap;
     entryMap.emplace(Constants::CODE_SIGNATURE_HAP, checkEncryptionParam.modulePath);
     if (!targetSoPath.empty()) {
-        const std::string prefix = Constants::LIBS + cpuAbi + Constants::PATH_SEPARATOR;
+        const std::string prefix = ServiceConstants::LIBS + cpuAbi + ServiceConstants::PATH_SEPARATOR;
         std::for_each(soEntryFiles.begin(), soEntryFiles.end(), [&entryMap, &prefix, &targetSoPath](const auto &entry) {
             std::string fileName = entry.substr(prefix.length());
             std::string path = targetSoPath;
@@ -1472,7 +1474,7 @@ bool InstalldOperator::ObtainNativeSoFile(const BundleExtractor &extractor, cons
             strcmp(entryName.c_str(), "..") == 0) {
             continue;
         }
-        if (entryName.back() == Constants::PATH_SEPARATOR[0]) {
+        if (entryName.back() == ServiceConstants::PATH_SEPARATOR[0]) {
             continue;
         }
         // save native so file entryName in the hap
@@ -1526,8 +1528,8 @@ bool InstalldOperator::MoveFiles(const std::string &srcDir, const std::string &d
             continue;
         }
 
-        std::string curPath = realPath + Constants::PATH_SEPARATOR + currentName;
-        std::string innerDesStr = realDesDir + Constants::PATH_SEPARATOR + currentName;
+        std::string curPath = realPath + ServiceConstants::PATH_SEPARATOR + currentName;
+        std::string innerDesStr = realDesDir + ServiceConstants::PATH_SEPARATOR + currentName;
         struct stat s;
         if (stat(curPath.c_str(), &s) != 0) {
             APP_LOGD("MoveFiles stat %{public}s failed, errno:%{public}d", curPath.c_str(), errno);
@@ -1584,9 +1586,9 @@ bool InstalldOperator::ExtractResourceFiles(const ExtractParam &extractParam, co
         return false;
     }
     for (const auto &entryName : entryNames) {
-        if (StartsWith(entryName, Constants::LIBS)
-            || StartsWith(entryName, Constants::AN)
-            || StartsWith(entryName, Constants::AP)) {
+        if (StartsWith(entryName, ServiceConstants::LIBS)
+            || StartsWith(entryName, ServiceConstants::AN)
+            || StartsWith(entryName, AP_PATH)) {
             continue;
         }
         const std::string relativeDir = GetPathDir(entryName);
@@ -1643,7 +1645,7 @@ bool InstalldOperator::ExtractDriverSoFiles(const std::string &srcPath,
             return false;
         }
         std::string innerOriginalDir = originalDir;
-        if (innerOriginalDir.front() == Constants::PATH_SEPARATOR[0]) {
+        if (innerOriginalDir.front() == ServiceConstants::PATH_SEPARATOR[0]) {
             innerOriginalDir = innerOriginalDir.substr(1);
         }
         if (find(entryNames.cbegin(), entryNames.cend(), innerOriginalDir) == entryNames.cend()) {
@@ -1664,7 +1666,7 @@ bool InstalldOperator::CopyDriverSoFiles(const BundleExtractor &extractor, const
     const std::string &destinedDir)
 {
     APP_LOGD("CopyDriverSoFiles beign");
-    auto pos = destinedDir.rfind(Constants::PATH_SEPARATOR);
+    auto pos = destinedDir.rfind(ServiceConstants::PATH_SEPARATOR);
     if ((pos == std::string::npos) || (pos == destinedDir.length() -1)) {
         APP_LOGE("destinedDir(%{public}s) is invalid path", destinedDir.c_str());
         return false;
@@ -1716,8 +1718,8 @@ ErrCode InstalldOperator::ExtractSoFilesToTmpHapPath(const std::string &hapPath,
     }
 
     std::string innerTmpSoPath = tmpSoPath;
-    if (innerTmpSoPath.back() != Constants::PATH_SEPARATOR[0]) {
-        innerTmpSoPath += Constants::PATH_SEPARATOR;
+    if (innerTmpSoPath.back() != ServiceConstants::PATH_SEPARATOR[0]) {
+        innerTmpSoPath += ServiceConstants::PATH_SEPARATOR;
     }
 
     /* create innerTmpSoPath */
@@ -1730,7 +1732,7 @@ ErrCode InstalldOperator::ExtractSoFilesToTmpHapPath(const std::string &hapPath,
 
     for (const auto &entry : soEntryFiles) {
         APP_LOGD("entryName is %{public}s", entry.c_str());
-        auto pos = entry.rfind(Constants::PATH_SEPARATOR[0]);
+        auto pos = entry.rfind(ServiceConstants::PATH_SEPARATOR[0]);
         if (pos == std::string::npos) {
             APP_LOGW("invalid so entry %{public}s", entry.c_str());
             continue;
@@ -1782,8 +1784,8 @@ ErrCode InstalldOperator::ExtractSoFilesToTmpSoPath(const std::string &hapPath, 
     }
 
     std::string innerTmpSoPath = tmpSoPath;
-    if (innerTmpSoPath.back() != Constants::PATH_SEPARATOR[0]) {
-        innerTmpSoPath += Constants::PATH_SEPARATOR;
+    if (innerTmpSoPath.back() != ServiceConstants::PATH_SEPARATOR[0]) {
+        innerTmpSoPath += ServiceConstants::PATH_SEPARATOR;
     }
     // create innerTmpSoPath
     if (!IsExistDir(innerTmpSoPath)) {
@@ -1794,7 +1796,7 @@ ErrCode InstalldOperator::ExtractSoFilesToTmpSoPath(const std::string &hapPath, 
     }
 
     for (const auto &entry : soEntryFiles) {
-        auto pos = entry.rfind(Constants::PATH_SEPARATOR[0]);
+        auto pos = entry.rfind(ServiceConstants::PATH_SEPARATOR[0]);
         if (pos == std::string::npos) {
             APP_LOGW("invalid so entry %{public}s", entry.c_str());
             continue;

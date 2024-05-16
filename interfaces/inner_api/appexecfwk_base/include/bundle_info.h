@@ -45,6 +45,8 @@ enum BundleFlag {
     GET_BUNDLE_WITH_MENU = 0x00000040,
     // get bundle info inlcude router map, only for dump usage
     GET_BUNDLE_WITH_ROUTER_MAP = 0x00000080,
+    // get bundle info include skill info
+    GET_BUNDLE_WITH_SKILL = 0x00000800,
 };
 
 enum class GetBundleInfoFlag {
@@ -59,6 +61,7 @@ enum class GetBundleInfoFlag {
     GET_BUNDLE_INFO_WITH_SIGNATURE_INFO = 0x00000080,
     GET_BUNDLE_INFO_WITH_MENU = 0x00000100,
     GET_BUNDLE_INFO_WITH_ROUTER_MAP = 0x00000200,
+    GET_BUNDLE_INFO_WITH_SKILL = 0x00000800,
 };
 
 struct RequestPermissionUsedScene : public Parcelable {
@@ -96,6 +99,7 @@ struct SignatureInfo : public Parcelable {
 struct BundleInfo : public Parcelable {
     std::string name;
 
+    bool isNewVersion = false;
     uint32_t versionCode = 0;
     std::string versionName;
     uint32_t minCompatibleVersionCode = 0;

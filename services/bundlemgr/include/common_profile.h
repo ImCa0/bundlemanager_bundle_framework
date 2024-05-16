@@ -52,6 +52,7 @@ constexpr const char* BUNDLE_APP_PROFILE_KEY_TARGETET_BUNDLE_LIST = "targetBundl
 constexpr const char* BUNDLE_APP_PROFILE_KEY_ASAN_ENABLED = "asanEnabled";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_GWP_ASAN_ENABLED = "GWPAsanEnabled";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_TSAN_ENABLED = "tsanEnabled";
+
 // sub BUNDLE_APP_PROFILE_KEY_VERSION
 constexpr const char* BUNDLE_APP_PROFILE_KEY_CODE = "code";
 constexpr const char* BUNDLE_APP_PROFILE_KEY_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
@@ -135,6 +136,7 @@ constexpr const char* BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE = "inst
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_ACTIONS = "actions";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_ENTITIES = "entities";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_URIS = "uris";
+constexpr const char* BUNDLE_MODULE_PROFILE_KEY_DOMAIN_VERIFY = "domainVerify";
 // sub BUNDLE_MODULE_PROFILE_KEY_URIS
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_SCHEME = "scheme";
 constexpr const char* BUNDLE_MODULE_PROFILE_KEY_HOST = "host";
@@ -238,6 +240,7 @@ constexpr const char* BUNDLE_INSTALL_MARK_STATUS = "installMarkStatus";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_ACCESS_TOKEN_ID = "accessTokenId";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_APP_INDEX = "appIndex";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_USER_ID = "userId";
+// sub BUNDLE_MULTI_APP
 
 const uint32_t VALUE_HOME_SCREEN = 1 << 0;
 // 000010 represents supporting search box
@@ -350,6 +353,12 @@ constexpr const char* APP_ATOMIC_SERVICE = "atomicService";
 constexpr const char* BUNDLE_TYPE = "bundleType";
 constexpr const char* APP_GWP_ASAN_ENABLED = "GWPAsanEnabled";
 constexpr const char* APP_TSAN_ENABLED = "tsanEnabled";
+constexpr const char* APP_MULTI_APP_MODE = "multiAppMode";
+// multiappmode
+constexpr const char* MULTI_APP_MODE_TYPE = "multiAppModeType";
+constexpr const char* MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER = "maxCount";
+constexpr const char* APP_MAX_CHILD_PROCESS = "maxChildProcess";
+constexpr const char* MAX_CHILD_PROCESS = "const.bms.maxChildProcess";
 // module
 constexpr const char* MODULE_NAME = "name";
 constexpr const char* MODULE_TYPE = "type";
@@ -422,6 +431,7 @@ constexpr const char* ABILITY_EXCLUDEFROMDOCK_MISSION = "excludeFromDock";
 constexpr const char* ABILITY_PREFER_MULTI_WINDOW_ORIENTATION_MISSION = "preferMultiWindowOrientation";
 constexpr const char* ABILITY_RECOVERABLE = "recoverable";
 constexpr const char* ABILITY_ISOLATION_PROCESS = "isolationProcess";
+constexpr const char* ABILITY_CONTINUE_TYPE = "continueType";
 // extension ability
 constexpr const char* EXTENSION_ABILITY_NAME = "name";
 constexpr const char* EXTENSION_ABILITY_TYPE = "type";
@@ -429,6 +439,7 @@ constexpr const char* EXTENSION_URI = "uri";
 constexpr const char* EXTENSION_ABILITY_READ_PERMISSION = "readPermission";
 constexpr const char* EXTENSION_ABILITY_WRITE_PERMISSION = "writePermission";
 constexpr const char* EXTENSION_PROCESS_MODE = "extensionProcessMode";
+constexpr const char* DATA_GROUP_IDS = "dataGroupIds";
 // requestPermission
 constexpr const char* REQUESTPERMISSION_NAME = "name";
 constexpr const char* REQUESTPERMISSION_REASON = "reason";

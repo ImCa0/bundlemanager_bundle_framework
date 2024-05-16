@@ -191,7 +191,11 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
                 "userDataClearable":true,
                 "vendor":"",
                 "versionCode":0,
-                "versionName":""
+                "versionName":"",
+                "multiAppMode": {
+                    "multiAppModeType":2,
+                    "maxCount":5
+                }
             },
             "applicationName":"com.example.myapplication",
             "backgroundModes":0,
@@ -389,7 +393,11 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
         "vendor":"example",
         "versionCode":1000000,
         "versionName":"1.0.0",
-        "resourcesApply":[]
+        "resourcesApply":[],
+        "multiAppMode": {
+            "multiAppModeType":2,
+            "maxCount":5
+        }
     },
     "baseBundleInfo":{
         "abilityInfos":[],
@@ -503,7 +511,11 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
             "vendor":"",
             "versionCode":0,
             "versionName":"",
-            "resourcesApply":[]
+            "resourcesApply":[],
+            "multiAppMode": {
+                "multiAppModeType":2,
+                "maxCount":5
+            }
         },
         "compatibleVersion":9,
         "cpuAbi":"",
@@ -624,7 +636,8 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
             ],
             "installTime":1678677771,
             "uid":20010065,
-            "updateTime":1678677771
+            "updateTime":1678677771,
+            "cloneInfos":{}
         }
     },
     "innerModuleInfos":{
@@ -718,7 +731,8 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
             }
         ]
     },
-    "userId_":0
+    "userId_":0,
+    "uninstallState":true
 })"_json;
 }  // namespace
 
@@ -819,6 +833,7 @@ protected:
                     "readPermission": "",
                     "resourcePath": "/data/app/el1/bundle/public/com.ohos.launcher/com.ohos.launcher/assets/phone/resources.index",
                     "hapPath" : "",
+                    "skills" : [],
                     "srcEntrance": "",
                     "srcLanguage": "ets",
                     "srcPath": "MainAbility",
@@ -834,7 +849,9 @@ protected:
                     "writePermission": "",
                     "supportExtNames": [],
                     "supportMimeTypes": [],
-                    "isolationProcess": false
+                    "isolationProcess": false,
+                    "continueType": [],
+                    "appIndex": 0
                 },
                 "com.ohos.launcher.com.ohos.launcher.recents.com.ohos.launcher.recents.MainAbility": {
                     "applicationName": "com.ohos.launcher",
@@ -1116,7 +1133,13 @@ protected:
                 "GWPAsanEnabled": false,
                 "tsanEnabled": false,
                 "organization": "",
-                "appEnvironments": []
+                "appEnvironments": [],
+                "multiAppMode": {
+                    "multiAppModeType":2,
+                    "maxCount":5
+                },
+                "appIndex":0,
+                "maxChildProcess": 0
             },
             "baseBundleInfo": {
                 "abilityInfos": [
@@ -1181,7 +1204,8 @@ protected:
                 "versionCode": 1000000,
                 "versionName": "1.0.0",
                 "oldAppIds":[],
-                "routerArray": []
+                "routerArray": [],
+                "isNewVersion": false
             },
             "baseExtensionInfos_": {
             },
@@ -1582,6 +1606,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, BundleInfoJsonSerializer_0100, Functi
     BundleInfo fromJsonInfo = sourceInfoJson;
     // serialize fromJsonInfo to json
     nlohmann::json toJsonObject = fromJsonInfo;
+
     EXPECT_TRUE(toJsonObject.dump() == sourceInfoJson.dump());
 }
 

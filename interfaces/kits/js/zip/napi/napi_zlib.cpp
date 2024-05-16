@@ -42,7 +42,29 @@ constexpr size_t ARGS_MAX_COUNT = 10;
 constexpr int32_t PARAM3 = 3;
 constexpr int32_t PARAM2 = 2;
 const char* WRONG_PARAM = "wrong param type";
+const char* SRC_FILE = "inFile";
+const std::string GET_ORIGINAL_SIZE = "GetOriginalSize";
 }
+
+enum CompressFlushMode {
+    NO_FLUSH = 0,
+    PARTIAL_FLUSH,
+    SYNC_FLUSH,
+    FULL_FLUSH,
+    FINISH,
+    BLOCK,
+    TREES
+};
+
+enum CompressMethod {
+    DEFLATED = 8
+};
+
+enum ReturnStatus {
+    OK = 0,
+    STREAM_END = 1,
+    NEED_DICT = 2
+};
 
 #define COMPRESS_LEVE_CHECK(level, ret)                                                            \
     if (!(level == COMPRESS_LEVEL_NO_COMPRESSION || level == COMPRESS_LEVEL_DEFAULT_COMPRESSION || \
@@ -140,6 +162,56 @@ napi_value CompressLevelInit(napi_env env, napi_value exports)
     return exports;
 }
 /**
+ * @brief CompressFlushMode data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value CompressFlushModeInit(napi_env env, napi_value exports)
+{
+    APP_LOGD("%{public}s called.", __func__);
+
+    napi_value CompressFlushMode = nullptr;
+    napi_create_object(env, &CompressFlushMode);
+    SetNamedProperty(env, CompressFlushMode, "NO_FLUSH", NO_FLUSH);
+    SetNamedProperty(env, CompressFlushMode, "PARTIAL_FLUSH", PARTIAL_FLUSH);
+    SetNamedProperty(env, CompressFlushMode, "SYNC_FLUSH", SYNC_FLUSH);
+    SetNamedProperty(env, CompressFlushMode, "FULL_FLUSH", FULL_FLUSH);
+    SetNamedProperty(env, CompressFlushMode, "FINISH", FINISH);
+    SetNamedProperty(env, CompressFlushMode, "BLOCK", BLOCK);
+    SetNamedProperty(env, CompressFlushMode, "TREES", TREES);
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_PROPERTY("CompressFlushMode", CompressFlushMode),
+    };
+    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
+
+    return exports;
+}
+/**
+ * @brief CompressMethodInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value CompressMethodInit(napi_env env, napi_value exports)
+{
+    APP_LOGD("%{public}s called.", __func__);
+
+    napi_value CompressMethod = nullptr;
+    napi_create_object(env, &CompressMethod);
+    SetNamedProperty(env, CompressMethod, "DEFLATED", DEFLATED);
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_PROPERTY("CompressMethod", CompressMethod),
+    };
+    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
+
+    return exports;
+}
+/**
  * @brief CompressStrategy data initialization.
  *
  * @param env The environment that the Node-API call is invoked under.
@@ -199,6 +271,56 @@ napi_value MemLevelInit(napi_env env, napi_value exports)
 
     return exports;
 }
+
+/**
+ * @brief OffsetReferencePointInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value OffsetReferencePointInit(napi_env env, napi_value exports)
+{
+    APP_LOGD("%{public}s called.", __func__);
+
+    napi_value OffsetReferencePoint = nullptr;
+    napi_create_object(env, &OffsetReferencePoint);
+    SetNamedProperty(env, OffsetReferencePoint, "SEEK_SET", SEEK_SET);
+    SetNamedProperty(env, OffsetReferencePoint, "SEEK_CUR", SEEK_CUR);
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_PROPERTY("OffsetReferencePoint", OffsetReferencePoint),
+    };
+    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
+
+    return exports;
+}
+
+/**
+ * @brief ReturnStatusInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value ReturnStatusInit(napi_env env, napi_value exports)
+{
+    APP_LOGD("%{public}s called.", __func__);
+
+    napi_value ReturnStatus = nullptr;
+    napi_create_object(env, &ReturnStatus);
+    SetNamedProperty(env, ReturnStatus, "OK", OK);
+    SetNamedProperty(env, ReturnStatus, "STREAM_END", STREAM_END);
+    SetNamedProperty(env, ReturnStatus, "NEED_DICT", NEED_DICT);
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_PROPERTY("ReturnStatus", ReturnStatus),
+    };
+    NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
+
+    return exports;
+}
+
 /**
  * @brief Errorcode data initialization.
  *
@@ -257,7 +379,9 @@ napi_value ZlibInit(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("zipFile", NAPI_ZipFile),
         DECLARE_NAPI_FUNCTION("unzipFile", NAPI_UnzipFile),
         DECLARE_NAPI_FUNCTION("compressFile", CompressFile),
+        DECLARE_NAPI_FUNCTION("compressFiles", CompressFiles),
         DECLARE_NAPI_FUNCTION("decompressFile", DecompressFile),
+        DECLARE_NAPI_FUNCTION("getOriginalSize", GetOriginalSize),
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(properties) / sizeof(properties[0]), properties));
@@ -323,6 +447,57 @@ napi_value UnwrapStringParam(std::string &str, napi_env env, napi_value argv)
     str = std::string(buf.data());
 
     napi_value result;
+    NAPI_CALL(env, napi_create_int32(env, 1, &result));
+    return result;
+}
+
+napi_value UnwrapStringArrayParam(std::vector<std::string> &stringArray, napi_env env, napi_value argv)
+{
+    APP_LOGD("%{public}s,called", __func__);
+    // unwrap the param[0]
+    napi_valuetype valueType = napi_valuetype::napi_undefined;
+    napi_status rev = napi_typeof(env, argv, &valueType);
+    if (rev != napi_ok) {
+        return nullptr;
+    }
+
+    bool isArray = false;
+    if (napi_is_array(env, argv, &isArray) != napi_ok || !isArray) {
+        APP_LOGI("%{public}s called, Parameter type does not match", __func__);
+        return nullptr;
+    }
+
+    uint32_t size = 0U;
+    napi_status status = napi_get_array_length(env, argv, &size);
+    if (status != napi_ok || size == 0U) {
+        APP_LOGI("%{public}s called, Get string array length failed", __func__);
+        return nullptr;
+    }
+
+    napi_value result = nullptr;
+    for (uint32_t i = 0; i < size; i++) {
+        status = napi_get_element(env, argv, i, &result);
+        if (status != napi_ok) {
+            APP_LOGI("%{public}s called, Get locale tag element failed", __func__);
+            return nullptr;
+        }
+        size_t strLen = 0;
+        napi_status status = napi_get_value_string_utf8(env, result, nullptr, 0, &strLen);
+        if (status != napi_ok) {
+            APP_LOGI("%{public}s called, Get locale tag length failed", __func__);
+            return nullptr;
+        }
+
+        std::vector<char> buf(strLen + 1);
+        status = napi_get_value_string_utf8(env, result, buf.data(), strLen + 1, &strLen);
+        if (status != napi_ok) {
+            APP_LOGI("%{public}s called, Get locale tag failed", __func__);
+            return nullptr;
+        }
+        stringArray.push_back(std::string(buf.data()));
+    }
+
+    result = nullptr;
     NAPI_CALL(env, napi_create_int32(env, 1, &result));
     return result;
 }
@@ -579,7 +754,8 @@ bool InitParam(CallZipUnzipParam &param, napi_env env, NapiArg &args, bool isZip
         napi_valuetype valueType = napi_undefined;
         napi_typeof(env, args[i], &valueType);
         if (i == ARGS_POS_ZERO) {
-            if (UnwrapStringParam(param.src, env, args[i]) == nullptr) {
+            if (UnwrapStringParam(param.src, env, args[i]) == nullptr &&
+                UnwrapStringArrayParam(param.srcFiles, env, args[i]) == nullptr) {
                 return false;
             }
         } else if (i == ARGS_POS_ONE) {
@@ -613,8 +789,19 @@ void CompressExcute(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackInfo)
         return;
     }
 
-    Zip(asyncZipCallbackInfo->param.src, asyncZipCallbackInfo->param.dest, asyncZipCallbackInfo->param.options,
-        false, asyncZipCallbackInfo->zlibCallbackInfo);
+    if (asyncZipCallbackInfo->param.srcFiles.size() > 0) {
+        Zips(asyncZipCallbackInfo->param.srcFiles,
+            asyncZipCallbackInfo->param.dest,
+            asyncZipCallbackInfo->param.options,
+            false,
+            asyncZipCallbackInfo->zlibCallbackInfo);
+    } else {
+        Zip(asyncZipCallbackInfo->param.src,
+            asyncZipCallbackInfo->param.dest,
+            asyncZipCallbackInfo->param.options,
+            false,
+            asyncZipCallbackInfo->zlibCallbackInfo);
+    }
 }
 
 napi_value CompressFile(napi_env env, napi_callback_info info)
@@ -661,6 +848,11 @@ napi_value CompressFile(napi_env env, napi_callback_info info)
     CompressExcute(env, asyncZipCallbackInfo);
     callbackPtr.release();
     return promise;
+}
+
+napi_value CompressFiles(napi_env env, napi_callback_info info)
+{
+    return CompressFile(env, info);
 }
 
 void DecompressExcute(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackInfo)
@@ -722,6 +914,69 @@ napi_value DecompressFile(napi_env env, napi_callback_info info)
     return promise;
 }
 
+void GetOriginalSizeExec(napi_env env, void *data)
+{
+    APP_LOGD("NAPI begin GetOriginalSizeExec");
+    OriginalSizeCallbackInfo *asyncCallbackInfo = reinterpret_cast<OriginalSizeCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    asyncCallbackInfo->err =
+        GetOriginalSize(asyncCallbackInfo->srcFile, asyncCallbackInfo->originalSize);
+    APP_LOGD("GetOriginalSizeExec end");
+}
+
+void GetOriginalSizeComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGD("NAPI begin GetOriginalSizeComplete");
+    OriginalSizeCallbackInfo *asyncCallbackInfo = reinterpret_cast<OriginalSizeCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<OriginalSizeCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err != ERR_OK) {
+        ErrCode errCode = CommonFunc::ConvertErrCode(asyncCallbackInfo->err);
+        APP_LOGD("ErrCode is %{public}d - %{public}d", errCode, asyncCallbackInfo->err);
+        result[0] = BusinessError::CreateCommonError(env, errCode, GET_ORIGINAL_SIZE);
+        NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
+    } else {
+        result[0] = BusinessError::CreateCommonError(env, ERR_OK, "");
+        NAPI_CALL_RETURN_VOID(env, napi_create_int64(env, asyncCallbackInfo->originalSize, &result[1]));
+    }
+    CommonFunc::NapiReturnDeferred<OriginalSizeCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+    APP_LOGD("GetOriginalSizeComplete end");
+}
+
+napi_value GetOriginalSize(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI begin GetOriginalSize");
+    OriginalSizeCallbackInfo *asyncCallbackInfo = new (std::nothrow) OriginalSizeCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return nullptr;
+    }
+    std::unique_ptr<OriginalSizeCallbackInfo> callbackPtr {asyncCallbackInfo};
+    asyncCallbackInfo->err = ERR_OK;
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+        APP_LOGE("parameters init failed");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], asyncCallbackInfo->srcFile)) {
+        APP_LOGE("srcFile parse failed");
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, SRC_FILE, TYPE_STRING);
+        return nullptr;
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<OriginalSizeCallbackInfo>(env,
+        asyncCallbackInfo, GET_ORIGINAL_SIZE, GetOriginalSizeExec, GetOriginalSizeComplete);
+    callbackPtr.release();
+    APP_LOGD("NAPI end");
+    return promise;
+}
 }  // namespace LIBZIP
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -82,17 +82,16 @@ public:
 
     bool SaveResourceInfos(std::vector<ResourceInfo> &resourceInfos);
 
-    bool ParseIconResourceByPath(
-        const std::string &filePath, const int32_t iconId, std::string &icon);
-
     void GetTargetBundleName(const std::string &bundleName, std::string &targetBundleName);
+
+    bool UpdateBundleIcon(const std::string &bundleName, ResourceInfo &resourceInfo);
 
 private:
     bool AddResourceInfo(ResourceInfo &resourceInfo);
 
     bool AddResourceInfos(std::vector<ResourceInfo> &resourceInfos);
 
-    bool AddResourceInfos(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap);
+    bool AddResourceInfos(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap, uint32_t tempTaskNumber);
 
     void ProcessResourceInfoWhenParseFailed(ResourceInfo &resourceInfo);
 
@@ -104,8 +103,12 @@ private:
 
     void SendBundleResourcesChangedEvent(int32_t userId);
 
+    void InnerProcessResourceInfos(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        std::vector<ResourceInfo> &resourceInfos);
+
     std::shared_ptr<BundleResourceRdb> bundleResourceRdb_;
     std::mutex mutex_;
+    std::atomic_uint currentTaskNum_ = 0;
 };
 } // AppExecFwk
 } // OHOS

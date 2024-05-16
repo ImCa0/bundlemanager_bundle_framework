@@ -90,6 +90,16 @@ ohos_fuzztest("BundleInstallerHostFuzzTest") {
   ]
 
   defines = []
+  include_dirs = []
+  if (code_signature_enable) {
+    sources += [ "${services_path}/bundlemgr/src/code_sign_helper.cpp" ]
+    include_dirs += [ "${services_path}/bundlemgr/include" ]
+    external_deps += [
+      "code_signature:libcode_sign_utils",
+      "ets_runtime:libcompiler_service",
+    ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
+  }
   if (current_cpu == "arm64") {
     defines += [ "ON_64BIT_SYSTEM" ]
   }
@@ -102,7 +112,7 @@ ohos_fuzztest("BundleInstallerHostFuzzTest") {
       "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_event_subscriber.cpp",
       "${services_path}/bundlemgr/src/app_control/app_jump_interceptor_manager_rdb.cpp",
     ]
-    include_dirs = [ "${services_path}/bundlemgr/include/app_control" ]
+    include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
   if (udmf_enabled) {

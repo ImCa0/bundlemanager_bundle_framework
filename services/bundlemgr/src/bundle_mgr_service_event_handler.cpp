@@ -28,6 +28,7 @@
 #include "app_privilege_capability.h"
 #include "app_service_fwk_installer.h"
 #include "bundle_install_checker.h"
+#include "bundle_mgr_host_impl.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
@@ -48,6 +49,7 @@
 #include "installd_client.h"
 #include "parameter.h"
 #include "perf_profile.h"
+#include "preinstalled_application_info.h"
 #ifdef WINDOW_ENABLE
 #include "scene_board_judgement.h"
 #endif
@@ -58,6 +60,7 @@
 #endif
 #include "want.h"
 #include "user_unlocked_event_subscriber.h"
+#include "json_util.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -95,6 +98,11 @@ constexpr const char* EXTENSION_TYPE_LIST_CONFIG = "/extension_type_config.json"
 constexpr const char* SHARED_BUNDLES_INSTALL_LIST_CONFIG = "/shared_bundles_install_list.json";
 constexpr const char* SYSTEM_RESOURCES_APP_PATH = "/system/app/ohos.global.systemres";
 constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/keepalive";
+constexpr const char* RESTOR_BUNDLE_NAME_LIST = "list";
+constexpr const char* QUICK_FIX_APP_RECOVER_FILE = "/data/update/quickfix/app/temp/quickfix_app_recover.json";
+
+constexpr const char* PGO_RUNTIME_AP_PREFIX = "rt_";
+constexpr const char* PGO_MERGED_AP_PREFIX = "merged_";
 
 std::set<PreScanInfo> installList_;
 std::set<PreScanInfo> systemHspList_;
@@ -102,12 +110,13 @@ std::set<std::string> uninstallList_;
 std::set<PreBundleConfigInfo> installListCapabilities_;
 std::set<std::string> extensiontype_;
 bool hasLoadPreInstallProFile_ = false;
+std::vector<std::string> bundleNameList_;
 
 void MoveTempPath(const std::vector<std::string> &fromPaths,
     const std::string &bundleName, std::vector<std::string> &toPaths)
 {
     std::string tempDir =
-        Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR + TEMP_PREFIX + bundleName;
+        Constants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR + TEMP_PREFIX + bundleName;
     if (!BundleUtil::CreateDir(tempDir)) {
         APP_LOGE("create tempdir failed %{public}s", tempDir.c_str());
         return;
@@ -115,7 +124,7 @@ void MoveTempPath(const std::vector<std::string> &fromPaths,
 
     int32_t hapIndex = 0;
     for (const auto &path : fromPaths) {
-        auto toPath = tempDir + Constants::PATH_SEPARATOR + MODULE_PREFIX
+        auto toPath = tempDir + ServiceConstants::PATH_SEPARATOR + MODULE_PREFIX
             + std::to_string(hapIndex) + Constants::INSTALL_FILE_SUFFIX;
         hapIndex++;
         if (InstalldClient::GetInstance()->MoveFile(path, toPath) != ERR_OK) {
@@ -146,7 +155,7 @@ public:
         }
 
         std::string tempDir = Constants::HAP_COPY_PATH
-            + Constants::PATH_SEPARATOR + TEMP_PREFIX + bundleName_;
+            + ServiceConstants::PATH_SEPARATOR + TEMP_PREFIX + bundleName_;
         APP_LOGD("delete tempDir %{public}s", tempDir.c_str());
         BundleUtil::DeleteDir(tempDir);
     }
@@ -295,6 +304,8 @@ void BMSEventHandler::BundleBootStartEvent()
 #endif
     UpdateOtaFlag(OTAFlag::CHECK_LOG_DIR);
     UpdateOtaFlag(OTAFlag::CHECK_FILE_MANAGER_DIR);
+    UpdateOtaFlag(OTAFlag::CHECK_PREINSTALL_DATA);
+    UpdateOtaFlag(OTAFlag::CHECK_SHADER_CAHCE_DIR);
     PerfProfile::GetInstance().Dump();
 }
 
@@ -313,6 +324,7 @@ void BMSEventHandler::BundleRebootStartEvent()
     } else {
         HandlePreInstallException();
         ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, false);
+        ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
         CheckALLResourceInfo();
     }
 
@@ -366,7 +378,7 @@ ScanResultCode BMSEventHandler::ScanAndAnalyzeUserDatas(
         return scanResultCode;
     }
 
-    std::string baseDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[0];
+    std::string baseDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[0];
     std::vector<std::string> userIds;
     if (!ScanDir(baseDataDir, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, userIds)) {
         APP_LOGD("Check the base user directory(%{public}s) failed", baseDataDir.c_str());
@@ -382,7 +394,7 @@ ScanResultCode BMSEventHandler::ScanAndAnalyzeUserDatas(
 
         dataMgr->AddUserId(userIdInt);
         std::vector<std::string> userDataBundleNames;
-        std::string userDataDir = baseDataDir + Constants::PATH_SEPARATOR + userId + Constants::BASE;
+        std::string userDataDir = baseDataDir + ServiceConstants::PATH_SEPARATOR + userId + Constants::BASE;
         if (!ScanDir(userDataDir, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, userDataBundleNames)) {
             APP_LOGD("Check the user installation directory(%{public}s) failed", userDataDir.c_str());
             continue;
@@ -517,7 +529,7 @@ void BMSEventHandler::ScanInstallDir(
 
     for (const auto &bundleName : bundleNameList) {
         std::vector<std::string> hapPaths;
-        auto appCodePath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
+        auto appCodePath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + bundleName;
         if (!ScanDir(appCodePath, ScanMode::SUB_FILE_FILE, ResultMode::ABSOLUTE_PATH, hapPaths)) {
             APP_LOGE("Scan the appCodePath(%{public}s) failed", appCodePath.c_str());
             continue;
@@ -756,14 +768,14 @@ void BMSEventHandler::SaveInstallInfoToCache(InnerBundleInfo &info)
     }
 
     auto bundleName = info.GetBundleName();
-    auto appCodePath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
+    auto appCodePath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + bundleName;
     info.SetAppCodePath(appCodePath);
 
-    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1]
+    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1]
         + Constants::DATABASE + bundleName;
     info.SetAppDataBaseDir(dataBaseDir);
 
-    auto moduleDir = info.GetAppCodePath() + Constants::PATH_SEPARATOR + info.GetCurrentModulePackage();
+    auto moduleDir = info.GetAppCodePath() + ServiceConstants::PATH_SEPARATOR + info.GetCurrentModulePackage();
     info.AddModuleSrcDir(moduleDir);
     info.AddModuleResPath(moduleDir);
 
@@ -820,6 +832,7 @@ void BMSEventHandler::OnBundleBootStart(int32_t userId)
         InnerProcessBootSystemHspInstall();
         InnerProcessBootPreBundleProFileInstall(userId);
         ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, true);
+        ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
         return;
     }
 #else
@@ -1054,16 +1067,65 @@ void BMSEventHandler::ProcessRebootBundle()
 {
     APP_LOGI("BMSEventHandler Process reboot bundle start");
     ProcessRebootDeleteAotPath();
+    ProcessRebootDeleteArkAp();
     LoadAllPreInstallBundleInfos();
+    DeleteAllBundleResourceInfo();
     ProcessRebootBundleInstall();
     ProcessRebootBundleUninstall();
     ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, true);
+    ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
     ProcessBundleResourceInfo();
 #ifdef CHECK_ELDIR_ENABLED
     ProcessCheckAppDataDir();
 #endif
     ProcessCheckAppLogDir();
     ProcessCheckAppFileManagerDir();
+    ProcessCheckPreinstallData();
+    ProcessCheckShaderCacheDir();
+}
+
+void BMSEventHandler::ProcessRebootDeleteArkAp()
+{
+    APP_LOGI("DeleteArkAp start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    for (const auto &userId : userIds) {
+        std::vector<BundleInfo> bundleInfos;
+        if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+            APP_LOGW("UpdateAppDataDir GetAllBundleInfos failed");
+            continue;
+        }
+        for (const auto &bundleInfo : bundleInfos) {
+            DeleteArkAp(bundleInfo, userId);
+        }
+    }
+    APP_LOGI("DeleteArkAp end");
+}
+
+void BMSEventHandler::DeleteArkAp(BundleInfo const &bundleInfo, int32_t const &userId)
+{
+    std::string arkProfilePath;
+    arkProfilePath.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
+        .append(ServiceConstants::PATH_SEPARATOR).append(bundleInfo.name).append(ServiceConstants::PATH_SEPARATOR);
+    for (const auto &moduleName : bundleInfo.moduleNames) {
+        std::string runtimeAp = arkProfilePath;
+        std::string mergedAp = arkProfilePath;
+        runtimeAp.append(PGO_RUNTIME_AP_PREFIX).append(moduleName)
+            .append(Constants::PGO_FILE_SUFFIX);
+        if (InstalldClient::GetInstance()->RemoveDir(runtimeAp) != ERR_OK) {
+            APP_LOGE("delete aot dir %{public}s failed!", runtimeAp.c_str());
+            continue;
+        }
+        mergedAp.append(PGO_MERGED_AP_PREFIX).append(moduleName).append(Constants::PGO_FILE_SUFFIX);
+        if (InstalldClient::GetInstance()->RemoveDir(mergedAp) != ERR_OK) {
+            APP_LOGE("delete aot dir %{public}s failed!", mergedAp.c_str());
+            continue;
+        }
+    }
 }
 
 void BMSEventHandler::ProcessRebootDeleteAotPath()
@@ -1155,9 +1217,60 @@ void BMSEventHandler::InnerProcessCheckAppDataDir()
         }
 
         UpdateAppDataMgr::ProcessUpdateAppDataDir(
-            userId, bundleInfos, Constants::DIR_EL3);
+            userId, bundleInfos, ServiceConstants::DIR_EL3);
         UpdateAppDataMgr::ProcessUpdateAppDataDir(
-            userId, bundleInfos, Constants::DIR_EL4);
+            userId, bundleInfos, ServiceConstants::DIR_EL4);
+    }
+}
+
+void BMSEventHandler::ProcessCheckPreinstallData()
+{
+    bool checkPreinstallData = false;
+    CheckOtaFlag(OTAFlag::CHECK_PREINSTALL_DATA, checkPreinstallData);
+    if (checkPreinstallData) {
+        APP_LOGI("Not need to check preinstall app data due to has checked.");
+        return;
+    }
+    APP_LOGI("Need to check preinstall data.");
+    InnerProcessCheckPreinstallData();
+    UpdateOtaFlag(OTAFlag::CHECK_PREINSTALL_DATA);
+}
+
+void BMSEventHandler::InnerProcessCheckPreinstallData()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
+    for (auto &preInstallBundleInfo : preInstallBundleInfos) {
+        BundleInfo bundleInfo;
+        if (dataMgr->GetBundleInfo(preInstallBundleInfo.GetBundleName(),
+            BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, Constants::ALL_USERID)) {
+            preInstallBundleInfo.SetIconId(bundleInfo.applicationInfo.iconResource.id);
+            preInstallBundleInfo.SetLabelId(bundleInfo.applicationInfo.labelResource.id);
+            preInstallBundleInfo.SetModuleName(bundleInfo.applicationInfo.labelResource.moduleName);
+            dataMgr->SavePreInstallBundleInfo(bundleInfo.name, preInstallBundleInfo);
+            continue;
+        }
+        BundleMgrHostImpl impl;
+        BundleInfo resultBundleInfo;
+        auto preinstalledAppPaths = preInstallBundleInfo.GetBundlePaths();
+        for (auto preinstalledAppPath: preinstalledAppPaths) {
+            if (!impl.GetBundleArchiveInfo(preinstalledAppPath, GET_BUNDLE_DEFAULT, resultBundleInfo)) {
+                APP_LOGE("Get bundle archive info fail.");
+                break;
+            }
+            preInstallBundleInfo.SetLabelId(resultBundleInfo.applicationInfo.labelResource.id);
+            preInstallBundleInfo.SetIconId(resultBundleInfo.applicationInfo.iconResource.id);
+            preInstallBundleInfo.SetModuleName(resultBundleInfo.applicationInfo.labelResource.moduleName);
+            if (!bundleInfo.hapModuleInfos.empty() &&
+                resultBundleInfo.hapModuleInfos[0].moduleType == ModuleType::ENTRY) {
+                break;
+            }
+        }
+        dataMgr->SavePreInstallBundleInfo(resultBundleInfo.name, preInstallBundleInfo);
     }
 }
 
@@ -1215,6 +1328,41 @@ void BMSEventHandler::InnerProcessCheckAppFileManagerDir()
         return;
     }
     UpdateAppDataMgr::ProcessFileManagerDir(bundleInfos, Constants::DEFAULT_USERID);
+}
+
+void BMSEventHandler::ProcessCheckShaderCacheDir()
+{
+    bool checkShaderCache = false;
+    CheckOtaFlag(OTAFlag::CHECK_SHADER_CAHCE_DIR, checkShaderCache);
+    if (checkShaderCache) {
+        APP_LOGI("Not need to check shader cache dir due to has checked.");
+        return;
+    }
+    APP_LOGI("Need to check shader cache dir.");
+    InnerProcessCheckShaderCacheDir();
+    UpdateOtaFlag(OTAFlag::CHECK_SHADER_CAHCE_DIR);
+}
+
+void BMSEventHandler::InnerProcessCheckShaderCacheDir()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    std::vector<BundleInfo> bundleInfos;
+    if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, Constants::ALL_USERID)) {
+        APP_LOGE("GetAllBundleInfos failed");
+        return;
+    }
+    for (const auto &bundleInfo : bundleInfos) {
+        std::string shaderCachePath;
+        shaderCachePath.append(Constants::SHADER_CACHE_PATH).append(bundleInfo.name);
+        ErrCode res = InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, bundleInfo.uid, bundleInfo.gid);
+        if (res != ERR_OK) {
+            APP_LOGI("create shader cache failed: %{public}s ", shaderCachePath.c_str());
+        }
+    }
 }
 
 bool BMSEventHandler::LoadAllPreInstallBundleInfos()
@@ -1341,6 +1489,8 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
                     APP_LOGE("OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
                     SavePreInstallException(scanPathIter);
                 }
+            } else {
+                UpdatePreinstallDBForUninstalledBundle(bundleName, infos);
             }
             continue;
         }
@@ -1433,7 +1583,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             continue;
         }
 
-        if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
+        if (!OTAInstallSystemBundleNeedCheckUser(filePaths, bundleName, appType, removable)) {
             APP_LOGE("OTA bundle(%{public}s) failed", bundleName.c_str());
             SavePreInstallException(scanPathIter);
 #ifdef USE_PRE_BUNDLE_PROFILE
@@ -1704,7 +1854,7 @@ std::string BMSEventHandler::GetCurSystemFingerprint()
         }
 
         if (!curSystemFingerprint.empty()) {
-            curSystemFingerprint.append(Constants::PATH_SEPARATOR);
+            curSystemFingerprint.append(ServiceConstants::PATH_SEPARATOR);
         }
 
         curSystemFingerprint.append(itemFingerprint);
@@ -1980,6 +2130,34 @@ bool BMSEventHandler::OTAInstallSystemBundle(
     installParam.isOTA = true;
     SystemBundleInstaller installer;
     ErrCode ret = installer.OTAInstallSystemBundle(filePaths, installParam, appType);
+    if (ret == ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON) {
+        ret = ERR_OK;
+    }
+    return ret == ERR_OK;
+}
+
+bool BMSEventHandler::OTAInstallSystemBundleNeedCheckUser(
+    const std::vector<std::string> &filePaths,
+    const std::string &bundleName,
+    Constants::AppType appType,
+    bool removable)
+{
+    if (filePaths.empty()) {
+        APP_LOGE("File path is empty");
+        return false;
+    }
+
+    InstallParam installParam;
+    installParam.isPreInstallApp = true;
+    installParam.noSkipsKill = false;
+    installParam.needSendEvent = false;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    installParam.removable = removable;
+    installParam.needSavePreInstallInfo = true;
+    installParam.copyHapToInstallPath = false;
+    installParam.isOTA = true;
+    SystemBundleInstaller installer;
+    ErrCode ret = installer.OTAInstallSystemBundleNeedCheckUser(filePaths, installParam, bundleName, appType);
     if (ret == ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON) {
         ret = ERR_OK;
     }
@@ -2354,10 +2532,10 @@ void BMSEventHandler::UpdateAppDataSelinuxLabel(const std::string &bundleName, c
     }
     std::set<int32_t> userIds = dataMgr->GetAllUser();
     for (const auto &userId : userIds) {
-        for (const auto &el : Constants::BUNDLE_EL) {
+        for (const auto &el : ServiceConstants::BUNDLE_EL) {
             std::string baseBundleDataDir = Constants::BUNDLE_APP_DATA_BASE_DIR +
                                             el +
-                                            Constants::PATH_SEPARATOR +
+                                            ServiceConstants::PATH_SEPARATOR +
                                             std::to_string(userId);
             std::string baseDataDir = baseBundleDataDir + Constants::BASE + bundleName;
             bool isExist = true;
@@ -2401,6 +2579,9 @@ void BMSEventHandler::HandleSceneBoard() const
     dataMgr->SetApplicationEnabled(Constants::SYSTEM_UI_BUNDLE_NAME, !sceneBoardEnable, Constants::DEFAULT_USERID);
     std::set<int32_t> userIds = dataMgr->GetAllUser();
     std::for_each(userIds.cbegin(), userIds.cend(), [dataMgr, sceneBoardEnable](const int32_t userId) {
+        if (userId == 0) {
+            return;
+        }
         dataMgr->SetApplicationEnabled(Constants::SCENE_BOARD_BUNDLE_NAME, sceneBoardEnable, userId);
         dataMgr->SetApplicationEnabled(Constants::LAUNCHER_BUNDLE_NAME, !sceneBoardEnable, userId);
     });
@@ -2460,11 +2641,11 @@ void BMSEventHandler::ProcessSharedBundleProvisionInfo(const std::unordered_set<
         // not exist in appProvisionInfo table, then parse profile info and save it
         if ((allBundleNames.find(sharedBundleInfo.name) == allBundleNames.end()) &&
             !sharedBundleInfo.sharedModuleInfos.empty()) {
-            std::string hspPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + sharedBundleInfo.name +
-                Constants::PATH_SEPARATOR + HSP_VERSION_PREFIX +
-                std::to_string(sharedBundleInfo.sharedModuleInfos[0].versionCode) + Constants::PATH_SEPARATOR +
-                sharedBundleInfo.sharedModuleInfos[0].name + Constants::PATH_SEPARATOR +
-                sharedBundleInfo.sharedModuleInfos[0].name + Constants::HSP_FILE_SUFFIX;
+            std::string hspPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + sharedBundleInfo.name
+                + ServiceConstants::PATH_SEPARATOR + HSP_VERSION_PREFIX
+                + std::to_string(sharedBundleInfo.sharedModuleInfos[0].versionCode) + ServiceConstants::PATH_SEPARATOR
+                + sharedBundleInfo.sharedModuleInfos[0].name + ServiceConstants::PATH_SEPARATOR
+                + sharedBundleInfo.sharedModuleInfos[0].name + Constants::HSP_FILE_SUFFIX;
             AddStockAppProvisionInfoByOTA(sharedBundleInfo.name, hspPath);
         }
     }
@@ -2566,6 +2747,136 @@ void BMSEventHandler::SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo)
     eventInfo.errCode = ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE;
     eventInfo.isPreInstallApp = bundleInfo.isPreInstallApp;
     EventReport::SendBundleSystemEvent(BundleEventType::UPDATE, eventInfo);
+}
+
+void BMSEventHandler::DeleteAllBundleResourceInfo()
+{
+    APP_LOGI("delete all bundle resource when ota start");
+    if (!BundleResourceHelper::DeleteAllResourceInfo()) {
+        APP_LOGE("delete all bundle resource failed");
+    }
+    APP_LOGI("delete all bundle resource when ota end");
+}
+
+bool BMSEventHandler::IsQuickfixFlagExsit(const BundleInfo &bundleInfo)
+{
+    // check the quickfix flag.
+    for (auto const &hapModuleInfo : bundleInfo.hapModuleInfos) {
+        for (auto const &metadata : hapModuleInfo.metadata) {
+            if (metadata.name.compare("ohos.app.quickfix") == 0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool BMSEventHandler::GetValueFromJson(nlohmann::json &jsonObject)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        RESTOR_BUNDLE_NAME_LIST,
+        bundleNameList_,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("read bundleNameList from json file error, error code : %{public}d", parseResult);
+        return false;
+    }
+    return true;
+}
+
+void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string &path)
+{
+    APP_LOGI("ProcessRebootQuickFixUnInstallAndRecover start");
+    if (!BundleUtil::IsExistFile(QUICK_FIX_APP_RECOVER_FILE)) {
+        APP_LOGE("end, reinstall json file is empty");
+        return;
+    }
+    auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
+    if (installer == nullptr) {
+        APP_LOGE("installer is nullptr");
+        return;
+    }
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is nullptr");
+        return;
+    }
+    sptr<InnerReceiverImpl> innerReceiverImpl(new (std::nothrow) InnerReceiverImpl());
+    if (innerReceiverImpl == nullptr) {
+        APP_LOGE("innerReceiverImpl is nullptr");
+        return;
+    }
+    nlohmann::json jsonObject;
+    if (!BundleParser::ReadFileIntoJson(QUICK_FIX_APP_RECOVER_FILE, jsonObject) || !jsonObject.is_object() ||
+        !GetValueFromJson(jsonObject)) {
+        APP_LOGE("get jsonObject from path failed or get value failed");
+        return;
+    }
+    for (const std::string &bundleName : bundleNameList_) {
+        BundleInfo hasInstalledInfo;
+        auto hasBundleInstalled =
+            dataMgr->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
+        if (!hasBundleInstalled) {
+            APP_LOGW("obtain bundleInfo failed, bundleName :%{public}s not exist.", bundleName.c_str());
+            continue;
+        }
+        if (IsQuickfixFlagExsit(hasInstalledInfo)) {
+            // If metadata name has quickfix flag, it should be uninstall and recover.
+            InstallParam installParam;
+            installParam.isUninstallAndRecover = true;
+            installParam.noSkipsKill = false;
+            installParam.needSendEvent = false;
+            installer->UninstallAndRecover(bundleName, installParam, innerReceiverImpl);
+        }
+    }
+    APP_LOGI("ProcessRebootQuickFixUnInstallAndRecover end");
+}
+
+void BMSEventHandler::UpdatePreinstallDBForUninstalledBundle(const std::string &bundleName,
+    const std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos)
+{
+    if (innerBundleInfos.empty()) {
+        APP_LOGW("innerBundleInfos is empty");
+        return;
+    }
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGW("dataMgr is nullptr");
+        return;
+    }
+    PreInstallBundleInfo preInstallBundleInfo;
+    if (!dataMgr->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+        APP_LOGW("get preinstalled bundle info failed :%{public}s", bundleName.c_str());
+        return;
+    }
+    if (innerBundleInfos.begin()->second.GetBaseBundleInfo().versionCode <= preInstallBundleInfo.GetVersionCode()) {
+        APP_LOGI("bundle no change");
+        return;
+    }
+    APP_LOGI("begin update preinstall DB for %{public}s", bundleName.c_str());
+    preInstallBundleInfo.ClearBundlePath();
+    bool findEntry = false;
+    for (const auto &item : innerBundleInfos) {
+        preInstallBundleInfo.AddBundlePath(item.first);
+        if (!findEntry) {
+            auto applicationInfo = item.second.GetBaseApplicationInfo();
+            preInstallBundleInfo.SetLabelId(applicationInfo.labelResource.id);
+            preInstallBundleInfo.SetIconId(applicationInfo.iconResource.id);
+            preInstallBundleInfo.SetModuleName(applicationInfo.labelResource.moduleName);
+        }
+        auto bundleInfo = item.second.GetBaseBundleInfo();
+        if (!bundleInfo.hapModuleInfos.empty() &&
+            bundleInfo.hapModuleInfos[0].moduleType == ModuleType::ENTRY) {
+            findEntry = true;
+        }
+    }
+    dataMgr->SavePreInstallBundleInfo(bundleName, preInstallBundleInfo);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

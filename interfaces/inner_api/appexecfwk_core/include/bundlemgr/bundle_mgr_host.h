@@ -127,6 +127,13 @@ private:
      */
     ErrCode HandleGetBundleInfoWithIntFlagsV9(MessageParcel &data, MessageParcel &reply);
     /**
+     * @brief Handles the BatchGetBundleInfo function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleBatchGetBundleInfo(MessageParcel &data, MessageParcel &reply);
+    /**
      * @brief Handles the GetBundleInfos function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -168,6 +175,13 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleGetNameForUid(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the GetNameAndIndexForUid function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleGetNameAndIndexForUid(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the GetBundleGids function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -263,6 +277,13 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleQueryAbilityInfosV9(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the BatchQueryAbilityInfos function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleBatchQueryAbilityInfos(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the HandleQueryLauncherAbilityInfos function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -421,6 +442,13 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleCompileReset(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the CopyAp function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleCopyAp(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the GetBundleInstaller function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -711,6 +739,14 @@ private:
     ErrCode HandleCreateBundleDataDir(MessageParcel &data, MessageParcel &reply);
 
     /**
+     * @brief Handles the GetAllPreinstalledApplicationInfos function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleGetAllPreinstalledApplicationInfos(MessageParcel &data, MessageParcel &reply);
+
+    /**
      * @brief Handles the CanOpenLink function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -724,6 +760,15 @@ private:
     
     ErrCode HandleGetDeveloperIds(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleSwitchUninstallState(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleQueryAbilityInfoByContinueType(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleQueryCloneAbilityInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetCloneBundleInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetCloneAppIndexes(MessageParcel &data, MessageParcel &reply);
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

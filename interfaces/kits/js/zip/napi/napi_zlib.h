@@ -45,6 +45,26 @@ napi_value FlushTypeInit(napi_env env, napi_value exports);
 napi_value CompressLevelInit(napi_env env, napi_value exports);
 
 /**
+ * @brief CompressFlushModeInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value CompressFlushModeInit(napi_env env, napi_value exports);
+
+/**
+ * @brief CompressMethodInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value CompressMethodInit(napi_env env, napi_value exports);
+
+/**
  * @brief CompressStrategy data initialization.
  *
  * @param env The environment that the Node-API call is invoked under.
@@ -63,6 +83,26 @@ napi_value CompressStrategyInit(napi_env env, napi_value exports);
  * @return The return value from Init is treated as the exports object for the module.
  */
 napi_value MemLevelInit(napi_env env, napi_value exports);
+
+/**
+ * @brief OffsetReferencePointInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value OffsetReferencePointInit(napi_env env, napi_value exports);
+
+/**
+ * @brief ReturnStatusInit data initialization.
+ *
+ * @param env The environment that the Node-API call is invoked under.
+ * @param exports An empty object via the exports parameter as a convenience.
+ *
+ * @return The return value from Init is treated as the exports object for the module.
+ */
+napi_value ReturnStatusInit(napi_env env, napi_value exports);
 
 /**
  * @brief Errorcode data initialization.
@@ -159,7 +199,9 @@ napi_value NAPI_UnzipFile(napi_env env, napi_callback_info info);
 bool InitParam(CallZipUnzipParam &param, napi_env env, NapiArg &args, bool isZipFile);
 
 napi_value CompressFile(napi_env env, napi_callback_info info);
+napi_value CompressFiles(napi_env env, napi_callback_info info);
 napi_value DecompressFile(napi_env env, napi_callback_info info);
+napi_value GetOriginalSize(napi_env env, napi_callback_info info);
 
 }  // namespace LIBZIP
 }  // namespace AppExecFwk

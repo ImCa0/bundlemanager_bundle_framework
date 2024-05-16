@@ -39,6 +39,7 @@
 #include "bundle_status_callback_interface.h"
 #include "common_event_data.h"
 #include "ffrt.h"
+#include "inner_bundle_clone_info.h"
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
 #include "module_info.h"
@@ -170,6 +171,16 @@ public:
     ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
     /**
+     * @brief Query a AbilityInfo of list by the given Want.
+     * @param want Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfo of list.
+     * @return Returns ERR_OK if the AbilityInfo is successfully obtained; returns errCode otherwise.
+     */
+    ErrCode BatchQueryAbilityInfos(
+        const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+    /**
      * @brief Query Launcher AbilityInfo of list by the given Want.
      * @param want Indicates the information of the ability.
      * @param userId Indicates the user ID.
@@ -291,10 +302,21 @@ public:
      * @param flags Indicates the information contained in the BundleInfo object to be returned.
      * @param bundleInfo Indicates the obtained BundleInfo object.
      * @param userId Indicates the user ID.
+     * @param appIndex Indicates the app index.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
     ErrCode GetBundleInfoV9(const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo,
-        int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const;
+    /**
+     * @brief Batch obtains the BundleInfos based on a given bundle name list.
+     * @param bundleNames Indicates the application bundle name list to be queried.
+     * @param flags Indicates the information contained in the BundleInfo object to be returned.
+     * @param bundleInfos Indicates the obtained BundleInfo list object.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
+     */
+    ErrCode BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
+        std::vector<BundleInfo> &bundleInfos, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
      * @brief Obtains the BundlePackInfo based on a given bundle name.
      * @param bundleName Indicates the application bundle name to be queried.
@@ -317,7 +339,7 @@ public:
      * @param bundleName Indicates the obtained bundle name.
      * @return Returns true if the bundle name is successfully obtained; returns false otherwise.
      */
-    bool GetBundleNameForUid(const int uid, std::string &bundleName) const;
+    bool GetBundleNameForUid(const int32_t uid, std::string &bundleName) const;
     /**
      * @brief Obtains all bundle names of a specified application based on the given application UID.
      * @param uid Indicates the uid.
@@ -753,10 +775,12 @@ public:
      */
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    bool GetInnerBundleInfoWithBundleFlagsAndLock(const std::string &bundleName, int32_t flags,
+        InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     ErrCode GetInnerBundleInfoWithFlagsV9(const std::string &bundleName, int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     ErrCode GetInnerBundleInfoWithBundleFlagsV9(const std::string &bundleName, int32_t flags,
-        InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const;
     std::shared_ptr<BundleSandboxAppHelper> GetSandboxAppHelper() const;
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
@@ -868,7 +892,9 @@ public:
     ErrCode GetJsonProfileByExtractor(const std::string &hapPath, const std::string &profilePath,
         std::string &profile) const;
     bool GetOldAppIds(const std::string &bundleName, std::vector<std::string> &appIds) const;
-    ErrCode GetInnerBundleInfoByUid(const int uid, InnerBundleInfo &innerBundleInfo) const;
+    ErrCode GetInnerBundleInfoByUid(const int32_t uid, InnerBundleInfo &innerBundleInfo) const;
+    ErrCode GetInnerBundleInfoAndIndexByUid(const int32_t uid, InnerBundleInfo &innerBundleInfo,
+        int32_t &appIndex) const;
     std::string GetModuleNameByBundleAndAbility(const std::string& bundleName, const std::string& abilityName);
     const std::vector<PreInstallBundleInfo> GetRecoverablePreInstallBundleInfos();
     ErrCode SetAdditionalInfo(const std::string& bundleName, const std::string& additionalInfo) const;
@@ -889,7 +915,19 @@ public:
         std::vector<BundleInfo> &bundleInfos, int32_t userId);
     ErrCode GetDeveloperIds(const std::string &appDistributionType,
         std::vector<std::string> &developerIdList, int32_t userId);
+    ErrCode SwitchUninstallState(const std::string &bundleName, const bool &state);
 
+    ErrCode AddCloneBundle(const std::string &bundleName, const InnerBundleCloneInfo &attr);
+    ErrCode RemoveCloneBundle(const std::string &bundleName, const int32_t userId, int32_t appIndex);
+    ErrCode QueryAbilityInfoByContinueType(const std::string &bundleName, const std::string &continueType,
+        AbilityInfo &abilityInfo, int32_t userId, int32_t appIndex = 0) const;
+    ErrCode GetBundleNameAndIndexForUid(const int32_t uid, std::string &bundleName, int32_t &appIndex) const;
+
+    ErrCode QueryCloneAbilityInfo(const ElementName &element, int32_t flags, int32_t userId,
+        int32_t appIndex, AbilityInfo &abilityInfo) const;
+    ErrCode GetCloneBundleInfo(const std::string &bundleName, int32_t flags, int32_t appIndex,
+        BundleInfo &bundleInfo, int32_t userId) const;
+    std::vector<int32_t> GetCloneAppIndexes(const std::string &bundleName, int32_t userId) const;
 private:
     /**
      * @brief Init transferStates.
@@ -934,6 +972,7 @@ private:
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     ErrCode ImplicitQueryAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
+    bool CheckAbilityInfoFlagExist(int32_t flags, AbilityInfoFlag abilityInfoFlag) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags,
         const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
     void AddSkillUrisInfo(const std::vector<Skill> &skills, std::vector<SkillUriForAbilityAndExtension> &skillUris,
@@ -962,6 +1001,9 @@ private:
         std::vector<ExtensionAbilityInfo> &infos) const;
     void GetAllExtensionInfos(uint32_t flags, int32_t userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &infos) const;
+    bool MatchUtd(const Skill &skill, const std::string &utd, int32_t count) const;
+    bool MatchUtd(const std::string &skillUtd, const std::string &wantUtd) const;
+    bool MatchTypeWithUtd(const std::string &mimeType, const std::string &wantUtd) const;
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(const std::string &bundleName,
         const std::string &moduleName, int32_t userId, const std::string &localeInfo = Constants::EMPTY_STRING) const;
@@ -976,7 +1018,8 @@ private:
     bool QueryAbilityInfoWithFlags(const std::optional<AbilityInfo> &option, int32_t flags, int32_t userId,
         const InnerBundleInfo &innerBundleInfo, AbilityInfo &info) const;
     ErrCode QueryAbilityInfoWithFlagsV9(const std::optional<AbilityInfo> &option, int32_t flags, int32_t userId,
-        const InnerBundleInfo &innerBundleInfo, AbilityInfo &info) const;
+        const InnerBundleInfo &innerBundleInfo, AbilityInfo &info,
+        int32_t appIndex = 0) const;
     bool ImplicitQueryCurAbilityInfos(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const;
     ErrCode ImplicitQueryCurAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
@@ -1029,7 +1072,19 @@ private:
     void updateTsanEnabled(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
     void ProcessAllowedAcls(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
     void updateAppEnvironments(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
-
+    void updateMaxChildProcess(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
+    void FilterAbilityInfosByAppLinking(const Want &want, int32_t flags,
+        std::vector<AbilityInfo> &abilityInfos) const;
+    void GetMatchLauncherAbilityInfosForCloneInfos(const InnerBundleInfo& info, const AbilityInfo &abilityInfo,
+        const InnerBundleUserInfo &bundleUserInfo, std::vector<AbilityInfo>& abilityInfos) const;
+    void ModifyApplicationInfoByCloneInfo(const InnerBundleCloneInfo &cloneInfo,
+        ApplicationInfo &applicationInfo) const;
+    void ModifyBundleInfoByCloneInfo(const InnerBundleCloneInfo &cloneInfo, BundleInfo &bundleInfo) const;
+    void GetCloneBundleInfos(const InnerBundleInfo& info, int32_t userId,
+        BundleInfo &bundleInfo, std::vector<BundleInfo> &bundleInfos) const;
+    void GetBundleNameAndIndexByName(const std::string &keyName, std::string &bundleName, int32_t &appIndex) const;
+    void GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos, const std::string &bundleName,
+        const ElementName &element, int32_t flags, int32_t userId) const;
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;

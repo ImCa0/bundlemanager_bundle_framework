@@ -66,6 +66,7 @@ public:
     static NapiValue CreateInt64(napi_env env, int64_t val);
     static NapiValue CreateUint64(napi_env env, uint64_t val);
     static NapiValue CreateInt32(napi_env env, int32_t val);
+    static NapiValue CreateUint32(napi_env env, uint32_t val);
     static NapiValue CreateObject(napi_env env);
     static NapiValue CreateBool(napi_env env, bool val);
     static NapiValue CreateUTF8String(napi_env env, const std::string &str);
@@ -79,7 +80,7 @@ public:
     bool HasProp(const std::string &propName) const;
     NapiValue GetProp(const std::string &propName) const;
     bool AddProp(std::vector<napi_property_descriptor> &&propVec) const;
-    bool AddProp(const std::string &propName, napi_value NapiValue) const;
+    bool AddProp(const std::string &propName, napi_value val) const;
 
     /* Static helpers to create prop of js objects */
     static napi_property_descriptor DeclareNapiProperty(const char *name, napi_value val);

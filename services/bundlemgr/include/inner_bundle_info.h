@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,9 +19,12 @@
 #include "nocopyable.h"
 
 #include "aot/aot_args.h"
+#include "bundle_service_constants.h"
 #include "inner_app_quick_fix.h"
+#include "inner_bundle_clone_info.h"
 #include "inner_bundle_user_info.h"
 #include "inner_common_info.h"
+#include "preinstalled_application_info.h"
 #include "property.h"
 #include "quick_fix/app_quick_fix.h"
 #include "quick_fix/hqf_info.h"
@@ -53,7 +56,7 @@ public:
     void UpdateModuleInfo(const InnerBundleInfo &newInfo);
     void RemoveModuleInfo(const std::string &modulePackage);
     std::optional<HapModuleInfo> FindHapModuleInfo(
-        const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        const std::string &modulePackage, int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const;
     void GetModuleWithHashValue(
         int32_t flags, const std::string &modulePackage, HapModuleInfo &hapModuleInfo) const;
     std::optional<AbilityInfo> FindAbilityInfo(
@@ -65,6 +68,8 @@ public:
     ErrCode FindAbilityInfo(
         const std::string &moduleName, const std::string &abilityName, AbilityInfo &info) const;
     std::optional<std::vector<AbilityInfo>> FindAbilityInfos(
+        int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    std::optional<AbilityInfo> FindAbilityInfo(const std::string continueType,
         int32_t userId = Constants::UNSPECIFIED_USERID) const;
     std::optional<ExtensionAbilityInfo> FindExtensionInfo(
         const std::string &moduleName, const std::string &extensionName) const;
@@ -213,16 +218,8 @@ public:
         return innerBundleUserInfo.bundleUserInfo.enabled;
     }
 
-    ErrCode GetApplicationEnabledV9(int32_t userId, bool &isEnabled) const
-    {
-        InnerBundleUserInfo innerBundleUserInfo;
-        if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-            APP_LOGD("can not find bundleUserInfo in userId: %{public}d when GetApplicationEnabled", userId);
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-        }
-        isEnabled = innerBundleUserInfo.bundleUserInfo.enabled;
-        return ERR_OK;
-    }
+    ErrCode GetApplicationEnabledV9(int32_t userId, bool &isEnabled,
+        int32_t appIndex = 0) const;
 
     ErrCode SetApplicationEnabled(bool enabled, int32_t userId = Constants::UNSPECIFIED_USERID);
 
@@ -331,6 +328,8 @@ public:
     BMS_DEFINE_PROPERTY_MEMBER_FILED(IconId, baseApplicationInfo_, iconId, int32_t);
     BMS_DEFINE_PROPERTY_MEMBER_FILED(
         AppEnvironments, baseApplicationInfo_, appEnvironments, std::vector<ApplicationEnvironment>);
+    BMS_DEFINE_PROPERTY_MEMBER_FILED(
+        MaxChildProcess, baseApplicationInfo_, maxChildProcess, int32_t);
 
     void SetInstallMark(const std::string &bundleName, const std::string &packageName,
         const InstallExceptionStatus &status)
@@ -340,25 +339,32 @@ public:
         mark_.status = status;
     }
 
-    int GetUid(int32_t userId = Constants::UNSPECIFIED_USERID) const
+    int32_t GetUid(int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const
     {
         InnerBundleUserInfo innerBundleUserInfo;
         if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+            return Constants::INVALID_UID;
+        }
+        if (appIndex != 0) {
+            auto iter = innerBundleUserInfo.cloneInfos.find(std::to_string(appIndex));
+            if (iter != innerBundleUserInfo.cloneInfos.end()) {
+                return iter->second.uid;
+            }
             return Constants::INVALID_UID;
         }
 
         return innerBundleUserInfo.uid;
     }
 
-    int GetGid(int32_t userId = Constants::UNSPECIFIED_USERID) const
+    int32_t GetGid(int32_t userId = Constants::UNSPECIFIED_USERID) const
     {
         InnerBundleUserInfo innerBundleUserInfo;
         if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-            return Constants::INVALID_GID;
+            return ServiceConstants::INVALID_GID;
         }
 
         if (innerBundleUserInfo.gids.empty()) {
-            return Constants::INVALID_GID;
+            return ServiceConstants::INVALID_GID;
         }
 
         return innerBundleUserInfo.gids[0];
@@ -392,11 +398,11 @@ public:
         if (innerModuleInfos_.count(currentPackage_) == 1) {
             std::string moduleResPath;
             if (isNewVersion_) {
-                moduleResPath = moduleSrcDir + Constants::PATH_SEPARATOR + Constants::RESOURCES_INDEX;
+                moduleResPath = moduleSrcDir + ServiceConstants::PATH_SEPARATOR + ServiceConstants::RESOURCES_INDEX;
             } else {
-                moduleResPath = moduleSrcDir + Constants::PATH_SEPARATOR + Constants::ASSETS_DIR +
-                    Constants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
-                    Constants::PATH_SEPARATOR + Constants::RESOURCES_INDEX;
+                moduleResPath = moduleSrcDir + ServiceConstants::PATH_SEPARATOR + ServiceConstants::ASSETS_DIR +
+                    ServiceConstants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
+                    ServiceConstants::PATH_SEPARATOR + ServiceConstants::RESOURCES_INDEX;
             }
 
             innerModuleInfos_.at(currentPackage_).moduleResPath = moduleResPath;
@@ -582,11 +588,12 @@ public:
         int32_t userId);
     ErrCode SetModuleUpgradeFlag(std::string moduleName, int32_t upgradeFlag);
     int32_t GetModuleUpgradeFlag(std::string moduleName) const;
-    void GetApplicationInfo(int32_t flags, int32_t userId, ApplicationInfo &appInfo) const;
-    ErrCode GetApplicationInfoV9(int32_t flags, int32_t userId, ApplicationInfo &appInfo) const;
-    bool GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    void GetApplicationInfo(int32_t flags, int32_t userId, ApplicationInfo &appInfo, int32_t appIndex = 0) const;
+    ErrCode GetApplicationInfoV9(int32_t flags, int32_t userId, ApplicationInfo &appInfo, int32_t appIndex = 0) const;
+    bool GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID,
+        int32_t appIndex = 0) const;
     ErrCode GetBundleInfoV9(int32_t flags,
-        BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const;
     bool CheckSpecialMetaData(const std::string &metaData) const;
     void GetFormsInfoByModule(const std::string &moduleName, std::vector<FormInfo> &formInfos) const;
     void GetFormsInfoByApp(std::vector<FormInfo> &formInfos) const;
@@ -696,8 +703,10 @@ public:
         }
     }
 
-    bool IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t userId) const;
-    ErrCode IsAbilityEnabledV9(const AbilityInfo &abilityInfo, int32_t userId, bool &isEnable) const;
+    bool IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t userId,
+        int32_t appIndex = 0) const;
+    ErrCode IsAbilityEnabledV9(const AbilityInfo &abilityInfo,
+        int32_t userId, bool &isEnable, int32_t appIndex = 0) const;
 
     bool GetDependentModuleNames(const std::string &moduleName, std::vector<std::string> &dependentModuleNames) const;
     bool GetAllDependentModuleNames(const std::string &moduleName,
@@ -877,6 +886,11 @@ public:
         baseApplicationInfo_->applicationReservedFlag &= ~flag;
     }
 
+    std::set<std::string> GetAllExtensionDirsInSpecifiedModule(
+        const std::string &moduleName, int32_t userId) const;
+    std::set<std::string> GetAllExtensionDirs(int32_t userId) const;
+    void UpdateExtensionDirInfo(const std::string &key,
+        int32_t userId, const std::string &sandBoxPath, const std::vector<std::string>& dataGroupIds);
     void SetAppDistributionType(const std::string &appDistributionType);
     std::string GetAppDistributionType() const;
     void SetAppProvisionType(const std::string &appProvisionType);
@@ -956,7 +970,17 @@ public:
     void GetDeveloperidAndOdid(std::string &developerId, std::string &odid) const;
     bool IsAsanEnabled() const;
     bool IsGwpAsanEnabled() const;
-
+    bool GetUninstallState() const;
+    void SetUninstallState(const bool &uninstallState);
+    ErrCode AddCloneBundle(const InnerBundleCloneInfo &attr);
+    ErrCode RemoveCloneBundle(const int32_t userId, const int32_t appIndex);
+    ErrCode GetAvailableCloneAppIndex(const int32_t userId, int32_t &appIndex);
+    ErrCode IsCloneAppIndexExisted(const int32_t userId, const int32_t appIndex, bool &res);
+    bool GetApplicationInfoAdaptBundleClone(const InnerBundleUserInfo &innerBundleUserInfo, int32_t appIndex,
+        ApplicationInfo &appInfo) const;
+    bool GetBundleInfoAdaptBundleClone(const InnerBundleUserInfo &innerBundleUserInfo, int32_t appIndex,
+        BundleInfo &bundleInfo) const;
+    ErrCode VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appIndex);
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(
@@ -964,10 +988,14 @@ private:
     void GetBundleWithExtension(
         int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void RemoveDuplicateName(std::vector<std::string> &name) const;
-    void GetBundleWithReqPermissionsV9(int32_t flags, int32_t userId, BundleInfo &bundleInfo) const;
-    void ProcessBundleFlags(int32_t flags, int32_t userId, BundleInfo &bundleInfo) const;
-    void ProcessBundleWithHapModuleInfoFlag(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const;
-    void GetBundleWithAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo, int32_t userId) const;
+    void GetBundleWithReqPermissionsV9(
+        int32_t flags, int32_t userId, BundleInfo &bundleInfo, int32_t appIndex = 0) const;
+    void ProcessBundleFlags(
+        int32_t flags, int32_t userId, BundleInfo &bundleInfo, int32_t appIndex = 0) const;
+    void ProcessBundleWithHapModuleInfoFlag(
+        int32_t flags, BundleInfo &bundleInfo, int32_t userId, int32_t appIndex = 0) const;
+    void GetBundleWithAbilitiesV9(
+        int32_t flags, HapModuleInfo &hapModuleInfo, int32_t userId, int32_t appIndex = 0) const;
     void GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo) const;
     IsolationMode GetIsolationMode(const std::string &isolationMode) const;
     void UpdateIsCompressNativeLibs();
@@ -1030,6 +1058,9 @@ private:
     // for odid
     std::string developerId_;
     std::string odid_;
+
+    // use to control uninstalling
+    bool uninstallState_ = true;
 };
 
 void from_json(const nlohmann::json &jsonObject, ExtendResourceInfo &extendResourceInfo);

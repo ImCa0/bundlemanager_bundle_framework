@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -32,6 +32,7 @@
 #ifdef BUNDLE_FRAMEWORK_GET_ABILITY_ICON_ENABLED
 #include "pixel_map.h"
 #endif
+#include "preinstalled_application_info.h"
 #include "recoverable_application_info.h"
 #include "shared/shared_bundle_info.h"
 #include "want.h"
@@ -57,10 +58,25 @@ struct GetBundleNameByUidCallbackInfo : public BaseCallbackInfo {
     int32_t uid = 0;
     std::string bundleName;
 };
+struct GetAppCloneIdentityCallbackInfo : public GetBundleNameByUidCallbackInfo {
+    explicit GetAppCloneIdentityCallbackInfo(napi_env env) : GetBundleNameByUidCallbackInfo(env) {}
+
+    int32_t appIndex = 0;
+};
 struct AbilityCallbackInfo : public BaseCallbackInfo {
     explicit AbilityCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
 
     OHOS::AAFwk::Want want;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    bool isSavedInCache = false;
+    std::vector<AbilityInfo> abilityInfos;
+};
+
+struct BatchAbilityCallbackInfo : public BaseCallbackInfo {
+    explicit BatchAbilityCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
+
+    std::vector<OHOS::AAFwk::Want> wants;
     int32_t flags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
     bool isSavedInCache = false;
@@ -193,7 +209,8 @@ struct QueryHash  {
     size_t operator()(const Query &query) const
     {
         return std::hash<std::string>()(query.bundleName_) ^ std::hash<std::string>()(query.interfaceType_) ^
-            std::hash<int32_t>()(query.flags_) ^ std::hash<int32_t>()(query.userId_);
+            std::hash<int32_t>()(query.flags_) ^ std::hash<int32_t>()(query.userId_) ^
+            std::hash<napi_env>()(query.env_);
     }
 };
 
@@ -213,6 +230,16 @@ struct BundleInfoCallbackInfo : public BaseCallbackInfo {
     bool isSavedInCache = false;
     int32_t uid = 0;
     BundleInfo bundleInfo;
+};
+
+struct BatchBundleInfoCallbackInfo : public BaseCallbackInfo {
+    explicit BatchBundleInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+    std::vector<std::string> bundleNames;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    bool isSavedInCache = false;
+    int32_t uid = 0;
+    std::vector<BundleInfo> bundleInfos;
 };
 
 struct SharedBundleCallbackInfo : public BaseCallbackInfo {
@@ -236,6 +263,30 @@ struct RecoverableApplicationCallbackInfo : public BaseCallbackInfo {
     std::vector<RecoverableApplicationInfo> recoverableApplicationInfos;
 };
 
+struct PreinstalledApplicationInfosCallbackInfo : public BaseCallbackInfo {
+    explicit PreinstalledApplicationInfosCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+    std::vector<PreinstalledApplicationInfo> preinstalledApplicationInfos;
+};
+
+struct CloneAppBundleInfoCallbackInfo : public BaseCallbackInfo {
+    explicit CloneAppBundleInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    std::string bundleName;
+    int32_t appIndex = 0;
+    int32_t bundleFlags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    BundleInfo bundleInfo;
+};
+
+struct CloneAppBundleInfosCallbackInfo : public BaseCallbackInfo {
+    explicit CloneAppBundleInfosCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    std::string bundleName;
+    int32_t bundleFlags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::vector<BundleInfo> bundleInfos;
+};
+
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
@@ -243,6 +294,7 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info);
 napi_value IsAbilityEnabled(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info);
+napi_value BatchQueryAbilityInfos(napi_env env, napi_callback_info info);
 napi_value QueryAbilityInfosSync(napi_env env, napi_callback_info info);
 napi_value QueryExtensionInfos(napi_env env, napi_callback_info info);
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info);
@@ -276,8 +328,13 @@ napi_value GetJsonProfile(napi_env env, napi_callback_info info);
 napi_value GetRecoverableApplicationInfo(napi_env env, napi_callback_info info);
 napi_value SetAdditionalInfo(napi_env env, napi_callback_info info);
 napi_value CanOpenLink(napi_env env, napi_callback_info info);
+napi_value GetAllPreinstalledApplicationInfos(napi_env env, napi_callback_info info);
 napi_value GetAllBundleInfoByDeveloperId(napi_env env, napi_callback_info info);
 napi_value GetDeveloperIds(napi_env env, napi_callback_info info);
+napi_value SwitchUninstallState(napi_env env, napi_callback_info info);
+napi_value GetAppCloneBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetAllAppCloneBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetAppCloneIdentity(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);
@@ -286,6 +343,7 @@ void CreateBundleFlagObject(napi_env env, napi_value value);
 void CreatePermissionGrantStateObject(napi_env env, napi_value value);
 void CreateAbilityTypeObject(napi_env env, napi_value value);
 void CreateDisplayOrientationObject(napi_env env, napi_value value);
+void CreateOrientationRelatedToSensor(napi_env env, napi_value value);
 void CreateLaunchTypeObject(napi_env env, napi_value value);
 void CreateSupportWindowModesObject(napi_env env, napi_value value);
 void CreateModuleTypeObject(napi_env env, napi_value value);
@@ -294,6 +352,7 @@ void CreateCompatiblePolicyObject(napi_env env, napi_value value);
 void CreateProfileTypeObject(napi_env env, napi_value value);
 void CreateAppDistributionTypeObject(napi_env env, napi_value value);
 void RegisterClearCacheListener();
+void CreateMultiAppModeTypeObject(napi_env env, napi_value value);
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // BUNDLE_FRAMEWORK_INTERFACES_KITS_JS_BUNDLE_MANAGER_BUNDLE_MANAGER_H

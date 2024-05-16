@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -39,8 +39,14 @@ const std::string BUNDLE_STATE_CHANGE = "BUNDLE_STATE_CHANGE";
 const std::string BUNDLE_CLEAN_CACHE = "BUNDLE_CLEAN_CACHE";
 const std::string BMS_USER_EVENT = "BMS_USER_EVENT";
 const std::string BUNDLE_QUICK_FIX = "BUNDLE_QUICK_FIX";
+const std::string QUERY_OF_CONTINUE_TYPE = "QUERY_OF_CONTINUE_TYPE";
+const std::string CPU_SCENE_ENTRY = "CPU_SCENE_ENTRY";
+const std::string ACCESSTOKEN_PROCESS_NAME = "accesstoken_service";
+static constexpr char PERFORMANCE_DOMAIN[] = "PERFORMANCE";
 
 // event params
+const std::string EVENT_PARAM_PNAMEID = "PNAMEID";
+const std::string EVENT_PARAM_PVERSIONID = "PVERSIONID";
 const std::string EVENT_PARAM_USERID = "USERID";
 const std::string EVENT_PARAM_UID = "UID";
 const std::string EVENT_PARAM_BUNDLE_NAME = "BUNDLE_NAME";
@@ -62,6 +68,12 @@ const std::string EVENT_PARAM_FILE_PATH = "FILE_PATH";
 const std::string EVENT_PARAM_HASH_VALUE = "HASH_VALUE";
 const std::string EVENT_PARAM_INSTALL_TIME = "INSTALL_TIME";
 const std::string EVENT_PARAM_APPLY_QUICK_FIX_FREQUENCY = "APPLY_QUICK_FIX_FREQUENCY";
+const std::string EVENT_PARAM_CONTINUE_TYPE = "CONTINUE_TYPE";
+const std::string AOT_COMPILE_SUMMARY = "AOT_COMPILE_SUMMARY";
+const std::string AOT_COMPILE_RECORD = "AOT_COMPILE_RECORD";
+const std::string EVENT_PARAM_PACKAGE_NAME = "PACKAGE_NAME";
+const std::string EVENT_PARAM_SCENE_ID = "SCENE_ID";
+const std::string EVENT_PARAM_HAPPEN_TIME = "HAPPEN_TIME";
 
 const std::string FREE_INSTALL_TYPE = "FreeInstall";
 const std::string PRE_BUNDLE_INSTALL_TYPE = "PreBundleInstall";
@@ -83,6 +95,14 @@ const std::string CREATE_START = "CreateUserStart";
 const std::string CREATE_END = "CreateUserEnd";
 const std::string REMOVE_START = "RemoveUserStart";
 const std::string REMOVE_END = "RemoveUserEnd";
+// AOT
+const std::string TOTAL_BUNDLE_NAMES = "totalBundleNames";
+const std::string TOTAL_SIZE = "totalSize";
+const std::string SUCCESS_SIZE = "successSize";
+const std::string COST_TIME_SECONDS = "costTimeSeconds";
+const std::string COMPILE_MODE = "compileMode";
+const std::string COMPILE_RESULT = "compileResult";
+const std::string FAILURE_REASON = "failureReason";
 
 const std::unordered_map<InstallScene, std::string> INSTALL_SCENE_STR_MAP = {
     { InstallScene::NORMAL, NORMAL_SCENE },
@@ -199,6 +219,22 @@ std::unordered_map<BMSEventType, void (*)(const EventInfo& eventInfo)>
         { BMSEventType::APPLY_QUICK_FIX,
             [](const EventInfo& eventInfo) {
                 InnerSendQuickFixEvent(eventInfo);
+            } },
+        { BMSEventType::QUERY_OF_CONTINUE_TYPE,
+            [](const EventInfo& eventInfo) {
+                InnerSendQueryOfContinueTypeEvent(eventInfo);
+            } },
+        { BMSEventType::AOT_COMPILE_SUMMARY,
+            [](const EventInfo& eventInfo) {
+                InnerSendAOTSummaryEvent(eventInfo);
+            } },
+        { BMSEventType::AOT_COMPILE_RECORD,
+            [](const EventInfo& eventInfo) {
+                InnerSendAOTRecordEvent(eventInfo);
+            } },
+        { BMSEventType::CPU_SCENE_ENTRY,
+            [](const EventInfo& eventInfo) {
+                InnerSendCpuSceneEvent(eventInfo);
             } }
     };
 
@@ -217,6 +253,8 @@ void InnerEventReport::InnerSendBundleInstallExceptionEvent(const EventInfo& eve
     InnerEventWrite(
         BUNDLE_INSTALL_EXCEPTION,
         HiSysEventType::FAULT,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -230,6 +268,8 @@ void InnerEventReport::InnerSendBundleUninstallExceptionEvent(const EventInfo& e
     InnerEventWrite(
         BUNDLE_UNINSTALL_EXCEPTION,
         HiSysEventType::FAULT,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -242,6 +282,8 @@ void InnerEventReport::InnerSendBundleUpdateExceptionEvent(const EventInfo& even
     InnerEventWrite(
         BUNDLE_UPDATE_EXCEPTION,
         HiSysEventType::FAULT,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -254,6 +296,8 @@ void InnerEventReport::InnerSendPreBundleRecoverExceptionEvent(const EventInfo& 
     InnerEventWrite(
         PRE_BUNDLE_RECOVER_EXCEPTION,
         HiSysEventType::FAULT,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -267,6 +311,8 @@ void InnerEventReport::InnerSendBundleStateChangeExceptionEvent(const EventInfo&
     InnerEventWrite(
         BUNDLE_STATE_CHANGE_EXCEPTION,
         HiSysEventType::FAULT,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_ABILITY_NAME, eventInfo.abilityName,
@@ -279,6 +325,8 @@ void InnerEventReport::InnerSendBundleCleanCacheExceptionEvent(const EventInfo& 
     InnerEventWrite(
         BUNDLE_CLEAN_CACHE_EXCEPTION,
         HiSysEventType::FAULT,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_CLEAN_TYPE, cleanType);
@@ -289,6 +337,8 @@ void InnerEventReport::InnerSendBootScanStartEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BOOT_SCAN_START,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_TIME, eventInfo.timeStamp);
 }
 
@@ -297,6 +347,8 @@ void InnerEventReport::InnerSendBootScanEndEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BOOT_SCAN_END,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_TIME, eventInfo.timeStamp);
 }
 
@@ -305,6 +357,8 @@ void InnerEventReport::InnerSendBundleInstallEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BUNDLE_INSTALL,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -326,6 +380,8 @@ void InnerEventReport::InnerSendBundleUninstallEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BUNDLE_UNINSTALL,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -340,6 +396,8 @@ void InnerEventReport::InnerSendBundleUpdateEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BUNDLE_UPDATE,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -360,6 +418,8 @@ void InnerEventReport::InnerSendPreBundleRecoverEvent(const EventInfo& eventInfo
     InnerEventWrite(
         PRE_BUNDLE_RECOVER,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
@@ -380,6 +440,8 @@ void InnerEventReport::InnerSendBundleStateChangeEvent(const EventInfo& eventInf
     InnerEventWrite(
         BUNDLE_STATE_CHANGE,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_ABILITY_NAME, eventInfo.abilityName,
@@ -393,6 +455,8 @@ void InnerEventReport::InnerSendBundleCleanCacheEvent(const EventInfo& eventInfo
     InnerEventWrite(
         BUNDLE_CLEAN_CACHE,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_CLEAN_TYPE, cleanType);
@@ -403,6 +467,8 @@ void InnerEventReport::InnerSendUserEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BMS_USER_EVENT,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         TYPE, GetUserEventType(eventInfo),
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_TIME, eventInfo.timeStamp);
@@ -413,11 +479,62 @@ void InnerEventReport::InnerSendQuickFixEvent(const EventInfo& eventInfo)
     InnerEventWrite(
         BUNDLE_QUICK_FIX,
         HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_PNAMEID, eventInfo.packageName,
+        EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
         EVENT_PARAM_APP_DISTRIBUTION_TYPE, eventInfo.appDistributionType,
         EVENT_PARAM_APPLY_QUICK_FIX_FREQUENCY, eventInfo.applyQuickFixFrequency,
         EVENT_PARAM_FILE_PATH, eventInfo.filePath,
         EVENT_PARAM_HASH_VALUE, eventInfo.hashValue);
+}
+
+void InnerEventReport::InnerSendQueryOfContinueTypeEvent(const EventInfo& eventInfo)
+{
+    InnerEventWrite(
+        QUERY_OF_CONTINUE_TYPE,
+        HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_ABILITY_NAME, eventInfo.abilityName,
+        EVENT_PARAM_ERROR_CODE, eventInfo.errCode,
+        EVENT_PARAM_USERID, eventInfo.userId,
+        EVENT_PARAM_CONTINUE_TYPE, eventInfo.continueType);
+}
+
+void InnerEventReport::InnerSendAOTSummaryEvent(const EventInfo& eventInfo)
+{
+    InnerEventWrite(
+        AOT_COMPILE_SUMMARY,
+        HiSysEventType::BEHAVIOR,
+        TOTAL_BUNDLE_NAMES, eventInfo.totalBundleNames,
+        TOTAL_SIZE, eventInfo.totalBundleNames.size(),
+        SUCCESS_SIZE, eventInfo.successCnt,
+        COST_TIME_SECONDS, eventInfo.costTimeSeconds,
+        EVENT_PARAM_TIME, eventInfo.timeStamp);
+}
+
+void InnerEventReport::InnerSendAOTRecordEvent(const EventInfo& eventInfo)
+{
+    InnerEventWrite(
+        AOT_COMPILE_RECORD,
+        HiSysEventType::BEHAVIOR,
+        EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        COMPILE_RESULT, eventInfo.compileResult,
+        FAILURE_REASON, eventInfo.failureReason,
+        COST_TIME_SECONDS, eventInfo.costTimeSeconds,
+        COMPILE_MODE, eventInfo.compileMode,
+        EVENT_PARAM_TIME, eventInfo.timeStamp);
+}
+
+void InnerEventReport::InnerSendCpuSceneEvent(const EventInfo& eventInfo)
+{
+    int32_t id = 1 << 1; // second scene
+    HiSysEventWrite(
+        PERFORMANCE_DOMAIN,
+        CPU_SCENE_ENTRY,
+        HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+        EVENT_PARAM_PACKAGE_NAME, ACCESSTOKEN_PROCESS_NAME,
+        EVENT_PARAM_SCENE_ID, std::to_string(id).c_str(),
+        EVENT_PARAM_HAPPEN_TIME, eventInfo.timeStamp);
 }
 
 template<typename... Types>
@@ -427,7 +544,7 @@ void InnerEventReport::InnerEventWrite(
     Types... keyValues)
 {
     HiSysEventWrite(
-        OHOS::HiviewDFX::HiSysEvent::Domain::BUNDLE_MANAGER,
+        OHOS::HiviewDFX::HiSysEvent::Domain::BUNDLEMANAGER_UE,
         eventName,
         static_cast<OHOS::HiviewDFX::HiSysEvent::EventType>(type),
         keyValues...);

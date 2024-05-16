@@ -27,6 +27,14 @@ NapiAsyncWorkPromise::NapiAsyncWorkPromise(napi_env env, NapiValue thisPtr) : Na
     ctx_ = new NAsyncContextPromise(thisPtr);
 }
 
+NapiAsyncWorkPromise::~NapiAsyncWorkPromise()
+{
+    if (ctx_ != nullptr) {
+        delete ctx_;
+        ctx_ = nullptr;
+    }
+}
+
 static void PromiseOnExec(napi_env env, void *data)
 {
     auto ctx = static_cast<NAsyncContextPromise *>(data);
@@ -68,9 +76,8 @@ NapiValue NapiAsyncWorkPromise::Schedule(string procedureName, NContextCBExec cb
     ctx_->cbExec_ = move(cbExec);
     ctx_->cbComplete_ = move(cbComplete);
 
-    napi_status status;
     napi_value result = nullptr;
-    status = napi_create_promise(env_, &ctx_->deferred_, &result);
+    napi_status status = napi_create_promise(env_, &ctx_->deferred_, &result);
     if (status != napi_ok) {
         APP_LOGE("INNER BUG. Cannot create promise for %{public}d", status);
         return NapiValue();

@@ -171,7 +171,8 @@ bool BundleResourceParser::ParseLabelResourceByPath(
     return true;
 }
 
-bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId, std::string &icon)
+bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId,
+    ResourceInfo &resourceInfo)
 {
     if (hapPath.empty()) {
         APP_LOGE("hapPath is empty");
@@ -186,13 +187,11 @@ bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, c
         APP_LOGE("InitResourceGlobalConfig failed, hapPath:%{private}s", hapPath.c_str());
         return false;
     }
-    ResourceInfo resourceInfo;
     resourceInfo.iconId_ = iconId;
     if (!ParseIconResourceByResourceManager(resourceManager, resourceInfo)) {
         APP_LOGE("failed, iconId: %{public}d", iconId);
         return false;
     }
-    icon = resourceInfo.icon_;
     return true;
 }
 
@@ -255,7 +254,8 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
     // density 0
     BundleResourceDrawable drawable;
     if (!drawable.GetIconResourceByDrawable(resourceInfo.iconId_, 0, resourceManager, resourceInfo)) {
-        APP_LOGE("parse layered-image failed iconId:%{public}d", resourceInfo.iconId_);
+        APP_LOGE("key:%{public}s parse image failed iconId:%{public}d, ", resourceInfo.GetKey().c_str(),
+            resourceInfo.iconId_);
         return false;
     }
     if (!resourceInfo.foreground_.empty() && !resourceInfo.background_.empty()) {
@@ -308,11 +308,14 @@ bool BundleResourceParser::ParseIconIdFromJson(
     }
     auto pos = layerImage.foreground.find(CHAR_COLON);
     if (pos != std::string::npos) {
-        foregroundId = atoi(layerImage.foreground.substr(pos + 1, layerImage.foreground.length() - pos - 1).c_str());
+        int32_t foregroundLength = static_cast<int32_t>(layerImage.foreground.length());
+        foregroundId = atoi(layerImage.foreground.substr(pos + 1, foregroundLength - pos - 1).c_str());
     }
     pos = layerImage.background.find(CHAR_COLON);
     if (pos != std::string::npos) {
-        backgroundId = atoi(layerImage.background.substr(pos + 1, layerImage.background.length() - pos - 1).c_str());
+        int32_t backgroundLength = static_cast<int32_t>(layerImage.background.length());
+        backgroundId = atoi(layerImage.background.substr(pos + 1,
+            backgroundLength - pos - 1).c_str());
     }
     APP_LOGD("succeed, foregroundId:%{public}u, backgroundId:%{public}u", foregroundId, backgroundId);
     return true;

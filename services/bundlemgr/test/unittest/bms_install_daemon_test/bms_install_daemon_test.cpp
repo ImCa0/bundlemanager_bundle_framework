@@ -74,7 +74,7 @@ public:
     bool GetBundleStats(const std::string &bundleName, const int32_t userId,
         std::vector<int64_t> &bundleStats, const int32_t uid) const;
     int32_t GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
-    std::vector<std::string> &fileNames) const;
+        std::vector<std::string> &fileNames) const;
 private:
     std::shared_ptr<InstalldService> service_ = std::make_shared<InstalldService>();
 };

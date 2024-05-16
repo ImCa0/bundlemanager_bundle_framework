@@ -97,6 +97,7 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
 {
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
+    EventReport::SendScanSysEvent(BMSEventType::CPU_SCENE_ENTRY);
     APP_LOGI("CreateNewUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     if (CheckInitialUser() != ERR_OK) {
@@ -152,7 +153,6 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
         InstallParam installParam;
         installParam.userId = userId;
         installParam.isPreInstallApp = true;
-        installParam.concentrateSendEvent = true;
         installParam.installFlag = InstallFlag::NORMAL;
         sptr<UserReceiverImpl> userReceiverImpl(
             new (std::nothrow) UserReceiverImpl(info.GetBundleName(), needReinstall));
@@ -169,7 +169,6 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
         BMSEventHandler::ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, false);
     }
     IPCSkeleton::SetCallingIdentity(identity);
-    HandleNotifyBundleEventsAsync();
 }
 
 bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
@@ -224,6 +223,7 @@ ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)
 {
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::REMOVE_START, userId);
+    EventReport::SendScanSysEvent(BMSEventType::CPU_SCENE_ENTRY);
     APP_LOGI("RemoveUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     auto dataMgr = GetDataMgrFromService();
@@ -276,7 +276,7 @@ void BundleUserMgrHostImpl::RemoveArkProfile(int32_t userId)
 
 void BundleUserMgrHostImpl::RemoveAsanLogDirectory(int32_t userId)
 {
-    std::string asanLogDir = Constants::BUNDLE_ASAN_LOG_DIR + Constants::PATH_SEPARATOR
+    std::string asanLogDir = Constants::BUNDLE_ASAN_LOG_DIR + ServiceConstants::PATH_SEPARATOR
         + std::to_string(userId);
     APP_LOGI("remove asan log directory %{public}s when remove user", asanLogDir.c_str());
     InstalldClient::GetInstance()->RemoveDir(asanLogDir);

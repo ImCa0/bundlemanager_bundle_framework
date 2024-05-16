@@ -21,7 +21,9 @@
 
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
+#include "bundle_mgr_host_impl.h"
 #include "pre_scan_info.h"
+#include "nlohmann/json.hpp"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -40,6 +42,8 @@ enum OTAFlag {
     CHECK_ELDIR = 0x00000001,
     CHECK_LOG_DIR = 0x00000010,
     CHECK_FILE_MANAGER_DIR = 0x00000100,
+    CHECK_SHADER_CAHCE_DIR = 0x00000200,
+    CHECK_PREINSTALL_DATA = 0x00000400,
 };
 
 enum class ScanResultCode {
@@ -93,6 +97,8 @@ public:
     void BmsStartEvent();
 
     static void ProcessRebootQuickFixBundleInstall(const std::string &path, bool isOta);
+
+    static void ProcessRebootQuickFixUnInstallAndRecover(const std::string &path);
 
     static void ProcessSystemBundleInstall(
         const PreScanInfo &preScanInfo,
@@ -393,6 +399,20 @@ private:
         const std::vector<std::string> &filePaths,
         Constants::AppType appType,
         bool removable);
+
+    /**
+     * @brief OTA Install system app and system vendor bundles.
+     * @param filePaths Indicates the filePaths.
+     * @param bundleName Indicates the bundleName.
+     * @param appType Indicates the bundle type.
+     * @param removable Indicates whether it can be removed.
+     * @return Returns true if this function called successfully; returns false otherwise.
+     */
+    bool OTAInstallSystemBundleNeedCheckUser(
+        const std::vector<std::string> &filePaths,
+        const std::string &bundleName,
+        Constants::AppType appType,
+        bool removable);
     /**
      * @brief OTA Install system app and system vendor shared bundles.
      * @param filePaths Indicates the filePaths.
@@ -477,6 +497,10 @@ private:
     void InnerProcessCheckAppLogDir();
     void ProcessCheckAppFileManagerDir();
     void InnerProcessCheckAppFileManagerDir();
+    void ProcessCheckPreinstallData();
+    void InnerProcessCheckPreinstallData();
+    void ProcessCheckShaderCacheDir();
+    void InnerProcessCheckShaderCacheDir();
 
     bool InnerProcessUninstallModule(const BundleInfo &bundleInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
@@ -502,6 +526,10 @@ private:
     void UpdateAppDataSelinuxLabel(const std::string &bundleName, const std::string &apl,
         bool isPreInstall, bool debug);
     void ProcessRebootDeleteAotPath();
+    void ProcessRebootDeleteArkAp();
+    void DeleteArkAp(BundleInfo const &bundleInfo, int32_t const &userId);
+    static bool IsQuickfixFlagExsit(const BundleInfo &bundleInfo);
+    static bool GetValueFromJson(nlohmann::json &jsonObject);
 #ifdef USE_PRE_BUNDLE_PROFILE
     void UpdateRemovable(const std::string &bundleName, bool removable);
     void UpdateAllPrivilegeCapability();
@@ -521,8 +549,12 @@ private:
     void CheckALLResourceInfo();
     // Used to add bundle resource Info that does not exist in rdb when OTA.
     void static ProcessBundleResourceInfo();
+    // Used to delete all bundle resource Info
+    void DeleteAllBundleResourceInfo();
     // Used to send update failed event
     void SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo);
+    void UpdatePreinstallDBForUninstalledBundle(const std::string &bundleName,
+        const std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos);
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
     // Used to save application information that already exists in the Db.

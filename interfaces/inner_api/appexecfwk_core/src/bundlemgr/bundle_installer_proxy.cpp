@@ -394,10 +394,12 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
     // copy sig file to bms service
     if (!realPaths.empty() && !installParam.verifyCodeParams.empty() &&
         (realPaths.size() != installParam.verifyCodeParams.size())) {
+        DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
         APP_LOGE("size of hapFiles is not same with size of verifyCodeParams");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     if ((res = CopySignatureFileToService(streamInstaller, installParam)) != ERR_OK) {
+        DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
         APP_LOGE("CopySignatureFileToService failed due to %{public}d", res);
         return res;
     }
@@ -413,6 +415,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
         std::vector<std::string> sharedBundleDir = {installParam.sharedBundleDirPaths[i]};
         if (!BundleFileUtil::CheckFilePath(sharedBundleDir, realPaths)) {
             APP_LOGE("stream install failed due to check shared package files failed");
+            DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
         for (const auto &path : realPaths) {
@@ -682,6 +685,77 @@ bool BundleInstallerProxy::SendInstallRequest(
         return false;
     }
     return true;
+}
+
+ErrCode BundleInstallerProxy::InstallCloneApp(const std::string &bundleName, int32_t userId, int32_t& appIndex)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to InstallCloneApp due to write MessageParcel fail");
+        return ERR_APPEXECFWK_CLONE_INSTALL_WRITE_PARCEL_ERROR;
+    }
+    if (!data.WriteString16(Str8ToStr16(bundleName))) {
+        APP_LOGE("failed to InstallCloneApp due to write bundleName fail");
+        return ERR_APPEXECFWK_CLONE_INSTALL_WRITE_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("failed to InstallCloneApp due to write userId fail");
+        return ERR_APPEXECFWK_CLONE_INSTALL_WRITE_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(appIndex)) {
+        APP_LOGE("failed to InstallCloneApp due to write appIndex fail");
+        return ERR_APPEXECFWK_CLONE_INSTALL_WRITE_PARCEL_ERROR;
+    }
+
+    auto ret =
+        SendInstallRequest(BundleInstallerInterfaceCode::INSTALL_CLONE_APP, data, reply, option);
+    if (!ret) {
+        APP_LOGE("install clone app failed due to send request fail");
+        return ERR_APPEXECFWK_CLONE_INSTALL_SEND_REQUEST_ERROR;
+    }
+
+    auto res = reply.ReadInt32();
+    if (res == ERR_OK) {
+        appIndex = reply.ReadInt32();
+    }
+    return res;
+}
+
+ErrCode BundleInstallerProxy::UninstallCloneApp(const std::string &bundleName, int32_t userId, int32_t appIndex)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to UninstallCloneApp due to write MessageParcel fail");
+        return ERR_APPEXECFWK_CLONE_UNINSTALL_WRITE_PARCEL_ERROR;
+    }
+    if (!data.WriteString16(Str8ToStr16(bundleName))) {
+        APP_LOGE("failed to UninstallCloneApp due to write bundleName fail");
+        return ERR_APPEXECFWK_CLONE_UNINSTALL_WRITE_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("failed to UninstallCloneApp due to write userId fail");
+        return ERR_APPEXECFWK_CLONE_UNINSTALL_WRITE_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(appIndex)) {
+        APP_LOGE("failed to UninstallCloneApp due to write appIndex fail");
+        return ERR_APPEXECFWK_CLONE_UNINSTALL_WRITE_PARCEL_ERROR;
+    }
+
+    auto ret =
+        SendInstallRequest(BundleInstallerInterfaceCode::UNINSTALL_CLONE_APP, data, reply, option);
+    if (!ret) {
+        APP_LOGE("uninstall clone app failed due to send request fail");
+        return ERR_APPEXECFWK_CLONE_UNINSTALL_SEND_REQUEST_ERROR;
+    }
+    return reply.ReadInt32();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

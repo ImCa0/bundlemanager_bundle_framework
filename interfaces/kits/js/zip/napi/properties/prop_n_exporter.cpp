@@ -23,6 +23,8 @@
 
 #include "common/common_func.h"
 #include "create_checksum.h"
+#include "create_gzip.h"
+#include "create_zip.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -34,6 +36,10 @@ bool PropNExporter::Export()
     return exports_.AddProp({
         NapiValue::DeclareNapiFunction("createChecksum", CreateChecksum::Async),
         NapiValue::DeclareNapiFunction("createChecksumSync", CreateChecksum::Sync),
+        NapiValue::DeclareNapiFunction("createZip", CreateZip::Async),
+        NapiValue::DeclareNapiFunction("createZipSync", CreateZip::Sync),
+        NapiValue::DeclareNapiFunction("createGZip", CreateGZip::Async),
+        NapiValue::DeclareNapiFunction("createGZipSync", CreateGZip::Sync),
     });
 }
 

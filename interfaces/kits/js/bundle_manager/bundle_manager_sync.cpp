@@ -66,6 +66,28 @@ const std::string PARAM_EXTENSION_ABILITY_TYPE_EMPTY_ERROR =
 
 bool ParseWantWithParameter(napi_env env, napi_value args, Want &want)
 {
+    napi_valuetype valueType;
+    NAPI_CALL_BASE(env, napi_typeof(env, args, &valueType), false);
+    if (valueType != napi_object) {
+        APP_LOGW("args not object type");
+        return false;
+    }
+    napi_value prop = nullptr;
+    napi_get_named_property(env, args, BUNDLE_NAME, &prop);
+    std::string bundleName = CommonFunc::GetStringFromNAPI(env, prop);
+
+    prop = nullptr;
+    napi_get_named_property(env, args, MODULE_NAME, &prop);
+    std::string moduleName = CommonFunc::GetStringFromNAPI(env, prop);
+
+    prop = nullptr;
+    napi_get_named_property(env, args, ABILITY_NAME, &prop);
+    std::string abilityName = CommonFunc::GetStringFromNAPI(env, prop);
+    if (!bundleName.empty() && !abilityName.empty()) {
+        ElementName elementName("", bundleName, abilityName, moduleName);
+        want.SetElement(elementName);
+        return true;
+    }
     if (!UnwrapWant(env, args, want)) {
         APP_LOGW("parse want failed");
         return false;
@@ -76,6 +98,46 @@ bool ParseWantWithParameter(napi_env env, napi_value args, Want &want)
         APP_LOGW("implicit params all empty");
         return false;
     }
+    return true;
+}
+
+bool IsArray(napi_env env, napi_value value)
+{
+    bool result = false;
+    NAPI_CALL_BASE(env, napi_is_array(env, value, &result), false);
+    return result;
+}
+
+bool ParseWantListWithParameter(napi_env env, napi_value args, std::vector<Want> &wants)
+{
+    if (!IsArray(env, args)) {
+        return false;
+    }
+
+    uint32_t length = 0;
+    napi_get_array_length(env, args, &length);
+
+    for (uint32_t i = 0; i < length; i++) {
+        napi_value array;
+        Want want;
+        napi_get_element(env, args, i, &array);
+        if (!UnwrapWant(env, array, want)) {
+            APP_LOGW("parse want failed");
+            return false;
+        }
+        bool isExplicit = !want.GetBundle().empty() && !want.GetElement().GetAbilityName().empty();
+        if (!isExplicit && want.GetAction().empty() && want.GetEntities().empty() &&
+            want.GetUriString().empty() && want.GetType().empty()) {
+            APP_LOGW("implicit params all empty of want %{public}d", i);
+            continue;
+        }
+        wants.push_back(want);
+    }
+
+    if (wants.empty()) {
+        return false;
+    }
+
     return true;
 }
 

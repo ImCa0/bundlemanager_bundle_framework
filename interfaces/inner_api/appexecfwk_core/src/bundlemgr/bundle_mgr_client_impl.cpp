@@ -19,6 +19,7 @@
 #include <unistd.h>
 
 #include "app_log_wrapper.h"
+#include "app_log_tag_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
@@ -37,6 +38,7 @@ namespace {
 const std::string BUNDLE_MAP_CODE_PATH = "/data/storage/el1/bundle";
 const std::string DATA_APP_PATH = "/data/app";
 constexpr const char* PROFILE_FILE_PREFIX = "$profile:";
+const std::string PATH_SEPARATOR = "/";
 } // namespace
 
 BundleMgrClientImpl::BundleMgrClientImpl()
@@ -64,11 +66,11 @@ ErrCode BundleMgrClientImpl::GetNameForUid(const int uid, std::string &name)
 bool BundleMgrClientImpl::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo,
     int32_t userId)
 {
-    APP_LOGD("GetBundleInfo begin");
+    LOG_D(BMS_TAG_QUERY_BUNDLE, "GetBundleInfo begin");
 
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        LOG_E(BMS_TAG_QUERY_BUNDLE, "failed to connect");
         return false;
     }
 
@@ -233,7 +235,7 @@ bool BundleMgrClientImpl::ConvertResourcePath(
         APP_LOGD("no need to convert to sandbox path");
         return true;
     }
-    std::string innerStr = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + bundleName;
+    std::string innerStr = Constants::BUNDLE_CODE_DIR + PATH_SEPARATOR + bundleName;
     if (resPath.find(innerStr) == std::string::npos) {
         APP_LOGE("res path is incorrect");
         return false;
@@ -435,7 +437,7 @@ ErrCode BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, in
 ErrCode BundleMgrClientImpl::UninstallSandboxApp(const std::string &bundleName, int32_t appIndex, int32_t userId)
 {
     APP_LOGD("UninstallSandboxApp begin");
-    if (bundleName.empty() || appIndex <= Constants::INITIAL_APP_INDEX) {
+    if (bundleName.empty() || appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
         APP_LOGE("UninstallSandboxApp params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
@@ -452,7 +454,7 @@ ErrCode BundleMgrClientImpl::GetSandboxBundleInfo(
     const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info)
 {
     APP_LOGD("GetSandboxBundleInfo begin");
-    if (bundleName.empty() || appIndex <= Constants::INITIAL_APP_INDEX) {
+    if (bundleName.empty() || appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
         APP_LOGE("UninstallSandboxApp params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
@@ -469,7 +471,7 @@ ErrCode BundleMgrClientImpl::GetSandboxAbilityInfo(const Want &want, int32_t app
     AbilityInfo &abilityInfo)
 {
     APP_LOGD("GetSandboxAbilityInfo begin");
-    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::MAX_APP_INDEX) {
+    if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
         APP_LOGE("GetSandboxAbilityInfo params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
@@ -486,7 +488,7 @@ ErrCode BundleMgrClientImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t
     int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     APP_LOGD("GetSandboxExtensionAbilityInfos begin");
-    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::MAX_APP_INDEX) {
+    if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
         APP_LOGE("GetSandboxExtensionAbilityInfos params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
@@ -503,7 +505,7 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
     HapModuleInfo &hapModuleInfo)
 {
     APP_LOGD("GetSandboxHapModuleInfo begin");
-    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::MAX_APP_INDEX) {
+    if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
         APP_LOGE("GetSandboxHapModuleInfo params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }

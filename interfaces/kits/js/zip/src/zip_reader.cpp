@@ -162,7 +162,6 @@ bool ZipReader::OpenCurrentEntryInZip()
 
     unz_file_info raw_file_info = {};
     char raw_file_name_in_zip[kZipMaxPath] = {};
-
     const int result = unzGetCurrentFileInfo(zipFile_,
         &raw_file_info,
         raw_file_name_in_zip,
@@ -171,14 +170,17 @@ bool ZipReader::OpenCurrentEntryInZip()
         0,     // extraFieldBufferSize.
         NULL,  // szComment.
         0);    // commentBufferSize.
-
     if (result != UNZ_OK) {
         return false;
     }
     if (raw_file_name_in_zip[0] == '\0') {
         return false;
     }
-    currentEntryInfo_.reset(new (std::nothrow) EntryInfo(std::string(raw_file_name_in_zip), raw_file_info));
+    EntryInfo *entryInfo = new (std::nothrow) EntryInfo(std::string(raw_file_name_in_zip), raw_file_info);
+    if (entryInfo == nullptr) {
+        return false;
+    }
+    currentEntryInfo_.reset(entryInfo);
     return true;
 }
 

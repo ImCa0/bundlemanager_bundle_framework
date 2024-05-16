@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,6 +16,7 @@
 #include "aot/aot_executor.h"
 
 #include <cerrno>
+#include <csignal>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -23,6 +24,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -30,7 +32,14 @@
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
-#include <nlohmann/json.hpp>
+#include "bundle_service_constants.h"
+#if defined(CODE_SIGNATURE_ENABLE)
+#include "aot_compiler_client.h"
+#include "code_sign_utils.h"
+#endif
+#include "installd/installd_operator.h"
+#include "installd/installd_host_impl.h"
+#include "system_ability_definition.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -47,6 +56,7 @@ constexpr const char* PROCESS_UID = "processUid";
 constexpr const char* BUNDLE_UID = "bundleUid";
 constexpr const char* APP_IDENTIFIER = "appIdentifier";
 constexpr const char* IS_ENCRYPTED_BUNDLE = "isEncryptedBundle";
+constexpr const char* IS_SCREEN_OFF = "isScreenOff";
 constexpr const char* PGO_DIR = "pgoDir";
 }
 
@@ -131,13 +141,14 @@ nlohmann::json AOTExecutor::GetSubjectInfo(const AOTArgs &aotArgs) const
     subject[BUNDLE_UID] = DecToHex(aotArgs.bundleUid);
     subject[APP_IDENTIFIER] = aotArgs.appIdentifier;
     subject[IS_ENCRYPTED_BUNDLE] = DecToHex(aotArgs.isEncryptedBundle);
+    subject[IS_SCREEN_OFF] = DecToHex(aotArgs.isScreenOff);
     subject[PGO_DIR] = filePath.parent_path().string();
     return subject;
 }
 
-void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
+void AOTExecutor::MapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
 {
-    APP_LOGD("ExecuteInChildProcess, args : %{public}s", aotArgs.ToString().c_str());
+    APP_LOGI("ExecuteInCompilerServiceProcess, args : %{public}s", aotArgs.ToString().c_str());
     nlohmann::json subject = GetSubjectInfo(aotArgs);
 
     nlohmann::json objectArray = nlohmann::json::array();
@@ -151,66 +162,151 @@ void AOTExecutor::ExecuteInChildProcess(const AOTArgs &aotArgs) const
         object[ABC_SIZE] = DecToHex(hspInfo.length);
         objectArray.push_back(object);
     }
+    argsMap.emplace("target-compiler-mode", aotArgs.compileMode);
+    argsMap.emplace("aot-file", aotArgs.outputPath + ServiceConstants::PATH_SEPARATOR + aotArgs.moduleName);
+    argsMap.emplace("compiler-pkg-info", subject.dump());
+    argsMap.emplace("compiler-external-pkg-info", objectArray.dump());
+    argsMap.emplace("compiler-opt-bc-range", aotArgs.optBCRangeList);
+    argsMap.emplace("compiler-device-state", std::to_string(aotArgs.isScreenOff));
+    argsMap.emplace("ABC-Path", aotArgs.hapPath + ServiceConstants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
+    argsMap.emplace("BundleUid", std::to_string(aotArgs.bundleUid));
+    argsMap.emplace("BundleGid", std::to_string(aotArgs.bundleGid));
+    argsMap.emplace("anFileName", aotArgs.anFileName);
+    argsMap.emplace("appIdentifier", aotArgs.appIdentifier);
 
-    std::vector<std::string> tmpVector = {
-        "/system/bin/ark_aot_compiler",
-        "--target-compiler-mode=" + aotArgs.compileMode,
-        "--aot-file=" + aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName,
-        "--compiler-pkg-info=" + subject.dump(),
-        "--compiler-external-pkg-info=" + objectArray.dump(),
-        "--compiler-opt-bc-range=" + aotArgs.optBCRangeList
-    };
-    tmpVector.emplace_back(aotArgs.hapPath + Constants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
-
-    std::vector<const char*> argv;
-    argv.reserve(tmpVector.size() + 1);
-    for (const auto &arg : tmpVector) {
-        argv.emplace_back(arg.c_str());
-    }
-    argv.emplace_back(nullptr);
-    APP_LOGD("argv size : %{public}zu", argv.size());
-    for (const auto &arg : argv) {
-        APP_LOGD("%{public}s", arg);
-    }
-    execv(argv[0], const_cast<char* const*>(argv.data()));
-    APP_LOGE("execv failed : %{public}s", strerror(errno));
-    exit(-1);
-}
-
-void AOTExecutor::ExecuteInParentProcess(pid_t childPid, ErrCode &ret) const
-{
-    int status;
-    waitpid(childPid, &status, 0);
-    if (WIFEXITED(status)) {
-        int exit_status = WEXITSTATUS(status);
-        APP_LOGI("child process exited with status: %{public}d", exit_status);
-        ret = exit_status == 0 ? ERR_OK : ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
-    } else if (WIFSIGNALED(status)) {
-        int signal_number = WTERMSIG(status);
-        APP_LOGW("child process terminated by signal: %{public}d", signal_number);
-        ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    for (const auto &arg : argsMap) {
+        APP_LOGI("%{public}s: %{public}s", arg.first.c_str(), arg.second.c_str());
     }
 }
 
-void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret) const
+ErrCode AOTExecutor::EnforceCodeSign(const AOTArgs &aotArgs, const std::vector<int16_t> &sigData) const
 {
+#if defined(CODE_SIGNATURE_ENABLE)
+    if (sigData.empty()) {
+        APP_LOGI("not enforce code sign if no aot file save");
+        return ERR_OK;
+    }
+    uint32_t byteSize = static_cast<uint32_t>(sigData.size());
+    std::vector<uint8_t> byteData;
+    for (uint32_t i = 0; i < byteSize; ++i) {
+        byteData.emplace_back(static_cast<uint8_t>(sigData[i]));
+    }
+    Security::CodeSign::ByteBuffer sigBuffer;
+    if (!sigBuffer.CopyFrom(byteData.data(), byteSize)) {
+        APP_LOGE("fail to receive code signature ByteBuffer");
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+    if (Security::CodeSign::CodeSignUtils::EnforceCodeSignForFile(aotArgs.anFileName, sigBuffer)
+        != CommonErrCode::CS_SUCCESS) {
+        APP_LOGE("fail to enable code signature for the aot file");
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+    APP_LOGI("sign aot file success");
+    return ERR_OK;
+#else
+    APP_LOGI("code signature disable, ignore");
+    return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+#endif
+}
+
+ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<int16_t> &sigData)
+{
+#if defined(CODE_SIGNATURE_ENABLE)
+    std::unordered_map<std::string, std::string> argsMap;
+    MapArgs(aotArgs, argsMap);
+    std::string aotFilePath = Constants::ARK_CACHE_PATH + aotArgs.bundleName;
+    int32_t ret = InstalldHostImpl().Mkdir(aotFilePath, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH,
+        aotArgs.bundleUid, aotArgs.bundleGid);
+    if (ret != ERR_OK) {
+        APP_LOGE("make aot file output directory fail");
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+    APP_LOGI("start to aot compiler");
+    ret = ArkCompiler::AotCompilerClient::GetInstance().AotCompiler(argsMap, sigData);
+    if (ret != ERR_OK) {
+        APP_LOGE("aot compiler fail");
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+    APP_LOGI("aot compiler success");
+    return ERR_OK;
+#else
+    APP_LOGI("code signature disable, ignore");
+    return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+#endif
+}
+
+void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret)
+{
+#if defined(CODE_SIGNATURE_ENABLE)
+    APP_LOGI("begin to execute AOT");
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        if (state_.running) {
+            APP_LOGI("AOT is running, ignore");
+            ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+            return;
+        }
+    }
     AOTArgs completeArgs;
     ret = PrepareArgs(aotArgs, completeArgs);
     if (ret != ERR_OK) {
-        APP_LOGE("PrepareArgs failed");
+        APP_LOGE("prepareArgs fail");
         return;
     }
-    std::lock_guard<std::mutex> lock(mutex_);
-    APP_LOGD("begin to fork");
-    pid_t pid = fork();
-    if (pid == -1) {
-        APP_LOGE("fork process failed : %{public}s", strerror(errno));
-        ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
-    } else if (pid == 0) {
-        ExecuteInChildProcess(completeArgs);
-    } else {
-        ExecuteInParentProcess(pid, ret);
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        InitState(aotArgs);
     }
+    APP_LOGI("begin to call aot compiler");
+    std::vector<int16_t> fileData;
+    ret = StartAOTCompiler(completeArgs, fileData);
+    if (ret == ERR_OK) {
+        ret = EnforceCodeSign(completeArgs, fileData);
+    }
+    APP_LOGI("aot compiler finish");
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        ResetState();
+    }
+#else
+    APP_LOGI("code signature disable, ignore");
+    ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+#endif
+}
+
+ErrCode AOTExecutor::StopAOT()
+{
+#if defined(CODE_SIGNATURE_ENABLE)
+    APP_LOGI("begin to stop AOT");
+    std::lock_guard<std::mutex> lock(stateMutex_);
+    if (!state_.running) {
+        APP_LOGI("AOT not running, return directly");
+        return ERR_OK;
+    }
+    int32_t ret = ArkCompiler::AotCompilerClient::GetInstance().StopAotCompiler();
+    if (ret != ERR_OK) {
+        APP_LOGE("stop aot compiler fail");
+        return ERR_APPEXECFWK_INSTALLD_STOP_AOT_FAILED;
+    }
+    (void)InstalldOperator::DeleteDir(state_.outputPath);
+    ResetState();
+    return ERR_OK;
+#else
+    APP_LOGI("code signature disable, ignore");
+    return ERR_APPEXECFWK_INSTALLD_STOP_AOT_FAILED;
+#endif
+}
+
+void AOTExecutor::InitState(const AOTArgs &aotArgs)
+{
+    state_.running = true;
+    state_.outputPath = aotArgs.outputPath;
+}
+
+void AOTExecutor::ResetState()
+{
+    state_.running = false;
+    state_.outputPath.clear();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -25,7 +25,11 @@
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
-#include "bundle_resource_helper.h"
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+#include "bundle_resource/bundle_resource_manager.h"
+#include "bundle_resource/bundle_resource_parser.h"
+#include "bundle_resource/resource_info.h"
+#endif
 #include "bundle_util.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
@@ -34,6 +38,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string SEPARATOR = "/";
+constexpr const char* EXT_RESOURCE_FILE_SUFFIX = ".hsp";
 
 bool IsFileNameValid(const std::string &fileName)
 {
@@ -67,9 +72,9 @@ std::string GetFileName(const std::string &sourcePath)
 std::string BuildResourcePath(const std::string &bundleName)
 {
     std::string filePath;
-    filePath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-        .append(bundleName).append(Constants::PATH_SEPARATOR)
-        .append(Constants::EXT_RESOURCE_FILE_PATH).append(Constants::PATH_SEPARATOR);
+    filePath.append(Constants::BUNDLE_CODE_DIR).append(ServiceConstants::PATH_SEPARATOR)
+        .append(bundleName).append(ServiceConstants::PATH_SEPARATOR)
+        .append(Constants::EXT_RESOURCE_FILE_PATH).append(ServiceConstants::PATH_SEPARATOR);
     return filePath;
 }
 
@@ -81,7 +86,7 @@ void ConvertToExtendResourceInfo(
     extendResourceInfo.moduleName = innerBundleInfo.GetCurModuleName();
     extendResourceInfo.iconId = innerBundleInfo.GetIconId();
     std::string path = BuildResourcePath(bundleName);
-    path.append(extendResourceInfo.moduleName).append(Constants::EXT_RESOURCE_FILE_SUFFIX);
+    path.append(extendResourceInfo.moduleName).append(EXT_RESOURCE_FILE_SUFFIX);
     extendResourceInfo.filePath = path;
 }
 }
@@ -145,7 +150,7 @@ bool ExtendResourceManagerHostImpl::CheckFileParam(const std::string &filePath)
         APP_LOGE("CheckFile filePath(%{public}s) failed due to invalid path", filePath.c_str());
         return false;
     }
-    if (!BundleUtil::CheckFileType(filePath, Constants::EXT_RESOURCE_FILE_SUFFIX)) {
+    if (!BundleUtil::CheckFileType(filePath, EXT_RESOURCE_FILE_SUFFIX)) {
         APP_LOGE("CheckFile filePath(%{public}s) failed due to suffix error.", filePath.c_str());
         return false;
     }
@@ -323,7 +328,7 @@ ErrCode ExtendResourceManagerHostImpl::RemoveExtResource(
 
     if (moduleNames.empty()) {
         APP_LOGE("fail to RemoveExtResource due to moduleName is empty.");
-        return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
+        return ERR_EXT_RESOURCE_MANAGER_REMOVE_EXT_RESOURCE_FAILED;
     }
 
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -480,24 +485,34 @@ bool ExtendResourceManagerHostImpl::ParseBundleResource(
     const std::string &bundleName, const ExtendResourceInfo &extendResourceInfo)
 {
     APP_LOGI("ParseBundleResource %{public}s", bundleName.c_str());
-    std::string icon;
-    if (!BundleResourceHelper::ParseIconResourceByPath(
-        extendResourceInfo.filePath, extendResourceInfo.iconId, icon)) {
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    BundleResourceParser bundleResourceParser;
+    ResourceInfo info;
+    info.bundleName_ = bundleName;
+    info.iconId_ = extendResourceInfo.iconId;
+    if (!bundleResourceParser.ParseIconResourceByPath(extendResourceInfo.filePath,
+        extendResourceInfo.iconId, info)) {
         APP_LOGW("ParseIconResourceByPath failed, bundleName:%{public}s", bundleName.c_str());
         return false;
     }
-
-    if (icon.empty()) {
+    if (info.icon_.empty()) {
         APP_LOGE("icon is empty, bundleName:%{public}s", bundleName.c_str());
         return false;
     }
-
-    if (!BundleResourceHelper::UpdateBundleIcon(bundleName, icon)) {
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    if (manager == nullptr) {
+        APP_LOGE("failed, manager is nullptr");
+        return false;
+    }
+    if (!manager->UpdateBundleIcon(bundleName, info)) {
         APP_LOGE("UpdateBundleIcon failed, bundleName:%{public}s", bundleName.c_str());
         return false;
     }
-
     return true;
+#else
+    APP_LOGI("bundle resource not support");
+    return false;
+#endif
 }
 
 ErrCode ExtendResourceManagerHostImpl::GetExtendResourceInfo(const std::string &bundleName,
@@ -554,14 +569,38 @@ ErrCode ExtendResourceManagerHostImpl::DisableDynamicIcon(const std::string &bun
     }
 
     SaveCurDynamicIcon(bundleName, "");
-    ResetBunldleResourceIcon(bundleName);
+    ResetBundleResourceIcon(bundleName);
     SendBroadcast(bundleName, false);
     return ERR_OK;
 }
 
-bool ExtendResourceManagerHostImpl::ResetBunldleResourceIcon(const std::string &bundleName)
+bool ExtendResourceManagerHostImpl::ResetBundleResourceIcon(const std::string &bundleName)
 {
-    return BundleResourceHelper::ResetBunldleResourceIcon(bundleName);
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    APP_LOGI("ResetBundleResourceIcon %{public}s", bundleName.c_str());
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    if (manager == nullptr) {
+        APP_LOGE("failed, manager is nullptr");
+        return false;
+    }
+
+    // Delete dynamic icon resource
+    if (!manager->DeleteResourceInfo(bundleName)) {
+        APP_LOGE("DeleteResourceInfo failed, bundleName:%{public}s", bundleName.c_str());
+        return false;
+    }
+
+    // Reset default icon
+    std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos;
+    if (!manager->GetLauncherAbilityResourceInfo(bundleName,
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), launcherAbilityResourceInfos)) {
+        APP_LOGD("No default icon, bundleName:%{public}s", bundleName.c_str());
+    }
+
+    return true;
+#else
+    return false;
+#endif
 }
 
 ErrCode ExtendResourceManagerHostImpl::GetDynamicIcon(
@@ -615,7 +654,7 @@ ErrCode ExtendResourceManagerHostImpl::CreateFd(
         APP_LOGE("verify permission failed");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
-    if (!BundleUtil::CheckFileType(fileName, Constants::EXT_RESOURCE_FILE_SUFFIX)) {
+    if (!BundleUtil::CheckFileType(fileName, EXT_RESOURCE_FILE_SUFFIX)) {
         APP_LOGE("not hsp file.");
         return ERR_EXT_RESOURCE_MANAGER_CREATE_FD_FAILED;
     }
