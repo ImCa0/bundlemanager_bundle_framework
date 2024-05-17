@@ -46,7 +46,7 @@ public:
     ErrCode GetBundleInfo(const std::string &bundleName, int32_t flags,
         BundleInfo &bundleInfo, int32_t userId, bool isNewVersion = false) const;
 
-    ErrCode BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
+    ErrCode BatchGetBundleInfo(const std::set<std::string> &bundleNames, int32_t flags,
         std::vector<BundleInfo> &bundleInfo, int32_t userId, bool isNewVersion = false) const;
 
     ErrCode ImplicitQueryAbilityInfos(

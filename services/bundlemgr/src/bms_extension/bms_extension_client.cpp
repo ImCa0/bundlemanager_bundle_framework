@@ -122,7 +122,7 @@ ErrCode BmsExtensionClient::BatchQueryAbilityInfos(const std::vector<Want> &want
         }
     }
 
-    for (int i = 0; i < wants.size(); i++) {
+    for (size_t i = 0; i < wants.size(); i++) {
         std::vector<AbilityInfo> tmpAbilityInfos;
         std::string bundleName = wants[i].GetElement().GetBundleName();
         InnerBundleInfo info;
@@ -234,7 +234,7 @@ ErrCode BmsExtensionClient::GetBundleInfo(const std::string &bundleName, int32_t
     return ERR_OK;
 }
 
-ErrCode BmsExtensionClient::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
+ErrCode BmsExtensionClient::BatchGetBundleInfo(const std::set<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId, bool isNewVersion) const
 {
     APP_LOGD("start to batch query bundle info from bms extension");
@@ -249,22 +249,25 @@ ErrCode BmsExtensionClient::BatchGetBundleInfo(const std::vector<std::string> &b
             return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
         }
     }
-    for (size_t i = 0; i < bundleNames.size(); i++) {
+    for (const auto &bundleName : bundleNames) {
+        if (dataMgr->IsBundleExist(bundleName)) {
+            continue;
+        }
+
         InnerBundleInfo innerBundleInfo;
         BundleInfo bundleInfo;
-        if (dataMgr->QueryInnerBundleInfo(bundleNames[i], innerBundleInfo)) {
+        if (dataMgr->QueryInnerBundleInfo(bundleName, innerBundleInfo)) {
             APP_LOGD("bundle %{public}s has been existed and does not need to find in bms extension",
-                bundleNames[i].c_str());
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+                bundleName.c_str());
+            continue;
         }
         if (bmsExtensionImpl_ == nullptr) {
             APP_LOGW("bmsExtensionImpl_ is nullptr");
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
-        ErrCode res = bmsExtensionImpl_->GetBundleInfo(bundleNames[i], flags, userId, bundleInfo, isNewVersion);
-        if (res != ERR_OK) {
-            APP_LOGD("query bundle info failed due to error code %{public}d", res);
-            return res;
+        if (ERR_OK != bmsExtensionImpl_->GetBundleInfo(bundleName, flags, userId, bundleInfo, isNewVersion)) {
+            APP_LOGD("get bundle info failed");
+            continue;
         }
         bundleInfos.push_back(bundleInfo);
     }

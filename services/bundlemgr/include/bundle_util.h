@@ -19,6 +19,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <set>
 
 #include "appexecfwk_errors.h"
 #include "application_info.h"
@@ -184,6 +185,7 @@ public:
     static std::string GetHexHash(const std::string &s);
     static void RecursiveHash(std::string& s);
     static std::string ExtractGroupIdByDevelopId(const std::string &developerId);
+    static std::string BundleNamesToStr(const std::set<std::string> &bundleNames);
 private:
     static std::mutex g_mutex;
 };

@@ -7145,7 +7145,7 @@ HWTEST_F(BmsBundleKitServiceTest, BatchGetBundleInfo_0100, Function | SmallTest 
 {
     MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<std::string> bundleNames = { BUNDLE_NAME_DEMO };
+    std::set<std::string> bundleNames = { BUNDLE_NAME_DEMO };
     std::vector<BundleInfo> bundleInfos;
     auto flags = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION);
@@ -7165,7 +7165,7 @@ HWTEST_F(BmsBundleKitServiceTest, BatchGetBundleInfo_0200, Function | SmallTest 
     MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<std::string> bundleNames = { BUNDLE_NAME_DEMO, BUNDLE_NAME_TEST };
+    std::set<std::string> bundleNames = { BUNDLE_NAME_DEMO, BUNDLE_NAME_TEST };
     std::vector<BundleInfo> result;
     auto flags = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION) |
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION);

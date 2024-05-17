@@ -136,7 +136,7 @@ public:
      * @param userId Indicates the user ID.
      * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
      */
-    virtual ErrCode BatchGetBundleInfo(const std::vector<std::string> &bundleNames,
+    virtual ErrCode BatchGetBundleInfo(const std::set<std::string> &bundleNames,
         int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) override;
     /**
      * @brief Obtains the BundleInfo based on a given bundle name.
