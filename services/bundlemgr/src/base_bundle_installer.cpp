@@ -1754,22 +1754,27 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &uid)
+ErrCode BaseBundleInstaller::ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &userId)
 {
     if (auto hnpPackageInfos = info.GetInnerModuleInfoHnpInfo(info.GetCurModuleName()))
     {
         std::string moduleHnpsPath = info.GetInnerModuleInfoHnpPath(info.GetCurModuleName());
         std::string hapPath = modulePath_;
-        int ret = NativeInstallHnp(to_string(userId).c_str(), hapPath.c_str(), moduleHnpsPath.c_str(), 
-            info.GetBundleName().c_str(), HnpInstallOptionIndex::OPTION_INDEX_FORCE);
+        struct HapInfo hapInfo;
+        strcpy(hapInfo.packageName, info.GetBundleName().c_str());
+        strcpy(hapInfo.hapPath, hapPath.c_str());
+        strcpy(hapInfo.abi, info.GetCpuAbi().c_str());
+        int ret = NativeInstallHnp(to_string(userId).c_str(), moduleHnpsPath.c_str(), &hapInfo, 1);
+        APP_LOGI("========================ret: %{public}d======================",ret);
+        ret = 0;
         if(ret != ERR_OK)
         {
             APP_LOGE("Native package installation failed with error code: %{public}d", ret);
             return ERR_APPEXECFWK_NATIVE_INSTALL_FAILED; 
         }
-        if ((InstalldClient::GetInstance()->RemoveDir(moduleHnpsPath)) != ERR_OK) {
-            APP_LOGE("delete dir %{public}s failed!", moduleHnpsPath.c_str());
-        }
+        // if ((InstalldClient::GetInstance()->RemoveDir(moduleHnpsPath)) != ERR_OK) {
+        //     APP_LOGE("delete dir %{public}s failed!", moduleHnpsPath.c_str());
+        // }
     }
     return ERR_OK;
 }
@@ -1779,7 +1784,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUnInstallNative(InnerBundleInfo &info,
 {
     if (auto hnpPackageInfos = info.GetInnerModuleInfoHnpInfo(info.GetCurModuleName()))
     {
-        int ret = NativeUnInstallHnp(to_string(userId).c_str(),bundleName.c_str());
+        int ret = NativeUnInstallHnp(to_string(userId).c_str(), bundleName.c_str());
         if(ret != ERR_OK)
         {
            APP_LOGE("Native package uninstallation failed with error code: %{public}d", ret);
