@@ -1307,6 +1307,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         return;
     }
     appInfo = *baseApplicationInfo_;
+    LOG_E(BMS_TAG_QUERY_APPLICATION, "print applicationInfo %{public}d", appInfo.formVisibleNotify);
     if (!GetApplicationInfoAdaptBundleClone(innerBundleUserInfo, appIndex, appInfo)) {
         return;
     }
