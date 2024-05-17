@@ -209,14 +209,8 @@ bool ZipNExporter::Export()
         NapiValue::DeclareNapiFunction("uncompress", UnCompress),
         NapiValue::DeclareNapiFunction("uncompress2", UnCompress2),
     };
-    for (const auto &prop : DeflateExport()) {
-        props.push_back(prop);
-    }
-
-    for (const auto &prop : InflateExport()) {
-        props.push_back(prop);
-    }
-
+    std::copy(DeflateExport().begin(), DeflateExport().end(), std::back_inserter(props));
+    std::copy(InflateExport().begin(), InflateExport().end(), std::back_inserter(props));
     string className = GetClassName();
     bool succ = false;
     napi_value cls = nullptr;
