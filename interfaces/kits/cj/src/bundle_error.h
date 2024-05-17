@@ -16,7 +16,7 @@
 #ifndef OHOS_BUNDLE_ERROR_H
 #define OHOS_BUNDLE_ERROR_H
 
-using ErrCode = int;
+using ErrCode = int32_t;
 
 namespace OHOS {
 namespace CJSystemapi {
