@@ -47,6 +47,7 @@ public:
     static int32_t InitHapToken(const HapInfoParams& info, HapPolicyParams& policy, AccessTokenIDEx& fullTokenId);
     static int32_t UpdateHapToken(
         AccessTokenIDEx& tokenIdEx, const UpdateHapInfoParams& info, const HapPolicyParams& policy);
+    static int32_t ReloadNativeTokenInfo();
 };
 } // namespace AccessToken
 } // namespace Security

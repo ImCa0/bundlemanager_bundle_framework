@@ -176,6 +176,11 @@ int32_t AccessTokenKit::UpdateHapToken(
     }
     return 0;
 }
+
+int32_t AccessTokenKit::ReloadNativeTokenInfo()
+{
+    return 0;
+}
 }
 }
 }
