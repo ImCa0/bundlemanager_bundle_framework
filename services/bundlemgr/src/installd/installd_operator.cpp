@@ -41,6 +41,7 @@
 #include <unistd.h>
 
 #include "app_log_tag_wrapper.h"
+#include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_service_constants.h"
 #include "bundle_util.h"
