@@ -2560,6 +2560,7 @@ bool ToInnerBundleInfo(
             formInfo.moduleName = configJson.module.distro.moduleName;
             formInfo.package = configJson.module.package;
             formInfo.originalBundleName = configJson.app.originalName;
+            APP_LOGE("judgeKey %{public}s formVisibleNotify is %{public}d", keyName.c_str(), formInfo.formVisibleNotify);
             formInfos.emplace_back(formInfo);
         }
         innerBundleInfo.InsertFormInfos(keyName, formInfos);
