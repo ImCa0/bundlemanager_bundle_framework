@@ -176,7 +176,7 @@ public:
     static bool EndWith(const std::string &source, const std::string &suffix);
     static int64_t GetFileSize(const std::string &filePath);
     static int64_t CalculateFileSize(const std::string &bundlePath);
-    static uint64_t GetTotalSizeOfFiles(const std::string& path, off_t &totalSize);
+    static void GetTotalSizeOfFiles(const std::string& path, off_t &totalSize);
     static uint64_t GetTotalSizeOfFilesInDirectory(const std::string& directoryPath);
     static std::string CreateTempDir(const std::string &tempDir);
     static std::string CopyFileToSecurityDir(const std::string &filePath, const DirType &dirType,

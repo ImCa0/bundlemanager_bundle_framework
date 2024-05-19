@@ -703,7 +703,7 @@ int64_t BundleUtil::GetFileSize(const std::string &filePath)
     return fileInfo.st_size;
 }
 
-uint64_t BundleUtil::GetTotalSizeOfFiles(const std::string& path, off_t &totalSize)
+void BundleUtil::GetTotalSizeOfFiles(const std::string& path, off_t &totalSize)
 {
     struct stat fileStat;
     if (stat(path.c_str(), &fileStat) == 0) {
