@@ -52,6 +52,8 @@
 #include "app_mgr_interface.h"
 #include "system_ability_helper.h"
 #include "running_process_info.h"
+#include "aging/aging_util.h"
+#include "bundle_active_period_stats.h"
 
 namespace OHOS {
 namespace AppExecFwk {
