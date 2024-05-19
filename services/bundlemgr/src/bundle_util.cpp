@@ -703,6 +703,20 @@ int64_t BundleUtil::GetFileSize(const std::string &filePath)
     return fileInfo.st_size;
 }
 
+uint64_t BundleUtil::GetTotalSizeOfFiles(const std::string& path, off_t &totalSize)
+{
+    struct stat fileStat;
+    if (stat(path.c_str(), &fileStat) == 0) {
+        if (S_ISREG(fileStat.st_mode)) {
+            totalSize += fileStat.st_size;
+        } else if (S_ISDIR(fileStat.st_mode)) {
+            totalSize += GetTotalSizeOfFilesInDirectory(path);
+        }
+    } else {
+        APP_LOGE("Error getting information for file/directory: %{public}s", path.c_str());
+    }
+}
+
 uint64_t BundleUtil::GetTotalSizeOfFilesInDirectory(const std::string& directoryPath)
 {
     DIR* dir;
@@ -717,16 +731,7 @@ uint64_t BundleUtil::GetTotalSizeOfFilesInDirectory(const std::string& directory
                 continue;
             }
 
-            struct stat fileStat;
-            if (stat(path.c_str(), &fileStat) == 0) {
-                if (S_ISREG(fileStat.st_mode)) {
-                    totalSize += fileStat.st_size;
-                } else if (S_ISDIR(fileStat.st_mode)) {
-                    totalSize += GetTotalSizeOfFilesInDirectory(path);
-                }
-            } else {
-                APP_LOGE("Error getting information for file/directory: %{public}s", path.c_str());
-            }
+            GetTotalSizeOfFiles(path, totalSize);
         }
         closedir(dir);
     } else {

@@ -1338,7 +1338,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 
     std::map<int64_t, std::string> bundleUseTimeMap;
     for (auto bundleName : currentUserNotRunningBundleNames) {
-        for (auto useStat : useStats) { 
+        for (auto useStat : useStats) {
             if (bundleName == useStat.bundleName_) {
                 bundleUseTimeMap.insert(make_pair(useStat.totalInFrontTime_, bundleName));
             }
@@ -1444,7 +1444,6 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
         }
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, !succeed);
         APP_LOGD("CleanBundleCacheFiles with succeed %{public}d", succeed);
-        // cleanCacheCallback->OnCleanCacheFinished(succeed);
         InnerBundleUserInfo innerBundleUserInfo;
         if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
             APP_LOGW("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
