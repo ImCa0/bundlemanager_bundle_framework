@@ -50,6 +50,7 @@ constexpr const char* GET_RESOURCE_INFO_WITH_LABEL = "GET_RESOURCE_INFO_WITH_LAB
 constexpr const char* GET_RESOURCE_INFO_WITH_ICON = "GET_RESOURCE_INFO_WITH_ICON";
 constexpr const char* GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL = "GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL";
 constexpr const char* GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR = "GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR";
+const std::string PARAM_TYPE_CHECK_ERROR = "param type check error";
 
 static void ConvertBundleResourceInfo(
     napi_env env,
@@ -185,30 +186,55 @@ static ErrCode InnerGetBundleResourceInfo(
     return CommonFunc::ConvertErrCode(ret);
 }
 
-napi_value GetBundleResourceInfo(napi_env env, napi_callback_info info)
+bool ParamsProcessGetBundleResourceInfo(napi_env env, napi_callback_info info,
+    std::string& bundleName, int32_t &flags, int32_t &appIndex)
 {
-    APP_LOGD("NAPI start");
     NapiArg args(env, info);
-    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_THREE)) {
         APP_LOGE("param count invalid");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
-        return nullptr;
+        return false;
     }
-    std::string bundleName;
-    if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], bundleName) || bundleName.empty()) {
-        APP_LOGE("parse bundleName failed, bundleName is %{public}s", bundleName.c_str());
-        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
-        return nullptr;
-    }
-    int32_t flags = 0;
-    if (args.GetMaxArgc() >= ARGS_SIZE_TWO) {
-        if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], flags)) {
-            APP_LOGW("parse flags failed");
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseString(env, args[i], bundleName)) {
+                APP_LOGE("parse bundleName failed");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+                return false;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType == napi_number && !CommonFunc::ParseInt(env, args[ARGS_POS_ONE], flags)) {
+                APP_LOGW("parse flags failed");
+            }
+        } else if (i == ARGS_POS_TWO) {
+            if (valueType == napi_number && !CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
+                APP_LOGW("parse appIndex failed");
+            }
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return false;
         }
     }
     if (flags <= 0) {
         flags = static_cast<int32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL);
     }
+    return true;
+}
+
+napi_value GetBundleResourceInfo(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("NAPI start");
+    std::string bundleName;
+    int32_t flags = 0;
+    int32_t appIndex = 0;
+    if (!ParamsProcessGetBundleResourceInfo(env, info, bundleName, flags, appIndex)) {
+        APP_LOGE("paramsProcess failed");
+        return nullptr;
+    }
+
     BundleResourceInfo resourceInfo;
     auto ret = InnerGetBundleResourceInfo(bundleName, flags, resourceInfo);
     if (ret != ERR_OK) {
@@ -216,6 +242,9 @@ napi_value GetBundleResourceInfo(napi_env env, napi_callback_info info)
             env, ret, GET_BUNDLE_RESOURCE_INFO, PERMISSION_GET_BUNDLE_RESOURCES);
         napi_throw(env, businessError);
         return nullptr;
+    }
+    if (appIndex > 0) {
+        resourceInfo.label += std::to_string(appIndex);
     }
     napi_value nBundleResourceInfo = nullptr;
     NAPI_CALL(env, napi_create_object(env, &nBundleResourceInfo));
