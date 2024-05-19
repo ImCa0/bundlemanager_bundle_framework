@@ -398,14 +398,14 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
 ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<Want> &wants, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    std::vector<std::string> bundleNames;
+    std::set<std::string> bundleNames;
     for (size_t i = 0; i < wants.size(); i++) {
-        bundleNames.push_back(wants[i].GetElement().GetBundleName());
+        bundleNames.emplace(wants[i].GetElement().GetBundleName());
     }
     return BatchGetBundleInfo(bundleNames, flags, bundleInfos, userId);
 }
 
-ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
+ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::set<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -415,10 +415,10 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
         APP_LOGE("fail to BatchGetBundleInfo due to params empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-    for (size_t i = 0; i < bundleNames.size(); i++) {
-        APP_LOGD("begin to get bundle info of %{public}s", bundleNames[i].c_str());
-        if (bundleNames[i].empty()) {
-            APP_LOGE("fail to BatchGetBundleInfo due to bundleName %{public}u empty", i);
+    for (const auto &bundleName : bundleNames) {
+        APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
+        if (bundleName.empty()) {
+            APP_LOGE("fail to BatchGetBundleInfo due to has empty bundleName");
             return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
         }
     }
@@ -432,9 +432,9 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
         APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    for (size_t i = 0; i < bundleNames.size(); i++) {
-        if (!data.WriteString(bundleNames[i])) {
-            APP_LOGE("fail to BatchGetBundleInfo due to write bundle name %{public}u fail", i);
+    for (const auto &bundleName : bundleNames) {
+        if (!data.WriteString(bundleName)) {
+            APP_LOGE("fail to BatchGetBundleInfo due to write bundle name %{public}s fail", bundleName.c_str());
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }

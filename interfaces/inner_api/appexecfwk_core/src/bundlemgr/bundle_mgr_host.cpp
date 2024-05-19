@@ -632,14 +632,14 @@ ErrCode BundleMgrHost::HandleBatchGetBundleInfo(MessageParcel &data, MessageParc
         APP_LOGE("bundleName count is error");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    std::vector<std::string> bundleNames;
+    std::set<std::string> bundleNames;
     for (int i = 0; i < bundleNameCount; i++) {
         std::string bundleName = data.ReadString();
         if (bundleName.empty()) {
             APP_LOGE("bundleName %{public}d is empty", i);
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
-        bundleNames.push_back(bundleName);
+        bundleNames.emplace(bundleName);
     }
 
     int32_t flags = data.ReadInt32();

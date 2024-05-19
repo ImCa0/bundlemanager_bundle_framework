@@ -835,5 +835,20 @@ std::string BundleUtil::ExtractGroupIdByDevelopId(const std::string &developerId
     // If '.' If it is not the first place, there is a groupId, and the groupId is returned
     return developerId.substr(0, dot_position);
 }
+
+std::string BundleUtil::BundleNamesToStr(const std::set<std::string> &bundleNames)
+{
+    std::string bundleNameStr = "[";
+    int i = 0;
+    for (const auto &bundleName : bundleNames) {
+        if (i > 0) {
+            bundleNameStr += ",";
+        }
+        bundleNameStr += "{" + bundleName + "}";
+        i++;
+    }
+    bundleNameStr += "]";
+    return bundleNameStr;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

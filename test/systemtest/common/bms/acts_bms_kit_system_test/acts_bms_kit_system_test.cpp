@@ -6412,8 +6412,8 @@ HWTEST_F(ActsBmsKitSystemTest, BatchGetBundleInfo_0100, Function | MediumTest | 
     std::string installResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(installResult, "Success") << "install fail!";
 
-    std::vector<std::string> bundleNames;
-    bundleNames.push_back(appName);
+    std::set<std::string> bundleNames;
+    bundleNames.emplace(appName);
     std::vector<BundleInfo> bundleInfos;
     int32_t flag = static_cast<int32_t>(BundleFlag::GET_BUNDLE_DEFAULT);
     auto bundleMgrProxy = GetBundleMgrProxy();

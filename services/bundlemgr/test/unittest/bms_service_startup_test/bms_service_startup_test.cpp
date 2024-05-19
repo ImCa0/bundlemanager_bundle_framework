@@ -1030,7 +1030,7 @@ HWTEST_F(BmsServiceStartupTest, BatchGetBundleInfoTest, Function | MediumTest | 
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ASSERT_NE(bmsExtensionClient, nullptr);
 
-    std::vector<std::string> bundleNames;
+    std::set<std::string> bundleNames;
     std::vector<BundleInfo> bundleInfos;
     auto ret = bmsExtensionClient->BatchGetBundleInfo(bundleNames, FLAG, bundleInfos, false);
     EXPECT_NE(ret, ERR_OK);
