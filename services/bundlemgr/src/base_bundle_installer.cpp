@@ -5425,11 +5425,10 @@ void BaseBundleInstaller::SetCheckResultMsg(const std::string checkResultMsg) co
 
 bool BaseBundleInstaller::VerifyActivationLock() const
 {
-    char enableActivationLock[BMS_ACTIVATION_LOCK_VAL_LEN] = {0};
     int32_t mode = GetIntParameter(IS_ROOT_MODE_PARAM, USER_MODE);
     if (mode == USER_MODE) {
         return BaseBundleInstaller::VerifyActivationLockOri();
-    } else if (mode == ROOT_MODE) {
+    } else {
         char enableActivationLock[BMS_ACTIVATION_LOCK_VAL_LEN] = {0};
         int32_t ret = GetParameter(BMS_ACTIVATION_LOCK, "", enableActivationLock, BMS_ACTIVATION_LOCK_VAL_LEN);
         if (ret <= 0) {
@@ -5438,9 +5437,9 @@ bool BaseBundleInstaller::VerifyActivationLock() const
         if (std::strcmp(enableActivationLock, BMS_TRUE) == 0) {
             return BaseBundleInstaller::VerifyActivationLockOri();
         }
+            // otherwise, pass
+        return true;
     }
-    // otherwise, pass
-    return true;
 }
 
 bool BaseBundleInstaller::VerifyActivationLockOri() const
