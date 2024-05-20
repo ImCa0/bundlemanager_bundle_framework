@@ -238,6 +238,16 @@ static void ConvertCustomizeData(napi_env env, napi_value objCustomizeData, cons
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objCustomizeData, "extra", nExtra));
 }
 
+static void ConvertInnerHnpPackage(napi_env env, napi_value value, const HnpPackage &hnpPackage)
+{
+    napi_value nPackage;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hnpPackage.package.c_str(), NAPI_AUTO_LENGTH, &nPackage));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "package", nPackage));
+    napi_value nType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hnpPackage.type.c_str(), NAPI_AUTO_LENGTH, &nType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "type", nType));
+}
+
 static void ConvertInnerMetadata(napi_env env, napi_value value, const Metadata &metadata)
 {
     napi_value nName;
@@ -374,6 +384,22 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nModuleInfos, idx, objModuleInfos));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "moduleInfos", nModuleInfos));
+
+    napi_value nHnpPackage;
+    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHnpPackage));
+    for (const auto &item : appInfo.hnpPackages) {
+        napi_value nInnerHnpPackage;
+        size_t len = item.second.size();
+        NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, len, &nInnerHnpPackage));
+        for (size_t index = 0; index < len; ++index) {
+            napi_value nHnp;
+            NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nHnp));
+            ConvertInnerHnpPackage(env, nHnp, item.second[index]);
+            NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nInnerHnpPackage, index, nHnp));
+        }
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, nHnpPackage, item.first.c_str(), nInnerHnpPackage));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "hnpPackage", nHnpPackage));
 
     napi_value nMetaData;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nMetaData));
@@ -4870,6 +4896,9 @@ static void ConvertInstallResult(InstallResult &installResult)
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_CHECK_HAP_HASH_PARAM):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_VERIFY_SOURCE_INIT_FAIL):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_DEPENDENT_MODULE_NOT_EXIST):
+        case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_NATIVE_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_UNINSTALL_NATIVE_FAILED):
+        case static_cast<int32_t>(IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED):
         case static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FAILED_DEBUG_NOT_SAME):
             installResult.resultCode = static_cast<int32_t>(InstallErrorCode::STATUS_INSTALL_FAILURE_INVALID);
             installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
@@ -5038,6 +5067,10 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
         APP_LOGE("install failed due to no space left");
         installResult.resultCode = IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT;
         installResult.resultMsg = "STATUS_FAILED_NO_SPACE_LEFT";
+    } else if (res == ERR_APPEXECFWK_NATIVE_HNP_EXTRACT_FAILED) {
+        APP_LOGE("install failed native hnp extract failed");
+        installResult.resultCode = IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED;
+        installResult.resultMsg = "STATUS_INSTALL_FAILURE_INVALID";
     } else {
         installResult.resultCode = callback->GetResultCode();
         APP_LOGD("InnerInstall resultCode %{public}d", installResult.resultCode);
