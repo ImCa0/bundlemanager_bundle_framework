@@ -1287,17 +1287,18 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
-    std::vector<BundleInfo> bundleInfos;
-    ErrCode ret = GetBundleInfosV9(
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_DEFAULT), bundleInfos, currentUserId);
-    if (ret != ERR_OK) {
-        APP_LOGD("CleanBundleCacheFilesAutomatic failed for GetBundleInfosV9 failed");
-        return ret;
+    // Get all apps under the current active user
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
+    // all apps under the current active user
     std::vector<std::string> currentUserBundleNames;
-    for (auto bundleInfo : bundleInfos) {
-        currentUserBundleNames.push_back(bundleInfo.name);
+    if (!dataMgr->GetBundleList(currentUserBundleNames, currentUserId)) {
+        APP_LOGE("get bundle list failed by currentUserId(%{public}d)", currentUserId);
+        return ERR_BUNDLE_MANAGER_GET_BUNDLE_LIST_FAILED;
     }
 
     sptr<IAppMgr> appMgrProxy =
@@ -1314,6 +1315,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
         return ERR_BUNDLE_MANAGER_GET_ALL_RUNNING_PROCESSES_FAILED;
     }
 
+    // All apps that are not running under the current active user
     std::vector<std::string> currentUserNotRunningBundleNames;
     for (auto bundleName : currentUserBundleNames) {
         bool isRunning = false;
@@ -1331,6 +1333,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
         }
     }
 
+    // Get apps use time
     int64_t startTime = 0;
     int64_t endTime = AgingUtil::GetNowSysTimeMs();
     const int32_t PERIOD_ANNUALLY = 4;
@@ -1338,6 +1341,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
     DeviceUsageStats::BundleActiveClient::GetInstance().QueryBundleStatsInfoByInterval(
         useStats, PERIOD_ANNUALLY, startTime, endTime, currentUserId);
 
+    // Sort apps use time from smalle to large
     std::map<int64_t, std::string> bundleUseTimeMap;
     for (auto bundleName : currentUserNotRunningBundleNames) {
         for (auto useStat : useStats) {
@@ -1347,8 +1351,8 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
         }
     }
 
-    uint64_t cleanCacheSize = 0;
-    uint64_t cleanCacheSum = 0;
+    uint64_t cleanCacheSize = 0; // The cache size of a single application cleaned up
+    uint64_t cleanCacheSum = 0; // The total amount of application cache currently cleaned
     for (const auto& bundleMap : bundleUseTimeMap) {
         ErrCode ret = CleanBundleCacheFilesGetCleanSize(bundleMap.second, currentUserId, cleanCacheSize);
         if (ret != ERR_OK) {
