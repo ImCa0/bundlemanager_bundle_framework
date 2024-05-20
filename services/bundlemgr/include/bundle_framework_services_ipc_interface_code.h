@@ -50,6 +50,8 @@ enum class InstalldInterfaceCode : uint32_t {
     COPY_FILES,
     EXTRACT_FILES,
     EXTRACT_HNP_FILES,
+    INSTALL_NATIVE,
+    UNINSTALL_NATIVE,
     GET_NATIVE_LIBRARY_FILE_NAMES,
     EXECUTE_AOT,
     IS_EXIST_FILE,

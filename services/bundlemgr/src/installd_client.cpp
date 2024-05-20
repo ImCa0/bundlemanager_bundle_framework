@@ -67,6 +67,18 @@ ErrCode InstalldClient::ExtractHnpFiles(const std::string &hnpPackageInfo, const
     return CallService(&IInstalld::ExtractHnpFiles, hnpPackageInfo, extractParam);
 }
 
+ErrCode InstalldClient::ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath, 
+    const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+{
+    return CallService(&IInstalld::ProcessBundleInstallNative, userId, hnpRootPath, 
+                        hapPath, cpuAbi, packageName);
+}
+
+ErrCode InstalldClient::ProcessBundleUnInstallNative(const std::string &userId, const std::string &packageName)
+{
+    return CallService(&IInstalld::ProcessBundleUnInstallNative, userId, packageName);
+}
+
 ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
 {
     return CallService(&IInstalld::ExecuteAOT, aotArgs);

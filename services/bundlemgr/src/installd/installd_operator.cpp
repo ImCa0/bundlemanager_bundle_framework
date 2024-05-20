@@ -48,6 +48,7 @@
 #include "bundle_util.h"
 #include "directory_ex.h"
 #include "parameters.h"
+#include "hnp_api.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -422,6 +423,33 @@ void InstalldOperator::ExtractTargetHnpFile(const BundleExtractor &extractor, co
         return;
     }
     APP_LOGD("extract file success, path : %{public}s", path.c_str());
+}
+
+bool InstalldOperator::ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath, 
+    const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+{
+    struct HapInfo hapInfo;
+    strcpy(hapInfo.packageName, packageName.c_str());
+    strcpy(hapInfo.hapPath, hapPath.c_str());
+    strcpy(hapInfo.abi, cpuAbi.c_str());
+    int ret = NativeInstallHnp(userId.c_str(), hnpRootPath.c_str(), &hapInfo, 1);
+    APP_LOGD("NativeInstallHnp ret: %{public}d",ret);
+    if (ret != 0) {
+        APP_LOGE("Native package installation failed with error code: %{public}d", ret);
+        return false;
+    }
+    return true;
+}
+
+bool InstalldOperator::ProcessBundleUnInstallNative(const std::string &userId, const std::string &packageName)
+{
+    int ret = NativeUnInstallHnp(userId.c_str(), packageName.c_str());
+    APP_LOGD("NativeUnInstallHnp ret: %{public}d",ret);
+    if (ret != 0) {
+        APP_LOGE("Native package uninstallation failed with error code: %{public}d", ret);
+        return false;
+    }
+    return true;
 }
 
 void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const std::string &entryName,

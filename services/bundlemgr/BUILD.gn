@@ -256,8 +256,7 @@ ohos_shared_library("libbms") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "syscap_codec:syscap_interface_shared",
-    "zlib:shared_libz",
-    "appspawn:hnpapi"
+    "zlib:shared_libz"
   ]
 
   if (bundle_framework_power_mgr_enable) {
@@ -473,6 +472,7 @@ ohos_shared_library("installs") {
     "ipc:ipc_single",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "appspawn:hnpapi"
   ]
 
   if (code_signature_enable) {

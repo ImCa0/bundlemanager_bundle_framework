@@ -73,11 +73,22 @@ public:
      * @param extractParam Indicates the extractParam.
      * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
      */
-    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
+    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam) 
     {
         return ERR_OK;
     }
 	
+    virtual ErrCode ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath, 
+        const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+    {
+        return ERR_OK;
+    }
+    
+    virtual ErrCode ProcessBundleUnInstallNative(const std::string &userId, const std::string &bundleName)
+    {
+        return ERR_OK;
+    }
+
     virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs)
     {
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;

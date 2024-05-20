@@ -96,6 +96,13 @@ public:
         const std::string &entryName,
         const std::string &targetPath,
         const ExtractFileType &extractFileType = ExtractFileType::SO);
+    static bool ProcessBundleInstallNative(
+        const std::string &userId, 
+        const std::string &hnpRootPath, 
+        const std::string &hapPath, 
+        const std::string &cpuAbi, 
+        const std::string &packageName);
+    static bool ProcessBundleUnInstallNative(const std::string &userId, const std::string &bundleName);
 
     static bool DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,
         std::string &prefix);

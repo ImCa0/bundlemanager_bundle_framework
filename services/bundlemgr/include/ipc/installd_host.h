@@ -63,6 +63,10 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleExtractHnpFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleProcessBundleInstallNative(MessageParcel &data, MessageParcel &reply);
+    bool HandleProcessBundleUnInstallNative(MessageParcel &data, MessageParcel &reply);
+
     bool HandleExecuteAOT(MessageParcel &data, MessageParcel &reply);
 
     bool HandleStopAOT(MessageParcel &data, MessageParcel &reply);

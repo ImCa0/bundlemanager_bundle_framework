@@ -175,6 +175,23 @@ ErrCode InstalldHostImpl::ExtractHnpFiles(const std::string &hnpPackageInfo, con
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath, 
+    const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+{
+    if(!InstalldOperator::ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName)) {
+        return ERR_APPEXECFWK_NATIVE_INSTALL_FAILED;
+    }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::ProcessBundleUnInstallNative(const std::string &userId, const std::string &packageName)
+{
+    if(!InstalldOperator::ProcessBundleUnInstallNative(userId, packageName)) {
+        return ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED;
+    }
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
 {
     APP_LOGD("begin to execute AOT, args : %{public}s", aotArgs.ToString().c_str());

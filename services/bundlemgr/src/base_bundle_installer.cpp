@@ -18,7 +18,6 @@
 #include <sys/stat.h>
 #include <unordered_set>
 #include "nlohmann/json.hpp"
-#include "hnp_api.h"
 #include <sstream>
 #include <unistd.h>
 
@@ -1756,42 +1755,28 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
 
 ErrCode BaseBundleInstaller::ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &userId)
 {
+    ErrCode ret = ERR_OK;
     if (auto hnpPackageInfos = info.GetInnerModuleInfoHnpInfo(info.GetCurModuleName()))
     {
         std::string moduleHnpsPath = info.GetInnerModuleInfoHnpPath(info.GetCurModuleName());
         std::string hapPath = modulePath_;
-        struct HapInfo hapInfo;
-        strcpy(hapInfo.packageName, info.GetBundleName().c_str());
-        strcpy(hapInfo.hapPath, hapPath.c_str());
-        strcpy(hapInfo.abi, info.GetCpuAbi().c_str());
-        int ret = NativeInstallHnp(to_string(userId).c_str(), moduleHnpsPath.c_str(), &hapInfo, 1);
-        APP_LOGI("========================ret: %{public}d======================",ret);
-        ret = 0;
-        if(ret != ERR_OK)
-        {
-            APP_LOGE("Native package installation failed with error code: %{public}d", ret);
-            return ERR_APPEXECFWK_NATIVE_INSTALL_FAILED; 
+        ret = InstalldClient::GetInstance()->ProcessBundleInstallNative(to_string(userId), moduleHnpsPath, hapPath, 
+                                                                        info.GetCpuAbi(), info.GetBundleName());
+        if ((InstalldClient::GetInstance()->RemoveDir(moduleHnpsPath)) != ERR_OK) {
+            APP_LOGE("delete dir %{public}s failed!", moduleHnpsPath.c_str());
         }
-        // if ((InstalldClient::GetInstance()->RemoveDir(moduleHnpsPath)) != ERR_OK) {
-        //     APP_LOGE("delete dir %{public}s failed!", moduleHnpsPath.c_str());
-        // }
     }
-    return ERR_OK;
+    return ret;
 }
 
-
-ErrCode BaseBundleInstaller::ProcessBundleUnInstallNative(InnerBundleInfo &info, int32_t &uid, std::string bundleName)
+ErrCode BaseBundleInstaller::ProcessBundleUnInstallNative(InnerBundleInfo &info, int32_t &userId, std::string bundleName)
 {
+    ErrCode ret = ERR_OK;
     if (auto hnpPackageInfos = info.GetInnerModuleInfoHnpInfo(info.GetCurModuleName()))
     {
-        int ret = NativeUnInstallHnp(to_string(userId).c_str(), bundleName.c_str());
-        if(ret != ERR_OK)
-        {
-           APP_LOGE("Native package uninstallation failed with error code: %{public}d", ret);
-           return ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED; 
-        }
+        ret = InstalldClient::GetInstance()->ProcessBundleUnInstallNative(to_string(userId).c_str(), bundleName.c_str());
     }
-    return ERR_OK;
+    return ret;
 }
 
 ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid)
@@ -1836,7 +1821,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         return result;
     }
 
-    result = ProcessBundleInstallNative(info, userId_);
+    result = ProcessBundleInstallNative(info, userId_); 
     if (result != ERR_OK) {
         APP_LOGE("Install Native failed");
         return result;
@@ -1991,7 +1976,7 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         return result;
     }
 
-    result = ProcessBundleInstallNative(newInfo, userId_);
+    result = ProcessBundleInstallNative(newInfo, userId_); 
     if (result != ERR_OK) {
         APP_LOGE("Install Native failed");
         return result;
