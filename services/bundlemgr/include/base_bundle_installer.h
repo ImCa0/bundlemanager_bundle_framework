@@ -219,6 +219,21 @@ private:
      */
     ErrCode ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid);
     /**
+     * @brief The process of installing a native bundle.
+     * @param info Indicates the InnerBundleInfo parsed from the config.json in the HAP package.
+     * @param uid Indicates the uid of the application.
+     * @return Returns ERR_OK if the native bundle install successfully; returns error code otherwise.
+     */
+    ErrCode ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &userId);
+    /**
+     * @brief The process of uninstalling a native bundle.
+     * @param info Indicates the InnerBundleInfo parsed from the config.json in the HAP package.
+     * @param uid Indicates the uid of the application.
+     * @param bundleName Indicates the bundleName of the application.
+     * @return Returns ERR_OK if the native bundle uninstall successfully; returns error code otherwise.
+     */
+    ErrCode ProcessBundleUnInstallNative(InnerBundleInfo &info, int32_t &userId, std::string bundleName);
+    /**
      * @brief The process of updating an exist bundle.
      * @param oldInfo Indicates the exist InnerBundleInfo object get from the database.
      * @param newInfo Indicates the InnerBundleInfo object parsed from the config.json in the HAP package.
@@ -648,17 +663,13 @@ private:
     ErrCode DeliveryProfileToCodeSign() const;
     ErrCode RemoveProfileFromCodeSign(const std::string &bundleName) const;
     ErrCode ExtractResFileDir(const std::string &modulePath) const;
+    ErrCode ExtractHnpFileDir(std::string cpuAbi, const std::string hnpPackageInfoString, const std::string &modulePath) const;
     void DeleteOldNativeLibraryPath() const;
     void RemoveTempPathOnlyUsedForSo(const InnerBundleInfo &innerBundleInfo) const;
     void GenerateOdid(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
     void SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void ForceWriteToDisk() const;
-    std::vector<std::string> GenerateScreenLockProtectionDir(const std::string &bundleName) const;
-    void CreateScreenLockProtectionDir(std::unordered_map<std::string, InnerBundleInfo> &infos);
-    void DeleteScreenLockProtectionDir(const std::string bundleName) const;
-    bool SetEncryptionDirPolicy();
-    void DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo) const;
 #ifdef APP_DOMAIN_VERIFY_ENABLED
     void PrepareSkillUri(const std::vector<Skill> &skills, std::vector<AppDomainVerify::SkillUri> &skillUris) const;
 #endif
@@ -666,7 +677,6 @@ private:
     void ClearDomainVerifyStatus(const std::string &appIdentifier, const std::string &bundleName) const;
     ErrCode CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const;
     ErrCode DeleteShaderCache(const std::string &bundleName) const;
-    void CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const;
     bool VerifyActivationLock() const;
     void SetAtomicServiceModuleUpgrade(const InnerBundleInfo &oldInfo);
     void UpdateExtensionSandboxInfo(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
