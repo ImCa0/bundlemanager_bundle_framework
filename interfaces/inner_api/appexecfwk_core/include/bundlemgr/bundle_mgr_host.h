@@ -382,6 +382,7 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleGetPermissionDef(MessageParcel &data, MessageParcel &reply);
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
     /**
      * @brief Handles the CleanBundleCacheFilesAutomatic function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -389,6 +390,7 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleCleanBundleCacheFilesAutomatic(MessageParcel &data, MessageParcel &reply);
+#endif
     /**
      * @brief Handles the CleanBundleCacheFiles function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.

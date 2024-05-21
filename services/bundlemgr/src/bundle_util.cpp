@@ -703,6 +703,7 @@ int64_t BundleUtil::GetFileSize(const std::string &filePath)
     return fileInfo.st_size;
 }
 
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
 void BundleUtil::GetTotalSizeOfFiles(const std::string& path, off_t &totalSize)
 {
     struct stat fileStat;
@@ -723,6 +724,8 @@ uint64_t BundleUtil::GetTotalSizeOfFilesInDirectory(const std::string& directory
     struct dirent* ent;
     off_t totalSize = 0;
 
+    APP_LOGI("GetTotalSizeOfFilesInDirectory directoryPath: %{public}s", directoryPath.c_str());
+
     if ((dir = opendir(directoryPath.c_str())) != NULL) {
         while ((ent = readdir(dir)) != NULL) {
             std::string path = directoryPath + "/" + ent->d_name;
@@ -740,6 +743,7 @@ uint64_t BundleUtil::GetTotalSizeOfFilesInDirectory(const std::string& directory
 
     return static_cast<uint64_t>(totalSize);
 }
+#endif
 
 std::string BundleUtil::CopyFileToSecurityDir(const std::string &filePath, const DirType &dirType,
     std::vector<std::string> &toDeletePaths)

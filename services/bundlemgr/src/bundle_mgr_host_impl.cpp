@@ -49,11 +49,13 @@
 #include "json_serializer.h"
 #include "scope_guard.h"
 #include "system_ability_definition.h"
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
 #include "app_mgr_interface.h"
 #include "system_ability_helper.h"
 #include "running_process_info.h"
 #include "aging/aging_util.h"
 #include "bundle_active_period_stats.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -1266,9 +1268,10 @@ ErrCode BundleMgrHostImpl::GetPermissionDef(const std::string &permissionName, P
     return BundlePermissionMgr::GetPermissionDef(permissionName, permissionDef);
 }
 
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
 ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 {
-    APP_LOGD("start CleanBundleCacheFilesAutomatic, cacheSize : %{public}llu", cacheSize);
+    APP_LOGI("start CleanBundleCacheFilesAutomatic, cacheSize : %{public}llu", cacheSize);
 
     if (cacheSize == 0) {
         APP_LOGE("parameter error, cache size must be greater than 0");
@@ -1281,7 +1284,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
     }
 
     int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-    APP_LOGD("current active userId is %{public}d", currentUserId);
+    APP_LOGI("current active userId is %{public}d", currentUserId);
     if (currentUserId == Constants::INVALID_USERID) {
         APP_LOGE("currentUserId %{public}d is invalid", currentUserId);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
@@ -1301,6 +1304,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
         return ERR_BUNDLE_MANAGER_GET_BUNDLE_LIST_FAILED;
     }
 
+    // Get all running apps
     sptr<IAppMgr> appMgrProxy =
         iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
     if (appMgrProxy == nullptr) {
@@ -1333,6 +1337,11 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
         }
     }
 
+    if (currentUserNotRunningBundleNames.empty()) {
+        APP_LOGE("All apps are running under the current active user");
+        return ERR_BUNDLE_MANAGER_ALL_BUNDLES_ARE_RUNNING;
+    }
+
     // Get apps use time
     int64_t startTime = 0;
     int64_t endTime = AgingUtil::GetNowSysTimeMs();
@@ -1341,7 +1350,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
     DeviceUsageStats::BundleActiveClient::GetInstance().QueryBundleStatsInfoByInterval(
         useStats, PERIOD_ANNUALLY, startTime, endTime, currentUserId);
 
-    // Sort apps use time from smalle to large
+    // Sort apps use time from small to large
     std::map<int64_t, std::string> bundleUseTimeMap;
     for (auto bundleName : currentUserNotRunningBundleNames) {
         for (auto useStat : useStats) {
@@ -1349,6 +1358,11 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
                 bundleUseTimeMap.insert(make_pair(useStat.totalInFrontTime_, bundleName));
             }
         }
+    }
+
+    if (bundleUseTimeMap.empty()) {
+        APP_LOGE("the current active user all unused apps usage time are empty");
+        return ERR_BUNDLE_MANAGER_ALL_UNUSED_BUNDLES_USAGE_TIME_ARE_EMPTY;
     }
 
     uint64_t cleanCacheSize = 0; // The cache size of a single application cleaned up
@@ -1370,7 +1384,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &bundleName,
     int32_t userId, uint64_t &cleanCacheSize)
 {
-    APP_LOGD("start CleanBundleCacheFilesGetCleanSize, bundleName : %{public}s, userId : %{public}d",
+    APP_LOGI("start CleanBundleCacheFilesGetCleanSize, bundleName : %{public}s, userId : %{public}d",
         bundleName.c_str(), userId);
 
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -1432,7 +1446,7 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
         for (const auto &st : rootDir) {
             std::vector<std::string> cache;
             if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-                APP_LOGW("GetBundleCachePath failed, path: %{public}s", st.c_str());
+                APP_LOGE("GetBundleCachePath failed, path: %{public}s", st.c_str());
             }
             std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
         }
@@ -1449,10 +1463,10 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
             }
         }
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, !succeed);
-        APP_LOGD("CleanBundleCacheFiles with succeed %{public}d", succeed);
+        APP_LOGE("CleanBundleCacheFiles with succeed %{public}d", succeed);
         InnerBundleUserInfo innerBundleUserInfo;
         if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
-            APP_LOGW("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
+            APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
             return;
         }
         NotifyBundleEvents installRes = {
@@ -1466,6 +1480,7 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
     };
     ffrt::submit(cleanCache);
 }
+#endif
 
 ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,

@@ -690,6 +690,7 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
     /**
      * @brief Clears cache data of a specified size.
      * @param cacheSize Indicates the size of the cache data is to be cleared.
@@ -699,6 +700,7 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+#endif
     /**
      * @brief Clears application running data of a specified application.
      * @param bundleName Indicates the bundle name of the application whose data is to be cleared.

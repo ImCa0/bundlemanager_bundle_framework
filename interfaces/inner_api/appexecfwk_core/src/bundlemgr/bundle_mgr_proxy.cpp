@@ -1617,10 +1617,11 @@ ErrCode BundleMgrProxy::GetPermissionDef(const std::string &permissionName, Perm
         BundleMgrInterfaceCode::GET_PERMISSION_DEF, data, permissionDef);
 }
 
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
 ErrCode BundleMgrProxy::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to CleanBundleCacheFilesAutomatic cache size of %{public}llu", cacheSize);
+    APP_LOGI("begin to CleanBundleCacheFilesAutomatic cache size of %{public}llu", cacheSize);
 
     if (cacheSize == 0) {
         APP_LOGE("parameter error, cache size must be greater than 0");
@@ -1644,6 +1645,7 @@ ErrCode BundleMgrProxy::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
     }
     return reply.ReadInt32();
 }
+#endif
 
 ErrCode BundleMgrProxy::CleanBundleCacheFiles(
     const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback, int32_t userId)

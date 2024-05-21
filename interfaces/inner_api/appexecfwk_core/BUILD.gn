@@ -90,6 +90,10 @@ ohos_shared_library("appexecfwk_core") {
 
   public_external_deps = [ "common_event_service:cesfwk_innerkits" ]
 
+  if (bundle_framework_auto_clean_cache) {
+    defines += [ "BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE" ]
+  }
+
   if (bundle_framework_graphics) {
     defines += [ "BUNDLE_FRAMEWORK_GRAPHICS" ]
   }
