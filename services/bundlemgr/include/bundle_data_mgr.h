@@ -974,11 +974,11 @@ private:
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     bool CheckAbilityInfoFlagExist(int32_t flags, AbilityInfoFlag abilityInfoFlag) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags,
-        const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+        const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     void AddSkillUrisInfo(const std::vector<Skill> &skills, std::vector<SkillUriForAbilityAndExtension> &skillUris,
         std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const;
     void GetMatchAbilityInfosV9(const Want &want, int32_t flags,
-        const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+        const InnerBundleInfo &info, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     bool ExplicitQueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
         int32_t appIndex = 0) const;
     ErrCode ExplicitQueryAbilityInfoV9(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
@@ -1064,7 +1064,7 @@ private:
         std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const;
     void EmplaceAbilityInfo(const InnerBundleInfo &info, const std::vector<Skill> &skills, AbilityInfo &abilityInfo,
         int32_t flags, int32_t userId, std::vector<AbilityInfo> &infos,
-        std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const;
+        std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex, int32_t appIndex = 0) const;
     void AddAppHspBundleName(const BundleType type, const std::string &bundleName);
     void ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
         std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const;
@@ -1081,8 +1081,34 @@ private:
     void GetCloneBundleInfos(const InnerBundleInfo& info, int32_t userId,
         BundleInfo &bundleInfo, std::vector<BundleInfo> &bundleInfos) const;
     void GetBundleNameAndIndexByName(const std::string &keyName, std::string &bundleName, int32_t &appIndex) const;
-    void GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos, const std::string &bundleName,
+    void GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos,
         const ElementName &element, int32_t flags, int32_t userId) const;
+
+    bool ImplicitQueryCloneAbilityInfos(
+        const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+    bool ImplicitQueryCloneAbilityInfosV9(
+        const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+
+    bool CheckCloneInnerBundleInfo(const std::string bundleName,
+        int32_t userId, int32_t appIndex, InnerBundleInfo &innerBundleInfo, bool &isEnabled) const;
+
+    void GetCloneAbilityInfoWithIbiAndFlags(const Want &want, const InnerBundleInfo &innerBundleInfo,
+        int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const;
+    void GetCloneAbilityInfoWithFlags(const Want &want, const std::string bundleName,
+        int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const;
+    bool ImplicitQueryCurCloneAbilityInfos(const Want &want, int32_t flags, int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos) const;
+    void ImplicitQueryAllCloneAbilityInfos(const Want &want, int32_t flags, int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos) const;
+
+    void GetCloneAbilityInfoWithIbiAndFlagsV9(const Want &want, const InnerBundleInfo &innerBundleInfo,
+        int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const;
+    void GetCloneAbilityInfoWithFlagsV9(const Want &want, const std::string bundleName,
+        int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const;
+    bool ImplicitQueryCurCloneAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos) const;
+    void ImplicitQueryAllCloneAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
+        std::vector<AbilityInfo> &abilityInfos) const;
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;
