@@ -501,6 +501,14 @@ public:
      * @return Returns ERR_OK if the PermissionDef object is successfully obtained; returns other ErrCode otherwise.
      */
     virtual ErrCode GetPermissionDef(const std::string &permissionName, PermissionDef &permissionDef) override;
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
+    /**
+     * @brief Clears cache data of a specified size through the proxy object.
+     * @param cacheSize Indicates the size of the cache data is to be cleared.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode CleanBundleCacheFilesAutomatic(uint64_t cacheSize) override;
+#endif
     /**
      * @brief Clears cache data of a specified application through the proxy object.
      * @param bundleName Indicates the bundle name of the application whose cache data is to be cleared.

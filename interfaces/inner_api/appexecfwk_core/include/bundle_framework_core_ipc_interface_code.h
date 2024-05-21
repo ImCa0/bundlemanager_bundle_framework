@@ -173,6 +173,9 @@ enum class BundleMgrInterfaceCode : uint32_t {
     COPY_AP,
     GET_CLONE_APP_INDEXES,
     GET_NAME_AND_APPINDEX_FOR_UID,
+#ifdef BUNDLE_FRAMEWORK_AUTO_CLEAN_CACHE
+    AUTO_CLEAN_CACHE_BY_SIZE,
+#endif
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
