@@ -1436,8 +1436,8 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
 {
     std::vector<std::string> rootDir;
     for (const auto &el : ServiceConstants::BUNDLE_EL) {
-        std::string dataDir = Constants::BUNDLE_APP_DATA_BASE_DIR + el +
-            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + Constants::BASE + bundleName;
+        std::string dataDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE + bundleName;
         rootDir.emplace_back(dataDir);
     }
 
