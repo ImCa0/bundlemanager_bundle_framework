@@ -651,6 +651,11 @@ public:
         return innerBundleUserInfos_;
     }
 
+    void SetInnerBundleUserInfos(const std::string key, InnerBundleUserInfo &InnerBundleUserInfo)
+    {
+        innerBundleUserInfos_[key] = InnerBundleUserInfo;
+    }
+
     void ResetBundleState(int32_t userId);
     void RemoveInnerBundleUserInfo(int32_t userId);
     void AddInnerBundleUserInfo(const InnerBundleUserInfo& userInfo);
