@@ -105,6 +105,8 @@ static void ConvertWindowSize(napi_env env, const AbilityInfo &abilityInfo, napi
 
 static void ConvertMetadata(napi_env env, const Metadata &metadata, napi_value value);
 
+static void ConvertHnpPackage(napi_env env, napi_value value, const HnpPackage &hnpPackage);
+
 static void ConvertAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos, napi_value value);
 
 static void ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo, napi_value objAbilityInfo);
