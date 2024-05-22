@@ -70,6 +70,7 @@ private:
     bool IsSameDefaultApp(const std::vector<BundleInfo>& bundleInfos) const;
     bool IsSameAbilityInfo(const std::vector<BundleInfo>& bundleInfos) const;
     bool IsSameExtensionInfo(const std::vector<BundleInfo>& bundleInfos) const;
+    std::vector<std::string> GetMimeTypes(const std::string& utd) const;
 
     ErrCode IsDefaultApplicationInternal(int32_t userId, const std::string& type, bool& isDefaultApp) const;
     ErrCode GetDefaultApplicationInternal(

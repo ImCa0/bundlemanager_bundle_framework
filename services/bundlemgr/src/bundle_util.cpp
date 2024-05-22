@@ -528,6 +528,14 @@ bool BundleUtil::DeleteDir(const std::string &path)
     return true;
 }
 
+bool BundleUtil::IsUtd(const std::string &param)
+{
+    if (param.find("general.") == 0) {
+        return true;
+    }
+    return false;
+}
+
 std::string BundleUtil::GetBoolStrVal(bool val)
 {
     return val ? "true" : "false";
@@ -843,14 +851,6 @@ std::string BundleUtil::ToString(const std::vector<std::string> &vector)
         ret.append(item).append(",");
     }
     return ret;
-}
-
-bool BundleUtil::IsUtd(const std::string &param)
-{
-    if (param.find("general.") == 0) {
-        return true;
-    }
-    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -108,13 +108,13 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
     if (!BundleUtil::IsUtd(type)) {
         return IsDefaultApplicationInternal(userId, type, isDefaultApp);
     }
-    std::vector<std::string> mimeTypes = UDMF::UtdClient::GetInstance().GetMimeTypes(type);
+    std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
         isDefaultApp = false;
         return ERR_OK;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
+    // LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     for (const auto& mimeType : mimeTypes) {
         isDefaultApp ||= IsDefaultApplicationInternal(userId, mimeType, isDefaultApp);
     }
@@ -175,12 +175,12 @@ ErrCode DefaultAppMgr::GetDefaultApplication(
     if (!BundleUtil::IsUtd(type)) {
         return GetDefaultApplicationInternal(userId, type, bundleInfo, backup);
     }
-    std::vector<std::string> mimeTypes = UDMF::UtdClient::GetInstance().GetMimeTypes(type);
+    std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
         return ERR_OK;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
+    // LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     std::vector<BundleInfo> bundleInfos;
     for (const auto& mimeType : mimeTypes) {
         BundleInfo info;
@@ -242,12 +242,12 @@ ErrCode DefaultAppMgr::SetDefaultApplication(
     if (!BundleUtil::IsUtd(type)) {
         return SetDefaultApplicationInternal(userId, type, element);
     }
-    std::vector<std::string> mimeTypes = UDMF::UtdClient::GetInstance().GetMimeTypes(type);
+    std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
         return ERR_BUNDLE_MANAGER_ABILITY_AND_TYPE_MISMATCH;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
+    // LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     for (const auto& mimeType : mimeTypes) {
         ErrCode ret = SetDefaultApplicationInternal(userId, mimeType, element);
         if (ret != ERR_OK) {
@@ -316,12 +316,12 @@ ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string
     if (!BundleUtil::IsUtd(type)) {
         return ResetDefaultApplicationInternal(userId, type);
     }
-    std::vector<std::string> mimeTypes = UDMF::UtdClient::GetInstance().GetMimeTypes(type);
+    std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
+    // LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     for (const auto& mimeType : mimeTypes) {
         ErrCode ret = ResetDefaultApplicationInternal(userId, mimeType);
         if (ret != ERR_OK) {
@@ -977,6 +977,20 @@ bool DefaultAppMgr::IsSameExtensionInfo(const std::vector<BundleInfo>& bundleInf
         }
     }
     return true;
+}
+
+std::vector<std::string> DefaultAppMgr::GetMimeTypes(const std::string& utd) const
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    std::shared_ptr<UDMF::TypeDescriptor> typeDescriptor;
+    auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(utd, typeDescriptor);
+    if (ret != ERR_OK || typeDescriptor == nullptr) {
+        return {};
+    }
+    return typeDescriptor->GetMimeTypes();
+#else
+    return {};
+#endif
 }
 }
 }
