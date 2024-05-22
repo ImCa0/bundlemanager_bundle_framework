@@ -844,5 +844,13 @@ std::string BundleUtil::ToString(const std::vector<std::string> &vector)
     }
     return ret;
 }
+
+bool BundleUtil::IsUtd(const std::string &param)
+{
+    if (param.find("general.") == 0) {
+        return true;
+    }
+    return false;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

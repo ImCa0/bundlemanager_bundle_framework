@@ -185,6 +185,7 @@ public:
     static void RecursiveHash(std::string& s);
     static std::string ExtractGroupIdByDevelopId(const std::string &developerId);
     static std::string ToString(const std::vector<std::string> &vector);
+    static bool IsUtd(const std::string &param);
 private:
     static std::mutex g_mutex;
 };
