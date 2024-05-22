@@ -21,6 +21,7 @@
 #include "app_control_constants.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_service_constants.h"
 #include "ipc_skeleton.h"
 
 namespace OHOS {
@@ -327,7 +328,7 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = GetCallingUserId();
     }
-    ret = appControlManager_->DeleteDisposedRule(callerName, appId, userId);
+    ret = appControlManager_->DeleteDisposedRule(callerName, appId, userId, Constants::MAIN_APP_INDEX);
 
     return ret;
 }
@@ -409,7 +410,7 @@ ErrCode AppControlManagerHostImpl::GetDisposedRule(const std::string &appId, Dis
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = GetCallingUserId();
     }
-    auto ret = appControlManager_->GetDisposedRule(callerName, appId, rule, userId);
+    auto ret = appControlManager_->GetDisposedRule(callerName, appId, rule, userId, Constants::MAIN_APP_INDEX);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_APP_CONTROL, "host GetDisposedStatus error:%{public}d", ret);
     }
@@ -437,7 +438,7 @@ ErrCode AppControlManagerHostImpl::SetDisposedRule(const std::string &appId, Dis
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = GetCallingUserId();
     }
-    auto ret = appControlManager_->SetDisposedRule(callerName, appId, rule, userId);
+    auto ret = appControlManager_->SetDisposedRule(callerName, appId, rule, userId, Constants::MAIN_APP_INDEX);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_APP_CONTROL, "host GetDisposedStatus error:%{public}d", ret);
     }
@@ -452,7 +453,61 @@ ErrCode AppControlManagerHostImpl::GetAbilityRunningControlRule(
         LOG_E(BMS_TAG_APP_CONTROL, "callingName is invalid, uid : %{public}d", uid);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
-    return appControlManager_->GetAbilityRunningControlRule(bundleName, userId, disposedRules);
+    return appControlManager_->GetAbilityRunningControlRule(bundleName, userId, disposedRules,
+        Constants::MAIN_APP_INDEX);
+}
+
+ErrCode AppControlManagerHostImpl::GetDisposedRuleForCloneApp(const std::string &appId, DisposedRule &rule,
+    int32_t appIndex, int32_t userId)
+{
+    LOG_D(BMS_TAG_APP_CONTROL, "host begin to GetDisposedRule");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        LOG_E(BMS_TAG_APP_CONTROL, "non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(PERMISSION_DISPOSED_STATUS)) {
+        LOG_W(BMS_TAG_APP_CONTROL, "verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    std::string callerName;
+    GetCallerByUid(uid, callerName);
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetCallingUserId();
+    }
+    auto ret = appControlManager_->GetDisposedRule(callerName, appId, rule, userId, appIndex);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_APP_CONTROL, "host GetDisposedStatus error:%{public}d", ret);
+    }
+    return ret;
+}
+
+ErrCode AppControlManagerHostImpl::SetDisposedRuleForCloneApp(const std::string &appId, DisposedRule &rule,
+    int32_t appIndex, int32_t userId)
+{
+    LOG_D(BMS_TAG_APP_CONTROL, "host begin to SetDisposedRule");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        LOG_E(BMS_TAG_APP_CONTROL, "non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(PERMISSION_DISPOSED_STATUS)) {
+        LOG_W(BMS_TAG_APP_CONTROL, "verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    std::string callerName;
+    GetCallerByUid(uid, callerName);
+    if (uid == AppControlConstants::EDM_UID) {
+        rule.isEdm = true;
+    }
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetCallingUserId();
+    }
+    auto ret = appControlManager_->SetDisposedRule(callerName, appId, rule, userId, appIndex);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_APP_CONTROL, "host GetDisposedStatus error:%{public}d", ret);
+    }
+    return ret;
 }
 } // AppExecFwk
 } // OHOS
