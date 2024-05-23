@@ -693,13 +693,8 @@ bool BundleDataMgr::QueryAbilityInfos(
         return true;
     }
     // implicit query
-    bool ret = ImplicitQueryAbilityInfos(want, flags, requestUserId, abilityInfos);
+    (void)ImplicitQueryAbilityInfos(want, flags, requestUserId, abilityInfos);
     ImplicitQueryCloneAbilityInfos(want, flags, requestUserId, abilityInfos);
-    if (!ret) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "implicit query error action:%{public}s uri:%{private}s type:%{public}s",
-            want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
-        return false;
-    }
     if (abilityInfos.size() == 0) {
         LOG_W(BMS_TAG_QUERY_ABILITY, "no matching abilityInfo action:%{public}s uri:%{private}s type:%{public}s",
             want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
@@ -736,13 +731,8 @@ ErrCode BundleDataMgr::QueryAbilityInfosV9(
         return ERR_OK;
     }
     // implicit query
-    ErrCode ret = ImplicitQueryAbilityInfosV9(want, flags, requestUserId, abilityInfos);
+    (void)ImplicitQueryAbilityInfosV9(want, flags, requestUserId, abilityInfos);
     ImplicitQueryCloneAbilityInfosV9(want, flags, requestUserId, abilityInfos);
-    if (ret != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "implicit queryV9 error action:%{public}s uri:%{private}s type:%{public}s",
-            want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
-        return ret;
-    }
     if (abilityInfos.empty()) {
         LOG_W(BMS_TAG_QUERY_ABILITY, "no matching abilityInfo action:%{public}s uri:%{private}s type:%{public}s",
             want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
@@ -918,19 +908,19 @@ void BundleDataMgr::FilterAbilityInfosByModuleName(const std::string &moduleName
     }
 }
 
-bool BundleDataMgr::ImplicitQueryCloneAbilityInfos(
+void BundleDataMgr::ImplicitQueryCloneAbilityInfos(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
     LOG_D(BMS_TAG_QUERY_ABILITY, "begin ImplicitQueryCloneAbilityInfos");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        return false;
+        return;
     }
 
     if (want.GetAction().empty() && want.GetEntities().empty()
         && want.GetUriString().empty() && want.GetType().empty()) {
         LOG_E(BMS_TAG_QUERY_ABILITY, "param invalid");
-        return false;
+        return;
     }
     LOG_D(BMS_TAG_QUERY_ABILITY, "action:%{public}s, uri:%{private}s, type:%{public}s",
         want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
@@ -938,13 +928,13 @@ bool BundleDataMgr::ImplicitQueryCloneAbilityInfos(
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         LOG_W(BMS_TAG_QUERY_ABILITY, "bundleInfos_ is empty");
-        return false;
+        return;
     }
     std::string bundleName = want.GetElement().GetBundleName();
     if (!bundleName.empty()) {
         // query in current bundleName
         if (!ImplicitQueryCurCloneAbilityInfos(want, flags, requestUserId, abilityInfos)) {
-            return false;
+            return;
         }
     } else {
         // query all
@@ -957,7 +947,6 @@ bool BundleDataMgr::ImplicitQueryCloneAbilityInfos(
             [](AbilityInfo a, AbilityInfo b) { return a.priority > b.priority; });
     }
     LOG_D(BMS_TAG_QUERY_ABILITY, "end ImplicitQueryCloneAbilityInfos");
-    return true;
 }
 
 bool BundleDataMgr::ImplicitQueryAbilityInfos(
@@ -1045,18 +1034,18 @@ ErrCode BundleDataMgr::ImplicitQueryAbilityInfosV9(
     return ERR_OK;
 }
 
-bool BundleDataMgr::ImplicitQueryCloneAbilityInfosV9(
+void BundleDataMgr::ImplicitQueryCloneAbilityInfosV9(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const
 {
     LOG_D(BMS_TAG_QUERY_ABILITY, "begin ImplicitQueryCloneAbilityInfosV9");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        return false;
+        return;
     }
     if (want.GetAction().empty() && want.GetEntities().empty()
         && want.GetUriString().empty() && want.GetType().empty()) {
         LOG_E(BMS_TAG_QUERY_ABILITY, "param invalid");
-        return false;
+        return;
     }
     LOG_D(BMS_TAG_QUERY_ABILITY, "action:%{public}s uri:%{private}s type:%{public}s",
         want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
@@ -1065,13 +1054,13 @@ bool BundleDataMgr::ImplicitQueryCloneAbilityInfosV9(
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.empty()) {
         APP_LOGW("bundleInfos_ is empty");
-        return false;
+        return;
     }
     std::string bundleName = want.GetElement().GetBundleName();
     if (!bundleName.empty()) {
         // query in current bundleName
         if (!ImplicitQueryCurCloneAbilityInfosV9(want, flags, requestUserId, abilityInfos)) {
-            return false;
+            return;
         }
     } else {
         // query all
@@ -1084,7 +1073,6 @@ bool BundleDataMgr::ImplicitQueryCloneAbilityInfosV9(
             [](AbilityInfo a, AbilityInfo b) { return a.priority > b.priority; });
     }
     LOG_D(BMS_TAG_QUERY_ABILITY, "end ImplicitQueryCloneAbilityInfosV9");
-    return true;
 }
 
 bool BundleDataMgr::QueryAbilityInfoWithFlags(const std::optional<AbilityInfo> &option, int32_t flags, int32_t userId,
@@ -1210,76 +1198,24 @@ bool BundleDataMgr::ImplicitQueryCurAbilityInfos(const Want &want, int32_t flags
     return true;
 }
 
-void BundleDataMgr::GetCloneAbilityInfoWithIbiAndFlags(const Want &want, const InnerBundleInfo &innerBundleInfo,
-    int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
-{
-    LOG_D(BMS_TAG_QUERY_ABILITY, "begin GetCloneAbilityInfoWithIbiAndFlags. appIndex = %{publid}d", appIndex);
-    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "invalid clone appIndex = %{public}d", appIndex);
-        return;
-    }
-    if (innerBundleInfo.IsDisabled()) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithIbiAndFlags bundleName: %{public}s status is disabled",
-            innerBundleInfo.GetBundleName().c_str());
-        return;
-    }
-    int32_t requestUserId = GetUserId(userId);
-    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    bool isEnabled = false;
-    auto ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
-    if (ret != ERR_OK) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithIbiAndFlags GetApplicationEnabledV9 failed ret=%{public}d. bundleName=%{public}s",
-            ret, innerBundleInfo.GetBundleName().c_str());
-        return;
-    }
-    if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE) && !isEnabled) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithIbiAndFlags bundleName: %{public}s userId: %{public}d incorrect",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return;
-    }
-    GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
-    LOG_D(BMS_TAG_QUERY_ABILITY, "end GetCloneAbilityInfoWithIbiAndFlags. appIndex = %{publid}d", appIndex);
-}
-
-void BundleDataMgr::GetCloneAbilityInfoWithFlags(const Want &want, const std::string bundleName,
-    int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
-{
-    LOG_W(BMS_TAG_QUERY_ABILITY, "begin GetCloneAbilityInfoWithFlags");
-    bool isEnabled = false;
-    InnerBundleInfo innerBundleInfo;
-    if (!CheckCloneInnerBundleInfo(bundleName, userId, appIndex, innerBundleInfo, isEnabled)) {
-        return;
-    }
-    if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE) && !isEnabled) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithFlags bundleName: %{public}s userId: %{public}d incorrect",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return;
-    }
-    int32_t requestUserId = GetUserId(userId);
-    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
-    LOG_W(BMS_TAG_QUERY_ABILITY, "end GetCloneAbilityInfoWithFlags");
-}
-
 bool BundleDataMgr::ImplicitQueryCurCloneAbilityInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos) const
 {
     LOG_D(BMS_TAG_QUERY_ABILITY, "begin ImplicitQueryCurCloneAbilityInfos.");
     std::string bundleName = want.GetElement().GetBundleName();
-    size_t sizeBefore = abilityInfos.size();
     std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(bundleName, userId);
     if (cloneAppIndexes.empty()) {
         return false;
     }
     for (int32_t appIndex: cloneAppIndexes) {
-        GetCloneAbilityInfoWithFlags(want, bundleName, flags, userId, abilityInfos, appIndex);
+        InnerBundleInfo innerBundleInfo;
+        if (!GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, userId, appIndex)) {
+            continue;
+        }
+        int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+        GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
+        FilterAbilityInfosByModuleName(want.GetElement().GetModuleName(), abilityInfos);
     }
-    size_t sizeAfter = abilityInfos.size();
-    if (sizeAfter <= sizeBefore) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "ImplicitQueryCurCloneAbilityInfos failed bundleName:%{public}s", bundleName.c_str());
-        return false;
-    }
-    FilterAbilityInfosByModuleName(want.GetElement().GetModuleName(), abilityInfos);
     LOG_D(BMS_TAG_QUERY_ABILITY, "end ImplicitQueryCurCloneAbilityInfos.");
     return true;
 }
@@ -1316,112 +1252,27 @@ ErrCode BundleDataMgr::ImplicitQueryCurAbilityInfosV9(const Want &want, int32_t 
     return ERR_OK;
 }
 
-bool BundleDataMgr::CheckCloneInnerBundleInfo(const std::string bundleName,
-    int32_t userId, int32_t appIndex, InnerBundleInfo &innerBundleInfo, bool &isEnabled) const
-{
-    LOG_D(BMS_TAG_QUERY_ABILITY, "begin CheckCloneInnerBundleInfo appIndex = %{public}d.", appIndex);
-    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "invalid clone appIndex = %{public}d", appIndex);
-        return false;
-    }
-    int32_t requestUserId = GetUserId(userId);
-    if (requestUserId == Constants::INVALID_USERID) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "CheckCloneInnerBundleInfo invalid userId");
-        return false;
-    }
-    std::map<std::string, InnerBundleInfo>::const_iterator item = bundleInfos_.find(bundleName);
-    if (item == bundleInfos_.end()) {
-        APP_LOGW("CheckCloneInnerBundleInfo bundleName %{public}s not find", bundleName.c_str());
-        return false;
-    }
-    innerBundleInfo = item->second;
-    if (innerBundleInfo.IsDisabled()) {
-        APP_LOGW("CheckCloneInnerBundleInfo bundleName: %{public}s status is disabled",
-            innerBundleInfo.GetBundleName().c_str());
-        return false;
-    }
-
-    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    auto ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
-    if (ret != ERR_OK) {
-        APP_LOGW("GetCloneInnerBundleInfoWithFlagsV9 GetApplicationEnabledV9 failed ret=%{public}d. bundleName=%{public}s",
-            ret, bundleName.c_str());
-        return false;
-    }
-    return true;
-}
-
-void BundleDataMgr::GetCloneAbilityInfoWithIbiAndFlagsV9(const Want &want, const InnerBundleInfo &innerBundleInfo,
-    int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
-{
-    LOG_D(BMS_TAG_QUERY_ABILITY, "begin GetCloneAbilityInfoWithIbiAndFlagsV9 appIndex = %{public}d.", appIndex);
-    if (appIndex <= Constants::INITIAL_APP_INDEX || appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "invalid clone appIndex = %{public}d", appIndex);
-        return;
-    }
-    if (innerBundleInfo.IsDisabled()) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithIbiAndFlagsV9 bundleName: %{public}s status is disabled",
-            innerBundleInfo.GetBundleName().c_str());
-        return;
-    }
-    int32_t requestUserId = GetUserId(userId);
-    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    bool isEnabled = false;
-    auto ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
-    if (ret != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithIbiAndFlagsV9 GetApplicationEnabledV9 failed ret=%{public}d. bundleName=%{public}s",
-            ret, innerBundleInfo.GetBundleName().c_str());
-        return;
-    }
-    if (!(static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE))
-        && !isEnabled) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithIbiAndFlagsV9 bundleName: %{public}s userId: %{public}d incorrect",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return;
-    }
-    GetMatchAbilityInfosV9(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
-    LOG_D(BMS_TAG_QUERY_ABILITY, "end GetCloneAbilityInfoWithIbiAndFlagsV9 appIndex = %{public}d.", appIndex);
-}
-
-void BundleDataMgr::GetCloneAbilityInfoWithFlagsV9(const Want &want, const std::string bundleName,
-    int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex) const
-{
-    bool isEnabled = false;
-    InnerBundleInfo innerBundleInfo;
-    if (!CheckCloneInnerBundleInfo(bundleName, userId, appIndex, innerBundleInfo, isEnabled)) {
-        return;
-    }
-    if (!(static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_DISABLE))
-        && !isEnabled) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "GetCloneAbilityInfoWithFlagsV9 bundleName: %{public}s userId: %{public}d incorrect",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return;
-    }
-    int32_t requestUserId = GetUserId(userId);
-    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    GetMatchAbilityInfosV9(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
-}
-
 bool BundleDataMgr::ImplicitQueryCurCloneAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos) const
 {
     LOG_D(BMS_TAG_QUERY_ABILITY, "begin ImplicitQueryCurCloneAbilityInfosV9.");
     std::string bundleName = want.GetElement().GetBundleName();
-    size_t sizeBefore = abilityInfos.size();
 
     std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(bundleName, userId);
     if (cloneAppIndexes.empty()) {
         return false;
     }
     for (int32_t appIndex: cloneAppIndexes) {
-        GetCloneAbilityInfoWithFlagsV9(want, bundleName, flags, userId, abilityInfos, appIndex);
+        InnerBundleInfo innerBundleInfo;
+        ErrCode ret = GetInnerBundleInfoWithFlagsV9(bundleName, flags, innerBundleInfo, userId, appIndex);
+        if (ret != ERR_OK) {
+            LOG_W(BMS_TAG_QUERY_ABILITY, "failed, bundleName:%{public}s, appIndex:%{public}d", bundleName.c_str(), appIndex);
+            continue;
+        }
+        int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+        GetMatchAbilityInfosV9(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
+        FilterAbilityInfosByModuleName(want.GetElement().GetModuleName(), abilityInfos);
     }
-    size_t sizeAfter = abilityInfos.size();
-    if (sizeAfter <= sizeBefore) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "ImplicitQueryCurCloneAbilityInfosV9 failed bundleName:%{public}s", bundleName.c_str());
-        return false;
-    }
-    FilterAbilityInfosByModuleName(want.GetElement().GetModuleName(), abilityInfos);
     LOG_D(BMS_TAG_QUERY_ABILITY, "end ImplicitQueryCurCloneAbilityInfosV9.");
     return true;
 }
@@ -1493,8 +1344,15 @@ void BundleDataMgr::ImplicitQueryAllCloneAbilityInfos(const Want &want, int32_t 
         if (cloneAppIndexes.empty()) {
             continue;
         }
+        int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
         for (int32_t appIndex: cloneAppIndexes) {
-            GetCloneAbilityInfoWithIbiAndFlags(want, innerBundleInfo, flags, userId, abilityInfos, appIndex);
+            if (CheckInnerBundleInfoWithFlags(innerBundleInfo, flags, responseUserId, appIndex) != ERR_OK) {
+                LOG_D(BMS_TAG_QUERY_ABILITY,
+                    "ImplicitQueryAllCloneAbilityInfos failed, bundleName:%{public}s, responseUserId:%{public}d, appIndex:%{public}d",
+                    innerBundleInfo.GetBundleName().c_str(), responseUserId, appIndex);
+                continue;
+            }
+            GetMatchAbilityInfos(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
         }
     }
     LOG_D(BMS_TAG_QUERY_ABILITY, "end ImplicitQueryAllCloneAbilityInfos.");
@@ -1548,21 +1406,21 @@ void BundleDataMgr::ImplicitQueryAllCloneAbilityInfosV9(const Want &want, int32_
     std::vector<AbilityInfo> &abilityInfos) const
 {
     LOG_D(BMS_TAG_QUERY_ABILITY, "begin ImplicitQueryAllCloneAbilityInfosV9.");
-    int32_t requestUserId = GetUserId(userId);
-    if (requestUserId == Constants::INVALID_USERID) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "invalid userId");
-        return;
-    }
-
     for (const auto &item : bundleInfos_) {
-        const InnerBundleInfo &innerBundleInfo = item.second;
-        LOG_D(BMS_TAG_QUERY_ABILITY, "ImplicitQueryAllCloneAbilityInfosV9 bundleName = %{public}s.", innerBundleInfo.GetBundleName().c_str());
-        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(innerBundleInfo.GetBundleName(), userId);
+        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(item.second.GetBundleName(), userId);
         if (cloneAppIndexes.empty()) {
             continue;
         }
         for (int32_t appIndex: cloneAppIndexes) {
-            GetCloneAbilityInfoWithIbiAndFlagsV9(want, innerBundleInfo, flags, userId, abilityInfos, appIndex);
+            InnerBundleInfo innerBundleInfo;
+            ErrCode ret = GetInnerBundleInfoWithFlagsV9(item.first, flags, innerBundleInfo, userId, appIndex);
+            if (ret != ERR_OK) {
+                LOG_W(BMS_TAG_QUERY_ABILITY, "failed, bundleName:%{public}s, appIndex:%{public}d", item.first.c_str(), appIndex);
+                continue;
+            }
+
+            int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+            GetMatchAbilityInfosV9(want, flags, innerBundleInfo, responseUserId, abilityInfos, appIndex);
         }
     }
     LOG_D(BMS_TAG_QUERY_ABILITY, "end ImplicitQueryAllCloneAbilityInfosV9.");
@@ -1693,23 +1551,15 @@ void BundleDataMgr::EmplaceAbilityInfo(const InnerBundleInfo &info, const std::v
         AddSkillUrisInfo(skills, abilityInfo.skillUri, matchSkillIndex, matchUriIndex);
     }
     if (appIndex > Constants::INITIAL_APP_INDEX && appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
+        // set uid for NAPI cache use
         InnerBundleUserInfo innerBundleUserInfo;
-        if (!info.GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-            LOG_E(BMS_TAG_QUERY_ABILITY, "can not find userId %{public}d when EmplaceAbilityInfo", userId);
-            return;
+        if (info.GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+            std::string appIndexKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
+            if (innerBundleUserInfo.cloneInfos.find(appIndexKey) != innerBundleUserInfo.cloneInfos.end()) {
+                abilityInfo.uid = innerBundleUserInfo.cloneInfos.at(appIndexKey).uid;
+                abilityInfo.appIndex = innerBundleUserInfo.cloneInfos.at(appIndexKey).appIndex;
+            }
         }
-        nlohmann::json jsonObject1;
-        to_json(jsonObject1, abilityInfo.applicationInfo);
-        LOG_D(BMS_TAG_QUERY_ABILITY, "before GetApplicationInfoAdaptBundleClone, abilityInfo.applicationInfo = %{public}s", jsonObject1.dump().c_str());
-
-        bool adaptCloneRes =
-            info.GetApplicationInfoAdaptBundleClone(innerBundleUserInfo, appIndex, abilityInfo.applicationInfo);
-        LOG_D(BMS_TAG_QUERY_ABILITY,
-            "GetApplicationInfoAdaptBundleClone when EmplaceAbilityInfo, appIndex = %{public}d, res = %{public}d",
-            appIndex, adaptCloneRes);
-        nlohmann::json jsonObject2;
-        to_json(jsonObject2, abilityInfo.applicationInfo);
-        LOG_D(BMS_TAG_QUERY_ABILITY, "before GetApplicationInfoAdaptBundleClone, abilityInfo.applicationInfo = %{public}s", jsonObject2.dump().c_str());
     }
     infos.emplace_back(abilityInfo);
 }
@@ -2934,7 +2784,7 @@ bool BundleDataMgr::GetBundleInfos(
 }
 
 ErrCode BundleDataMgr::CheckInnerBundleInfoWithFlags(
-    const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId) const
+    const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId, int32_t appIndex) const
 {
     if (userId == Constants::INVALID_USERID) {
         APP_LOGD("userId is invalid");
@@ -2946,12 +2796,33 @@ ErrCode BundleDataMgr::CheckInnerBundleInfoWithFlags(
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
-    if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
-        && !innerBundleInfo.GetApplicationEnabled(userId)) {
-        APP_LOGW("bundleName: %{public}s userId: %{public}d incorrect",
-            innerBundleInfo.GetBundleName().c_str(), userId);
-        return ERR_BUNDLE_MANAGER_APPLICATION_DISABLED;
+    if (appIndex == 0) {
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
+            && !innerBundleInfo.GetApplicationEnabled(userId)) {
+            APP_LOGW("bundleName: %{public}s userId: %{public}d incorrect",
+                innerBundleInfo.GetBundleName().c_str(), userId);
+            return ERR_BUNDLE_MANAGER_APPLICATION_DISABLED;
+        }
+    } else if (appIndex > 0 && appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
+        int32_t requestUserId = GetUserId(userId);
+        if (requestUserId == Constants::INVALID_USERID) {
+            return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+        }
+        int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+        bool isEnabled = false;
+        ErrCode ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
+        if (ret != ERR_OK) {
+            return ERR_BUNDLE_MANAGER_APPLICATION_DISABLED;
+        }
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE) && !isEnabled) {
+            APP_LOGW("bundleName: %{public}s userId: %{public}d, appIndex: %{public}d incorrect",
+                innerBundleInfo.GetBundleName().c_str(), requestUserId, appIndex);
+            return ERR_BUNDLE_MANAGER_APPLICATION_DISABLED;
+        }
+    } else {
+        return ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX;
     }
+    
 
     return ERR_OK;
 }
@@ -3636,7 +3507,7 @@ bool BundleDataMgr::IsAppOrAbilityInstalled(const std::string &bundleName) const
 }
 
 bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
-    const int32_t flags, InnerBundleInfo &info, int32_t userId) const
+    const int32_t flags, InnerBundleInfo &info, int32_t userId, int32_t appIndex) const
 {
     if (bundleName.empty()) {
         return false;
@@ -3663,12 +3534,28 @@ bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
     }
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
-        && !innerBundleInfo.GetApplicationEnabled(responseUserId)) {
-        APP_LOGW("bundleName: %{public}s userId: %{public}d incorrect",
-            innerBundleInfo.GetBundleName().c_str(), requestUserId);
+    if (appIndex == 0) {
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
+            && !innerBundleInfo.GetApplicationEnabled(responseUserId)) {
+            APP_LOGW("bundleName: %{public}s userId: %{public}d incorrect",
+                innerBundleInfo.GetBundleName().c_str(), requestUserId);
+            return false;
+        }
+    } else if (appIndex > 0 && appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
+        bool isEnabled = false;
+        ErrCode ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
+        if (ret != ERR_OK) {
+            return false;
+        }
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE) && !isEnabled) {
+            APP_LOGW("bundleName: %{public}s userId: %{public}d, appIndex: %{public}d incorrect",
+                innerBundleInfo.GetBundleName().c_str(), requestUserId, appIndex);
+            return false;
+        }
+    } else {
         return false;
     }
+    
     info = innerBundleInfo;
     return true;
 }
@@ -3686,7 +3573,7 @@ bool BundleDataMgr::GetInnerBundleInfoWithBundleFlagsAndLock(const std::string &
 }
 
 ErrCode BundleDataMgr::GetInnerBundleInfoWithFlagsV9(const std::string &bundleName,
-    const int32_t flags, InnerBundleInfo &info, int32_t userId) const
+    const int32_t flags, InnerBundleInfo &info, int32_t userId, int32_t appIndex) const
 {
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
@@ -3711,7 +3598,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoWithFlagsV9(const std::string &bundleNa
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
     bool isEnabled = false;
-    auto ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled);
+    auto ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
     if (ret != ERR_OK) {
         return ret;
     }
