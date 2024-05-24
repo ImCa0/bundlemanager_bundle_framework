@@ -18,6 +18,7 @@
 
 #include <mutex>
 #include <shared_mutex>
+#include <utility>
 #include "verify_manager_host.h"
 
 namespace OHOS {
@@ -39,7 +40,7 @@ private:
     bool VerifyAbc(const std::vector<std::string> &abcPaths);
     bool MoveAbc(const std::string &bundleName,
         const std::vector<std::string> &abcPaths);
-    void Rollback(const std::vector<std::string> &paths);
+    void Rollback(const std::pair<std::string, std::string> &paths);
     bool GetFileName(const std::string &sourcePath, std::string &fileName);
     bool GetFileDir(const std::string &sourcePath, std::string &fileDir);
     void RemoveTempFiles(const std::string &bundleName);
@@ -47,7 +48,6 @@ private:
     bool VerifyAbc(
         const std::string &rootDir, const std::vector<std::string> &names);
     bool CheckFileParam(const std::vector<std::string> &abcPaths);
-    void Rollback(const std::string &rootDir, const std::vector<std::string> &names);
     ErrCode MkdirIfNotExist(const std::string &dir);
     std::mutex &GetBundleMutex(const std::string &bundleName);
     std::string GetRealPath(const std::string &bundleName,

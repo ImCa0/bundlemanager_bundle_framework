@@ -17,6 +17,7 @@
 
 #include <fcntl.h>
 #include <unistd.h>
+#include <utility>
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
@@ -402,7 +403,7 @@ bool VerifyManagerHostImpl::MoveAbc(
 {
     auto rootDir = GetRootDir(bundleName);
     auto tempRootDir = GetTempRootDir(bundleName);
-    std::vector<std::string> hasMovePaths;
+    std::vector<std::pair<std::string, std::string>> hasMovePaths;
     ErrCode result = ERR_OK;
     for (size_t i = 0; i < abcPaths.size(); ++i) {
         std::string tempPath = tempRootDir + abcPaths[i];
@@ -428,28 +429,16 @@ bool VerifyManagerHostImpl::MoveAbc(
             return false;
         }
 
-        hasMovePaths.emplace_back(targetPath);
+        hasMovePaths.emplace_back(std::make_pair(targetPath, tempPath));
     }
 
     return true;
 }
 
-void VerifyManagerHostImpl::Rollback(
-    const std::string &rootDir, const std::vector<std::string> &names)
+void VerifyManagerHostImpl::Rollback(const std::vector<std::pair<std::string, std::string>> &paths)
 {
-    std::vector<std::string> paths;
-    for (const auto &name : names) {
-        paths.emplace_back(rootDir + name);
-    }
-
-    Rollback(paths);
-}
-
-void VerifyManagerHostImpl::Rollback(const std::vector<std::string> &paths)
-{
-    for (const auto &abcPath : paths) {
-        std::string targetPath;
-        auto result = InstalldClient::GetInstance()->MoveFile(abcPath, targetPath);
+    for (const std::pair<std::string, std::string> &abcPath : paths) {
+        auto result = InstalldClient::GetInstance()->MoveFile(abcPath.first, abcPath.second);
         if (result != ERR_OK) {
             APP_LOGE("move file to real path failed %{public}d", result);
         }
