@@ -115,8 +115,12 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
         return ERR_OK;
     }
     // LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
+    isDefaultApp = true;
     for (const auto& mimeType : mimeTypes) {
-        isDefaultApp ||= IsDefaultApplicationInternal(userId, mimeType, isDefaultApp);
+        if (!IsDefaultApplicationInternal(userId, mimeType, isDefaultApp)) {
+            isDefaultApp = false;
+            break;
+        }
     }
     return ERR_OK;
 #else
