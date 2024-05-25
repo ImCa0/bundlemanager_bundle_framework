@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -612,31 +612,6 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0011, Function | SmallTest
  * @tc.desc: GetBundleInfo
  */
 HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0012, Function | SmallTest | Level0)
-{
-    ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
-    EXPECT_EQ(installResult, ERR_OK);
-
-    auto deployer = GetQuickFixDeployer();
-    EXPECT_FALSE(deployer == nullptr);
-    if (deployer != nullptr) {
-        AppQuickFix appQuickFix = CreateAppQuickFix();
-        BundleInfo bundleInfo;
-        ErrCode ret = deployer->GetBundleInfo(appQuickFix.bundleName, bundleInfo);
-        EXPECT_EQ(ret, ERR_OK);
-    }
-
-    ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
-    EXPECT_EQ(unInstallResult, ERR_OK);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0013
- * Function: GetBundleInfo
- * @tc.name: test GetBundleInfo
- * @tc.require: issueI5N7AD
- * @tc.desc: GetBundleInfo
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0013, Function | SmallTest | Level0)
 {
     ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
     EXPECT_EQ(installResult, ERR_OK);
@@ -1367,6 +1342,8 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0041, Function | SmallTest
     if (deleter != nullptr) {
         ErrCode ret = deleter->RemoveDeployingInfo(BUNDLE_NAME);
         EXPECT_EQ(ret, ERR_OK);
+        ErrCode res = deleter->RemoveDeployingInfo("");
+        EXPECT_EQ(res, ERR_OK);
     }
 }
 
@@ -1821,27 +1798,6 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0062, Function | SmallTest
  * @tc.desc: nativeLibraryPath
  */
 HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0063, Function | SmallTest | Level0)
-{
-    std::unordered_map<std::string, AppQuickFix> infos;
-    AppQuickFix appQuickFix = CreateAppQuickFix();
-    appQuickFix.deployingAppqfInfo.nativeLibraryPath = QUICK_FIX_SO_PATH;
-    infos.emplace("appQuickFix_1", appQuickFix);
-    appQuickFix.deployingAppqfInfo.nativeLibraryPath = "wrong";
-    infos.emplace("appQuickFix_2", appQuickFix);
-
-    QuickFixChecker checker;
-    auto ret = checker.CheckMultiNativeSo(infos);
-    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SO_INCOMPATIBLE);
-}
-
-/**
- * @tc.number: BmsBundleQuickFixTest_0064
- * Function: CheckMultiNativeSo
- * @tc.name: test CheckMultiNativeSo
- * @tc.require: issueI5N7AD
- * @tc.desc: nativeLibraryPath
- */
-HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0064, Function | SmallTest | Level0)
 {
     std::unordered_map<std::string, AppQuickFix> infos;
     AppQuickFix appQuickFix = CreateAppQuickFix();
@@ -2898,9 +2854,11 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0200, Function | SmallTest
     EXPECT_FALSE(deleter == nullptr);
     if (deleter != nullptr) {
         AppqfInfo deployedAppqfInfo;
+        HqfInfo hqfInfo;
+        deployedAppqfInfo.hqfInfos.emplace_back(hqfInfo);
         deployedAppqfInfo.type = QuickFixType::UNKNOWN;
         ErrCode ret = deleter->InnerDeletePatchDir(deployedAppqfInfo, BUNDLE_NAME);
-        EXPECT_EQ(ret, ERR_OK);
+        EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_UNKNOWN_QUICK_FIX_TYPE);
     }
 }
 

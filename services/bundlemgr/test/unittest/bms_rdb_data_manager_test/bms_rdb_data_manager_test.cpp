@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -354,7 +354,7 @@ HWTEST_F(BmsRdbDataManagerTest, DefaultAppRdb_0400, Function | SmallTest | Level
 }
 
 /**
- * @tc.number: DefaultAppRdb_0600
+ * @tc.number: DefaultAppRdb_0500
  * @tc.name: save get and delete
  * @tc.desc: 1.SetDefaultApplicationInfo
  *           2.GetDefaultApplicationInfo

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -411,19 +411,6 @@ HWTEST_F(BmsBundleGetWindowPropertiesTest, GetWindowProperties_1300, Function | 
  *           3.orientation equals to 12 (LOCKED)
  */
 HWTEST_F(BmsBundleGetWindowPropertiesTest, GetWindowProperties_1400, Function | SmallTest | Level1)
-{
-    std::vector<int32_t> vec {0, 1, 2};
-    CheckWindowProperty2(ABILITY_NAME_TEST, vec);
-}
-
-/**
- * @tc.number: GetWindowProperties_1500
- * @tc.name: test can get the window property of orientation
- * @tc.desc: 1.install bundle successfully
- *           2.get ability info successfully
- *           3.supportWindowMode equals to default value
- */
-HWTEST_F(BmsBundleGetWindowPropertiesTest, GetWindowProperties_1500, Function | SmallTest | Level1)
 {
     std::vector<int32_t> vec {0, 1, 2};
     CheckWindowProperty2(ABILITY_NAME_TEST, vec);

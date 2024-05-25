@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -567,21 +567,6 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_3100
  *           2. QueryExtensionAbilityInfos false by no permission
  */
 HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_3200, Function | SmallTest | Level0)
-{
-    Want want;
-    std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrHostImpl_->QueryExtensionAbilityInfos(
-        want, ExtensionAbilityType::FORM, FLAGS, USERID, extensionInfos);
-    EXPECT_EQ(ret, true);
-}
-
-/**
- * @tc.number: BmsBundleSyetemAppFalseTest_3300
- * @tc.name: test QueryExtensionAbilityInfos of BundleMgrHostImpl
- * @tc.desc: 1. system running normally
- *           2. QueryExtensionAbilityInfos false by no permission
- */
-HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_3300, Function | SmallTest | Level0)
 {
     Want want;
     std::vector<ExtensionAbilityInfo> extensionInfos;

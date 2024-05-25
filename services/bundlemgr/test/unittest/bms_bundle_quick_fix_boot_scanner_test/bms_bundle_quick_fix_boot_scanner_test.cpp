@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -620,26 +620,6 @@ HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1005
 }
 
 /**
- * @tc.number: BmsBundleQuickFixBootScannerTest_1006
- * @tc.name: test QuickFixBootScanner
- * @tc.desc: 1. quick fix database not empty
- *           2. SWITCH_DISABLE_START
- * @tc.require: issueI5MZ6Z
- */
-HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1006, Function | SmallTest | Level0)
-{
-    InnerAppQuickFix innerAppQuickFix = GenerateAppQuickFixInfo(BUNDLE_NAME, QuickFixStatus::SWITCH_DISABLE_START);
-    AddInnerAppQuickFix(innerAppQuickFix);
-    auto scanner = DelayedSingleton<QuickFixBootScanner>::GetInstance();
-    EXPECT_FALSE(scanner == nullptr);
-    if (scanner != nullptr) {
-        scanner->ProcessQuickFixBootUp();
-        EXPECT_EQ(scanner->state_, nullptr);
-    }
-    DeleteInnerAppQuickFix(BUNDLE_NAME);
-}
-
-/**
  * @tc.number: BmsBundleQuickFixBootScannerTest_1007
  * @tc.name: test QuickFixBootScanner
  * @tc.desc: 1. state_ is nullptr
@@ -714,29 +694,6 @@ HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1010
         EXPECT_FALSE(scanner->quickFixInfoMap_.empty());
     }
     DeleteQuickFileDir();
-}
-
-/**
- * @tc.number: BmsBundleQuickFixBootScannerTest_1011
- * @tc.name: test RestoreQuickFix
- * @tc.desc: 1. RestoreQuickFix, file patch exist
- * @tc.require: issueI5MZ6Z
- */
-HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1011, Function | SmallTest | Level0)
-{
-    auto ret = InstallBundle(BUNDLE_PATH);
-    EXPECT_EQ(ret, ERR_OK) << "Install bundle failed";
-    CreateQuickFileDir();
-
-    auto scanner = DelayedSingleton<QuickFixBootScanner>::GetInstance();
-    EXPECT_FALSE(scanner == nullptr);
-    if (scanner != nullptr) {
-        scanner->RestoreQuickFix();
-        EXPECT_EQ(scanner->state_, nullptr);
-        EXPECT_FALSE(scanner->quickFixInfoMap_.empty());
-    }
-    ret = UninstallBundle(BUNDLE_NAME);
-    EXPECT_EQ(ret, ERR_OK) << "Uninstall bundle com.example.l3jsdemo failed";
 }
 
 /**
@@ -836,22 +793,6 @@ HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1015
  * @tc.require: issueI5MZ6Z
  */
 HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1016, Function | SmallTest | Level0)
-{
-    auto scanner = DelayedSingleton<QuickFixBootScanner>::GetInstance();
-    EXPECT_FALSE(scanner == nullptr);
-    if (scanner != nullptr) {
-        auto ret = scanner->ReprocessQuickFix("", "");
-        EXPECT_FALSE(ret);
-    }
-}
-
-/**
- * @tc.number: BmsBundleQuickFixBootScannerTest_1017
- * @tc.name: test ReprocessQuickFix
- * @tc.desc: 1. ReprocessQuickFix, invalid path
- * @tc.require: issueI5MZ6Z
- */
-HWTEST_F(BmsBundleQuickFixBootScannerTest, BmsBundleQuickFixBootScannerTest_1017, Function | SmallTest | Level0)
 {
     auto scanner = DelayedSingleton<QuickFixBootScanner>::GetInstance();
     EXPECT_FALSE(scanner == nullptr);
