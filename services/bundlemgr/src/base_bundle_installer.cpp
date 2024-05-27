@@ -1609,7 +1609,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, bool isUninstalled)
 {
     APP_LOGI("Entering %{public}s for bundle: %{public}s, isUninstalled: %{public}d",
-         __func__, bundleName.c_str(), isUninstalled);
+            __func__, bundleName.c_str(), isUninstalled);
     if (!dataMgr_) {
         APP_LOGE("dataMgr is nullptr");
         return;
@@ -1622,12 +1622,12 @@ void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, boo
         return;
     }
 
-    APP_LOGI("Found PreInstallBundleInfo for bundle: %{public}s, updating isUninstalled to: %{public}d", 
-        bundleName.c_str(), isUninstalled);
+    APP_LOGI("Found PreInstallBundleInfo for bundle: %{public}s, updating isUninstalled to: %{public}d",
+            bundleName.c_str(), isUninstalled);
     preInstallBundleInfo.SetIsUninstalled(isUninstalled);
     dataMgr_->SavePreInstallBundleInfo(bundleName, preInstallBundleInfo);
-    APP_LOGI("Successfully saved PreInstallBundleInfo for bundle: %{public}s, isUninstalled: %{public}d", 
-        bundleName.c_str(), isUninstalled);
+    APP_LOGI("Successfully saved PreInstallBundleInfo for bundle: %{public}s, isUninstalled: %{public}d",
+            bundleName.c_str(), isUninstalled);
 }
 
 ErrCode BaseBundleInstaller::ProcessInstallBundleByBundleName(
