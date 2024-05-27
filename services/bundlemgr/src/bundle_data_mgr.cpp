@@ -3062,8 +3062,8 @@ bool BundleDataMgr::HasUserInstallInBundle(
     return infoItem->second.HasInnerBundleUserInfo(userId);
 }
 
-bool BundleDataMgr::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats) const
+bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
+    const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex) const
 {
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -3071,12 +3071,16 @@ bool BundleDataMgr::GetBundleStats(
         return false;
     }
     int32_t responseUserId = infoItem->second.GetResponseUserId(userId);
-    int32_t uid = infoItem->second.GetUid(responseUserId);
-    if (InstalldClient::GetInstance()->GetBundleStats(bundleName, responseUserId, bundleStats, uid) != ERR_OK) {
+    int32_t uid = infoItem->second.GetUid(responseUserId, appIndex);
+    if (uid == Constants::INVALID_UID) {
+        APP_LOGW("get uid is invalid, bundle%{public}s GetBundleStats failed ", bundleName.c_str());
+        return false;
+    }
+    if (InstalldClient::GetInstance()->GetBundleStats(bundleName, responseUserId, bundleStats, uid, appIndex) != ERR_OK) {
         APP_LOGW("bundle%{public}s GetBundleStats failed ", bundleName.c_str());
         return false;
     }
-    if (infoItem->second.GetIsPreInstallApp() && !bundleStats.empty()) {
+    if (appIndex == 0 && infoItem->second.GetIsPreInstallApp() && !bundleStats.empty()) {
         for (const auto &innerModuleInfo : infoItem->second.GetInnerModuleInfos()) {
             bundleStats[0] += BundleUtil::GetFileSize(innerModuleInfo.second.hapPath);
         }

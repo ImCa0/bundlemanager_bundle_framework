@@ -109,7 +109,7 @@ ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, 
 }
 
 ErrCode InstalldClient::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
 {
     return 0;
 }
