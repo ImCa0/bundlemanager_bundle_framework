@@ -1263,7 +1263,7 @@ std::tuple<bool, int32_t, int32_t> CommonFunc::GetGzSetParamsArg(napi_env env, c
     return {true, level, strategy};
 }
 
-void CommonFunc::GetLogContent(string &formatStr, const vector<NapiParam> &params, string &ret, uint32_t &pos)
+void CommonFunc::GetLogContent(const string &formatStr, const vector<NapiParam> &params, string &ret, uint32_t &pos)
 {
     uint32_t count = 0;
     for (; pos < formatStr.size(); ++pos) {
@@ -1314,7 +1314,7 @@ void CommonFunc::GetLogContent(string &formatStr, const vector<NapiParam> &param
     return;
 }
 
-void CommonFunc::ParseLogContent(string &formatStr, vector<NapiParam> &params, string &logContent)
+void CommonFunc::ParseLogContent(string &formatStr, const vector<NapiParam> &params, string &logContent)
 {
     std::string &ret = logContent;
     if (params.empty()) {
