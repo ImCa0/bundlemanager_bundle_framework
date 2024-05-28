@@ -1579,5 +1579,37 @@ void BundleInstallChecker::SetCheckResultMsg(const std::string checkResultMsg)
 {
     checkResultMsg_ = checkResultMsg;
 }
+
+bool BundleInstallChecker::GetSingletonNoCheckSignature(const std::string &bundleName) const
+{
+    PreBundleConfigInfo preBundleConfigInfo;
+    preBundleConfigInfo.bundleName = bundleName;
+    if (!BMSEventHandler::GetPreInstallCapability(preBundleConfigInfo)) {
+        APP_LOGD("bundleName: %{public}s not exist in pre install capability list", bundleName.c_str());
+        return false;
+    }
+    return preBundleConfigInfo.singleton;
+}
+
+bool BundleInstallChecker::CheckSingletonForPreInstallHap(const InstallParam &installParam,
+    const std::vector<std::string> &paths,
+    std::string &bundleName) const
+{
+    if (!installParam.isPreInstallApp || (installParam.userId != Constants::DEFAULT_USERID)) {
+        return true;
+    }
+    for (const auto &path : paths) {
+        Security::Verify::HapVerifyResult hapVerifyResult;
+        if (BundleVerifyMgr::HapVerify(path, hapVerifyResult) == ERR_OK) {
+            bundleName = hapVerifyResult.GetProvisionInfo().bundleInfo.bundleName;
+            break;
+        }
+    }
+    if (!GetSingletonNoCheckSignature(bundleName)) {
+        APP_LOGW("bundleName:%{public}s can not install in user 0", bundleName.c_str());
+        return false;
+    }
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
