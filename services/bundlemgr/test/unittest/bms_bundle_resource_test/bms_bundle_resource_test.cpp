@@ -52,6 +52,7 @@
 #include "inner_bundle_info.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
+#include "iservice_registry.h"
 #include "mock_status_receiver.h"
 #include "parameter.h"
 #include "permission_define.h"

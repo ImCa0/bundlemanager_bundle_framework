@@ -38,6 +38,7 @@ namespace {
 const std::string BUNDLE_MAP_CODE_PATH = "/data/storage/el1/bundle";
 const std::string DATA_APP_PATH = "/data/app";
 constexpr const char* PROFILE_FILE_PREFIX = "$profile:";
+constexpr int32_t BUNDLE_MGR_SERVICE_SYS_ABILITY_ID = 401;
 const std::string PATH_SEPARATOR = "/";
 } // namespace
 

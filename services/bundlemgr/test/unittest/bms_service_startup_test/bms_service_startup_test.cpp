@@ -24,6 +24,7 @@
 #include "bms_extension_client.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
+#include "ipc_skeleton.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;

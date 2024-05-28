@@ -54,6 +54,7 @@
 #include "driver_installer.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
+#include "ipc_skeleton.h"
 #include "parameter.h"
 #include "parameters.h"
 #include "perf_profile.h"

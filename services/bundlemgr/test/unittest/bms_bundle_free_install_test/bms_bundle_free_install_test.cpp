@@ -32,6 +32,8 @@
 #include "install_result.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
+#include "ipc_skeleton.h"
+#include "iservice_registry.h"
 #include "scope_guard.h"
 #include "service_center_connection.h"
 #include "service_center_status_callback.h"
@@ -71,6 +73,7 @@ const int32_t FLAG_TWO = 2;
 const int32_t INVALID_USER_ID = -1;
 const std::string EMPTY_STRING = "";
 const std::u16string SEEVICE_CENTER_CALLBACK_TOKEN = u"abilitydispatcherhm.openapi.hapinstall.IHapInstallCallback";
+constexpr int32_t BUNDLE_MGR_SERVICE_SYS_ABILITY_ID = 401;
 }  // namespace
 
 class BmsBundleFreeInstallTest : public testing::Test {
