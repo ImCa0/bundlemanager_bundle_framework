@@ -22,10 +22,8 @@
 #include "json_util.h"
 #include <fcntl.h>
 #include "nlohmann/json.hpp"
-#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
 #include "type_descriptor.h"
 #include "utd_client.h"
-#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -365,7 +363,6 @@ bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) con
 
 bool Skill::MatchType(const std::string &type, const std::string &skillUriType) const
 {
-#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     bool isParamUtd = BundleUtil::IsUtd(type);
     bool isSkillUtd = BundleUtil::IsUtd(skillUriType);
     // 1.param : utd, skill : utd
@@ -390,7 +387,6 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
         }
         return MatchUtd(type, skillUtd);
     }
-#endif
     // type is not empty
     if (skillUriType.empty()) {
         return false;
@@ -421,7 +417,6 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
 
 bool Skill::MatchUtd(const std::string &paramUtd, const std::string &skillUtd) const
 {
-#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     std::shared_ptr<UDMF::TypeDescriptor> paramTypeDescriptor;
     auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(paramUtd, paramTypeDescriptor);
     if (ret != ERR_OK || paramTypeDescriptor == nullptr) {
@@ -433,9 +428,6 @@ bool Skill::MatchUtd(const std::string &paramUtd, const std::string &skillUtd) c
         return false;
     }
     return isMatch;
-#else
-    return false;
-#endif
 }
 
 bool Skill::MatchMimeType(const std::string & uriString) const
