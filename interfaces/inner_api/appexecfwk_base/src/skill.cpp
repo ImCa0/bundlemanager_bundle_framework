@@ -363,8 +363,8 @@ bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) con
 
 bool Skill::MatchType(const std::string &type, const std::string &skillUriType) const
 {
-    bool isParamUtd = BundleUtil::IsUtd(type);
-    bool isSkillUtd = BundleUtil::IsUtd(skillUriType);
+    bool isParamUtd = IsUtd(type);
+    bool isSkillUtd = IsUtd(skillUriType);
     // 1.param : utd, skill : utd
     if (isParamUtd && isSkillUtd) {
         return MatchUtd(type, skillUriType);
@@ -387,6 +387,7 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
         }
         return MatchUtd(type, skillUtd);
     }
+    // 4.param : mimeType, skill : mimeType
     // type is not empty
     if (skillUriType.empty()) {
         return false;
@@ -428,6 +429,13 @@ bool Skill::MatchUtd(const std::string &paramUtd, const std::string &skillUtd) c
         return false;
     }
     return isMatch;
+}
+
+bool Skill::IsUtd(const std::string &param) const
+{
+    bool isUtd = false;
+    auto ret = UDMF::UtdClient::GetInstance().IsUtd(param, isUtd);
+    return ret == ERR_OK && isUtd;
 }
 
 bool Skill::MatchMimeType(const std::string & uriString) const

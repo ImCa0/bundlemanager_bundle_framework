@@ -49,7 +49,6 @@ public:
     bool Match(const OHOS::AAFwk::Want &want, size_t &matchUriIndex) const;
     bool MatchLauncher(const OHOS::AAFwk::Want &want) const;
     bool MatchType(const std::string &type, const std::string &skillUriType) const;
-    bool MatchUtd(const std::string &paramUtd, const std::string &skillUtd) const;
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static Skill *Unmarshalling(Parcel &parcel);
@@ -69,6 +68,8 @@ private:
     bool MatchMimeType(const std::string &uriString) const;
     bool MatchMimeType(const std::string &uriString, size_t &matchUriIndex) const;
     std::string GetOptParamUri(const std::string &uriString) const;
+    bool MatchUtd(const std::string &paramUtd, const std::string &skillUtd) const;
+    bool IsUtd(const std::string &param) const;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

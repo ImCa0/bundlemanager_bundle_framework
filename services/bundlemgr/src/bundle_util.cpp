@@ -528,6 +528,13 @@ bool BundleUtil::DeleteDir(const std::string &path)
     return true;
 }
 
+bool BundleUtil::IsUtd(std::string &param)
+{
+    bool isUtd = false;
+    auto ret = UDMF::UtdClient::GetInstance().IsUtd(param, isUtd);
+    return ret == ERR_OK && isUtd;
+}
+
 std::string BundleUtil::GetBoolStrVal(bool val)
 {
     return val ? "true" : "false";
