@@ -119,7 +119,7 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
 
 // the new extension type does not need to be added here
 const std::set<std::string> NOT_NEED_CREATE_SANBOX_MODE = {
-    "form", "workScheduler", "service", "accessibility", "dataShare", "fileShare", "staticSubscriber", "wallpaper",
+    "workScheduler", "service", "accessibility", "dataShare", "fileShare", "staticSubscriber", "wallpaper",
     "backup", "window", "enterpriseAdmin", "fileAccess", "thumbnail", "preview", "print", "share", "push", "driver",
     "action", "adsService", "embeddedUI", "insightIntentUI", "statusBarView", "autoFill/password",
     "appAccountAuthorization", "ui", "remoteNotification", "remoteLocation", "voip", "accountLogout",
