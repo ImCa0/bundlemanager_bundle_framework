@@ -22,8 +22,10 @@
 #include "json_util.h"
 #include <fcntl.h>
 #include "nlohmann/json.hpp"
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
 #include "type_descriptor.h"
 #include "utd_client.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -435,9 +437,13 @@ bool Skill::MatchUtd(const std::string &paramUtd, const std::string &skillUtd) c
 
 bool Skill::IsUtd(const std::string &param) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     bool isUtd = false;
     auto ret = UDMF::UtdClient::GetInstance().IsUtd(param, isUtd);
     return ret == ERR_OK && isUtd;
+#else
+    return false;
+#endif
 }
 
 bool Skill::MatchMimeType(const std::string & uriString) const

@@ -104,8 +104,12 @@ ohos_shared_library("appexecfwk_base") {
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_single",
-    "udmf:utd_client",
   ]
+
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:utd_client" ]
+  }
 
   public_external_deps = [ "json:nlohmann_json_static" ]
 

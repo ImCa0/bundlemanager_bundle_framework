@@ -541,7 +541,6 @@ bool BundleUtil::IsUtd(const std::string &param)
 #else
     return false;
 #endif
-
 }
 
 std::string BundleUtil::GetBoolStrVal(bool val)
