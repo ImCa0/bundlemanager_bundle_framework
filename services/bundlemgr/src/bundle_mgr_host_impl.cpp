@@ -2824,7 +2824,8 @@ bool BundleMgrHostImpl::ImplicitQueryInfoByPriority(const Want &want, int32_t fl
 }
 
 bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId,  bool withDefault,
-    std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos, bool &findDefaultApp)
+    std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
+    std::shared_ptr<bool> findDefaultApp)
 {
     APP_LOGD("begin to ImplicitQueryInfos, flags : %{public}d, userId : %{public}d", flags, userId);
     if (!BundlePermissionMgr::IsSystemApp() &&
@@ -2843,10 +2844,10 @@ bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int3
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    findDefaultApp = false;
+    *(findDefaultApp.get()) = false;
     auto ret = dataMgr->ImplicitQueryInfos(
-        want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
-    if (ret && findDefaultApp) {
+        want, flags, userId, withDefault, abilityInfos, extensionInfos, *(findDefaultApp.get()));
+    if (ret && *(findDefaultApp.get())) {
         APP_LOGD("default app has been found and unnecessary to find from bms extension");
         return ret;
     }

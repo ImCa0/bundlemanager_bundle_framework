@@ -5763,7 +5763,7 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0100, Function | SmallTest | L
 
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool findDefaultApp = false;
+    std::shared_ptr<bool> findDefaultApp = std::make_shared<bool>(false);
     Want want;
     ElementName name;
     name.SetAbilityName(BASE_ABILITY_NAME);
@@ -5775,7 +5775,7 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0100, Function | SmallTest | L
     bool testRet = bundleMgrProxy->ImplicitQueryInfos(
         want, BundleFlag::GET_BUNDLE_DEFAULT, USERID, true, abilityInfos, extensionInfos, findDefaultApp);
     EXPECT_EQ(false, testRet);
-    EXPECT_EQ(findDefaultApp, false);
+    EXPECT_EQ(*(findDefaultApp.get()), false);
 
     resvec.clear();
     Uninstall(appName, resvec);
@@ -7096,11 +7096,11 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0200, Function | SmallTest | L
     int32_t userId = 100;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool findDefaultApp = false;
+    std::shared_ptr<bool> findDefaultApp = std::make_shared<bool>(false);
     bool ret = bundleMgrProxy->ImplicitQueryInfos(want, flags, userId, true, abilityInfos, extensionInfos,
         findDefaultApp);
     EXPECT_TRUE(ret);
-    EXPECT_EQ(findDefaultApp, false);
+    EXPECT_EQ(*(findDefaultApp.get()), false);
 
     ret = !abilityInfos.empty() || !extensionInfos.empty();
     EXPECT_TRUE(ret);

@@ -111,9 +111,9 @@ namespace OHOS {
         abilityInfo.name = bundleName;
         std::vector<AbilityInfo> abilityInfos;
         abilityInfos.push_back(abilityInfo);
-        bool findDafaultApp = false;
+        std::shared_ptr<bool> findDefaultApp = std::make_shared<bool>(false);
         bundleMgrProxy.ImplicitQueryInfos(want, reinterpret_cast<uintptr_t>(data),
-            reinterpret_cast<uintptr_t>(data), true, abilityInfos, extensionInfos, findDafaultApp);
+            reinterpret_cast<uintptr_t>(data), true, abilityInfos, extensionInfos, findDefaultApp);
 
         std::string abilityName (reinterpret_cast<const char*>(data), size);
         bundleMgrProxy.GetAbilityInfo(bundleName, abilityName, abilityInfo);

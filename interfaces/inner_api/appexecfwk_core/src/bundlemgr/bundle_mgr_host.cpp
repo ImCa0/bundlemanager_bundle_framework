@@ -2357,7 +2357,7 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParc
     bool withDefault = data.ReadBool();
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool findDefaultApp = false;
+    std::shared_ptr<bool> findDefaultApp = std::make_shared<bool>(false);
     bool ret = ImplicitQueryInfos(*want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("WriteBool ret failed.");
@@ -2372,7 +2372,7 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParc
             APP_LOGE("WriteParcelableVector extensionInfo failed.");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
-        if (!reply.WriteBool(findDefaultApp)) {
+        if (!reply.WriteBool(*(findDefaultApp.get()))) {
             APP_LOGE("write findDefaultApp failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
