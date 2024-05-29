@@ -116,7 +116,7 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
     }
     LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     for (const auto& mimeType : mimeTypes) {
-        (void)IsDefaultApplicationInternal(userId, type, isDefaultApp);
+        (void)IsDefaultApplicationInternal(userId, mimeType, isDefaultApp);
         if (!isDefaultApp) {
             break;
         }
