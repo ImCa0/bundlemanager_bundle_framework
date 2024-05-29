@@ -370,6 +370,7 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
     bool isSkillUtd = IsUtd(skillUriType);
     // 1.param : utd, skill : utd
     if (isParamUtd && isSkillUtd) {
+        APP_LOGE("squirrel both utd, param : %{public}s, skill : %{public}s", type.c_str(), skillUriType.c_str());
         return MatchUtd(type, skillUriType);
     }
     // 2.param : mimeType, skill : utd
@@ -425,13 +426,16 @@ bool Skill::MatchUtd(const std::string &paramUtd, const std::string &skillUtd) c
     std::shared_ptr<UDMF::TypeDescriptor> paramTypeDescriptor;
     auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(paramUtd, paramTypeDescriptor);
     if (ret != ERR_OK || paramTypeDescriptor == nullptr) {
+        APP_LOGE("squirrel GetTypeDescriptor ret : %{public}d", ret);
         return false;
     }
     bool isMatch = false;
     ret = paramTypeDescriptor->BelongsTo(skillUtd, isMatch);
     if (ret != ERR_OK) {
+        APP_LOGE("squirrel BelongsTo : %{public}d", ret);
         return false;
     }
+    APP_LOGE("squirrel isMatch : %{public}d", isMatch);
     return isMatch;
 }
 
