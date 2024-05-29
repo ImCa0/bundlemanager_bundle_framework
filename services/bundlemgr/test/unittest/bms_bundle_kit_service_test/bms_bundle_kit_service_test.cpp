@@ -1690,6 +1690,22 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_1000, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.number: GetBundleInfo_1100
+ * @tc.name: test can get the bundleName's bundle info
+ * @tc.desc: 1.system run normal
+ *           2.get bundle info successfully
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_1100, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    hostImpl->SetBrokerServiceStatus(true);
+    BundleInfo testResult;
+    bool testRet = hostImpl->GetBundleInfo("com.test.notexist", BundleFlag::GET_BUNDLE_DEFAULT, testResult,
+        DEFAULT_USERID);
+    EXPECT_FALSE(testRet);
+}
+
+/**
  * @tc.number: GetBundleInfos_0100
  * @tc.name: test can get the installed bundles's bundle info with nomal flag
  * @tc.desc: 1.system run normally
@@ -1724,6 +1740,27 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfos_0200, Function | SmallTest | Le
     bool ret = GetBundleDataMgr()->GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos, DEFAULT_USERID);
     EXPECT_TRUE(ret);
     CheckInstalledBundleInfos(ABILITY_SIZE_ONE, bundleInfos);
+
+    MockUninstallBundle(BUNDLE_NAME_TEST);
+    MockUninstallBundle(BUNDLE_NAME_DEMO);
+}
+
+/**
+ * @tc.number: GetBundleInfos_0300
+ * @tc.name: test can get the installed bundles's bundle info with abilities
+ * @tc.desc: 1.system run normally
+ *           2.get all installed bundle info successfully
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetBundleInfos_0300, Function | SmallTest | Level1)
+{
+    MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
+    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
+
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    hostImpl->SetBrokerServiceStatus(true);
+    std::vector<BundleInfo> bundleInfos;
+    bool ret = hostImpl->GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_ABILITIES, bundleInfos, DEFAULT_USERID);
+    EXPECT_TRUE(ret);
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
     MockUninstallBundle(BUNDLE_NAME_DEMO);
@@ -7173,6 +7210,23 @@ HWTEST_F(BmsBundleKitServiceTest, BatchGetBundleInfo_0200, Function | SmallTest 
     EXPECT_EQ(ret, ERR_OK);
     MockUninstallBundle(BUNDLE_NAME_DEMO);
     MockUninstallBundle(BUNDLE_NAME_TEST);
+}
+
+/**
+ * @tc.number: BatchGetBundleInfo_0300
+ * @tc.name: Test BatchGetBundleInfo
+ * @tc.desc: 1.Test the BatchGetBundleInfo by BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleKitServiceTest, BatchGetBundleInfo_0300, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    hostImpl->SetBrokerServiceStatus(true);
+    std::vector<std::string> bundleNames = { "com.test.notexist" };
+    std::vector<BundleInfo> result;
+    auto flags = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION) |
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION);
+    ErrCode ret = hostImpl->BatchGetBundleInfo(bundleNames, flags, result, DEFAULT_USERID);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
